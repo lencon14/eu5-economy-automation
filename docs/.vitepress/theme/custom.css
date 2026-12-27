@@ -1,16 +1,17 @@
 /* Economy Automation — Grand-Strategy Manual Theme (Parchment Light / Obsidian & Brass Dark) */
 
 :root {
+  --vp-layout-max-width: 1560px;
   --vp-font-family-base: 'Source Sans 3', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --ea-font-display: 'Alegreya', Georgia, 'Times New Roman', serif;
-  --ea-fs-body: 1.03rem;
-  --ea-lh-body: 1.74;
-  --ea-fs-h1: clamp(1.85rem, 3.2vw, 2.35rem);
-  --ea-fs-h2: clamp(1.35rem, 2.1vw, 1.6rem);
-  --ea-fs-h3: 1.18rem;
-  --ea-fs-h4: 1.04rem;
-  --ea-fs-table: 0.92rem;
-  --ea-fs-th: 0.82rem;
+  --ea-fs-body: 1.08rem;
+  --ea-lh-body: 1.76;
+  --ea-fs-h1: clamp(2rem, 3.3vw, 2.5rem);
+  --ea-fs-h2: clamp(1.42rem, 2.2vw, 1.72rem);
+  --ea-fs-h3: 1.24rem;
+  --ea-fs-h4: 1.08rem;
+  --ea-fs-table: 0.97rem;
+  --ea-fs-th: 0.86rem;
 
   /* Parchment / Vellum Light Mode */
   --vp-c-bg: #fbf8f1;
@@ -66,14 +67,14 @@
 }
 
 :root:is(:lang(ja), :lang(ko), :lang(zh)) {
-  --ea-fs-body: 0.98rem;
-  --ea-lh-body: 1.82;
-  --ea-fs-h1: clamp(1.7rem, 2.9vw, 2.1rem);
-  --ea-fs-h2: clamp(1.28rem, 1.9vw, 1.48rem);
-  --ea-fs-h3: 1.12rem;
-  --ea-fs-h4: 1rem;
-  --ea-fs-table: 0.9rem;
-  --ea-fs-th: 0.82rem;
+  --ea-fs-body: 1.03rem;
+  --ea-lh-body: 1.85;
+  --ea-fs-h1: clamp(1.82rem, 3vw, 2.25rem);
+  --ea-fs-h2: clamp(1.36rem, 2vw, 1.58rem);
+  --ea-fs-h3: 1.18rem;
+  --ea-fs-h4: 1.04rem;
+  --ea-fs-table: 0.95rem;
+  --ea-fs-th: 0.86rem;
 }
 
 .dark {
@@ -206,13 +207,13 @@
 
 .VPFeature .title {
   font-family: var(--ea-font-display);
-  font-size: 1.08rem;
+  font-size: 1.12rem;
   line-height: 1.35;
   font-weight: 700;
 }
 
 .VPFeature .details {
-  font-size: 0.93rem;
+  font-size: 0.96rem;
   line-height: 1.62;
 }
 
@@ -225,7 +226,7 @@
 
 .ea-section-title {
   font-family: var(--ea-font-display);
-  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+  font-size: clamp(1.45rem, 2.4vw, 1.8rem);
   line-height: 1.3;
   font-weight: 700;
   text-align: center;
@@ -235,7 +236,7 @@
 
 .ea-section-sub {
   text-align: center;
-  font-size: 0.98rem;
+  font-size: 1.02rem;
   line-height: 1.6;
   color: var(--vp-c-text-2);
   margin: 0 0 1.4rem;
@@ -252,8 +253,8 @@
   border-radius: 10px;
   background: var(--ea-surface-soft);
   border: 1px solid var(--ea-border);
-  font-size: 0.88rem;
-  line-height: 1.45;
+  font-size: 0.92rem;
+  line-height: 1.5;
 }
 
 .ea-glance-item {
@@ -267,9 +268,9 @@
 .ea-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.16rem 0.55rem;
+  padding: 0.22rem 0.65rem;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   border: 1px solid transparent;
@@ -424,4 +425,347 @@
 .VPNavBar .title {
   font-family: var(--ea-font-display);
   letter-spacing: 0.02em;
+}
+
+/* Wider desktop reading column for tables, formulas, and diagrams */
+@media (min-width: 1280px) {
+  .VPDoc.has-aside .content-container {
+    max-width: 820px !important;
+  }
+}
+
+.vp-doc .custom-block {
+  font-size: 0.96rem;
+  line-height: 1.72;
+}
+
+.vp-doc .custom-block-title {
+  font-size: 0.96rem;
+}
+
+.VPSidebarItem .text {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.VPDocAsideOutline .outline-link {
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+/* Shared native HTML/CSS diagram system (crisp real-size text across all 11 languages) */
+.ea-flow-wrap {
+  margin: 1.65rem 0;
+  padding: 1.2rem;
+  border-radius: 14px;
+  background: var(--ea-surface-soft);
+  border: 1px solid var(--ea-border);
+  box-shadow: var(--ea-shadow);
+}
+
+.ea-flow-cap {
+  margin-top: 0.85rem;
+  text-align: center;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+}
+
+.ea-dg-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.ea-dg-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.95rem 1.05rem;
+  border-radius: 11px;
+  background: var(--ea-surface);
+  border: 1px solid var(--ea-border);
+  border-top: 3px solid var(--ea-border-strong);
+  min-width: 0;
+}
+
+.ea-dg-card.is-gold {
+  border-color: var(--ea-border-strong);
+  border-top-color: var(--ea-gold);
+}
+
+.ea-dg-card.is-green {
+  border-color: var(--ea-on-bd);
+  border-top-color: var(--ea-on-fg);
+}
+
+.ea-dg-card.is-blue {
+  border-color: var(--ea-blue-bd);
+  border-top-color: var(--ea-blue-fg);
+}
+
+.ea-dg-card.is-warn {
+  border-color: var(--ea-manual-bd);
+  border-top-color: var(--ea-manual-fg);
+}
+
+.ea-dg-card.is-center {
+  text-align: center;
+  align-items: center;
+}
+
+.ea-dg-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ea-gold);
+  margin-bottom: 0.28rem;
+  line-height: 1.35;
+}
+
+.ea-dg-title {
+  font-family: var(--ea-font-display);
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--vp-c-text-1);
+  margin-bottom: 0.42rem;
+}
+
+.ea-dg-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  font-size: 0.89rem;
+  line-height: 1.52;
+  color: var(--vp-c-text-2);
+}
+
+.ea-dg-num {
+  margin-top: auto;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--vp-c-divider);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ea-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.ea-dg-note {
+  margin-top: 0.55rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  background: var(--ea-manual-bg);
+  border: 1px solid var(--ea-manual-bd);
+  color: var(--ea-manual-fg);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.ea-dg-flow3 {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  gap: 0.55rem;
+  align-items: stretch;
+}
+
+.ea-dg-flow4 {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  gap: 0.45rem;
+  align-items: stretch;
+}
+
+.ea-dg-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ea-gold);
+  font-size: 1.15rem;
+  font-weight: 700;
+  user-select: none;
+}
+
+.ea-dg-down {
+  display: flex;
+  justify-content: center;
+  color: var(--ea-gold);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+.ea-dg-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.ea-dg-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.ea-dg-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.ea-dg-grid-auto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.ea-dg-markets {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 1.75fr);
+  gap: 0.85rem;
+  align-items: stretch;
+}
+
+.ea-dg-budget {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.85fr) auto minmax(190px, 1fr) auto minmax(220px, 1.35fr);
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.ea-dg-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ea-dg-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.35rem;
+}
+
+.ea-dg-bar-row {
+  display: grid;
+  grid-template-columns: minmax(130px, 185px) 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.ea-dg-bar-label {
+  color: var(--vp-c-text-1);
+  line-height: 1.35;
+}
+
+.ea-dg-bar-track {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--ea-surface-soft);
+  border: 1px solid var(--ea-border);
+  overflow: hidden;
+}
+
+.ea-dg-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.ea-dg-bar-fill.is-good {
+  background: var(--ea-on-fg);
+  opacity: 0.85;
+}
+
+.ea-dg-bar-fill.is-mid {
+  background: var(--ea-blue-fg);
+  opacity: 0.85;
+}
+
+.ea-dg-bar-fill.is-warn {
+  background: var(--ea-gold);
+  opacity: 0.9;
+}
+
+.ea-dg-bar-fill.is-high {
+  background: var(--ea-manual-fg);
+  opacity: 0.85;
+}
+
+.ea-dg-bar-val {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .ea-dg-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .ea-dg-flow4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .ea-dg-flow4 .ea-dg-arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .ea-dg-budget {
+    grid-template-columns: 1fr;
+  }
+
+  .ea-dg-budget .ea-dg-arrow {
+    transform: rotate(90deg);
+  }
+}
+
+@media (max-width: 780px) {
+  .ea-dg-markets {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .ea-dg-flow3 {
+    grid-template-columns: 1fr;
+  }
+
+  .ea-dg-flow3 .ea-dg-arrow {
+    transform: rotate(90deg);
+  }
+
+  .ea-dg-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .ea-dg-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .ea-dg-bar-row {
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 0.65rem;
+  }
+
+  .ea-dg-bar-track {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .ea-dg-grid-4,
+  .ea-dg-flow4 {
+    grid-template-columns: 1fr;
+  }
 }

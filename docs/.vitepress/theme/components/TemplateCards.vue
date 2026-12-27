@@ -62,13 +62,13 @@ const selected = ref('growth')
 
 .ea-templates-title {
   font-family: var(--ea-font-display);
-  font-size: 1.14rem;
+  font-size: 1.2rem;
   font-weight: 700;
   color: var(--vp-c-text-1);
 }
 
 .ea-templates-note {
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   color: var(--vp-c-text-2);
   margin-top: 0.2rem;
 }
@@ -109,14 +109,14 @@ const selected = ref('growth')
 
 .ea-preset-name {
   font-family: var(--ea-font-display);
-  font-size: 1.08rem;
+  font-size: 1.12rem;
   font-weight: 700;
   color: var(--vp-c-text-1);
 }
 
 .ea-preset-summary {
   margin: 0 0 0.8rem !important;
-  font-size: 0.87rem;
+  font-size: 0.91rem;
   line-height: 1.52;
   color: var(--vp-c-text-2);
 }
@@ -130,7 +130,7 @@ const selected = ref('growth')
 .ea-metric-row {
   display: flex;
   justify-content: space-between;
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   color: var(--vp-c-text-2);
   margin-bottom: 0.18rem;
 }

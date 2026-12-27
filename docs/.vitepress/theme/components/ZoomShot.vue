@@ -106,7 +106,7 @@ onUnmounted(() => {
   bottom: 0.7rem;
   padding: 0.22rem 0.6rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.03em;
   color: #f8f4ea;
@@ -124,7 +124,7 @@ onUnmounted(() => {
 .ea-zoom-caption {
   margin-top: 0.5rem;
   text-align: center;
-  font-size: 0.84rem;
+  font-size: 0.9rem;
   color: var(--vp-c-text-2);
 }
 
