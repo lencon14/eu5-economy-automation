@@ -14,6 +14,7 @@ export default defineConfig({
   ],
   themeConfig: {
     logo: '/thumbnail.png',
+    aside: false,
     search: {
       provider: 'local',
       options: {
