@@ -5,15 +5,11 @@ pageClass: "ea-book ea-ch-ref-api"
 chapterGroup: "Teknik Referans"
 chapterCode: "R3"
 chapterLead: "Uyumluluk ve API (v5)"
+refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 5"}, {"cls": "is-on", "text": "Dinamik define okuma"}, {"cls": "is-on", "text": "Saray Otomasyonu hazır"}]
 ---
 
 # Mod Uyumluluğu ve Harici API (v5)
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">bp_api_version = 5</span>
-  <span class="ea-badge is-on">Dinamik define okuma</span>
-  <span class="ea-badge is-on">Saray Otomasyonu hazır</span>
-</div>
 
 ## 1. Dinamik Oyun Kuralı ve Kapsamlı Mod Uyumluluğu
 

@@ -9,7 +9,7 @@ chapterLead: "설정 창 개요 페이지"
 
 # 설정 창과 목록
 
-<ShotShowcase spec-lang="korean" :tabs='[{"id": "overview", "label": "개요", "caption": "설정 창 개요 페이지", "file": "overview_korean.jpg"}, {"id": "buildings", "label": "건물", "caption": "건물 페이지", "file": "buildings_korean.jpg"}, {"id": "trade", "label": "무역", "caption": "무역 페이지", "file": "trade_korean.jpg"}, {"id": "navy", "label": "해양 존재감", "caption": "해양 존재감 페이지", "file": "navy_korean.jpg"}]' />
+<ShotShowcase spec-lang="korean" :tabs='[{"id": "overview", "label": "개요", "caption": "설정 창 개요 페이지", "file": "overview_korean.jpg"}, {"id": "buildings", "label": "건물", "caption": "건물 페이지", "file": "buildings_korean.jpg"}, {"id": "trade", "label": "교역", "caption": "교역 페이지", "file": "trade_korean.jpg"}, {"id": "navy", "label": "해상 장악력", "caption": "해상 장악력 페이지", "file": "navy_korean.jpg"}]' />
 
 <TemplateCards />
 

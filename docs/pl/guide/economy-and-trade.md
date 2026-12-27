@@ -4,7 +4,7 @@ aside: false
 pageClass: "ea-book ea-ch-economy"
 chapterGroup: "Specyfikacja"
 chapterCode: "05"
-chapterLead: "Budżet miesięczny, konta celowe, dług i wojna, cła, handel i dotacje."
+chapterLead: "Budżet miesięczny, konta celowe, dług i wojna, cła, handel i subwencje."
 glanceKey: "economy_trade"
 ---
 

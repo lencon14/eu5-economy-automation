@@ -4,11 +4,11 @@ aside: false
 pageClass: "ea-book ea-ch-territory"
 chapterGroup: "Spesifikasyon"
 chapterCode: "04"
-chapterLead: "Kontrol yatırımı, yeni pazar ve taşıma, öncelikli bölgeler ve kent hakları."
+chapterLead: "Kontrol yatırımı, yeni pazar ve taşıma, öncelikli iller ve kent hakları."
 glanceKey: "territory"
 ---
 
-# Kontrol, Pazarlar, Bölgeler ve Haklar
+# Kontrol, Pazarlar, İller ve Haklar
 
 <FlowChartOps kind="markets" />
 

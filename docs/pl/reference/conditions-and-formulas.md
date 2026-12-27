@@ -4,16 +4,12 @@ aside: false
 pageClass: "ea-book ea-ch-ref-cond"
 chapterGroup: "Dokumentacja techniczna"
 chapterCode: "R1"
-chapterLead: "Dokładne warunki, wzory, progi i przypadki szczególne:"
+chapterLead: "Dokładne warunki, wzory, progi i przypadki szczególne"
+refBadges: [{"cls": "is-cadence", "text": "Specyfikacja zweryfikowana w kodzie"}, {"cls": "is-on", "text": "Europa Universalis V 1.4"}, {"cls": "is-cadence", "text": "Obejmuje sekcje 1–16"}]
 ---
 
 # Dokładne warunki, progi i wzory
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">Specyfikacja zweryfikowana w kodzie</span>
-  <span class="ea-badge is-on">Europa Universalis V 1.4</span>
-  <span class="ea-badge is-cadence">Obejmuje sekcje 1–16</span>
-</div>
 
 Ta dokumentacja zawiera dokładne warunki, wzory, wartości domyślne, przerwy i wyjątki używane przez **Automatyzację gospodarki**, dzięki czemu możesz przewidzieć — lub sprawdzić — każdą decyzję moda.
 
@@ -146,8 +142,7 @@ Kandydaci, którzy przeszli warunki, ruszają w kolejności malejącej według w
 Rank = (Wartość / Cena)
      × CzynnikSkarbca
      × CzynnikKontroli
-     × CzynnikNiedoboru
-     × CzynnikZatrudnienia
+     × (1 + PremiaNiedoboru + PremiaZatrudnienia)
      × RozwijajNajpierw
      × TowaryWojenne
      × NasycenieKolejki
@@ -159,8 +154,7 @@ Rank = (Wartość / Cena)
 | --- | --- |
 | **CzynnikSkarbca** | `udział_skarbca + (1 - udział_skarbca) × waga_poza_skarbcem`, gdzie `udział_skarbca = (zysk × kontrola × stawka_lokacji) / zysk`. Domyślnie `waga_poza_skarbcem = 100%` (Wzrost), `70%` (Zrównoważony), `30%` (Ostrożny) |
 | **CzynnikKontroli** | Ważony przez `Wartość kontroli` (domyślnie `70%`): przy `100%` mnoży przez `kontrolę`; przy `0%` ją pomija |
-| **CzynnikNiedoboru** | `1 + waga_niedoboru × udział_niedoboru_produktu` (domyślnie `0%`) |
-| **CzynnikZatrudnienia** | `1 + waga_zatrudnienia × (uprawnieni_bezrobotni / maks_uprawnieni_w_miesiącu)` (domyślnie `0%`) |
+| **PremiaNiedoboru + PremiaZatrudnienia** | `1 + waga_niedoboru × udział_niedoboru_produktu + waga_zatrudnienia × (uprawnieni_bezrobotni / maks_uprawnieni_w_miesiącu)` (domyślnie po `0%`; sumowane) |
 | **Rozwijaj najpierw / Lokacje do rozwoju** | `× 1.5` |
 | **Towary wojenne** | `× 1.5` w czasie wojny **lub** przy włączonym `Przygotowanie do wojny`, dla budowli wytwarzających towary używane przez jednostki, których brakuje na rynku |
 | **Nasycenie kolejki** | Miękka krzywa w tym samym rynku (`bp_diversity_effects.txt`, tylko kolejność): `scale = max(3, floor(liczba_lokacji_rynku × 0.02) + 1)`; `factor = max(0.4, scale / (scale + zakolejkowane_poziomy))`. Pierwszy projekt bez kolejki zachowuje `1.0` |
@@ -173,7 +167,7 @@ Rank = (Wartość / Cena)
 | Typ | Domyślnie | Reguła kandydata | Wzór wartości | Limit / przerwa |
 | --- | --- | --- | --- | --- |
 | **Sprawdzone typy (nowe budowle)** | WŁ. | Każda rentowna budowla z pełną obsadą i 3 mies. zapisów na rynku (nawet na maks. poziomie lub z wył. rozbudową) odblokowuje inne własne lokacje na **tym samym rynku** (najwyższa kontrola najpierw, gdy waga kontroli `> 0`) | `min(sprawdzony_zysk_na_poziom, oczekiwany_zysk_gry)` | Do **3 innych lokacji** na typ i rynek |
-| **Pierwsza budowla na rynku** | WŁ. | Sprawdzony typ staje się kandydatem na **innym rynku**, gdzie masz **0** budowli tego typu (obce są dozwolone), tylko gdy brakuje produktu i wystarcza nakładów przy sprawdzonej MP | `min(0.5 × sprawdzony_zysk_na_poziom, oczekiwany_zysk_gry)` | **1 miejsce/typ**, **3/mies.** łącznie; **przerwa 3 mies.** po ukończeniu dla `(rynek, typ)` |
+| **Pierwsza budowla na rynku** | WŁ. | Sprawdzony typ staje się kandydatem na **innym rynku**, gdzie masz **0** budowli tego typu (obce są dozwolone), tylko gdy brakuje produktu i wystarcza nakładów przy sprawdzonej MP | `0.5 × min(sprawdzony_zysk_na_poziom, oczekiwany_zysk_gry)` | **1 miejsce/typ**, **3/mies.** łącznie; **przerwa 3 mies.** po ukończeniu dla `(rynek, typ)` |
 
 ---
 
@@ -215,7 +209,7 @@ Najpierw najwyższy poziom; **bez oceny zysku**. Rusza tylko, gdy cena mieści s
 
 | Stopień | Próg populacji | Uwagi |
 | --- | --- | --- |
-| Osada → **Miasteczko** | Brak | Blokowane, gdy **jakiekolwiek** własne miasteczko ma `< 30 000` ludzi LUB w prowincji liczba miasteczek+miast `≥ ceil(lokacje_prowincji / 5)` (podwojone przy śr. pop. prowincji `≥ 40 tys.`; `0` przy śr. `< 10 tys.`) |
+| Osada → **Miasteczko** | **`10 000`** *(`5 000–50 000`; zwolnione dla `Rozwijaj najpierw`)* | Blokowane, gdy **jakiekolwiek** własne miasteczko ma `< 30 000` ludzi LUB w prowincji liczba miasteczek+miast `≥ ceil(lokacje_prowincji / 5)` (podwojone przy śr. pop. prowincji `≥ 40 tys.`; `0` przy śr. `< 10 tys.`) |
 | Miasteczko → **Miasto** | **`30 000`** *(czytane dynamicznie, jeśli inny mod obniży próg)* | — |
 | Miasto → **Megalopolis** | **`400 000`** | Tylko stolica jako miasto w ośrodku handlowym |
 

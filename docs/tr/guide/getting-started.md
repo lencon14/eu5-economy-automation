@@ -4,7 +4,7 @@ aside: false
 pageClass: "ea-book ea-ch-start"
 chapterGroup: "Rehber"
 chapterCode: "01"
-chapterLead: "EU5'in ekonomisi elle yönetilemeyecek kadar büyük, körü körüne devredilemeyecek kadar önemli. “Ekonomi Otomatikleştirme” ile neyi devredeceğinizi siz seçersiniz: üretim yöntemleri, kârlı genişletmeler, yollar, pazarlar, kontrol, ticaret, bütçe. Her biri ayrı ayrı açılıp kapanır; para ve geri dönüş sınırlarını siz belirlersiniz. Geri kalan her şey sizde kalır ve modu kapattığınızda aldıklarını geri verir."
+chapterLead: "Yapılar, Üretim Yöntemleri, Pazarlar, Kontrol"
 glanceKey: "getting_started"
 ---
 

@@ -4,11 +4,11 @@ aside: false
 pageClass: "ea-book ea-ch-construction"
 chapterGroup: "Specyfikacja"
 chapterCode: "03"
-chapterLead: "Rozbudowa, nowe budowle, RGO, drogi, ulepszenia, urbanizacja, kanały i nabrzeża."
+chapterLead: "Rozbudowa, nowe budowle, surowce, drogi, ulepszenia, urbanizacja, kanały i nabrzeża."
 glanceKey: "construction"
 ---
 
-# Budowle, budowa i RGO
+# Budowle, budowa i Surowce
 
 <FlowChart kind="buildings" />
 

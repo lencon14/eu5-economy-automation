@@ -5,15 +5,11 @@ pageClass: "ea-book ea-ch-ref-api"
 chapterGroup: "技術リファレンス"
 chapterCode: "R3"
 chapterLead: "互換性と外部 API (v5)"
+refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 5"}, {"cls": "is-on", "text": "define 値の動的読込"}, {"cls": "is-on", "text": "宮廷の自動化対応"}]
 ---
 
 # MOD 互換性と外部 API (v5)
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">bp_api_version = 5</span>
-  <span class="ea-badge is-on">define 値の動的読込</span>
-  <span class="ea-badge is-on">宮廷の自動化対応</span>
-</div>
 
 ## 1. ゲームルール・大型 MOD との互換性
 

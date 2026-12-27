@@ -125,6 +125,7 @@ const filtered = computed(() =>
 
 .ea-table-scroll {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-radius: 14px;
   border: 1px solid var(--ea-border);
   background: var(--ea-surface);
@@ -133,9 +134,14 @@ const filtered = computed(() =>
 
 .ea-matrix-table {
   width: 100%;
+  min-width: 680px;
   border-collapse: collapse;
   font-size: 0.94rem;
   line-height: 1.52;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
 
 .ea-matrix-table th,

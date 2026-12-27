@@ -5,14 +5,11 @@ pageClass: "ea-book ea-ch-ref-diag"
 chapterGroup: "Référence technique"
 chapterCode: "R2"
 chapterLead: "Seuils exacts, valeurs par défaut et diagnostics"
+refBadges: [{"cls": "is-cadence", "text": "Guide de dépannage"}, {"cls": "is-on", "text": "Diagnostic rapide"}]
 ---
 
 # Conditions → Comportement et diagnostics
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">Guide de dépannage</span>
-  <span class="ea-badge is-on">Diagnostic rapide</span>
-</div>
 
 Utilisez ces tableaux pour savoir **pourquoi** le mod a construit, ignoré, fermé ou suspendu un élément.
 

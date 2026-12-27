@@ -414,7 +414,7 @@ export default defineConfig({
               "link": "/pt-BR/guide/overview-and-pm"
             },
             {
-              "text": "Edificações, Construção e RGO",
+              "text": "Edificações, Construção e O.C.R.",
               "link": "/pt-BR/guide/construction"
             },
             {
@@ -431,7 +431,7 @@ export default defineConfig({
           "text": "Sistemas opcionais",
           "items": [
             {
-              "text": "Gabinete",
+              "text": "Conselho de Ministros",
               "link": "/pt-BR/guide/cabinet"
             },
             {
@@ -521,7 +521,7 @@ export default defineConfig({
               "link": "/fr/guide/overview-and-pm"
             },
             {
-              "text": "Bâtiments, Construction & RGO",
+              "text": "Bâtiments, Construction & O.C.R.",
               "link": "/fr/guide/construction"
             },
             {
@@ -538,7 +538,7 @@ export default defineConfig({
           "text": "Systèmes optionnels",
           "items": [
             {
-              "text": "Cabinet",
+              "text": "Conseil",
               "link": "/fr/guide/cabinet"
             },
             {
@@ -628,7 +628,7 @@ export default defineConfig({
               "link": "/de/guide/overview-and-pm"
             },
             {
-              "text": "Gebäude, Neubau & RGOs",
+              "text": "Gebäude, Neubau & RG",
               "link": "/de/guide/construction"
             },
             {
@@ -649,7 +649,7 @@ export default defineConfig({
               "link": "/de/guide/cabinet"
             },
             {
-              "text": "Maritime Präsenz",
+              "text": "Marinepräsenz",
               "link": "/de/guide/navy"
             }
           ]
@@ -842,15 +842,15 @@ export default defineConfig({
               "link": "/ko/guide/overview-and-pm"
             },
             {
-              "text": "건물, 신축 및 RGO",
+              "text": "건물, 신축 및 R.G.O.",
               "link": "/ko/guide/construction"
             },
             {
-              "text": "지배, 시장, 장소 및 도시 특권",
+              "text": "지배, 시장, 지점 및 도시권",
               "link": "/ko/guide/territory"
             },
             {
-              "text": "자금 규칙, 무역 및 운영",
+              "text": "자금 규칙, 교역 및 운영",
               "link": "/ko/guide/economy-and-trade"
             }
           ]
@@ -863,7 +863,7 @@ export default defineConfig({
               "link": "/ko/guide/cabinet"
             },
             {
-              "text": "해양 존재감",
+              "text": "해상 장악력",
               "link": "/ko/guide/navy"
             }
           ]
@@ -949,11 +949,11 @@ export default defineConfig({
               "link": "/pl/guide/overview-and-pm"
             },
             {
-              "text": "Budowle, budowa i RGO",
+              "text": "Budowle, budowa i Surowce",
               "link": "/pl/guide/construction"
             },
             {
-              "text": "Kontrola, rynki, miejsca i prawa",
+              "text": "Kontrola, rynki, lokacje i prawa",
               "link": "/pl/guide/territory"
             },
             {
@@ -1121,7 +1121,7 @@ export default defineConfig({
     "themeConfig": {
       "nav": [
         {
-          "text": "概览",
+          "text": "总览",
           "link": "/zh-CN/guide/getting-started"
         },
         {
@@ -1163,11 +1163,11 @@ export default defineConfig({
               "link": "/zh-CN/guide/overview-and-pm"
             },
             {
-              "text": "建筑、新建与 RGO",
+              "text": "建筑、新建与原产",
               "link": "/zh-CN/guide/construction"
             },
             {
-              "text": "控制力、市场、地点与城市特权",
+              "text": "控制力、市场、地点与城镇特权",
               "link": "/zh-CN/guide/territory"
             },
             {
@@ -1270,11 +1270,11 @@ export default defineConfig({
               "link": "/es/guide/overview-and-pm"
             },
             {
-              "text": "Edificios, Construcción y RGO",
+              "text": "Edificios, Construcción y ORR",
               "link": "/es/guide/construction"
             },
             {
-              "text": "Control, Mercados, Lugares y Derechos",
+              "text": "Control, Mercados, Ubicaciones y Derechos",
               "link": "/es/guide/territory"
             },
             {
@@ -1377,11 +1377,11 @@ export default defineConfig({
               "link": "/tr/guide/overview-and-pm"
             },
             {
-              "text": "Yapılar, Yeni İnşa ve RGO",
+              "text": "Yapılar, Yeni İnşa ve K.T.O.",
               "link": "/tr/guide/construction"
             },
             {
-              "text": "Kontrol, Pazarlar, Bölgeler ve Haklar",
+              "text": "Kontrol, Pazarlar, İller ve Haklar",
               "link": "/tr/guide/territory"
             },
             {
@@ -1398,7 +1398,7 @@ export default defineConfig({
               "link": "/tr/guide/cabinet"
             },
             {
-              "text": "Deniz Varlığı",
+              "text": "Denizlerdeki Varlık",
               "link": "/tr/guide/navy"
             }
           ]

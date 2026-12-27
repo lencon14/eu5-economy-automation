@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
 
 interface StripItem {
@@ -23,8 +23,28 @@ const COLOR_MAP: Array<[string, string]> = [
   ['/reference/api-and-compatibility', 'var(--ea-c-ref-api)'],
 ]
 
-const { theme, frontmatter } = useData()
+const LABELS_BY_LANG: Record<string, string> = {
+  en: 'Chapters',
+  pt: 'Capítulos',
+  fr: 'Chapitres',
+  de: 'Kapitel',
+  ja: '章一覧',
+  ko: '장 목록',
+  pl: 'Rozdziały',
+  ru: 'Главы',
+  zh: '章节',
+  es: 'Capítulos',
+  tr: 'Bölümler',
+}
+
+const { theme, frontmatter, lang } = useData()
 const route = useRoute()
+const stripInner = ref<HTMLElement | null>(null)
+
+const ariaLabel = computed(() => {
+  const code = (lang.value || 'en').slice(0, 2)
+  return LABELS_BY_LANG[code] || 'Chapters'
+})
 
 const isBook = computed(() => {
   const cls = frontmatter.value?.pageClass
@@ -62,11 +82,24 @@ const items = computed<StripItem[]>(() => {
   }
   return out
 })
+
+function scrollActiveIntoView() {
+  if (typeof window === 'undefined' || window.innerWidth >= 768) return
+  nextTick(() => {
+    const activeEl = stripInner.value?.querySelector('.ea-ch-pill.is-active')
+    if (activeEl instanceof HTMLElement) {
+      activeEl.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' as ScrollBehavior })
+    }
+  })
+}
+
+onMounted(scrollActiveIntoView)
+watch(() => route.path, scrollActiveIntoView)
 </script>
 
 <template>
-  <nav v-if="isBook && items.length" class="ea-ch-strip" aria-label="Chapters">
-    <div class="ea-ch-strip-inner">
+  <nav v-if="isBook && items.length" class="ea-ch-strip" :aria-label="ariaLabel">
+    <div ref="stripInner" class="ea-ch-strip-inner">
       <a
         v-for="item in items"
         :key="item.link"
@@ -92,23 +125,23 @@ const items = computed<StripItem[]>(() => {
 .ea-ch-strip-inner {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0.72rem 24px;
+  padding: 0.65rem 24px;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.42rem;
+  gap: 0.38rem;
   align-items: center;
 }
 
 .ea-ch-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.42rem;
-  padding: 0.3rem 0.72rem;
+  gap: 0.38rem;
+  padding: 0.26rem 0.64rem;
   border-radius: 999px;
   border: 1px solid var(--ea-border);
   background: var(--ea-surface);
   color: var(--vp-c-text-2);
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   font-weight: 600;
   line-height: 1.25;
   text-decoration: none;
@@ -129,8 +162,8 @@ const items = computed<StripItem[]>(() => {
 }
 
 .ea-ch-dot {
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.48rem;
+  height: 0.48rem;
   border-radius: 50%;
   background: var(--pill-c);
   flex: none;
@@ -142,11 +175,20 @@ const items = computed<StripItem[]>(() => {
 }
 
 @media (max-width: 767px) {
+  .ea-ch-strip {
+    margin-bottom: 0.5rem;
+  }
+
   .ea-ch-strip-inner {
     flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    padding: 0.62rem 16px;
+    scrollbar-width: none;
+    padding: 0.58rem 12px;
+  }
+
+  .ea-ch-strip-inner::-webkit-scrollbar {
+    display: none;
   }
 }
 </style>

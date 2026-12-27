@@ -4,11 +4,11 @@ aside: false
 pageClass: "ea-book ea-ch-construction"
 chapterGroup: "사양"
 chapterCode: "03"
-chapterLead: "예산 내에서 증축, 신축, RGO, 도로, 업그레이드, 도시화, 운하와 부두를 건설합니다."
+chapterLead: "예산 내에서 증축, 신축, R.G.O., 도로, 업그레이드, 도시화, 운하와 선창을 건설합니다."
 glanceKey: "construction"
 ---
 
-# 건물, 신축 및 RGO
+# 건물, 신축 및 R.G.O.
 
 <FlowChart kind="buildings" />
 

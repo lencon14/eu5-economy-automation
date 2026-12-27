@@ -4,16 +4,12 @@ aside: false
 pageClass: "ea-book ea-ch-ref-cond"
 chapterGroup: "기술 참고 문서"
 chapterCode: "R1"
-chapterLead: "정확한 조건, 계산식, 기준값 및 예외 규칙:"
+chapterLead: "정확한 조건, 계산식, 기준값 및 예외 규칙"
+refBadges: [{"cls": "is-cadence", "text": "코드 검증 사양"}, {"cls": "is-on", "text": "Europa Universalis V 1.4"}, {"cls": "is-cadence", "text": "1–16절 전체 수록"}]
 ---
 
 # 세부 조건, 기준값 및 공식
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">코드 검증 사양</span>
-  <span class="ea-badge is-on">Europa Universalis V 1.4</span>
-  <span class="ea-badge is-cadence">1–16절 전체 수록</span>
-</div>
 
 이 참고 문서는 **경제 자동화(Economy Automation)** 가 내리는 모든 판단을 예측하고 검증할 수 있도록 정확한 관문, 공식, 기본값, 대기 시간 및 예외 규칙을 정리합니다.
 
@@ -146,8 +142,7 @@ best_profit > current_profit + max(0.02, 0.10 × max(|best_profit|, |current_pro
 Rank = (Value / Price)
      × TreasuryFactor
      × ControlFactor
-     × ShortageFactor
-     × EmploymentFactor
+     × (1 + ShortageBonus + EmploymentBonus)
      × GrowFirst
      × WarGoods
      × PipelineSaturation
@@ -159,8 +154,7 @@ Rank = (Value / Price)
 | --- | --- |
 | **TreasuryFactor** | `treasury_share + (1 - treasury_share) × non_treasury_weight`, 여기서 `treasury_share = (profit × control × location_rate) / profit`. 기본 `non_treasury_weight = 100%` (성장), `70%` (균형), `30%` (신중) |
 | **ControlFactor** | `지배의 평가`(기본 `70%`)로 가중: `100%`면 지배를 곱하고 `0%`면 무시 |
-| **ShortageFactor** | `1 + shortage_weight × output_shortage_share` (기본 `0%`) |
-| **EmploymentFactor** | `1 + employment_weight × (eligible_unemployed / max_eligible_this_month)` (기본 `0%`) |
+| **ShortageBonus + EmploymentBonus** | `1 + shortage_weight × output_shortage_share + employment_weight × (eligible_unemployed / max_eligible_this_month)` (기본 각 `0%`; 곱셈이 아닌 덧셈) |
 | **먼저 키울 지점 / 키울 지점** | `× 1.5` |
 | **군수 재화** | 전쟁 중이거나 `전쟁 준비`가 켜져 있을 때, 자국 부대가 쓰고 시장에 부족한 재화를 만드는 건물 `× 1.5` |
 | **PipelineSaturation** | 동일 시장 완화 곡선(`bp_diversity_effects.txt`, 순위 전용): `scale = max(3, floor(market_location_count × 0.02) + 1)`; `factor = max(0.4, scale / (scale + queued_levels))`. 대기 계획이 없는 첫 계획은 `1.0` 유지 |
@@ -173,7 +167,7 @@ Rank = (Value / Price)
 | 유형 | 기본값 | 후보 조건 | 값 공식 | 한도 / 대기 시간 |
 | --- | --- | --- | --- | --- |
 | **검증된 종류 (신축)** | 켜짐 | 흑자·인원 충원·3개월 기록이 있는 건물은(최대 레벨이거나 확장 꺼짐이어도) **같은 시장**의 다른 자국 지점을 해금 (`지배의 평가 > 0`이면 높은 지배 우선 탐색) | `min(proven_profit_per_level, engine_expected_profit)` | 종류·시장당 최대 **3곳** |
-| **시장에서 첫 건물** | 켜짐 | 검증된 종류의 자국 건물이 **0채**인 다른 시장(타국 건물 허용). 검증된 방식으로 산출 부족·투입재 충분 시만 | `min(0.5 × proven_profit_per_level, engine_expected_profit)` | **종류당 1곳**, 전체 **월 3건**; `(시장, 종류)` 완공 후 **3개월 대기** |
+| **시장에서 첫 건물** | 켜짐 | 검증된 종류의 자국 건물이 **0채**인 다른 시장(타국 건물 허용). 검증된 방식으로 산출 부족·투입재 충분 시만 | `0.5 × min(proven_profit_per_level, engine_expected_profit)` | **종류당 1곳**, 전체 **월 3건**; `(시장, 종류)` 완공 후 **3개월 대기** |
 
 ---
 
@@ -215,7 +209,7 @@ Rank = (Value / Price)
 
 | 단계 | 인구 관문 | 비고 |
 | --- | --- | --- |
-| 촌락 정착지 → **소도시** | 없음 | 인구 `30,000` 미만인 자국 소도시가 **하나라도** 있거나, 지방의 소도시+도시 수 `≥ ceil(province_locations / 5)`이면 차단 (지방 평균 인구 `≥ 4만`이면 2배, `< 1만`이면 0) |
+| 촌락 정착지 → **소도시** | **`10,000`** *(`5,000–50,000`; `먼저 키우기` 예외)* | 인구 `30,000` 미만인 자국 소도시가 **하나라도** 있거나, 지방의 소도시+도시 수 `≥ ceil(province_locations / 5)`이면 차단 (지방 평균 인구 `≥ 4만`이면 2배, `< 1만`이면 0) |
 | 소도시 → **도시** | **`30,000`** *(다른 모드가 낮추면 동적 반영)* | — |
 | 도시 → **메갈로폴리스** | **`400,000`** | 시장 거점에 있는 도시인 수도만 해당 |
 
@@ -467,7 +461,7 @@ value          = added_tax_base - upkeep
 | `bp_urb_w_harbor` — 도시화 (항구) | **`2`** | `bp_cycle_effects.txt:533` |
 | `bp_urb_w_flat` — 도시화 (평지 / 지형) | **`0.5`** | `bp_cycle_effects.txt:534` |
 | `bp_urb_w_rgo` — R.G.O. | **`1`** | `bp_cycle_effects.txt:535` |
-| `bp_urb_w_city` — 도시화 (읍 → 도시) | **`2`** | `bp_cycle_effects.txt:536` |
+| `bp_urb_w_city` — 도시화 (소도시 → 도시) | **`2`** | `bp_cycle_effects.txt:536` |
 | `bp_urb_w_prov_food` — 도시화 (주 식량) | **`1.5`** | `bp_cycle_effects.txt:537` |
 | `bp_urb_min_control` — 지배 (최소) | **`40%`** | `bp_cycle_effects.txt:538` |
 | `bp_urb_min_score` — 도시화 (최소 점수) | **`2`** | `bp_cycle_effects.txt:539` |

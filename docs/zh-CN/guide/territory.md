@@ -4,11 +4,11 @@ aside: false
 pageClass: "ea-book ea-ch-territory"
 chapterGroup: "规格说明"
 chapterCode: "04"
-chapterLead: "控制力投资、新建与迁移市场、重点发展地点以及城市特权。"
+chapterLead: "控制力投资、新建与迁移市场、重点发展地点以及城镇特权。"
 glanceKey: "territory"
 ---
 
-# 控制力、市场、地点与城市特权
+# 控制力、市场、地点与城镇特权
 
 <FlowChartOps kind="markets" />
 

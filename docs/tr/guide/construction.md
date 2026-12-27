@@ -4,11 +4,11 @@ aside: false
 pageClass: "ea-book ea-ch-construction"
 chapterGroup: "Spesifikasyon"
 chapterCode: "03"
-chapterLead: "Bütçe içinde büyütme, yeni yapı, RGO, yol, yükseltme, kentleşme, kanal ve iskele."
+chapterLead: "Bütçe içinde büyütme, yeni yapı, K.T.O., yol, yükseltme, şehirleşme, kanal ve iskele."
 glanceKey: "construction"
 ---
 
-# Yapılar, Yeni İnşa ve RGO
+# Yapılar, Yeni İnşa ve K.T.O.
 
 <FlowChart kind="buildings" />
 

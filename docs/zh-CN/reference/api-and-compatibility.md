@@ -5,15 +5,11 @@ pageClass: "ea-book ea-ch-ref-api"
 chapterGroup: "技术参考"
 chapterCode: "R3"
 chapterLead: "兼容性与 API（v5）"
+refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 5"}, {"cls": "is-on", "text": "动态定义读取"}, {"cls": "is-on", "text": "兼容宫廷自动化"}]
 ---
 
 # 模组兼容性与外部 API（v5）
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">bp_api_version = 5</span>
-  <span class="ea-badge is-on">动态定义读取</span>
-  <span class="ea-badge is-on">兼容宫廷自动化</span>
-</div>
 
 ## 1. 动态游戏规则与大型改造兼容性
 

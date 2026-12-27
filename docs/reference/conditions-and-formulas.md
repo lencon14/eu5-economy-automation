@@ -4,16 +4,12 @@ aside: false
 pageClass: "ea-book ea-ch-ref-cond"
 chapterGroup: "Technical Reference"
 chapterCode: "R1"
-chapterLead: "Exact conditions, formulas, thresholds, and edge cases:"
+chapterLead: "Exact conditions, formulas, thresholds, and edge cases"
+refBadges: [{"cls": "is-cadence", "text": "Code-verified specification"}, {"cls": "is-on", "text": "Europa Universalis V 1.4"}, {"cls": "is-cadence", "text": "Covers sections 1–16"}]
 ---
 
 # Exact Conditions, Thresholds & Formulas
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">Code-verified specification</span>
-  <span class="ea-badge is-on">Europa Universalis V 1.4</span>
-  <span class="ea-badge is-cadence">Covers sections 1–16</span>
-</div>
 
 This reference lists the exact gates, formulas, defaults, cooldowns, and exception rules used by **Economy Automation** so you can predict — or verify — every decision the mod makes.
 
@@ -30,7 +26,7 @@ Values such as trade upkeep, minting inflation, market access distance factors, 
 | Loop | Frequency | What it evaluates | Key gating condition |
 | --- | --- | --- | --- |
 | **Monthly full review** | 1st of every month | All enabled steps (PMs, buildings, R.G.O.s, control, markets, roads, upgrades, urbanization, canals/wharfs, public buildings, tariffs, trade orders, market trade, close/subsidize/demolish, balance, credit, Urban Rights, cabinet, navy) | Master switch `Build and improve automatically` is **ON** |
-| **Construction Review (extra)** | Daily (`bp_api_cadence_mode = 1`, default) / On completion (`2`) / Monthly only (`0`) | Ordinary profitable buildings only (never R.G.O.s or long-term projects) | **Days 1–20 only**; `treasury > gold_to_keep + typical_cost` AND `remaining_monthly_budget ≥ typical_cost`. Applies from next month |
+| **Construction Review (extra)** | Daily (`bp_api_cadence_mode = 1`, default) / On completion (`2`) / Monthly only (`0`) | Ordinary profitable buildings only (never R.G.O.s or long-term projects) | **Days 2–20 (after day-1 monthly review)**; `treasury ≥ gold_to_keep + typical_cost` AND `remaining_monthly_budget ≥ typical_cost`. Applies from next month |
 | **Production Methods** | Weekly (every 7 days) + immediately on enable | Working owned buildings, slot by slot | Runs even during debt or war |
 | **War-start maintenance** | Instant (day war starts / joined) | Military maintenance jumps to configured **War** share | Taxes, minting, and court cost still update monthly |
 
@@ -47,6 +43,7 @@ Every monthly review (and immediately when a setting is toggled) switches off th
 | `Overall Balance` | `Balance`, `Automated Minting`, per-estate auto-tax |
 | `Credit Management` | `Credit Management` |
 | `Export Tariffs` | `Tariffs` |
+| `Market Trade` | Per-market `Trade` automation for managed markets |
 | `Cabinet` (`Cabinet` / `Filling Empty Seats`) | `Cabinet` (and `Cabinet Members` while filling seats) |
 | `Shipbuilding` (under Maritime Presence) | `Navy construction` |
 
@@ -60,7 +57,7 @@ Setting **Conditions to Build → What to build** to `Marked` (`bp_api_marked_on
 | **Skipped checks** | Profitability, payback period, input shortage checks, and per-market start caps are **ignored** |
 | **Still enforced** | `Gold to keep`, workers (+ promotion window), monthly budget, and engine construction eligibility |
 | **What is STOPPED** | Unmarked expansions/new buildings, first buildings in a market, control (Bailiffs), markets, roads, urbanization, upgrades, canals/wharfs, public buildings, demolition |
-| **Purpose accounts** | Stop saving; previously reserved account balances are released back to ordinary treasury funds |
+| **Purpose accounts** | Stop saving; previously reserved account balances are released back to ordinary treasury funds *(except the Court Automation account)* |
 | **R.G.O. interaction** | Marked R.G.O.s are built by the mod even if `R.G.O. Expansion` is OFF; vanilla `R.G.O.` and `Auto-Expand R.G.O.` stay OFF |
 | **Grow First** | A rural location marked as Grow First does **not** wait to become a Town |
 | **Unchanged systems** | Production methods, trade, tariffs, trade orders, close/reopen, finances, and automatic Urban Rights continue as configured |
@@ -146,8 +143,7 @@ All candidates that pass the gates are started in descending order of:
 Rank = (Value / Price)
      × TreasuryFactor
      × ControlFactor
-     × ShortageFactor
-     × EmploymentFactor
+     × (1 + ShortageBonus + EmploymentBonus)
      × GrowFirst
      × WarGoods
      × PipelineSaturation
@@ -159,8 +155,7 @@ Rank = (Value / Price)
 | --- | --- |
 | **TreasuryFactor** | `treasury_share + (1 - treasury_share) × non_treasury_weight`, where `treasury_share = (profit × control × location_rate) / profit`. Default `non_treasury_weight = 100%` (Growth), `70%` (Balanced), `30%` (Cautious) |
 | **ControlFactor** | Weighted by `Value of Control` (default `70%`): at `100%`, multiplies by `control`; at `0%`, ignores control |
-| **ShortageFactor** | `1 + shortage_weight × output_shortage_share` (default `0%`) |
-| **EmploymentFactor** | `1 + employment_weight × (eligible_unemployed / max_eligible_this_month)` (default `0%`) |
+| **ShortageBonus + EmploymentBonus** | `1 + shortage_weight × output_shortage_share + employment_weight × (eligible_unemployed / max_eligible_this_month)` (default `0%` each; additive, not multiplied) |
 | **GrowFirst / Places to Grow** | `× 1.5` |
 | **WarGoods** | `× 1.5` when at war **or** `War Preparation` is ON, for buildings making a good used by your units that is short in the market |
 | **PipelineSaturation** | Soft same-market curve (`bp_diversity_effects.txt`, rank-only): `scale = max(3, floor(market_location_count × 0.02) + 1)`; `factor = max(0.4, scale / (scale + queued_levels))`. First project with no queued pipeline keeps `1.0` |
@@ -173,7 +168,7 @@ Rank = (Value / Price)
 | Type | Default | Candidate rule | Value formula | Limit / Cooldown |
 | --- | --- | --- | --- | --- |
 | **Proven types (New Buildings)** | ON | Any profitable, full-staff building with 3m records in a market (even at max level or expansion OFF) unlocks other owned locations in the **same market** (highest control searched first when control weight `> 0`) | `min(proven_profit_per_level, engine_expected_profit)` | Up to **3 other locations** per type per market |
-| **First building in a market** | ON | Proven type becomes candidate in **another market** where you own **0** of that type (foreign buildings allowed), only if output is short and inputs suffice with the proven PM | `min(0.5 × proven_profit_per_level, engine_expected_profit)` | **1 place/type**, **3/month** total; **3-month cooldown** after completion per `(market, type)` |
+| **First building in a market** | ON | Proven type becomes candidate in **another market** where you own **0** of that type (foreign buildings allowed), only if output is short and inputs suffice with the proven PM | `0.5 × min(proven_profit_per_level, engine_expected_profit)` | **1 place/type**, **3/month** total; **3-month cooldown** after completion per `(market, type)` |
 
 ---
 
@@ -215,7 +210,7 @@ Highest level first; **not valued by profit**. Starts only if cost fits above `g
 
 | Step | Population gate | Notes |
 | --- | --- | --- |
-| Rural → **Town** | None | Blocked if **any** owned Town is below `30,000` people, OR province Towns+Cities `≥ ceil(province_locations / 5)` (doubled when province avg pop `≥ 40k`; `0` when avg pop `< 10k`) |
+| Rural → **Town** | **`10,000`** *(`5,000–50,000`; `Grow First` exempt)* | Blocked if **any** owned Town is below `30,000` people, OR province Towns+Cities `≥ ceil(province_locations / 5)` (doubled when province avg pop `≥ 40k`; `0` when avg pop `< 10k`) |
 | Town → **City** | **`30,000`** *(read dynamically if another mod lowers it)* | — |
 | City → **Megalopolis** | **`400,000`** | Capital acting as City at Market Center only |
 

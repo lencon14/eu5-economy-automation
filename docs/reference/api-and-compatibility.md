@@ -5,15 +5,11 @@ pageClass: "ea-book ea-ch-ref-api"
 chapterGroup: "Technical Reference"
 chapterCode: "R3"
 chapterLead: "Compatibility & API (v5)"
+refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 5"}, {"cls": "is-on", "text": "Dynamic define reading"}, {"cls": "is-on", "text": "Court Automation ready"}]
 ---
 
 # Mod Compatibility & External API (v5)
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">bp_api_version = 5</span>
-  <span class="ea-badge is-on">Dynamic define reading</span>
-  <span class="ea-badge is-on">Court Automation ready</span>
-</div>
 
 ## 1. Dynamic Game-Rule & Overhaul Compatibility
 

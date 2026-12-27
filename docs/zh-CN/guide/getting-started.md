@@ -4,7 +4,7 @@ aside: false
 pageClass: "ea-book ea-ch-start"
 chapterGroup: "指南"
 chapterCode: "01"
-chapterLead: "EU5的经济太庞大，无法全靠手动打理；又太重要，不能盲目交出去。“经济自动操作”让你自己选择交给它什么：生产方式、盈利的扩建、道路、市场、控制力、贸易、预算——每一项都能单独开关，资金与回本的限度也由你决定。其余的一切仍归你掌控；关闭本模组，它接手的东西都会交还给你。"
+chapterLead: "建筑、生产方式、市场、控制力"
 glanceKey: "getting_started"
 ---
 
@@ -41,7 +41,7 @@ EU5的经济太庞大，无法全靠手动打理；又太重要，不能盲目�
 - <strong>内阁（默认关闭）：</strong>从 81 种内阁行动中按你的顺序选择最多 20 项，分配给交给它的席位，为每项工作挑选最合适的成员，也可以填补空缺席位。每个席位由谁决定，你可以分别设置。
 - <strong>海上存在（默认关闭）：</strong>显示哪些海域需要更多舰船来提高控制力和贸易。只对你委托的舰队，并按你开启的项目：派去巡逻、任命海军将领、升级舰船，并在资金和水手上限内建造新舰。<strong>为设置巡逻和订造舰船，游戏的“目标”或征募面板会自动打开几秒钟。</strong>如果这对你造成困扰，请不要开启这些项目。
 
-<ZoomShot src="/screenshots/overview_simp_chinese.jpg" alt="设置窗口概览页" caption="设置窗口概览页" />
+<ZoomShot src="/screenshots/overview_simp_chinese.jpg" alt="设置窗口总览页" caption="设置窗口总览页" />
 
 ## 可以设置的内容
 

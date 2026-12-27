@@ -5,14 +5,11 @@ pageClass: "ea-book ea-ch-ref-diag"
 chapterGroup: "Dokumentacja techniczna"
 chapterCode: "R2"
 chapterLead: "Dokładne progi, domyślne wartości i diagnostyka"
+refBadges: [{"cls": "is-cadence", "text": "Tabela diagnostyczna"}, {"cls": "is-on", "text": "Szybkie rozpoznanie"}]
 ---
 
 # Warunek → zachowanie i diagnostyka
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">Tabela diagnostyczna</span>
-  <span class="ea-badge is-on">Szybkie rozpoznanie</span>
-</div>
 
 Skorzystaj z tych tabel, gdy chcesz wiedzieć, **dlaczego** mod coś zbudował, pominął, zamknął albo wstrzymał.
 

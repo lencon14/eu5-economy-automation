@@ -24,7 +24,7 @@ features:
     details: "Troca semanal para métodos de produção mais lucrativos por espaço, respeitando a escassez."
     link: "/pt-BR/guide/overview-and-pm"
   - title: "Ampliação de edificações"
-    details: "Expansões, novas edificações, RGO, estradas, melhorias, urbanização, canais e cais."
+    details: "Expansões, novas edificações, O.C.R., estradas, melhorias, urbanização, canais e desembarcadouros."
     link: "/pt-BR/guide/construction"
   - title: "Novos mercados e realocação (desligados por padrão)"
     details: "Investimento em controle, novos mercados e mudança, locais prioritários e direitos urbanos."

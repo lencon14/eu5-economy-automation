@@ -4,16 +4,12 @@ aside: false
 pageClass: "ea-book ea-ch-ref-cond"
 chapterGroup: "Referencia técnica"
 chapterCode: "R1"
-chapterLead: "Condiciones exactas, fórmulas, umbrales y casos límite:"
+chapterLead: "Condiciones exactas, fórmulas, umbrales y casos límite"
+refBadges: [{"cls": "is-cadence", "text": "Especificación verificada en código"}, {"cls": "is-on", "text": "Europa Universalis V 1.4"}, {"cls": "is-cadence", "text": "Cubre las secciones 1–16"}]
 ---
 
 # Condiciones exactas, umbrales y fórmulas
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">Especificación verificada en código</span>
-  <span class="ea-badge is-on">Europa Universalis V 1.4</span>
-  <span class="ea-badge is-cadence">Cubre las secciones 1–16</span>
-</div>
 
 Esta referencia reúne las comprobaciones exactas, fórmulas, valores por defecto, tiempos de espera y excepciones de **Automatización de la economía** para que puedas prever —o comprobar— cada decisión del mod.
 
@@ -146,8 +142,7 @@ Todos los candidatos que pasan las comprobaciones se inician en orden descendent
 Orden = (Valor / Precio)
       × FactorTesorería
       × FactorControl
-      × FactorEscasez
-      × FactorEmpleo
+      × (1 + BonoEscasez + BonoEmpleo)
       × DesarrollarPrimero
       × BienesGuerra
       × SaturaciónCola
@@ -159,8 +154,7 @@ Orden = (Valor / Precio)
 | --- | --- |
 | **FactorTesorería** | `parte_tesorería + (1 - parte_tesorería) × peso_no_tesorería`, donde `parte_tesorería = (beneficio × control × tasa_ubicación) / beneficio`. Por defecto `peso_no_tesorería = 100%` (Crecimiento), `70%` (Equilibrado), `30%` (Prudente) |
 | **FactorControl** | Ponderado por `Valor del control` (por defecto `70%`): en `100%` multiplica por `control`; en `0%` ignora el control |
-| **FactorEscasez** | `1 + peso_escasez × proporción_escasez_producto` (por defecto `0%`) |
-| **FactorEmpleo** | `1 + peso_empleo × (desempleados_aptos / máximo_apto_del_mes)` (por defecto `0%`) |
+| **BonoEscasez + BonoEmpleo** | `1 + peso_escasez × proporción_escasez_producto + peso_empleo × (desempleados_aptos / máximo_apto_del_mes)` (por defecto `0%` cada uno; aditivos) |
 | **Desarrollar primero / a desarrollar** | `× 1.5` |
 | **BienesGuerra** | `× 1.5` en guerra **o** con `Preparación para la guerra` activa, para edificios que producen bienes usados por tus unidades que escasean en el mercado |
 | **SaturaciónCola** | Curva suave en el mismo mercado (`bp_diversity_effects.txt`, solo orden): `escala = max(3, floor(ubicaciones_mercado × 0.02) + 1)`; `factor = max(0.4, escala / (escala + niveles_en_cola))`. El primer proyecto sin cola mantiene `1.0` |
@@ -173,7 +167,7 @@ Orden = (Valor / Precio)
 | Tipo | Inicio | Regla de candidato | Fórmula de valor | Límite / espera |
 | --- | --- | --- | --- | --- |
 | **Tipos probados (Edificios nuevos)** | SÍ | Cualquier edificio rentable, al completo y con 3 m de registros en un mercado (incluso al nivel máx. o con ampliación desactivada) habilita otras ubicaciones propias en el **mismo mercado** (mayor control primero si peso de control `> 0`) | `min(beneficio_probado_por_nivel, beneficio_esperado_motor)` | Hasta **3 otras ubicaciones** por tipo y mercado |
-| **Primer edificio en un mercado** | SÍ | Un tipo probado pasa a ser candidato en **otro mercado** donde posees **0** de ese tipo (no importan los extranjeros), solo si su producto escasea y los insumos bastan con el MP probado | `min(0.5 × beneficio_probado_por_nivel, beneficio_esperado_motor)` | **1 lugar/tipo**, **3/mes** en total; **3 meses de espera** tras terminar por `(mercado, tipo)` |
+| **Primer edificio en un mercado** | SÍ | Un tipo probado pasa a ser candidato en **otro mercado** donde posees **0** de ese tipo (no importan los extranjeros), solo si su producto escasea y los insumos bastan con el MP probado | `0.5 × min(beneficio_probado_por_nivel, beneficio_esperado_motor)` | **1 lugar/tipo**, **3/mes** en total; **3 meses de espera** tras terminar por `(mercado, tipo)` |
 
 ---
 
@@ -215,7 +209,7 @@ Nivel más alto primero; **no se valoran por beneficio**. Solo se inician si el 
 
 | Paso | Umbral de población | Notas |
 | --- | --- | --- |
-| Rural → **Pueblo** | Ninguno | Se bloquea si **algún** Pueblo propio tiene menos de `30,000` hab., O si los Pueblos+Ciudades de la provincia son `≥ ceil(ubicaciones_provincia / 5)` (el doble con media `≥ 40k`; `0` si media `< 10k`) |
+| Rural → **Pueblo** | **`10,000`** *(`5,000–50,000`; exento para `Desarrollar primero`)* | Se bloquea si **algún** Pueblo propio tiene menos de `30,000` hab., O si los Pueblos+Ciudades de la provincia son `≥ ceil(ubicaciones_provincia / 5)` (el doble con media `≥ 40k`; `0` si media `< 10k`) |
 | Pueblo → **Ciudad** | **`30,000`** *(se lee dinámicamente si otro mod lo reduce)* | — |
 | Ciudad → **Megalópolis** | **`400,000`** | Capital como Ciudad en el centro mercantil |
 
@@ -467,17 +461,17 @@ Extraído directamente del código activo del MOD.
 | `bp_urb_w_harbor` — Urbanización (puerto) | **`2`** | `bp_cycle_effects.txt:533` |
 | `bp_urb_w_flat` — Urbanización (llanura / terreno) | **`0.5`** | `bp_cycle_effects.txt:534` |
 | `bp_urb_w_rgo` — ORR | **`1`** | `bp_cycle_effects.txt:535` |
-| `bp_urb_w_city` — Urbanización (Villa → Ciudad) | **`2`** | `bp_cycle_effects.txt:536` |
+| `bp_urb_w_city` — Urbanización (Pueblo → Ciudad) | **`2`** | `bp_cycle_effects.txt:536` |
 | `bp_urb_w_prov_food` — Urbanización (comida de provincia) | **`1.5`** | `bp_cycle_effects.txt:537` |
 | `bp_urb_min_control` — Control (mín.) | **`40%`** | `bp_cycle_effects.txt:538` |
 | `bp_urb_min_score` — Urbanización (punt. mín.) | **`2`** | `bp_cycle_effects.txt:539` |
-| `road_cost_flat` — Proximidad (camino llano) | **`16.0`** | `bp_cycle_effects.txt:516` |
-| `road_cost_plateau` — Proximidad (camino meseta) | **`18.3`** | `bp_cycle_effects.txt:516` |
+| `road_cost_flat` — Proximidad (carretera llana) | **`16.0`** | `bp_cycle_effects.txt:516` |
+| `road_cost_plateau` — Proximidad (carretera meseta) | **`18.3`** | `bp_cycle_effects.txt:516` |
 | `road_cost_hills` — Proximidad (colinas / humedales) | **`21.3`** | `bp_cycle_effects.txt:516` |
 | `road_cost_mountains` — Proximidad (montañas) | **`32.0`** | `bp_cycle_effects.txt:516` |
-| `bp_road_access_max` — Acceso mercantil (máx. camino) | **`75%`** | `bp_cycle_effects.txt:509` |
-| `bp_road_gain_min` — Proximidad (ganancia mín. camino) | **`1`** | `bp_cycle_effects.txt:517` |
-| `bp_road_budget_min` — Tesorería (mín. camino sin cuenta) | **`100`** | `bp_cycle_effects.txt:520` |
+| `bp_road_access_max` — Acceso mercantil (máx. carretera) | **`75%`** | `bp_cycle_effects.txt:509` |
+| `bp_road_gain_min` — Proximidad (ganancia mín. carretera) | **`1`** | `bp_cycle_effects.txt:517` |
+| `bp_road_budget_min` — Tesorería (mín. carretera sin cuenta) | **`100`** | `bp_cycle_effects.txt:520` |
 | `div_scale_coeff` — Edificios (coef. saturación) | **`0.02`** | `bp_diversity_effects.txt:82` |
 | `div_scale_min` — Edificios (escala mín. saturación) | **`3`** | `bp_diversity_effects.txt:83` |
 | `div_factor_min` — Edificios (suelo saturación) | **`0.4`** | `bp_diversity_effects.txt:101` |

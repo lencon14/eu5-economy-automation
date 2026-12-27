@@ -8,7 +8,7 @@ chapterLead: "Jusqu'à 20 actions ordonnées pour les sièges confiés et rempla
 glanceKey: "cabinet"
 ---
 
-# Cabinet
+# Conseil
 
 <FlowChartOps kind="cabinet" />
 

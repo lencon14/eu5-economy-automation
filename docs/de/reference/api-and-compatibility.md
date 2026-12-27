@@ -5,15 +5,11 @@ pageClass: "ea-book ea-ch-ref-api"
 chapterGroup: "Technische Referenz"
 chapterCode: "R3"
 chapterLead: "Kompatibilität & API (v5)"
+refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 5"}, {"cls": "is-on", "text": "Dynamische Defines"}, {"cls": "is-on", "text": "Bereit für Hofautomatik"}]
 ---
 
 # Mod-Kompatibilität & externe API (v5)
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">bp_api_version = 5</span>
-  <span class="ea-badge is-on">Dynamische Defines</span>
-  <span class="ea-badge is-on">Bereit für Hofautomatik</span>
-</div>
 
 ## 1. Dynamische Spielregeln & Overhaul-Kompatibilität
 

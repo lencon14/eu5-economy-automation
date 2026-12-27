@@ -9,7 +9,7 @@ chapterLead: "Genel bakış sayfası"
 
 # Ayarlar Penceresi ve Listeler
 
-<ShotShowcase spec-lang="turkish" :tabs='[{"id": "overview", "label": "Genel Bakış", "caption": "Genel bakış sayfası", "file": "overview_turkish.jpg"}, {"id": "buildings", "label": "Yapılar", "caption": "Yapılar sayfası", "file": "buildings_turkish.jpg"}, {"id": "trade", "label": "Ticaret", "caption": "Ticaret sayfası", "file": "trade_turkish.jpg"}, {"id": "navy", "label": "Deniz Varlığı", "caption": "Deniz varlığı sayfası", "file": "navy_turkish.jpg"}]' />
+<ShotShowcase spec-lang="turkish" :tabs='[{"id": "overview", "label": "Genel Bakış", "caption": "Genel bakış sayfası", "file": "overview_turkish.jpg"}, {"id": "buildings", "label": "Yapılar", "caption": "Yapılar sayfası", "file": "buildings_turkish.jpg"}, {"id": "trade", "label": "Ticaret", "caption": "Ticaret sayfası", "file": "trade_turkish.jpg"}, {"id": "navy", "label": "Denizlerdeki Varlık", "caption": "Denizlerdeki varlık sayfası", "file": "navy_turkish.jpg"}]' />
 
 <TemplateCards />
 

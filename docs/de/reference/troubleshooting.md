@@ -5,14 +5,11 @@ pageClass: "ea-book ea-ch-ref-diag"
 chapterGroup: "Technische Referenz"
 chapterCode: "R2"
 chapterLead: "Genaue Grenzen, Standardwerte & Diagnose"
+refBadges: [{"cls": "is-cadence", "text": "Fehlerbehebung"}, {"cls": "is-on", "text": "Schnelldiagnose"}]
 ---
 
 # Bedingung → Verhalten & Diagnose
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">Fehlerbehebung</span>
-  <span class="ea-badge is-on">Schnelldiagnose</span>
-</div>
 
 Nutzen Sie diese Tabellen, wenn Sie wissen möchten, **warum** der Mod ein Gebäude gebaut, übersprungen, geschlossen oder pausiert hat.
 

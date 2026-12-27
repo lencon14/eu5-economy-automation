@@ -5,15 +5,11 @@ pageClass: "ea-book ea-ch-ref-api"
 chapterGroup: "Referencia técnica"
 chapterCode: "R3"
 chapterLead: "Compatibilidad y API (v5)"
+refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 5"}, {"cls": "is-on", "text": "Lectura dinámica de reglas"}, {"cls": "is-on", "text": "Integración con Corte"}]
 ---
 
 # Compatibilidad entre mods y API externa (v5)
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">bp_api_version = 5</span>
-  <span class="ea-badge is-on">Lectura dinámica de reglas</span>
-  <span class="ea-badge is-on">Integración con Corte</span>
-</div>
 
 ## 1. Compatibilidad con reglas dinámicas y mods grandes
 

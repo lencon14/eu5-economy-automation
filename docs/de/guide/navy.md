@@ -4,11 +4,11 @@ aside: false
 pageClass: "ea-book ea-ch-navy"
 chapterGroup: "Optionale Systeme"
 chapterCode: "08"
-chapterLead: "Planung maritimer Präsenz, übertragene Patrouillen, Admiräle, Upgrades und Schiffbau."
+chapterLead: "Planung der Marinepräsenz, übertragene Patrouillen, Admiräle, Upgrades und Schiffbau."
 glanceKey: "navy"
 ---
 
-# Maritime Präsenz
+# Marinepräsenz
 
 ::: warning Hinweis zur Fensterautomatik
 Patrouillen und Schiffbau öffnen und schließen für einige Sekunden automatisch das Fenster „Ziele“ oder die Rekrutierung. Lassen Sie beides **AUS**, falls Sie das stört.
@@ -28,7 +28,7 @@ Patrouillen und Schiffbau öffnen und schließen für einige Sekunden automatisc
 | **Min. Marineunterhalt (Patr.)** | `100%` | Im Frieden bei aktiven Patrouillen & Mod-Unterhalt |
 | **Krieg / Kriegsvorbereitung** | Alles pausiert | Zieht Mod-Patrouillen ab; pausiert Bau, Aufw., Admiräle |
 
-<ZoomShot src="/screenshots/navy_german.jpg" alt="Seite Maritime Präsenz" caption="Seite Maritime Präsenz" />
+<ZoomShot src="/screenshots/navy_german.jpg" alt="Seite Marinepräsenz" caption="Seite Marinepräsenz" />
 
 ::: tip Technische Referenz
 Genaue Bedingungen, Formeln, Schwellenwerte und Sonderfälle: [Marinepräsenz-Ziele, Abnutzung & Grenzen](/de/reference/conditions-and-formulas#optional-systems) · [Diagnose & Fehlerbehebung](/de/reference/troubleshooting) · [Kompatibilität & API (v5)](/de/reference/api-and-compatibility)

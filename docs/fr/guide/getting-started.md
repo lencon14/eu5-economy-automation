@@ -4,7 +4,7 @@ aside: false
 pageClass: "ea-book ea-ch-start"
 chapterGroup: "Guide"
 chapterCode: "01"
-chapterLead: "L'économie d'EU5 est trop vaste pour la gérer à la main, trop importante pour la confier à l'aveugle. « Automatisation de l'économie » vous laisse choisir quoi déléguer : techniques de production, agrandissements rentables, routes, marchés, contrôle, commerce, budget — chacun activable à part, avec vos limites de dépense et d'amortissement. Le reste est à vous ; désactivé, le mod rend ce qu'il a pris."
+chapterLead: "Bâtiments, Techniques de production, Marchés, Contrôle"
 glanceKey: "getting_started"
 ---
 

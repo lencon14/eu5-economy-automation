@@ -5,15 +5,11 @@ pageClass: "ea-book ea-ch-ref-api"
 chapterGroup: "Referência Técnica"
 chapterCode: "R3"
 chapterLead: "Compatibilidade e API (v5)"
+refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 5"}, {"cls": "is-on", "text": "Leitura dinâmica de defines"}, {"cls": "is-on", "text": "Pronto para Automação da Corte"}]
 ---
 
 # Compatibilidade com Mods e API Externa (v5)
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">bp_api_version = 5</span>
-  <span class="ea-badge is-on">Leitura dinâmica de defines</span>
-  <span class="ea-badge is-on">Pronto para Automação da Corte</span>
-</div>
 
 ## 1. Compatibilidade com Regras Dinâmicas e Overhauls
 

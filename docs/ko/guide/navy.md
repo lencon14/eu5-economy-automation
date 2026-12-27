@@ -4,11 +4,11 @@ aside: false
 pageClass: "ea-book ea-ch-navy"
 chapterGroup: "선택 기능"
 chapterCode: "08"
-chapterLead: "해양 존재감 계획, 위임 함대 순찰, 제독 임명, 함선 업그레이드 및 건조."
+chapterLead: "해상 장악력 계획, 위임 함대 순찰, 제독 임명, 함선 업그레이드 및 건조."
 glanceKey: "navy"
 ---
 
-# 해양 존재감
+# 해상 장악력
 
 ::: warning 화면 자동 열림 안내
 순찰 생성과 함선 건조를 위해 게임의 목표 화면이나 모집 화면이 몇 초간 저절로 열렸다 닫힙니다. 플레이에 방해가 되면 순찰과 조선을 **꺼짐** 상태로 두십시오.
@@ -28,7 +28,7 @@ glanceKey: "navy"
 | **순찰 최소 해상군 유지비** | `100%` | 평시 순찰 중이며 군 유지비를 모드가 정할 때 |
 | **전쟁 / 전쟁 준비** | 전체 일시 중단 | 모드 순찰에서 제외; 건조·업글·제독 중단 |
 
-<ZoomShot src="/screenshots/navy_korean.jpg" alt="해양 존재감 페이지" caption="해양 존재감 페이지" />
+<ZoomShot src="/screenshots/navy_korean.jpg" alt="해상 장악력 페이지" caption="해상 장악력 페이지" />
 
 ::: tip 기술 참고 문서
 정확한 조건, 계산식, 기준값 및 예외 규칙: [해상 장악력 목표, 손상 및 한도](/ko/reference/conditions-and-formulas#optional-systems) · [진단 및 문제 해결](/ko/reference/troubleshooting) · [호환성 및 API (v5)](/ko/reference/api-and-compatibility)

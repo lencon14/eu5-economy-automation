@@ -4,16 +4,12 @@ aside: false
 pageClass: "ea-book ea-ch-ref-cond"
 chapterGroup: "技术参考"
 chapterCode: "R1"
-chapterLead: "精确条件、公式、阈值与边界情况："
+chapterLead: "精确条件、公式、阈值与边界情况"
+refBadges: [{"cls": "is-cadence", "text": "代码验证规格"}, {"cls": "is-on", "text": "Europa Universalis V 1.4"}, {"cls": "is-cadence", "text": "涵盖第 1–16 节"}]
 ---
 
 # 精确条件、阈值与公式
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">代码验证规格</span>
-  <span class="ea-badge is-on">Europa Universalis V 1.4</span>
-  <span class="ea-badge is-cadence">涵盖第 1–16 节</span>
-</div>
 
 本参考页列出**经济自动操作**使用的精确门槛、公式、默认值、冷却时间与例外规则，方便你预测或核实模组的每一项决策。
 
@@ -146,8 +142,7 @@ best_profit > current_profit + max(0.02, 0.10 × max(|best_profit|, |current_pro
 Rank = (Value / Price)
      × TreasuryFactor
      × ControlFactor
-     × ShortageFactor
-     × EmploymentFactor
+     × (1 + ShortageBonus + EmploymentBonus)
      × GrowFirst
      × WarGoods
      × PipelineSaturation
@@ -159,8 +154,7 @@ Rank = (Value / Price)
 | --- | --- |
 | **TreasuryFactor** | `treasury_share + (1 - treasury_share) × non_treasury_weight`，其中 `treasury_share = (profit × control × location_rate) / profit`。默认 `non_treasury_weight = 100%`（成长）、`70%`（均衡）、`30%`（稳健） |
 | **ControlFactor** | 按 `控制力的权重`（默认 `70%`）加权：为 `100%` 时乘以 `control`；为 `0%` 时忽略控制力 |
-| **ShortageFactor** | `1 + shortage_weight × output_shortage_share`（默认 `0%`） |
-| **EmploymentFactor** | `1 + employment_weight × (eligible_unemployed / max_eligible_this_month)`（默认 `0%`） |
+| **ShortageBonus + EmploymentBonus** | `1 + shortage_weight × output_shortage_share + employment_weight × (eligible_unemployed / max_eligible_this_month)`（默认各 `0%`；相加而非相乘） |
 | **GrowFirst / Places to Grow** | `× 1.5` |
 | **WarGoods** | 战争期间**或**开启 `备战` 时，对生产本国单位所用且市场短缺商品的建筑 `× 1.5` |
 | **PipelineSaturation** | 同市场软性排队曲线（`bp_diversity_effects.txt`，仅影响排名）：`scale = max(3, floor(market_location_count × 0.02) + 1)`；`factor = max(0.4, scale / (scale + queued_levels))`。无在建排队的首个项目保持 `1.0` |
@@ -173,7 +167,7 @@ Rank = (Value / Price)
 | 类型 | 默认 | 候选规则 | 价值公式 | 上限 / 冷却 |
 | --- | --- | --- | --- | --- |
 | **已验证的类型（新建）** | 开 | 市场中任何盈利、满员且有 3 个月记录的建筑（即使已达上限或扩建已关），都会解锁**同一市场**内其他本国地点（控制力权重 `> 0` 时优先高控制力） | `min(proven_profit_per_level, engine_expected_profit)` | 每类型每市场最多另外 **3 处地点** |
-| **市场中的第一座建筑** | 开 | 已验证类型成为本国拥有 **0 座**该类型的**其他市场**候选（允许有他国同类建筑），前提是按已验证方式产出短缺且投入充足 | `min(0.5 × proven_profit_per_level, engine_expected_profit)` | **每类型 1 处**、全局**每月 3 项**；同 `(market, type)` 完工后 **3 个月冷却** |
+| **市场中的第一座建筑** | 开 | 已验证类型成为本国拥有 **0 座**该类型的**其他市场**候选（允许有他国同类建筑），前提是按已验证方式产出短缺且投入充足 | `0.5 × min(proven_profit_per_level, engine_expected_profit)` | **每类型 1 处**、全局**每月 3 项**；同 `(market, type)` 完工后 **3 个月冷却** |
 
 ---
 
@@ -215,7 +209,7 @@ Rank = (Value / Price)
 
 | 阶梯 | 人口门槛 | 说明 |
 | --- | --- | --- |
-| 乡村 → **集镇** | 无 | 若存在**任意**人口低于 `30,000` 的本国集镇，或本省集镇+城市 `≥ ceil(省份地点数 / 5)`（省平均人口 `≥ 4 万` 时加倍；`< 1 万` 时为 `0`），则阻止建立新集镇 |
+| 乡村 → **集镇** | **`10,000`** *（`5,000–50,000`；“优先发展”豁免）* | 若存在**任意**人口低于 `30,000` 的本国集镇，或本省集镇+城市 `≥ ceil(省份地点数 / 5)`（省平均人口 `≥ 4 万` 时加倍；`< 1 万` 时为 `0`），则阻止建立新集镇 |
 | 集镇 → **城市** | **`30,000`** *（其他模组降低时动态适配）* | — |
 | 城市 → **大都市** | **`400,000`** | 仅限位于市场中心的首都城市 |
 
@@ -467,7 +461,7 @@ value          = added_tax_base - upkeep
 | `bp_urb_w_harbor` — 城市化（港口） | **`2`** | `bp_cycle_effects.txt:533` |
 | `bp_urb_w_flat` — 城市化（平地 / 地形） | **`0.5`** | `bp_cycle_effects.txt:534` |
 | `bp_urb_w_rgo` — 原产 | **`1`** | `bp_cycle_effects.txt:535` |
-| `bp_urb_w_city` — 城市化（城镇→城市） | **`2`** | `bp_cycle_effects.txt:536` |
+| `bp_urb_w_city` — 城市化（集镇→城市） | **`2`** | `bp_cycle_effects.txt:536` |
 | `bp_urb_w_prov_food` — 城市化（省份粮食） | **`1.5`** | `bp_cycle_effects.txt:537` |
 | `bp_urb_min_control` — 控制力（下限） | **`40%`** | `bp_cycle_effects.txt:538` |
 | `bp_urb_min_score` — 城市化（最低分） | **`2`** | `bp_cycle_effects.txt:539` |

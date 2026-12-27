@@ -4,7 +4,7 @@ aside: false
 pageClass: "ea-book ea-ch-start"
 chapterGroup: "Guide"
 chapterCode: "01"
-chapterLead: "EU5's economy is too big to run by hand, and too important to hand over blindly. Economy Automation lets you choose what to delegate: production methods, profitable expansions, roads, markets, control, trade, the budget — each one on or off, with your own limits on money and payback. Everything else stays yours, and switching the mod off gives back what it took."
+chapterLead: "Buildings, Production Methods, Markets, Control"
 glanceKey: "getting_started"
 ---
 

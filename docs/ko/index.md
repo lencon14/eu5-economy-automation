@@ -24,19 +24,19 @@ features:
     details: "매주 슬롯별로 부족한 투입재를 피하면서 더 수익성 높은 생산 방식으로 전환합니다."
     link: "/ko/guide/overview-and-pm"
   - title: "건물 확장"
-    details: "예산 내에서 증축, 신축, RGO, 도로, 업그레이드, 도시화, 운하와 부두를 건설합니다."
+    details: "예산 내에서 증축, 신축, R.G.O., 도로, 업그레이드, 도시화, 운하와 선창을 건설합니다."
     link: "/ko/guide/construction"
   - title: "새 시장과 시장 이전 (기본값은 꺼짐)"
-    details: "지배 투자, 시장 신설과 이전, 집중 육성 장소 및 도시 특권."
+    details: "지배 투자, 시장 신설과 이전, 집중 육성 지점 및 도시권."
     link: "/ko/guide/territory"
   - title: "교역·가동·재정 (기본값은 켜짐)"
-    details: "월간 예산과 목적별 계좌, 부채·전쟁 제한, 관세, 무역, 폐쇄·보조금, 재정 관리."
+    details: "월간 예산과 목적별 계좌, 부채·전쟁 제한, 관세, 교역, 폐쇄·보조금, 재정 관리."
     link: "/ko/guide/economy-and-trade"
   - title: "내각(처음에는 꺼짐)"
     details: "위임한 좌석에 최대 20개의 내각 행동을 순서대로 배정하고 공석을 채웁니다."
     link: "/ko/guide/cabinet"
   - title: "해상 장악력(처음에는 꺼짐)"
-    details: "해양 존재감 계획, 위임 함대 순찰, 제독 임명, 함선 업그레이드 및 건조."
+    details: "해상 장악력 계획, 위임 함대 순찰, 제독 임명, 함선 업그레이드 및 건조."
     link: "/ko/guide/navy"
 ---
 
@@ -53,7 +53,7 @@ features:
     spec-lang="korean"
     heading="설정 창 살펴보기"
     subtitle="탭을 클릭해 게임 내 화면을 확인하고, 이미지를 클릭해 전체 화면으로 확대하세요."
-    :tabs='[{"id": "overview", "label": "개요", "caption": "설정 창 개요 페이지", "file": "overview_korean.jpg"}, {"id": "buildings", "label": "건물", "caption": "건물 페이지", "file": "buildings_korean.jpg"}, {"id": "trade", "label": "무역", "caption": "무역 페이지", "file": "trade_korean.jpg"}, {"id": "navy", "label": "해양 존재감", "caption": "해양 존재감 페이지", "file": "navy_korean.jpg"}]'
+    :tabs='[{"id": "overview", "label": "개요", "caption": "설정 창 개요 페이지", "file": "overview_korean.jpg"}, {"id": "buildings", "label": "건물", "caption": "건물 페이지", "file": "buildings_korean.jpg"}, {"id": "trade", "label": "교역", "caption": "교역 페이지", "file": "trade_korean.jpg"}, {"id": "navy", "label": "해상 장악력", "caption": "해상 장악력 페이지", "file": "navy_korean.jpg"}]'
   />
 </div>
 

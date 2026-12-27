@@ -4,11 +4,11 @@ aside: false
 pageClass: "ea-book ea-ch-territory"
 chapterGroup: "Specyfikacja"
 chapterCode: "04"
-chapterLead: "Inwestycje w kontrolę, nowe rynki i przenosiny, priorytetowe miejsca i prawa miejskie."
+chapterLead: "Inwestycje w kontrolę, nowe rynki i przenosiny, priorytetowe lokacje i prawa miejskie."
 glanceKey: "territory"
 ---
 
-# Kontrola, rynki, miejsca i prawa
+# Kontrola, rynki, lokacje i prawa
 
 <FlowChartOps kind="markets" />
 

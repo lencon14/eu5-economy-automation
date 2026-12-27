@@ -4,11 +4,11 @@ aside: false
 pageClass: "ea-book ea-ch-construction"
 chapterGroup: "Spezifikation"
 chapterCode: "03"
-chapterLead: "Ausbau, Neubau, RGOs, Straßen, Upgrades, Urbanisierung, Kanäle und Kais im Rahmen des Budgets."
+chapterLead: "Ausbau, Neubau, RG, Straßen, Upgrades, Verstädterung, Kanäle und Kais im Rahmen des Budgets."
 glanceKey: "construction"
 ---
 
-# Gebäude, Neubau & RGOs
+# Gebäude, Neubau & RG
 
 <FlowChart kind="buildings" />
 

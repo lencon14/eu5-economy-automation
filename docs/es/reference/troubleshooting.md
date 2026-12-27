@@ -5,14 +5,11 @@ pageClass: "ea-book ea-ch-ref-diag"
 chapterGroup: "Referencia técnica"
 chapterCode: "R2"
 chapterLead: "Umbrales exactos, valores por defecto y diagnóstico"
+refBadges: [{"cls": "is-cadence", "text": "Guía de diagnóstico"}, {"cls": "is-on", "text": "Consulta rápida"}]
 ---
 
 # Condición → comportamiento y diagnóstico
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">Guía de diagnóstico</span>
-  <span class="ea-badge is-on">Consulta rápida</span>
-</div>
 
 Usa estas tablas para saber **por qué** el mod construyó, omitió, cerró o pausó algo.
 

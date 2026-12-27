@@ -5,14 +5,11 @@ pageClass: "ea-book ea-ch-ref-diag"
 chapterGroup: "Referência Técnica"
 chapterCode: "R2"
 chapterLead: "Limites Exatos, Padrões e Diagnóstico"
+refBadges: [{"cls": "is-cadence", "text": "Guia rápido de diagnóstico"}, {"cls": "is-on", "text": "Consulta direta"}]
 ---
 
 # Condição → Comportamento e Diagnóstico
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">Guia rápido de diagnóstico</span>
-  <span class="ea-badge is-on">Consulta direta</span>
-</div>
 
 Use estas tabelas quando quiser saber **por que** o mod construiu, pulou, fechou ou pausou algo.
 

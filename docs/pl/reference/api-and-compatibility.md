@@ -5,15 +5,11 @@ pageClass: "ea-book ea-ch-ref-api"
 chapterGroup: "Dokumentacja techniczna"
 chapterCode: "R3"
 chapterLead: "Zgodność i API (v5)"
+refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 5"}, {"cls": "is-on", "text": "Dynamiczny odczyt definicji"}, {"cls": "is-on", "text": "Gotowe dla Automatyzacji dworu"}]
 ---
 
 # Zgodność modów i zewnętrzne API (v5)
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">bp_api_version = 5</span>
-  <span class="ea-badge is-on">Dynamiczny odczyt definicji</span>
-  <span class="ea-badge is-on">Gotowe dla Automatyzacji dworu</span>
-</div>
 
 ## 1. Dynamiczne zasady gry i zgodność z modami przebudowującymi
 

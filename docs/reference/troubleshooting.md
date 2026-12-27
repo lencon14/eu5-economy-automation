@@ -5,14 +5,11 @@ pageClass: "ea-book ea-ch-ref-diag"
 chapterGroup: "Technical Reference"
 chapterCode: "R2"
 chapterLead: "Exact Thresholds, Defaults & Diagnostics"
+refBadges: [{"cls": "is-cadence", "text": "Troubleshooting lookup"}, {"cls": "is-on", "text": "Quick diagnosis"}]
 ---
 
 # Condition → Behavior & Diagnostics
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">Troubleshooting lookup</span>
-  <span class="ea-badge is-on">Quick diagnosis</span>
-</div>
 
 Use these tables when you want to know **why** the mod built, skipped, closed, or paused something.
 

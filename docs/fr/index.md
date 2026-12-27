@@ -24,7 +24,7 @@ features:
     details: "Changement hebdomadaire vers les techniques plus rentables, emplacement par emplacement."
     link: "/fr/guide/overview-and-pm"
   - title: "Agrandissement des bâtiments"
-    details: "Agrandissements, nouveaux bâtiments, RGO, routes, améliorations, urbanisation, canaux et quais."
+    details: "Agrandissements, nouveaux bâtiments, O.C.R., routes, améliorations, urbanisation, canaux et manufactures navales."
     link: "/fr/guide/construction"
   - title: "Nouveaux marchés et déplacement (désactivés par défaut)"
     details: "Investissements de contrôle, nouveaux marchés et déplacement, lieux prioritaires et droits urbains."

@@ -5,15 +5,11 @@ pageClass: "ea-book ea-ch-ref-api"
 chapterGroup: "기술 참고 문서"
 chapterCode: "R3"
 chapterLead: "호환성 및 API (v5)"
+refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 5"}, {"cls": "is-on", "text": "동적 상수 읽기"}, {"cls": "is-on", "text": "궁정 자동화 연동"}]
 ---
 
 # 모드 호환성 및 외부 API (v5)
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">bp_api_version = 5</span>
-  <span class="ea-badge is-on">동적 상수 읽기</span>
-  <span class="ea-badge is-on">궁정 자동화 연동</span>
-</div>
 
 ## 1. 동적 게임 규칙 및 대형 모드 호환성
 

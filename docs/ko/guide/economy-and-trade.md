@@ -4,11 +4,11 @@ aside: false
 pageClass: "ea-book ea-ch-economy"
 chapterGroup: "사양"
 chapterCode: "05"
-chapterLead: "월간 예산과 목적별 계좌, 부채·전쟁 제한, 관세, 무역, 폐쇄·보조금, 재정 관리."
+chapterLead: "월간 예산과 목적별 계좌, 부채·전쟁 제한, 관세, 교역, 폐쇄·보조금, 재정 관리."
 glanceKey: "economy_trade"
 ---
 
-# 자금 규칙, 무역 및 운영
+# 자금 규칙, 교역 및 운영
 
 <FlowChart kind="budget" />
 
@@ -43,7 +43,7 @@ glanceKey: "economy_trade"
 | **세율 / 조폐 / 궁정** | 켜짐 | 세율 `50/40/0%` (`5%` 간격); 조폐 상한 `0%/월`(1년 유지); 궁정 `55→65` |
 | **군 유지비 / 신용 관리** | 켜짐 | 평시 `50%` / 경계 `75%` / 전시 `100%`(즉시); 지난달·12m 평균 `< 0` |
 
-<ZoomShot src="/screenshots/trade_korean.jpg" alt="무역 페이지" caption="무역 페이지" />
+<ZoomShot src="/screenshots/trade_korean.jpg" alt="교역 페이지" caption="교역 페이지" />
 
 ::: tip 기술 참고 문서
 정확한 조건, 계산식, 기준값 및 예외 규칙: [국고, 계좌, 대출, 전쟁 및 교역 공식](/ko/reference/conditions-and-formulas#finances) · [진단 및 문제 해결](/ko/reference/troubleshooting) · [호환성 및 API (v5)](/ko/reference/api-and-compatibility)

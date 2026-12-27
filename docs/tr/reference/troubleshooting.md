@@ -5,14 +5,11 @@ pageClass: "ea-book ea-ch-ref-diag"
 chapterGroup: "Teknik Referans"
 chapterCode: "R2"
 chapterLead: "Kesin Eşikler, Varsayılanlar ve Tanılama"
+refBadges: [{"cls": "is-cadence", "text": "Sorun giderme tablosu"}, {"cls": "is-on", "text": "Hızlı tanılama"}]
 ---
 
 # Koşul → Davranış ve Tanılama
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">Sorun giderme tablosu</span>
-  <span class="ea-badge is-on">Hızlı tanılama</span>
-</div>
 
 Modun bir şeyi **neden** inşa ettiğini, atladığını, kapattığını veya duraklattığını öğrenmek istediğinizde bu tabloları kullanın.
 

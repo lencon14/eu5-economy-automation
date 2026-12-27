@@ -113,12 +113,14 @@ onUnmounted(() => {
   background: rgba(16, 19, 25, 0.78);
   border: 1px solid rgba(224, 184, 92, 0.45);
   backdrop-filter: blur(4px);
-  opacity: 0.85;
+  opacity: 0;
+  pointer-events: none;
   transition: opacity 0.18s ease;
 }
 
-.ea-zoom-btn:hover .ea-zoom-hint {
-  opacity: 1;
+.ea-zoom-btn:hover .ea-zoom-hint,
+.ea-zoom-btn:focus-visible .ea-zoom-hint {
+  opacity: 0.95;
 }
 
 .ea-zoom-caption {

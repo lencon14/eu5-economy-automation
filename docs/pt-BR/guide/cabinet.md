@@ -8,7 +8,7 @@ chapterLead: "Até 20 ações ordenadas para assentos delegados e preenchimento 
 glanceKey: "cabinet"
 ---
 
-# Gabinete
+# Conselho de Ministros
 
 <FlowChartOps kind="cabinet" />
 

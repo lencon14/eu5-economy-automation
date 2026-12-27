@@ -4,16 +4,12 @@ aside: false
 pageClass: "ea-book ea-ch-ref-cond"
 chapterGroup: "Teknik Referans"
 chapterCode: "R1"
-chapterLead: "Kesin koşullar, formüller, eşikler ve uç durumlar:"
+chapterLead: "Kesin koşullar, formüller, eşikler ve uç durumlar"
+refBadges: [{"cls": "is-cadence", "text": "Kodla doğrulanmış spesifikasyon"}, {"cls": "is-on", "text": "Europa Universalis V 1.4"}, {"cls": "is-cadence", "text": "1–16. bölümleri kapsar"}]
 ---
 
 # Kesin Koşullar, Eşikler ve Formüller
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">Kodla doğrulanmış spesifikasyon</span>
-  <span class="ea-badge is-on">Europa Universalis V 1.4</span>
-  <span class="ea-badge is-cadence">1–16. bölümleri kapsar</span>
-</div>
 
 Bu referans, **Ekonomi Otomatikleştirme** modunun verdiği her kararı öngörebilmeniz veya doğrulayabilmeniz için kesin denetimleri, formülleri, varsayılanları, bekleme sürelerini ve istisna kurallarını listeler.
 
@@ -146,8 +142,7 @@ Denetimlerden geçen tüm adaylar şu puanın azalan sırasına göre başlatıl
 Rank = (Value / Price)
      × TreasuryFactor
      × ControlFactor
-     × ShortageFactor
-     × EmploymentFactor
+     × (1 + ShortageBonus + EmploymentBonus)
      × GrowFirst
      × WarGoods
      × PipelineSaturation
@@ -159,8 +154,7 @@ Rank = (Value / Price)
 | --- | --- |
 | **TreasuryFactor** | `treasury_share + (1 - treasury_share) × non_treasury_weight`, burada `treasury_share = (profit × control × location_rate) / profit`. Varsayılan `non_treasury_weight = %100` (Büyüme), `%70` (Dengeli), `%30` (Temkinli) |
 | **ControlFactor** | `Kontrolün değeri` ile ağırlıklıdır (varsayılan `%70`): `%100`'de `control` ile çarpar, `%0`'da kontrolü yok sayar |
-| **ShortageFactor** | `1 + shortage_weight × output_shortage_share` (varsayılan `%0`) |
-| **EmploymentFactor** | `1 + employment_weight × (eligible_unemployed / max_eligible_this_month)` (varsayılan `%0`) |
+| **ShortageBonus + EmploymentBonus** | `1 + shortage_weight × output_shortage_share + employment_weight × (eligible_unemployed / max_eligible_this_month)` (varsayılan her biri `%0`; çarpımsal değil toplamsal) |
 | **Önce geliştirilecek / Geliştirilecek iller** | `× 1,5` |
 | **WarGoods** | Savaşta **veya** `Savaş hazırlığı` AÇIK iken, birimlerinizin kullandığı ve pazarda eksik olan malları üreten yapılar için `× 1,5` |
 | **PipelineSaturation** | Yumuşak aynı pazar eğrisi (`bp_diversity_effects.txt`, yalnızca sıra): `scale = max(3, floor(market_location_count × 0.02) + 1)`; `factor = max(0.4, scale / (scale + queued_levels))`. Sırada bekleyen projesi olmayan ilk proje `1,0` kalır |
@@ -173,7 +167,7 @@ Rank = (Value / Price)
 | Tür | Varsayılan | Aday kuralı | Değer formülü | Sınır / Bekleme |
 | --- | --- | --- | --- | --- |
 | **Kanıtlanmış türler (Yeni yapılar)** | AÇIK | Bir pazarda kârlı, işçisi tam ve 3 aylık kaydı olan herhangi bir yapı (maksimum seviyede veya genişletme KAPALI olsa da) **aynı pazardaki** diğer illerinizi açar (kontrol ağırlığı `> 0` iken önce yüksek kontrol aranır) | `min(proven_profit_per_level, engine_expected_profit)` | Pazar ve tür başına en fazla **3 başka il** |
-| **Bir pazardaki ilk yapı** | AÇIK | Kanıtlanmış tür, **0** adet sahip olduğunuz **başka bir pazarda** aday olur (yabancı yapılar olabilir); yalnızca çıktı eksik ve kanıtlı yöntemle girdiler yeterliyse | `min(0.5 × proven_profit_per_level, engine_expected_profit)` | **Tür başına 1 yer**, toplam **3/ay**; `(pazar, tür)` başına tamamlandıktan sonra **3 ay bekleme** |
+| **Bir pazardaki ilk yapı** | AÇIK | Kanıtlanmış tür, **0** adet sahip olduğunuz **başka bir pazarda** aday olur (yabancı yapılar olabilir); yalnızca çıktı eksik ve kanıtlı yöntemle girdiler yeterliyse | `0.5 × min(proven_profit_per_level, engine_expected_profit)` | **Tür başına 1 yer**, toplam **3/ay**; `(pazar, tür)` başına tamamlandıktan sonra **3 ay bekleme** |
 
 ---
 
@@ -215,7 +209,7 @@ Modun başlattığı bir yol hâlâ inşa halindeyken yeni yol başlamaz.
 
 | Adım | Nüfus eşiği | Notlar |
 | --- | --- | --- |
-| Kırsal → **Kasaba** | Yok | Herhangi bir kasabanız `30.000` nüfusun altındaysa VEYA vilayetteki Kasaba+Şehir sayısı `≥ ceil(vilayet_illeri / 5)` ise engellenir (vilayet ort. nüfusu `≥ 40b` iken iki katı; `< 10b` iken `0`) |
+| Kırsal → **Kasaba** | **`10.000`** *(`5.000–50.000`; `Önce geliştir` muaf)* | Herhangi bir kasabanız `30.000` nüfusun altındaysa VEYA vilayetteki Kasaba+Şehir sayısı `≥ ceil(vilayet_illeri / 5)` ise engellenir (vilayet ort. nüfusu `≥ 40b` iken iki katı; `< 10b` iken `0`) |
 | Kasaba → **Şehir** | **`30.000`** *(başka bir mod düşürürse dinamik okunur)* | — |
 | Şehir → **Megapol** | **`400.000`** | Yalnızca pazar merkezinde Şehir olan başkent |
 

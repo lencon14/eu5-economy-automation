@@ -5,14 +5,11 @@ pageClass: "ea-book ea-ch-ref-diag"
 chapterGroup: "技术参考"
 chapterCode: "R2"
 chapterLead: "精确阈值、默认值与诊断"
+refBadges: [{"cls": "is-cadence", "text": "问题排查速查"}, {"cls": "is-on", "text": "快速定位"}]
 ---
 
 # 条件 → 行为与诊断排查
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">问题排查速查</span>
-  <span class="ea-badge is-on">快速定位</span>
-</div>
 
 当你想知道模组**为什么**建造、跳过、关闭或暂停某项操作时，请查阅以下表格。
 

@@ -4,11 +4,11 @@ aside: false
 pageClass: "ea-book ea-ch-navy"
 chapterGroup: "İsteğe bağlı sistemler"
 chapterCode: "08"
-chapterLead: "Deniz varlığı planı, devredilen devriyeler, amiraller, yükseltme ve gemi inşası."
+chapterLead: "Denizlerdeki varlık planı, devredilen devriyeler, amiraller, yükseltme ve gemi inşası."
 glanceKey: "navy"
 ---
 
-# Deniz Varlığı
+# Denizlerdeki Varlık
 
 ::: warning Panel Otomasyonu Uyarısı
 Devriye oluşturma ve gemi inşası, oyunun Amaçlar veya asker alımı panellerini birkaç saniyeliğine açıp kapatır. Bu durum oyununuzu bölüyorsa devriyeleri ve gemi inşasını **KAPALI** bırakın.
@@ -28,7 +28,7 @@ Devriye oluşturma ve gemi inşası, oyunun Amaçlar veya asker alımı paneller
 | **Devriyede asgari bakım** | `%100` | Barışta devriye varken ve bakımı mod belirlerken |
 | **Savaş / Savaş hazırlığı** | Tümünü askıya al | Mod filolarını devriyeden çıkarır; inşa, yükseltme, amiral durur |
 
-<ZoomShot src="/screenshots/navy_turkish.jpg" alt="Deniz varlığı sayfası" caption="Deniz varlığı sayfası" />
+<ZoomShot src="/screenshots/navy_turkish.jpg" alt="Denizlerdeki varlık sayfası" caption="Denizlerdeki varlık sayfası" />
 
 ::: tip Teknik Referans
 Kesin koşullar, formüller, eşikler ve uç durumlar: [Denizlerdeki Varlık Hedefleri, Yıpranma ve Sınırlar](/tr/reference/conditions-and-formulas#optional-systems) · [Tanılama ve Sorun Giderme](/tr/reference/troubleshooting) · [Uyumluluk ve API (v5)](/tr/reference/api-and-compatibility)

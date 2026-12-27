@@ -5,14 +5,11 @@ pageClass: "ea-book ea-ch-ref-diag"
 chapterGroup: "기술 참고 문서"
 chapterCode: "R2"
 chapterLead: "세부 기준값, 기본값 및 진단"
+refBadges: [{"cls": "is-cadence", "text": "문제 해결 조회표"}, {"cls": "is-on", "text": "빠른 진단"}]
 ---
 
 # 조건 → 동작 및 진단 가이드
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">문제 해결 조회표</span>
-  <span class="ea-badge is-on">빠른 진단</span>
-</div>
 
 모드가 어떤 대상을 **왜** 지었는지, 건너뛰었는지, 닫았는지, 멈췄는지 확인할 때 이 표를 참고하세요.
 

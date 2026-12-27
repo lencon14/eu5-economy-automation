@@ -4,16 +4,12 @@ aside: false
 pageClass: "ea-book ea-ch-ref-cond"
 chapterGroup: "Technische Referenz"
 chapterCode: "R1"
-chapterLead: "Genaue Bedingungen, Formeln, Schwellenwerte und Sonderfälle:"
+chapterLead: "Genaue Bedingungen, Formeln, Schwellenwerte und Sonderfälle"
+refBadges: [{"cls": "is-cadence", "text": "Code-geprüfte Spezifikation"}, {"cls": "is-on", "text": "Europa Universalis V 1.4"}, {"cls": "is-cadence", "text": "Abschnitte 1–16"}]
 ---
 
 # Genaue Bedingungen, Schwellenwerte & Formeln
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">Code-geprüfte Spezifikation</span>
-  <span class="ea-badge is-on">Europa Universalis V 1.4</span>
-  <span class="ea-badge is-cadence">Abschnitte 1–16</span>
-</div>
 
 Diese Referenz listet die genauen Prüfungen, Formeln, Standardwerte, Abklingzeiten und Ausnahmeregeln der **Wirtschafts-Automatisierung** auf, damit Sie jede Entscheidung des Mods nachvollziehen oder prüfen können.
 
@@ -146,8 +142,7 @@ Alle Kandidaten, die die Gates bestehen, starten in absteigender Reihenfolge von
 Rank = (Value / Price)
      × TreasuryFactor
      × ControlFactor
-     × ShortageFactor
-     × EmploymentFactor
+     × (1 + ShortageBonus + EmploymentBonus)
      × GrowFirst
      × WarGoods
      × PipelineSaturation
@@ -159,8 +154,7 @@ Rank = (Value / Price)
 | --- | --- |
 | **TreasuryFactor** | `treasury_share + (1 - treasury_share) × non_treasury_weight`, mit `treasury_share = (profit × control × location_rate) / profit`. Standard `non_treasury_weight = 100 %` (Wachstum), `70 %` (Ausgewogen), `30 %` (Vorsichtig) |
 | **ControlFactor** | Gewichtet mit `Wert der Kontrolle` (Standard `70 %`): bei `100 %` mal Kontrolle, bei `0 %` ignoriert |
-| **ShortageFactor** | `1 + shortage_weight × output_shortage_share` (Standard `0 %`) |
-| **EmploymentFactor** | `1 + employment_weight × (eligible_unemployed / max_eligible_this_month)` (Standard `0 %`) |
+| **ShortageBonus + EmploymentBonus** | `1 + shortage_weight × output_shortage_share + employment_weight × (eligible_unemployed / max_eligible_this_month)` (Standard je `0 %`; additiv) |
 | **Zuerst ausbauen / Orte z. A.** | `× 1.5` |
 | **Kriegsgüter** | `× 1.5` im Krieg **oder** bei aktivem `Kriegsvorbereitung`, für Gebäude mit einer von Ihren Einheiten genutzten, am Markt knappen Ware |
 | **PipelineSaturation** | Weiche Kurve je Markt (`bp_diversity_effects.txt`, nur Rang): `scale = max(3, floor(market_location_count × 0.02) + 1)`; `factor = max(0.4, scale / (scale + queued_levels))`. Erstes Projekt ohne Warteschlange behält `1.0` |
@@ -173,7 +167,7 @@ Rank = (Value / Price)
 | Art | Standard | Kandidatenregel | Wertformel | Limit / Abklingzeit |
 | --- | --- | --- | --- | --- |
 | **Bewährte Typen (Neubau)** | AN | Jedes profitable, voll besetzte Gebäude mit 3 Mo. Verlauf auf einem Markt (auch bei Maximalstufe oder Ausbau AUS) schaltet weitere eigene Orte im **selben Markt** frei (bei Kontrollgewicht `> 0` höchste Kontrolle zuerst) | `min(proven_profit_per_level, engine_expected_profit)` | Bis zu **3 weitere Orte** je Typ und Markt |
-| **Erstes Gebäude am Markt** | AN | Bewährter Typ wird Kandidat auf einem **anderen Markt** mit **0** eigenen Gebäuden dieses Typs (fremde erlaubt), nur wenn Ausstoß knapp und Vorprodukte mit der bewährten PM ausreichen | `min(0.5 × proven_profit_per_level, engine_expected_profit)` | **1 Ort/Typ**, **3/Monat** gesamt; **3 Monate** Pause nach Fertigstellung je `(market, type)` |
+| **Erstes Gebäude am Markt** | AN | Bewährter Typ wird Kandidat auf einem **anderen Markt** mit **0** eigenen Gebäuden dieses Typs (fremde erlaubt), nur wenn Ausstoß knapp und Vorprodukte mit der bewährten PM ausreichen | `0.5 × min(proven_profit_per_level, engine_expected_profit)` | **1 Ort/Typ**, **3/Monat** gesamt; **3 Monate** Pause nach Fertigstellung je `(market, type)` |
 
 ---
 
@@ -215,7 +209,7 @@ Höchste Stufe zuerst; **nicht nach Gewinn bewertet**. Startet nur, wenn der Pre
 
 | Schritt | Bevölkerungsgate | Hinweise |
 | --- | --- | --- |
-| Landsiedlung → **Stadt** | Keine | Blockiert, wenn **irgendeine** eigene Stadt unter `30.000` Einwohnern liegt ODER die Provinz `Städte + Großstädte ≥ ceil(province_locations / 5)` hat (verdoppelt ab Ø `40.000` Einw.; `0` unter Ø `10.000`) |
+| Landsiedlung → **Stadt** | **`10.000`** *(`5.000–50.000`; `Zuerst entwickeln` ausgenommen)* | Blockiert, wenn **irgendeine** eigene Stadt unter `30.000` Einwohnern liegt ODER die Provinz `Städte + Großstädte ≥ ceil(province_locations / 5)` hat (verdoppelt ab Ø `40.000` Einw.; `0` unter Ø `10.000`) |
 | Stadt → **Großstadt** | **`30.000`** *(dynamisch angepasst, falls ein anderer Mod sie senkt)* | — |
 | Großstadt → **Megalopolis** | **`400.000`** | Nur Hauptsitz als Großstadt im Marktzentrum |
 
@@ -467,7 +461,7 @@ Direkt aus dem aktiven MOD-Code extrahiert.
 | `bp_urb_w_harbor` — Verstädterung (Hafen) | **`2`** | `bp_cycle_effects.txt:533` |
 | `bp_urb_w_flat` — Verstädterung (Flachland / Gelände) | **`0.5`** | `bp_cycle_effects.txt:534` |
 | `bp_urb_w_rgo` — RG | **`1`** | `bp_cycle_effects.txt:535` |
-| `bp_urb_w_city` — Verstädterung (Markt → Stadt) | **`2`** | `bp_cycle_effects.txt:536` |
+| `bp_urb_w_city` — Verstädterung (Stadt → Großstadt) | **`2`** | `bp_cycle_effects.txt:536` |
 | `bp_urb_w_prov_food` — Verstädterung (Provinznahrung) | **`1.5`** | `bp_cycle_effects.txt:537` |
 | `bp_urb_min_control` — Kontrolle (Min.) | **`40%`** | `bp_cycle_effects.txt:538` |
 | `bp_urb_min_score` — Verstädterung (Min.-Wertung) | **`2`** | `bp_cycle_effects.txt:539` |

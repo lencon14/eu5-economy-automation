@@ -4,16 +4,12 @@ aside: false
 pageClass: "ea-book ea-ch-ref-cond"
 chapterGroup: "Référence technique"
 chapterCode: "R1"
-chapterLead: "Conditions exactes, formules, seuils et cas particuliers :"
+chapterLead: "Conditions exactes, formules, seuils et cas particuliers"
+refBadges: [{"cls": "is-cadence", "text": "Spécification vérifiée par le code"}, {"cls": "is-on", "text": "Europa Universalis V 1.4"}, {"cls": "is-cadence", "text": "Couvre les sections 1 à 16"}]
 ---
 
 # Conditions exactes, seuils et formules
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">Spécification vérifiée par le code</span>
-  <span class="ea-badge is-on">Europa Universalis V 1.4</span>
-  <span class="ea-badge is-cadence">Couvre les sections 1 à 16</span>
-</div>
 
 Cette référence récapitule les conditions exactes, formules, valeurs par défaut, temps de repos et exceptions utilisés par **Automatisation de l'économie** afin de prévoir — ou vérifier — chaque décision du mod.
 
@@ -146,8 +142,7 @@ Les candidats retenus sont lancés par ordre décroissant de :
 Rank = (Value / Price)
      × TreasuryFactor
      × ControlFactor
-     × ShortageFactor
-     × EmploymentFactor
+     × (1 + ShortageBonus + EmploymentBonus)
      × GrowFirst
      × WarGoods
      × PipelineSaturation
@@ -159,8 +154,7 @@ Rank = (Value / Price)
 | --- | --- |
 | **TreasuryFactor** | `treasury_share + (1 - treasury_share) × non_treasury_weight`, avec `treasury_share = (profit × control × location_rate) / profit`. Défaut `non_treasury_weight = 100%` (Croissance), `70%` (Équilibré), `30%` (Prudent) |
 | **ControlFactor** | Pondéré par `Valeur du contrôle` (défaut `70%`) : à `100%`, multiplie par `control` ; à `0%`, ignore le contrôle |
-| **ShortageFactor** | `1 + shortage_weight × output_shortage_share` (défaut `0%`) |
-| **EmploymentFactor** | `1 + employment_weight × (eligible_unemployed / max_eligible_this_month)` (défaut `0%`) |
+| **ShortageBonus + EmploymentBonus** | `1 + shortage_weight × output_shortage_share + employment_weight × (eligible_unemployed / max_eligible_this_month)` (défaut `0%` chacun ; additifs) |
 | **GrowFirst / Lieux à développer** | `× 1,5` |
 | **WarGoods** | `× 1,5` en guerre **ou** si `Préparation à la guerre` est activée, pour les bâtiments produisant un bien utilisé par vos unités et en pénurie au marché |
 | **PipelineSaturation** | Courbe douce sur le même marché (`bp_diversity_effects.txt`, classement seul) : `scale = max(3, floor(market_location_count × 0.02) + 1)` ; `factor = max(0.4, scale / (scale + queued_levels))`. Le premier projet sans file garde `1,0` |
@@ -173,7 +167,7 @@ Rank = (Value / Price)
 | Type | Défaut | Règle d'admissibilité | Formule de valeur | Limite / Repos |
 | --- | --- | --- | --- | --- |
 | **Types éprouvés (Nouveaux bâtiments)** | ON | Tout bâtiment rentable, au complet, avec 3 mois de relevés sur un marché (même au niveau max ou agrandissement coupé) débloque d'autres lieux possédés du **même marché** (meilleur contrôle examiné d'abord si le poids du contrôle `> 0`) | `min(proven_profit_per_level, engine_expected_profit)` | Jusqu'à **3 autres lieux** par type et marché |
-| **Premier bâtiment sur un marché** | ON | Un type éprouvé devient candidat sur un **autre marché** où vous possédez **0** bâtiment de ce type (bâtiments étrangers permis), seulement si sa production est en pénurie et ses intrants suffisent avec la technique éprouvée | `min(0.5 × proven_profit_per_level, engine_expected_profit)` | **1 lieu/type**, **3/mois** total ; **repos 3 mois** après achèvement par `(marché, type)` |
+| **Premier bâtiment sur un marché** | ON | Un type éprouvé devient candidat sur un **autre marché** où vous possédez **0** bâtiment de ce type (bâtiments étrangers permis), seulement si sa production est en pénurie et ses intrants suffisent avec la technique éprouvée | `0.5 × min(proven_profit_per_level, engine_expected_profit)` | **1 lieu/type**, **3/mois** total ; **repos 3 mois** après achèvement par `(marché, type)` |
 
 ---
 
@@ -215,7 +209,7 @@ Plus haut niveau d'abord ; **non évaluées au bénéfice**. Ne partent que si l
 
 | Étape | Seuil de population | Notes |
 | --- | --- | --- |
-| Colonie rurale → **Ville** | Aucun | Bloqué si **une** de vos villes a moins de `30 000` habitants, OU si les Villes+Cités de la province atteignent `ceil(province_locations / 5)` (doublé si moy. province `≥ 40k` ; `0` si moy. `< 10k`) |
+| Colonie rurale → **Ville** | **`10 000`** *(`5 000–50 000` ; exempté pour `Développer en premier`)* | Bloqué si **une** de vos villes a moins de `30 000` habitants, OU si les Villes+Cités de la province atteignent `ceil(province_locations / 5)` (doublé si moy. province `≥ 40k` ; `0` si moy. `< 10k`) |
 | Ville → **Cité** | **`30 000`** *(lu dynamiquement si un autre mod l'abaisse)* | — |
 | Cité → **Mégalopole** | **`400 000`** | Capitale agissant comme Cité au carrefour commercial uniquement |
 
@@ -467,7 +461,7 @@ Extrait directement du code actif du MOD.
 | `bp_urb_w_harbor` — Urbanisation (port) | **`2`** | `bp_cycle_effects.txt:533` |
 | `bp_urb_w_flat` — Urbanisation (plaine / terrain) | **`0.5`** | `bp_cycle_effects.txt:534` |
 | `bp_urb_w_rgo` — O.C.R. | **`1`** | `bp_cycle_effects.txt:535` |
-| `bp_urb_w_city` — Urbanisation (Bourg → Cité) | **`2`** | `bp_cycle_effects.txt:536` |
+| `bp_urb_w_city` — Urbanisation (Ville → Cité) | **`2`** | `bp_cycle_effects.txt:536` |
 | `bp_urb_w_prov_food` — Urbanisation (nourriture de province) | **`1.5`** | `bp_cycle_effects.txt:537` |
 | `bp_urb_min_control` — Contrôle (min) | **`40%`** | `bp_cycle_effects.txt:538` |
 | `bp_urb_min_score` — Urbanisation (score min) | **`2`** | `bp_cycle_effects.txt:539` |

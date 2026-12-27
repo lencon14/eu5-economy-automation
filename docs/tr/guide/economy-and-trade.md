@@ -4,7 +4,7 @@ aside: false
 pageClass: "ea-book ea-ch-economy"
 chapterGroup: "Spesifikasyon"
 chapterCode: "05"
-chapterLead: "Aylık bütçe, amaçlı hesaplar, borç ve savaş kuralları, gümrük, ticaret ve sübvansiyonlar."
+chapterLead: "Aylık bütçe, amaçlı hesaplar, borç ve savaş kuralları, gümrük, ticaret ve ödenekler."
 glanceKey: "economy_trade"
 ---
 

@@ -5,15 +5,11 @@ pageClass: "ea-book ea-ch-ref-api"
 chapterGroup: "Технический справочник"
 chapterCode: "R3"
 chapterLead: "Совместимость и API (v5)"
+refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 5"}, {"cls": "is-on", "text": "Динамическое чтение defines"}, {"cls": "is-on", "text": "Поддержка Court Automation"}]
 ---
 
 # Совместимость и внешний API (v5)
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">bp_api_version = 5</span>
-  <span class="ea-badge is-on">Динамическое чтение defines</span>
-  <span class="ea-badge is-on">Поддержка Court Automation</span>
-</div>
 
 ## 1. Динамические правила игры и совместимость
 

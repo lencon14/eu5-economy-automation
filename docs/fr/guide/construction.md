@@ -4,11 +4,11 @@ aside: false
 pageClass: "ea-book ea-ch-construction"
 chapterGroup: "Spécification"
 chapterCode: "03"
-chapterLead: "Agrandissements, nouveaux bâtiments, RGO, routes, améliorations, urbanisation, canaux et quais."
+chapterLead: "Agrandissements, nouveaux bâtiments, O.C.R., routes, améliorations, urbanisation, canaux et manufactures navales."
 glanceKey: "construction"
 ---
 
-# Bâtiments, Construction & RGO
+# Bâtiments, Construction & O.C.R.
 
 <FlowChart kind="buildings" />
 

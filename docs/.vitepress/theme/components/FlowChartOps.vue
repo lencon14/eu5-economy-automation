@@ -104,7 +104,7 @@ const cap = computed(() => {
     </div>
 
     <!-- 3. Overall Balance & Credit Control Panel -->
-    <div v-else-if="kind === 'balance'" class="ea-dg-grid-auto">
+    <div v-else-if="kind === 'balance'" class="ea-dg-grid-5">
       <div class="ea-dg-card is-gold">
         <div class="ea-dg-tag">{{ d.balance.b1_tag }}</div>
         <div class="ea-dg-title">{{ d.balance.b1_title }}</div>
@@ -242,7 +242,7 @@ const cap = computed(() => {
 
     <!-- 6. Maritime Presence Fleet Lifecycle -->
     <div v-else class="ea-dg-stack">
-      <div class="ea-dg-grid-auto">
+      <div class="ea-dg-grid-5">
         <div class="ea-dg-card is-blue">
           <div class="ea-dg-tag">{{ d.navy.b1_tag }}</div>
           <div class="ea-dg-title">{{ d.navy.b1_title }}</div>

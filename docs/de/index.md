@@ -24,7 +24,7 @@ features:
     details: "Wöchentlicher Wechsel auf profitablere Produktionsmethoden je Slot unter Berücksichtigung von Engpässen."
     link: "/de/guide/overview-and-pm"
   - title: "Gebäude erweitern"
-    details: "Ausbau, Neubau, RGOs, Straßen, Upgrades, Urbanisierung, Kanäle und Kais im Rahmen des Budgets."
+    details: "Ausbau, Neubau, RG, Straßen, Upgrades, Verstädterung, Kanäle und Kais im Rahmen des Budgets."
     link: "/de/guide/construction"
   - title: "Neue Märkte und Verlegung (standardmäßig aus)"
     details: "Kontrollinvestitionen, neue Märkte & Verlagerung, Schwerpunktorte und Stadtrechte."
@@ -36,7 +36,7 @@ features:
     details: "Bis zu 20 geordnete Kabinettsaktionen für übertragene Plätze und Besetzung freier Stellen."
     link: "/de/guide/cabinet"
   - title: "Marinepräsenz (standardmäßig aus)"
-    details: "Planung maritimer Präsenz, übertragene Patrouillen, Admiräle, Upgrades und Schiffbau."
+    details: "Planung der Marinepräsenz, übertragene Patrouillen, Admiräle, Upgrades und Schiffbau."
     link: "/de/guide/navy"
 ---
 
@@ -53,7 +53,7 @@ features:
     spec-lang="german"
     heading="Einstellungsfenster erkunden"
     subtitle="Klicken Sie auf einen Reiter, um die Oberfläche im Spiel anzusehen – Klick aufs Bild vergrößert."
-    :tabs='[{"id": "overview", "label": "Übersicht", "caption": "Übersichtsseite des Einstellungsfensters", "file": "overview_german.jpg"}, {"id": "buildings", "label": "Gebäude", "caption": "Gebäudeseite", "file": "buildings_german.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handelsseite", "file": "trade_german.jpg"}, {"id": "navy", "label": "Maritime Präsenz", "caption": "Seite Maritime Präsenz", "file": "navy_german.jpg"}]'
+    :tabs='[{"id": "overview", "label": "Übersicht", "caption": "Übersichtsseite des Einstellungsfensters", "file": "overview_german.jpg"}, {"id": "buildings", "label": "Gebäude", "caption": "Gebäudeseite", "file": "buildings_german.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handelsseite", "file": "trade_german.jpg"}, {"id": "navy", "label": "Marinepräsenz", "caption": "Seite Marinepräsenz", "file": "navy_german.jpg"}]'
   />
 </div>
 

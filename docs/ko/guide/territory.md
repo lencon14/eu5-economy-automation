@@ -4,11 +4,11 @@ aside: false
 pageClass: "ea-book ea-ch-territory"
 chapterGroup: "사양"
 chapterCode: "04"
-chapterLead: "지배 투자, 시장 신설과 이전, 집중 육성 장소 및 도시 특권."
+chapterLead: "지배 투자, 시장 신설과 이전, 집중 육성 지점 및 도시권."
 glanceKey: "territory"
 ---
 
-# 지배, 시장, 장소 및 도시 특권
+# 지배, 시장, 지점 및 도시권
 
 <FlowChartOps kind="markets" />
 

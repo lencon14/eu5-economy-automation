@@ -5,15 +5,11 @@ pageClass: "ea-book ea-ch-ref-api"
 chapterGroup: "Référence technique"
 chapterCode: "R3"
 chapterLead: "Compatibilité et API (v5)"
+refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 5"}, {"cls": "is-on", "text": "Lecture dynamique des defines"}, {"cls": "is-on", "text": "Compatible Automatisation de la cour"}]
 ---
 
 # Compatibilité et API externe (v5)
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">bp_api_version = 5</span>
-  <span class="ea-badge is-on">Lecture dynamique des defines</span>
-  <span class="ea-badge is-on">Compatible Automatisation de la cour</span>
-</div>
 
 ## 1. Lecture dynamique des règles et compatibilité
 

@@ -5,14 +5,11 @@ pageClass: "ea-book ea-ch-ref-diag"
 chapterGroup: "Технический справочник"
 chapterCode: "R2"
 chapterLead: "Точные пороги, значения по умолчанию и диагностика"
+refBadges: [{"cls": "is-cadence", "text": "Справочник по диагностике"}, {"cls": "is-on", "text": "Быстрый поиск причины"}]
 ---
 
 # Условие → Поведение и диагностика
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">Справочник по диагностике</span>
-  <span class="ea-badge is-on">Быстрый поиск причины</span>
-</div>
 
 Используйте эти таблицы, чтобы узнать, **почему** мод построил, пропустил, закрыл или приостановил то или иное действие.
 

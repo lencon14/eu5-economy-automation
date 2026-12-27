@@ -24,10 +24,10 @@ features:
     details: "每周按槽位切换至利润更高的生产方式，并避开短缺投入品。"
     link: "/zh-CN/guide/overview-and-pm"
   - title: "扩建建筑"
-    details: "在预算内自动扩建、新建、扩展 RGO、修路、升级、城市化及修建运河与码头。"
+    details: "在预算内自动扩建、新建、扩展原产、修路、升级、城市化及修建运河与船埠。"
     link: "/zh-CN/guide/construction"
   - title: "新市场与市场迁移（默认关闭）"
-    details: "控制力投资、新建与迁移市场、重点发展地点以及城市特权。"
+    details: "控制力投资、新建与迁移市场、重点发展地点以及城镇特权。"
     link: "/zh-CN/guide/territory"
   - title: "贸易、运营与财政（默认开启）"
     details: "月度预算与专项账户、债务与战争限制、关税、贸易、关停与补贴、财政平衡。"
@@ -53,7 +53,7 @@ features:
     spec-lang="simp_chinese"
     heading="设置窗口浏览"
     subtitle="点击任意标签页查看游戏内界面——点击图片可全屏放大。"
-    :tabs='[{"id": "overview", "label": "概览", "caption": "设置窗口概览页", "file": "overview_simp_chinese.jpg"}, {"id": "buildings", "label": "建筑", "caption": "建筑页", "file": "buildings_simp_chinese.jpg"}, {"id": "trade", "label": "贸易", "caption": "贸易页", "file": "trade_simp_chinese.jpg"}, {"id": "navy", "label": "海上存在", "caption": "海上存在页", "file": "navy_simp_chinese.jpg"}]'
+    :tabs='[{"id": "overview", "label": "总览", "caption": "设置窗口总览页", "file": "overview_simp_chinese.jpg"}, {"id": "buildings", "label": "建筑", "caption": "建筑页", "file": "buildings_simp_chinese.jpg"}, {"id": "trade", "label": "贸易", "caption": "贸易页", "file": "trade_simp_chinese.jpg"}, {"id": "navy", "label": "海上存在", "caption": "海上存在页", "file": "navy_simp_chinese.jpg"}]'
   />
 </div>
 

@@ -4,16 +4,12 @@ aside: false
 pageClass: "ea-book ea-ch-ref-cond"
 chapterGroup: "Referência Técnica"
 chapterCode: "R1"
-chapterLead: "Condições exatas, fórmulas, limites e casos especiais:"
+chapterLead: "Condições exatas, fórmulas, limites e casos especiais"
+refBadges: [{"cls": "is-cadence", "text": "Especificação verificada no código"}, {"cls": "is-on", "text": "Europa Universalis V 1.4"}, {"cls": "is-cadence", "text": "Cobre as seções 1–16"}]
 ---
 
 # Condições, Limites e Fórmulas Exatas
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">Especificação verificada no código</span>
-  <span class="ea-badge is-on">Europa Universalis V 1.4</span>
-  <span class="ea-badge is-cadence">Cobre as seções 1–16</span>
-</div>
 
 Esta referência lista as travas, fórmulas, valores padrão, pausas e exceções exatas usadas pela **Automatização da Economia**, para que você possa prever — ou conferir — cada decisão tomada pelo mod.
 
@@ -146,8 +142,7 @@ Todos os candidatos aprovados pelas travas começam em ordem decrescente de:
 Rank = (Value / Price)
      × TreasuryFactor
      × ControlFactor
-     × ShortageFactor
-     × EmploymentFactor
+     × (1 + ShortageBonus + EmploymentBonus)
      × GrowFirst
      × WarGoods
      × PipelineSaturation
@@ -159,8 +154,7 @@ Rank = (Value / Price)
 | --- | --- |
 | **TreasuryFactor** | `treasury_share + (1 - treasury_share) × non_treasury_weight`, em que `treasury_share = (profit × control × location_rate) / profit`. Padrão `non_treasury_weight = 100%` (Crescimento), `70%` (Equilibrado), `30%` (Cauteloso) |
 | **ControlFactor** | Ponderado por `Valor do controle` (padrão `70%`): em `100%`, multiplica pelo controle; em `0%`, ignora o controle |
-| **ShortageFactor** | `1 + shortage_weight × output_shortage_share` (padrão `0%`) |
-| **EmploymentFactor** | `1 + employment_weight × (eligible_unemployed / max_eligible_this_month)` (padrão `0%`) |
+| **ShortageBonus + EmploymentBonus** | `1 + shortage_weight × output_shortage_share + employment_weight × (eligible_unemployed / max_eligible_this_month)` (padrão `0%` cada; aditivos entre si) |
 | **GrowFirst / Locais a desenvolver** | `× 1.5` |
 | **WarGoods** | `× 1.5` em guerra **ou** com `Preparação para a guerra` ligada, para edificações que produzem mercadoria usada por suas unidades e em falta no mercado |
 | **PipelineSaturation** | Curva suave no mesmo mercado (`bp_diversity_effects.txt`, só na ordem): `scale = max(3, floor(market_location_count × 0.02) + 1)`; `factor = max(0.4, scale / (scale + queued_levels))`. O primeiro projeto sem fila mantém `1.0` |
@@ -173,7 +167,7 @@ Rank = (Value / Price)
 | Tipo | Padrão | Regra de candidato | Fórmula de valor | Limite / Pausa |
 | --- | --- | --- | --- | --- |
 | **Tipos comprovados (Novas edificações)** | ON | Qualquer edificação lucrativa, com equipe cheia e 3m de registros num mercado (mesmo no nível máx. ou ampliação OFF) libera outros locais seus no **mesmo mercado** (maior controle antes quando peso do controle `> 0`) | `min(proven_profit_per_level, engine_expected_profit)` | Até **3 outros locais** por tipo por mercado |
-| **Primeira edificação num mercado** | ON | Um tipo comprovado vira candidato em **outro mercado** onde você possui **0** desse tipo (pode haver edificações estrangeiras), só se a saída faltar e os insumos bastarem com o método comprovado | `min(0.5 × proven_profit_per_level, engine_expected_profit)` | **1 local/tipo**, **3/mês** no total; **pausa de 3 meses** após concluir por `(mercado, tipo)` |
+| **Primeira edificação num mercado** | ON | Um tipo comprovado vira candidato em **outro mercado** onde você possui **0** desse tipo (pode haver edificações estrangeiras), só se a saída faltar e os insumos bastarem com o método comprovado | `0.5 × min(proven_profit_per_level, engine_expected_profit)` | **1 local/tipo**, **3/mês** no total; **pausa de 3 meses** após concluir por `(mercado, tipo)` |
 
 ---
 
@@ -215,7 +209,7 @@ Maior nível primeiro; **não avaliados pelo lucro**. Começam só se o preço c
 
 | Etapa | Limite de população | Notas |
 | --- | --- | --- |
-| Rural → **Vila** | Nenhum | Bloqueado se **qualquer** Vila própria tiver menos de `30.000` habitantes, OU se Vilas+Cidades da província `≥ ceil(locais_da_província / 5)` (dobrado se média da província `≥ 40k`; `0` se média `< 10k`) |
+| Rural → **Vila** | **`10.000`** *(`5.000–50.000`; isento para `Desenvolver primeiro`)* | Bloqueado se **qualquer** Vila própria tiver menos de `30.000` habitantes, OU se Vilas+Cidades da província `≥ ceil(locais_da_província / 5)` (dobrado se média da província `≥ 40k`; `0` se média `< 10k`) |
 | Vila → **Cidade** | **`30.000`** *(lido dinamicamente se outro mod reduzir)* | — |
 | Cidade → **Megalópole** | **`400.000`** | Apenas a capital como Cidade no centro do mercado |
 

@@ -4,7 +4,7 @@ aside: false
 pageClass: "ea-book ea-ch-start"
 chapterGroup: "Anleitung"
 chapterCode: "01"
-chapterLead: "Die Wirtschaft von EU5 ist zu groß für Handarbeit und zu wichtig, um sie blind abzugeben. Mit „Wirtschafts-Automatisierung“ wählen Sie, was Sie abgeben: Produktionsmethoden, profitable Ausbauten, Straßen, Märkte, Kontrolle, Handel, das Budget – jedes einzeln an oder aus, mit eigenen Grenzen für Geld und Amortisation. Der Rest bleibt bei Ihnen; abgeschaltet gibt der Mod zurück, was er übernahm."
+chapterLead: "Gebäude, Produktionsmethoden, Märkte, Kontrolle"
 glanceKey: "getting_started"
 ---
 

@@ -28,6 +28,10 @@ const kicker = computed(() => {
 const lead = computed(() => frontmatter.value?.chapterLead || '')
 
 const badges = computed(() => {
+  const refBadges = frontmatter.value?.refBadges
+  if (Array.isArray(refBadges) && refBadges.length) {
+    return refBadges as Array<{ cls: string; text: string }>
+  }
   const key = frontmatter.value?.glanceKey
   if (!key || typeof key !== 'string') return []
   const glance = t.value?.glance as Record<string, Array<{ cls: string; text: string }>> | undefined
@@ -151,6 +155,7 @@ onContentUpdated(collect)
   line-height: 1.18;
   letter-spacing: 0.015em;
   color: var(--vp-c-text-1);
+  text-wrap: balance;
 }
 
 .ea-ch-lead {

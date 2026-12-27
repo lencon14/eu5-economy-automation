@@ -4,16 +4,12 @@ aside: false
 pageClass: "ea-book ea-ch-ref-cond"
 chapterGroup: "技術リファレンス"
 chapterCode: "R1"
-chapterLead: "正確な条件・計算式・しきい値・例外規定："
+chapterLead: "正確な条件・計算式・しきい値・例外規定"
+refBadges: [{"cls": "is-cadence", "text": "コード照合済み仕様"}, {"cls": "is-on", "text": "Europa Universalis V 1.4"}, {"cls": "is-cadence", "text": "第 1〜16 節を網羅"}]
 ---
 
 # 正確な条件・しきい値・計算式
 
-<div class="ea-glance">
-  <span class="ea-badge is-cadence">コード照合済み仕様</span>
-  <span class="ea-badge is-on">Europa Universalis V 1.4</span>
-  <span class="ea-badge is-cadence">第 1〜16 節を網羅</span>
-</div>
 
 このリファレンスでは、**経済の自動化（Economy Automation）** の判断を予測・検証できるよう、正確な判定条件、計算式、既定値、待機期間、例外規則をまとめています。
 
@@ -30,7 +26,7 @@ chapterLead: "正確な条件・計算式・しきい値・例外規定："
 | ループ | 頻度 | 評価対象 | 主な実行条件 |
 | --- | --- | --- | --- |
 | **毎月の全体見直し** | 毎月 1 日 | 有効な全手順（生産方法、建造物、RGO、支配度、市場、街道、アップグレード、都市化、運河と埠頭、公共施設、関税、交易注文、市場の交易、閉鎖・助成・破壊、収支、信用管理、都市特権、内閣、海洋プレゼンス） | 大元の歯車「自動で建設・改善する」が **オン** |
-| **追加の建設判断** | 日次（`bp_api_cadence_mode = 1`、既定）／完了時（`2`）／月次のみ（`0`） | 通常の黒字の建造物のみ（RGO と長期計画は除く） | **1〜20 日のみ**。`国庫 > 残すお金 + 典型費用` かつ `月の予算の残り ≥ 典型費用`。次の月から適用 |
+| **追加の建設判断** | 日次（`bp_api_cadence_mode = 1`、既定）／完了時（`2`）／月次のみ（`0`） | 通常の黒字の建造物のみ（RGO と長期計画は除く） | **2〜20 日（1 日の月次見直し後）**。`国庫 ≥ 残すお金 + 典型費用` かつ `月の予算の残り ≥ 典型費用`。次の月から適用 |
 | **生産方法** | 毎週（7 日ごと）＋オンにした直後 | 操業中の自国の建造物を枠ごとに評価 | 借金中・戦争中も実行 |
 | **開戦時の維持費** | 即時（宣戦・参戦の日） | 軍の維持費を設定された **戦争中** の割合に変更 | 税率・貨幣鋳造・宮廷コストは月次のまま |
 
@@ -47,6 +43,7 @@ chapterLead: "正確な条件・計算式・しきい値・例外規定："
 | 「収支全体」 | 「収支」「自動鋳造」「階級ごとの税率の自動設定」 |
 | 「信用管理」 | 「信用管理」 |
 | 「輸出関税」 | 「関税」 |
+| 「市場の交易」 | 管理対象市場ごとの「交易」自動化 |
 | 「内閣」（「内閣の仕事」／「空いたポストの補充」） | 「内閣」（補充オンの間は「閣僚」も） |
 | 「造船」（海洋プレゼンス内） | 「海軍編制」 |
 
@@ -60,7 +57,7 @@ chapterLead: "正確な条件・計算式・しきい値・例外規定："
 | **省略される判定** | 黒字判定、回収期間、投入不足の判定、市場ごとの着工数上限を **無視** |
 | **維持される判定** | 「残すお金」、人手（＋昇格を見込む月数）、月の予算、ゲーム本体の建設可否 |
 | **停止する項目** | 印の無い増築・新築、市場で最初の 1 棟、支配度（執行官）、市場、街道、都市化、アップグレード、運河と埠頭、公共施設、破壊 |
-| **目的別の口座** | 積立を停止し、すでに確保していた口座残高を通常のお金へ戻す |
+| **目的別の口座** | 積立を停止し、すでに確保していた口座残高を通常のお金へ戻す *（宮廷口座を除く）* |
 | **RGO との関係** | 「RGOの拡張」がオフでも、印の付いた RGO は MOD が着工。「RGO」と「RGOの自動拡張」はオフを維持 |
 | **最初に育てる** | 田園ロケーションでも街になるのを待たない |
 | **変わらない項目** | 生産方法、交易、関税、交易注文、閉鎖と再開、収支、都市特権の自動付与は設定どおり動作 |
@@ -146,8 +143,7 @@ best_profit > current_profit + max(0.02, 0.10 × max(|best_profit|, |current_pro
 Rank = (Value / Price)
      × TreasuryFactor
      × ControlFactor
-     × ShortageFactor
-     × EmploymentFactor
+     × (1 + ShortageBonus + EmploymentBonus)
      × GrowFirst
      × WarGoods
      × PipelineSaturation
@@ -159,8 +155,7 @@ Rank = (Value / Price)
 | --- | --- |
 | **TreasuryFactor** | `treasury_share + (1 - treasury_share) × non_treasury_weight`（`treasury_share = (profit × control × location_rate) / profit`）。既定は成長 `100%`・均衡 `70%`・堅実 `30%` |
 | **ControlFactor** | 「支配度の評価」（既定 `70%`）で重み付け。`100%` で `control` を掛け、`0%` で無視 |
-| **ShortageFactor** | `1 + shortage_weight × output_shortage_share`（既定 `0%`） |
-| **EmploymentFactor** | `1 + employment_weight × (eligible_unemployed / max_eligible_this_month)`（既定 `0%`） |
+| **ShortageBonus + EmploymentBonus** | `1 + shortage_weight × output_shortage_share + employment_weight × (eligible_unemployed / max_eligible_this_month)`（既定は各 `0%`。乗算ではなく加算） |
 | **GrowFirst / 重点的に育てる** | `× 1.5` |
 | **WarGoods** | 戦争中または **戦争の準備** がオンの時、自国部隊が使い市場で不足する交易品を作る建造物に `× 1.5` |
 | **PipelineSaturation** | 同市場の重複抑制曲線（`bp_diversity_effects.txt`、順位のみ）：`scale = max(3, floor(market_location_count × 0.02) + 1)`、`factor = max(0.4, scale / (scale + queued_levels))`。予定ゼロの初回は `1.0` |
@@ -173,7 +168,7 @@ Rank = (Value / Price)
 | 種別 | 既定 | 候補ルール | 値の計算式 | 上限・待機 |
 | --- | --- | --- | --- | --- |
 | **実績のある種類（新築）** | オン | 市場内で黒字・満員・3 か月記録あり（最大レベルや増築オフでも可）なら、**同じ市場** の自国の他ロケーションを候補化（支配度重み `> 0` 時は高支配度から探索） | `min(proven_profit_per_level, engine_expected_profit)` | 1 種類 1 市場あたり **他 3 か所** まで |
-| **市場で最初の 1 棟** | オン | 実績のある種類を、自国のその種類が **0 棟** の **別市場** で候補化（他国棟は可）。実績の生産方法で産出が不足し投入が足りている時のみ | `min(0.5 × proven_profit_per_level, engine_expected_profit)` | 種類ごと **1 か所**、全体 **月 3 件**。`(market, type)` ごとに完了後 **3 か月** 待機 |
+| **市場で最初の 1 棟** | オン | 実績のある種類を、自国のその種類が **0 棟** の **別市場** で候補化（他国棟は可）。実績の生産方法で産出が不足し投入が足りている時のみ | `0.5 × min(proven_profit_per_level, engine_expected_profit)` | 種類ごと **1 か所**、全体 **月 3 件**。`(market, type)` ごとに完了後 **3 か月** 待機 |
 
 ---
 
@@ -215,7 +210,7 @@ MOD が始めた街道が建設中の間は新しく着手しません。
 
 | 段階 | 人口条件 | 備考 |
 | --- | --- | --- |
-| 田園集落 → **街** | なし | 人口 `30,000` 未満の自国の街が **1 つでもあれば不可**。州の街＋都の数が `ceil(province_locations / 5)` 以上なら不可（州の平均人口 `≥ 4万` で 2 倍、`< 1万` で `0`） |
+| 田園集落 → **街** | **`10,000`** *（`5,000–50,000`。「最初に育てる」は免除）* | 人口 `30,000` 未満の自国の街が **1 つでもあれば不可**。州の街＋都の数が `ceil(province_locations / 5)` 以上なら不可（州の平均人口 `≥ 4万` で 2 倍、`< 1万` で `0`） |
 | 街 → **都** | **`30,000`** *（他 MOD で低い場合は動的追従）* | — |
 | 都 → **大都市** | **`400,000`** | 市場中心地にある首都としての都のみ |
 
@@ -392,8 +387,8 @@ value          = added_tax_base - upkeep
 
 | 項目 | 候補・適格条件 | 費用と回収 | 待機・安全 |
 | --- | --- | --- | --- |
-| **市場の新設** | `market_access < 50%` の地域が対象。最大 **8 候補**（街・都または `MA < 25%`、市場の魅力条約なし）を評価。**`≥ 6` 町** が加わり見積誤差を上回ること | 推定 `(250 + 5 × 月収) × (1 + インフレ) × max(0.10, MA)`。積立時は **`0.5 × 支配度投資回収年数`**（現金十分なら全期間） | 最大 **年 1 回**。地点ごとに **5 年** 待機（`MA` が 25% 未満へ悪化したら再検討）。暴動 `> 50%` かつ住民 `≥ 10%` や前線は不可 |
-| **市場の移転** | 自国市場を 1 つずつ（各 2〜4 か月）評価。`税基盤 × 支配度 × MA` を最大化する自国の街・都へ移動し、**`≥ 6` 町** が残ること | `800 × (1 + インフレ)` を市場口座に積立（基盤 `0` 時は留保の上に価格の `2` 倍）。費用＋消失建造物を回収年数内に回収 | 首都市場は **絶対不可**。新設・移転後 **5 年** 固定、全体で **1 年** 待機 |
+| **市場の新設** | `market_access < 50%` の地域が対象。最大 **8 候補**（街・都または `MA < 25%`、市場の魅力条約なし）を評価。**`≥ 6` ロケーション** が加わり見積誤差を上回ること | 推定 `(250 + 5 × 月収) × (1 + インフレ) × max(0.10, MA)`。積立時は **`0.5 × 支配度投資回収年数`**（現金十分なら全期間） | 最大 **年 1 回**。地点ごとに **5 年** 待機（`MA` が 25% 未満へ悪化したら再検討）。暴動 `> 50%` かつ住民 `≥ 10%` や前線は不可 |
+| **市場の移転** | 自国市場を 1 つずつ（各 2〜4 か月）評価。`税基盤 × 支配度 × MA` を最大化する自国の街・都へ移動し、**`≥ 6` ロケーション** が残ること | `800 × (1 + インフレ)` を市場口座に積立（基盤 `0` 時は留保の上に価格の `2` 倍）。費用＋消失建造物を回収年数内に回収 | 首都市場は **絶対不可**。新設・移転後 **5 年** 固定、全体で **1 年** 待機 |
 
 両方が `自動` の場合、次の新設が **36 か月以内の積立で届く時のみ**（`bp_bs_far_reach`）新設を優先し、届かなければ移転を進めます。
 
@@ -467,12 +462,12 @@ value          = added_tax_base - upkeep
 | `bp_urb_w_harbor` — 都市化（港） | **`2`** | `bp_cycle_effects.txt:533` |
 | `bp_urb_w_flat` — 都市化（平地・地形） | **`0.5`** | `bp_cycle_effects.txt:534` |
 | `bp_urb_w_rgo` — RGO | **`1`** | `bp_cycle_effects.txt:535` |
-| `bp_urb_w_city` — 都市化（町→都市） | **`2`** | `bp_cycle_effects.txt:536` |
-| `bp_urb_w_prov_food` — 都市化（州の食料） | **`1.5`** | `bp_cycle_effects.txt:537` |
+| `bp_urb_w_city` — 都市化（街→都） | **`2`** | `bp_cycle_effects.txt:536` |
+| `bp_urb_w_prov_food` — 都市化（州の食糧） | **`1.5`** | `bp_cycle_effects.txt:537` |
 | `bp_urb_min_control` — 支配度（下限） | **`40%`** | `bp_cycle_effects.txt:538` |
 | `bp_urb_min_score` — 都市化（最低点） | **`2`** | `bp_cycle_effects.txt:539` |
-| `road_cost_flat` — 近接性（平地道路） | **`16.0`** | `bp_cycle_effects.txt:516` |
-| `road_cost_plateau` — 近接性（高原道路） | **`18.3`** | `bp_cycle_effects.txt:516` |
+| `road_cost_flat` — 近接性（平地街道） | **`16.0`** | `bp_cycle_effects.txt:516` |
+| `road_cost_plateau` — 近接性（高原街道） | **`18.3`** | `bp_cycle_effects.txt:516` |
 | `road_cost_hills` — 近接性（丘陵・湿地） | **`21.3`** | `bp_cycle_effects.txt:516` |
 | `road_cost_mountains` — 近接性（山岳） | **`32.0`** | `bp_cycle_effects.txt:516` |
 | `bp_road_access_max` — 市場アクセス（街道上限） | **`75%`** | `bp_cycle_effects.txt:509` |
@@ -493,7 +488,7 @@ value          = added_tax_base - upkeep
 | `bp_fn_every` — 建造物（未記録の周期・月） | **`6`** | `bp_cycle_effects.txt:502` |
 | `order_min_profit` — 交易（注文の最低利益） | **`0`** | `bp_defines.txt:8` |
 | `bp_api_order_xfloor` — 交易（輸出利益の下限） | **`0.25`** | `bp_cycle_effects.txt:330` |
-| `bp_api_order_xfood` — 交易（食料輸出の在庫） | **`50%`** | `bp_cycle_effects.txt:332` |
+| `bp_api_order_xfood` — 交易（食糧輸出の在庫） | **`50%`** | `bp_cycle_effects.txt:332` |
 | `bp_api_order_xwar` — 交易（戦時輸出の在庫・月） | **`6`** | `bp_cycle_effects.txt:333` |
 | `bp_pm_short_min` — 生産方法（不足の閾値） | **`5%`** | `bp_cycle_effects.txt:84` |
 | `bp_api_stock_months` — 市場（対象外の在庫・月） | **`12`** | `bp_cycle_effects.txt:76` |

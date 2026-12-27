@@ -4,11 +4,11 @@ aside: false
 pageClass: "ea-book ea-ch-construction"
 chapterGroup: "规格说明"
 chapterCode: "03"
-chapterLead: "在预算内自动扩建、新建、扩展 RGO、修路、升级、城市化及修建运河与码头。"
+chapterLead: "在预算内自动扩建、新建、扩展原产、修路、升级、城市化及修建运河与船埠。"
 glanceKey: "construction"
 ---
 
-# 建筑、新建与 RGO
+# 建筑、新建与原产
 
 <FlowChart kind="buildings" />
 

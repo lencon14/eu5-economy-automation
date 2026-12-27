@@ -9,7 +9,7 @@ chapterLead: "Übersichtsseite des Einstellungsfensters"
 
 # Einstellungsfenster & Listen
 
-<ShotShowcase spec-lang="german" :tabs='[{"id": "overview", "label": "Übersicht", "caption": "Übersichtsseite des Einstellungsfensters", "file": "overview_german.jpg"}, {"id": "buildings", "label": "Gebäude", "caption": "Gebäudeseite", "file": "buildings_german.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handelsseite", "file": "trade_german.jpg"}, {"id": "navy", "label": "Maritime Präsenz", "caption": "Seite Maritime Präsenz", "file": "navy_german.jpg"}]' />
+<ShotShowcase spec-lang="german" :tabs='[{"id": "overview", "label": "Übersicht", "caption": "Übersichtsseite des Einstellungsfensters", "file": "overview_german.jpg"}, {"id": "buildings", "label": "Gebäude", "caption": "Gebäudeseite", "file": "buildings_german.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handelsseite", "file": "trade_german.jpg"}, {"id": "navy", "label": "Marinepräsenz", "caption": "Seite Marinepräsenz", "file": "navy_german.jpg"}]' />
 
 <TemplateCards />
 

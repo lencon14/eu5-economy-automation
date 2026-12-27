@@ -4,7 +4,7 @@ aside: false
 pageClass: "ea-book ea-ch-start"
 chapterGroup: "ガイド"
 chapterCode: "01"
-chapterLead: "EU5 の経済は、手で回すには大きすぎ、何も考えずに任せるには大事すぎます。この MOD では、何を任せるかを選べます。生産方法、黒字の建造物の増築、街道、市場、支配度、交易、予算。どれも一つずつオン・オフでき、お金と回収の限度も自分で決めます。残りはあなたのもの。MOD を切れば、取ったものは元に戻ります。"
+chapterLead: "建造物・生産方法・市場・支配度"
 glanceKey: "getting_started"
 ---
 
