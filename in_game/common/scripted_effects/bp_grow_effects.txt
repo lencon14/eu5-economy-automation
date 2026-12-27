@@ -1,0 +1,202 @@
+﻿# Economy Automation #102 (docs/region-plan.md): places to grow. The player picks them (list bp_api_grow_locs) or sets
+# conditions they must meet (stage 3b, bp_grow_cond_match; ahead of the building order filters of EU5 1.5); the MOD
+# never decides which places to grow (user 2026-12-17). Once a month the picks and the conditions are applied to the
+# own locations (variable bp_grow), so the hands read one location variable (bp_is_grow). Places taken later that meet
+# the conditions come in at the next month. A place the player left alone (bp_api_locs_off) is never marked. The one
+# centre (bp_api_focus) keeps its own special handling and also counts as a place to grow. A country with no pick and
+# no condition writes nothing.
+
+# Root: the player country (also scope:bp_country), at the start of the month's stage.
+bp_grow_refresh = {
+	if = {
+		# An empty list (cleared on the settings page, or the last place taken off on the map) and no condition goes to
+		# the clean-up below.
+		limit = {
+			OR = {
+				AND = {
+					has_variable_list = bp_api_grow_locs
+					any_in_list = { variable = bp_api_grow_locs count >= 1 }
+				}
+				bp_gc_any = yes
+			}
+		}
+		set_variable = { name = bp_grow_n value = 0 }
+		# #105: the month's starts at the places to grow (bp_grow_note) start again.
+		set_variable = { name = bp_grow_starts_m value = 0 }
+		set_variable = { name = bp_grow_paid_m value = 0 }
+		if = {
+			limit = { has_variable_list = bp_api_grow_locs }
+			every_in_list = {
+				variable = bp_api_grow_locs
+				if = { limit = { has_variable = bp_gl_n } remove_variable = bp_gl_n }
+				if = { limit = { has_variable = bp_gl_paid } remove_variable = bp_gl_paid }
+			}
+		}
+		every_owned_location = {
+			limit = { OR = { has_variable = bp_grow has_variable = bp_grow_hold } }
+			if = { limit = { has_variable = bp_grow } remove_variable = bp_grow }
+			if = { limit = { has_variable = bp_grow_hold } remove_variable = bp_grow_hold }
+		}
+		if = {
+			limit = { has_variable_list = bp_api_grow_locs }
+			# The count on the settings page, also for picks that came another way (a run file, an old version).
+			set_variable = { name = bp_ui_grow_locs_n value = 0 }
+			every_in_list = {
+				variable = bp_api_grow_locs
+				root = { change_variable = { name = bp_ui_grow_locs_n add = 1 } }
+			}
+			every_in_list = {
+				variable = bp_api_grow_locs
+				limit = {
+					owner ?= root
+					NOT = { has_variable = bp_grow }
+					NOT = { bp_loc_off = yes }
+				}
+				set_variable = { name = bp_grow value = 1 }
+				root = { change_variable = { name = bp_grow_n add = 1 } }
+			}
+		}
+		# Stage 3b: the places that meet every condition the player set (counted for the settings page, whether or
+		# not a pick already marked them).
+		set_variable = { name = bp_grow_cond_n value = 0 }
+		if = {
+			limit = { bp_gc_any = yes }
+			# T270: a range saved earlier in the same effect (another call, or a range taken off since) must not stay.
+			if = { limit = { exists = scope:bp_gc_geo } clear_saved_scope = bp_gc_geo }
+			if = { limit = { exists = scope:bp_gc_mkt } clear_saved_scope = bp_gc_mkt }
+			if = {
+				limit = { exists = var:bp_api_grow_c_geo }
+				var:bp_api_grow_c_geo = {
+					save_scope_as = bp_gc_geo
+					# #105: kind 4, the market of the chosen location.
+					market ?= { save_scope_as = bp_gc_mkt }
+				}
+			}
+			every_owned_location = {
+				limit = {
+					NOT = { bp_loc_off = yes }
+					bp_grow_cond_match = yes
+				}
+				root = { change_variable = { name = bp_grow_cond_n add = 1 } }
+				if = {
+					limit = { NOT = { has_variable = bp_grow } }
+					set_variable = { name = bp_grow value = 1 }
+					root = { change_variable = { name = bp_grow_n add = 1 } }
+				}
+			}
+		}
+		set_variable = { name = bp_grow_written value = 1 }
+		# Fable 5-7: no extra push where a rebellion is well under way (rebels past half their progress hold a tenth of
+		# the people, the same line as the new market in bp_long_effects). The place keeps its mark and the ordinary
+		# hands as before; only the grow passes skip it (bp_grow_hold) until the rebels fall back.
+		set_variable = { name = bp_grow_held value = 0 }
+		every_owned_location = {
+			limit = { has_variable = bp_grow }
+			set_local_variable = { name = bp_greb value = 0 }
+			every_pop = {
+				limit = {
+					has_rebel = yes
+					rebel = { rebel_progress > 0.5 }
+				}
+				change_local_variable = { name = bp_greb add = pop_size }
+			}
+			if = {
+				limit = { local_var:bp_greb >= { value = population multiply = 0.1 } local_var:bp_greb > 0 }
+				set_variable = bp_grow_hold
+				root = { change_variable = { name = bp_grow_held add = 1 } }
+			}
+		}
+		if = {
+			limit = { exists = var:bp_debug }
+			debug_log = "BP|grow|[GetDateString]|marked=[THIS.Var('bp_grow_n').GetValue]|cond=[THIS.Var('bp_grow_cond_n').GetValue]|held=[THIS.Var('bp_grow_held').GetValue]"
+		}
+	}
+	else_if = {
+		limit = { exists = var:bp_grow_written }
+		every_owned_location = {
+			limit = { OR = { has_variable = bp_grow has_variable = bp_grow_hold } }
+			if = { limit = { has_variable = bp_grow } remove_variable = bp_grow }
+			if = { limit = { has_variable = bp_grow_hold } remove_variable = bp_grow_hold }
+		}
+		remove_variable = bp_grow_written
+		bp_drop_setting = { V = bp_grow_n }
+		bp_drop_setting = { V = bp_grow_held }
+		bp_drop_setting = { V = bp_grow_cond_n }
+		bp_drop_setting = { V = bp_grow_starts_m }
+		bp_drop_setting = { V = bp_grow_paid_m }
+	}
+}
+
+# #105 (the rows of the chosen places on the settings page). Scope: a location, right after the MOD paid for a start
+# there (a building, an upgrade, control, a public building, an R.G.O., a town or city, a market); root = the player
+# country; local_var:bp_gn_paid = what it cost. Roads, and the public buildings built through the window
+# (religious influence), are not counted. Every place to grow counts for the month's total; a chosen place also
+# keeps its own count for its row.
+bp_grow_note = {
+	if = {
+		limit = { has_variable = bp_grow local_var:bp_gn_paid > 0 root = { exists = var:bp_grow_starts_m } }
+		root = {
+			change_variable = { name = bp_grow_starts_m add = 1 }
+			change_variable = { name = bp_grow_paid_m add = local_var:bp_gn_paid }
+		}
+		save_temporary_scope_as = bp_gn_l
+		if = {
+			limit = { root = { has_variable_list = bp_api_grow_locs is_target_in_variable_list = { name = bp_api_grow_locs target = scope:bp_gn_l } } }
+			if = { limit = { NOT = { has_variable = bp_gl_n } } set_variable = { name = bp_gl_n value = 0 } }
+			if = { limit = { NOT = { has_variable = bp_gl_paid } } set_variable = { name = bp_gl_paid value = 0 } }
+			change_variable = { name = bp_gl_n add = 1 }
+			change_variable = { name = bp_gl_paid add = local_var:bp_gn_paid }
+		}
+	}
+}
+
+# #105. Root: the player country, at the end of each round. For each chosen place, the furthest step its building
+# candidates reached this round (location map bp_why, the codes of the list "Latest candidates"): 8 started, 7 passed but
+# not this time, 4 payback too long, 6 no workers, 5 materials short, 3 no prospect, 2 waiting for a profit record,
+# 9 level cap, 1 cannot be built. 0: no building candidate was looked at here.
+bp_grow_why_note = {
+	if = {
+		limit = { has_variable_list = bp_api_grow_locs }
+		every_in_list = {
+			variable = bp_api_grow_locs
+			limit = { owner ?= root }
+			save_scope_as = bp_gw_l
+			set_local_variable = { name = bp_gw_r value = 0 }
+			set_local_variable = { name = bp_gw_c value = 0 }
+			if = {
+				limit = { has_variable_map = bp_why }
+				every_key_in_variable_map = {
+					variable = bp_why
+					save_scope_as = bp_gw_t
+					scope:bp_gw_l = { set_local_variable = { name = bp_gw_v value = "variable_map(bp_why|scope:bp_gw_t)" } }
+					set_local_variable = { name = bp_gw_k value = 0 }
+					if = { limit = { local_var:bp_gw_v = 8 } set_local_variable = { name = bp_gw_k value = 9 } }
+					else_if = { limit = { local_var:bp_gw_v = 7 } set_local_variable = { name = bp_gw_k value = 8 } }
+					else_if = { limit = { local_var:bp_gw_v = 4 } set_local_variable = { name = bp_gw_k value = 7 } }
+					else_if = { limit = { local_var:bp_gw_v = 6 } set_local_variable = { name = bp_gw_k value = 6 } }
+					else_if = { limit = { local_var:bp_gw_v = 5 } set_local_variable = { name = bp_gw_k value = 5 } }
+					else_if = { limit = { local_var:bp_gw_v = 3 } set_local_variable = { name = bp_gw_k value = 4 } }
+					else_if = { limit = { local_var:bp_gw_v = 2 } set_local_variable = { name = bp_gw_k value = 3 } }
+					else_if = { limit = { local_var:bp_gw_v = 9 } set_local_variable = { name = bp_gw_k value = 2 } }
+					else_if = { limit = { local_var:bp_gw_v = 1 } set_local_variable = { name = bp_gw_k value = 1 } }
+					if = {
+						limit = { local_var:bp_gw_k > local_var:bp_gw_r }
+						set_local_variable = { name = bp_gw_r value = local_var:bp_gw_k }
+						set_local_variable = { name = bp_gw_c value = local_var:bp_gw_v }
+					}
+				}
+			}
+			# #117 (review 5, V-A-35): an extra round lists nothing at a place under construction (it was built on this
+			# month); the month's reason stays instead of turning into "no candidate".
+			if = {
+				limit = {
+					local_var:bp_gw_c = 0
+					num_civil_constructions > 0
+					exists = var:bp_gl_why
+					root = { exists = var:bp_cadence_extra }
+				}
+			}
+			else = { set_variable = { name = bp_gl_why value = local_var:bp_gw_c } }
+		}
+	}
+}

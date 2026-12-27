@@ -1,0 +1,116 @@
+﻿# docs/tariff-plan.md (#43). Root: the player country unless said otherwise.
+
+bp_tar_gate = {
+	is_shown = { exists = var:bp_tar_pending }
+}
+
+# Root: a market center location of the player's. One goods of one market (gui/bp_tariff.gui).
+bp_tar_rec = {
+	saved_scopes = { bp_country bp_tg bp_d bp_s bp_imp bp_stock bp_exp bp_cap }
+	effect = {
+		if = {
+			limit = { scope:bp_country = { exists = var:bp_tar_pending } }
+			bp_tariff_record = yes
+		}
+	}
+}
+
+bp_tar_decide = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_tar_pending }
+			bp_tariff_decide = yes
+		}
+	}
+}
+
+# A round its window did not see begin (it was staged in the moment the last one ended) is staged again as well.
+bp_tar_begin = { effect = { set_variable = { name = bp_tar_begun value = 1 } } }
+bp_tar_lost_gate = {
+	is_shown = { exists = var:bp_tar_pending NOT = { exists = var:bp_tar_begun } }
+	effect = {
+		if = {
+			limit = { exists = var:bp_tar_pending NOT = { exists = var:bp_tar_begun } }
+			remove_variable = bp_tar_pending
+			set_variable = { name = bp_tar_again value = 1 days = 30 }
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|tariff_restart|[GetDateString]" }
+		}
+	}
+}
+
+# A round that read less than every market's goods (bp_tariff_decide) is read again after a moment: the lists
+# and the purposes of the round stay, only the read is asked again.
+bp_tar_again_gate = {
+	is_shown = { exists = var:bp_tar_again NOT = { exists = var:bp_tar_pending } }
+}
+bp_tar_restage = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_tar_again }
+			remove_variable = bp_tar_again
+			if = {
+				limit = { exists = var:bp_api_tariff_enabled has_variable_list = bp_tar_gl has_variable_list = bp_tar_mk }
+				set_variable = { name = bp_tar_pending value = 1 }
+				bp_drop_setting = { V = bp_tar_begun }
+			}
+		}
+	}
+}
+
+# Settings list: the purpose shown for a goods (scope:bp_g). 1 revenue, 2 shortage, 3 construction, 0 leave.
+bp_ui_tar_p1 = {
+	saved_scopes = { bp_g }
+	is_shown = { bp_tariff_p_revenue = yes }
+}
+bp_ui_tar_p2 = {
+	saved_scopes = { bp_g }
+	is_shown = { bp_tariff_p_shortage = yes }
+}
+bp_ui_tar_p3 = {
+	saved_scopes = { bp_g }
+	is_shown = { bp_tariff_p_construction = yes }
+}
+bp_ui_tar_p0 = {
+	saved_scopes = { bp_g }
+	is_shown = { bp_tariff_p_leave = yes }
+}
+bp_ui_tar_cycle = {
+	saved_scopes = { bp_g }
+	effect = { bp_tariff_cycle = yes }
+}
+
+# The goods some building needs to be built (the order column applies only to them).
+bp_ui_goods_is_constr = {
+	saved_scopes = { bp_g }
+	is_shown = { has_variable_list = bp_ui_goods is_target_in_variable_list = { name = bp_ui_goods target = scope:bp_g } }
+}
+
+# #82: the R.G.O. hand per goods (raw materials only). On by default; off adds the goods to bp_api_rgo_goods_off.
+bp_ui_goods_is_raw = {
+	saved_scopes = { bp_g }
+	is_shown = { scope:bp_g = { goods_category = raw_material } }
+}
+# #361: the column counts while the MOD builds R.G.O.s, also only the marked ones; it rests while the game has them.
+bp_ui_goods_rgo_ours = { is_shown = { NOT = { bp_rgo_left_to_game = yes } } }
+bp_ui_goods_rgo_on = {
+	saved_scopes = { bp_g }
+	is_shown = {
+		NAND = {
+			has_variable_list = bp_api_rgo_goods_off
+			is_target_in_variable_list = { name = bp_api_rgo_goods_off target = scope:bp_g }
+		}
+	}
+}
+bp_ui_goods_rgo_toggle = {
+	saved_scopes = { bp_g }
+	effect = {
+		if = {
+			limit = {
+				has_variable_list = bp_api_rgo_goods_off
+				is_target_in_variable_list = { name = bp_api_rgo_goods_off target = scope:bp_g }
+			}
+			remove_list_variable = { name = bp_api_rgo_goods_off target = scope:bp_g }
+		}
+		else = { add_to_variable_list = { name = bp_api_rgo_goods_off target = scope:bp_g } }
+	}
+}

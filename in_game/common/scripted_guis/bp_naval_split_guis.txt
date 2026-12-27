@@ -1,0 +1,205 @@
+﻿# The player explicitly requests a new patrol fleet from a delegated, idle fleet in a home port.
+# Keep an actual light ship as an identity witness until the native split has completed.
+bp_ui_nv_split = {
+	saved_scopes = { bp_u bp_can }
+	is_valid = { bp_nvs_start_allowed = yes }
+	effect = {
+		if = {
+			limit = { bp_nvs_start_allowed = yes }
+			bp_nvs_prepare = yes
+		}
+	}
+}
+bp_nvs_ready = { is_shown = { bp_nvs_light_open = yes } }
+# Right before the order goes out.
+bp_nvs_sent = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_nvs_parent }
+			set_variable = { name = bp_nvs_sent value = 1 days = 24 }
+			bp_nvs_adopt = yes
+			var:bp_nvs_parent = { bp_nvs_mark = { KIND = 3 } }
+		}
+	}
+}
+# The driver looks twice, but nothing depends on it: what the split brings out is taken in whenever it comes.
+bp_nvs_verify = { effect = { bp_nvs_adopt = yes } }
+bp_nvs_timeout = {
+	saved_scopes = { bp_free }
+	effect = {
+		# Not sent yet, for example because the player selected a unit right after the button: it still goes out. Not once
+		# the player gave the fleet a task of the game's: it would hold the orders and the patrols up for good.
+		if = {
+			limit = { exists = var:bp_nvs_parent NAND = { NOT = { exists = var:bp_nvs_sent } scope:bp_free = yes bp_nvs_light_open = yes } }
+			bp_nvs_clear = yes
+			bp_drop_setting = { V = bp_nvs_adopted }
+			bp_nvs_resume = yes
+		}
+	}
+}
+# All the time while ships of a split are looked for.
+bp_nvs_adopt_now = {
+	effect = {
+		if = { limit = { bp_api_is_active = yes exists = var:bp_api_navy_enabled } bp_nvs_adopt = yes }
+		if = {
+			limit = { exists = var:bp_nvs_adopted NOT = { exists = var:bp_nvs_parent } }
+			remove_variable = bp_nvs_adopted
+			bp_nvs_resume = yes
+		}
+	}
+}
+# To a port (#341): the state is looked at before every order, not after it.
+bp_nv_home_look = { effect = { if = { limit = { exists = var:bp_nv_home_round } bp_nv_home_next = yes } } }
+# With the order. It counts for nothing but the record: a fleet that does not leave is sent again at its next turn, and that is
+# written down every two days, not at every turn.
+bp_nv_home_pressed = {
+	effect = {
+		var:bp_nv_home ?= {
+			bp_nv_home_accept = yes
+			set_variable = { name = bp_nv_home_tried value = 1 days = 2 }
+			if = {
+				limit = { owner = { exists = var:bp_debug } NOT = { exists = var:bp_nv_home_press_said } }
+				set_variable = { name = bp_nv_home_press_said value = 1 days = 2 }
+				debug_log = "BP|fleet_home_press|[GetDateString]|fleet=[THIS.GetUnit.GetID]"
+			}
+		}
+	}
+}
+bp_nv_home_ready = { is_shown = { bp_nv_home_sendable = yes } }
+bp_nv_home_free = { is_shown = { bp_nv_home_may = yes } }
+# The button is there and says no: the game finds no port for the fleet from where it is (GN-205). Asked at every turn, and
+# taken back as soon as it says yes. For one that is only asked (bp_nv_home_ask) the no is the answer of this month. After a year
+# the mark goes by itself, as those of the other reasons do (bp_nv_refit_rest).
+bp_nv_home_refuse = {
+	is_shown = { OR = { bp_nv_home_sendable = yes var:bp_nv_home ?= { exists = var:bp_nv_home_ask exists = var:bp_nv_home_refused } } }
+	effect = {
+		var:bp_nv_home ?= { bp_drop_setting = { V = bp_nv_home_ask } }
+		if = {
+			limit = { var:bp_nv_home ?= { NOT = { exists = var:bp_nv_home_refused } } }
+			var:bp_nv_home = {
+				set_variable = { name = bp_nv_home_refused value = unit_location days = 360 }
+				set_variable = { name = bp_nv_home_refused_new value = 1 days = 5 }
+				if = {
+					limit = { owner = { exists = var:bp_debug } }
+					debug_log = "BP|fleet_home_refused|[GetDateString]|fleet=[THIS.GetUnit.GetID]|at=[THIS.Var('bp_nv_home_refused').GetLocation.GetKey]"
+				}
+			}
+		}
+	}
+}
+bp_nv_home_accepts = {
+	is_shown = { var:bp_nv_home ?= { exists = var:bp_nv_home_refused } }
+	effect = {
+		if = { limit = { exists = var:bp_debug exists = var:bp_nv_home } debug_log = "BP|fleet_home_accepted|[GetDateString]|fleet=[THIS.Var('bp_nv_home').GetUnit.GetID]" }
+		var:bp_nv_home ?= { bp_nv_home_accept = yes }
+	}
+}
+# At the end of a turn (bp_debug): the fleet is still there. Why?
+bp_nv_home_wait = {
+	saved_scopes = { bp_paused bp_event bp_auto }
+	effect = {
+		if = {
+			limit = { exists = var:bp_debug bp_nv_peace = yes }
+			save_scope_as = bp_nv_c
+			var:bp_nv_home ?= { if = { limit = { exists = var:bp_nv_home_due bp_nv_adrift = yes } bp_nv_home_note = yes } }
+		}
+	}
+}
+# While the selection the game made after a split is let go of: seen once, and then gone, it is over.
+bp_nvs_sel_look = {
+	saved_scopes = { bp_selected }
+	effect = {
+		if = {
+			limit = { exists = var:bp_nvs_sel_b }
+			if = {
+				limit = { scope:bp_selected = yes }
+				if = {
+					limit = { NOT = { exists = var:bp_nvs_sel_seen } }
+					set_variable = { name = bp_nvs_sel_seen value = 1 days = 30 }
+					if = { limit = { exists = var:bp_debug } debug_log = "BP|fleet_selected|[GetDateString]" }
+				}
+			}
+			else_if = {
+				limit = { exists = var:bp_nvs_sel_seen }
+				if = { limit = { exists = var:bp_debug } debug_log = "BP|fleet_let_go|[GetDateString]|selected=[HasAnyUnitsSelected]" }
+				bp_drop_setting = { V = bp_nvs_sel_a }
+				bp_drop_setting = { V = bp_nvs_sel_b }
+				bp_drop_setting = { V = bp_nvs_sel_seen }
+			}
+		}
+	}
+}
+
+# Half of a patrol of the MOD (#249).
+bp_nvs_half_ready = { is_shown = { bp_nvs_half_open = yes } }
+# The MOD's own click on "Split in Half" or "Detach damaged ships" goes out once this is seen: were the two sent together,
+# a month could begin between them, call the split off, and leave its ships without a note.
+bp_nvs_clicked = {
+	saved_scopes = { bp_held }
+	effect = {
+		# A broadcast from before can come out at any time (GG-104), also in a paused game: then the one of this round follows.
+		if = { limit = { NOT = { scope:bp_held = yes } } bp_nvs_note_click = yes }
+	}
+}
+bp_nvs_withdraw = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_nvs_half exists = var:bp_nvs_clicked }
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|fleet_split_withdrawn|[GetDateString]" }
+			if = { limit = { exists = var:bp_nvs_parent } var:bp_nvs_parent = { bp_nvs_unmark = yes } }
+			remove_variable = bp_nvs_clicked
+		}
+	}
+}
+# Goes out right before the order itself. Whatever the order of the two on the screen, no ship leaves without a note (T381).
+bp_nvs_pressed = {
+	saved_scopes = { bp_paused }
+	effect = {
+		bp_nvs_note_click = yes
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|fleet_split_press|[GetDateString]" }
+		if = { limit = { exists = var:bp_debug scope:bp_paused = yes } debug_log = "BP|fleet_split_press_paused|[GetDateString]" }
+	}
+}
+# The split may still be to come. Its ships are noted, so everything else goes on.
+bp_nvs_half_end = {
+	saved_scopes = { bp_pressed }
+	effect = {
+		if = {
+			limit = { exists = var:bp_nvs_half }
+			# Noted, but never pressed, for example because the player selected a unit just then.
+			if = {
+				limit = { exists = var:bp_nvs_clicked exists = var:bp_nvs_parent scope:bp_pressed = no }
+				var:bp_nvs_parent = { bp_nvs_unmark = yes }
+			}
+			# Not pressed, and the sea still has ships to spare: next month again, and not only at the next visit (review 39).
+			# With the timer off, a visit asked for that still waits chooses once more. The damaged ships have a time of their
+			# own (bp_nvs_weak_tried).
+			if = {
+				limit = { scope:bp_pressed = no NOT = { exists = var:bp_nvs_weak } bp_nvs_half_open = yes }
+				bp_nvr_unopened = yes
+				if = {
+					limit = { NOT = { exists = var:bp_nvr_next } exists = var:bp_nvi_asked NOT = { exists = var:bp_nvr_reasked } }
+					set_variable = { name = bp_nvr_reasked value = 1 days = 300 }
+					bp_nvr_decide_again = yes
+				}
+			}
+			# Not pressed, and no longer wanted: the player left that sea out meanwhile, or the fleet has changed. Another sea or
+			# another fleet may be next, and must not wait for the yearly date.
+			else_if = { limit = { scope:bp_pressed = no NOT = { exists = var:bp_nvs_weak } } bp_nvr_decide_again = yes }
+			bp_nvs_adopt = yes
+			# Pressed, and nothing has come of it. If the game refused it, the next month chooses again. If it still comes, it is
+			# taken in as ever (bp_nvs_take_in).
+			if = {
+				limit = { scope:bp_pressed = yes NOT = { exists = var:bp_nvs_weak } NOT = { exists = var:bp_nvs_adopted } }
+				bp_nvr_call = yes
+			}
+			if = {
+				limit = { exists = var:bp_debug NOT = { exists = var:bp_nvs_adopted } }
+				debug_log = "BP|fleet_split_waits|[GetDateString]|source=[THIS.Var('bp_nvs_parent').GetUnit.GetID]|pressed=[THIS.Var('bp_nvs_clicked').IsSet]"
+			}
+			bp_nvs_clear = yes
+			bp_drop_setting = { V = bp_nvs_adopted }
+			bp_nvs_resume = yes
+		}
+	}
+}

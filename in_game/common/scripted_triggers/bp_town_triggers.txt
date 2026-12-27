@@ -1,0 +1,11 @@
+﻿# Root: country. Initial grant model only supports the calibrated unmodified
+# price. Unknown discounts/surcharges remain recommendation-only.
+bp_tr_can_spend = {
+	bp_api_is_active = yes
+	exists = var:bp_api_tr_enabled
+	NOT = { exists = var:bp_tr_cooldown }
+	modifier:can_grant_town_rights = yes
+	modifier:grant_town_rights_cost_modifier = 0
+	political_influence >= 95
+	can_pay_price = price:grant_town_rights
+}

@@ -1,0 +1,980 @@
+﻿# Build Planner: called from gui/bp_cycle.gui. Internal.
+
+# Root: the player country. Open while a cycle waits for engine values; the hidden driver is visible only then.
+bp_cycle_gate = {
+	is_shown = {
+		exists = var:bp_cycle_pending
+	}
+}
+
+# The two drivers of one reader take turns, one wave each (common/scripted_effects/bp_ack_effects.txt).
+bp_cycle_gate_a = {
+	is_shown = { exists = var:bp_cycle_pending NOT = { exists = var:bp_cycle_phase_b } }
+}
+
+bp_cycle_gate_b = {
+	is_shown = { exists = var:bp_cycle_pending exists = var:bp_cycle_phase_b }
+}
+
+# Root: a location with candidates. scope:bp_country, scope:bp_type (building type), and the
+# engine values for expanding that type here: bp_cost, bp_can (bool), bp_value (potential
+# profit per level), bp_drop (profitability change from one more level), bp_tax (tax base), bp_income (income to
+# the owner; logged only until its meaning is measured, desk plan §39), bp_promo (promotion speed of the
+# location, thousands a month), bp_ptype (the pop type the building employs).
+# (BuildingType.GetBuildTime is an int and could not be handed over: MakeScopeValue returned null.)
+bp_cycle_record = {
+	saved_scopes = { bp_country bp_type bp_cost bp_can bp_value bp_drop bp_tax bp_income bp_promo bp_ptype bp_upkeep bp_limit_used bp_limit_max }
+	effect = {
+		# The driver repeats reads until the count is complete; later repeats are ignored.
+		# #117 (review 5, V-D-28): only during a round and only at an own location, as the other records here.
+		if = {
+			limit = {
+				NOT = { bp_map_has_key = { MAP = bp_cost KEY = scope:bp_type } }
+				owner ?= scope:bp_country
+				scope:bp_country = { exists = var:bp_cycle_pending }
+			}
+			set_variable = { name = bp_limit_used value = scope:bp_limit_used }
+			set_variable = { name = bp_limit_max value = scope:bp_limit_max }
+			add_to_variable_map = { name = bp_cost key = scope:bp_type value = scope:bp_cost }
+			add_to_variable_map = { name = bp_value_gui key = scope:bp_type value = scope:bp_value }
+			add_to_variable_map = { name = bp_drop key = scope:bp_type value = scope:bp_drop }
+			add_to_variable_map = { name = bp_tax key = scope:bp_type value = scope:bp_tax }
+			add_to_variable_map = { name = bp_income key = scope:bp_type value = scope:bp_income }
+			add_to_variable_map = { name = bp_upkeep key = scope:bp_type value = scope:bp_upkeep }
+			# Preserve the signed existing job balance and the shared promotion pool.
+			bp_labor_prepare = yes
+			if = {
+				limit = { scope:bp_can = yes }
+				add_to_variable_map = { name = bp_gui_can key = scope:bp_type value = scope:bp_type }
+			}
+			# #107 (review 5, V-A-05): a no while the treasury was short of the cost (GC-02, GC-55), told apart at the
+			# read as the public step does (bp_cycle_record_public_x). Read by the control gate.
+			else_if = {
+				limit = { scope:bp_cost > 0 scope:bp_country = { gold < scope:bp_cost } }
+				add_to_variable_map = { name = bp_gui_short key = scope:bp_type value = scope:bp_type }
+			}
+			scope:bp_country = { change_variable = { name = bp_cycle_recorded add = 1 } }
+		}
+	}
+}
+
+# Root: a candidate location. scope:bp_country, scope:bp_g = a construction goods of a candidate
+# (list bp_mat_goods), scope:bp_stock = that market's stockpile of it (desk plan §27), scope:bp_imp =
+# the imported part of its supply (Market.GetSupplyImportOnly, desk plan §45).
+bp_cycle_record_stock = {
+	saved_scopes = { bp_country bp_g bp_stock bp_imp }
+	effect = {
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_stock KEY = scope:bp_g } } }
+			add_to_variable_map = { name = bp_stock key = scope:bp_g value = scope:bp_stock }
+			add_to_variable_map = { name = bp_import key = scope:bp_g value = scope:bp_imp }
+			scope:bp_country = { change_variable = { name = bp_stock_recorded add = 1 } }
+		}
+	}
+}
+
+# Root: the player country; scope:bp_bld = the live Construction's building. The GUI may
+# see more than one construction for a staged building and may see new/foreign construction.
+# Count a staged building as read once; if any live construction is country-funded,
+# count its current levels under construction once (conservative for a mixed estate/state
+# queue, as before). An estate-only queue does not consume treasury pace.
+bp_cycle_record_con = {
+	saved_scopes = { bp_bld bp_estate }
+	effect = {
+		if = {
+			limit = {
+				exists = var:bp_cycle_pending
+				has_variable_list = bp_con_buildings
+				is_target_in_variable_list = { name = bp_con_buildings target = scope:bp_bld }
+			}
+			if = {
+				limit = {
+					NAND = {
+						has_variable_list = bp_con_done
+						is_target_in_variable_list = { name = bp_con_done target = scope:bp_bld }
+					}
+				}
+				add_to_variable_list = { name = bp_con_done target = scope:bp_bld }
+				change_variable = { name = bp_con_recorded add = 1 }
+			}
+			if = {
+				limit = {
+					scope:bp_estate = no
+					scope:bp_bld = { owner ?= root }
+					NAND = {
+						has_variable_list = bp_con_state_done
+						is_target_in_variable_list = { name = bp_con_state_done target = scope:bp_bld }
+					}
+				}
+				add_to_variable_list = { name = bp_con_state_done target = scope:bp_bld }
+				scope:bp_bld = { set_local_variable = { name = bp_con_l value = building_levels_under_construction } }
+				change_variable = { name = bp_con_now add = local_var:bp_con_l }
+			}
+		}
+	}
+}
+
+# Root: the player country. Runs after each read round: selects once every candidate and every
+# own construction is recorded, otherwise lets the driver read again, and gives up after a number of rounds.
+# #62: the economy view's values from the hidden driver (GetEconomyView: all income, all expense, estimated
+# balance). Recorded only, for the cycle log and the reserve comparison (improvement plan, check 2).
+bp_econ_record = {
+	saved_scopes = { bp_ec_inc bp_ec_exp bp_ec_bal bp_ec_merc bp_ec_stab_ok }
+	effect = {
+		# #329: the country's own stability investment is below 0 only when the unread marker was sent (bp_cycle.gui). The
+		# value it had is lost; 1 is what most countries have in the game's own saves. The player can change it after.
+		if = {
+			limit = { exists = scope:bp_ec_stab_ok scope:bp_ec_stab_ok = no NOT = { exists = var:bp_stab_fix } }
+			set_variable = { name = bp_stab_fix value = 1 }
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|stab_broken|[GetDateString]" }
+		}
+		# #59: the maintenance sums are rebuilt by bp_ms_record in the next state, into the staging sums
+		# bp_ecn_*; bp_econ_commit (at the next check) copies them to bp_ec_* only when the read is whole. Resetting
+		# bp_ec_* here read 0 when the slider state did not run and twice the sum when it ran twice (T95-T113).
+		set_variable = { name = bp_ecn_army value = 0 }
+		set_variable = { name = bp_ecn_navy value = 0 }
+		set_variable = { name = bp_ecn_fort value = 0 }
+		set_variable = { name = bp_ecn_maint value = 0 }
+		set_variable = { name = bp_ecn_n value = 0 }
+		set_variable = { name = bp_ecn_open value = 1 }
+		# #117 (review 5, V-D-04): the mercenaries go to a staging value too and are copied with the maintenance
+		# (bp_econ_commit), so a read thrown away does not pair last round's maintenance with a new mercenary 0.
+		set_variable = { name = bp_ecn_merc value = 0 }
+		if = {
+			limit = { exists = scope:bp_ec_merc }
+			set_variable = { name = bp_ecn_merc value = scope:bp_ec_merc }
+			# GetExpense is negative (as GetAllExpense); the maintenance sums are positive, and the war reserve
+			# adds them together (T76: merc -24.9 took 150 off six months of military expense).
+			if = {
+				limit = { var:bp_ecn_merc < 0 }
+				set_variable = { name = bp_ecn_merc value = { value = 0 subtract = var:bp_ecn_merc } }
+			}
+		}
+		if = { limit = { NOT = { exists = var:bp_ec_mercenary } } set_variable = { name = bp_ec_mercenary value = 0 } }
+		if = {
+			limit = { exists = scope:bp_ec_inc }
+			set_variable = { name = bp_ec_income value = scope:bp_ec_inc }
+		}
+		if = {
+			limit = { exists = scope:bp_ec_exp }
+			set_variable = { name = bp_ec_expense value = scope:bp_ec_exp }
+		}
+		if = {
+			limit = { exists = scope:bp_ec_bal }
+			set_variable = { name = bp_ec_balance value = scope:bp_ec_bal }
+		}
+	}
+}
+
+# #59: one maintenance slider's expense, summed by kind (bp_ec_maint is all sliders together).
+bp_ms_record = {
+	saved_scopes = { bp_ms_exp bp_ms_army bp_ms_navy bp_ms_fort }
+	effect = {
+		if = {
+			limit = { exists = scope:bp_ms_exp }
+			change_variable = { name = bp_ecn_maint add = scope:bp_ms_exp }
+			change_variable = { name = bp_ecn_n add = 1 }
+			if = {
+				limit = { scope:bp_ms_army = yes }
+				change_variable = { name = bp_ecn_army add = scope:bp_ms_exp }
+			}
+			else_if = {
+				limit = { scope:bp_ms_navy = yes }
+				change_variable = { name = bp_ecn_navy add = scope:bp_ms_exp }
+			}
+			else_if = {
+				limit = { scope:bp_ms_fort = yes }
+				change_variable = { name = bp_ecn_fort add = scope:bp_ms_exp }
+			}
+		}
+	}
+}
+
+bp_cycle_check = {
+	saved_scopes = { bp_seq }
+	effect = {
+		# #59: the maintenance sums read by the driver's slider state are kept only when whole.
+		if = { limit = { exists = var:bp_ecn_open } bp_econ_commit = yes }
+		if = {
+			limit = { exists = var:bp_cycle_pending OR = { NOT = { exists = var:bp_cycle_seq } AND = { exists = scope:bp_seq var:bp_cycle_seq = scope:bp_seq } } }
+			if = {
+				limit = { var:bp_con_recorded < var:bp_con_listed }
+				bp_mark_finished_constructions = yes
+			}
+			if = {
+				limit = {
+					var:bp_cycle_recorded >= var:bp_cycle_staged
+					# #91 (T175: 251/253 stocks read and the round waited 27 days to its timeout): after 3 reads the
+					# round goes on without the missing stocks; bp_stock_runs_out counts a short goods without a stock
+					# reading as running out, so this can only hold builds back.
+					OR = {
+						var:bp_stock_recorded >= var:bp_stock_listed
+						var:bp_cycle_attempts >= 3
+					}
+					var:bp_upg_recorded >= var:bp_upg_listed
+					var:bp_np_recorded >= var:bp_np_listed
+					var:bp_urb_recorded >= var:bp_urb_listed
+					OR = { NOT = { exists = var:bp_rg_listed } var:bp_rg_recorded >= var:bp_rg_listed }
+					OR = { NOT = { exists = var:bp_re_listed } var:bp_re_recorded >= var:bp_re_listed }
+					OR = { NOT = { exists = var:bp_supply_listed } AND = { exists = var:bp_supply_resolved var:bp_supply_resolved >= var:bp_supply_listed } AND = { NOT = { exists = var:bp_supply_resolved } var:bp_supply_recorded >= var:bp_supply_listed } }
+					OR = {
+						var:bp_con_recorded >= var:bp_con_listed
+						var:bp_cycle_attempts >= 5
+					}
+				}
+				# If the decision inputs are complete, do not let an unresolved construction
+				# object hold the whole cycle past its 60-day timeout. After several reads,
+				# count every still-unread own level as country-funded, as the existing
+				# general abort does. This can only reduce the available construction pace.
+				if = {
+					limit = { var:bp_stock_recorded < var:bp_stock_listed }
+					debug_log = "BP|stock_fallback|[GetDateString]|stock=[THIS.Var('bp_stock_recorded').GetValue]/[THIS.Var('bp_stock_listed').GetValue]|attempts=[THIS.Var('bp_cycle_attempts').GetValue]"
+				}
+				if = {
+					limit = { var:bp_con_recorded < var:bp_con_listed }
+					debug_log = "BP|con_fallback|[GetDateString]|own_constructions=[THIS.Var('bp_con_recorded').GetValue]/[THIS.Var('bp_con_listed').GetValue]|attempts=[THIS.Var('bp_cycle_attempts').GetValue]"
+					bp_count_unread_constructions = yes
+				}
+				remove_variable = bp_cycle_pending
+				if = { limit = { exists = var:bp_cycle_read_open } remove_variable = bp_cycle_read_open }
+				if = { limit = { exists = var:bp_cycle_read_window } remove_variable = bp_cycle_read_window }
+				debug_log = "BP|ack|[GetDateString]|reader=2|waves=[THIS.Var('bp_cycle_waves').GetValue]|stale=[THIS.Var('bp_cycle_stale').GetValue]"
+				bp_cycle_select = yes
+			}
+			else = {
+				change_variable = { name = bp_cycle_attempts add = 1 }
+				if = {
+					# At high speed the 20th GUI check can fall after the hard timeout.
+					# Use the existing safe partial selection at the game-time deadline too.
+					limit = {
+						OR = {
+							var:bp_cycle_attempts >= 20
+							NOT = { exists = var:bp_cycle_read_window }
+						}
+					}
+					remove_variable = bp_cycle_pending
+					if = { limit = { exists = var:bp_cycle_read_open } remove_variable = bp_cycle_read_open }
+					if = { limit = { exists = var:bp_cycle_read_window } remove_variable = bp_cycle_read_window }
+					debug_log = "BP|abort|[GetDateString]|recorded=[THIS.Var('bp_cycle_recorded').GetValue]|candidates=[THIS.Var('bp_cycle_staged').GetValue]|stock=[THIS.Var('bp_stock_recorded').GetValue]/[THIS.Var('bp_stock_listed').GetValue]|own_constructions=[THIS.Var('bp_con_recorded').GetValue]/[THIS.Var('bp_con_listed').GetValue]|upgrades=[THIS.Var('bp_upg_recorded').GetValue]/[THIS.Var('bp_upg_listed').GetValue]|attempts=[THIS.Var('bp_cycle_attempts').GetValue]"
+					# Select with what was recorded rather than lose the month: candidates without
+					# engine values fail the engine gate, goods without a stockpile reading count as
+					# running out, and unread own constructions count fully toward the pace.
+					if = {
+						limit = { var:bp_con_recorded < var:bp_con_listed }
+						bp_count_unread_constructions = yes
+					}
+					bp_cycle_select = yes
+				}
+				else = { bp_ack_next_cycle = yes }
+			}
+		}
+		# A check of an older wave (only after a reload or a watchdog wave): counted, nothing else.
+		else_if = {
+			limit = { exists = var:bp_cycle_pending }
+			if = { limit = { NOT = { exists = var:bp_cycle_stale } } set_variable = { name = bp_cycle_stale value = 0 } }
+			change_variable = { name = bp_cycle_stale add = 1 }
+		}
+	}
+}
+
+# Root: the location of an upgradeable building (list bp_upg_cands). scope:bp_type = its current
+# type, scope:bp_next = the next type for the player (BuildingType.GetNextReplacementBuilding),
+# scope:bp_cost / scope:bp_can = cost and CanUpgradeToBuilding for the next type here, scope:bp_lvl =
+# its level. Kept in location maps keyed by the current type (docs/upgrade-plan.md).
+bp_cycle_record_upg = {
+	saved_scopes = { bp_country bp_type bp_next bp_cost bp_can bp_lvl bp_estate_only bp_foreign }
+	effect = {
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_upg_next KEY = scope:bp_type } } }
+			add_to_variable_map = { name = bp_upg_next key = scope:bp_type value = scope:bp_next }
+			# Kept across cycles: next month's stage lists the next type's construction goods.
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_upg_known KEY = scope:bp_type } }
+				remove_from_variable_map = { name = bp_upg_known key = scope:bp_type }
+			}
+			add_to_variable_map = { name = bp_upg_known key = scope:bp_type value = scope:bp_next }
+			add_to_variable_map = { name = bp_upg_cost key = scope:bp_type value = scope:bp_cost }
+			add_to_variable_map = { name = bp_upg_level key = scope:bp_type value = scope:bp_lvl }
+			# Like the game's own upgrade button: not for types only estates can build, nor foreign ones.
+			if = {
+				limit = {
+					scope:bp_can = yes
+					scope:bp_estate_only = no
+					scope:bp_foreign = no
+				}
+				add_to_variable_map = { name = bp_upg_ok key = scope:bp_type value = scope:bp_type }
+			}
+			scope:bp_country = { change_variable = { name = bp_upg_recorded add = 1 } }
+		}
+	}
+}
+
+# Root: a staged public location; type can be absent at the site.
+bp_cycle_record_np = {
+	saved_scopes = { bp_country bp_type bp_cost bp_can bp_upkeep bp_estate_only bp_foreign bp_limit_used bp_limit_max bp_promo bp_trade_total bp_trade_free }
+	effect = {
+		if = {
+			limit = {
+				owner ?= scope:bp_country
+				scope:bp_country = { exists = var:bp_cycle_pending }
+				bp_map_has_key = { MAP = bp_np_staged_level KEY = scope:bp_type }
+				NOT = { bp_map_has_key = { MAP = bp_npx_cost KEY = scope:bp_type } }
+			}
+			set_variable = { name = bp_limit_used value = scope:bp_limit_used }
+			set_variable = { name = bp_limit_max value = scope:bp_limit_max }
+			add_to_variable_map = { name = bp_npx_cost key = scope:bp_type value = scope:bp_cost }
+			add_to_variable_map = { name = bp_npx_upkeep key = scope:bp_type value = scope:bp_upkeep }
+			add_to_variable_map = { name = bp_np_trade_total key = scope:bp_type value = scope:bp_trade_total }
+			add_to_variable_map = { name = bp_np_trade_free key = scope:bp_type value = scope:bp_trade_free }
+			bp_public_prepare_labor = yes
+			add_to_variable_map = { name = bp_npx_level key = scope:bp_type value = "variable_map(bp_np_staged_level|scope:bp_type)" }
+			if = {
+				limit = { scope:bp_cost = 0 scope:bp_type = { NOT = { bp_public_type_known = yes } NOT = { bp_building_type_has_special_price = yes } } }
+				bp_worth_no_gold = yes
+			}
+			if = {
+				limit = { scope:bp_can = yes scope:bp_estate_only = no scope:bp_foreign = no }
+				add_to_variable_map = { name = bp_npx_ok key = scope:bp_type value = scope:bp_type }
+			}
+			else_if = {
+				# Don't rotate out an otherwise legal site solely because the
+				# treasury couldn't afford the read. Rotate actual refusals.
+				limit = { scope:bp_cost > 0 scope:bp_country = { gold > scope:bp_cost bp_type_other_money = { T = scope:bp_type } } }
+				# #373: the same for the rest of a price in more than gold. It may be a refusal too: a month's rest, so the others get their turn.
+				add_to_variable_list = { name = bp_np_tried target = scope:bp_type days = 30 }
+			}
+			else_if = {
+				limit = { scope:bp_cost > 0 scope:bp_country = { gold > scope:bp_cost } }
+				add_to_variable_list = { name = bp_np_tried target = scope:bp_type days = 90 }
+				# #90: a refusal with the money there (blocked, estate-only, foreign). The frame accounts do not save for it.
+				add_to_variable_map = { name = bp_npx_no key = scope:bp_type value = scope:bp_type }
+			}
+			else_if = {
+				# Special price (#42): the read cost is 0 (gold only). Rotate a refusal only while the
+				# influence check passes, so a short purse does not hide the site for 90 days.
+				limit = {
+					scope:bp_type = { bp_building_type_has_special_price = yes bp_special_price_supported = yes save_temporary_scope_as = bp_t }
+					scope:bp_country = { bp_special_price_can_spend = yes }
+				}
+				add_to_variable_list = { name = bp_np_tried target = scope:bp_type days = 90 }
+				add_to_variable_map = { name = bp_npx_no key = scope:bp_type value = scope:bp_type }
+			}
+			if = {
+				limit = { scope:bp_country = { exists = var:bp_debug_public } }
+				set_variable = { name = bp_np_log_type value = scope:bp_type }
+				set_variable = { name = bp_np_log_level value = "variable_map(bp_npx_level|scope:bp_type)" }
+				set_variable = { name = bp_np_log_cost value = scope:bp_cost }
+				set_variable = { name = bp_np_log_upkeep value = scope:bp_upkeep }
+				set_variable = { name = bp_np_log_ok value = 0 }
+				if = { limit = { bp_map_has_key = { MAP = bp_npx_ok KEY = scope:bp_type } } set_variable = { name = bp_np_log_ok value = 1 } }
+				debug_log = "BP|public_candidate|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_np_log_type').GetBuildingType.GetNameWithNoTooltip]|level=[THIS.Var('bp_np_log_level').GetValue]|cost=[THIS.Var('bp_np_log_cost').GetValue]|upkeep=[THIS.Var('bp_np_log_upkeep').GetValue]|ok=[THIS.Var('bp_np_log_ok').GetValue]|used=[THIS.Var('bp_limit_used').GetValue]|supported=[THIS.Var('bp_limit_max').GetValue]"
+				remove_variable = bp_np_log_type
+				remove_variable = bp_np_log_level
+				remove_variable = bp_np_log_cost
+				remove_variable = bp_np_log_upkeep
+				remove_variable = bp_np_log_ok
+			}
+			scope:bp_country = { change_variable = { name = bp_np_recorded add = 1 } }
+		}
+	}
+}
+
+# Root: a rural settlement in list bp_urb_cands; scope:bp_can = Location.CanUpgradeRank.
+bp_cycle_record_urb = {
+	saved_scopes = { bp_country bp_can }
+	effect = {
+		if = {
+			limit = { NOT = { has_variable = bp_urb_read } }
+			set_variable = { name = bp_urb_read value = 1 days = 60 }
+			if = {
+				# The window asks for the next rank only; a rank of another mod may be further up (#373).
+				limit = { OR = { scope:bp_can = yes bp_rank_open_more = yes } }
+				set_variable = { name = bp_urb_ok value = 1 days = 60 }
+				if = { limit = { has_variable = bp_urb_cannot } remove_variable = bp_urb_cannot }
+			}
+			# #107 (review 5, V-A-01): the game refuses the rank with the gold there (population, its rules). The place
+			# to grow stops holding its other buildings back until the next read (bp_focus_waits). A no for the gold
+			# alone keeps it waiting while the urban account can reach the cost (bp_urb_far). The cost of a town is
+			# known only after a start (bp_urb_cost_1), and rises: a refusal is a no by the rank's rules, or with more gold
+			# than it is likely to cost (bp_wm_r of bp_cycle_urban_pick; 700 or the last cost took the gold for a refusal,
+			# #357, review 2). With the account full, waiting brings the rank no nearer (no glass in the market): it ends too.
+			# Full = this place's own target (bp_bs_w_foc): the account may be saving for a dearer place meanwhile.
+			else_if = {
+				limit = {
+					OR = {
+						bp_urban_rules_refuse = yes
+						bp_urban_barred = yes
+						scope:bp_country = {
+							gold >= 1200
+							OR = { NOT = { exists = var:bp_urb_cost_1 } gold >= { value = var:bp_urb_cost_1 multiply = 2 } }
+						}
+						scope:bp_country = {
+							exists = var:bp_bs_w_foc
+							exists = var:bp_bs_r_urb
+							var:bp_bs_r_urb >= var:bp_bs_w_foc
+							gold >= var:bp_bs_w_foc
+						}
+					}
+				}
+				set_variable = { name = bp_urb_cannot value = 1 days = 60 }
+			}
+			scope:bp_country = { change_variable = { name = bp_urb_recorded add = 1 } }
+		}
+	}
+}
+
+# Root: the player country. scope:bp_bld = one of its buildings under construction, scope:bp_stall =
+# Construction.IsStalled. Log only (desk plan §64); counted once per building per cycle and never
+# waited for, so a failed read only drops one count.
+bp_cycle_record_stall = {
+	saved_scopes = { bp_bld bp_stall }
+	effect = {
+		if = {
+			limit = {
+				exists = var:bp_cycle_pending
+				has_variable_list = bp_con_buildings
+				is_target_in_variable_list = { name = bp_con_buildings target = scope:bp_bld }
+				scope:bp_bld = { owner ?= root }
+				scope:bp_stall = yes
+				NAND = {
+					has_variable_list = bp_stall_done
+					is_target_in_variable_list = { name = bp_stall_done target = scope:bp_bld }
+				}
+			}
+			add_to_variable_list = { name = bp_stall_done target = scope:bp_bld }
+			change_variable = { name = bp_con_stalled add = 1 }
+		}
+	}
+}
+
+# Root: staged RGO location. Store read values even for a rejected candidate.
+bp_cycle_record_rgo = {
+	saved_scopes = { bp_country bp_can bp_income bp_profit bp_promo }
+	effect = {
+		if = {
+			limit = {
+				owner ?= scope:bp_country
+				scope:bp_country = { exists = var:bp_cycle_pending is_target_in_variable_list = { name = bp_rg_cands target = prev } }
+				NOT = { exists = var:bp_rg_read }
+			}
+			set_variable = { name = bp_rg_read value = 1 days = 60 }
+			set_variable = { name = bp_rg_income value = scope:bp_income days = 60 }
+			set_variable = { name = bp_rg_profit_gui value = scope:bp_profit days = 60 }
+			set_variable = { name = bp_rg_promo value = scope:bp_promo days = 60 }
+			if = { limit = { scope:bp_can = yes } set_variable = { name = bp_rg_can value = 1 days = 60 } }
+			scope:bp_country = { change_variable = { name = bp_rg_recorded add = 1 } }
+		}
+	}
+}
+
+# Root: an owned market anchor; two consistent boolean observations per
+# monthly snapshot. A changed market or disagreement is neutral.
+bp_cycle_record_supply = {
+	saved_scopes = { bp_country bp_g bp_full bp_market }
+	effect = {
+		if = {
+			limit = {
+				owner ?= scope:bp_country
+				scope:bp_country = {
+					exists = var:bp_cycle_pending
+					exists = var:bp_supply_resolved
+					var:bp_supply_ready = 0
+					is_target_in_variable_list = { name = bp_supply_locs target = prev }
+				}
+				is_target_in_variable_list = { name = bp_supply_goods target = scope:bp_g }
+				NOT = { bp_map_has_key = { MAP = bp_supply_full KEY = scope:bp_g } }
+				NOT = { bp_map_has_key = { MAP = bp_supply_rejected KEY = scope:bp_g } }
+			}
+			set_local_variable = { name = bp_s_read_full value = 0 }
+			if = { limit = { scope:bp_full = yes } set_local_variable = { name = bp_s_read_full value = 1 } }
+			bp_supply_confirm_read = yes
+		}
+	}
+}
+
+# Only enhancement sites get the extra actual RGO income bridge.
+bp_cycle_record_re = {
+	saved_scopes = { bp_country bp_income }
+	effect = {
+		if = {
+			limit = {
+				owner ?= scope:bp_country
+				scope:bp_country = { exists = var:bp_cycle_pending is_target_in_variable_list = { name = bp_re_cands target = prev } }
+				NOT = { exists = var:bp_re_read }
+			}
+			set_variable = { name = bp_re_income value = scope:bp_income }
+			set_variable = { name = bp_re_read value = 1 }
+			scope:bp_country = { change_variable = { name = bp_re_recorded add = 1 } }
+		}
+	}
+}
+
+# Root: the player country. docs/autoexpand-plan.md (#50): an own building the player set to auto-expand.
+# The list to read is empty unless "build only the marked ones" is on.
+# Rereads of the same round report it again; keep it once.
+bp_cycle_record_ax = {
+	saved_scopes = { bp_bld }
+	effect = {
+		if = {
+			limit = {
+				exists = var:bp_cycle_pending
+				has_variable_list = bp_ax_scan
+				is_target_in_variable_list = { name = bp_ax_scan target = scope:bp_bld }
+				NAND = {
+					has_variable_list = bp_ax_new
+					is_target_in_variable_list = { name = bp_ax_new target = scope:bp_bld }
+				}
+			}
+			add_to_variable_list = { name = bp_ax_new target = scope:bp_bld }
+		}
+	}
+}
+
+# Root: the player country. docs/autoexpand-plan.md (#50): an own location whose R.G.O. the player set to
+# auto-expand.
+bp_cycle_record_axr = {
+	saved_scopes = { bp_axl }
+	effect = {
+		if = {
+			limit = {
+				exists = var:bp_cycle_pending
+				has_variable_list = bp_ax_rgo_scan
+				is_target_in_variable_list = { name = bp_ax_rgo_scan target = scope:bp_axl }
+				NAND = {
+					has_variable_list = bp_ax_rgo_new
+					is_target_in_variable_list = { name = bp_ax_rgo_new target = scope:bp_axl }
+				}
+			}
+			add_to_variable_list = { name = bp_ax_rgo_new target = scope:bp_axl }
+		}
+	}
+}
+
+# Special-price public build (#42). Shown while a chosen location and type wait for the GUI build.
+bp_sp_allowed = {
+	saved_scopes = { bp_t bp_site }
+	is_shown = {
+		save_temporary_scope_as = bp_country
+		exists = scope:bp_t exists = scope:bp_site
+		exists = var:bp_sp_wait
+		exists = var:bp_sp_year exists = var:bp_sp_month current_year = var:bp_sp_year current_month = var:bp_sp_month
+		exists = var:bp_api_np_max_builds var:bp_api_np_max_builds > 0
+		exists = var:bp_np_built var:bp_np_built <= var:bp_api_np_max_builds
+		exists = var:bp_api_max_builds var:bp_api_max_builds > 0
+		exists = var:bp_cadence_month_built var:bp_cadence_month_built <= var:bp_api_max_builds
+		bp_special_price_can_spend = yes
+		scope:bp_site = {
+			owner ?= root
+			NOT = { bp_type_excluded_here = { T = scope:bp_t } }
+		}
+	}
+}
+bp_sp_gate = {
+	is_shown = {
+		exists = var:bp_sp_wait
+		exists = var:bp_api_sp_enabled
+		bp_api_is_active = yes
+		has_variable_list = bp_sp_locs
+		any_in_list = { variable = bp_sp_locs owner ?= root NOT = { has_variable = bp_front } NOT = { bp_loc_off = yes } }
+		bp_builds_unmarked = yes
+	}
+}
+
+# Root: the player country, right after the hidden widget called BuildOrExpandBuildingDefault. The wait
+# mark goes first, so a second show of the widget cannot build twice. Success: one more construction in
+# the location, religious influence went down, gold did not.
+bp_sp_submitted = {
+	effect = { if = { limit = { exists = var:bp_sp_wait } set_variable = { name = bp_sp_submitted value = 1 } } }
+}
+bp_sp_confirm = {
+	effect = { bp_sp_settle = yes }
+}
+
+# #64 closing and reopening (docs/operations-plan.md). Shown while the two lists wait for the hidden window.
+bp_op_gate = {
+	is_shown = {
+		exists = var:bp_op_wait
+	}
+}
+
+# #381. Root: the player country; scope:bp_op_b a building of the closing list that the game does not let the country close.
+bp_op_refuse = {
+	saved_scopes = { bp_op_b }
+	effect = {
+		if = { limit = { exists = var:bp_op_wait } bp_op_note_refused = yes }
+	}
+}
+
+# Root: the player country, right after the hidden window ran CloseBuilding / OpenBuilding on the lists.
+bp_op_confirm = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_op_wait }
+			bp_op_settle = yes
+		}
+	}
+}
+
+# #68: the hidden window runs DestroyBuilding on bp_ds_list while this is shown.
+bp_ds_gate = {
+	is_shown = {
+		exists = var:bp_ds_wait
+	}
+}
+
+# Root: the player country, right after the hidden window ran DestroyBuilding on the list.
+bp_ds_confirm = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_ds_wait }
+			bp_ds_settle = yes
+		}
+	}
+}
+
+# #66: the hidden window switches the listed markets' trade automation while this is shown.
+bp_tma_gate = {
+	is_shown = {
+		exists = var:bp_tma_wait
+	}
+}
+
+# #96 (T216): the two drivers of that window take turns (bp_tma_settle turns to the other one for another pass).
+bp_tma_gate_a = {
+	is_shown = { exists = var:bp_tma_wait NOT = { exists = var:bp_tma_b } }
+}
+bp_tma_gate_b = {
+	is_shown = { exists = var:bp_tma_wait exists = var:bp_tma_b }
+}
+
+# #354. Root: the player country. The hidden window looks at the markets the MOD trades (bp_mt_ready) while its hand is on.
+bp_tma_look_gate = {
+	is_shown = {
+		exists = var:bp_api_trade_enabled
+		bp_api_is_active = yes
+		has_variable_list = bp_mt_ready
+	}
+}
+# Root: the player country; scope:bp_tma_lk = a market of bp_mt_ready, scope:bp_auto = IsMarketAutomated.
+bp_tma_look = {
+	saved_scopes = { bp_tma_lk bp_auto }
+	effect = {
+		if = {
+			limit = { scope:bp_auto = yes }
+			bp_mt_came_back = yes
+		}
+	}
+}
+
+# Root: a listed market. It is toggled once in a run of passes (bp_tma_sent, cleared by bp_tma_settle at the end).
+bp_tma_act_gate = {
+	is_shown = {
+		NOT = {
+			AND = {
+				has_global_variable_list = bp_tma_sent
+				is_target_in_global_variable_list = { name = bp_tma_sent target = this }
+			}
+		}
+	}
+}
+
+# Root: a market of bp_tma_on_list, as the hidden window switches it back on.
+bp_tma_sent_rec = {
+	effect = {
+		add_to_global_variable_list = { name = bp_tma_sent target = this }
+	}
+}
+
+# Root: the player country. Between the two reads: the next reads are "after".
+bp_tma_phase = {
+	effect = {
+		set_global_variable = { name = bp_tma_ph value = 1 }
+	}
+}
+
+# Root: a listed market; scope:bp_auto = IsMarketAutomated. One BP|tma line per read.
+bp_tma_rec = {
+	saved_scopes = { bp_auto }
+	effect = {
+		set_local_variable = { name = bp_tma_a value = 0 }
+		if = { limit = { scope:bp_auto = yes } set_local_variable = { name = bp_tma_a value = 1 } }
+		set_global_variable = { name = bp_tma_a value = local_var:bp_tma_a }
+		if = { limit = { NOT = { exists = global_var:bp_tma_ph } } set_global_variable = { name = bp_tma_ph value = 0 } }
+		# #73-8: what was read before and after, for bp_tma_settle (the MOD gives back only what it switched).
+		if = {
+			limit = { global_var:bp_tma_ph = 0 local_var:bp_tma_a = 1 }
+			add_to_global_variable_list = { name = bp_tma_was_auto target = this }
+		}
+		else_if = {
+			limit = { global_var:bp_tma_ph = 1 local_var:bp_tma_a = 0 }
+			add_to_global_variable_list = { name = bp_tma_now_off target = this }
+		}
+		else_if = {
+			limit = { global_var:bp_tma_ph = 1 local_var:bp_tma_a = 1 }
+			add_to_global_variable_list = { name = bp_tma_now_on target = this }
+		}
+		debug_log = "BP|tma|[GetDateString]|[THIS.GetMarket.GetNameWithNoTooltip]|phase=[GetGlobalVariable('bp_tma_ph').GetValue]|automated=[GetGlobalVariable('bp_tma_a').GetValue]"
+	}
+}
+
+# Root: a market of bp_tma_off_list, as the hidden window switches it off (that toggle is shown only while the
+# market is automated, so it was the game's). T213h: at full speed the first read (phase 0) fired before the
+# list was built into widgets; the market was switched but not remembered as the MOD's to give back
+# (bp_mt_took, bp_tma_settle).
+bp_tma_act_rec = {
+	effect = {
+		if = {
+			limit = { NOT = { is_target_in_global_variable_list = { name = bp_tma_was_auto target = this } } }
+			add_to_global_variable_list = { name = bp_tma_was_auto target = this }
+		}
+		add_to_global_variable_list = { name = bp_tma_sent target = this }
+	}
+}
+
+# Root: the player country, after the hidden window switched the markets.
+bp_tma_confirm = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_tma_wait }
+			bp_tma_settle = yes
+		}
+	}
+}
+
+# #67 test only: the hidden court maintenance slider (bp_cycle.gui).
+bp_fin_gate = {
+	is_shown = {
+		exists = var:bp_fin_show bp_api_is_active = yes exists = var:bp_api_fin_enabled
+		NOT = { exists = var:bp_fin_rest }
+		OR = { NOT = { exists = var:bp_fin_military_only } NOT = { exists = var:bp_fin_mil_off } }
+	}
+}
+# #329: a look at the stability investment (bp_cycle.gui). Not whole yet: another value, so that the slider sends again.
+bp_stab_fix_done = {
+	saved_scopes = { bp_ec_stab_ok }
+	effect = {
+		if = {
+			limit = { exists = var:bp_stab_fix exists = scope:bp_ec_stab_ok }
+			if = {
+				limit = { scope:bp_ec_stab_ok = yes }
+				remove_variable = bp_stab_fix
+				if = { limit = { exists = var:bp_debug } debug_log = "BP|stab_fixed|[GetDateString]" }
+			}
+			else_if = { limit = { var:bp_stab_fix >= 1 } change_variable = { name = bp_stab_fix subtract = 0.001 } }
+			else = { change_variable = { name = bp_stab_fix add = 0.001 } }
+		}
+	}
+}
+# A look of the hidden sliders' block (bp_cycle.gui): has the game what they were given? Open until it has all of it, however many looks
+# that takes. #329: only when the economy view has been read, because the sliders do not exist before that.
+bp_fin_done = {
+	saved_scopes = { bp_view_read }
+	effect = {
+		if = {
+			limit = { exists = var:bp_fin_show exists = scope:bp_view_read scope:bp_view_read = yes }
+			bp_fin_look = yes
+			if = {
+				limit = { local_var:bp_lk_miss = 0 }
+				remove_variable = bp_fin_show
+				bp_drop_setting = { V = bp_fin_military_only }
+				bp_drop_setting = { V = bp_fin_again }
+				if = { limit = { exists = var:bp_debug } debug_log = "BP|fin_done|[GetDateString]" }
+			}
+			else = {
+				if = { limit = { exists = var:bp_fin_again } change_variable = { name = bp_fin_again add = 1 } }
+				else = { set_variable = { name = bp_fin_again value = 1 } }
+				if = {
+					limit = { exists = var:bp_debug }
+					set_variable = { name = bp_lk_log value = local_var:bp_lk_miss }
+					debug_log = "BP|fin_again|[GetDateString]|missing=[THIS.Var('bp_lk_log').GetValue]"
+					remove_variable = bp_lk_log
+				}
+			}
+		}
+	}
+}
+# After the third state (bp_cycle.gui), once these values have had three looks. A war can set new ones between two states of an open block
+# (bp_fin_war_now): closed after a single look, they would have waited three days.
+bp_fin_pause = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_fin_show exists = var:bp_fin_again var:bp_fin_again >= 3 }
+			set_variable = { name = bp_fin_rest value = 1 days = 3 }
+		}
+	}
+}
+
+# #97: the auto-tax block of bp_cycle.gui (turns each estate's own auto tax rate off while the MOD sets taxes) is
+# present only for a short check each round (bp_tax_check, bp_tax_check_open), not every frame: every frame it is
+# present, its list read through GetEconomyView writes error.log lines (T224: some 60 a second, 1,600 to 4,400 a month).
+bp_tax_off_gate = {
+	is_shown = {
+		exists = var:bp_api_fin_enabled
+		exists = var:bp_tax_auto_off
+		exists = var:bp_tax_check
+	}
+}
+# The items of both tax blocks act only after their block is there (bp_tax_off_go, set by the block's _show a tenth
+# of a second later): items that appear together with their block do not fire (T195).
+bp_tax_off_go = {
+	effect = {
+		set_variable = { name = bp_tax_off_go value = 1 days = 5 }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|tax_check|[GetDateString]|go" }
+	}
+}
+# Closes the check: called by the block half a second after go (bp_cycle.gui; T227: a closing item in the rows
+# never fired once a row had turned an auto tax rate off).
+bp_tax_check_done = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_tax_check }
+			remove_variable = bp_tax_check
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|tax_check|[GetDateString]|done" }
+		}
+		if = { limit = { exists = var:bp_tax_off_go } remove_variable = bp_tax_off_go }
+		if = { limit = { exists = var:bp_tax_look } remove_variable = bp_tax_look }
+	}
+}
+# The give-back block looks a second time after its toggles (bp_cycle.gui): go ends, and a tenth of a second later
+# the look begins.
+bp_tax_off_go_end = {
+	effect = { if = { limit = { exists = var:bp_tax_off_go } remove_variable = bp_tax_off_go } }
+}
+bp_tax_look = {
+	effect = {
+		set_variable = { name = bp_tax_look value = 1 days = 5 }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|tax_check|[GetDateString]|look" }
+	}
+}
+
+# #73-36: the hidden tax sliders turned an estate's own auto tax rate off (the game moves that estate's rate
+# even with the finances automation off, GN-02) or gave it back; the country remembers which it turned off.
+# #97: the give-back block of bp_cycle.gui is present only for a check (bp_tax_check, opened by bp_fin_tax_release)
+# while the MOD no longer sets taxes and something is remembered (T226: present all the time while remembered, it read
+# the EconomyView every frame, 60 to 120 lines a second).
+bp_tax_back_gate = {
+	is_shown = {
+		NOT = { exists = var:bp_tax_auto_off }
+		exists = var:bp_tax_check
+		bp_tax_auto_owed = yes
+	}
+}
+
+# #373: the estates of other mods (scope:bp_estate_type) whose own auto tax rate the MOD turned on, because it sets no tax for them
+# itself: bp_tax_added, a list of the country.
+bp_tax_added_note = {
+	saved_scopes = { bp_estate_type }
+	effect = {
+		if = {
+			limit = { OR = { NOT = { has_variable_list = bp_tax_added } NOT = { is_target_in_variable_list = { name = bp_tax_added target = scope:bp_estate_type } } } }
+			add_to_variable_list = { name = bp_tax_added target = scope:bp_estate_type }
+		}
+	}
+}
+bp_tax_added_is = {
+	saved_scopes = { bp_estate_type }
+	is_shown = { has_variable_list = bp_tax_added is_target_in_variable_list = { name = bp_tax_added target = scope:bp_estate_type } }
+}
+bp_tax_added_drop = {
+	saved_scopes = { bp_estate_type }
+	effect = { remove_list_variable = { name = bp_tax_added target = scope:bp_estate_type } }
+}
+
+bp_tax_auto_was_nobles = {
+	effect = {
+		set_variable = { name = bp_eng_was_tax_nobles value = 1 }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_off|[GetDateString]| auto tax nobles" }
+	}
+}
+
+bp_tax_auto_back_nobles = {
+	effect = {
+		remove_variable = bp_eng_was_tax_nobles
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax nobles" }
+	}
+}
+
+bp_tax_auto_was_clergy = {
+	effect = {
+		set_variable = { name = bp_eng_was_tax_clergy value = 1 }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_off|[GetDateString]| auto tax clergy" }
+	}
+}
+
+bp_tax_auto_back_clergy = {
+	effect = {
+		remove_variable = bp_eng_was_tax_clergy
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax clergy" }
+	}
+}
+
+bp_tax_auto_was_burghers = {
+	effect = {
+		set_variable = { name = bp_eng_was_tax_burghers value = 1 }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_off|[GetDateString]| auto tax burghers" }
+	}
+}
+
+bp_tax_auto_back_burghers = {
+	effect = {
+		remove_variable = bp_eng_was_tax_burghers
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax burghers" }
+	}
+}
+
+bp_tax_auto_was_peasants = {
+	effect = {
+		set_variable = { name = bp_eng_was_tax_peasants value = 1 }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_off|[GetDateString]| auto tax peasants" }
+	}
+}
+
+bp_tax_auto_back_peasants = {
+	effect = {
+		remove_variable = bp_eng_was_tax_peasants
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax peasants" }
+	}
+}
+
+bp_tax_auto_was_dhimmi = {
+	effect = {
+		set_variable = { name = bp_eng_was_tax_dhimmi value = 1 }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_off|[GetDateString]| auto tax dhimmi" }
+	}
+}
+
+bp_tax_auto_back_dhimmi = {
+	effect = {
+		remove_variable = bp_eng_was_tax_dhimmi
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax dhimmi" }
+	}
+}
+
+bp_tax_auto_was_tribes = {
+	effect = {
+		set_variable = { name = bp_eng_was_tax_tribes value = 1 }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_off|[GetDateString]| auto tax tribes" }
+	}
+}
+
+bp_tax_auto_back_tribes = {
+	effect = {
+		remove_variable = bp_eng_was_tax_tribes
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax tribes" }
+	}
+}
+
+bp_tax_auto_was_cossacks = {
+	effect = {
+		set_variable = { name = bp_eng_was_tax_cossacks value = 1 }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_off|[GetDateString]| auto tax cossacks" }
+	}
+}
+
+bp_tax_auto_back_cossacks = {
+	effect = {
+		remove_variable = bp_eng_was_tax_cossacks
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax cossacks" }
+	}
+}
+

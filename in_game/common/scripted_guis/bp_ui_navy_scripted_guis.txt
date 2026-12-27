@@ -1,0 +1,15 @@
+﻿# The page "Maritime Presence" of the new settings window (#364, docs/ui-plan.md): what the page shows and changes nothing.
+
+# No patrol, order, upgrade or admiral while at war or preparing for one.
+bp_ui_nv_war = { is_shown = { exists = var:bp_api_navy_enabled OR = { at_war = yes exists = var:bp_api_war_prep } } }
+
+# A sea left out can be taken back only while it stands in the list of seas: bp_nv_change_area (bp_naval_settings.txt) does
+# nothing for any other.
+bp_ui_nv_sea_listed = {
+	saved_scopes = { bp_l }
+	is_shown = {
+		exists = var:bp_api_navy_enabled
+		has_variable_list = bp_nv_ranked
+		is_target_in_variable_list = { name = bp_nv_ranked target = scope:bp_l }
+	}
+}

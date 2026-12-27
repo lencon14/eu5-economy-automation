@@ -1,0 +1,45 @@
+﻿# The page "Overview" of the new settings window (#364, docs/ui-plan.md): what the page shows and changes nothing.
+
+# Debt. bp_compute_reserve (bp_cycle_effects.txt) sets bp_in_debt and bp_in_debt_light at each review, so both tell how it
+# was then. The switch "Also build while in debt" holds from the next review; the page follows it at once.
+bp_ui_ov_debt_heavy = {
+	is_shown = {
+		exists = var:bp_api_enabled
+		exists = var:bp_in_debt
+		NOT = { exists = var:bp_api_debt_build }
+	}
+}
+bp_ui_ov_debt_light = {
+	is_shown = {
+		exists = var:bp_api_enabled
+		exists = var:bp_in_debt_light
+		NOT = { exists = var:bp_in_debt }
+		NOT = { exists = var:bp_api_debt_build }
+	}
+}
+# The debt of the last review and the limit in months are there to show.
+bp_ui_ov_debt_known = { is_shown = { exists = var:bp_debt_total exists = var:bp_debt_light_months } }
+
+# State badges of the rows of the pages Trade, Cabinet and Navy. *_mod: the MOD does it now, *_game: the game's own automation does.
+# *_advice: it only says what it would do. *_off: neither.
+bp_ui_ov_market_new_mod = { is_shown = { exists = var:bp_api_enabled bp_market_new_makes = yes } }
+bp_ui_ov_market_new_advice = { is_shown = { exists = var:bp_api_enabled bp_market_new_advises = yes } }
+bp_ui_ov_market_new_off = { is_shown = { NAND = { exists = var:bp_api_enabled bp_market_new_looks = yes } } }
+bp_ui_ov_market_move_mod = { is_shown = { exists = var:bp_api_enabled bp_market_move_makes = yes } }
+bp_ui_ov_market_move_advice = { is_shown = { exists = var:bp_api_enabled bp_market_move_advises = yes } }
+bp_ui_ov_market_move_off = { is_shown = { NAND = { exists = var:bp_api_enabled bp_market_move_looks = yes } } }
+bp_ui_ov_orders_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_order_enabled } }
+bp_ui_ov_patrol_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_navy_enabled exists = var:bp_nv_patrol } }
+bp_ui_ov_refit_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_navy_enabled exists = var:bp_nv_upgrade } }
+bp_ui_ov_admirals_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_navy_enabled exists = var:bp_nv_admirals } }
+bp_ui_ov_admirals_game = { is_shown = { is_system_automated = replaceadmirals } }
+bp_ui_ov_cabinet_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_cab_enabled } }
+
+# What the MOD started this month, beside the names.
+bp_ui_ov_n_upgrade = { is_shown = { exists = var:bp_month_report_upg var:bp_month_report_upg > 0 } }
+bp_ui_ov_n_control = { is_shown = { exists = var:bp_month_report_ctl var:bp_month_report_ctl > 0 } }
+bp_ui_ov_n_infra = { is_shown = { exists = var:bp_month_report_inf var:bp_month_report_inf > 0 } }
+bp_ui_ov_n_public = { is_shown = { exists = var:bp_month_report_public var:bp_month_report_public > 0 } }
+bp_ui_ov_n_rgo = { is_shown = { exists = var:bp_month_report_rgo var:bp_month_report_rgo > 0 } }
+bp_ui_ov_n_ranks = { is_shown = { exists = var:bp_month_report_urb var:bp_month_report_urb > 0 } }
+bp_ui_ov_n_roads = { is_shown = { exists = var:bp_month_report_road var:bp_month_report_road > 0 } }

@@ -1,0 +1,29 @@
+﻿# The page "R.G.O." of the new settings window (#364): only what it shows. Its buttons call bp_settings_scripted_guis.txt and
+# bp_tariff_scripted_guis.txt.
+
+# State badges, as in bp_ui_scripted_guis.txt. With "Marked only" the MOD expands the marked R.G.O.s whatever the range
+# (bp_rgo_effects.txt), so it needs one (bp_ax_rgo_n, counted at the last reading).
+bp_ui_rgo_st_mod = {
+	is_shown = {
+		exists = var:bp_api_enabled
+		OR = {
+			AND = {
+				bp_rgo_mod_enabled = yes
+				bp_builds_unmarked = yes
+				NOT = { is_system_automated = rgo }
+			}
+			AND = {
+				exists = var:bp_api_marked_only
+				exists = var:bp_ax_rgo_n
+				var:bp_ax_rgo_n > 0
+			}
+		}
+	}
+}
+bp_ui_rgo_st_game = { is_shown = { OR = { is_system_automated = rgo is_system_automated = expandrgo } } }
+bp_ui_rgo_st_boost_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_rgo_enhance } }
+
+bp_ui_rgo_type_is_boost = {
+	saved_scopes = { bp_type }
+	is_shown = { scope:bp_type = { bp_ui_rgo_cls_boost = yes } }
+}

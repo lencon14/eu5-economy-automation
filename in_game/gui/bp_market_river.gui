@@ -1,0 +1,44 @@
+﻿# Hands the river neighbours of the places a market look is about (list bp_mr_rows, bp_market_reach_effects.txt) to script, pair by
+# pair: script cannot ask along which steps a river runs. Never seen; it works once each time bp_mr_ask appears on the country.
+widget = {
+	name = "bp_market_river_driver"
+	position = { -10000 0 }
+	size = { 0 0 }
+	visible = "[GetPlayer.Exists]"
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_ui_market_river_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		# The rows need a moment to be made before they are told to speak.
+		state = {
+			name = _show
+			duration = 0.3
+			on_finish = "[PdxGuiTriggerAllAnimations('bp_market_river_read')]"
+			next = bp_market_river_close
+		}
+		state = {
+			name = bp_market_river_close
+			duration = 1.5
+			on_finish = "[GetScriptedGui('bp_ui_market_river_done').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		}
+		widget = {
+			size = { 0 0 }
+			datamodel = "[GetPlayer.MakeScope.GetList('bp_mr_rows')]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					datacontext = "[Scope.GetLocation]"
+					datamodel = "[Location.GetRiverProximityLocations]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							state = {
+								name = bp_market_river_read
+								on_finish = "[GetScriptedGui('bp_ui_market_river_pair').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_mr_ra', Scope.GetLocation.MakeScope).AddScope('bp_mr_rb', Location.MakeScope).End)]"
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,2997 @@
+﻿# Build Planner: scripted triggers. Internal unless the name starts with bp_api_ (see docs/api.md).
+
+# Scope: country. True while Build Planner runs for this country.
+bp_api_is_active = {
+	is_human = yes
+	exists = var:bp_api_enabled
+}
+
+# #363. Scope: the player country, before bp_setup_done is set. The MOD ran here in an earlier version, or its settings were
+# recorded in a custom slot: a round's count and the methods' epoch stay when the MOD goes off, and the MOD on with its defaults
+# filled in is a country turned on this month. bp_new_default_done alone is only a window that was opened, and the MOD on without
+# it one turned on by a script a moment ago: both start with the table.
+bp_used_before = {
+	OR = {
+		exists = var:bp_cycle_staged
+		exists = var:bp_pm_epoch
+		AND = { exists = var:bp_api_enabled exists = var:bp_new_default_done }
+		exists = var:bp_cs1_saved
+		exists = var:bp_cs2_saved
+		exists = var:bp_cs3_saved
+	}
+}
+
+# Scope: an own location, scope:bp_country = the acting country.
+# The supported building levels are a soft cap in vanilla; an optional
+# player setting makes one more level require at least one full level of room.
+# Missing GUI readings fail closed only while the option is enabled.
+bp_location_limit_allows = {
+	# #59: no construction on the front (bp_war_mark).
+	NOT = { has_variable = bp_front }
+	OR = {
+		scope:bp_country = { NOT = { exists = var:bp_api_respect_building_limit } }
+		AND = {
+			has_variable = bp_limit_used
+			has_variable = bp_limit_max
+			var:bp_limit_max >= { value = var:bp_limit_used add = 1 }
+		}
+	}
+}
+
+# Scope: location, scope:bp_country = the acting country.
+# Suppress repeated paid market starts by the same country while the site is
+# on cooldown. A newly severe access shortage may justify reconsideration.
+bp_market_retry_allows = {
+	# #363: a market moved away from here less than five years ago; a new one would fill the gap the move made.
+	NOT = { has_variable = bp_mkt_left }
+	OR = {
+		NAND = {
+			has_variable = bp_mkt_recent_builder
+			var:bp_mkt_recent_builder = { this = scope:bp_country }
+		}
+		AND = {
+			has_variable = bp_mkt_recent_access
+			var:bp_mkt_recent_access >= scope:bp_country.var:bp_lv_market_access
+			market_access < scope:bp_country.var:bp_lv_market_access
+		}
+	}
+}
+
+# Scope: building owned by the country in scope:bp_country.
+# Script-side filter applied before the engine values are read in the GUI.
+# Profit and staffing (against the nominal size) are checked in bp_location_stage_candidates.
+bp_building_is_expansion_candidate = {
+	owner = scope:bp_country
+	is_at_max_level = no
+	building_levels_under_construction = 0
+	building_type = { NOT = { bp_building_type_has_special_price = yes } }
+	building_type = { NOT = { bp_type_is_off = yes } }
+	building_type = { NOT = { bp_type_expand_off = yes } }
+	NOT = { bp_building_is_off_here = yes }
+	# #357: nor one in a location left out of the MOD's hands (its cost went into the typical cost).
+	location = { NOT = { bp_loc_off = yes } }
+}
+
+# Scope: building. The player switched this one building off: its type is in the list
+# bp_api_loc_types_off of its location. Keyed by location and type (not by the building object), so
+# the same setting can cover a type that is not built there yet.
+bp_building_is_off_here = {
+	building_type = { save_temporary_scope_as = bp_bo_t }
+	location = {
+		has_variable_list = bp_api_loc_types_off
+		is_target_in_variable_list = { name = bp_api_loc_types_off target = scope:bp_bo_t }
+	}
+}
+
+# Scope: location; scope:bp_country = the player country; T = a building type (a scope).
+# The player excluded type T here: the whole type (bp_api_types_off) or this location and type
+# (bp_api_loc_types_off, also for a type not built here yet). Every construction path checks it at
+# the candidate stage and again in the pick right before construct_building (#37). Upgrades check
+# both the current and the next type. Production method locks are a separate setting.
+bp_type_excluded_here = {
+	OR = {
+		$T$ = { bp_type_is_off = yes }
+		# #82: the player left this location out of the MOD's hands (list bp_api_locs_off).
+		bp_loc_off = yes
+		AND = {
+			has_variable_list = bp_api_loc_types_off
+			is_target_in_variable_list = { name = bp_api_loc_types_off target = $T$ }
+		}
+	}
+}
+
+# Scope: building type; scope:bp_country = the player country. #82: the player switched expanding off for this type
+# (settings window, type list, list bp_api_expand_types_off); the other hands still use it.
+bp_type_expand_off = {
+	save_temporary_scope_as = bp_th_type
+	scope:bp_country = {
+		has_variable_list = bp_api_expand_types_off
+		is_target_in_variable_list = { name = bp_api_expand_types_off target = scope:bp_th_type }
+	}
+}
+
+# Scope: building type; scope:bp_country = the player country. #82: the player switched building new off for this type
+# (settings window, type list, list bp_api_new_types_off); the other hands still use it.
+bp_type_new_off = {
+	save_temporary_scope_as = bp_th_type
+	scope:bp_country = {
+		has_variable_list = bp_api_new_types_off
+		is_target_in_variable_list = { name = bp_api_new_types_off target = scope:bp_th_type }
+	}
+}
+
+# Scope: building type; scope:bp_country = the player country. #82: the player switched upgrading off for this type
+# (settings window, type list, list bp_api_upgrade_types_off); the other hands still use it.
+bp_type_upgrade_off = {
+	save_temporary_scope_as = bp_th_type
+	scope:bp_country = {
+		has_variable_list = bp_api_upgrade_types_off
+		is_target_in_variable_list = { name = bp_api_upgrade_types_off target = scope:bp_th_type }
+	}
+}
+
+# Scope: building. #82: the player switched the production-method hand off for its type (settings window, type
+# list, list bp_api_pm_types_off on the owner).
+bp_bld_pm_type_off = {
+	building_type = { save_temporary_scope_as = bp_bto_t }
+	owner ?= {
+		has_variable_list = bp_api_pm_types_off
+		is_target_in_variable_list = { name = bp_api_pm_types_off target = scope:bp_bto_t }
+	}
+}
+
+# Scope: building. As bp_loc_off, but by the settings of the building's owner: on another country's land they are not
+# those of the land's owner, who may be another player.
+bp_bld_loc_off = {
+	location = { save_temporary_scope_as = bp_blo_l }
+	owner ?= {
+		has_variable_list = bp_api_locs_off
+		is_target_in_variable_list = { name = bp_api_locs_off target = scope:bp_blo_l }
+	}
+}
+
+# Scope: an own building. The production-method hand may read it.
+bp_methods_may_list = {
+	# #82: not in a location the player left out of the MOD's hands, nor of a type whose methods it keeps.
+	NOT = { bp_bld_loc_off = yes }
+	NOT = { bp_bld_pm_type_off = yes }
+	is_opened = yes
+	# The game's lock on a building's method is not asked (#362): what stays out is chosen in the MOD's
+	# settings alone.
+}
+
+# Scope: building. #82: the player switched closing off for its type (list bp_api_close_types_off on the owner).
+bp_bld_close_type_off = {
+	building_type = { save_temporary_scope_as = bp_bto_t }
+	owner ?= {
+		has_variable_list = bp_api_close_types_off
+		is_target_in_variable_list = { name = bp_api_close_types_off target = scope:bp_bto_t }
+	}
+}
+
+# Scope: location with a raw material. #82: the player switched the R.G.O. hand off for its goods (settings window,
+# goods list, list bp_api_rgo_goods_off on the owner).
+bp_rgo_goods_off = {
+	raw_material = { save_temporary_scope_as = bp_rgo_g }
+	owner ?= {
+		has_variable_list = bp_api_rgo_goods_off
+		is_target_in_variable_list = { name = bp_api_rgo_goods_off target = scope:bp_rgo_g }
+	}
+}
+
+# Scope: location. #82: the player picked it on the map as one the MOD leaves alone (bp_exclude_location,
+# list bp_api_locs_off on its owner). Every hand that builds or changes something in a location checks it.
+bp_loc_off = {
+	save_temporary_scope_as = bp_lo_l
+	owner ?= {
+		has_variable_list = bp_api_locs_off
+		is_target_in_variable_list = { name = bp_api_locs_off target = scope:bp_lo_l }
+	}
+}
+
+# Scope: building. The player keeps closing, reopening, subsidies and demolition off this type in this location (its
+# list bp_api_loc_close_types_off, the closing section of the page "Buildings"). Building more of it is another setting
+# (bp_api_loc_types_off).
+bp_bld_close_here_off = {
+	building_type = { save_temporary_scope_as = bp_cho_t }
+	location = {
+		has_variable_list = bp_api_loc_close_types_off
+		is_target_in_variable_list = { name = bp_api_loc_close_types_off target = scope:bp_cho_t }
+	}
+}
+
+# Scope: building. #358: the player keeps closing and subsidies off it (its type, its location, or its type in this
+# location): what the MOD did there before is taken back.
+bp_bld_left_out = {
+	OR = {
+		bp_bld_close_type_off = yes
+		location = { bp_loc_off = yes }
+		bp_bld_close_here_off = yes
+	}
+}
+
+# Scope: building type; scope:bp_country = the player country. The MOD never builds this type: the player set it to
+# "never build automatically" (settings window, list bp_api_types_off), or it is one the player builds by hand whatever the settings.
+bp_type_is_off = {
+	save_temporary_scope_as = bp_tl_type
+	OR = {
+		bp_type_by_hand = { C = scope:bp_country }
+		scope:bp_country = {
+			has_variable_list = bp_api_types_off
+			is_target_in_variable_list = { name = bp_api_types_off target = scope:bp_tl_type }
+		}
+	}
+}
+
+# Scope: building type. #363: where these two go is a decision about the whole country, so the player makes it. No setting, slot or save
+# turns the MOD's building of them on; what an earlier version left for them goes in bp_governors_stand_down. #382: the same for the types of other mods
+# that bring proximity alone. C: the player country.
+bp_type_by_hand = {
+	OR = {
+		bp_role_by_hand = { C = $C$ }
+		this = building_type:local_governor
+		this = building_type:naval_governor
+	}
+}
+
+# Scope: the player country. #363: the two switches of the markets have three positions each, in one variable: none is off, 2 "show
+# recommendations", any other value (1, the only one of earlier versions) "automatic".
+# *_auto and *_advises: what is set. *_makes: the MOD may save, pay and do it now ("only the marked ones" stops that). *_looks: it counts
+# and tells the window; a recommendation starts nothing, so "only the marked ones" does not stop it.
+bp_market_new_auto = {
+	exists = var:bp_api_market_enabled
+	NOT = { var:bp_api_market_enabled = 2 }
+}
+bp_market_new_advises = {
+	exists = var:bp_api_market_enabled
+	var:bp_api_market_enabled = 2
+}
+bp_market_new_makes = {
+	bp_market_new_auto = yes
+	bp_builds_unmarked = yes
+}
+bp_market_new_looks = {
+	OR = {
+		bp_market_new_advises = yes
+		bp_market_new_makes = yes
+	}
+}
+bp_market_move_auto = {
+	exists = var:bp_api_market_move_enabled
+	NOT = { var:bp_api_market_move_enabled = 2 }
+}
+bp_market_move_advises = {
+	exists = var:bp_api_market_move_enabled
+	var:bp_api_market_move_enabled = 2
+}
+bp_market_move_makes = {
+	bp_market_move_auto = yes
+	bp_builds_unmarked = yes
+}
+bp_market_move_looks = {
+	OR = {
+		bp_market_move_advises = yes
+		bp_market_move_makes = yes
+	}
+}
+
+# Scope: market; scope:bp_country = the player country. #363: the player keeps its centre where it is (bp_api_move_markets_off).
+bp_market_stays = {
+	save_temporary_scope_as = bp_ms_m
+	scope:bp_country = {
+		has_variable_list = bp_api_move_markets_off
+		is_target_in_variable_list = { name = bp_api_move_markets_off target = scope:bp_ms_m }
+	}
+}
+
+# Scope: the centre of a market; scope:bp_country = the player country. #363: may the MOD move this market now? The reasons the window gives
+# when not: bp_mv_codes.
+bp_market_moves = {
+	is_market_center = yes
+	owner ?= scope:bp_country
+	is_capital = no
+	# #107 (review 5, V-B-01): neither end on a location the MOD leaves alone or on the front.
+	NOT = { bp_loc_off = yes }
+	NOT = { has_variable = bp_front }
+	NOT = { has_variable = bp_mkt_held }
+	NAND = { has_variable = bp_mkt_recent_builder var:bp_mkt_recent_builder = scope:bp_country }
+	market = { NOT = { bp_market_stays = yes } }
+}
+
+# Scope: location; scope:bp_country. A town the MOD may move a market to (the game's own rule: a town of the same owner in the market).
+bp_market_takes = {
+	owner ?= scope:bp_country
+	is_city = yes
+	is_market_center = no
+	has_market_construction = no
+	NOT = { bp_loc_off = yes }
+	NOT = { has_variable = bp_front }
+}
+
+# Scope: the centre of a market; scope:bp_country. The town recommended for it (bp_mkt_why 18) is still one it can go to, at a price that comes
+# back in the years a long investment may take.
+bp_market_move_advised = {
+	save_temporary_scope_as = bp_mu_l
+	has_variable = bp_mkt_why
+	has_variable = bp_mkt_town
+	has_variable = bp_mkt_mon
+	has_variable = bp_mkt_reb
+	var:bp_mkt_why = 18
+	var:bp_mkt_town = {
+		bp_market_takes = yes
+		exists = market
+		market.location = scope:bp_mu_l
+	}
+	scope:bp_country = {
+		exists = var:bp_long_eff
+		exists = var:bp_lv_move_gold
+		inflation <= {
+			value = scope:bp_mu_l.var:bp_mkt_mon
+			multiply = 12
+			multiply = var:bp_long_eff
+			subtract = scope:bp_mu_l.var:bp_mkt_reb
+			divide = var:bp_lv_move_gold
+			subtract = 1
+		}
+	}
+}
+
+# Scope: the centre of a market; scope:bp_country. No answer that still holds: never looked at, a better place that was not worth its
+# price and is now (inflation, the years a long investment may take), or one recommended that no longer is, or that the MOD may move to itself now:
+# only a count of that month moves a market.
+bp_market_move_unknown = {
+	save_temporary_scope_as = bp_mu_l
+	OR = {
+		NOT = { has_variable = bp_mkt_why }
+		AND = {
+			has_variable = bp_mkt_why
+			var:bp_mkt_why = 18
+			OR = {
+				scope:bp_country = { bp_market_move_makes = yes }
+				bp_market_move_advised = no
+			}
+		}
+		AND = {
+			has_variable = bp_mkt_why
+			has_variable = bp_mkt_mon
+			has_variable = bp_mkt_reb
+			var:bp_mkt_why = 3
+			var:bp_mkt_mon > 0
+			scope:bp_country = {
+				exists = var:bp_long_eff
+				exists = var:bp_lv_move_gold
+				inflation < {
+					value = scope:bp_mu_l.var:bp_mkt_mon
+					multiply = 12
+					multiply = var:bp_long_eff
+					subtract = scope:bp_mu_l.var:bp_mkt_reb
+					divide = var:bp_lv_move_gold
+					subtract = 1
+				}
+			}
+		}
+	}
+}
+
+# Scope: the player country. The account saves for a new market: a move waits. (One out of the account's reach is not saved for, bp_mn_plan.)
+bp_market_move_held = {
+	exists = var:bp_mkt_saving
+	exists = var:bp_bs_on
+}
+
+# Scope: the player country, after bp_mv_price. One market a year, moved or new.
+bp_market_move_may_pay = {
+	NOT = { exists = var:bp_mkt_wait }
+	bp_market_move_held = no
+	exists = var:bp_mv_need
+	gold >= { value = var:bp_mv_need add = var:bp_reserve }
+}
+
+# Scope: the player country, after bp_mv_price. A better place for a market is known, and the gold for it is there or the account gets to it. What a
+# move out of reach would serve is not left to it, nor does a new market wait for its turn.
+bp_market_move_comes = {
+	bp_market_move_makes = yes
+	exists = var:bp_mv_to
+	exists = var:bp_mv_need
+	OR = {
+		gold >= { value = var:bp_mv_need add = var:bp_reserve }
+		AND = {
+			exists = var:bp_bs_on
+			OR = {
+				NOT = { exists = var:bp_bs_far_reach }
+				AND = { exists = var:bp_bs_far_reach var:bp_bs_far_reach >= var:bp_mv_need }
+				AND = { exists = var:bp_bs_far_reach exists = var:bp_bs_r_mkt var:bp_bs_far_reach >= { value = var:bp_mv_need subtract = var:bp_bs_r_mkt } }
+			}
+		}
+	}
+}
+
+# Scope: location; scope:bp_country. The move that comes will serve this place (bp_mv_finish).
+bp_market_move_serves = {
+	save_temporary_scope_as = bp_ms_l
+	scope:bp_country = {
+		has_variable_list = bp_mv_reach
+		is_target_in_variable_list = { name = bp_mv_reach target = scope:bp_ms_l }
+		bp_market_move_comes = yes
+	}
+}
+
+# Scope: the player country. The last market was a new one and a move is known: its turn.
+bp_market_new_waits = {
+	exists = var:bp_mkt_last_new
+	bp_market_move_comes = yes
+}
+
+# Scope: the player country, after bp_mn_price. One market a year, one at a time.
+bp_market_new_may_pay = {
+	NOT = { exists = var:bp_mkt_wait }
+	bp_market_new_waits = no
+	exists = var:bp_mn_need
+	gold >= { value = var:bp_mn_need add = var:bp_reserve }
+	NOT = { any_owned_location = { has_market_construction = yes } }
+}
+
+# Scope: location; scope:bp_country. An own place that no market serves well and that has something to gain (docs/market-plan.md).
+bp_market_low = {
+	owner ?= scope:bp_country
+	is_land = yes
+	market_access < scope:bp_country.var:bp_lv_market_served
+	location_potential_tax_base > 0
+	local_control > 0
+}
+# The area it belongs to has an answer that still holds.
+bp_market_low_answered = {
+	has_variable = bp_mn_an
+	var:bp_mn_an = { bp_market_area_open = no }
+}
+# Scope: the place an area is named after; scope:bp_country. The site recommended for it (bp_mn_why 15) can still hold a market, at a price that
+# comes back in the years a long investment may take.
+bp_market_area_advised = {
+	save_temporary_scope_as = bp_ma_l
+	has_variable = bp_mn_why
+	has_variable = bp_mn_site
+	has_variable = bp_mn_mon
+	var:bp_mn_why = 15
+	var:bp_mn_site = { bp_market_new_site = yes }
+	scope:bp_country = {
+		exists = var:bp_mn_base
+		exists = var:bp_long_eff
+		var:bp_mn_base <= { value = scope:bp_ma_l.var:bp_mn_mon multiply = 12 multiply = var:bp_long_eff divide = { value = scope:bp_ma_l.var:bp_mn_site.market_access min = 0.1 } }
+	}
+}
+# Scope: the place an area is named after. No answer that still holds: a move that was to serve it does not come, a site was not worth
+# its price or out of reach and is not now (income, inflation, the years a long investment may take, or the gold lies there anyway), or one
+# recommended that no longer is, or that the MOD may make itself now. A recommendation does not ask what lies there or is saved.
+bp_market_area_open = {
+	save_temporary_scope_as = bp_ma_l
+	OR = {
+		NOT = { owner ?= scope:bp_country }
+		NOT = { has_variable = bp_mn_why }
+		AND = { has_variable = bp_mn_why var:bp_mn_why = 5 scope:bp_country = { bp_market_move_comes = no } }
+		AND = { has_variable = bp_mn_why var:bp_mn_why = 6 scope:bp_country = { bp_market_new_advises = yes } }
+		AND = {
+			has_variable = bp_mn_why
+			var:bp_mn_why = 15
+			OR = {
+				scope:bp_country = { bp_market_new_makes = yes }
+				bp_market_area_advised = no
+			}
+		}
+		AND = {
+			has_variable = bp_mn_why
+			has_variable = bp_mn_site
+			var:bp_mn_why = 6
+			scope:bp_country = {
+				exists = var:bp_mn_base
+				NOT = { exists = var:bp_mkt_wait }
+				NOT = { exists = var:bp_mkt_move_save }
+				gold > { value = scope:bp_ma_l.var:bp_mn_site.market_access min = 0.1 multiply = var:bp_mn_base divide = 0.9 add = var:bp_reserve }
+			}
+		}
+		AND = {
+			has_variable = bp_mn_why
+			has_variable = bp_mn_site
+			has_variable = bp_mn_mon
+			var:bp_mn_why = 3
+			var:bp_mn_mon > 0
+			scope:bp_country = {
+				exists = var:bp_mn_base
+				exists = var:bp_long_eff
+				OR = {
+					var:bp_mn_base < { value = scope:bp_ma_l.var:bp_mn_mon multiply = 6 multiply = var:bp_long_eff divide = { value = scope:bp_ma_l.var:bp_mn_site.market_access min = 0.1 } }
+					AND = {
+						bp_market_new_advises = yes
+						var:bp_mn_base < { value = scope:bp_ma_l.var:bp_mn_mon multiply = 12 multiply = var:bp_long_eff divide = { value = scope:bp_ma_l.var:bp_mn_site.market_access min = 0.1 } }
+					}
+					AND = {
+						NOT = { exists = var:bp_mkt_wait }
+						NOT = { exists = var:bp_mkt_move_save }
+						var:bp_mn_base < { value = scope:bp_ma_l.var:bp_mn_mon multiply = 12 multiply = var:bp_long_eff divide = { value = scope:bp_ma_l.var:bp_mn_site.market_access min = 0.1 } }
+						gold > { value = scope:bp_ma_l.var:bp_mn_site.market_access min = 0.1 multiply = var:bp_mn_base divide = 0.9 add = var:bp_reserve }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Scope: location; scope:bp_country. A new market may be made here: the game's own rule (generic_actions/markets.txt: a town, is_city means "not a
+# rural settlement", GS-51, or a market access under 25%), and the player's.
+bp_market_new_site = {
+	owner ?= scope:bp_country
+	is_market_center = no
+	has_market_construction = no
+	bp_market_retry_allows = yes
+	NOT = { bp_loc_off = yes }
+	OR = {
+		is_city = yes
+		market_access < scope:bp_country.var:bp_lv_market_access
+	}
+}
+# Not now: the front (#59), or a trade treaty with the owner of its market (#73-19, CREATE_MARKET_NO_MARKET_TREATY).
+bp_market_new_site_waits = {
+	OR = {
+		has_variable = bp_front
+		market ?= { owner ?= { has_trade_treaty_with = scope:bp_country } }
+	}
+}
+
+# Scope: building type; scope:bp_country = the player country. The player set this type to
+# "build first" (list bp_api_types_first): among candidates that pass every check, it is picked before the others.
+bp_type_is_first = {
+	save_temporary_scope_as = bp_tl_type
+	scope:bp_country = {
+		has_variable_list = bp_api_types_first
+		is_target_in_variable_list = { name = bp_api_types_first target = scope:bp_tl_type }
+	}
+}
+
+# Any scope with variables. Map key check that does not error when the map is absent (empty maps are removed).
+# $MAP$: map name, $KEY$: key target.
+bp_map_has_key = {
+	has_variable_map = $MAP$
+	is_key_in_variable_map = { name = $MAP$ target = $KEY$ }
+}
+
+# Scope: a location; scope:bp_pmc_cand a production method. The game said no to it here in the last year (#373, bp_pmq_refused).
+bp_pm_place_refused = { has_variable_list = bp_pmq_no is_target_in_variable_list = { name = bp_pmq_no target = scope:bp_pmc_cand } }
+
+# Scope: a building type; C the player country. It stands in a rural settlement and not in a town: by the window's list of the types the game has now
+# (#381, bp_pmr_kind), or the names of the unchanged game until that has spoken.
+bp_type_is_rural_now = {
+	save_temporary_scope_as = bp_rn_t
+	OR = {
+		AND = {
+			$C$ = { NOT = { exists = var:bp_pmr_kinds } }
+			bp_building_type_is_rural_only = yes
+		}
+		$C$ = {
+			exists = var:bp_pmr_kinds
+			has_variable_list = bp_pmr_rural
+			is_target_in_variable_list = { name = bp_pmr_rural target = scope:bp_rn_t }
+		}
+	}
+}
+
+# Root: the player country; scope:bp_pmc_t a building type. The live list of methods (#373, bp_pmr_begin) has it.
+bp_pmr_has = {
+	root = { exists = var:bp_pmr_ready bp_map_has_key = { MAP = bp_pmr_n KEY = scope:bp_pmc_t } }
+}
+
+# Scope: a building type; C the player country. A type for the first builds: the industry of the game (docs/first-plan.md), and any type of another mod
+# that has a method making goods, whatever its category (#373, list bp_pmr_makers of bp_pmr_row).
+bp_type_is_producer = {
+	save_temporary_scope_as = bp_tip_t
+	OR = {
+		building_category = basic_industry_category
+		building_category = consumer_goods_category
+		building_category = weapons_industry_category
+		AND = {
+			$C$ = { has_variable_list = bp_pmr_makers is_target_in_variable_list = { name = bp_pmr_makers target = scope:bp_tip_t } }
+			NOT = { bp_type_game_leaves_out = yes }
+		}
+	}
+}
+
+# Scope: a building type; C the player country. It makes goods, whatever its category (the live list): what a first building without a record is asked of
+# (#383). The types bp_type_is_producer leaves out by name come in too: the market, the forecast and the payback decide.
+bp_type_makes_goods = {
+	save_temporary_scope_as = bp_tmg_t
+	$C$ = { has_variable_list = bp_pmr_makers is_target_in_variable_list = { name = bp_pmr_makers target = scope:bp_tmg_t } }
+}
+
+# Scope: a building type; C the player country. No slot of it has a choice of methods: more rows than slots mean a choice. By the live list,
+# else by the one written from the unchanged game.
+bp_pm_type_one_way = {
+	save_temporary_scope_as = bp_pmf_t
+	OR = {
+		AND = {
+			$C$ = { NOT = { exists = var:bp_pmr_ready } }
+			bp_building_type_pm_fixed = yes
+		}
+		$C$ = {
+			exists = var:bp_pmr_ready
+			NOT = {
+				AND = {
+					bp_map_has_key = { MAP = bp_pmr_n KEY = scope:bp_pmf_t }
+					"variable_map(bp_pmr_n|scope:bp_pmf_t)" > "variable_map(bp_pmr_slots|scope:bp_pmf_t)"
+				}
+			}
+		}
+	}
+}
+
+# Root: the player country, scope:bp_tg = a goods (#70, #85; the name is written out, a parameter inside the quoted
+# map read is mangled in game). Some market of the country's #63 table (bp_lk_centers, built
+# monthly by bp_link_build) shows it short (bp_lk_short > 0), also one whose centre is another country's.
+bp_lk_tg_short = {
+	has_variable_list = bp_lk_centers
+	any_in_list = {
+		variable = bp_lk_centers
+		bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_tg }
+		"variable_map(bp_lk_short|scope:bp_tg)" > 0
+	}
+}
+# For the tariffs (#352), whether the table has a row for it / shows it short: only the markets whose centre the
+# country owns (bp_tar_mk, bp_tariff_stage). An export tariff works in no other market (GF-20, GF-34), so a shortage in
+# a neighbour's market says nothing about it.
+bp_tar_tg_in_table = {
+	has_variable_list = bp_tar_mk
+	any_in_list = {
+		variable = bp_tar_mk
+		bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_tg }
+	}
+}
+bp_tar_tg_short = {
+	has_variable_list = bp_tar_mk
+	any_in_list = {
+		variable = bp_tar_mk
+		bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_tg }
+		"variable_map(bp_lk_short|scope:bp_tg)" > 0
+	}
+}
+
+# Scope: building, scope:bp_cand_market = its market. Desk plan §3, read at runtime:
+# some production method the building has (every_production_method_of_building returned only
+# the running method for Stockholm's Tools Guild in game) produces a good whose demand exceeds
+# supply in the market.
+bp_building_output_short = {
+	any_production_method_of_building = {
+		save_temporary_scope_as = bp_os_pm
+		any_goods = {
+			is_produced_by_production_method = scope:bp_os_pm
+			save_temporary_scope_as = bp_os_g
+			scope:bp_cand_market = { "goods_demand_in_market(scope:bp_os_g)" > "goods_supply_in_market(scope:bp_os_g)" }
+		}
+	}
+}
+
+# Scope: building, scope:bp_cand_market = its market. Desk plan §6: every production method the
+# building has uses some input whose demand exceeds supply in the market.
+bp_building_inputs_short = {
+	any_production_method_of_building = { always = yes }
+	NOT = {
+		any_production_method_of_building = {
+			save_temporary_scope_as = bp_is_pm
+			NOT = {
+				any_goods = {
+					is_used_by_production_method = scope:bp_is_pm
+					save_temporary_scope_as = bp_is_g
+					scope:bp_cand_market = { "goods_demand_in_market(scope:bp_is_g)" > "goods_supply_in_market(scope:bp_is_g)" }
+				}
+			}
+		}
+	}
+}
+
+# Scope: a candidate location, scope:bp_t = building type. True when some construction goods of the
+# type is short in the market without its imports: demand - (supply - imports) > 0. Imports vanish
+# with the other market's needs; in Delhi a market balanced by 2.3 masonry of imports ran its stock
+# out in five months and a Glass Guild stalled (desk plan §45). Without a GUI reading (bp_import)
+# the plain balance demand - supply decides.
+bp_goods_tight = {
+	save_temporary_scope_as = bp_gt_loc
+	scope:bp_t = {
+		any_construction_material_for_building_type = {
+			save_temporary_scope_as = bp_gt_g
+			scope:bp_gt_loc = {
+				bp_map_has_key = { MAP = bp_deficit KEY = scope:bp_gt_g }
+				OR = {
+					AND = {
+						NOT = { bp_map_has_key = { MAP = bp_import KEY = scope:bp_gt_g } }
+						"variable_map(bp_deficit|scope:bp_gt_g)" > 0
+					}
+					AND = {
+						bp_map_has_key = { MAP = bp_import KEY = scope:bp_gt_g }
+						"variable_map(bp_deficit|scope:bp_gt_g)" > { value = 0 subtract = "variable_map(bp_import|scope:bp_gt_g)" }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Scope: a candidate location, scope:bp_t = building type, scope:bp_country = the player country.
+# Desk plan §27-§28, §45: true when the market stockpile read by the GUI (bp_stock) would not cover
+# the shortfall of some construction goods of the type over the build time. The shortfall is
+# demand - (supply - imports) (bp_deficit + bp_import), see bp_goods_tight. Build time is
+# bp_build_months, a fixed 10 months: BuildingType.GetBuildTime read every type as 330-390 days
+# while guilds took 221-230 in France - probably the base time without location modifiers. A short
+# goods without a stockpile reading counts as running out.
+bp_stock_runs_out = {
+	save_temporary_scope_as = bp_sr_loc
+	scope:bp_t = {
+		any_construction_material_for_building_type = {
+			save_temporary_scope_as = bp_sr_g
+			scope:bp_sr_loc = {
+				bp_map_has_key = { MAP = bp_deficit KEY = scope:bp_sr_g }
+				OR = {
+					# #381: nothing in store and nothing coming in: the work would stand still until somebody else makes the goods, and each more of
+					# them takes a slot. Two zeros are not "enough": the two rules below compare with the demand, which may be 0 too. The game's own
+					# automation refuses here (GC-39).
+					AND = {
+						bp_map_has_key = { MAP = bp_stock KEY = scope:bp_sr_g }
+						bp_map_has_key = { MAP = bp_demand KEY = scope:bp_sr_g }
+						"variable_map(bp_stock|scope:bp_sr_g)" <= 0
+						"variable_map(bp_deficit|scope:bp_sr_g)" >= "variable_map(bp_demand|scope:bp_sr_g)"
+					}
+					AND = {
+						NOT = { bp_map_has_key = { MAP = bp_stock KEY = scope:bp_sr_g } }
+						"variable_map(bp_deficit|scope:bp_sr_g)" > 0
+					}
+					# Thin stock (§54): balanced markets with almost no stock (Fes, Morocco 1338: stock
+					# 0.02-0.3 against demand 4.5) let builds through that then stalled or slipped.
+					AND = {
+						bp_map_has_key = { MAP = bp_stock KEY = scope:bp_sr_g }
+						bp_map_has_key = { MAP = bp_demand KEY = scope:bp_sr_g }
+						"variable_map(bp_stock|scope:bp_sr_g)" < { value = "variable_map(bp_demand|scope:bp_sr_g)" multiply = scope:bp_country.var:bp_thin_months }
+					}
+					AND = {
+						bp_map_has_key = { MAP = bp_stock KEY = scope:bp_sr_g }
+						bp_map_has_key = { MAP = bp_import KEY = scope:bp_sr_g }
+						"variable_map(bp_deficit|scope:bp_sr_g)" > { value = 0 subtract = "variable_map(bp_import|scope:bp_sr_g)" }
+						"variable_map(bp_stock|scope:bp_sr_g)" < { value = "variable_map(bp_deficit|scope:bp_sr_g)" add = "variable_map(bp_import|scope:bp_sr_g)" multiply = scope:bp_country.var:bp_build_months }
+					}
+				}
+			}
+		}
+	}
+}
+
+# #125: scope, the player country. False while the player keeps construction to what they marked for auto-expand
+# (bp_api_marked_only): the MOD then starts only buildings and R.G.O.s set to the game's auto-expand. With the switch off the
+# marks are not read and change nothing (docs/autoexpand-plan.md).
+bp_builds_unmarked = {
+	NOT = { exists = var:bp_api_marked_only }
+}
+
+# Scope: country. The MOD builds no R.G.O.s: its expansion is off or left to the game. The game's two R.G.O. systems are the
+# game's then (bp_suppress_engine_construction). Not while only the marked ones are built (#128, review 6): the MOD then
+# builds the marked R.G.O.s within its own money and labor guards, whatever the R.G.O. choice.
+bp_rgo_left_to_game = {
+	NOT = { bp_rgo_mod_enabled = yes }
+	bp_builds_unmarked = yes
+}
+
+# Scope: country. The choice "left to the game" wins over the other two, even if settings conflict.
+bp_rgo_mod_enabled = {
+	NOT = { exists = var:bp_api_rgo_vanilla }
+	OR = { exists = var:bp_api_rgo_enabled exists = var:bp_api_rgo_growth }
+}
+
+# Scope: owned location. The engine effect itself does not enforce these gates (§128).
+bp_rgo_can_grow = {
+	owner ?= scope:bp_country
+	exists = raw_material
+	exists = market
+	rgo_level > 0
+	is_full_expanded_rgo = no
+	num_civil_constructions = 0
+	# Leave the selected rural focus free for the town project.
+	NOT = { bp_focus_waits = yes }
+	NOT = { exists = var:bp_picked }
+	rgo_profit > 0
+	rgo_workers >= { value = rgo_level subtract = 0.01 }
+}
+
+# Scope: an owned location with a raw material. The market part: the raw material is short and an own
+# building in the market that lacks an input could use it.
+bp_rgo_has_upstream_need = {
+	exists = raw_material
+	raw_material = { save_temporary_scope_as = bp_ru_g }
+	market = {
+		save_temporary_scope_as = bp_ru_m
+		"goods_demand_in_market(scope:bp_ru_g)" > "goods_supply_in_market(scope:bp_ru_g)"
+	}
+	scope:bp_ru_m = {
+		any_location_in_market = {
+			exists = owner
+			owner = scope:bp_country
+			any_buildings_in_location = {
+				owner = scope:bp_country
+				# Idle for lack of an input this month (list bp_input_short: open, potential profit
+				# positive, realized profit about 0, staffed). Run 1 without this fired on any building
+				# that could use the material and started 11 RGOs in France while no candidate lacked
+				# inputs (docs/rgo-plan.md).
+				save_temporary_scope_as = bp_ru_b
+				scope:bp_country = { is_target_in_variable_list = { name = bp_input_short target = scope:bp_ru_b } }
+				any_production_method_of_building = {
+					save_temporary_scope_as = bp_ru_pm
+					scope:bp_ru_g = { is_used_by_production_method = scope:bp_ru_pm }
+				}
+			}
+		}
+	}
+}
+
+# Scope: an owned location, scope:bp_country = the player country (docs/road-plan.md). Market access
+# below bp_road_access_max, no road construction, not marked, and a neighbour owned by the country
+# that is closer to the market (higher market access) with no road between them yet. Market access is
+# 1 less the transport distance to the market centre (the user's site, market_access.rs), so a road
+# toward the capital did little (+0.004 in run 2); a road toward the market centre is the aim.
+bp_road_is_candidate = {
+	NOT = { has_variable = bp_front }
+	has_road_constructions = no
+	NOT = { bp_loc_off = yes }
+	NOT = { has_variable = bp_road_started }
+	market_access < scope:bp_country.var:bp_road_access_max
+	save_temporary_scope_as = bp_rc_loc
+	any_neighbor_location = { bp_road_is_anchor = yes }
+}
+
+# Scope: a neighbouring location, scope:bp_rc_loc = the candidate. Owned by the player country,
+# higher market access than the candidate, not over a strait, and not yet joined to it by a road.
+bp_road_is_anchor = {
+	NOT = { has_variable = bp_front }
+	exists = owner
+	owner = scope:bp_country
+	NOT = { bp_loc_off = yes }
+	# bp_ma: market access stored on each own location by bp_cycle_road_pick this cycle.
+	market_access > scope:bp_rc_loc.var:bp_ma
+	# Not over a strait: the neighbours include its two ends, and the game builds no road on it (bp_road_straits_set).
+	NAND = { has_variable_list = bp_road_strait is_target_in_variable_list = { name = bp_road_strait target = scope:bp_rc_loc } }
+	NOT = { has_road_to = scope:bp_rc_loc }
+}
+
+
+# Scope: building. A building without profit by its type: none of its production methods makes
+# goods (temples, markets, forts...). Momentary profit 0 is not enough: an idle workshop has it too.
+bp_building_makes_no_goods = {
+	NOT = {
+		any_production_method_of_building = {
+			save_temporary_scope_as = bp_ng_pm
+			any_goods = { is_produced_by_production_method = scope:bp_ng_pm }
+		}
+	}
+}
+
+# Scope: a location; T a building type, C the country that would build it there. The place's own rules of the type hold: rank, location_potential, allow
+# (GC-53). can_build_building hands the scopes it was asked with on to those rules and adds none, and they may name the builder: scope:actor (the slave
+# market of the game asks it for slavery). Without one the answer was always no. A scope of that name the caller has is given back, whatever the answer.
+bp_place_takes_type = {
+	trigger_if = {
+		limit = { NOT = { exists = scope:actor } }
+		$C$ = { save_temporary_scope_as = actor }
+		can_build_building = $T$
+	}
+	trigger_else_if = {
+		limit = { scope:actor = { this = $C$ } }
+		can_build_building = $T$
+	}
+	trigger_else = {
+		scope:actor = { save_temporary_scope_as = bp_pt_was }
+		$C$ = { save_temporary_scope_as = actor }
+		OR = {
+			AND = { can_build_building = $T$ scope:bp_pt_was = { save_temporary_scope_as = actor } }
+			# Never yes: a no gives the caller's scope back too.
+			NOT = { scope:bp_pt_was = { save_temporary_scope_as = actor } }
+		}
+	}
+}
+
+# Scope: a location of the proof building's market (bp_stage_new_from_proof). It may get the proof's type.
+bp_new_location_ok = {
+	# #102 (T265 G): no construction on the front (bp_location_limit_allows); a front place staged here only used up
+	# a slot every month (the marked Lesbos places held the bailiff slot of the places to grow, reason 4).
+	NOT = { has_variable = bp_front }
+	exists = owner
+	owner = scope:bp_country
+	num_civil_constructions = 0
+	NOT = { bp_focus_waits = yes }
+	NOT = { any_buildings_in_location = { building_type = { this = scope:bp_type } } }
+	NOT = { bp_type_excluded_here = { T = scope:bp_type } }
+	NOT = { scope:bp_type = { bp_type_new_off = yes } }
+	# Workers now, or idle peasants who could be promoted: the engine's promotion speed is only known after
+	# the GUI round, which then judges the candidate by it.
+	OR = {
+		"location_unemployed_population_for_building_type(scope:bp_type)" >= local_var:bp_need
+		AND = {
+			scope:bp_country = { var:bp_fill_months > 0 }
+			"unemployed_pops_of_pop_type_in_location(pop_type:peasants)" >= local_var:bp_need
+		}
+	}
+	NAND = {
+		has_variable_list = bp_cand_types
+		is_target_in_variable_list = { name = bp_cand_types target = scope:bp_type }
+	}
+	# The engine refused this type here in the last year (CanBuildOrExpandBuilding):
+	# in run 1, 378 of 680 new candidate rows were refusals that used up the quota.
+	NAND = {
+		has_variable_list = bp_new_refused
+		is_target_in_variable_list = { name = bp_new_refused target = scope:bp_type }
+	}
+	# No price in gold (bp_copy_new_drop, bp_note_first_refusals).
+	scope:bp_country = { NAND = { has_variable_list = bp_no_gold_types is_target_in_variable_list = { name = bp_no_gold_types target = scope:bp_type } } }
+	# #381: the place's own rules (terrain, rank, location_potential, allow; GC-53). A type of few places filled its slots with places the game refuses,
+	# and those came back after a year. Not the gold nor the highest level (GS-09): the window still has the last word.
+	bp_place_takes_type = { T = scope:bp_type C = scope:bp_country }
+}
+
+# Scope: a building of the closing scan (scope:bp_op_l its location, scope:bp_op_t its type). The game refused to close it not long ago
+# (bp_op_note_refused: the last month it is left alone): it takes none of the month's three places.
+bp_op_close_refused = {
+	scope:bp_op_l = {
+		bp_map_has_key = { MAP = bp_op_no KEY = scope:bp_op_t }
+		"variable_map(bp_op_no|scope:bp_op_t)" >= root.var:bp_op_month
+	}
+}
+
+# Scope: a location; scope:bp_op_t the type of a closed building there, root the player country. May it be asked for its control (bp_op_use_gold)? One type at a
+# time: not while another was opened for its control within the year, which may not have its staff yet (bp_op_ctl_t), nor while another is on this month's list for
+# it (bp_op_ctl_w), nor while a control building that makes no goods is about to fill the room (bp_control_coming). One the game did not open not long ago
+# (the list bp_op_ctl_no) lets another one go first that would open but for the turn (bp_op_ctl_next, bp_op_open_judge). So does any other, when the one that
+# waits has not been refused: a refusal is forgotten after half a year, and with many types there the first would come round before the last had its turn.
+bp_op_control_turn = {
+	NOT = { bp_control_coming = { C = root } }
+	OR = { NOT = { exists = var:bp_op_ctl_t } var:bp_op_ctl_t = scope:bp_op_t }
+	OR = { NOT = { exists = var:bp_op_ctl_w } var:bp_op_ctl_w = scope:bp_op_t }
+	NAND = {
+		exists = var:bp_op_ctl_next
+		NOT = { var:bp_op_ctl_next = scope:bp_op_t }
+		OR = { bp_op_ctl_refused = { T = scope:bp_op_t } NOT = { bp_op_ctl_refused = { T = var:bp_op_ctl_next } } }
+	}
+}
+
+# Scope: a location. The game did not open the building of type T here when it was asked for its control, within half a year (bp_op_open_marks).
+bp_op_ctl_refused = {
+	has_variable_list = bp_op_ctl_no
+	is_target_in_variable_list = { name = bp_op_ctl_no target = $T$ }
+}
+
+# The same scopes as bp_op_close_refused. It did something its place needed not long ago (bp_op_use_read), or the MOD opened it for that (bp_op_open_marks): not closed nor razed.
+bp_op_held = {
+	scope:bp_op_l = {
+		bp_map_has_key = { MAP = bp_op_stay KEY = scope:bp_op_t }
+		"variable_map(bp_op_stay|scope:bp_op_t)" >= root.var:bp_op_month
+	}
+}
+
+# Scope: a building, C the player country. At the last monthly review it was at a loss and left standing for what it does for its place
+# (bp_op_use_read), or did until not long ago (9): IN is bp_op_used_<reason>.
+bp_op_kept_for = {
+	save_temporary_scope_as = bp_ok_b
+	is_opened = yes
+	is_subsidized = no
+	building_profit < 0
+	$C$ = { has_variable_list = $IN$ is_target_in_variable_list = { name = $IN$ target = scope:bp_ok_b } }
+}
+bp_op_kept = {
+	OR = {
+		bp_op_kept_for = { C = $C$ IN = bp_op_used_1 }
+		bp_op_kept_for = { C = $C$ IN = bp_op_used_2 }
+		bp_op_kept_for = { C = $C$ IN = bp_op_used_3 }
+		bp_op_kept_for = { C = $C$ IN = bp_op_used_4 }
+		bp_op_kept_for = { C = $C$ IN = bp_op_used_5 }
+		bp_op_kept_for = { C = $C$ IN = bp_op_used_6 }
+		bp_op_kept_for = { C = $C$ IN = bp_op_used_7 }
+		bp_op_kept_for = { C = $C$ IN = bp_op_used_8 }
+		bp_op_kept_for = { C = $C$ IN = bp_op_used_9 }
+	}
+}
+
+# Scope: the player country. #383: the types without a record are read this round (bp_fn_stage): once a month, with the live list of methods there (what
+# a type makes and needs is read from it), and not while the value is the script's alone, which they do not have.
+bp_fn_may_run = {
+	exists = var:bp_pmr_ready
+	NOT = { exists = var:bp_fn_done_m }
+	var:bp_fn_reads > 0
+	NOT = { var:bp_value_source = 1 }
+}
+
+# Scope: a building type, scope:bp_type the same; root the player country. The live list has it, no building of the country has a record for it or is too
+# young to have one, it was not tried in the last five years nor read this month, and the player leaves it to the MOD.
+bp_fn_type_may = {
+	bp_type_makes_goods = { C = root }
+	NOT = { bp_type_is_off = yes }
+	NOT = { bp_type_new_off = yes }
+	NOT = { bp_building_type_has_special_price = yes }
+	# With a proof the older step goes on, for the types it takes.
+	NAND = { bp_type_is_producer = { C = root } root = { bp_map_has_key = { MAP = bp_fb_max KEY = scope:bp_type } } }
+	root = {
+		bp_map_has_key = { MAP = bp_pmr_n KEY = scope:bp_type }
+		NOT = { bp_map_has_key = { MAP = bp_fn_have KEY = scope:bp_type } }
+		NAND = { has_variable_list = bp_fn_seen_m is_target_in_variable_list = { name = bp_fn_seen_m target = scope:bp_type } }
+		NAND = { has_variable_list = bp_fn_tried is_target_in_variable_list = { name = bp_fn_tried target = scope:bp_type } }
+		NAND = { has_variable_list = bp_no_gold_types is_target_in_variable_list = { name = bp_no_gold_types target = scope:bp_type } }
+	}
+}
+
+# Scope: a location; scope:bp_type a type without a record, local_var:bp_need its workers, scope:bp_fn_g what it makes, local_var:bp_fn_newer 1 when it is the
+# next type of an older one. A place for it: not where an own building it would replace stands, the game would take a level of that one for it (GC-83), and
+# the upgrade is not the MOD's there or bp_fn_upg had held the whole market back. The building limit is asked after the round (reason 9): its readings
+# are cleared before the staging, and bp_location_limit_allows is no without them.
+bp_fn_place_ok = {
+	bp_new_location_ok = yes
+	NOT = { exists = var:bp_fn_wtype }
+	NAND = { has_variable_list = bp_fn_no is_target_in_variable_list = { name = bp_fn_no target = scope:bp_type } }
+	# With the whole weight on control a place without any is worth nothing to the pick: it would pass every month and never be started.
+	NAND = { scope:bp_country = { exists = var:bp_control_weight var:bp_control_weight >= 1 } local_control <= 0 }
+	OR = {
+		local_var:bp_fn_newer = 0
+		NOT = {
+			any_buildings_in_location = {
+				owner ?= root
+				building_can_be_upgraded_by = root
+				any_production_method_of_building = { exists = produced_goods produced_goods = { this = scope:bp_fn_g } }
+			}
+		}
+	}
+}
+
+# Scope: the player country. Half a year without a start of such a type: the next one that passes goes first. Not while the gold runs out
+# (bp_deficit_mode: the setting for spending early) nor while loans stop or limit the starts.
+bp_fn_turn_due = {
+	exists = var:bp_fn_wait
+	exists = var:bp_fn_every
+	var:bp_fn_wait >= var:bp_fn_every
+	NOT = { exists = var:bp_deficit_mode }
+	NOT = { exists = var:bp_in_debt_light }
+	NOT = { exists = var:bp_in_debt }
+}
+
+# Scope: the player country; T a type. It has that turn (bp_fn_put_by).
+bp_fn_has_turn = {
+	bp_fn_turn_due = yes
+	exists = var:bp_fn_aim
+	var:bp_fn_aim = $T$
+}
+
+# Scope: a market; scope:bp_fn_ig a goods; root the player country. None there, and no type the MOD may build makes it (bp_fn_note_can).
+bp_fn_input_lost = {
+	"goods_supply_in_market(scope:bp_fn_ig)" <= 0
+	"stockpile_in_market(scope:bp_fn_ig)" <= 0
+	root = { NAND = { has_variable_list = bp_fn_can is_target_in_variable_list = { name = bp_fn_can target = scope:bp_fn_ig } } }
+}
+
+# Scope: a market; scope:bp_fn_ig a goods. Not to be had there: none at all, or short (bp_pm_short_min) with a stock that does not last bp_api_stock_months.
+bp_fn_input_short = {
+	OR = {
+		AND = {
+			"stockpile_in_market(scope:bp_fn_ig)" <= 0
+			"goods_supply_in_market(scope:bp_fn_ig)" <= 0
+		}
+		AND = {
+			"goods_supply_in_market(scope:bp_fn_ig)" < { value = 1 subtract = root.var:bp_pm_short_min multiply = "goods_demand_in_market(scope:bp_fn_ig)" }
+			"stockpile_in_market(scope:bp_fn_ig)" < { value = "goods_demand_in_market(scope:bp_fn_ig)" subtract = "goods_supply_in_market(scope:bp_fn_ig)" multiply = root.var:bp_api_stock_months }
+		}
+	}
+}
+
+# Scope: a market; scope:bp_fn_g a goods. Something there cannot stand without it (bp_fn_want_goods), and there is still none.
+bp_fn_goods_wanted = {
+	location = { has_variable_list = bp_fn_want is_target_in_variable_list = { name = bp_fn_want target = scope:bp_fn_g } }
+	"goods_supply_in_market(scope:bp_fn_g)" <= 0
+	"stockpile_in_market(scope:bp_fn_g)" <= 0
+}
+
+# Scope: building, scope:bp_cand_market a market. It makes goods that are wanted there in that sense.
+bp_building_output_wanted = {
+	scope:bp_cand_market.location = { has_variable_list = bp_fn_want }
+	any_production_method_of_building = {
+		exists = produced_goods
+		produced_goods = {
+			save_temporary_scope_as = bp_bow_g
+			scope:bp_cand_market = {
+				location = { is_target_in_variable_list = { name = bp_fn_want target = scope:bp_bow_g } }
+				"goods_supply_in_market(scope:bp_bow_g)" <= 0
+				"stockpile_in_market(scope:bp_bow_g)" <= 0
+			}
+		}
+	}
+}
+
+# Scope: a building that can be upgraded; scope:bp_country the player country. The player leaves its upgrade to the MOD.
+bp_upgrade_left_to_mod = {
+	building_type = { NOT = { bp_type_is_off = yes } }
+	building_type = { NOT = { bp_type_upgrade_off = yes } }
+	NOT = { bp_building_is_off_here = yes }
+}
+
+# Scope: the player country; T a building type. The country may build it: unlocked, not outdated, its country rules hold, and not a type only estates
+# build (GS-124). The game's own list: nothing is worked out here.
+bp_country_may_build = {
+	any_buildable_building_type = { this = $T$ }
+}
+
+# Scope: the player country. T = a building type that a start has shown to cost more than gold (bp_other_money_note). The game's no with the gold there
+# may then mean the rest of its price, which the window does not tell.
+bp_type_other_money = {
+	has_variable_list = bp_om_types
+	is_target_in_variable_list = { name = bp_om_types target = $T$ }
+}
+
+# The same, after another such start in this round.
+bp_other_money_waits = {
+	exists = var:bp_om_spent
+	bp_type_other_money = { T = $T$ }
+}
+
+# Scope: a potential new industrial location. The proof's available methods provide
+# a conservative input match, not the engine's full RGO-bonus predicate.
+# is_city is true for towns too: it means "not a rural settlement" (GS-51, #62 mismatch 11).
+bp_new_province_rgo_match = {
+	is_city = yes
+	province = {
+		any_location_in_province = {
+			exists = raw_material
+			raw_material = { save_temporary_scope_as = bp_np_input }
+			scope:bp_np_b = {
+				any_production_method_of_building = {
+					save_temporary_scope_as = bp_np_pm
+					scope:bp_np_input = { is_used_by_production_method = scope:bp_np_pm }
+				}
+			}
+		}
+	}
+}
+
+# Scope: an own location, scope:bp_country = the player country. The place the player chose to grow first.
+bp_is_focus = {
+	scope:bp_country = { exists = var:bp_api_focus }
+	this = scope:bp_country.var:bp_api_focus
+}
+
+# Scope: an own location; scope:bp_country = the player country. Where a bailiff may be staged (bp_stage_control): the
+# ordinary pass and the #102 pass for places to grow use the same rules. The game builds no bailiff overseas.
+bp_bailiff_site_ok = {
+	# #102 (T265 G): no construction on the front (bp_location_limit_allows); a front place staged here only used up
+	# a slot every month (the marked Lesbos places held the bailiff slot of the places to grow, reason 4).
+	NOT = { has_variable = bp_front }
+	location_rank = location_rank:rural_settlement
+	num_civil_constructions = 0
+	is_overseas_for_owner = no
+	max_control < 0.95
+	NOT = { has_building = building_type:bailiff }
+	# A place about to become a town must not be kept busy.
+	NOT = { bp_focus_waits = yes }
+	NOT = { bp_ctl_resting = { T = building_type:bailiff } }
+	# #95 (review 3, A #2): a location the player left alone (or left the bailiff out of) is no
+	# candidate. The four best were taken first and dropped later, so four such places stopped every bailiff.
+	NOT = { bp_type_excluded_here = { T = building_type:bailiff } }
+	NOT = { bp_control_unstaffed = yes }
+}
+# Scope: a building type, C the player country. It raises control and makes no goods: a bailiff, a council hall, any other one by its effects (bp_fx_lifts).
+bp_control_no_goods = {
+	OR = { this = building_type:bailiff bp_public_type_council = yes bp_role_lifts = { C = $C$ } }
+}
+# Scope: a building. It stands without all the workers its levels are made for.
+bp_control_short = {
+	building_type = { save_temporary_scope_as = bp_cu_t }
+	building_level > 0
+	building_employed_amount < { value = scope:bp_cu_t.employment_size multiply = building_level }
+}
+# Scope: an own location, C the player country. A building of the country that raises control and makes no goods is being built here, or stands without all its
+# workers: what it brings comes with them (GN-135), and max_control does not show it yet. One that has been short of them for a year is not waited for any longer
+# (bp_control_short_note): they may never come.
+bp_control_coming = {
+	any_buildings_in_location = {
+		owner ?= $C$
+		building_type = { bp_control_no_goods = { C = $C$ } }
+		OR = {
+			building_levels_under_construction > 0
+			AND = {
+				bp_control_short = yes
+				location = {
+					NAND = {
+						has_variable_list = bp_ctl_short
+						is_target_in_variable_list = { name = bp_ctl_short target = scope:bp_cu_t }
+						NAND = { has_variable_list = bp_ctl_wait is_target_in_variable_list = { name = bp_ctl_wait target = scope:bp_cu_t } }
+					}
+				}
+			}
+		}
+	}
+}
+# Scope: an own location; scope:bp_country = the player country. Such a one, or one that makes goods and has been opened for its control within the year, or is
+# asked for this month (bp_op_open_marks), and has not all its workers. A second building would be built for the same room, and nothing takes it down again.
+# Of those that make goods no other counts: one at a loss without a subsidy loses its workers month by month, and would keep a bailiff away for good.
+bp_control_unstaffed = {
+	save_temporary_scope_as = bp_cu_l
+	OR = {
+		bp_control_coming = { C = scope:bp_country }
+		any_buildings_in_location = {
+			owner ?= scope:bp_country
+			bp_control_short = yes
+			OR = {
+				scope:bp_cu_l = { exists = var:bp_op_ctl_w var:bp_op_ctl_w = scope:bp_cu_t }
+				AND = { is_opened = yes scope:bp_cu_l = { exists = var:bp_op_ctl_t var:bp_op_ctl_t = scope:bp_cu_t } }
+				# Not open when the window had worked, and open since (bp_op_open_late).
+				AND = { is_opened = yes scope:bp_cu_l = { bp_op_ctl_refused = { T = scope:bp_cu_t } } }
+			}
+		}
+	}
+}
+
+# Scope: an own location; T a control building. It was refused here not long ago (bp_ctl_rest_for). bp_ctl_tried: the mark of earlier versions, for the whole
+# place; it runs out by itself.
+bp_ctl_resting = {
+	OR = {
+		AND = { has_variable_list = bp_ctl_rest is_target_in_variable_list = { name = bp_ctl_rest target = $T$ } }
+		has_variable = bp_ctl_tried
+	}
+}
+
+# Scope: an own location; scope:bp_type = a control building of another mod, scope:bp_country = the player country. Where it may be staged
+# (bp_control_added_type). As for the bailiff, but the game knows whether it is for the country, a town, a coast (bp_place_takes_type).
+bp_control_site_ok = {
+	NOT = { has_variable = bp_front }
+	num_civil_constructions = 0
+	exists = market
+	max_control < 0.95
+	location_potential_tax_base > 0
+	NOT = { bp_focus_waits = yes }
+	NOT = { bp_ctl_resting = { T = scope:bp_type } }
+	NOT = { bp_type_excluded_here = { T = scope:bp_type } }
+	NOT = { bp_control_unstaffed = yes }
+	# One of this type that stands is the country's own and has its workers (above), and the game allows another level.
+	NOT = {
+		any_buildings_in_location = {
+			building_type = scope:bp_type
+			save_temporary_scope_as = bp_cs_b
+			OR = {
+				NOT = { owner ?= scope:bp_country }
+				bp_building_is_off_here = yes
+				location = { NOT = { building_type_max_level = { building_type = scope:bp_type value > scope:bp_cs_b.building_level } } }
+			}
+		}
+	}
+	bp_place_takes_type = { T = scope:bp_type C = scope:bp_country }
+}
+
+# Scope: an own location; scope:bp_np_type = a public building type, local_var:bp_np_new_allowed (set by
+# bp_public_stage_type_allowed). The rules for staging the type here, shared by the ordinary pass and the
+# #102 pass for places to grow.
+bp_public_site_ok = {
+	# #102 (T265 G): no construction on the front (bp_location_limit_allows); a front place staged here only used up
+	# a slot every month (the marked Lesbos places held the bailiff slot of the places to grow, reason 4).
+	NOT = { has_variable = bp_front }
+	num_civil_constructions = 0
+	NOT = { bp_focus_waits = yes }
+	exists = market
+	OR = { scope:bp_np_type = { OR = { NOT = { bp_public_type_capital = yes } bp_role_read = { C = scope:bp_country } } } is_capital = yes }
+	OR = { scope:bp_np_type = { OR = { NOT = { bp_public_type_center = yes } bp_role_read = { C = scope:bp_country } } } is_market_center = yes }
+	NAND = { has_variable_list = bp_np_tried is_target_in_variable_list = { name = bp_np_tried target = scope:bp_np_type } }
+	NOT = { bp_type_excluded_here = { T = scope:bp_np_type } }
+	OR = {
+		any_buildings_in_location = {
+			owner ?= scope:bp_country
+			building_type = { this = scope:bp_np_type }
+			bp_building_makes_no_goods = yes
+		}
+		AND = {
+			local_var:bp_np_new_allowed = 1
+			NOT = { has_building = scope:bp_np_type }
+			# #382: where a type that was read may stand (rank, terrain, its own rules) only the game knows.
+			OR = {
+				AND = { scope:bp_np_type = { NOT = { bp_role_read = { C = scope:bp_country } } } bp_public_location_rank_ok = yes }
+				AND = { scope:bp_np_type = { bp_role_read = { C = scope:bp_country } } bp_place_takes_type = { T = scope:bp_np_type C = scope:bp_country } }
+			}
+		}
+	}
+}
+
+# Scope: an own location; scope:bp_country = the player country. #102: a place the player marked to grow (a pick or
+# the player's conditions, copied each month by bp_grow_refresh), or the one centre (bp_api_focus).
+bp_is_grow = {
+	OR = {
+		bp_is_focus = yes
+		AND = {
+			has_variable = bp_grow
+			# A rebellion well under way (bp_grow_refresh): no extra push until the rebels fall back.
+			NOT = { has_variable = bp_grow_hold }
+			owner ?= scope:bp_country
+		}
+	}
+}
+
+# Scope: the player country. #102 stage 3b: the player set at least one condition for places to grow (all off by
+# default; the MOD never sets them). The area kind alone is no condition: it needs the chosen location.
+bp_gc_any = {
+	OR = {
+		exists = var:bp_api_grow_c_conquered
+		exists = var:bp_api_grow_c_colonized
+		exists = var:bp_api_grow_c_integrated
+		exists = var:bp_api_grow_c_core
+		exists = var:bp_api_grow_c_rank
+		exists = var:bp_api_grow_c_ctl
+		exists = var:bp_api_grow_c_geo
+		exists = var:bp_api_grow_c_ma
+		exists = var:bp_api_grow_c_pop
+	}
+}
+
+# Scope: the player country. At least one integration level is chosen.
+bp_gc_int_any = {
+	OR = {
+		exists = var:bp_api_grow_c_conquered
+		exists = var:bp_api_grow_c_colonized
+		exists = var:bp_api_grow_c_integrated
+		exists = var:bp_api_grow_c_core
+	}
+}
+
+# #104. Root: the player country. True when goods scope:$G$, moved from the market centred at location scope:$FROM$ to
+# the one centred at scope:$TO$, leaves home: the player keeps it at home (bp_api_trade_noexport), the country owns the
+# centre FROM and not the centre TO. Between the country's own markets it is not leaving.
+bp_noexp_leaves = {
+	root = {
+		has_variable_list = bp_api_trade_noexport
+		is_target_in_variable_list = { name = bp_api_trade_noexport target = scope:$G$ }
+	}
+	scope:$FROM$ = {
+		exists = owner
+		owner = root
+	}
+	scope:$TO$ = {
+		NOT = {
+			AND = {
+				exists = owner
+				owner = root
+			}
+		}
+	}
+}
+
+# The other way round. Root: the player country. True when goods scope:$G$, moved from the market centred at location
+# scope:$FROM$ to the one centred at scope:$TO$, comes into the country's own markets and the player does not want it brought
+# in (bp_api_trade_noimport): the country owns the centre TO and not the centre FROM.
+bp_noimp_enters = {
+	root = {
+		has_variable_list = bp_api_trade_noimport
+		is_target_in_variable_list = { name = bp_api_trade_noimport target = scope:$G$ }
+	}
+	scope:$TO$ = {
+		exists = owner
+		owner = root
+	}
+	scope:$FROM$ = {
+		NOT = {
+			AND = {
+				exists = owner
+				owner = root
+			}
+		}
+	}
+}
+
+# Scope: a market's centre location; root: the player country. True when the country's merchants cannot trade in that market
+# for a reason that can be read beforehand: its owner is at war with the country (GT-97: every trade there goes at the turn
+# of the month), has an embargo on it, or keeps foreigners out (trade isolation without an exemption). The market of the
+# country's own capital is never closed, as in the game's trade window (create_trade in generic_actions/markets.txt).
+bp_mt_shut = {
+	save_temporary_scope_as = bp_mt_sht
+	exists = owner
+	NOT = { owner = root }
+	owner = {
+		OR = {
+			is_at_war_with = root
+			is_embargoing = root
+			AND = {
+				modifier:trade_isolation = yes
+				NOT = { gives_isolation_exemption_to = root }
+			}
+		}
+	}
+	NOT = { root = { exists = capital capital = { market = { location = { this = scope:bp_mt_sht } } } } }
+}
+
+# Root: the player country; scope:bp_mt_l a market's centre. The MOD's import (_i) or export (_e) of goods scope:$G$ with the
+# market centred at scope:$P$ was tried and never ran: it rests (bp_mtr_note).
+bp_mtr_rests_i = {
+	scope:$G$ = { save_temporary_scope_as = bp_mtr_tg }
+	scope:$P$ = { save_temporary_scope_as = bp_mtr_tp }
+	scope:bp_mt_l = {
+		OR = {
+			AND = {
+				bp_map_has_key = { MAP = bp_mtr_ig KEY = scope:bp_mtr_tg }
+				"variable_map(bp_mtr_ig|scope:bp_mtr_tg)" = { this = scope:bp_mtr_tp }
+			}
+			AND = {
+				bp_map_has_key = { MAP = bp_mtr_ip KEY = scope:bp_mtr_tp }
+				"variable_map(bp_mtr_ip|scope:bp_mtr_tp)" = { this = scope:bp_mtr_tg }
+			}
+		}
+	}
+}
+bp_mtr_rests_e = {
+	scope:$G$ = { save_temporary_scope_as = bp_mtr_tg }
+	scope:$P$ = { save_temporary_scope_as = bp_mtr_tp }
+	scope:bp_mt_l = {
+		OR = {
+			AND = {
+				bp_map_has_key = { MAP = bp_mtr_eg KEY = scope:bp_mtr_tg }
+				"variable_map(bp_mtr_eg|scope:bp_mtr_tg)" = { this = scope:bp_mtr_tp }
+			}
+			AND = {
+				bp_map_has_key = { MAP = bp_mtr_ep KEY = scope:bp_mtr_tp }
+				"variable_map(bp_mtr_ep|scope:bp_mtr_tp)" = { this = scope:bp_mtr_tg }
+			}
+		}
+	}
+}
+
+# Root: the player country. The rounds of the day a market is taken may run (bp_mt_first_rounds).
+bp_mt_first_ok = {
+	NOT = { exists = var:bp_api_trade_general_off }
+	exists = var:bp_mt_mn
+	exists = var:bp_api_trade_enabled
+	bp_api_is_active = yes
+}
+
+# #129. Root: the player country. True when the game bans moving goods scope:$G$ from the market centred at location
+# scope:$FROM$ to the one centred at scope:$TO$: its export is banned in the first or its import in the second (a law
+# such as gold_export_ban, a trade policy). Between two markets of one owner a ban does not count, as in the game's own
+# trade window (create_trade in generic_actions/markets.txt). bp_mt_ban_off is a test arm (no gate).
+bp_ban_blocks = {
+	NOT = { root = { exists = var:bp_mt_ban_off } }
+	OR = {
+		scope:$FROM$ = { market = { is_export_banned = scope:$G$ } }
+		scope:$TO$ = { market = { is_import_banned = scope:$G$ } }
+	}
+	NOT = {
+		AND = {
+			scope:$TO$ = { exists = owner }
+			scope:$FROM$ = {
+				exists = owner
+				owner = scope:$TO$.owner
+			}
+		}
+	}
+}
+
+# #129. Scope: a market's centre location; scope:bp_ord_g a goods, scope:bp_ord_c the player country. True when the
+# export of the goods is banned in this market. An export order names no partner, so own markets are not told apart.
+bp_ban_xorder = {
+	scope:bp_ord_c = { NOT = { exists = var:bp_mt_ban_off } }
+	market = { is_export_banned = scope:bp_ord_g }
+}
+
+# Scope: an own location; scope:bp_country = the player country, scope:bp_gc_geo = the chosen location when the area
+# condition is set (bp_grow_refresh saves it). True when the place meets every condition the player set; a condition
+# not set lets every place through.
+bp_grow_cond_match = {
+	OR = {
+		scope:bp_country = { NOT = { bp_gc_int_any = yes } }
+		AND = { integration_level = conquered scope:bp_country = { exists = var:bp_api_grow_c_conquered } }
+		AND = { integration_level = colonized scope:bp_country = { exists = var:bp_api_grow_c_colonized } }
+		AND = { integration_level = integrated scope:bp_country = { exists = var:bp_api_grow_c_integrated } }
+		AND = { integration_level = core scope:bp_country = { exists = var:bp_api_grow_c_core } }
+	}
+	OR = {
+		scope:bp_country = { NOT = { exists = var:bp_api_grow_c_rank } }
+		AND = {
+			scope:bp_country = { exists = var:bp_api_grow_c_rank var:bp_api_grow_c_rank = 1 }
+			location_rank = location_rank:rural_settlement
+		}
+		AND = {
+			scope:bp_country = { exists = var:bp_api_grow_c_rank var:bp_api_grow_c_rank = 2 }
+			NOT = { location_rank = location_rank:rural_settlement }
+		}
+	}
+	OR = {
+		scope:bp_country = { NOT = { exists = var:bp_api_grow_c_ctl } }
+		AND = {
+			scope:bp_country = { exists = var:bp_api_grow_c_ctl }
+			local_control < { value = scope:bp_country.var:bp_api_grow_c_ctl multiply = 0.01 }
+		}
+	}
+	# #105: market access below N % (bp_api_grow_c_ma, 10 to 90).
+	OR = {
+		scope:bp_country = { NOT = { exists = var:bp_api_grow_c_ma } }
+		AND = {
+			scope:bp_country = { exists = var:bp_api_grow_c_ma }
+			market_access < { value = scope:bp_country.var:bp_api_grow_c_ma multiply = 0.01 }
+		}
+	}
+	# #105: population below N, or at least N with bp_api_grow_c_pop_ge (in the game's unit, a thousand people).
+	OR = {
+		scope:bp_country = { NOT = { exists = var:bp_api_grow_c_pop } }
+		AND = {
+			scope:bp_country = { exists = var:bp_api_grow_c_pop NOT = { exists = var:bp_api_grow_c_pop_ge } }
+			population < scope:bp_country.var:bp_api_grow_c_pop
+		}
+		AND = {
+			scope:bp_country = { exists = var:bp_api_grow_c_pop exists = var:bp_api_grow_c_pop_ge }
+			population >= scope:bp_country.var:bp_api_grow_c_pop
+		}
+	}
+	# Kind 1 province, 2 area (also when not set), 3 region, 4 the market (#105).
+	OR = {
+		NOT = { exists = scope:bp_gc_geo }
+		# T270: no range is set now (a range scope saved before is not used).
+		scope:bp_country = { NOT = { exists = var:bp_api_grow_c_geo } }
+		AND = {
+			scope:bp_country = { exists = var:bp_api_grow_c_geo_kind var:bp_api_grow_c_geo_kind = 1 }
+			province = scope:bp_gc_geo.province
+		}
+		AND = {
+			scope:bp_country = {
+				OR = {
+					NOT = { exists = var:bp_api_grow_c_geo_kind }
+					var:bp_api_grow_c_geo_kind = 2
+				}
+			}
+			area = scope:bp_gc_geo.area
+		}
+		AND = {
+			scope:bp_country = { exists = var:bp_api_grow_c_geo_kind var:bp_api_grow_c_geo_kind = 3 }
+			region = scope:bp_gc_geo.region
+		}
+		AND = {
+			scope:bp_country = { exists = var:bp_api_grow_c_geo_kind var:bp_api_grow_c_geo_kind = 4 }
+			exists = scope:bp_gc_mkt
+			market = { this = scope:bp_gc_mkt }
+		}
+	}
+}
+
+# Scope: an own location. The chosen place while it is still a rural settlement and the game has not refused its rank
+# at the last read (#107, review 5, V-A-01: a refused place held every other building back for ever). The read is
+# taken only while nothing is built there, so a place under construction keeps waiting until it is read again.
+bp_focus_waits = {
+	bp_is_focus = yes
+	location_rank = location_rank:rural_settlement
+	NOT = { has_variable = bp_urb_cannot }
+	# Nor while the urban account cannot reach the rank's cost within its months (bp_base_deposit) or the country
+	# is in light debt (the account does not open, bp_base_open).
+	scope:bp_country = {
+		NOT = { exists = var:bp_urb_far }
+		NOT = { exists = var:bp_in_debt_light }
+		# #128 (review 6): nor while only the marked buildings are built: the rank change never comes then, and the place's
+		# own marked buildings and R.G.O. waited for it for ever.
+		bp_builds_unmarked = yes
+	}
+}
+
+# Scope: building_type, scope:bp_country. A priority never grants permission by itself.
+bp_public_type_first = {
+	scope:bp_country = {
+		has_variable_list = bp_api_np_first
+		is_target_in_variable_list = { name = bp_api_np_first target = prev }
+	}
+}
+
+# Scope: building type; C the player country. One dedicated long-term control family; the types of other mods come from the reading (#382), but for
+# those the player permitted as public buildings: the public steps count what those will cost.
+bp_dedicated_control_type = {
+	OR = {
+		AND = { bp_role_control = { C = $C$ } NOT = { bp_role_permitted = { C = $C$ } } }
+		this = building_type:bailiff
+		this = building_type:local_governor
+		this = building_type:naval_governor
+		bp_public_type_council = yes
+	}
+}
+
+
+# Scope: country. Some estate's own auto tax rate, turned off by the MOD, is to be given back. Not while the game runs the
+# finances: every estate reads as automatic then, so the check would take the mark away with the estate's own still off.
+bp_tax_auto_owed = {
+	NOT = { is_system_automated = finances }
+	OR = {
+		exists = var:bp_eng_was_tax_nobles
+		exists = var:bp_eng_was_tax_clergy
+		exists = var:bp_eng_was_tax_burghers
+		exists = var:bp_eng_was_tax_peasants
+		exists = var:bp_eng_was_tax_dhimmi
+		exists = var:bp_eng_was_tax_tribes
+		exists = var:bp_eng_was_tax_cossacks
+		AND = { has_variable_list = bp_tax_added any_in_list = { variable = bp_tax_added count >= 1 } }
+	}
+}
+
+# Scope: country. docs/handover-plan.md (#38): a record of a game automation the mod switched off is
+# left for a system the mod no longer runs (the case bp_engine_handover hands back).
+bp_engine_has_released_record = {
+	OR = {
+		AND = {
+			OR = { NOT = { exists = var:bp_api_enabled } bp_nv_builds_ships = no }
+			exists = var:bp_eng_was_navybuilder
+		}
+		AND = {
+			NAND = { exists = var:bp_api_enabled exists = var:bp_api_tariff_enabled }
+			exists = var:bp_eng_was_tradepolicies
+		}
+		AND = {
+			NOT = { exists = var:bp_api_enabled }
+			OR = {
+				exists = var:bp_eng_was_buildings
+				exists = var:bp_eng_was_expandbuildings
+				exists = var:bp_eng_was_expandrgo
+				exists = var:bp_eng_was_rgo
+				exists = var:bp_eng_was_productionmethods
+			}
+		}
+		AND = {
+			bp_rgo_left_to_game = yes
+			OR = { exists = var:bp_eng_was_expandrgo exists = var:bp_eng_was_rgo }
+		}
+		AND = {
+			NOT = { exists = var:bp_api_methods_enabled }
+			exists = var:bp_eng_was_productionmethods
+		}
+		# #73-16: the records #64, #67 and the credit added.
+		AND = {
+			NOT = { exists = var:bp_api_enabled }
+			OR = {
+				exists = var:bp_eng_was_closebuildings
+				exists = var:bp_eng_was_subsidizebuildings
+				exists = var:bp_eng_was_credit
+				exists = var:bp_eng_was_finances
+				exists = var:bp_eng_was_mint
+				exists = var:bp_eng_was_cabinet
+				exists = var:bp_eng_was_cabinetmembers
+			}
+		}
+		AND = {
+			NOT = { exists = var:bp_api_ops_enabled }
+			OR = { exists = var:bp_eng_was_closebuildings exists = var:bp_eng_was_subsidizebuildings }
+		}
+		AND = { NOT = { exists = var:bp_credit_enabled } exists = var:bp_eng_was_credit }
+		AND = { NOT = { exists = var:bp_api_cab_enabled } OR = { exists = var:bp_eng_was_cabinet exists = var:bp_eng_was_cabinetmembers } }
+		AND = { NOT = { exists = var:bp_api_fin_enabled } OR = { exists = var:bp_eng_was_finances exists = var:bp_eng_was_mint } }
+	}
+}
+
+# Scope: building, scope:bp_country = the player country. docs/autoexpand-plan.md (#50): the player set
+# this building to auto-expand (IsAutoExpand, read by the hidden window in the previous round). Never true with "build only
+# the marked ones" off: a mark is the game's, and no order to the MOD (docs/grand-design.md 4).
+bp_building_is_marked = {
+	save_temporary_scope_as = bp_ax_tb
+	scope:bp_country = {
+		exists = var:bp_api_marked_only
+		has_variable_list = bp_ax_marked
+		is_target_in_variable_list = { name = bp_ax_marked target = scope:bp_ax_tb }
+	}
+}
+
+# Scope: location, scope:bp_country = the player country. docs/autoexpand-plan.md (#50): the player set
+# this location's R.G.O. to auto-expand (IsAutoExpandRGO, read in the previous round). As bp_building_is_marked, never true
+# with "build only the marked ones" off.
+bp_rgo_is_marked = {
+	save_temporary_scope_as = bp_ax_tl
+	scope:bp_country = {
+		exists = var:bp_api_marked_only
+		has_variable_list = bp_ax_rgo_marked
+		is_target_in_variable_list = { name = bp_ax_rgo_marked target = scope:bp_ax_tl }
+	}
+}
+
+# Scope: location, scope:bp_country = the player country. An R.G.O. the mod may expand: the usual rule
+# (bp_rgo_can_grow), or, with "build only the marked ones" on, a marked one (#50) that is fully staffed but need not be
+# profitable now, as the game's own auto-expansion does not ask for profit.
+bp_rgo_site_ok = {
+	# #82: not in a location the player left out of the MOD's hands, nor of a raw material it switched off (T138
+	# review: these were only in the auto-expand mark scan of bp_rgo_stage, which does not pick sites).
+	NOT = { bp_loc_off = yes }
+	NOT = { bp_rgo_goods_off = yes }
+	OR = {
+		bp_rgo_can_grow = yes
+		AND = {
+			bp_rgo_is_marked = yes
+			owner ?= scope:bp_country
+			exists = raw_material
+			exists = market
+			rgo_level > 0
+			is_full_expanded_rgo = no
+			num_civil_constructions = 0
+			NOT = { bp_focus_waits = yes }
+			NOT = { exists = var:bp_picked }
+			rgo_workers >= { value = rgo_level subtract = 0.01 }
+		}
+	}
+}
+
+# Scope: building_type. A special-price type the mod cannot build: construct_building does not ask whether
+# its price is there (GS-10), and the GUI route (#42) only takes prices it can check first (bp_special_price_supported).
+bp_special_price_blocked = {
+	bp_building_type_has_special_price = yes
+	NOT = { bp_special_price_supported = yes }
+}
+
+# Scope: country. scope:bp_t = a supported special-price type (#42). The player turned the special-price
+# build on (bp_api_sp_enabled) and enough religious influence stays after the base price
+# (bp_api_sp_keep_influence, set in the settings window).
+bp_special_price_can_spend = {
+	exists = var:bp_api_sp_enabled
+	exists = var:bp_api_sp_keep_influence
+	bp_special_price_affordable = yes
+}
+
+# Scope: country. docs/order-plan.md (#52): the mod's import orders for construction goods are on.
+# Root: the player country. Gold below the reserve without the base account (the account is gold the
+# country has, kept for the base steps; it must not make the country look short of money, #56).
+bp_gold_below_core_reserve = {
+	exists = var:bp_reserve
+	OR = {
+		# #116 (review 5, V-A-21): the reserve before the war share, the light debt, the bonds and the accounts are added
+		# (bp_reserve_yard, and the month-end floor bp_floor: bp_apply_month_end_floor). The war share is left out as in
+		# #101; the four accounts and the supply account are money set aside, not a shortfall.
+		AND = {
+			exists = var:bp_reserve_yard
+			exists = var:bp_floor
+			OR = { gold < var:bp_reserve_yard gold < var:bp_floor }
+		}
+		# A save from before the yard was kept: as before.
+		AND = {
+			NOT = { AND = { exists = var:bp_reserve_yard exists = var:bp_floor } }
+			OR = {
+				AND = { NOT = { exists = var:bp_bs_on } gold < var:bp_reserve }
+				AND = { exists = var:bp_bs_on gold < { value = var:bp_reserve subtract = var:bp_bs_bank } }
+			}
+		}
+	}
+}
+
+# Root: the player country. No order round is under way, or the one under way is stuck (its guard ran out).
+bp_ord_idle = {
+	OR = {
+		NOT = { exists = var:bp_ord_pending }
+		NOT = { exists = var:bp_ord_guard }
+	}
+}
+
+bp_order_running = {
+	bp_api_is_active = yes
+	exists = var:bp_api_order_enabled
+}
+
+# Location scope; T = building type, C = the building country (#62). One more level of T fits under the level
+# cap, counting the levels under construction (bp_count_type_levels, run first in the same execution).
+bp_type_has_level_room = {
+	building_type_max_level = { building_type = $T$ owner = $C$ value > local_var:bp_type_levels }
+	# #381: where a finished level of the type was lost to a cap that had gone down meanwhile (bp_cap_lost_note), a start leaves one more free.
+	OR = {
+		local_var:bp_type_levels = 0
+		NOT = { bp_cap_moves = { T = $T$ C = $C$ } }
+		building_type_max_level = { building_type = $T$ owner = $C$ value > local_var:bp_type_levels_1 }
+	}
+}
+
+# Location scope; T = building type, C = the building country, N a number. The cap of the type is higher than N.
+bp_type_cap_above = {
+	building_type_max_level = { building_type = $T$ owner = $C$ value > $N$ }
+}
+
+# Location scope; T = building type, C = the building country. The cap of the type went down during a work here, or at three places of the country.
+bp_cap_moves = {
+	OR = {
+		AND = { has_variable_list = bp_cap_lost is_target_in_variable_list = { name = bp_cap_lost target = $T$ } }
+		$C$ = { has_variable_list = bp_cap_moving is_target_in_variable_list = { name = bp_cap_moving target = $T$ } }
+	}
+}
+
+# Location scope, after bp_rgo_labor (#40, improvement plan "比べる案": the R.G.O. labour gate). The arm is the
+# country's internal test variable bp_rgo_gate_arm; absent or 0 keeps the current gate.
+# - 0: unemployed laborers plus the promotion expected within bp_fill_months cover one level's need. The
+#   laborers' figure is already net of the open jobs and of the jobs constructions need, and may be negative
+#   (GL-40, mismatch 6), and bp_rgo_can_grow already wants the levels filled, so this is also arm C (expected
+#   inflow and existing vacancies, one level at a time).
+# - 1 (arm F): no unemployment check; the levels filled and no construction (bp_rgo_can_grow) are enough.
+# - 2 (arm A): arm F plus unemployed peasants, the promotion source, of at least one level's need.
+bp_rgo_labor_ok = {
+	OR = {
+		scope:bp_country = { exists = var:bp_rgo_gate_arm var:bp_rgo_gate_arm = 1 }
+		AND = {
+			scope:bp_country = { exists = var:bp_rgo_gate_arm var:bp_rgo_gate_arm = 2 }
+			"unemployed_pops_of_pop_type_in_location(pop_type:peasants)" >= local_var:bp_rg_need
+		}
+		AND = {
+			scope:bp_country = { OR = { NOT = { exists = var:bp_rgo_gate_arm } var:bp_rgo_gate_arm = 0 } }
+			local_var:bp_rg_net >= { value = local_var:bp_rg_need subtract = local_var:bp_rg_fill }
+		}
+	}
+}
+
+# Root: the player country. #64 (docs/operations-plan.md): the MOD closes, reopens (and later subsidises)
+# instead of the game's automation. Internal switch for now; the settings window comes after the comparison.
+bp_ops_acting = {
+	exists = var:bp_api_ops_enabled
+	bp_api_is_active = yes
+}
+
+# #56: scope: a candidate location, scope:bp_lim_t = a supply-route building type. True unless one of the goods
+# its proof building makes was already answered by the route this month in this market (bp_nd_took).
+bp_nd_goods_free = {
+	market.location = { save_temporary_scope_as = bp_ndf_c }
+	trigger_if = {
+		limit = { bp_map_has_key = { MAP = bp_supply_proof KEY = scope:bp_lim_t } }
+		NOT = {
+			"variable_map(bp_supply_proof|scope:bp_lim_t)" = {
+				any_production_method_of_building = {
+					exists = produced_goods
+					produced_goods = { save_temporary_scope_as = bp_ndf_g }
+					scope:bp_ndf_c = { bp_map_has_key = { MAP = bp_nd_took KEY = scope:bp_ndf_g } }
+				}
+			}
+		}
+	}
+	# #77: a maker of a held input, by its goods.
+	trigger_else_if = {
+		limit = { bp_map_has_key = { MAP = bp_hm_goods KEY = scope:bp_lim_t } }
+		"variable_map(bp_hm_goods|scope:bp_lim_t)" = { save_temporary_scope_as = bp_ndf_g }
+		NOT = { scope:bp_ndf_c = { bp_map_has_key = { MAP = bp_nd_took KEY = scope:bp_ndf_g } } }
+	}
+	# The engine wants a trigger_else after a trigger_else_if (T117: Script system error at load).
+	trigger_else = { always = yes }
+}
+
+# Scope: the player country. #59: the war handling is on (at war, not turned off).
+bp_war_active = {
+	at_war = yes
+	NOT = { exists = var:bp_war_off }
+}
+
+# Scope: goods. The units use it: the goods in the game's army and navy demands (goods_demand/army_demands.txt,
+# navy_demands.txt: recruitment and upkeep), less jewelry and paper (two entries each). The game's
+# is_demanded_in_market_by_units was never true at war (T140, T141: Ottomans 1500, 34 fronts).
+bp_goods_units_use = {
+	OR = {
+		this = goods:weaponry this = goods:leather this = goods:horses this = goods:firearms this = goods:cannons
+		this = goods:naval_supplies this = goods:cloth this = goods:tools this = goods:lumber this = goods:salt
+		this = goods:copper this = goods:tin this = goods:camels this = goods:elephants this = goods:medicaments
+		this = goods:liquor
+	}
+}
+
+# Scope: the player country. #79: the war demand comes first, at war (automatic, ends with the war) or while the
+# player has war preparation on (bp_api_war_prep, stays until the player turns it off). The reserve and the front
+# marks stay with the war itself (bp_war_active).
+bp_war_demand_on = {
+	OR = {
+		bp_war_active = yes
+		exists = var:bp_api_war_prep
+	}
+}
+
+# #77 (#73-22). Scope: any; scope:bp_pis_loc = the market centre location holding the #63 table. True when the
+# production method $PM$ uses a goods whose shortage there is above root.var:bp_pm_short_min (the table's
+# shortage is already 0 for goods with bp_api_stock_months of stock).
+# #77 release pace. Scope: any; scope:bp_pis_loc = the market centre. True when the production method $PM$ uses an
+# input paced in this market whose switches since the last #63 table reached the allowance (see bp_pm_mark_release):
+# bp_pm_rel_c >= bp_pm_rel_a with bp_pm_rel_r = root.var:bp_lk_n. It changes with every switch of a round.
+bp_pm_pace_used_up = {
+	exists = root.var:bp_lk_n
+	scope:bp_pis_loc = { has_variable_map = bp_pm_rel_r }
+	any_goods = {
+		is_used_by_production_method = $PM$
+		NOT = { is_used_by_production_method = $OLD$ }
+		save_temporary_scope_as = bp_pip_g
+		scope:bp_pis_loc = {
+			bp_map_has_key = { MAP = bp_pm_rel_r KEY = scope:bp_pip_g }
+			"variable_map(bp_pm_rel_r|scope:bp_pip_g)" >= root.var:bp_lk_n
+			"variable_map(bp_pm_rel_c|scope:bp_pip_g)" >= "variable_map(bp_pm_rel_a|scope:bp_pip_g)"
+		}
+	}
+}
+
+# Scope: any; scope:bp_pis_loc = the market centre. No #63 table of this market yet: a switch waits for it. Every market with
+# a building the round reads gets one within the month, on another country's land too (bp_link_build, bp_link_list_abroad).
+bp_pm_table_missing = {
+	scope:bp_pis_loc = { NOT = { has_variable_map = bp_lk_short } }
+}
+
+# Paced lately and short at all in this table (below bp_pm_short_min too): no switch onto it (T124 J2: Kyoto tar at
+# 3.7% short let one more through, then 14% short for eight months). It holds for the whole table, so the candidates
+# are read with it (#353, bp_pm_gate_candidate).
+bp_pm_recent_short = {
+	exists = root.var:bp_lk_n
+	exists = root.var:bp_pm_pace_recent
+	any_goods = {
+		is_used_by_production_method = $PM$
+		NOT = { is_used_by_production_method = $OLD$ }
+		save_temporary_scope_as = bp_prs_g
+		scope:bp_pis_loc = {
+			bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_prs_g }
+			"variable_map(bp_lk_short|scope:bp_prs_g)" > 0
+			OR = {
+				AND = {
+					bp_map_has_key = { MAP = bp_pm_rel_r KEY = scope:bp_prs_g }
+					"variable_map(bp_pm_rel_r|scope:bp_prs_g)" >= { value = root.var:bp_lk_n subtract = 1 }
+				}
+				AND = {
+					bp_map_has_key = { MAP = bp_pm_wshort KEY = scope:bp_prs_g }
+					"variable_map(bp_pm_wshort|scope:bp_prs_g)" >= { value = root.var:bp_lk_n subtract = root.var:bp_pm_pace_recent }
+				}
+			}
+		}
+	}
+}
+
+# #353. Scope: any; scope:bp_pis_loc = the market centre. True when a goods both methods use is short there by more
+# than $MIN$ in the #63 table ($PM$ = $OLD$: any goods of that method). A goods without a row there is asked in the
+# market. For a building that has stopped: leaving it for a method that needs the same goods starts nothing, and the
+# next round would come back.
+bp_pm_shares_lacking_input = {
+	any_goods = {
+		is_used_by_production_method = $PM$
+		is_used_by_production_method = $OLD$
+		save_temporary_scope_as = bp_psl_g
+		scope:bp_pis_loc = {
+			OR = {
+				AND = {
+					bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_psl_g }
+					"variable_map(bp_lk_short|scope:bp_psl_g)" > $MIN$
+				}
+				AND = {
+					NOT = { bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_psl_g } }
+					market = {
+						"stockpile_in_market(scope:bp_psl_g)" <= 0
+						"goods_supply_in_market(scope:bp_psl_g)" <= 0
+					}
+				}
+			}
+		}
+	}
+}
+
+# #353. As above, but for a goods $OLD$ uses and $PM$ does not: what stopped the building is then that goods, not one
+# both use that is hardly short.
+bp_pm_lacks_what_other_spares = {
+	any_goods = {
+		is_used_by_production_method = $OLD$
+		NOT = { is_used_by_production_method = $PM$ }
+		save_temporary_scope_as = bp_plw_g
+		scope:bp_pis_loc = {
+			bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_plw_g }
+			"variable_map(bp_lk_short|scope:bp_plw_g)" > root.var:bp_pm_short_min
+		}
+	}
+}
+
+# #353. Location scope, scope:bp_pmc_t a building type: its method was switched here since the last #63 table. What the building
+# gets and lacks is still that of the month before (GI-24), so it is not yet read as standing still.
+bp_pm_switched_lately = {
+	exists = root.var:bp_lk_n
+	bp_map_has_key = { MAP = bp_pm_sw_n KEY = scope:bp_pmc_t }
+	"variable_map(bp_pm_sw_n|scope:bp_pmc_t)" >= root.var:bp_lk_n
+}
+
+# #353: the table has a row only for goods with demand or supply there. A goods nobody makes or uses in the market
+# has none and was read as "not short" (maize in Europe: price at its base, nothing to buy): the market itself is
+# read then. A stock alone is enough to pass, as in the game's own check (GP-30: supply + stock).
+bp_pm_uses_short_input = {
+	any_goods = {
+		is_used_by_production_method = $PM$
+		NOT = { is_used_by_production_method = $OLD$ }
+		save_temporary_scope_as = bp_pis_g
+		scope:bp_pis_loc = {
+			OR = {
+				AND = {
+					bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_pis_g }
+					"variable_map(bp_lk_short|scope:bp_pis_g)" > root.var:bp_pm_short_min
+				}
+				AND = {
+					NOT = { bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_pis_g } }
+					market = {
+						"goods_supply_in_market(scope:bp_pis_g)" <= 0
+						"stockpile_in_market(scope:bp_pis_g)" <= 0
+					}
+				}
+			}
+		}
+	}
+}
+
+# #353. Scope: any; scope:bp_pis_loc = the market centre. True when the production method $PM$ uses a goods the
+# market has run out of: no stock, and supply for at most a twentieth of the demand.
+bp_pm_input_gone = {
+	any_goods = {
+		is_used_by_production_method = $PM$
+		save_temporary_scope_as = bp_pig_g
+		scope:bp_pis_loc = {
+			market = {
+				"stockpile_in_market(scope:bp_pig_g)" <= 0
+				"goods_supply_in_market(scope:bp_pig_g)" <= { value = "goods_demand_in_market(scope:bp_pig_g)" multiply = 0.05 }
+			}
+		}
+	}
+}
+
+# #83 (T176: a gravel road in France stayed under work past 36 months while 4-8 of the country's builds stalled).
+# Market scope: one road construction goods $G$ (vanilla goods_demand build_gravel_road_demand: lumber, masonry,
+# sand) holds a road back when the market lacks it: demand above supply, and the stockpile not above the shortfall
+# times bp_api_road_goods_months (0 = only an empty stock holds; the same default as the building gate,
+# bp_build_months, whose 10 held back profitable guilds in France, §60).
+bp_road_goods_short = {
+	save_temporary_scope_as = bp_rgs_m
+	# An argument inside quotes is mangled (GS-141): the goods is named through a scope.
+	goods:$G$ = {
+		save_temporary_scope_as = bp_rgs_g
+		scope:bp_rgs_m = {
+			"goods_demand_in_market(scope:bp_rgs_g)" > "goods_supply_in_market(scope:bp_rgs_g)"
+			"stockpile_in_market(scope:bp_rgs_g)" <= {
+				value = "goods_demand_in_market(scope:bp_rgs_g)"
+				subtract = "goods_supply_in_market(scope:bp_rgs_g)"
+				multiply = scope:bp_country.var:bp_api_road_goods_months
+			}
+		}
+	}
+}
+# Market scope: nothing of $G$ is made, brought in or stored. Where nobody asks for it either, bp_road_goods_short sees
+# demand 0 and supply 0 and calls it enough, but the first railroad there gets no steel and stands still.
+bp_road_goods_none = {
+	save_temporary_scope_as = bp_rgn_m
+	goods:$G$ = {
+		save_temporary_scope_as = bp_rgn_g
+		scope:bp_rgn_m = {
+			"goods_supply_in_market(scope:bp_rgn_g)" <= 0
+			"stockpile_in_market(scope:bp_rgn_g)" <= 0
+		}
+	}
+}
+# Root: the player country, scope:bp_rd_from and scope:bp_rd_to = the ends of a road. Goods $G$, which only one road type
+# needs (steel for a railroad, bp_road_native_choose), is short or absent at either end: that type is passed over and the
+# next one down is built, instead of work that stands still.
+bp_road_ends_lack = {
+	var:bp_api_road_goods_months >= 0
+	OR = {
+		scope:bp_rd_from = { market ?= { OR = { bp_road_goods_short = { G = $G$ } bp_road_goods_none = { G = $G$ } } } }
+		scope:bp_rd_to = { market ?= { OR = { bp_road_goods_short = { G = $G$ } bp_road_goods_none = { G = $G$ } } } }
+	}
+}
+# Location scope: the market of this end lacks one of the goods every road type needs.
+bp_road_goods_hold = {
+	market ?= {
+		OR = {
+			bp_road_goods_short = { G = lumber }
+			bp_road_goods_short = { G = masonry }
+			bp_road_goods_short = { G = sand }
+		}
+	}
+}
+
+# #88 test arms (order type and minimum profit, docs/order-plan.md): an order is the MOD's own in shape when it has one
+# goods entry and the settings QuickOrderItem.Create makes (bp_one, bp_order.gui). While the arms run (global
+# bp_t88_arms, set only from a tests/run file) an order the arm changed (shortage type, another minimum profit) stays
+# the MOD's own (bp_one_arm: one entry, profit or shortage type); a player's order of another shape is still not taken.
+bp_ord_one_shape = {
+	OR = {
+		scope:bp_one = yes
+		AND = {
+			has_global_variable = bp_t88_arms
+			scope:bp_one_arm = yes
+		}
+	}
+}
+
+# Scope: the player country; scope:$G$ = goods. The MOD's import (export) orders leave the goods alone: the round's mode is off, the
+# goods is off the order list, or the player lets none of it in (bp_api_trade_noimport) or out (bp_api_trade_noexport).
+bp_ord_left_out = {
+	OR = {
+		NAND = { exists = var:bp_ord_mode var:bp_ord_mode = 1 }
+		AND = { has_variable_list = bp_api_order_goods_off is_target_in_variable_list = { name = bp_api_order_goods_off target = scope:$G$ } }
+		AND = { has_variable_list = bp_api_trade_noimport is_target_in_variable_list = { name = bp_api_trade_noimport target = scope:$G$ } }
+	}
+}
+bp_ox_left_out = {
+	OR = {
+		NAND = { exists = var:bp_ord_mode var:bp_ord_mode = 1 }
+		NAND = { exists = var:bp_api_order_export var:bp_api_order_export = 1 }
+		AND = { has_variable_list = bp_api_order_goods_off is_target_in_variable_list = { name = bp_api_order_goods_off target = scope:$G$ } }
+		AND = { has_variable_list = bp_api_trade_noexport is_target_in_variable_list = { name = bp_api_trade_noexport target = scope:$G$ } }
+	}
+}
+# Scope: the player country. The player's orders are the MOD's too (BP_ORDER_ADOPT). On unless it was switched off (0): a save
+# from before the setting has no value.
+bp_ord_adopts = { NAND = { exists = var:bp_api_order_adopt var:bp_api_order_adopt = 0 } }
+# Scope: a market's centre location; scope:bp_ord_g = goods, scope:$C$ = the player country. With that switch, the import (export)
+# orders of the goods are the MOD's to work on, whether its rules want one just now or not: the goods it orders are those some
+# building needs to be built (bp_ui_goods, the goods with a box in the "Order" column); it exports any goods.
+bp_ord_takes = {
+	scope:$C$ = { bp_ord_adopts = yes NOT = { bp_ord_left_out = { G = bp_ord_g } } }
+	OR = {
+		scope:$C$ = { has_variable_list = bp_ui_goods is_target_in_variable_list = { name = bp_ui_goods target = scope:bp_ord_g } }
+		# Constructions use it here all the same.
+		bp_map_has_key = { MAP = bp_ord_short KEY = scope:bp_ord_g }
+	}
+}
+bp_ox_takes = {
+	scope:$C$ = { bp_ord_adopts = yes NOT = { bp_ox_left_out = { G = bp_ord_g } } }
+}
+# Scope: a market's centre location; scope:bp_ord_g = goods. No order of the player's stands in the way of one of the MOD's: none
+# has the goods, or only orders of several goods that go this round (M = bp_ord_many, bp_ox_many).
+bp_ord_way_free = {
+	OR = {
+		NOT = { bp_map_has_key = { MAP = bp_ord_any KEY = scope:bp_ord_g } }
+		AND = {
+			bp_map_has_key = { MAP = $M$ KEY = scope:bp_ord_g }
+			NOT = { bp_map_has_key = { MAP = bp_ord_part KEY = scope:bp_ord_g } }
+		}
+	}
+}
+# As above, for one order in the hidden window: one of several of the goods that goes, since another stays (_do_merge).
+bp_ord_merged_away = {
+	scope:bp_solo = yes
+	NOT = { bp_ord_one_shape = yes }
+	bp_map_has_key = { MAP = $M$ KEY = scope:bp_ord_g }
+}
+
+# Scope: a market's centre location; scope:bp_ord_g = goods. S, A = the maps bp_ord_single, _alone (imports) or bp_ox_*
+# (exports), as in bp_order_own_check: no one-goods order of the goods was read at all.
+bp_ord_own_none = {
+	NOT = { bp_map_has_key = { MAP = $S$ KEY = scope:bp_ord_g } }
+	NOT = { bp_map_has_key = { MAP = $A$ KEY = scope:bp_ord_g } }
+}
+
+# #347. Scope: a listed market's centre location, after a look (bp_ord_look). An order the round cancelled (left) or told to give
+# up its share of the capacity (back) is still seen as it was, or was missed by one look only (unseen), or the look has not come to this market's row yet.
+bp_order_still_there = {
+	OR = {
+		has_variable_map = bp_ord_left
+		has_variable_map = bp_ox_left
+		has_variable_map = bp_ord_unseen
+		has_variable_map = bp_ox_unseen
+		has_variable_map = bp_ord_back
+		has_variable_map = bp_ox_back
+		AND = {
+			NOT = { exists = var:bp_ord_la }
+			OR = { has_variable_map = bp_ord_do_cancel has_variable_map = bp_ox_do_cancel }
+		}
+	}
+}
+# As above, for one order in the hidden window: the order the MOD acts on (the settings of bp_ord_one_shape, or any
+# one-goods order while the goods has none with them).
+bp_ord_own_shape = {
+	OR = {
+		bp_ord_one_shape = yes
+		AND = {
+			scope:bp_solo = yes
+			NOT = { bp_map_has_key = { MAP = $S$ KEY = scope:bp_ord_g } }
+		}
+	}
+}
+
+# Scope: the player country. Integrates by area (the conditions of integrate_province and integrate_area).
+bp_cab_by_area = { save_temporary_scope_as = bp_cb_n cabinet_action:integrate_area = { is_available_for = scope:bp_cb_n } }
+# As above. The game offers one of the two integrations now (GH-131).
+bp_cab_int_available = {
+	OR = {
+		cabinet_action:integrate_area = { is_available_for = scope:bp_country }
+		cabinet_action:integrate_province = { is_available_for = scope:bp_country }
+	}
+}
+# Scope: the capital location of a province, scope:bp_country. No new seat here: one works on it already.
+bp_cab_rec_closed = {
+	save_temporary_scope_as = bp_cb_c
+	scope:bp_country = {
+		any_cabinet = {
+			has_cabinet_action = yes
+			cabinet_action = cabinet_action:recovery_effort
+			interaction_target:target ?= { this = scope:bp_cb_c.province }
+		}
+	}
+}
+# Scope: location, scope:bp_country. Conquered land a seat can integrate now: under an occupation the progress falls (GH-97).
+bp_cab_to_integrate = { integration_level = conquered owner ?= scope:bp_country controller ?= scope:bp_country }
+# Scope: country. Below the line and not rising by itself (the court is paid), or below 50, where the penalty begins (GN-143).
+bp_cab_gov_falls = {
+	OR = {
+		bp_cab_rush_1 = yes
+		AND = {
+			government_power < var:bp_cab_gov_start
+			OR = {
+				government_power < 50
+				# A line above the recommended one says how much the player wants, so the seat helps even while it rises.
+				var:bp_cab_gov_start > 52
+				NOT = { exists = var:bp_cab_gov_up }
+			}
+		}
+	}
+}
+# In peace it falls five times as fast by itself (GH-134), so the line is another one.
+bp_cab_war_tires = {
+	war_exhaustion > 0
+	OR = {
+		bp_cab_rush_2 = yes
+		AND = { at_war = yes war_exhaustion >= var:bp_cab_war_start }
+		AND = { at_war = no war_exhaustion >= var:bp_cab_war_peace }
+	}
+}
+bp_cab_stb_low = {
+	OR = {
+		stability < var:bp_cab_stb_start
+		bp_cab_rush_7 = yes
+	}
+}
+# Scope: location, scope:bp_country. Damage a seat can repair now.
+bp_cab_ravaged = { prosperity < 0 prosperity <= scope:bp_country.var:bp_cab_rec_start controller ?= scope:bp_country }
+# Scope: location, scope:bp_country. Development for a seat nothing else needs.
+bp_cab_can_develop = {
+	exists = province
+	exists = province.province_capital
+	NOT = { bp_loc_off = yes }
+	NOT = { has_variable = bp_grow_hold }
+	controller ?= scope:bp_country
+	NOT = { integration_level = conquered }
+	population > 0
+	development < 100
+}
+# Scope: location, scope:bp_country. The player marked it to grow, and nothing stands against it.
+bp_cab_dev_marked = { owner ?= scope:bp_country bp_cab_grow_active = yes NOT = { bp_loc_off = yes } }
+# Scope: character, scope:bp_country. A seat of the slots that develops a place nobody marked.
+bp_cab_loose_dev = {
+	exists = var:bp_cb_row
+	exists = var:bp_cb_slot
+	exists = var:bp_cb_prov
+	var:bp_cb_row = 11
+	var:bp_cb_slot > 0
+	var:bp_cb_prov = { province = { NOT = { any_location_in_province = { bp_cab_dev_marked = yes } } } }
+}
+# Scope: the capital location of a province, scope:bp_country, scope:bp_cb_m the member. Nothing is left to develop here, or
+# only marked places may be. A marked place elsewhere takes its seat in the round, one seat for one place; only a seat set
+# to this work alone has to be stopped for it, as nothing else may take that one.
+bp_cab_dev_over = {
+	province = { NOT = { any_location_in_province = { bp_cab_dev_marked = yes } } }
+	OR = {
+		province = { NOT = { any_location_in_province = { owner ?= scope:bp_country bp_cab_can_develop = yes } } }
+		scope:bp_country = {
+			OR = {
+				exists = var:bp_cab_by_11
+				AND = { scope:bp_cb_m = { exists = var:bp_cb_slot var:bp_cb_slot = 0 } any_owned_location = { bp_cab_dev_marked = yes exists = province exists = province.province_capital province.province_capital = { bp_cab_dev_closed = no } } }
+			}
+		}
+	}
+}
+# Scope: location, scope:bp_country, $INTO$ the culture that is spread. A change of culture has work here: integrated land that
+# is not core, as the primary and accepted cultures have not got half of it (GH-97), and not led by a culture the player
+# tolerates. With bp_cab_to_56 the seat goes on until the culture it spreads has the share bp_cab_cul_stop (0.95) of the place.
+bp_cab_culture_left = {
+	population > 0
+	OR = {
+		AND = {
+			integration_level = integrated
+			dominant_culture ?= { NOT = { is_tolerated_in = scope:bp_country } }
+		}
+		AND = {
+			scope:bp_country = { exists = var:bp_cab_to_56 }
+			$INTO$ = { save_temporary_scope_as = bp_cb_f }
+			"culture_percentage(scope:bp_cb_f)" < scope:bp_country.var:bp_cab_cul_stop
+			# People of the primary culture do not change to another one (GH-100).
+			OR = {
+				scope:bp_cb_f = { this = scope:bp_country.culture }
+				NOT = { dominant_culture ?= { this = scope:bp_country.culture } }
+			}
+		}
+	}
+}
+# A change of culture or religion works on all of a province or area and cannot be undone, so one location the player told the
+# MOD to leave alone keeps it away, and ends it.
+bp_cab_left_alone = { owner ?= scope:bp_country bp_loc_off = yes }
+# The same for one place led by a tolerated culture (unless bp_cab_to_56).
+bp_cab_tolerated_place = {
+	owner ?= scope:bp_country
+	population > 0
+	scope:bp_country = { NOT = { exists = var:bp_cab_to_56 } }
+	dominant_culture ?= { is_tolerated_in = scope:bp_country }
+}
+bp_cab_int_closed = {
+	save_temporary_scope_as = bp_cb_c
+	scope:bp_country = {
+		any_cabinet = {
+			has_cabinet_action = yes
+			OR = {
+				AND = {
+					cabinet_action = cabinet_action:integrate_province
+					interaction_target:target ?= {
+						OR = {
+							this = scope:bp_cb_c.province
+							AND = { scope:bp_country = { bp_cab_by_area = yes } province_capital.area = scope:bp_cb_c.area }
+						}
+					}
+				}
+				AND = { cabinet_action = cabinet_action:integrate_area interaction_target:target ?= { this = scope:bp_cb_c.area } }
+				# The works of single countries that integrate the same land (#301).
+				AND = {
+					OR = {
+						cabinet_action = cabinet_action:lat_reintegrate_province
+						cabinet_action = cabinet_action:mlo_restore_kingdom_lombardy
+						cabinet_action = cabinet_action:oma_zanzibar_integration
+					}
+					interaction_target:target ?= {
+						OR = {
+							this = scope:bp_cb_c.province
+							AND = { scope:bp_country = { bp_cab_by_area = yes } province_capital.area = scope:bp_cb_c.area }
+						}
+					}
+				}
+			}
+		}
+	}
+}
+# Scope: character. May take an empty seat of the player country: not in the cabinet yet, and not a commander.
+bp_cab_may_serve = {
+	can_serve_in_cabinet_of = root
+	in_cabinet = no
+	is_general = no
+	is_admiral = no
+	is_explorer = no
+	NOT = { exists = unit }
+	# Chosen to lead settlers, or already with them.
+	NOT = { has_variable = bp_cb_leads }
+	NOT = { has_character_modifier = settling_no_mans_land }
+}
+# Scope: estate. Below the player's line and able to be appeased (the game's own conditions).
+bp_cab_estate_low = {
+	estate_type = { always_loyal = no }
+	satisfaction < 0.5
+	satisfaction < owner.var:bp_cab_app_start
+	bp_cab_estate_reaches = yes
+}
+# As above, for the seats of the slots: one the taxes do not mend. The one work of a seat asks only for the line above (#326).
+bp_cab_estate_unhappy = {
+	bp_cab_estate_low = yes
+	NOT = { bp_cab_taxes_mend = yes }
+}
+# Scope: country. The MOD sets the tax rates (bp_fin_taxes).
+bp_cab_taxes_ours = { exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_tax_off } }
+# Scope: estate. Its tax is as low as it goes: none, or the least the laws and privileges of the country allow (a rate is a share
+# of the highest tax), with $ROOM$ to spare (0.05: one step of bp_fin_tax_step).
+bp_cab_tax_lowest = {
+	OR = {
+		# The least bp_fin_tax_step goes down to.
+		estate_tax <= 0.0015
+		estate_tax_rate <= $ROOM$
+		AND = {
+			estate_type = estate_type:nobles_estate
+			estate_tax_rate <= {
+				value = owner.modifier:global_estate_min_tax
+				add = owner.modifier:nobles_estate_min_tax
+				divide = { value = "owner.estate_max_tax(estate_type:nobles_estate)" min = 0.01 }
+				add = $ROOM$
+			}
+		}
+		AND = {
+			estate_type = estate_type:clergy_estate
+			estate_tax_rate <= {
+				value = owner.modifier:global_estate_min_tax
+				add = owner.modifier:clergy_estate_min_tax
+				divide = { value = "owner.estate_max_tax(estate_type:clergy_estate)" min = 0.01 }
+				add = $ROOM$
+			}
+		}
+		AND = {
+			estate_type = estate_type:burghers_estate
+			estate_tax_rate <= {
+				value = owner.modifier:global_estate_min_tax
+				add = owner.modifier:burghers_estate_min_tax
+				divide = { value = "owner.estate_max_tax(estate_type:burghers_estate)" min = 0.01 }
+				add = $ROOM$
+			}
+		}
+		AND = {
+			estate_type = estate_type:peasants_estate
+			estate_tax_rate <= {
+				value = owner.modifier:global_estate_min_tax
+				add = owner.modifier:peasants_estate_min_tax
+				divide = { value = "owner.estate_max_tax(estate_type:peasants_estate)" min = 0.01 }
+				add = $ROOM$
+			}
+		}
+		AND = {
+			estate_type = estate_type:dhimmi_estate
+			estate_tax_rate <= {
+				value = owner.modifier:global_estate_min_tax
+				add = owner.modifier:dhimmi_estate_min_tax
+				divide = { value = "owner.estate_max_tax(estate_type:dhimmi_estate)" min = 0.01 }
+				add = $ROOM$
+			}
+		}
+		AND = {
+			estate_type = estate_type:tribes_estate
+			estate_tax_rate <= {
+				value = owner.modifier:global_estate_min_tax
+				add = owner.modifier:tribes_estate_min_tax
+				divide = { value = "owner.estate_max_tax(estate_type:tribes_estate)" min = 0.01 }
+				add = $ROOM$
+			}
+		}
+		AND = {
+			estate_type = estate_type:cossacks_estate
+			estate_tax_rate <= {
+				value = owner.modifier:global_estate_min_tax
+				add = owner.modifier:cossacks_estate_min_tax
+				divide = { value = "owner.estate_max_tax(estate_type:cossacks_estate)" min = 0.01 }
+				add = $ROOM$
+			}
+		}
+	}
+}
+# Scope: estate. The MOD sets the tax rates and takes what a seat adds back as tax, up to its target for the month, so a seat
+# would only bring a little tax. What is left is the line of the levies (bp_rule_levy_line): an estate that settles below it with the lowest
+# tax, or while the taxes are high on purpose (heavy debt: a target below the line), gets over it only with a seat (user, #303, #318).
+bp_cab_taxes_mend = {
+	owner = { bp_cab_taxes_ours = yes }
+	NOT = {
+		AND = {
+			target_satisfaction < bp_rule_levy_line
+			OR = {
+				bp_cab_tax_lowest = { ROOM = 0.05 }
+				owner = { exists = var:bp_cab_tax_goal var:bp_cab_tax_goal < bp_rule_levy_line }
+			}
+		}
+	}
+}
+# Scope: estate without a seat. A seat adds 0.025 x (1 + its skill) to where the satisfaction settles (GH-136); what a seat
+# without any skill adds is taken, so whoever gets it reaches the line and is not stopped short of it (review 14). It has to
+# bring it to the line to stop (0.5 at most, where the estate begins to help and the game ends the work), or over bp_rule_levy_line, where it gives levies (GH-135).
+bp_cab_estate_reaches = {
+	OR = {
+		target_satisfaction >= { value = owner.var:bp_cab_app_stop subtract = 0.025 }
+		AND = { target_satisfaction >= { value = bp_rule_levy_line subtract = 0.025 } target_satisfaction < bp_rule_levy_line }
+	}
+}
+# Scope: estate, scope:bp_country. No seat works on it.
+bp_cab_estate_free = {
+	save_temporary_scope_as = bp_cb_c
+	scope:bp_country = {
+		NOT = {
+			any_cabinet = {
+				has_cabinet_action = yes
+				OR = { cabinet_action = cabinet_action:appease_estate cabinet_action = cabinet_action:tyranny_of_the_capital_action }
+				interaction_target:target ?= { this = scope:bp_cb_c }
+			}
+		}
+	}
+}
+# Scope: country. No seat strengthens the control of a province.
+bp_cab_control_free = {
+	NOT = {
+		any_cabinet = {
+			has_cabinet_action = yes
+			OR = {
+				cabinet_action = cabinet_action:increase_control_province
+				cabinet_action = cabinet_action:send_secret_royal_inspectors
+				cabinet_action = cabinet_action:noblesse_oblige_cabinet_action
+			}
+		}
+	}
+}
+# Scope: location. Cabinet growth work needs an active mark both to begin and to continue (#142).
+# The separate focus setting alone does not select a province for cabinet work.
+bp_cab_grow_active = {
+	has_variable = bp_grow
+	NOT = { has_variable = bp_grow_hold }
+}
+# Scope: the capital location of a province, scope:bp_country. No seat for the jobs, for the development.
+# The game counts missing workers below 0, in thousands (GH-142).
+bp_cab_urb_closed = { province = { unfilled_jobs_in_province > -1 } }
+bp_cab_dev_closed = {
+	save_temporary_scope_as = bp_cb_c
+	scope:bp_country = {
+		any_cabinet = {
+			has_cabinet_action = yes
+			# The game keeps aptekarsky off a province that is developed; so does the MOD the other way round.
+			OR = { cabinet_action = cabinet_action:develop_province cabinet_action = cabinet_action:aptekarsky }
+			interaction_target:target ?= { this = scope:bp_cb_c.province }
+		}
+	}
+}
+# Scope: cabinet, scope:bp_cb_m its member with a record of the MOD: the work is finished, or the player took it out of the
+# order. One with a term of years (bp_cb_keep) goes on.
+bp_cab_seat_done = {
+	OR = {
+		bp_cab_seat_finished = yes
+		scope:bp_cb_m = {
+			exists = var:bp_cb_slot
+			var:bp_cb_slot = 99
+			NOT = { exists = var:bp_cb_keep }
+		}
+	}
+}
+# Scope: cabinet, local_var:bp_cb_pos the slot of the work that asks. A seat the MOD gave to a work further down.
+# Every month all works are looked at anew: the seat goes to the higher work at once (user, #303). To change the action costs
+# nothing and what it reached stays with the place; only a work of fixed years (bp_cb_keep) goes on. In the second pass (local_var:bp_cb_pass 2: more seats for the works
+# that have one) a lower work gives what it has over its one. A work that only fills seats, and development at a place the player did not mark,
+# give way to anything (#315).
+bp_cab_seat_yields = {
+	exists = cabinet_member
+	has_cabinet_action = yes
+	cabinet_member = {
+		exists = var:bp_cb_row
+		exists = var:bp_cb_slot
+		NOT = { exists = var:bp_cb_keep }
+		# A work that only fills seats leaves the marked places alone: they would take the seat back the same day (#322).
+		NOT = { AND = { var:bp_cb_row = 11 bp_cab_loose_dev = no bp_cab_filler_asks = yes } }
+		OR = {
+			AND = { local_var:bp_cb_pass = 1 var:bp_cb_slot > local_var:bp_cb_pos }
+			# A place nobody marked is only for a seat nothing else needs, wherever the player put development.
+			AND = { bp_cab_loose_dev = yes NOT = { AND = { local_var:bp_cb_job = 11 local_var:bp_cb_pass = 3 } } }
+			AND = {
+				OR = { exists = var:bp_cb_spare bp_cab_row_over = yes }
+				NOT = { var:bp_cb_row = local_var:bp_cb_job }
+				OR = { local_var:bp_cb_pass = 1 AND = { local_var:bp_cb_pass = 2 var:bp_cb_slot > local_var:bp_cb_pos } }
+			}
+			AND = { bp_cab_fills_seat = yes local_var:bp_cb_pass < 3 NOT = { var:bp_cb_row = local_var:bp_cb_job } }
+		}
+	}
+}
+# Scope: character with a record of the MOD, scope:bp_country. Another seat of its work is over the one the work keeps, so this
+# one may go in its place: the work that asks may need the religion of this member (#322).
+bp_cab_row_over = {
+	var:bp_cb_slot > 0
+	bp_cab_loose_dev = no
+	save_temporary_scope_as = bp_cb_y
+	scope:bp_country = {
+		any_cabinet = {
+			exists = cabinet_member
+			cabinet_member = { exists = var:bp_cb_spare exists = var:bp_cb_row var:bp_cb_row = scope:bp_cb_y.var:bp_cb_row }
+		}
+	}
+}
+# Scope: cabinet. It leaves its work when a higher one needs the place (bp_cab_way_<row>).
+bp_cab_seat_goes = { NOT = { is_in_list = bp_cb_shut } bp_cab_seat_yields = yes }
+# Scope: cabinet, after bp_cab_seat_lists. Somebody sits here without work, and the slots may use the seat.
+bp_cab_seat_idle = {
+	exists = cabinet_member
+	has_cabinet_action = no
+	NOT = { is_in_list = bp_cb_hand }
+	NOT = { is_in_list = bp_cb_only }
+}
+# Scope: cabinet. A seat with one work can take it: a member who is free or at the MOD's work, or somebody to appoint.
+bp_cab_seat_usable = {
+	OR = {
+		AND = { exists = cabinet_member OR = { has_cabinet_action = no exists = cabinet_member.var:bp_cb_row } }
+		AND = {
+			NOT = { exists = cabinet_member }
+			has_cabinet_action = no
+			scope:bp_country = { NOT = { exists = var:bp_cab_hire_off } any_character = { bp_cab_may_serve = yes } }
+		}
+	}
+}
+# Scope: cabinet, for the work that asks. A seat is there for it, whoever sits in it.
+bp_cab_seat_over = {
+	NOT = { is_in_list = bp_cb_shut }
+	OR = {
+		bp_cab_seat_idle = yes
+		bp_cab_seat_yields = yes
+		AND = {
+			NOT = { exists = cabinet_member }
+			has_cabinet_action = no
+			scope:bp_country = { NOT = { exists = var:bp_cab_hire_off } any_character = { bp_cab_may_serve = yes } }
+		}
+	}
+}
+# Scope: cabinet. A seat without work or one that gives way; one the work may use (bp_cb_shut), with somebody of the right religion.
+bp_cab_seat_open = {
+	NOT = { is_in_list = bp_cb_shut }
+	OR = {
+		AND = {
+			exists = cabinet_member
+			cabinet_member = { bp_cab_faith_fits = yes }
+			OR = { has_cabinet_action = no bp_cab_seat_yields = yes }
+		}
+		AND = {
+			NOT = { exists = cabinet_member }
+			has_cabinet_action = no
+			scope:bp_country = {
+				NOT = { exists = var:bp_cab_hire_off }
+				any_character = { bp_cab_may_serve_here = yes }
+			}
+		}
+	}
+}
+# Scope: religion, scope:bp_country. The game lets the country spread it: its own, or one of the same group that a
+# hundredth of the country follows (promote_religion.txt).
+bp_cab_may_spread = {
+	is_religion_enabled = yes
+	save_temporary_scope_as = bp_cb_c
+	group = scope:bp_country.religion.group
+	scope:bp_country = {
+		OR = {
+			religion = scope:bp_cb_c
+			religion_percentage_in_country = { religion = scope:bp_cb_c value >= 0.01 }
+		}
+	}
+}
+# Scope: character. The religion the work needs (local_var:bp_cb_faith, scope:bp_cb_rite: bp_cab_need_faith; GH-128).
+bp_cab_faith_fits = {
+	OR = {
+		local_var:bp_cb_faith = 0
+		AND = { local_var:bp_cb_faith = 1 religion = scope:bp_cb_rite }
+	}
+}
+bp_cab_may_serve_here = { bp_cab_may_serve = yes bp_cab_faith_fits = yes }
+# Scope: character, a row's number in var:bp_cb_row. The game allows this work one seat (GH-127).
+bp_cab_row_single = { NOT = { bp_cab_row_many = yes } }
+# Scope: rebels, scope:bp_country. No seat works on them.
+bp_cab_rebels_free = {
+	save_temporary_scope_as = bp_cb_c
+	scope:bp_country = {
+		NOT = { any_cabinet = { has_cabinet_action = yes cabinet_action = cabinet_action:rebel_crackdown interaction_target:target ?= { this = scope:bp_cb_c } } }
+	}
+}
+# Scope: rebels, scope:bp_country. A year of a seat did not hold them down (list bp_cab_rest_rebels, a year for each): others come first.
+bp_cab_rebel_rests = {
+	save_temporary_scope_as = bp_cb_d
+	scope:bp_country = { has_variable_list = bp_cab_rest_rebels is_target_in_variable_list = { name = bp_cab_rest_rebels target = scope:bp_cb_d } }
+}
+# Scope: rebels, scope:bp_country. A seat of the slots has work with them. From 0.75 on they rise together with any others
+# that do (GH-155), so there a seat stays or comes back even when it only slows them (#324).
+bp_cab_rebel_waits = {
+	rebel_progress >= scope:bp_country.var:bp_cab_reb_start
+	OR = { rebel_progress >= 0.75 bp_cab_rebel_rests = no }
+}
+# As above, and no seat is there yet.
+bp_cab_rebel_due = {
+	bp_cab_rebel_waits = yes
+	bp_cab_rebels_free = yes
+}
+# Scope: character with a record of the MOD (or the country standing in for one), scope:bp_country. Its work is past its urgent line.
+bp_cab_row_rushes = {
+	OR = {
+		AND = { var:bp_cb_row = 1 scope:bp_country = { bp_cab_rush_1 = yes } }
+		AND = { var:bp_cb_row = 2 scope:bp_country = { bp_cab_rush_2 = yes } }
+		AND = { var:bp_cb_row = 7 scope:bp_country = { bp_cab_rush_7 = yes } }
+	}
+}
+# As above, or its rebels are close to their rising: the seat still slows what gets worse, so it does not end for a year without progress.
+bp_cab_row_holds = {
+	OR = {
+		bp_cab_row_rushes = yes
+		AND = { var:bp_cb_row = 61 exists = var:bp_cb_target var:bp_cb_target = { rebel_progress >= 0.75 } }
+	}
+}
+# Scope: colonial charter, scope:bp_country. No seat sends people to it.
+bp_cab_charter_free = {
+	save_temporary_scope_as = bp_cb_c
+	scope:bp_country = {
+		NOT = { any_cabinet = { has_cabinet_action = yes cabinet_action = cabinet_action:send_people_to_colonial_charter interaction_target:target_1 ?= { this = scope:bp_cb_c } } }
+	}
+}
+# Scope: the capital location of a province. The country has no charter in it (the game's condition for the source).
+bp_cab_no_charter_here = { exists = province province_definition = { NOT = { has_colonial_charter = scope:bp_country } } }
+# Scope: province of a colonial nation. No seat sends people to it.
+bp_cab_colony_free = {
+	save_temporary_scope_as = bp_cb_c
+	scope:bp_country = {
+		NOT = { any_cabinet = { has_cabinet_action = yes cabinet_action = cabinet_action:send_people_to_the_colonies interaction_target:target_2 ?= { this = scope:bp_cb_c } } }
+	}
+}
+# Scope: location.
+bp_cab_has_room = { exists = province NOT = { bp_loc_off = yes } population < location_max_population }
+# Scope: province. Nobody is sent away from here: a location the player left out or wants to grow (#296).
+bp_cab_keeps_people = { any_location_in_province = { owner ?= scope:bp_country OR = { bp_loc_off = yes has_variable = bp_grow bp_cab_grow_picked = yes } } }
+# Scope: location. Picked on the map: the mark itself follows with the month's reading, which may still wait (review 14).
+bp_cab_grow_picked = {
+	save_temporary_scope_as = bp_lo_l
+	owner ?= {
+		has_variable_list = bp_api_grow_locs
+		is_target_in_variable_list = { name = bp_api_grow_locs target = scope:bp_lo_l }
+	}
+}
+# Scope: location, scope:bp_country. Land the country may settle: no claim others recognise, no charter of its own there.
+bp_cab_unowned_land = {
+	is_land = yes
+	has_owner = no
+	is_ownable = yes
+	exists = province_definition
+	province_definition = {
+		NOT = { has_colonial_charter = scope:bp_country }
+		save_temporary_scope_as = bp_cb_d
+	}
+	scope:bp_country = { is_valid_colonial_charter = scope:bp_cb_d }
+}
+bp_cab_at_frontier = { exists = province any_neighbor_location = { bp_cab_unowned_land = yes } }
+# Scope: character. Whom the game lets lead the settlers.
+bp_cab_may_settle = {
+	is_adult = yes
+	is_courtier = yes
+	is_ruler = no
+	is_heir = no
+	is_regent = no
+	is_loyal = yes
+	NOT = { has_character_modifier = settling_no_mans_land }
+}
+# Scope: cabinet. The seat on the control of a province may go to another one; not a seat shut to the work that asks.
+bp_cab_seat_may_move = {
+	NOT = { is_in_list = bp_cb_shut }
+	exists = cabinet_member
+	has_cabinet_action = yes
+	cabinet_member = { exists = var:bp_cb_row exists = var:bp_cb_prov var:bp_cb_row = 3 var:bp_cb_age >= 6 }
+}
+# Scope: the player country, between bp_cab_provinces and bp_cab_provinces_end.
+bp_cab_province_waits = {
+	has_variable_list = bp_cb_provs
+	any_in_list = { variable = bp_cb_provs NOT = { exists = var:bp_cb_no } var:bp_cb_v > 0 }
+}
+# Scope: country. The seat on control stays when the province is at its own highest control, for what it adds above it.
+bp_cab_ctl_holds = { exists = var:bp_cab_ctl_hold }
+# Scope: location, scope:bp_country. A seat of the MOD here still brings control up to the location's own highest one.
+bp_cab_ctl_rises = {
+	owner ?= scope:bp_country
+	NOT = { bp_loc_off = yes }
+	location_potential_tax_base > 0
+	local_control < { value = bp_cab_ctl_own subtract = 0.005 }
+	modifier:local_monthly_control > { value = 0 subtract = scope:bp_country.modifier:global_monthly_control }
+}
+# Scope: location, scope:bp_country. Its province is far enough below its own highest control for a seat. The average is only
+# above the line where a location is, so the sum is left out for most.
+bp_cab_ctl_low = {
+	exists = province
+	exists = province.province_capital
+	NOT = { bp_loc_off = yes }
+	max_control > local_control
+	OR = {
+		exists = province.province_capital.var:bp_cb_wip
+		max_control >= { value = local_control add = scope:bp_country.var:bp_cab_ctl_start }
+	}
+	province = { province_average_control < bp_rule_control_line bp_cab_ctl_room > 0 any_location_in_province = { bp_cab_ctl_needs_seat = yes } }
+}
+# Scope: location, scope:bp_country. Control rises with a seat (with nobody's ability counted, 0.01 a month), and by itself it
+# is not at the location's highest one within twelve months: bp_cab_provinces gives no other place a value (#325).
+bp_cab_ctl_needs_seat = {
+	owner ?= scope:bp_country
+	NOT = { bp_loc_off = yes }
+	location_potential_tax_base > 0
+	OR = {
+		scope:bp_country = { bp_cab_ctl_holds = yes }
+		AND = {
+			modifier:local_monthly_control > { value = -0.01 subtract = scope:bp_country.modifier:global_monthly_control }
+			max_control > { value = modifier:local_monthly_control add = scope:bp_country.modifier:global_monthly_control min = 0 multiply = 12 add = local_control }
+		}
+	}
+}
+# Scope: the capital location of a province, scope:bp_country. No new seat here (the game's own conditions, GN-140, GN-144).
+bp_cab_province_closed = {
+	save_temporary_scope_as = bp_cb_c
+	OR = {
+		exists = var:bp_cb_held
+		province = { province_average_control >= bp_rule_control_line }
+		AND = {
+			scope:bp_country = { NOT = { bp_cab_ctl_holds = yes } }
+			province = { bp_cab_ctl_room <= 0 }
+		}
+		AND = {
+			scope:bp_country = { exists = var:bp_cab_kind var:bp_cab_kind = 2 }
+			province = { any_location_in_province = { local_control >= 0.95 } }
+		}
+		scope:bp_country = {
+			any_cabinet = {
+				has_cabinet_action = yes
+				OR = {
+					AND = { cabinet_action = cabinet_action:increase_control_province interaction_target:selected_province ?= { this = scope:bp_cb_c.province } }
+					AND = { cabinet_action = cabinet_action:noblesse_oblige_cabinet_action interaction_target:selected_province ?= { this = scope:bp_cb_c.province } }
+					AND = { cabinet_action = cabinet_action:send_secret_royal_inspectors interaction_target:target ?= { this = scope:bp_cb_c.province } }
+					AND = {
+						cabinet_action = cabinet_action:increase_control_area
+						interaction_target:selected_area ?= { any_location_in_area = { province ?= { this = scope:bp_cb_c.province } } }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Scope: the player country. A rank change the MOD started is still being built: the place has the rank it started from. A
+# cancelled one ends when nothing is built there any more.
+bp_urban_under_way = { any_owned_location = { bp_urban_rising_here = yes } }
+# Scope: location.
+bp_urban_rising_here = {
+	has_variable = bp_urb_started
+	exists = var:bp_urb_was
+	location_rank = var:bp_urb_was
+	num_civil_constructions > 0
+}
+
+# Scope: the player country (root). A road the MOD started is still being built. The mark is on its destination, the
+# construction on either end (GS-17); the mark runs out after the estimated time.
+bp_road_under_way = {
+	any_owned_location = {
+		has_variable = bp_road_started
+		bp_road_mark_active = yes
+	}
+}
+
+# Scope: an own location with the mark (root = the player country): road work here or at the other end. An older save's
+# mark does not name the other end: any own neighbour counts. An other end lost to another country does not count: its
+# roads are not the MOD's.
+bp_road_mark_active = {
+	OR = {
+		has_road_constructions = yes
+		AND = {
+			exists = var:bp_road_from
+			var:bp_road_from = { owner ?= root has_road_constructions = yes }
+		}
+		AND = {
+			NOT = { exists = var:bp_road_from }
+			any_neighbor_location = { owner ?= root has_road_constructions = yes }
+		}
+	}
+}
+
+# Scope: an own location, scope:bp_country. The rank above is out of reach whatever the gold (#357, review 2): the rules of
+# vanilla location_ranks/00_default.txt and the country's right to raise ranks (GU-100). Not the goods of the market.
+bp_urban_rules_refuse = {
+	OR = {
+		AND = { location_rank = location_rank:rural_settlement population < 5 }
+		AND = { location_rank = location_rank:town population < bp_city_people }
+		bp_urban_rank_barred = yes
+	}
+}
+# #381. Scope: an own location. The game refused the next rank twice with the gold there, for a reason unknown here (bp_urban_judge), from the rank it has now.
+bp_urban_barred = {
+	has_variable = bp_urb_barred
+	var:bp_urb_barred = location_rank
+}
+# #373. Scope: a location. Neither a rural settlement nor a town: city, megalopolis and whatever another mod adds.
+bp_rank_above_town = {
+	NOT = { location_rank = location_rank:rural_settlement }
+	NOT = { location_rank = location_rank:town }
+}
+# Scope: an own location. The game allows a rank of the unchanged game here, with this gold and the goods of this market; also from a rank of another mod
+# in between (it refuses the same rank, a lower one and a leap). A rank that another mod took away must never be asked for: can_become_rank says yes to a
+# name that is not there, and construct_location_rank begins a work on it that costs nothing and changes nothing.
+bp_rank_open_named = {
+	OR = {
+		AND = { exists = location_rank:town can_become_rank = location_rank:town }
+		AND = { exists = location_rank:city can_become_rank = location_rank:city }
+		AND = { exists = location_rank:megalopolis can_become_rank = location_rank:megalopolis }
+	}
+}
+# Scope: an own location, scope:bp_country. The same for a rank of another mod (bp_ranks_more, bp_ranks_read).
+bp_rank_open_more = {
+	scope:bp_country = { has_variable_list = bp_ranks_more }
+	save_temporary_scope_as = bp_rom_l
+	scope:bp_country = {
+		any_in_list = {
+			variable = bp_ranks_more
+			save_temporary_scope_as = bp_rom_r
+			exists = scope:bp_rom_r
+			scope:bp_rom_l = { can_become_rank = scope:bp_rom_r }
+		}
+	}
+}
+# Scope: an own location. Its next rank is the town, or the city: what the rank costs goes by that. From a rank of another mod as the game allows.
+bp_rank_to_town = {
+	OR = {
+		location_rank = location_rank:rural_settlement
+		AND = { bp_rank_of_mod = yes exists = location_rank:town can_become_rank = location_rank:town }
+	}
+}
+bp_rank_to_city = {
+	OR = {
+		location_rank = location_rank:town
+		AND = { bp_rank_of_mod = yes bp_rank_to_town = no exists = location_rank:city can_become_rank = location_rank:city }
+	}
+}
+# Scope: a location with a rank. A rank the unchanged game does not have (the last test only where there is such a rank: the comparison would log an error).
+bp_rank_of_mod = {
+	bp_rank_above_town = yes
+	NOT = { location_rank = location_rank:city }
+	NAND = { exists = location_rank:megalopolis location_rank = location_rank:megalopolis }
+}
+# The same rules without the people: no rank here for as long as this holds.
+bp_urban_rank_barred = {
+	OR = {
+		modifier:cannot_upgrade_location = yes
+		scope:bp_country = { modifier:can_build_cities = no }
+	}
+}
+
+# Scope: an own location, scope:bp_country. The urbanizing hand's own rules on the place itself, whatever its rank.
+bp_urban_place_fits = {
+	local_control >= scope:bp_country.var:bp_urb_min_control
+	# Mountains halve the population capacity and development (vanilla topography).
+	NOT = { topography = mountains }
+	# A strategic or high-value raw material stays rural (towns and cities lose RGO room).
+	NOT = {
+		raw_material ?= {
+			save_temporary_scope_as = bp_urb_g
+			scope:bp_country = { is_target_in_variable_list = { name = bp_urb_keep_goods target = scope:bp_urb_g } }
+		}
+	}
+}
+
+# Scope: an own location, scope:bp_country. A town short of the people a city needs that could become one: people drawn here
+# (encourage_migration) make a city. The place to grow first only follows the game's rules, as in bp_urban_permitted. Whether
+# the MOD urbanizes does not count: the player may raise the town by hand. Not with the other way to choose (bp_cab_by_32), and
+# not a town a seat left within five years (bp_cab_town_left), or where a year of a seat brought nobody.
+bp_cab_near_city = {
+	scope:bp_country = { NOT = { exists = var:bp_cab_by_32 } }
+	location_rank = location_rank:town
+	population < bp_city_people
+	location_max_population >= bp_city_people
+	NOT = { exists = var:bp_cb_rests_town }
+	bp_urban_rank_barred = no
+	OR = {
+		bp_is_focus = yes
+		bp_urban_place_fits = yes
+	}
+	# Its city is being built already.
+	bp_urban_rising_here = no
+}
+
+# The focus may change during the price read. Re-evaluate all ordinary requirements too.
+bp_urban_permitted = {
+	OR = {
+		# The place the player chose to grow: only the game's own rules count.
+		AND = {
+			bp_is_focus = yes
+			OR = {
+				location_rank = location_rank:rural_settlement
+				location_rank = location_rank:town
+			}
+		}
+		AND = {
+			scope:bp_country = { exists = var:bp_api_urban_enabled }
+			OR = {
+				AND = {
+					location_rank = location_rank:rural_settlement
+					population >= scope:bp_country.var:bp_urb_min_pop
+					# Few towns at a time (community 1.4 guides, 2026-12-03, "zero-town meta"): a town gives up
+					# the rural growth and food bonuses for little until it becomes a city, so a new town is
+					# founded only while no other town is still below the city population.
+					NOT = {
+						scope:bp_country = {
+							any_owned_location = { location_rank = location_rank:town population < bp_city_people }
+						}
+					}
+					# A town removes rural-only buildings; keep a location where one makes a profit.
+					# #117 (review 5, V-A-03): nor one with a Bailiff, which the control step (on by default) builds for its
+					# control, not its profit. T275: a rural settlement made a town lost its Bailiff, max control 0.87 -> 0.72.
+					# Only the urbanizing hand's own picks; a place to grow the player chose is not held back.
+					NOT = {
+						any_buildings_in_location = {
+							building_type = { bp_type_is_rural_now = { C = scope:bp_country } }
+							OR = {
+								building_profit > 0
+								building_type = building_type:bailiff
+							}
+						}
+					}
+				}
+				AND = { location_rank = location_rank:town population >= bp_city_people }
+				AND = { location_rank = location_rank:city population >= 400 is_capital = yes is_market_center = yes }
+				# #373: the game allows it all the same: another mod asks for less, or has a rank of its own there.
+				AND = {
+					NOT = { location_rank = location_rank:rural_settlement }
+					OR = { bp_rank_open_named = yes bp_rank_open_more = yes }
+				}
+			}
+			bp_urban_place_fits = yes
+		}
+	}
+}
+
+# A new building may have been requested for a shortage independently of expansion settings.
+bp_new_still_allowed = {
+	OR = {
+		NOT = { bp_map_has_key = { MAP = bp_new KEY = scope:bp_lim_t } }
+		AND = {
+			bp_map_has_key = { MAP = bp_nd_c KEY = scope:bp_lim_t }
+			scope:bp_country = { var:bp_nd_share > 0 }
+		}
+		AND = {
+			bp_map_has_key = { MAP = bp_hm_goods KEY = scope:bp_lim_t }
+			scope:bp_country = { exists = var:bp_pm_make_held }
+		}
+		AND = {
+			NOT = { bp_map_has_key = { MAP = bp_hm_goods KEY = scope:bp_lim_t } }
+			OR = {
+				AND = { bp_map_has_key = { MAP = bp_first KEY = scope:bp_lim_t } scope:bp_country = { exists = var:bp_api_first_enabled } }
+				AND = { NOT = { bp_map_has_key = { MAP = bp_first KEY = scope:bp_lim_t } } scope:bp_country = { exists = var:bp_api_new_enabled } }
+			}
+		}
+	}
+}

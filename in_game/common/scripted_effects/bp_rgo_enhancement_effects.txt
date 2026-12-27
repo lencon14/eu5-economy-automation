@@ -1,0 +1,405 @@
+﻿# Dedicated RGO enhancement investments, sharing ordinary construction gates
+# and rank. No permission inherited from the old public-building list. Which types raise the output of a place, how much, and what they use up is read from
+# the game (#382, bp_effects_read.txt): several may be candidates at one place, and one that does nothing for the good dug there is none.
+bp_re_stage = {
+	if = {
+		limit = { has_variable_list = bp_re_cands }
+		every_in_list = {
+			variable = bp_re_cands
+			if = { limit = { exists = var:bp_re_read } remove_variable = bp_re_read }
+			if = { limit = { exists = var:bp_re_income } remove_variable = bp_re_income }
+		}
+		clear_variable_list = bp_re_cands
+	}
+	set_variable = { name = bp_re_listed value = 0 }
+	set_variable = { name = bp_re_mapped value = 0 }
+	set_variable = { name = bp_re_labor_possible value = 0 }
+	set_variable = { name = bp_re_recorded value = 0 }
+	if = {
+		limit = { exists = var:bp_api_rgo_enhance NOT = { exists = var:bp_cadence_extra } bp_builds_unmarked = yes }
+		bp_re_list_types = yes
+		if = {
+			limit = { has_variable_list = bp_re_now }
+			every_owned_location = {
+				limit = {
+					exists = raw_material exists = market
+					num_civil_constructions = 0
+					raw_material_output > 0 rgo_profit > 0 rgo_workers > 0
+					local_control >= 0.5 market_access >= 0.5
+				}
+				save_scope_as = bp_re_loc
+				raw_material = { save_scope_as = bp_fx_g }
+				root = {
+					if = {
+						limit = { exists = var:bp_fx_have }
+						# Those of the good that is dug here, and those that raise every raw good: not every type at every place.
+						bp_fx_good_each = { DO = bp_re_consider }
+						if = {
+							limit = { has_variable_list = bp_re_all }
+							every_in_list = { variable = bp_re_all save_scope_as = bp_type root = { bp_re_consider = yes } }
+						}
+					}
+					else = { every_in_list = { variable = bp_re_now save_scope_as = bp_type root = { bp_re_consider = yes } } }
+				}
+			}
+			clear_variable_list = bp_re_now
+			clear_variable_list = bp_re_all
+		}
+		if = {
+			limit = { exists = var:bp_debug }
+			debug_log = "BP|re_stage|[GetDateString]|mapped_inputs=[THIS.Var('bp_re_mapped').GetValue]|possible=[THIS.Var('bp_re_labor_possible').GetValue]|listed=[THIS.Var('bp_re_listed').GetValue]"
+		}
+	}
+}
+# Root: the player country. The types the country may build this month: bp_re_now, and of them bp_re_all, those that raise every raw good. From the reading of
+# the effects; the five written ones before it.
+bp_re_list_types = {
+	clear_variable_list = bp_re_now
+	clear_variable_list = bp_re_all
+	if = {
+		limit = { exists = var:bp_fx_have }
+		if = { limit = { has_variable_list = bp_fx_boost } every_in_list = { variable = bp_fx_boost save_scope_as = bp_type root = { bp_re_list_one = yes } } }
+	}
+	else = { bp_re_written_types = { DO = bp_re_list_one } }
+}
+bp_re_list_one = {
+	if = {
+		limit = {
+			any_buildable_building_type = { this = scope:bp_type }
+			NOT = { building_type_is_obsolete = scope:bp_type }
+			scope:bp_type = {
+				NOT = { bp_type_is_off = yes }
+				NOT = { bp_building_type_has_special_price = yes }
+				NOT = { bp_role_elsewhere = { C = root } }
+			}
+			NAND = { has_variable_list = bp_no_gold_types is_target_in_variable_list = { name = bp_no_gold_types target = scope:bp_type } }
+		}
+		add_to_variable_list = { name = bp_re_now target = scope:bp_type }
+		if = {
+			limit = { exists = var:bp_fx_have bp_map_has_key = { MAP = bp_fxa_rw KEY = scope:bp_type } }
+			if = { limit = { "variable_map(bp_fxa_rw|scope:bp_type)" > 0 } add_to_variable_list = { name = bp_re_all target = scope:bp_type } }
+		}
+	}
+}
+# Root: the player country; scope:bp_re_loc a place with a working R.G.O., scope:bp_type a type that may raise its output.
+bp_re_consider = {
+	if = {
+		limit = { is_target_in_variable_list = { name = bp_re_now target = scope:bp_type } }
+		scope:bp_re_loc = {
+			scope:bp_type = { save_scope_as = bp_re_type }
+			bp_re_parameters = yes
+			if = {
+				limit = { local_var:bp_re_valid = 1 local_var:bp_re_inputs_ok = 1 }
+				root = { change_variable = { name = bp_re_mapped add = 1 } }
+				scope:bp_type = { set_local_variable = { name = bp_re_need value = employment_size } }
+				set_local_variable = { name = bp_re_labor_upper value = { value = "unemployed_pops_of_pop_type_in_location(pop_type:laborers)" add = { value = "unemployed_pops_of_pop_type_in_location(pop_type:peasants)" min = 0 } } }
+				# Another mod's may be worked by others.
+				if = {
+					limit = { scope:bp_type = { NOT = { bp_public_type_known = yes } } }
+					set_local_variable = { name = bp_re_labor_upper value = { value = "location_unemployed_population_for_building_type(scope:bp_type)" add = { value = "unemployed_pops_of_pop_type_in_location(pop_type:peasants)" min = 0 } } }
+				}
+				if = {
+					limit = {
+						NOT = { bp_type_excluded_here = { T = scope:bp_type } }
+						local_var:bp_re_need > 0
+						local_var:bp_re_labor_upper >= local_var:bp_re_need
+						NOT = { any_buildings_in_location = { building_type = scope:bp_type OR = { NOT = { owner ?= root } bp_building_is_off_here = yes } } }
+						# Its place's own rules. One the game wrote for a single good is offered as before: the window says no where it must.
+						OR = {
+							AND = { scope:bp_type = { bp_public_type_known = yes } root = { NOT = { bp_map_has_key = { MAP = bp_fxa_rw KEY = scope:bp_type } } } }
+							bp_place_takes_type = { T = scope:bp_type C = root }
+						}
+					}
+					root = { change_variable = { name = bp_re_labor_possible add = 1 } }
+					bp_re_stage_here = yes
+				}
+			}
+		}
+	}
+}
+# Location; scope:bp_re_type a type, root the player country. What it does here: local bp_re_valid, bp_re_bonus (how much one level adds to the output of
+# the good that is dug here), bp_re_input_cost (its upkeep at the prices of this market), bp_re_inputs_ok, bp_re_labor_months and bp_re_delay_q (its building time in
+# months and in quarters).
+bp_re_parameters = {
+	set_local_variable = { name = bp_re_valid value = 0 }
+	set_local_variable = { name = bp_re_input_cost value = 0 }
+	set_local_variable = { name = bp_re_inputs_ok value = 1 }
+	set_local_variable = { name = bp_re_bonus value = 0 }
+	set_local_variable = { name = bp_re_delay_q value = 0 }
+	set_local_variable = { name = bp_re_labor_months value = 0 }
+	if = {
+		limit = { exists = market exists = raw_material }
+		market = { save_scope_as = bp_re_market }
+		save_scope_as = bp_fx_place
+		raw_material = { save_scope_as = bp_fx_g }
+		scope:bp_re_type = { save_scope_as = bp_fx_t }
+		if = {
+			limit = { root = { exists = var:bp_fx_have } }
+			root = { bp_fx_yield_here = yes }
+			set_local_variable = { name = bp_re_bonus value = local_var:bp_fx_x }
+		}
+		else = { bp_re_written_yield = yes }
+		if = {
+			limit = { local_var:bp_re_bonus > 0 }
+			set_local_variable = { name = bp_re_valid value = 1 }
+			root = {
+				if = {
+					limit = { bp_basket_read = yes }
+					bp_fx_basket_each = { DO = bp_re_ware }
+					bp_re_read_time = yes
+				}
+				else = {
+					bp_re_written_each = { DO = bp_re_ware }
+					# Neither read nor written: what the window says one level uses up, at the normal prices; which goods is not known.
+					if = {
+						limit = { local_var:bp_re_labor_months = 0 }
+						if = {
+							limit = { exists = var:bp_fx_have bp_map_has_key = { MAP = bp_fx_ub KEY = scope:bp_fx_t } bp_map_has_key = { MAP = bp_fx_mon KEY = scope:bp_fx_t } }
+							set_local_variable = { name = bp_re_input_cost value = "variable_map(bp_fx_ub|scope:bp_fx_t)" }
+							bp_re_read_time = yes
+						}
+						else = { set_local_variable = { name = bp_re_valid value = 0 } }
+					}
+				}
+			}
+			# It is good again: the goods of the upkeep went through the same scope.
+			raw_material = { save_scope_as = bp_fx_g }
+		}
+	}
+}
+# Root: the player country; one good of the upkeep: scope:bp_fx_g, local bp_fx_q.
+bp_re_ware = {
+	scope:bp_fx_g = { set_local_variable = { name = bp_re_input_price value = "price_in_market(scope:bp_re_market)" } }
+	change_local_variable = { name = bp_re_input_cost add = { value = local_var:bp_re_input_price multiply = local_var:bp_fx_q } }
+	if = {
+		limit = { OR = { local_var:bp_re_input_price <= 0 scope:bp_re_market = { "goods_supply_in_market(scope:bp_fx_g)" < local_var:bp_fx_q } } }
+		set_local_variable = { name = bp_re_inputs_ok value = 0 }
+	}
+}
+bp_re_read_time = {
+	set_local_variable = { name = bp_re_labor_months value = "variable_map(bp_fx_mon|scope:bp_fx_t)" }
+	set_local_variable = { name = bp_re_delay_q value = { value = local_var:bp_re_labor_months divide = 3 floor = yes add = 1 } }
+}
+# Root: the player country. For the list of the settings window. The five written ones always have their row here, and so has a type of another mod without a
+# permission of its own (bp_role_excluded). The others of the game only while this step builds them; those with a permission are among the public buildings
+# while the switch is off.
+bp_re_ui_collect = {
+	if = {
+		limit = { exists = var:bp_fx_have }
+		if = {
+			limit = { has_variable_list = bp_fx_boost }
+			every_in_list = {
+				variable = bp_fx_boost
+				limit = {
+					OR = {
+						bp_role_dedicated = { C = root }
+						AND = { bp_role_excluded = { C = root } OR = { bp_re_type_written = yes NOT = { bp_public_type_known = yes } } }
+					}
+				}
+				save_scope_as = bp_type
+				root = { bp_re_ui_add = yes }
+			}
+		}
+	}
+	else = { bp_re_written_types = { DO = bp_re_ui_add } }
+}
+bp_re_ui_add = {
+	bp_ui_add_buildable = yes
+}
+# Root location, saved type. Refuse over-supplied ordinary raw goods; food
+# shortage is separately observable. Monetary goods do not use ordinary demand.
+bp_re_supply_check = {
+	set_local_variable = { name = bp_re_supply_ok value = 0 }
+	set_local_variable = { name = bp_re_short value = 0 }
+	raw_material = { save_scope_as = bp_re_good }
+	market = {
+		set_local_variable = { name = bp_re_demand value = "goods_demand_in_market(scope:bp_re_good)" }
+		set_local_variable = { name = bp_re_supply value = "goods_supply_in_market(scope:bp_re_good)" }
+	}
+	if = {
+		limit = { raw_material = { bp_good_is_coin = yes } }
+		set_local_variable = { name = bp_re_supply_ok value = 1 }
+	}
+	else_if = {
+		limit = { local_var:bp_re_demand > 0 local_var:bp_re_supply <= local_var:bp_re_demand }
+		set_local_variable = { name = bp_re_supply_ok value = 1 }
+		set_local_variable = { name = bp_re_short value = { value = local_var:bp_re_demand subtract = local_var:bp_re_supply divide = local_var:bp_re_demand min = 0 max = 1 } }
+	}
+	else_if = {
+		limit = { raw_material = { is_food = yes } bp_place_hungry = yes }
+		set_local_variable = { name = bp_re_supply_ok value = 1 }
+	}
+}
+bp_re_stage_here = {
+	bp_re_supply_check = yes
+	set_local_variable = { name = bp_re_level value = 0 }
+	set_local_variable = { name = bp_re_staff value = 0 }
+	every_buildings_in_location = {
+		limit = { building_type = scope:bp_type owner ?= scope:bp_country }
+		change_local_variable = { name = bp_re_level add = building_level }
+		change_local_variable = { name = bp_re_staff add = building_employed_amount }
+	}
+	if = {
+		limit = {
+			local_var:bp_re_supply_ok = 1
+			building_type_max_level = { building_type = scope:bp_type value > local_var:bp_re_level }
+			local_var:bp_re_staff >= { value = local_var:bp_re_level multiply = local_var:bp_re_need }
+			NOT = { bp_map_has_key = { MAP = bp_re_candidate KEY = scope:bp_type } }
+		}
+		save_scope_as = bp_loc
+		if = { limit = { exists = var:bp_re_read } remove_variable = bp_re_read }
+		if = { limit = { exists = var:bp_re_income } remove_variable = bp_re_income }
+		if = { limit = { NOT = { exists = var:bp_reserved } } set_variable = { name = bp_reserved value = 0 } }
+		add_to_variable_list = { name = bp_cand_types target = scope:bp_type }
+		add_to_variable_map = { name = bp_re_candidate key = scope:bp_type value = 1 }
+		add_to_variable_map = { name = bp_re_delay key = scope:bp_type value = local_var:bp_re_delay_q }
+		add_to_variable_map = { name = bp_re_labor_months key = scope:bp_type value = local_var:bp_re_labor_months }
+		add_to_variable_map = { name = bp_need key = scope:bp_type value = local_var:bp_re_need }
+		add_to_variable_map = { name = bp_level key = scope:bp_type value = local_var:bp_re_level }
+		add_to_variable_map = { name = bp_value_script key = scope:bp_type value = 0 }
+		add_to_variable_map = { name = bp_profit_now key = scope:bp_type value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_r3 KEY = scope:bp_type } } remove_from_variable_map = { name = bp_r3 key = scope:bp_type } }
+		add_to_variable_map = { name = bp_r3 key = scope:bp_type value = 1 }
+		add_to_variable_map = { name = bp_short key = scope:bp_type value = local_var:bp_re_short }
+		set_variable = { name = bp_has_cand value = 1 }
+		if = { limit = { root = { NOT = { is_target_in_variable_list = { name = bp_cand_locations target = scope:bp_loc } } } } root = { add_to_variable_list = { name = bp_cand_locations target = scope:bp_loc } } }
+		scope:bp_type = { bp_stage_materials = yes }
+		root = {
+			# The window reads the place once, however many types it is a candidate for.
+			if = {
+				limit = { NAND = { has_variable_list = bp_re_cands is_target_in_variable_list = { name = bp_re_cands target = scope:bp_loc } } }
+				add_to_variable_list = { name = bp_re_cands target = scope:bp_loc }
+				change_variable = { name = bp_re_listed add = 1 }
+			}
+			change_variable = { name = bp_cycle_staged add = 1 }
+		}
+	}
+}
+# Location; local bp_re_bonus how much more: local bp_re_times (output per worker), bp_re_ratio (its share of the output) and bp_re_raw_gain (gold a month).
+bp_re_gain_read = {
+	set_local_variable = { name = bp_re_times value = 0 }
+	set_local_variable = { name = bp_re_ratio value = 0 }
+	set_local_variable = { name = bp_re_raw_gain value = 0 }
+	if = { limit = { rgo_workers > 0 } set_local_variable = { name = bp_re_times value = { value = raw_material_output divide = rgo_workers } } }
+	if = {
+		limit = { local_var:bp_re_times > 0.1 rgo_profit > 0 }
+		set_local_variable = { name = bp_re_ratio value = { value = local_var:bp_re_bonus divide = local_var:bp_re_times min = 0 max = 1 } }
+		set_local_variable = { name = bp_re_raw_gain value = { value = rgo_profit multiply = rgo_workers multiply = local_var:bp_re_ratio } }
+	}
+}
+# Current realized RGO value is profit per worker times employed workers, not
+# output times GetRawMaterialsPrice (that GUI value is already the total).
+# The output is workers x (1 + all its modifiers, those of the country too): output per worker is that sum, and the type adds its own amount to it.
+# Full staffing must be plausible by completion, not merely at the current date.
+# The common signed labour gate reserves existing vacancies before promotions.
+bp_re_compute_value = {
+	set_local_variable = { name = bp_value value = 0 }
+	set_local_variable = { name = bp_re_state_gain value = 0 }
+	set_local_variable = { name = bp_re_maintenance value = 0 }
+	scope:bp_t = { save_scope_as = bp_re_type }
+	bp_re_parameters = yes
+	bp_re_gain_read = yes
+	set_local_variable = { name = bp_re_supply_ok value = 0 }
+	if = {
+		limit = {
+			root = { exists = var:bp_api_rgo_enhance }
+			local_var:bp_re_valid = 1 local_var:bp_re_inputs_ok = 1
+			local_var:bp_re_times > 0.1
+			rgo_profit > 0 rgo_workers > 0 raw_material_output > 0
+			exists = var:bp_re_read exists = var:bp_re_income
+			bp_map_has_key = { MAP = bp_upkeep KEY = scope:bp_t }
+			bp_map_has_key = { MAP = bp_need KEY = scope:bp_t }
+			bp_map_has_key = { MAP = bp_labor_net KEY = scope:bp_t }
+			bp_map_has_key = { MAP = bp_fill KEY = scope:bp_t }
+			"variable_map(bp_labor_net|scope:bp_t)" >= { value = "variable_map(bp_need|scope:bp_t)" subtract = "variable_map(bp_fill|scope:bp_t)" }
+			"location_unemployed_population_for_building_type(scope:bp_t)" >= { value = "variable_map(bp_need|scope:bp_t)" subtract = "variable_map(bp_fill|scope:bp_t)" }
+		}
+		bp_re_supply_check = yes
+		if = {
+			limit = { local_var:bp_re_supply_ok = 1 }
+			set_local_variable = { name = bp_re_state_gain value = { value = var:bp_re_income multiply = rgo_workers multiply = local_var:bp_re_ratio min = 0 max = local_var:bp_re_raw_gain } }
+			# §146 full sawmill upkeep exceeded the possible-upkeep quote.
+			# Reserve full original maintenance goods at market prices plus
+			# twice the quote as a conservative separate bound.
+			set_local_variable = { name = bp_re_maintenance value = { value = "variable_map(bp_upkeep|scope:bp_t)" multiply = 2 min = 0 add = local_var:bp_re_input_cost } }
+			set_local_variable = { name = bp_value value = { value = local_var:bp_re_raw_gain subtract = local_var:bp_re_state_gain multiply = root.var:bp_api_non_treasury_weight add = local_var:bp_re_state_gain subtract = local_var:bp_re_maintenance } }
+		}
+	}
+	# Nothing it could be built for: no share of the output counts, for the rank and the record either.
+	if = {
+		limit = { local_var:bp_re_supply_ok = 0 }
+		set_local_variable = { name = bp_re_ratio value = 0 }
+		set_local_variable = { name = bp_re_raw_gain value = 0 }
+	}
+}
+
+# Rank-only food pressure and optional measured stock factor, not fictional income.
+bp_re_rank_supply = {
+	set_local_variable = { name = bp_re_rank_factor value = 1 }
+	if = {
+		limit = { root.var:bp_supply_mode = 1 }
+		bp_supply_find_anchor = yes
+		if = {
+			limit = { local_var:bp_s_has_anchor = 1 }
+			raw_material = { save_scope_as = bp_re_rank_good }
+			scope:bp_s_target = {
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_supply_factor KEY = scope:bp_re_rank_good } }
+					set_local_variable = { name = bp_re_rank_factor value = "variable_map(bp_supply_factor|scope:bp_re_rank_good)" }
+				}
+			}
+		}
+	}
+	if = {
+		limit = { raw_material = { is_food = yes food_value > 0 } local_var:bp_re_ratio > 0 }
+		market = {
+			set_local_variable = { name = bp_rg_stock value = market_food_percentage }
+			set_local_variable = { name = bp_rg_food_balance value = market_monthly_food_balance }
+		}
+		raw_material = { set_local_variable = { name = bp_re_food_value value = food_value } }
+		set_local_variable = { name = bp_rg_output value = { value = raw_material_output multiply = local_var:bp_re_ratio multiply = local_var:bp_re_food_value } }
+		bp_rgo_food_score = yes
+		change_local_variable = { name = bp_re_rank_factor multiply = local_var:bp_rg_food_factor }
+	}
+	add_to_variable_map = { name = bp_supply_rank_factor key = scope:bp_t value = local_var:bp_re_rank_factor }
+}
+bp_re_log_value = {
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_cost KEY = scope:bp_t } }
+		set_variable = { name = bp_re_log_type value = scope:bp_t }
+		set_variable = { name = bp_re_log_ratio value = local_var:bp_re_ratio }
+		set_variable = { name = bp_re_log_raw value = local_var:bp_re_raw_gain }
+		set_variable = { name = bp_re_log_state value = local_var:bp_re_state_gain }
+		set_variable = { name = bp_re_log_upkeep value = local_var:bp_re_maintenance }
+		set_variable = { name = bp_re_log_net value = local_var:bp_value }
+		set_variable = { name = bp_re_log_h value = local_var:bp_value_h }
+		set_variable = { name = bp_re_log_cost value = "variable_map(bp_cost|scope:bp_t)" }
+		debug_log = "BP|re_value|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_re_log_type').GetBuildingType.GetNameWithNoTooltip]|ratio=[THIS.Var('bp_re_log_ratio').GetValue]|raw=[THIS.Var('bp_re_log_raw').GetValue]|state=[THIS.Var('bp_re_log_state').GetValue]|maintenance=[THIS.Var('bp_re_log_upkeep').GetValue]|net=[THIS.Var('bp_re_log_net').GetValue]|h=[THIS.Var('bp_re_log_h').GetValue]|cost=[THIS.Var('bp_re_log_cost').GetValue]"
+		remove_variable = bp_re_log_type
+		remove_variable = bp_re_log_ratio
+		remove_variable = bp_re_log_raw
+		remove_variable = bp_re_log_state
+		remove_variable = bp_re_log_upkeep
+		remove_variable = bp_re_log_net
+		remove_variable = bp_re_log_h
+		remove_variable = bp_re_log_cost
+	}
+}
+bp_re_log_pick = {
+	set_variable = { name = bp_re_pick_type value = scope:bp_pick_type }
+	set_variable = { name = bp_re_pick_quote value = "variable_map(bp_cost|scope:bp_pick_type)" }
+	set_variable = { name = bp_re_pick_paid value = { value = root.var:bp_log_gold subtract = root.var:bp_log_gold_after } }
+	set_variable = { name = bp_re_pick_net value = local_var:bp_best_base }
+	debug_log = "BP|re_pick|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_re_pick_type').GetBuildingType.GetNameWithNoTooltip]|quote=[THIS.Var('bp_re_pick_quote').GetValue]|paid=[THIS.Var('bp_re_pick_paid').GetValue]|net=[THIS.Var('bp_re_pick_net').GetValue]"
+	if = {
+		# #357: the price moves a little between the read and the start; 2% is allowed (as bp_rgo_build, T76). The month's
+		# other picks stop only when the treasury fell under the reserve.
+		limit = { OR = { var:bp_re_pick_paid <= 0 var:bp_re_pick_paid > { value = var:bp_re_pick_quote multiply = 1.02 } num_civil_constructions = 0 root = { gold < var:bp_reserve } } }
+		root = { if = { limit = { gold < var:bp_reserve } set_variable = { name = bp_sel_stop value = 1 } } }
+		debug_log = "BP|re_payment_anomaly|[GetDateString]"
+	}
+	remove_variable = bp_re_pick_type
+	remove_variable = bp_re_pick_quote
+	remove_variable = bp_re_pick_paid
+	remove_variable = bp_re_pick_net
+}

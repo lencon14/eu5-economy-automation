@@ -1,0 +1,15 @@
+﻿namespace = bp_methods
+
+# Production methods round chain (docs/methods-plan.md, #41). Each finished round schedules the next one
+# 7 days later; the monthly pulse only starts a round when this chain is not running.
+bp_methods.1 = {
+	type = country_event
+	outcome = neutral
+	title = empty_text
+	desc = empty_text
+	hidden = yes
+	immediate = {
+		if = { limit = { exists = var:bp_pm_next } remove_variable = bp_pm_next }
+		bp_methods_kick = yes
+	}
+}

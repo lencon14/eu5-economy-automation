@@ -1,0 +1,122 @@
+﻿# Hands every building type with its method slots and their methods to script, other mods' too (#373): script cannot list the methods a type may
+# have. Never seen; it works once each time bp_pmr_ask appears on the country. Asked for when a game is loaded, and by script once a year.
+widget = {
+	name = "bp_methods_list_driver"
+	position = { -10000 0 }
+	size = { 0 0 }
+	# Not before the game is entered (bp_live, bp_patrol_intro.gui). With GetPlayer.Exists alone the question stood open and the window below never
+	# spoke, in three loads of three, with the country picker and without (T394), and nobody asks again for 180 days.
+	visible = "[And3(GetPlayer.Exists, GetVariableSystem.Exists('bp_live'), Not(IsLobbyOpen))]"
+	state = {
+		name = _show
+		duration = 1
+		on_finish = "[GetScriptedGui('bp_pmr_start').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		next = bp_pmr_go
+	}
+	# Later, not in the same effect: the windows below have to be seen closed before they open (GG-111).
+	state = {
+		name = bp_pmr_go
+		duration = 1
+		on_finish = "[GetScriptedGui('bp_pmr_go').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_pmr_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		# The rows need a moment to be made before they are told to speak.
+		state = {
+			name = _show
+			duration = 1.5
+			on_finish = "[PdxGuiTriggerAllAnimations('bp_pmr_speak')]"
+			next = bp_pmr_close
+		}
+		state = {
+			name = bp_pmr_close
+			duration = 3
+			on_finish = "[GetScriptedGui('bp_pmr_end').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		}
+		widget = {
+			size = { 0 0 }
+			datamodel = "[GetPlayer.MakeScope.GetList('bp_pmr_types')]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					datacontext = "[Scope.GetBuildingType]"
+					# #381: where the type may stand, for what a new town would take away.
+					widget = {
+						size = { 0 0 }
+						state = {
+							name = bp_pmr_speak
+							on_finish = "[GetScriptedGui('bp_pmr_type').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmr_t', BuildingType.MakeScope).AddScope('bp_pmr_vil', MakeScopeBool(BuildingType.CanBuildInLocationRank('rural_settlement'))).AddScope('bp_pmr_town', MakeScopeBool(BuildingType.CanBuildInLocationRank('town'))).End)]"
+						}
+					}
+					widget = {
+						size = { 0 0 }
+						datamodel = "[BuildingType.GetPossibleProductionMethods]"
+						item = {
+							widget = {
+								size = { 0 0 }
+								datamodel = "[PossibleProductionMethods.GetMethods]"
+								item = {
+									widget = {
+										size = { 0 0 }
+										state = {
+											name = bp_pmr_speak
+											on_finish = "[GetScriptedGui('bp_pmr_method').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmr_t', BuildingType.MakeScope).AddScope('bp_pmr_m', ProductionMethod.MakeScope).AddScope('bp_pmr_f', MakeScopeFlag(Concatenate('bp_pmr_s', ToString_int32(GetPossibleProductionMethodIndex(BuildingType.Self, PossibleProductionMethods.Self))))).End)]"
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	# The buildings whose method the MOD has just switched: does the game allow the new one at that place? Script cannot see a condition of the place
+	# (bp_methods_place_effects.txt). Every method of the type is told; script knows which one was taken.
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_pmq_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = {
+			name = _show
+			duration = 1.5
+			on_finish = "[PdxGuiTriggerAllAnimations('bp_pmq_speak')]"
+			next = bp_pmq_close
+		}
+		state = {
+			name = bp_pmq_close
+			duration = 1.5
+			on_finish = "[GetScriptedGui('bp_pmq_end').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		}
+		widget = {
+			size = { 0 0 }
+			datamodel = "[GetPlayer.MakeScope.GetList('bp_pmq_b')]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					datacontext = "[Scope.GetBuilding]"
+					widget = {
+						size = { 0 0 }
+						datacontext = "[Building.GetType]"
+						datamodel = "[BuildingType.GetPossibleProductionMethods]"
+						item = {
+							widget = {
+								size = { 0 0 }
+								datamodel = "[PossibleProductionMethods.GetMethods]"
+								item = {
+									widget = {
+										size = { 0 0 }
+										state = {
+											name = bp_pmq_speak
+											on_finish = "[GetScriptedGui('bp_pmq_method').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmq_x', Building.MakeScope).AddScope('bp_pmq_m', ProductionMethod.MakeScope).AddScope('bp_pmq_ok', MakeScopeBool(CanChangeToProductionMethod(Building.Self, ProductionMethod.Self, GetPossibleProductionMethodIndex(BuildingType.Self, PossibleProductionMethods.Self)))).End)]"
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

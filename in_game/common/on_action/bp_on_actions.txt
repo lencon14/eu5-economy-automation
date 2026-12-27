@@ -1,0 +1,416 @@
+﻿# Build Planner: on_action hooks (appended to vanilla on_actions, nothing overridden).
+
+monthly_country_pulse = {
+	on_actions = { bp_on_monthly_credit bp_on_monthly_navy bp_on_monthly_fin bp_on_monthly_tax_back bp_on_monthly_trade_back bp_on_monthly_ops_back bp_on_monthly_market_move bp_on_monthly bp_on_monthly_cab bp_on_monthly_admirals bp_on_monthly_patrol bp_on_monthly_leave bp_on_monthly_methods bp_on_monthly_observe bp_on_monthly_t6 bp_on_monthly_state bp_on_monthly_town_rights bp_on_monthly_order bp_on_monthly_link }
+}
+
+on_building_construction_ended = {
+	on_actions = { bp_on_building_construction_ended }
+}
+
+on_building_construction_started = {
+	on_actions = { bp_on_building_construction_started }
+}
+
+on_building_built = {
+	on_actions = { bp_on_building_built }
+}
+
+# #95 (review 3, C #4): the military maintenance goes to the war level the day the war starts (vanilla
+# _hardcoded.txt: on_join_war root = country; on_war_declared has scope:actor and scope:recipient).
+on_join_war = {
+	on_actions = { bp_on_join_war_navy bp_on_join_war_fin bp_on_join_war_mark }
+}
+
+on_war_declared = {
+	on_actions = { bp_on_war_declared_navy bp_on_war_declared_fin bp_on_war_declared_mark }
+}
+
+# #97: while the MOD no longer sets taxes and still remembers an estate whose own auto tax rate it turned off, open the
+# short give-back check each month (bp_fin_tax_release opens it only when called: once when the finance hand or the
+# whole MOD is switched off). Turning one estate's rate makes the list again (T227, 推定), so a second estate may need
+# a second check. Not gated on the MOD being active: it only gives back what the MOD took.
+# #108 (review 5, V-C-03): with the whole MOD off, bp_on_monthly_link does not run, so a market whose give-back was
+# refused while the window's passes were under way (bp_tma_sent) stayed off, traded by neither the game nor the MOD.
+# It is asked again once a month (bp_mt_release) until the list is empty: each reads as automated, or is gone.
+bp_on_monthly_trade_back = {
+	trigger = {
+		is_human = yes
+		bp_api_is_active = no
+		has_variable_list = bp_mt_took
+		any_in_list = { variable = bp_mt_took count >= 1 }
+		NOT = { exists = var:bp_tma_wait }
+	}
+	effect = {
+		bp_mt_release = yes
+	}
+}
+
+# #112 (review 5, V-D-02): closing went off (the switch or the MOD) while the hidden window was closing or reopening:
+# a building of the MOD's still closed is put on the open list again once a month, until it opens or is no longer the
+# country's (#358: before, three times at most).
+bp_on_monthly_ops_back = {
+	trigger = {
+		is_human = yes
+		NOT = { AND = { exists = var:bp_api_enabled exists = var:bp_api_ops_enabled } }
+		NOT = { exists = var:bp_op_wait }
+		has_variable_list = bp_op_closed
+		# Any entry, not only one still closed: one opened by hand must leave the list (bp_op_reconcile), or the MOD
+		# would open it again when the player closes it later.
+		any_in_list = { variable = bp_op_closed count >= 1 }
+	}
+	effect = {
+		# The count of an older version.
+		bp_drop_setting = { V = bp_op_back_n }
+		bp_op_wind_down = yes
+	}
+}
+
+# #363: the check after a market was moved or made, and what a look left behind when its part went off by a way that does not say so (the country
+# is no longer the player's). Not gated on the MOD being active: only what the MOD left is touched.
+bp_on_monthly_market_move = {
+	trigger = {
+		OR = { exists = var:bp_mva_to exists = var:bp_mr_on exists = var:bp_mv_to exists = var:bp_mn_to exists = var:bp_mn_state has_variable_list = bp_mv_coded }
+	}
+	effect = {
+		bp_mv_after = yes
+		bp_off_market_new = yes
+		bp_off_market_move = yes
+	}
+}
+
+bp_on_monthly_tax_back = {
+	trigger = {
+		is_human = yes
+		NOT = { exists = var:bp_tax_auto_off }
+		bp_tax_auto_owed = yes
+	}
+	effect = {
+		# Every month until the rate reads as automatic again (the rows of bp_cycle.gui take the mark away). Not after three
+		# checks, as before: an estate that missed them stayed off for good. An estate that is gone has nothing to give back
+		# and would only keep the check opening. It was asked for once, by bp_fin_tax_release.
+		bp_drop_setting = { V = bp_tax_back_n }
+		bp_tax_back_gone = { M = bp_eng_was_tax_nobles T = estate_type:nobles_estate }
+		bp_tax_back_gone = { M = bp_eng_was_tax_clergy T = estate_type:clergy_estate }
+		bp_tax_back_gone = { M = bp_eng_was_tax_burghers T = estate_type:burghers_estate }
+		bp_tax_back_gone = { M = bp_eng_was_tax_peasants T = estate_type:peasants_estate }
+		bp_tax_back_gone = { M = bp_eng_was_tax_dhimmi T = estate_type:dhimmi_estate }
+		bp_tax_back_gone = { M = bp_eng_was_tax_tribes T = estate_type:tribes_estate }
+		bp_tax_back_gone = { M = bp_eng_was_tax_cossacks T = estate_type:cossacks_estate }
+		bp_tax_added_gone = yes
+		if = { limit = { bp_tax_auto_owed = yes } bp_tax_check_open = yes }
+	}
+}
+
+# The player can join a war without having delegated finances.
+bp_on_join_war_navy = {
+	trigger = { bp_api_is_active = yes exists = var:bp_api_navy_enabled }
+	effect = { bp_nv_clear_orders = yes }
+}
+bp_on_war_declared_navy = {
+	effect = {
+		if = {
+			limit = { exists = scope:actor scope:actor = { bp_api_is_active = yes exists = var:bp_api_navy_enabled } }
+			scope:actor = { bp_nv_clear_orders = yes }
+		}
+		if = {
+			limit = { exists = scope:recipient scope:recipient = { bp_api_is_active = yes exists = var:bp_api_navy_enabled } }
+			scope:recipient = { bp_nv_clear_orders = yes }
+		}
+	}
+}
+
+bp_on_join_war_fin = {
+	trigger = {
+		bp_api_is_active = yes
+		exists = var:bp_api_fin_enabled
+	}
+	effect = { bp_fin_war_now = yes }
+}
+
+# #117 (review 5, V-A-28): the front marks are made the day a war starts too, not only on the first of the month: the
+# extra rounds of the month (every 2 to 20 days) built next to the new enemy until then. If the war is not yet the
+# country's in the hook, the marks are made as before (the month's marking still runs).
+bp_on_join_war_mark = {
+	trigger = {
+		bp_api_is_active = yes
+		exists = var:bp_war_front_dist
+	}
+	effect = { bp_war_mark = yes }
+}
+
+bp_on_war_declared_mark = {
+	effect = {
+		if = {
+			limit = { exists = scope:actor scope:actor = { bp_api_is_active = yes exists = var:bp_war_front_dist } }
+			scope:actor = { bp_war_mark = yes }
+		}
+		if = {
+			limit = { exists = scope:recipient scope:recipient = { bp_api_is_active = yes exists = var:bp_war_front_dist } }
+			scope:recipient = { bp_war_mark = yes }
+		}
+	}
+}
+
+bp_on_war_declared_fin = {
+	effect = {
+		if = {
+			limit = { exists = scope:actor scope:actor = { bp_api_is_active = yes exists = var:bp_api_fin_enabled } }
+			scope:actor = { bp_fin_war_now = yes }
+		}
+		if = {
+			limit = { exists = scope:recipient scope:recipient = { bp_api_is_active = yes exists = var:bp_api_fin_enabled } }
+			scope:recipient = { bp_fin_war_now = yes }
+		}
+	}
+}
+
+bp_on_monthly = {
+	trigger = {
+		bp_api_is_active = yes
+		OR = { NOT = { exists = var:bp_cycle_pending } exists = var:bp_cadence_extra }
+	}
+	effect = {
+		bp_cadence_monthly = yes
+	}
+}
+
+# Production methods (docs/methods-plan.md), separate from the construction cycle.
+bp_on_monthly_methods = {
+	trigger = {
+		bp_api_is_active = yes
+		# The round chain runs on its own (bp_methods_schedule_next); this only restarts it.
+		NOT = { exists = var:bp_pm_next }
+	}
+	effect = {
+		# Fills in missing settings first: the switch is on by default, also when the settings window
+		# was never opened.
+		bp_settings_init = yes
+		if = {
+			limit = { exists = var:bp_api_methods_enabled }
+			bp_methods_stage = yes
+		}
+	}
+}
+
+bp_on_building_construction_ended = {
+	trigger = {
+		owner = { bp_api_is_active = yes }
+	}
+	effect = {
+		bp_on_construction_ended = yes
+		owner = {
+			if = { limit = { exists = var:bp_cadence_mode var:bp_cadence_mode = 2 } set_variable = { name = bp_cadence_dirty value = 1 } }
+		}
+	}
+}
+
+# Test aids: log which hooks fire for our picks (only with the internal bp_debug flag).
+bp_on_building_construction_started = {
+	trigger = {
+		owner = { bp_api_is_active = yes exists = var:bp_debug }
+	}
+	effect = {
+		bp_log_building_hook = { HOOK = started }
+	}
+}
+
+bp_on_building_built = {
+	trigger = {
+		owner = { bp_api_is_active = yes exists = var:bp_debug }
+	}
+	effect = {
+		bp_log_building_hook = { HOOK = built }
+	}
+}
+
+# Test aid: monthly log of every owned building (internal bp_debug_observe flag only).
+bp_on_monthly_observe = {
+	trigger = {
+		is_human = yes
+		exists = var:bp_debug_observe
+	}
+	effect = {
+		bp_debug_observe_all = yes
+		bp_debug_observe_markets = yes
+		bp_debug_observe_rgo = yes
+		bp_debug_observe_constructions = yes
+		bp_debug_observe_trades = yes
+		bp_debug_observe_methods = yes
+	}
+}
+
+# Test aid (#56): monthly state of the country (internal bp_debug_state flag only).
+bp_on_monthly_state = {
+	trigger = {
+		is_human = yes
+		exists = var:bp_debug_state
+	}
+	effect = {
+		bp_debug_state_log = yes
+		bp_debug_track_log = yes
+		bp_debug_trade_seen = yes
+	}
+}
+
+# Test aid: monthly treasury line for the with/without comparison (internal bp_debug_t6 flag only).
+bp_on_monthly_t6 = {
+	trigger = {
+		is_human = yes
+		exists = var:bp_debug_t6
+	}
+	effect = {
+		bp_debug_t6_log = yes
+	}
+}
+
+# Independent opt-in; ordinary cycles incur no urban-right scan.
+bp_on_monthly_town_rights = {
+	trigger = { bp_tr_can_spend = yes NOT = { exists = var:bp_tr_pending } NOT = { exists = var:bp_tr_scan_cooldown } NOT = { exists = var:bp_tr_commit_pending } }
+	effect = {
+		set_variable = { name = bp_tr_scan_cooldown value = 1 days = 90 }
+		set_variable = { name = bp_tr_auto_scan value = 1 }
+		bp_tr_stage = yes
+	}
+}
+
+# docs/order-plan.md (#52): import orders for construction goods. Also runs with the switch or the mod
+# off while an order of the mod is left, so it is cancelled.
+bp_on_monthly_order = {
+	trigger = {
+		is_human = yes
+		bp_ord_idle = yes
+		OR = {
+			bp_order_running = yes
+			has_variable_list = bp_ord_rec_mk
+		}
+	}
+	effect = {
+		bp_order_stage = yes
+	}
+}
+
+# #63 market x goods table, once a month, record only (docs/link-plan.md).
+bp_on_monthly_link = {
+	trigger = { bp_api_is_active = yes }
+	effect = {
+		# Review 2026-12-13 (Fable #8): an old save can reach this before the month's round set the new defaults.
+		bp_settings_init = yes
+		bp_war_mark = yes
+		# #73-38: the table is built only for the steps that read it (the supply route, the MOD's trade, closing
+		# and its record, the debug log); with all of them off it was rebuilt every month for nothing.
+		if = {
+			limit = {
+				OR = {
+					AND = { exists = var:bp_nd_share var:bp_nd_share > 0 }
+					exists = var:bp_api_trade_enabled
+					has_variable_list = bp_mt_markets
+					exists = var:bp_ops_record
+					bp_ops_acting = yes
+					exists = var:bp_debug
+					# #77: the held-input makers read the goods held with no own maker.
+					exists = var:bp_pm_make_held
+					# #70: the tariff's shortage is the table's.
+					exists = var:bp_api_tariff_enabled
+					# Review 2026-12-13 (Fable #1): the production methods' input gate (bp_api_pm_inputs, default 1) holds
+					# every switch while the market has no table, so with default settings no method ever switched.
+					AND = { exists = var:bp_api_methods_enabled exists = var:bp_api_pm_inputs var:bp_api_pm_inputs = 1 }
+					# #79: the war demand reads the units' goods and shortages from the table.
+					bp_war_demand_on = yes
+					# Review 2026-12-15 (Fable #4): demolishing spares a building whose output is short in its market.
+					exists = var:bp_api_ds_enabled
+				}
+			}
+			bp_pm_hold_report = yes
+			bp_link_build = yes
+		}
+		# #79: the types the war demand puts first, per market (cleared off the war demand).
+		set_variable = { name = bp_war_want_on value = 0 }
+		if = { limit = { bp_war_demand_on = yes } set_variable = { name = bp_war_want_on value = 1 } }
+		bp_war_want_build = yes
+		# #81: the own markets (centre owned), for the per-market list in the settings window.
+		bp_mt_list_markets = { LIST = bp_ui_markets }
+		# #66 (docs/trade-replace-plan.md): the MOD's trade in the markets it took, with the internal switch.
+		if = {
+			limit = { exists = var:bp_api_trade_enabled }
+			bp_mt_month = yes
+		}
+		else_if = {
+			limit = { OR = { has_variable_list = bp_mt_markets has_variable_list = bp_mt_ready AND = { has_variable_list = bp_mt_took any_in_list = { variable = bp_mt_took count >= 1 } } } }
+			bp_mt_release = yes
+		}
+		# #64 (docs/operations-plan.md): the record, and the MOD's closing and reopening when it acts.
+		if = {
+			limit = { OR = { exists = var:bp_ops_record bp_ops_acting = yes exists = var:bp_api_ds_enabled } }
+			bp_ops_scan = yes
+		}
+	}
+}
+
+# #65 credit (docs/credit-plan.md), before the monthly cycle so the borrowed gold's hold is in this
+# month's reserve. Acts only with the credit setting bp_credit_enabled; bp_credit_record records only.
+bp_on_monthly_credit = {
+	trigger = {
+		bp_api_is_active = yes
+		OR = { exists = var:bp_credit_enabled exists = var:bp_credit_record }
+	}
+	effect = { bp_credit_month = yes }
+}
+
+# #67 military maintenance (docs/budget-plan.md). Acts only with the setting bp_api_fin_enabled (settings window).
+bp_on_monthly_fin = {
+	trigger = {
+		bp_api_is_active = yes
+		exists = var:bp_api_fin_enabled
+	}
+	effect = { bp_fin_month = yes }
+}
+
+# #135 the cabinet's work (docs/cabinet-plan.md), after the monthly cycle took the game's own automation.
+bp_on_monthly_cab = {
+	trigger = {
+		bp_api_is_active = yes
+		exists = var:bp_api_cab_enabled
+	}
+	effect = { bp_cab_month = yes }
+}
+
+# #151: only uncommanded fleets explicitly entrusted by the player. Cabinet appointments take place first.
+bp_on_monthly_admirals = {
+	trigger = { bp_nv_peace = yes exists = var:bp_nv_admirals }
+	effect = {
+		bp_admiral_month = yes
+		bp_admiral_year = yes
+		# A newly filled command changes the forecast. Update the suggestion and its estimate.
+		if = { limit = { local_var:bp_ad_changed = 1 } bp_nv_plan = yes }
+	}
+}
+
+# Not tied to the navy being on: switching it off is one of the reasons to call the fleets back.
+bp_on_monthly_leave = {
+	trigger = { is_human = yes has_variable_list = bp_nvp_posted }
+	effect = { bp_nvp_return_stale = yes }
+}
+
+# #137: only the player's country. The plan may be used on its own, without spending or moving anything.
+bp_on_monthly_navy = {
+	trigger = {
+		bp_api_is_active = yes
+		exists = var:bp_api_navy_enabled
+	}
+	effect = {
+		bp_nv_plan = yes
+		bp_drop_setting = { V = bp_nv_window_used }
+		bp_drop_setting = { V = bp_nv_cost_window }
+		bp_drop_setting = { V = bp_nv_retry_sample }
+		bp_nvo_month = yes
+		# As long as the reading that uses it (bp_nv_watch_duty) at least.
+		if = { limit = { exists = var:bp_nv_sample_duty exists = var:bp_nv_upgrade } set_variable = { name = bp_nv_refit_due value = 1 days = 31 } }
+	}
+}
+
+# Ordinary assignment never opens a view. Only the dedicated opt-in schedule can request a refresh.
+bp_on_monthly_patrol = {
+	trigger = { bp_api_is_active = yes exists = var:bp_api_navy_enabled OR = { exists = var:bp_nv_patrol exists = var:bp_nv_ships } }
+	effect = { bp_nvr_pulse = yes }
+}

@@ -1,0 +1,61 @@
+﻿# The new settings window (#364, docs/ui-plan.md): which row of the buildings page a type left out of every automatic
+# build (bp_api_types_off) belongs to. Each type is in exactly one class, so no exclusion is counted on two rows by mistake.
+
+# Scope: building type; root = the player country.
+bp_ui_cls_control = { bp_dedicated_control_type = { C = root } }
+
+# Scope: building type; root = the player country.
+bp_ui_cls_infra = {
+	bp_role_infra = { C = root }
+	NOT = { bp_dedicated_control_type = { C = root } }
+}
+
+# Scope: building type; root = the player country. The types that make no profit: those with the public button
+# (bp_ui_np_types), and those the button is not offered for any more, obsolete or not buildable now (bp_ui_pub_types, made
+# when the window opens: comparing every type on every frame would be slow).
+bp_ui_cls_public = {
+	save_temporary_scope_as = bp_ui_ct
+	NOR = { bp_dedicated_control_type = { C = root } bp_role_infra = { C = root } }
+	root = {
+		OR = {
+			AND = {
+				has_variable_list = bp_ui_np_types
+				is_target_in_variable_list = { name = bp_ui_np_types target = scope:bp_ui_ct }
+			}
+			AND = {
+				has_variable_list = bp_ui_pub_types
+				is_target_in_variable_list = { name = bp_ui_pub_types target = scope:bp_ui_ct }
+			}
+		}
+	}
+}
+
+# Scope: building type; root = the player country. Every other type: expansion, new buildings and upgrades.
+bp_ui_cls_plain = {
+	NOR = { bp_ui_cls_control = yes bp_ui_cls_infra = yes bp_ui_cls_public = yes }
+}
+
+# Scope: building type; root = the player country.
+bp_ui_never_built = {
+	save_temporary_scope_as = bp_ui_nt
+	root = {
+		has_variable_list = bp_api_types_off
+		is_target_in_variable_list = { name = bp_api_types_off target = scope:bp_ui_nt }
+	}
+}
+
+# Scope: country. The MOD is on and builds more than what is marked for the game's auto-expansion.
+bp_ui_builds_all = {
+	exists = var:bp_api_enabled
+	bp_builds_unmarked = yes
+}
+
+# Scope: country. An account pays for buildings without profit.
+bp_ui_account_share = {
+	OR = {
+		AND = { exists = var:bp_api_edu_share var:bp_api_edu_share > 0 }
+		AND = { exists = var:bp_api_food_share var:bp_api_food_share > 0 }
+		AND = { exists = var:bp_api_health_share var:bp_api_health_share > 0 }
+		AND = { exists = var:bp_api_faith_share var:bp_api_faith_share > 0 }
+	}
+}

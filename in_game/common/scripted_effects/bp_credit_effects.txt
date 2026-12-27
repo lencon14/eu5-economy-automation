@@ -1,0 +1,306 @@
+﻿# docs/credit-plan.md (#65): borrowing and repaying by the MOD instead of the game's credit automation (8),
+# grand-design section 8. Root: the player country, on the monthly pulse, which comes after the month's
+# close (GK-26): gold now already has the closed month's income and expenses, and the next close is a month
+# away. Runs with the setting bp_credit_enabled (#134), or records only with bp_credit_record.
+#
+# What the game does at the close whatever the automation (GN-95, GN-99): gold below 0 borrows estate loans
+# until gold is 0 or more; if the loan capacity is below one loan's size, the country goes bankrupt. The
+# MOD borrows before that (bp_credit_line says below which gold), using a small estate loan first if it suffices. Borrowed
+# gold does not pay for constructions: loans fall under the debt rule of bp_compute_reserve (#55: a light
+# debt is added to the reserve, a heavy one stops new starts), and the bonds outstanding (current_bonds,
+# not in that debt total) are added to the reserve by the month-end floor while this switch is on.
+#
+# Repaying: an estate loan repaid early still pays all its remaining interest (GE-55), so repaying early saves
+# nothing and is not done by default; it is repaid at maturity by the game (GE-54). A bond owes its interest
+# monthly until redeemed at face value (script docs: sell_bonds, redeem_bonds), so a bond is redeemed when
+# the gold above the reserve covers it.
+bp_credit_month = {
+	# The 50 of an earlier version goes before it is used once more.
+	bp_setup_once = yes
+	set_local_variable = { name = bp_cr_bal value = monthly_balance }
+	bp_credit_note = yes
+	bp_credit_settle = yes
+}
+
+# The last 12 closed months (no trigger gives more than the last one): bp_cr_h1 the newest, bp_cr_avg their average,
+# bp_cr_months how many there are, bp_cr_bad how many of them were in deficit. bp_cr_months runs out when no month was noted for two (the credit was off): what is
+# left then is from another time and goes. A balance of exactly 0 means that no month was closed yet.
+bp_credit_note = {
+	if = { limit = { NOT = { exists = var:bp_cr_months } } bp_credit_forget = yes }
+	if = {
+		limit = { NOT = { local_var:bp_cr_bal = 0 } }
+		bp_credit_shift = { OLD = bp_cr_h12 NEW = bp_cr_h11 }
+		bp_credit_shift = { OLD = bp_cr_h11 NEW = bp_cr_h10 }
+		bp_credit_shift = { OLD = bp_cr_h10 NEW = bp_cr_h9 }
+		bp_credit_shift = { OLD = bp_cr_h9 NEW = bp_cr_h8 }
+		bp_credit_shift = { OLD = bp_cr_h8 NEW = bp_cr_h7 }
+		bp_credit_shift = { OLD = bp_cr_h7 NEW = bp_cr_h6 }
+		bp_credit_shift = { OLD = bp_cr_h6 NEW = bp_cr_h5 }
+		bp_credit_shift = { OLD = bp_cr_h5 NEW = bp_cr_h4 }
+		bp_credit_shift = { OLD = bp_cr_h4 NEW = bp_cr_h3 }
+		bp_credit_shift = { OLD = bp_cr_h3 NEW = bp_cr_h2 }
+		bp_credit_shift = { OLD = bp_cr_h2 NEW = bp_cr_h1 }
+		set_variable = { name = bp_cr_h1 value = local_var:bp_cr_bal }
+	}
+	set_local_variable = { name = bp_cr_sum value = 0 }
+	set_local_variable = { name = bp_cr_cnt value = 0 }
+	set_local_variable = { name = bp_cr_neg value = 0 }
+	bp_credit_count = { V = bp_cr_h1 }
+	bp_credit_count = { V = bp_cr_h2 }
+	bp_credit_count = { V = bp_cr_h3 }
+	bp_credit_count = { V = bp_cr_h4 }
+	bp_credit_count = { V = bp_cr_h5 }
+	bp_credit_count = { V = bp_cr_h6 }
+	bp_credit_count = { V = bp_cr_h7 }
+	bp_credit_count = { V = bp_cr_h8 }
+	bp_credit_count = { V = bp_cr_h9 }
+	bp_credit_count = { V = bp_cr_h10 }
+	bp_credit_count = { V = bp_cr_h11 }
+	bp_credit_count = { V = bp_cr_h12 }
+	set_variable = { name = bp_cr_months value = local_var:bp_cr_cnt days = 62 }
+	set_variable = { name = bp_cr_bad value = local_var:bp_cr_neg }
+	set_variable = { name = bp_cr_avg value = 0 }
+	if = {
+		limit = { local_var:bp_cr_cnt > 0 }
+		set_variable = { name = bp_cr_avg value = { value = local_var:bp_cr_sum divide = local_var:bp_cr_cnt } }
+	}
+}
+bp_credit_shift = {
+	if = { limit = { exists = var:$NEW$ } set_variable = { name = $OLD$ value = var:$NEW$ } }
+}
+bp_credit_count = {
+	if = {
+		limit = { exists = var:$V$ }
+		change_local_variable = { name = bp_cr_sum add = var:$V$ }
+		change_local_variable = { name = bp_cr_cnt add = 1 }
+		if = { limit = { var:$V$ < 0 } change_local_variable = { name = bp_cr_neg add = 1 } }
+	}
+}
+bp_credit_forget = {
+	bp_drop_setting = { V = bp_cr_h1 }
+	bp_drop_setting = { V = bp_cr_h2 }
+	bp_drop_setting = { V = bp_cr_h3 }
+	bp_drop_setting = { V = bp_cr_h4 }
+	bp_drop_setting = { V = bp_cr_h5 }
+	bp_drop_setting = { V = bp_cr_h6 }
+	bp_drop_setting = { V = bp_cr_h7 }
+	bp_drop_setting = { V = bp_cr_h8 }
+	bp_drop_setting = { V = bp_cr_h9 }
+	bp_drop_setting = { V = bp_cr_h10 }
+	bp_drop_setting = { V = bp_cr_h11 }
+	bp_drop_setting = { V = bp_cr_h12 }
+	bp_drop_setting = { V = bp_cr_avg }
+	bp_drop_setting = { V = bp_cr_bad }
+}
+
+# local_var:bp_cr_line: the credit borrows while gold is below it (after a deficit, or with gold below 0).
+# local_var:bp_cr_margin: what a repayment leaves besides the losses (bp_credit_keep).
+# - A number of the player (bp_credit_margin, #134): that much is to be left after a month like the last one. Its own number,
+#   not the least Ducats kept (bp_api_reserve_min): a player who keeps 5,000 for a war does not want to borrow up to 5,000.
+# - Automatic (no number): two months of the lasting deficit, the milder of the last month and the average of the last 12,
+#   with two deficits at least among them: a single bad one can pull the average of a short record below 0. A fixed 50 was
+#   five years of income to a small country: T388 (gold 17.7, balance -0.02, income 2) sold a bond of 10 and took two loans of
+#   2, and their interest made the deficit that asked for more. One bad month decides nothing: should the treasury fall below
+#   0, the game takes the same loans at the close (GN-95). Only where the estates cannot lend enough for that it goes
+#   bankrupt, with what it had just borrowed (GN-99), and a bond, which the game never sells there, is the one way out: there
+#   the last month alone counts.
+bp_credit_line = {
+	if = {
+		limit = { exists = var:bp_credit_margin }
+		set_local_variable = { name = bp_cr_margin value = var:bp_credit_margin }
+		set_local_variable = { name = bp_cr_line value = { value = var:bp_credit_margin subtract = local_var:bp_cr_bal } }
+	}
+	else = {
+		# After a repayment and one more loss like the last, the two months of the line are still there.
+		set_local_variable = { name = bp_cr_margin value = 0 }
+		if = { limit = { exists = var:bp_cr_loss } set_local_variable = { name = bp_cr_margin value = var:bp_cr_loss } }
+		set_local_variable = { name = bp_cr_line value = 0 }
+		if = {
+			limit = { exists = var:bp_cr_months exists = var:bp_cr_avg exists = var:bp_cr_bad var:bp_cr_bad >= 2 var:bp_cr_avg < 0 local_var:bp_cr_bal < 0 }
+			set_local_variable = { name = bp_cr_mild value = { value = local_var:bp_cr_bal min = var:bp_cr_avg } }
+			set_local_variable = { name = bp_cr_line value = { value = local_var:bp_cr_mild multiply = -2 } }
+		}
+		# What the game can borrow at the next close: whole loans only.
+		set_local_variable = { name = bp_cr_lend value = { value = country_loan_capacity divide = country_estate_loan_size floor = yes multiply = country_estate_loan_size } }
+		if = {
+			limit = {
+				local_var:bp_cr_bal < 0
+				OR = {
+					country_loan_capacity < country_estate_loan_size
+					local_var:bp_cr_lend < { value = 0 subtract = gold subtract = local_var:bp_cr_bal }
+				}
+			}
+			set_local_variable = { name = bp_cr_line value = { value = local_var:bp_cr_bal multiply = -2 } }
+		}
+	}
+}
+
+# Isolate the closed month's observation from the decision and the actual loan commands.
+bp_credit_settle = {
+	set_local_variable = { name = bp_cr_g0 value = gold }
+	# Retain the most recent deficit across one positive close. A single good month should
+	# not force us to borrow again on the next similar negative close.
+	if = {
+		limit = { local_var:bp_cr_bal < 0 }
+		set_variable = { name = bp_cr_loss value = { value = 0 subtract = local_var:bp_cr_bal } days = 62 }
+	}
+	bp_credit_line = yes
+	set_variable = { name = bp_cr_sold value = 0 }
+	set_variable = { name = bp_cr_took value = 0 }
+	set_variable = { name = bp_cr_redeemed value = 0 }
+	set_variable = { name = bp_cr_danger value = 0 }
+	if = {
+		limit = { exists = var:bp_credit_enabled is_during_bankruptcy = no }
+		# Borrow: at most 3 a month, while gold stays below the line, and only when
+		# the last month was in deficit (or gold is already below 0): with a surplus the gold does not fall, and
+		# one bond is large (T80, Japan 1337: gold 25 and balance +14 sold a bond of 1600 that lay idle, paying
+		# interest, for the whole year).
+		set_local_variable = { name = bp_cr_n value = 0 }
+		while = {
+			limit = {
+				local_var:bp_cr_n < 3
+				var:bp_cr_danger = 0
+				gold < local_var:bp_cr_line
+				OR = { local_var:bp_cr_bal < 0 gold < 0 }
+			}
+			change_local_variable = { name = bp_cr_n add = 1 }
+			# #45 (T200a, T197a): a bond is large (33,811 for Ottoman 1500, about 20 months of income) and lay idle
+			# after a shortfall of about 100. An estate loan is used first when it covers the shortfall; a bond only
+			# for a larger one, or when no estate loan is left.
+			set_local_variable = { name = bp_cr_short value = { value = local_var:bp_cr_line subtract = gold } }
+			if = {
+				limit = {
+					country_loan_capacity >= country_estate_loan_size
+					OR = {
+						bond_capacity <= 0
+						local_var:bp_cr_short <= country_estate_loan_size
+					}
+				}
+				create_estate_loan = { }
+				change_variable = { name = bp_cr_took add = 1 }
+			}
+			else_if = {
+				limit = { bond_capacity > 0 }
+				sell_bonds = { }
+				change_variable = { name = bp_cr_sold add = 1 }
+			}
+			else = {
+				# Nothing left to borrow: the next close goes bankrupt if gold falls below 0 (GN-99).
+				set_variable = { name = bp_cr_danger value = 1 }
+			}
+		}
+		# Repay: redeem one bond a month, the dearest first, when the gold above the reserve covers it and the
+		# last month was not in deficit.
+		if = {
+			limit = {
+				var:bp_cr_sold = 0
+				var:bp_cr_took = 0
+				local_var:bp_cr_bal >= 0
+				any_loan = { is_bond = yes }
+			}
+			bp_credit_keep = yes
+			set_local_variable = { name = bp_cr_free value = { value = gold subtract = local_var:bp_cr_keep } }
+			# A redeemed loan immediately becomes invalid (T297 F). Count the change back in the country scope.
+			set_local_variable = { name = bp_cr_bonds_before value = num_bonds }
+			ordered_loan = {
+				limit = { is_bond = yes loan_amount <= local_var:bp_cr_free }
+				order_by = loan_interest
+				max = 1
+				check_range_bounds = no
+				redeem_bonds = this
+			}
+			set_variable = { name = bp_cr_redeemed value = { value = local_var:bp_cr_bonds_before subtract = num_bonds } }
+		}
+		# Arm 2 (bp_credit_arm = 2, comparison only): also repay every estate loan early when the gold above
+		# the reserve covers all of it (drops the debt modifiers, GE-57, at the cost of no interest saved).
+		if = {
+			limit = {
+				exists = var:bp_credit_arm
+				var:bp_credit_arm = 2
+				var:bp_cr_sold = 0
+				var:bp_cr_took = 0
+				local_var:bp_cr_bal >= 0
+				any_loan = { is_bond = no }
+			}
+			set_local_variable = { name = bp_cr_debt value = 0 }
+			every_loan = {
+				limit = { is_bond = no }
+				change_local_variable = { name = bp_cr_debt add = loan_amount }
+			}
+			set_local_variable = { name = bp_cr_free value = gold }
+			if = { limit = { exists = var:bp_reserve } change_local_variable = { name = bp_cr_free subtract = var:bp_reserve } }
+			if = {
+				limit = { local_var:bp_cr_free >= local_var:bp_cr_debt }
+				pay_off_loans = { fraction = 1 }
+				change_variable = { name = bp_cr_redeemed add = 100 }
+			}
+		}
+	}
+	if = {
+		limit = { exists = var:bp_debug }
+		set_variable = { name = bp_cr_lg0 value = local_var:bp_cr_g0 }
+		set_variable = { name = bp_cr_lg1 value = gold }
+		set_variable = { name = bp_cr_lbal value = local_var:bp_cr_bal }
+		set_variable = { name = bp_cr_lcap value = country_loan_capacity }
+		set_variable = { name = bp_cr_lsize value = country_estate_loan_size }
+		set_variable = { name = bp_cr_lbcap value = bond_capacity }
+		set_variable = { name = bp_cr_lbonds value = current_bonds }
+		set_variable = { name = bp_cr_lloans value = num_loans }
+		set_variable = { name = bp_cr_lline value = local_var:bp_cr_line }
+		set_variable = { name = bp_cr_lauto value = 1 }
+		if = { limit = { exists = var:bp_credit_margin } set_variable = { name = bp_cr_lauto value = 0 } }
+		set_variable = { name = bp_cr_lavg value = 0 }
+		if = { limit = { exists = var:bp_cr_avg } set_variable = { name = bp_cr_lavg value = var:bp_cr_avg } }
+		set_variable = { name = bp_cr_lmon value = 0 }
+		if = { limit = { exists = var:bp_cr_months } set_variable = { name = bp_cr_lmon value = var:bp_cr_months } }
+		debug_log = "BP|credit|[GetDateString]|gold_before=[THIS.Var('bp_cr_lg0').GetValue]|gold=[THIS.Var('bp_cr_lg1').GetValue]|balance=[THIS.Var('bp_cr_lbal').GetValue]|loans=[THIS.Var('bp_cr_lloans').GetValue]|loan_cap=[THIS.Var('bp_cr_lcap').GetValue]|loan_size=[THIS.Var('bp_cr_lsize').GetValue]|bond_cap=[THIS.Var('bp_cr_lbcap').GetValue]|bonds=[THIS.Var('bp_cr_lbonds').GetValue]|sold=[THIS.Var('bp_cr_sold').GetValue]|took=[THIS.Var('bp_cr_took').GetValue]|redeemed=[THIS.Var('bp_cr_redeemed').GetValue]|danger=[THIS.Var('bp_cr_danger').GetValue]|line=[THIS.Var('bp_cr_lline').GetValue]|auto=[THIS.Var('bp_cr_lauto').GetValue]|average=[THIS.Var('bp_cr_lavg').GetValue]|months=[THIS.Var('bp_cr_lmon').GetValue]"
+		remove_variable = bp_cr_lg0
+		remove_variable = bp_cr_lg1
+		remove_variable = bp_cr_lbal
+		remove_variable = bp_cr_lcap
+		remove_variable = bp_cr_lsize
+		remove_variable = bp_cr_lbcap
+		remove_variable = bp_cr_lbonds
+		remove_variable = bp_cr_lloans
+		remove_variable = bp_cr_lline
+		remove_variable = bp_cr_lauto
+		remove_variable = bp_cr_lavg
+		remove_variable = bp_cr_lmon
+	}
+}
+
+# Monthly credit runs before construction. The reserve calculation updates the floor and debt
+# snapshot but does not deposit money into any account. Do not treat the bonds as a second bill. #356: under a heavy
+# debt the reserve is above the treasury to stop new starts (bp_reserve_stop); what is kept here is the real reserve and
+# that debt.
+bp_credit_keep = {
+	set_local_variable = { name = bp_cr_keep value = local_var:bp_cr_margin }
+	if = {
+		limit = { exists = var:bp_cr_loss }
+		# One similar loss has already left the treasury when the next borrowing check
+		# forecasts another. Cover both to avoid selling the redeemed bond again.
+		change_local_variable = { name = bp_cr_keep add = { value = var:bp_cr_loss multiply = 2 } }
+	}
+	if = {
+		limit = { exists = var:bp_reserve }
+		set_local_variable = { name = bp_cr_other value = var:bp_reserve }
+		if = { limit = { exists = var:bp_reserve_bonds } change_local_variable = { name = bp_cr_other subtract = var:bp_reserve_bonds } }
+		if = { limit = { exists = var:bp_reserve_stop } change_local_variable = { name = bp_cr_other subtract = var:bp_reserve_stop } }
+		if = { limit = { exists = local_var:bp_cr_other exists = local_var:bp_cr_keep local_var:bp_cr_other > local_var:bp_cr_keep } set_local_variable = { name = bp_cr_keep value = local_var:bp_cr_other } }
+	}
+	bp_settings_init = yes
+	bp_compute_reserve = yes
+	# A preview can traverse conditions without executing the earlier writes. Require the
+	# actual floor and the exact bond component before making any money available.
+	if = {
+		limit = {
+			exists = var:bp_reserve exists = var:bp_floor exists = var:bp_floor_balance
+			OR = { current_bonds <= 0 exists = var:bp_reserve_bonds }
+		}
+		set_local_variable = { name = bp_cr_other value = var:bp_reserve }
+		if = { limit = { exists = var:bp_reserve_bonds } change_local_variable = { name = bp_cr_other subtract = var:bp_reserve_bonds } }
+		if = { limit = { exists = var:bp_reserve_stop } change_local_variable = { name = bp_cr_other subtract = var:bp_reserve_stop } }
+		if = { limit = { exists = local_var:bp_cr_other exists = local_var:bp_cr_keep local_var:bp_cr_other > local_var:bp_cr_keep } set_local_variable = { name = bp_cr_keep value = local_var:bp_cr_other } }
+	}
+	else = { set_local_variable = { name = bp_cr_keep value = gold } }
+}

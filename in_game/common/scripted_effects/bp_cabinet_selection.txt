@@ -1,0 +1,146 @@
+﻿# #150 / #152. A vacancy with work keeps that job (bp_cab_inherited_role, generated). Empty posts with no work are recruited
+# for the highest-priority actual task still asking for a seat. Role numbers are the rows of tools/cabinet_table.py.
+
+# Character. The vanilla action picks one ability. Only new appointments use total ability as a tie-break.
+# National trait modifiers are a hiring preference, never a second personal action multiplier.
+bp_cab_score_member = {
+	bp_cab_job_skill = yes
+	# The ruler's ability and the national efficiency are identical for candidates for the same job.
+	# In the action multiplier a point of personal efficiency is worth 1 / bp_rule_cabinet_skill ability points (200).
+	set_local_variable = { name = bp_cb_personal value = { value = modifier:character_cabinet_efficiency divide = bp_rule_cabinet_skill } }
+	set_local_variable = { name = bp_cb_bonus value = 0 }
+	if = {
+		limit = { in_cabinet = no }
+		# Bonuses in ability points are policy weights, not claims about hidden game multipliers.
+		if = { limit = { has_trait = bureaucrat } change_local_variable = { name = bp_cb_bonus add = 2 } }
+		if = { limit = { has_trait = unmotivated } change_local_variable = { name = bp_cb_bonus subtract = 5 } }
+		if = { limit = { has_trait = corrupt } change_local_variable = { name = bp_cb_bonus subtract = 2 } }
+		if = {
+			limit = { OR = { local_var:bp_cb_job = 3 local_var:bp_cb_job = 6 } has_trait = administrator }
+			change_local_variable = { name = bp_cb_bonus add = 2 }
+		}
+		if = {
+			limit = { OR = { local_var:bp_cb_job = 5 local_var:bp_cb_job = 11 } has_trait = architect }
+			change_local_variable = { name = bp_cb_bonus add = 2 }
+		}
+		if = { limit = { local_var:bp_cb_job = 1 has_trait = charismatic_orator } change_local_variable = { name = bp_cb_bonus add = 1 } }
+		if = { limit = { local_var:bp_cb_job = 2 has_trait = army_reformer } change_local_variable = { name = bp_cb_bonus add = 1 } }
+		if = { limit = { local_var:bp_cb_job = 7 has_trait = stubborn } change_local_variable = { name = bp_cb_bonus add = 2 } }
+		if = { limit = { local_var:bp_cb_job = 8 has_trait = fiscal_hawk } change_local_variable = { name = bp_cb_bonus add = 1 } }
+		if = { limit = { local_var:bp_cb_job = 9 has_trait = honest } change_local_variable = { name = bp_cb_bonus add = 2 } }
+		if = { limit = { local_var:bp_cb_job = 9 has_trait = deceitful } change_local_variable = { name = bp_cb_bonus subtract = 2 } }
+		if = { limit = { local_var:bp_cb_job = 10 has_trait = green_thumb } change_local_variable = { name = bp_cb_bonus add = 2 } }
+		change_local_variable = { name = bp_cb_bonus multiply = { value = 1 add = modifier:cabinet_trait_impact_modifier min = 0 } }
+	}
+	set_variable = {
+		name = bp_cb_fit
+		value = {
+			value = local_var:bp_cb_skill
+			add = local_var:bp_cb_personal
+			add = local_var:bp_cb_bonus
+			if = { limit = { in_cabinet = no } add = { value = total_abilities multiply = 0.001 } }
+		}
+		days = 1
+	}
+	if = {
+		limit = { scope:bp_country = { exists = var:bp_debug } }
+		set_variable = { name = bp_cb_f_role value = local_var:bp_cb_job }
+		set_variable = { name = bp_cb_f_stat value = local_var:bp_cb_skill }
+		set_variable = { name = bp_cb_f_trait value = local_var:bp_cb_bonus }
+		set_variable = { name = bp_cb_f_eff value = local_var:bp_cb_personal }
+		set_variable = { name = bp_cb_f_crown value = 0 }
+		if = { limit = { has_estate = estate_type:crown_estate } set_variable = { name = bp_cb_f_crown value = 1 } }
+		debug_log = "BP|cab_fit|[GetDateString]|[THIS.GetCharacter.GetNameWithNoTooltip]|row=[THIS.Var('bp_cb_f_role').GetValue]|stat=[THIS.Var('bp_cb_f_stat').GetValue]|personal=[THIS.Var('bp_cb_f_eff').GetValue]|bonus=[THIS.Var('bp_cb_f_trait').GetValue]|crown=[THIS.Var('bp_cb_f_crown').GetValue]|score=[THIS.Var('bp_cb_fit').GetValue]"
+		remove_variable = bp_cb_f_role
+		remove_variable = bp_cb_f_stat
+		remove_variable = bp_cb_f_trait
+		remove_variable = bp_cb_f_eff
+		remove_variable = bp_cb_f_crown
+	}
+}
+
+# Cabinet. The country has at least one free candidate. Do not move characters between posts.
+bp_cab_fill_one = {
+	scope:bp_country = { bp_cab_choose_member = yes }
+	# A tooltip preview may not have executed the ordered list. Never use a missing or stale pick.
+	if = {
+		limit = {
+			NOT = { exists = cabinet_member }
+			exists = scope:bp_cb_h
+			scope:bp_cb_h = { exists = var:bp_cb_fit bp_cab_may_serve_here = yes }
+		}
+		add_to_cabinet = scope:bp_cb_h
+		if = {
+			limit = { exists = cabinet_member cabinet_member = scope:bp_cb_h }
+			scope:bp_cb_h = { bp_cab_forget = yes }
+			# Filling a seat grants no authority over its work. What the MOD gave is known by the number of the seat
+			# (bp_cab_seat_resume); any other work is taken over by the month (bp_cab_retake).
+			scope:bp_country = {
+				bp_drop_setting = { V = bp_cab_courtier }
+				if = {
+					limit = { exists = var:bp_debug }
+					scope:bp_cb_h = { debug_log = "BP|cab_hire|[GetDateString]|[THIS.GetCharacter.GetNameWithNoTooltip]|score=[THIS.Var('bp_cb_fit').GetValue]" }
+				}
+			}
+		}
+	}
+	scope:bp_country = { every_character = { limit = { exists = var:bp_cb_fit } remove_variable = bp_cb_fit } }
+}
+
+# A departed member may leave a post with a job. Handle these before assigning new tasks.
+bp_cab_inherit_vacancies = {
+	if = {
+		limit = { NOT = { exists = var:bp_cab_hire_off } }
+		set_local_variable = { name = bp_cb_i value = 0 }
+		every_cabinet = {
+			change_local_variable = { name = bp_cb_i add = 1 }
+			if = {
+				limit = { NOT = { exists = cabinet_member } has_cabinet_action = yes NOT = { is_in_list = bp_cb_hand } }
+				# A work that is done ends here, as in bp_cab_review_empty, and nobody is hired for it: the seat is free for the next
+				# work of this month, and who comes is chosen for that one.
+				set_local_variable = { name = bp_cb_ends value = 0 }
+				scope:bp_country = { save_scope_as = bp_cb_m }
+				bp_cab_seat_load = yes
+				if = {
+					limit = { scope:bp_cb_m = { exists = var:bp_cb_row } }
+					bp_cab_seat_place = yes
+					bp_cab_ctl_adds = yes
+					bp_cab_empty_slot = yes
+					if = {
+						limit = { bp_cab_seat_done = yes }
+						set_local_variable = { name = bp_cb_ends value = 1 }
+						if = { limit = { scope:bp_country = { exists = var:bp_debug } } scope:bp_cb_m = { debug_log = "BP|cab_done|[GetDateString]|row=[THIS.Var('bp_cb_row').GetValue]|empty" } }
+						if = { limit = { scope:bp_cb_m = { var:bp_cb_row = 3 } bp_cab_seat_finished = yes } scope:bp_cb_q = { bp_drop_setting = { V = bp_cb_wip } } }
+						bp_cab_town_left = yes
+						stop_cabinet_action = {}
+						bp_cab_seat_drop = yes
+					}
+					# A work that gives way to anything (a place nobody marked, a work that only fills seats) is taken off as well:
+					# whoever comes stays for good, so the round first says which work the seat gets, this one too, and who comes is
+					# chosen for that (#348, T382 D). Nothing is lost: such a work has no progress of its own.
+					else_if = {
+						limit = {
+							NOT = { is_in_list = bp_cb_only }
+							scope:bp_cb_m = { OR = { bp_cab_loose_dev = yes bp_cab_fills_seat = yes } }
+							scope:bp_country = { any_character = { bp_cab_may_serve = yes } }
+						}
+						set_local_variable = { name = bp_cb_ends value = 1 }
+						if = { limit = { scope:bp_country = { exists = var:bp_debug } } scope:bp_cb_m = { debug_log = "BP|cab_freed|[GetDateString]|row=[THIS.Var('bp_cb_row').GetValue]|empty" } }
+						stop_cabinet_action = {}
+						bp_cab_seat_drop = yes
+					}
+				}
+				scope:bp_country = { bp_cab_forget = yes }
+				if = {
+					limit = { local_var:bp_cb_ends = 0 }
+					bp_cab_inherited_role = yes
+					bp_cab_seat_faith = yes
+					if = {
+						limit = { scope:bp_country = { any_character = { bp_cab_may_serve_here = yes } } }
+						bp_cab_fill_one = yes
+					}
+				}
+			}
+		}
+	}
+}

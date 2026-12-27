@@ -1,0 +1,223 @@
+﻿# #124: what the MOD spent on construction in the last 12 months (this month and the 11 before), and what its
+# profitable starts are expected to add, for the settings page's overview. Display only: nothing here is read by
+# the picks. The values are the start's own estimates (the payback gate's monthly value and the game's Tax Base
+# of the new level, GetBuildingTypeTaxBaseInLocation), not what the buildings later earned.
+#   s: the treasury's fall inside the MOD's rounds (bp_acct_spent, every hand)
+#   b: of it, the profitable buildings' starts (expansions and new buildings of proven types)
+#   v: their expected monthly profit; t: their expected monthly Tax Base (profit times control)
+# Slots bp_inv_<q>1..11 are the months before; bp_inv_cur_<q> is this month (s comes from bp_acct_spent).
+
+# Root: the player country, at a profitable start (bp_cycle_pick). Needs local_var:bp_gn_paid (what was paid),
+# local_var:bp_inv_pv (the gate's monthly value, -1 for a start that did not pass the value gate, which is not
+# counted here) and local_var:bp_inv_pt (the Tax Base estimate).
+bp_inv_note_pick = {
+	if = {
+		limit = { local_var:bp_gn_paid > 0 local_var:bp_inv_pv > 0 }
+		if = { limit = { NOT = { exists = var:bp_inv_cur_b } } set_variable = { name = bp_inv_cur_b value = 0 } }
+		change_variable = { name = bp_inv_cur_b add = local_var:bp_gn_paid }
+		if = { limit = { NOT = { exists = var:bp_inv_cur_v } } set_variable = { name = bp_inv_cur_v value = 0 } }
+		change_variable = { name = bp_inv_cur_v add = local_var:bp_inv_pv }
+		if = { limit = { NOT = { exists = var:bp_inv_cur_t } } set_variable = { name = bp_inv_cur_t value = 0 } }
+		change_variable = { name = bp_inv_cur_t add = local_var:bp_inv_pt }
+	}
+}
+
+# Root: the player country, before a round or a month's line counts. #128 (review 6): the count starts from nothing, not
+# from what bp_acct_spent still holds from before the MOD was switched off or from a version without these figures.
+bp_inv_begin = {
+	if = {
+		limit = { NOT = { exists = var:bp_inv_on } }
+		set_variable = { name = bp_inv_on value = 1 }
+		if = { limit = { exists = var:bp_acct_spent } remove_variable = bp_acct_spent }
+	}
+}
+
+# Root: the player country, in bp_acct_month_line before bp_acct_spent is reset: the month that ended moves into
+# slot 1, the others one along, the twelfth month back drops out.
+bp_inv_roll = {
+	if = { limit = { exists = var:bp_inv_s10 } set_variable = { name = bp_inv_s11 value = var:bp_inv_s10 } }
+	if = { limit = { exists = var:bp_inv_s9 } set_variable = { name = bp_inv_s10 value = var:bp_inv_s9 } }
+	if = { limit = { exists = var:bp_inv_s8 } set_variable = { name = bp_inv_s9 value = var:bp_inv_s8 } }
+	if = { limit = { exists = var:bp_inv_s7 } set_variable = { name = bp_inv_s8 value = var:bp_inv_s7 } }
+	if = { limit = { exists = var:bp_inv_s6 } set_variable = { name = bp_inv_s7 value = var:bp_inv_s6 } }
+	if = { limit = { exists = var:bp_inv_s5 } set_variable = { name = bp_inv_s6 value = var:bp_inv_s5 } }
+	if = { limit = { exists = var:bp_inv_s4 } set_variable = { name = bp_inv_s5 value = var:bp_inv_s4 } }
+	if = { limit = { exists = var:bp_inv_s3 } set_variable = { name = bp_inv_s4 value = var:bp_inv_s3 } }
+	if = { limit = { exists = var:bp_inv_s2 } set_variable = { name = bp_inv_s3 value = var:bp_inv_s2 } }
+	if = { limit = { exists = var:bp_inv_s1 } set_variable = { name = bp_inv_s2 value = var:bp_inv_s1 } }
+	if = { limit = { exists = var:bp_inv_b10 } set_variable = { name = bp_inv_b11 value = var:bp_inv_b10 } }
+	if = { limit = { exists = var:bp_inv_b9 } set_variable = { name = bp_inv_b10 value = var:bp_inv_b9 } }
+	if = { limit = { exists = var:bp_inv_b8 } set_variable = { name = bp_inv_b9 value = var:bp_inv_b8 } }
+	if = { limit = { exists = var:bp_inv_b7 } set_variable = { name = bp_inv_b8 value = var:bp_inv_b7 } }
+	if = { limit = { exists = var:bp_inv_b6 } set_variable = { name = bp_inv_b7 value = var:bp_inv_b6 } }
+	if = { limit = { exists = var:bp_inv_b5 } set_variable = { name = bp_inv_b6 value = var:bp_inv_b5 } }
+	if = { limit = { exists = var:bp_inv_b4 } set_variable = { name = bp_inv_b5 value = var:bp_inv_b4 } }
+	if = { limit = { exists = var:bp_inv_b3 } set_variable = { name = bp_inv_b4 value = var:bp_inv_b3 } }
+	if = { limit = { exists = var:bp_inv_b2 } set_variable = { name = bp_inv_b3 value = var:bp_inv_b2 } }
+	if = { limit = { exists = var:bp_inv_b1 } set_variable = { name = bp_inv_b2 value = var:bp_inv_b1 } }
+	if = { limit = { exists = var:bp_inv_v10 } set_variable = { name = bp_inv_v11 value = var:bp_inv_v10 } }
+	if = { limit = { exists = var:bp_inv_v9 } set_variable = { name = bp_inv_v10 value = var:bp_inv_v9 } }
+	if = { limit = { exists = var:bp_inv_v8 } set_variable = { name = bp_inv_v9 value = var:bp_inv_v8 } }
+	if = { limit = { exists = var:bp_inv_v7 } set_variable = { name = bp_inv_v8 value = var:bp_inv_v7 } }
+	if = { limit = { exists = var:bp_inv_v6 } set_variable = { name = bp_inv_v7 value = var:bp_inv_v6 } }
+	if = { limit = { exists = var:bp_inv_v5 } set_variable = { name = bp_inv_v6 value = var:bp_inv_v5 } }
+	if = { limit = { exists = var:bp_inv_v4 } set_variable = { name = bp_inv_v5 value = var:bp_inv_v4 } }
+	if = { limit = { exists = var:bp_inv_v3 } set_variable = { name = bp_inv_v4 value = var:bp_inv_v3 } }
+	if = { limit = { exists = var:bp_inv_v2 } set_variable = { name = bp_inv_v3 value = var:bp_inv_v2 } }
+	if = { limit = { exists = var:bp_inv_v1 } set_variable = { name = bp_inv_v2 value = var:bp_inv_v1 } }
+	if = { limit = { exists = var:bp_inv_t10 } set_variable = { name = bp_inv_t11 value = var:bp_inv_t10 } }
+	if = { limit = { exists = var:bp_inv_t9 } set_variable = { name = bp_inv_t10 value = var:bp_inv_t9 } }
+	if = { limit = { exists = var:bp_inv_t8 } set_variable = { name = bp_inv_t9 value = var:bp_inv_t8 } }
+	if = { limit = { exists = var:bp_inv_t7 } set_variable = { name = bp_inv_t8 value = var:bp_inv_t7 } }
+	if = { limit = { exists = var:bp_inv_t6 } set_variable = { name = bp_inv_t7 value = var:bp_inv_t6 } }
+	if = { limit = { exists = var:bp_inv_t5 } set_variable = { name = bp_inv_t6 value = var:bp_inv_t5 } }
+	if = { limit = { exists = var:bp_inv_t4 } set_variable = { name = bp_inv_t5 value = var:bp_inv_t4 } }
+	if = { limit = { exists = var:bp_inv_t3 } set_variable = { name = bp_inv_t4 value = var:bp_inv_t3 } }
+	if = { limit = { exists = var:bp_inv_t2 } set_variable = { name = bp_inv_t3 value = var:bp_inv_t2 } }
+	if = { limit = { exists = var:bp_inv_t1 } set_variable = { name = bp_inv_t2 value = var:bp_inv_t1 } }
+	if = { limit = { exists = var:bp_acct_spent } set_variable = { name = bp_inv_s1 value = var:bp_acct_spent } }
+	if = { limit = { exists = var:bp_inv_cur_b } set_variable = { name = bp_inv_b1 value = var:bp_inv_cur_b } }
+	else = { set_variable = { name = bp_inv_b1 value = 0 } }
+	set_variable = { name = bp_inv_cur_b value = 0 }
+	if = { limit = { exists = var:bp_inv_cur_v } set_variable = { name = bp_inv_v1 value = var:bp_inv_cur_v } }
+	else = { set_variable = { name = bp_inv_v1 value = 0 } }
+	set_variable = { name = bp_inv_cur_v value = 0 }
+	if = { limit = { exists = var:bp_inv_cur_t } set_variable = { name = bp_inv_t1 value = var:bp_inv_cur_t } }
+	else = { set_variable = { name = bp_inv_t1 value = 0 } }
+	set_variable = { name = bp_inv_cur_t value = 0 }
+	set_variable = { name = bp_inv_past_s value = 0 }
+	if = { limit = { exists = var:bp_inv_s1 } change_variable = { name = bp_inv_past_s add = var:bp_inv_s1 } }
+	if = { limit = { exists = var:bp_inv_s2 } change_variable = { name = bp_inv_past_s add = var:bp_inv_s2 } }
+	if = { limit = { exists = var:bp_inv_s3 } change_variable = { name = bp_inv_past_s add = var:bp_inv_s3 } }
+	if = { limit = { exists = var:bp_inv_s4 } change_variable = { name = bp_inv_past_s add = var:bp_inv_s4 } }
+	if = { limit = { exists = var:bp_inv_s5 } change_variable = { name = bp_inv_past_s add = var:bp_inv_s5 } }
+	if = { limit = { exists = var:bp_inv_s6 } change_variable = { name = bp_inv_past_s add = var:bp_inv_s6 } }
+	if = { limit = { exists = var:bp_inv_s7 } change_variable = { name = bp_inv_past_s add = var:bp_inv_s7 } }
+	if = { limit = { exists = var:bp_inv_s8 } change_variable = { name = bp_inv_past_s add = var:bp_inv_s8 } }
+	if = { limit = { exists = var:bp_inv_s9 } change_variable = { name = bp_inv_past_s add = var:bp_inv_s9 } }
+	if = { limit = { exists = var:bp_inv_s10 } change_variable = { name = bp_inv_past_s add = var:bp_inv_s10 } }
+	if = { limit = { exists = var:bp_inv_s11 } change_variable = { name = bp_inv_past_s add = var:bp_inv_s11 } }
+	set_variable = { name = bp_inv_past_b value = 0 }
+	if = { limit = { exists = var:bp_inv_b1 } change_variable = { name = bp_inv_past_b add = var:bp_inv_b1 } }
+	if = { limit = { exists = var:bp_inv_b2 } change_variable = { name = bp_inv_past_b add = var:bp_inv_b2 } }
+	if = { limit = { exists = var:bp_inv_b3 } change_variable = { name = bp_inv_past_b add = var:bp_inv_b3 } }
+	if = { limit = { exists = var:bp_inv_b4 } change_variable = { name = bp_inv_past_b add = var:bp_inv_b4 } }
+	if = { limit = { exists = var:bp_inv_b5 } change_variable = { name = bp_inv_past_b add = var:bp_inv_b5 } }
+	if = { limit = { exists = var:bp_inv_b6 } change_variable = { name = bp_inv_past_b add = var:bp_inv_b6 } }
+	if = { limit = { exists = var:bp_inv_b7 } change_variable = { name = bp_inv_past_b add = var:bp_inv_b7 } }
+	if = { limit = { exists = var:bp_inv_b8 } change_variable = { name = bp_inv_past_b add = var:bp_inv_b8 } }
+	if = { limit = { exists = var:bp_inv_b9 } change_variable = { name = bp_inv_past_b add = var:bp_inv_b9 } }
+	if = { limit = { exists = var:bp_inv_b10 } change_variable = { name = bp_inv_past_b add = var:bp_inv_b10 } }
+	if = { limit = { exists = var:bp_inv_b11 } change_variable = { name = bp_inv_past_b add = var:bp_inv_b11 } }
+	set_variable = { name = bp_inv_past_v value = 0 }
+	if = { limit = { exists = var:bp_inv_v1 } change_variable = { name = bp_inv_past_v add = var:bp_inv_v1 } }
+	if = { limit = { exists = var:bp_inv_v2 } change_variable = { name = bp_inv_past_v add = var:bp_inv_v2 } }
+	if = { limit = { exists = var:bp_inv_v3 } change_variable = { name = bp_inv_past_v add = var:bp_inv_v3 } }
+	if = { limit = { exists = var:bp_inv_v4 } change_variable = { name = bp_inv_past_v add = var:bp_inv_v4 } }
+	if = { limit = { exists = var:bp_inv_v5 } change_variable = { name = bp_inv_past_v add = var:bp_inv_v5 } }
+	if = { limit = { exists = var:bp_inv_v6 } change_variable = { name = bp_inv_past_v add = var:bp_inv_v6 } }
+	if = { limit = { exists = var:bp_inv_v7 } change_variable = { name = bp_inv_past_v add = var:bp_inv_v7 } }
+	if = { limit = { exists = var:bp_inv_v8 } change_variable = { name = bp_inv_past_v add = var:bp_inv_v8 } }
+	if = { limit = { exists = var:bp_inv_v9 } change_variable = { name = bp_inv_past_v add = var:bp_inv_v9 } }
+	if = { limit = { exists = var:bp_inv_v10 } change_variable = { name = bp_inv_past_v add = var:bp_inv_v10 } }
+	if = { limit = { exists = var:bp_inv_v11 } change_variable = { name = bp_inv_past_v add = var:bp_inv_v11 } }
+	set_variable = { name = bp_inv_past_t value = 0 }
+	if = { limit = { exists = var:bp_inv_t1 } change_variable = { name = bp_inv_past_t add = var:bp_inv_t1 } }
+	if = { limit = { exists = var:bp_inv_t2 } change_variable = { name = bp_inv_past_t add = var:bp_inv_t2 } }
+	if = { limit = { exists = var:bp_inv_t3 } change_variable = { name = bp_inv_past_t add = var:bp_inv_t3 } }
+	if = { limit = { exists = var:bp_inv_t4 } change_variable = { name = bp_inv_past_t add = var:bp_inv_t4 } }
+	if = { limit = { exists = var:bp_inv_t5 } change_variable = { name = bp_inv_past_t add = var:bp_inv_t5 } }
+	if = { limit = { exists = var:bp_inv_t6 } change_variable = { name = bp_inv_past_t add = var:bp_inv_t6 } }
+	if = { limit = { exists = var:bp_inv_t7 } change_variable = { name = bp_inv_past_t add = var:bp_inv_t7 } }
+	if = { limit = { exists = var:bp_inv_t8 } change_variable = { name = bp_inv_past_t add = var:bp_inv_t8 } }
+	if = { limit = { exists = var:bp_inv_t9 } change_variable = { name = bp_inv_past_t add = var:bp_inv_t9 } }
+	if = { limit = { exists = var:bp_inv_t10 } change_variable = { name = bp_inv_past_t add = var:bp_inv_t10 } }
+	if = { limit = { exists = var:bp_inv_t11 } change_variable = { name = bp_inv_past_t add = var:bp_inv_t11 } }
+	if = {
+		limit = { exists = var:bp_debug }
+		debug_log = "BP|inv|[GetDateString]|month_spent=[THIS.Var('bp_inv_s1').GetValue]|month_build=[THIS.Var('bp_inv_b1').GetValue]|month_profit=[THIS.Var('bp_inv_v1').GetValue]|month_tax=[THIS.Var('bp_inv_t1').GetValue]|past_spent=[THIS.Var('bp_inv_past_s').GetValue]|past_build=[THIS.Var('bp_inv_past_b').GetValue]|past_profit=[THIS.Var('bp_inv_past_v').GetValue]|past_tax=[THIS.Var('bp_inv_past_t').GetValue]"
+	}
+}
+
+# Root: the player country, at the end of every round (bp_pool_note_end) and after the roll: the page's sums.
+bp_inv_refresh = {
+	if = { limit = { NOT = { exists = var:bp_inv_past_s } } set_variable = { name = bp_inv_past_s value = 0 } }
+	set_variable = { name = bp_inv_show_s value = var:bp_inv_past_s }
+	if = { limit = { exists = var:bp_acct_spent } change_variable = { name = bp_inv_show_s add = var:bp_acct_spent } }
+	if = { limit = { NOT = { exists = var:bp_inv_past_b } } set_variable = { name = bp_inv_past_b value = 0 } }
+	set_variable = { name = bp_inv_show_b value = var:bp_inv_past_b }
+	if = { limit = { exists = var:bp_inv_cur_b } change_variable = { name = bp_inv_show_b add = var:bp_inv_cur_b } }
+	if = { limit = { NOT = { exists = var:bp_inv_past_v } } set_variable = { name = bp_inv_past_v value = 0 } }
+	set_variable = { name = bp_inv_show_v value = var:bp_inv_past_v }
+	if = { limit = { exists = var:bp_inv_cur_v } change_variable = { name = bp_inv_show_v add = var:bp_inv_cur_v } }
+	if = { limit = { NOT = { exists = var:bp_inv_past_t } } set_variable = { name = bp_inv_past_t value = 0 } }
+	set_variable = { name = bp_inv_show_t value = var:bp_inv_past_t }
+	if = { limit = { exists = var:bp_inv_cur_t } change_variable = { name = bp_inv_show_t add = var:bp_inv_cur_t } }
+	# Whole Ducats first, so that the two parts add up to the total on the page (#128).
+	set_variable = { name = bp_inv_show_s value = { value = var:bp_inv_show_s floor = yes } }
+	set_variable = { name = bp_inv_show_b value = { value = var:bp_inv_show_b floor = yes } }
+	set_variable = { name = bp_inv_show_o value = { value = var:bp_inv_show_s subtract = var:bp_inv_show_b } }
+	if = { limit = { var:bp_inv_show_o < 0 } set_variable = { name = bp_inv_show_o value = 0 } }
+}
+
+# Root: the player country, when the MOD is switched off: the months while it is off are not counted, so the
+# figures start again from the next time it is on.
+bp_inv_clear = {
+	if = { limit = { exists = var:bp_inv_s1 } remove_variable = bp_inv_s1 }
+	if = { limit = { exists = var:bp_inv_s2 } remove_variable = bp_inv_s2 }
+	if = { limit = { exists = var:bp_inv_s3 } remove_variable = bp_inv_s3 }
+	if = { limit = { exists = var:bp_inv_s4 } remove_variable = bp_inv_s4 }
+	if = { limit = { exists = var:bp_inv_s5 } remove_variable = bp_inv_s5 }
+	if = { limit = { exists = var:bp_inv_s6 } remove_variable = bp_inv_s6 }
+	if = { limit = { exists = var:bp_inv_s7 } remove_variable = bp_inv_s7 }
+	if = { limit = { exists = var:bp_inv_s8 } remove_variable = bp_inv_s8 }
+	if = { limit = { exists = var:bp_inv_s9 } remove_variable = bp_inv_s9 }
+	if = { limit = { exists = var:bp_inv_s10 } remove_variable = bp_inv_s10 }
+	if = { limit = { exists = var:bp_inv_s11 } remove_variable = bp_inv_s11 }
+	if = { limit = { exists = var:bp_inv_on } remove_variable = bp_inv_on }
+	if = { limit = { exists = var:bp_inv_past_s } remove_variable = bp_inv_past_s }
+	if = { limit = { exists = var:bp_inv_show_s } remove_variable = bp_inv_show_s }
+	if = { limit = { exists = var:bp_inv_b1 } remove_variable = bp_inv_b1 }
+	if = { limit = { exists = var:bp_inv_b2 } remove_variable = bp_inv_b2 }
+	if = { limit = { exists = var:bp_inv_b3 } remove_variable = bp_inv_b3 }
+	if = { limit = { exists = var:bp_inv_b4 } remove_variable = bp_inv_b4 }
+	if = { limit = { exists = var:bp_inv_b5 } remove_variable = bp_inv_b5 }
+	if = { limit = { exists = var:bp_inv_b6 } remove_variable = bp_inv_b6 }
+	if = { limit = { exists = var:bp_inv_b7 } remove_variable = bp_inv_b7 }
+	if = { limit = { exists = var:bp_inv_b8 } remove_variable = bp_inv_b8 }
+	if = { limit = { exists = var:bp_inv_b9 } remove_variable = bp_inv_b9 }
+	if = { limit = { exists = var:bp_inv_b10 } remove_variable = bp_inv_b10 }
+	if = { limit = { exists = var:bp_inv_b11 } remove_variable = bp_inv_b11 }
+	if = { limit = { exists = var:bp_inv_cur_b } remove_variable = bp_inv_cur_b }
+	if = { limit = { exists = var:bp_inv_past_b } remove_variable = bp_inv_past_b }
+	if = { limit = { exists = var:bp_inv_show_b } remove_variable = bp_inv_show_b }
+	if = { limit = { exists = var:bp_inv_v1 } remove_variable = bp_inv_v1 }
+	if = { limit = { exists = var:bp_inv_v2 } remove_variable = bp_inv_v2 }
+	if = { limit = { exists = var:bp_inv_v3 } remove_variable = bp_inv_v3 }
+	if = { limit = { exists = var:bp_inv_v4 } remove_variable = bp_inv_v4 }
+	if = { limit = { exists = var:bp_inv_v5 } remove_variable = bp_inv_v5 }
+	if = { limit = { exists = var:bp_inv_v6 } remove_variable = bp_inv_v6 }
+	if = { limit = { exists = var:bp_inv_v7 } remove_variable = bp_inv_v7 }
+	if = { limit = { exists = var:bp_inv_v8 } remove_variable = bp_inv_v8 }
+	if = { limit = { exists = var:bp_inv_v9 } remove_variable = bp_inv_v9 }
+	if = { limit = { exists = var:bp_inv_v10 } remove_variable = bp_inv_v10 }
+	if = { limit = { exists = var:bp_inv_v11 } remove_variable = bp_inv_v11 }
+	if = { limit = { exists = var:bp_inv_cur_v } remove_variable = bp_inv_cur_v }
+	if = { limit = { exists = var:bp_inv_past_v } remove_variable = bp_inv_past_v }
+	if = { limit = { exists = var:bp_inv_show_v } remove_variable = bp_inv_show_v }
+	if = { limit = { exists = var:bp_inv_t1 } remove_variable = bp_inv_t1 }
+	if = { limit = { exists = var:bp_inv_t2 } remove_variable = bp_inv_t2 }
+	if = { limit = { exists = var:bp_inv_t3 } remove_variable = bp_inv_t3 }
+	if = { limit = { exists = var:bp_inv_t4 } remove_variable = bp_inv_t4 }
+	if = { limit = { exists = var:bp_inv_t5 } remove_variable = bp_inv_t5 }
+	if = { limit = { exists = var:bp_inv_t6 } remove_variable = bp_inv_t6 }
+	if = { limit = { exists = var:bp_inv_t7 } remove_variable = bp_inv_t7 }
+	if = { limit = { exists = var:bp_inv_t8 } remove_variable = bp_inv_t8 }
+	if = { limit = { exists = var:bp_inv_t9 } remove_variable = bp_inv_t9 }
+	if = { limit = { exists = var:bp_inv_t10 } remove_variable = bp_inv_t10 }
+	if = { limit = { exists = var:bp_inv_t11 } remove_variable = bp_inv_t11 }
+	if = { limit = { exists = var:bp_inv_cur_t } remove_variable = bp_inv_cur_t }
+	if = { limit = { exists = var:bp_inv_past_t } remove_variable = bp_inv_past_t }
+	if = { limit = { exists = var:bp_inv_show_t } remove_variable = bp_inv_show_t }
+	if = { limit = { exists = var:bp_inv_show_o } remove_variable = bp_inv_show_o }
+}

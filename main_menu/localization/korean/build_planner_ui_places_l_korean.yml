@@ -1,0 +1,54 @@
+﻿l_korean:
+ # The page "Places" of the new settings window (#364). Words the two older files have are used from there.
+
+ # Groups and short values
+ BP_UI_PL_G_GROW: "키우기"
+ BP_UI_PL_G_OFF: "제외(모든 기능에 적용)"
+ BP_UI_PL_UNSET: "선택 안 함"
+ BP_UI_PL_N_PLACES: "[GetDataModelSize(GetPlayer.MakeScope.GetList('bp_api_grow_locs'))]곳"
+ BP_UI_PL_COND_NONE: "조건 없음"
+ BP_UI_PL_COND_NEXT: "다음 달부터"
+ BP_UI_PL_COND_N: "$BP_GC_COUNT$ [GetPlayer.MakeScope.Var('bp_grow_cond_n').GetValue|0]"
+
+ # The explanations
+ BP_UI_PL_L_PICK: "#color_yellow 고르는 법:#!"
+ BP_UI_PL_FOCUS_DESC: "$BP_UI_L_DOES$ 고른 지점을 다른 곳보다 먼저 키웁니다. 먼저 소도시와 도시로 올리고, 선창·운하를 짓고, 새 건물을 우선합니다. 다음 수도나 시장 거점으로 삼을 곳에 씁니다.\n$BP_UI_PL_L_PICK$ 지도에서 수도가 아닌 자국 지점을 하나 고릅니다.\n$BP_L_NOTE$ 수도 이전은 플레이어가 정합니다. 처음 몇 년은 나라의 다른 곳의 성장이 조금 느려집니다. 소도시가 되면 촌락 정착지만 가질 수 있는 건물은 사라집니다."
+ BP_UI_PL_GROW_DESC: "$BP_UI_L_DOES$ 다음 달부터 새 건물, 대관 관저, 공공 건물이 각각 매달 한 자리를 이 지점들에 돌리고, 순서도 앞당깁니다.\n$BP_UI_PL_L_PICK$ 지도에서 자국 지점을 고릅니다. 다시 고르면 빠집니다.\n$BP_L_NOTE$ 건물은 여전히 같은 기간 안에 비용을 되찾아야 합니다. 전선의 지점과 제외한 지점은 건너뜁니다. 어디를 키울지 모드가 스스로 고르지는 않습니다."
+ BP_UI_PL_COND_DESC: "$BP_UI_L_DOES$ 아래에서 정한 조건을 모두 만족하는 자국 지점도, 고른 지점과 함께 키웁니다.\n$BP_L_WHEN$ 조건은 매달 초에 적용하므로, 나중에 얻은 땅도 조건에 맞으면 저절로 들어옵니다.\n$BP_L_NOTE$ 처음에는 모두 꺼져 있고, 모드가 조건을 정하지는 않습니다. 제외한 지점은 건너뜁니다."
+ BP_UI_PL_OFF_DESC: "$BP_UI_L_DOES$ 고른 지점에는 모드가 손대지 않습니다.\n$BP_L_STOPS$ 그곳의 건설, R.G.O., 도로, 시장, 소도시 승격, 도시권, 생산 방식, 폐쇄, 내각의 일.\n$BP_UI_PL_L_PICK$ 지도에서 자국 지점을 고릅니다. 다시 고르면 원래대로 돌아갑니다.\n$BP_L_NOTE$ 모드가 그곳에서 폐쇄한 건물은 다음 달 검토 때 다시 열고, 모드의 보조금도 뺍니다. 지방이나 권역에 대한 내각의 일은 그곳의 다른 자국 지점에 필요한 동안만 계속합니다(기간이 정해진 일은 끝까지 합니다). 동화, 개종, 사람을 내보내는 일은 제외한 지점이 하나라도 있으면 멈춥니다."
+
+ # Buttons, links and values
+ BP_UI_PL_PICK: "지도에서 선택"
+ BP_UI_PL_MAP: "지도에서 보기"
+ BP_UI_PL_MAP_TT: "이 창을 닫고 키울 지점을 지도에서 봅니다(지도 모드)."
+ BP_UI_PL_CLEAR_TT: "이 선택을 해제합니다."
+ BP_UI_PL_CLEAR_ALL_TT: "이 목록의 지점을 모두 해제합니다."
+ BP_UI_PL_MONTH: "이번 달 키우는 지점의 착공"
+ BP_UI_PL_MONTH_N: "[GetPlayer.MakeScope.Var('bp_grow_starts_m').GetValue|0]건·[GetPlayer.MakeScope.Var('bp_grow_paid_m').GetValue|0] 두카트"
+ BP_UI_PL_CTL_V: "[GetPlayer.MakeScope.Var('bp_api_grow_c_ctl').GetValue|0]%"
+ BP_UI_PL_MA_V: "[GetPlayer.MakeScope.Var('bp_api_grow_c_ma').GetValue|0]%"
+
+ # The line under each condition: the first sentence of its tooltip in build_planner_l_*.yml
+ BP_UI_PL_RANK_HINT: "촌락 정착지만, 또는 소도시와 도시만 키웁니다."
+ BP_UI_PL_CTL_HINT: "지배가 이 값보다 낮은 지점만 키웁니다."
+ BP_UI_PL_MA_HINT: "시장 접근성이 이 값보다 낮은 지점만 키웁니다."
+ BP_UI_PL_POP_HINT: "인구가 이 수(천 명)보다 적은(또는 이상인) 지점만 키웁니다. 버튼으로 “미만”과 “이상”을 전환합니다."
+ BP_UI_PL_GEO_HINT: "지도에서 자국 지점을 하나 고르면, 그와 같은 지방·권역·지역·시장(버튼으로 전환) 안의 지점만 키웁니다. 다시 고르거나 “$BP_UI_REMOVE$”를 누르면 조건이 빠집니다."
+
+ # The lists on the right
+ BP_UI_PL_T_GROW_TT: "고른 지점의 목록입니다. 이번 달 착공과, 건물 후보가 어디까지 진행됐는지 알 수 있습니다."
+ BP_UI_PL_T_OFF_TT: "제외한 지점의 목록입니다. 모드가 이곳에 손대지 않습니다."
+ BP_UI_PL_COL_PLACE: "$game_concept_location$"
+ BP_UI_PL_COL_MONTH: "이번 달"
+ BP_UI_PL_PAID: "착공 [Location.MakeScope.Var('bp_gl_n').GetValue|0]건·[Location.MakeScope.Var('bp_gl_paid').GetValue|0] 두카트"
+ BP_UI_PL_PAID_NONE: "착공 없음"
+ BP_UI_PL_WHY_0: "$BP_GL_WHY$ $BP_GL_NOCAND$"
+ BP_UI_PL_WHY_1: "$BP_GL_WHY$ $BP_WHY_1$"
+ BP_UI_PL_WHY_2: "$BP_GL_WHY$ $BP_WHY_2$"
+ BP_UI_PL_WHY_3: "$BP_GL_WHY$ $BP_WHY_3$"
+ BP_UI_PL_WHY_4: "$BP_GL_WHY$ $BP_WHY_4$"
+ BP_UI_PL_WHY_5: "$BP_GL_WHY$ $BP_WHY_5$"
+ BP_UI_PL_WHY_6: "$BP_GL_WHY$ $BP_WHY_6$"
+ BP_UI_PL_WHY_7: "$BP_GL_WHY$ $BP_WHY_7$"
+ BP_UI_PL_WHY_8: "$BP_GL_WHY$ $BP_WHY_8$"
+ BP_UI_PL_WHY_9: "$BP_GL_WHY$ $BP_WHY_9$"

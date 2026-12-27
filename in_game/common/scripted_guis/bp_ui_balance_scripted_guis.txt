@@ -1,0 +1,20 @@
+﻿# The page "Balance" of the new settings window (#364, docs/ui-plan.md): the state badges of its rows. The settings are
+# changed by bp_settings_scripted_guis.txt.
+# *_mod: the MOD does it now. Who does it otherwise: bp_ui_sys_finances (the game's own finances automation).
+
+bp_ui_st_fin_tax_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_tax_off } } }
+bp_ui_st_fin_mint_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_mint_off } } }
+bp_ui_st_fin_court_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_court_off } } }
+bp_ui_st_fin_other_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_other_off } } }
+bp_ui_st_fin_mil_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_mil_off } } }
+# Minting has its own switch in the game as well (docs/game-spec: GN-87).
+bp_ui_st_fin_mint_game = {
+	is_shown = {
+		OR = {
+			is_system_automated = finances
+			AND = { exists = var:auto_coin_minting var:auto_coin_minting >= 1 }
+		}
+	}
+}
+# The game has no automation for this.
+bp_ui_st_war_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_war_prep } }

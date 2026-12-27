@@ -1,0 +1,47 @@
+﻿# The control of a province (docs/cabinet-plan.md, #303). Every location has a highest control of its own; control rises to it
+# very slowly by itself (0.0005 a month, a core 0.0015) and falls back to it by 0.005 a month from above.
+
+# Scope: location where a seat of the MOD works, scope:bp_country. Its highest control without what the seat adds for now
+# (bp_cb_adds on the capital of the province, bp_cab_ctl_adds; bp_cab_mult without it). At the top of the scale a part of what
+# the seat adds is cut off, so there it is at least what it was before the seat came (bp_cb_top, #317, #325).
+bp_cab_ctl_own = {
+	value = max_control
+	if = {
+		limit = { exists = province.province_capital.var:bp_cb_adds }
+		subtract = province.province_capital.var:bp_cb_adds
+	}
+	else = {
+		subtract = {
+			value = 0.10
+			multiply = scope:bp_country.var:bp_cab_mult
+		}
+	}
+	if = {
+		limit = { max_control >= 0.995 exists = var:bp_cb_top }
+		min = var:bp_cb_top
+	}
+	min = 0
+	max = 1
+}
+# Scope: province without a seat, scope:bp_country. Above 0 when control is as far below the locations' own highest control
+# as bp_cab_ctl_start or further, on average by tax base. Where a seat left before it was done (bp_cb_wip), any rest is enough.
+bp_cab_ctl_room = {
+	value = 0
+	every_location_in_province = {
+		limit = { owner ?= scope:bp_country location_potential_tax_base > 0 NOT = { bp_loc_off = yes } }
+		add = {
+			value = max_control
+			subtract = local_control
+			min = 0
+			if = {
+				limit = { exists = province.province_capital.var:bp_cb_wip }
+				subtract = 0.005
+			}
+			else = {
+				subtract = scope:bp_country.var:bp_cab_ctl_start
+				add = 0.0001
+			}
+			multiply = location_potential_tax_base
+		}
+	}
+}

@@ -1,0 +1,208 @@
+﻿# #66 market trade automation through the hidden window (in_game/gui/bp_cycle.gui, bp_tma_*). The game's
+# country-wide trade automation only clears the exclusion list (GT-12); ToggleMarketAutomation switches one
+# market (calibration T, research/m5-feasibility-2026-12-09.md section 10). When to switch is not decided
+# yet: the queue effects are the only way in.
+
+# Scope: a market; $LIST$ = bp_tma_off_list (take from the game) or bp_tma_on_list (give back). Root: the
+# player country.
+bp_tma_queue = {
+	save_scope_as = bp_tma_m
+	root = {
+		# #96: a new run of passes starts clean (a wait that ran out by its 30 days leaves these behind; a market
+		# left in bp_tma_sent would never be toggled again).
+		if = {
+			limit = { NOT = { exists = var:bp_tma_wait } }
+			if = { limit = { exists = var:bp_tma_pass } remove_variable = bp_tma_pass }
+			if = { limit = { exists = var:bp_tma_b } remove_variable = bp_tma_b }
+			clear_global_variable_list = bp_tma_sent
+		}
+		add_to_variable_list = { name = $LIST$ target = scope:bp_tma_m }
+		# #73-8: the window takes about 1.7 s of real time; 2 days could pass first at the top speed.
+		set_variable = { name = bp_tma_wait value = 1 days = 30 }
+	}
+}
+
+# Root: the player country, after the hidden window.
+bp_tma_settle = {
+	# #73-8: a market taken is ready for the MOD's trade once read as not automated; it is the MOD's to give
+	# back (bp_mt_took) only if the MOD switched it (automated before). A market given back leaves both.
+	if = {
+		limit = { has_variable_list = bp_tma_off_list }
+		every_in_list = {
+			variable = bp_tma_off_list
+			save_scope_as = bp_tma_m
+			# #96: a market read as automated, or switched, is remembered until it is given back (bp_mt_auto_seen): if
+			# the read after the switch is missed this time, the market is still given back to the game later on.
+			if = {
+				limit = {
+					is_target_in_global_variable_list = { name = bp_tma_was_auto target = scope:bp_tma_m }
+					NOT = { root = { has_variable_list = bp_mt_auto_seen is_target_in_variable_list = { name = bp_mt_auto_seen target = scope:bp_tma_m } } }
+				}
+				root = { add_to_variable_list = { name = bp_mt_auto_seen target = scope:bp_tma_m } }
+			}
+			if = {
+				limit = { is_target_in_global_variable_list = { name = bp_tma_now_off target = scope:bp_tma_m } }
+				root = {
+					# #96: the trades the MOD locked before the switch are unlocked; they are the MOD's general trades,
+					# whoever ran the market before (bp_mtq_adopt_locked).
+					set_local_variable = { name = bp_mtq_adopt value = 0 }
+					if = {
+						limit = { NOT = { exists = var:bp_api_trade_general_off } }
+						set_local_variable = { name = bp_mtq_adopt value = 1 }
+					}
+					bp_mtq_adopt_locked = yes
+					if = {
+						limit = { NOT = { is_target_in_variable_list = { name = bp_mt_ready target = scope:bp_tma_m } } }
+						add_to_variable_list = { name = bp_mt_ready target = scope:bp_tma_m }
+						# #96: free capacity there is put to general trades the same day, after the last pass (below).
+						# #354: not in a market taken back (bp_mt_came_back) whose round ran this trade month already
+						# (bp_mtq_rmn, bp_mt_mn): a second one would read the growths of the first as losses.
+						if = {
+							limit = { NOT = { AND = { exists = var:bp_mt_mn scope:bp_tma_m = { location = { exists = var:bp_mtq_rmn var:bp_mtq_rmn = root.var:bp_mt_mn } } } } }
+							add_to_variable_list = { name = bp_mt_fr_wait target = scope:bp_tma_m }
+						}
+					}
+					# Review 4 #1 (2026-12-17): also a market remembered as automated in an earlier month (bp_mt_auto_seen):
+					# when the switch came through only after the eight passes, this month's first read is already off,
+					# so it is not in bp_tma_was_auto, and without this it was never given back to the game.
+					if = {
+						limit = {
+							OR = {
+								is_target_in_global_variable_list = { name = bp_tma_was_auto target = scope:bp_tma_m }
+								AND = { has_variable_list = bp_mt_auto_seen is_target_in_variable_list = { name = bp_mt_auto_seen target = scope:bp_tma_m } }
+							}
+							NOT = { is_target_in_variable_list = { name = bp_mt_took target = scope:bp_tma_m } }
+						}
+						add_to_variable_list = { name = bp_mt_took target = scope:bp_tma_m }
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_tma_on_list }
+		every_in_list = {
+			variable = bp_tma_on_list
+			save_scope_as = bp_tma_m
+			if = {
+				limit = { is_target_in_global_variable_list = { name = bp_tma_now_on target = scope:bp_tma_m } }
+				root = {
+					if = { limit = { is_target_in_variable_list = { name = bp_mt_took target = scope:bp_tma_m } } remove_list_variable = { name = bp_mt_took target = scope:bp_tma_m } }
+					if = { limit = { has_variable_list = bp_mt_auto_seen is_target_in_variable_list = { name = bp_mt_auto_seen target = scope:bp_tma_m } } remove_list_variable = { name = bp_mt_auto_seen target = scope:bp_tma_m } }
+				}
+			}
+		}
+	}
+	# #96 (T216): a listed market that does not read as wanted yet stays listed for another pass (the switch of
+	# 21 of 25 markets was read half a second later as not done, and was done a game day later). Eight passes
+	# at most (about 14 s of real time); a market still not read then is asked again by the next month's
+	# processing (bp_mt_month).
+	set_local_variable = { name = bp_tma_left value = 0 }
+	clear_variable_list = bp_tma_keep_off
+	clear_variable_list = bp_tma_keep_on
+	if = {
+		limit = { has_variable_list = bp_tma_off_list }
+		every_in_list = {
+			variable = bp_tma_off_list
+			limit = { NOT = { is_target_in_global_variable_list = { name = bp_tma_now_off target = this } } }
+			save_scope_as = bp_tma_m
+			root = { add_to_variable_list = { name = bp_tma_keep_off target = scope:bp_tma_m } }
+			change_local_variable = { name = bp_tma_left add = 1 }
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_tma_on_list }
+		every_in_list = {
+			variable = bp_tma_on_list
+			limit = { NOT = { is_target_in_global_variable_list = { name = bp_tma_now_on target = this } } }
+			save_scope_as = bp_tma_m
+			root = { add_to_variable_list = { name = bp_tma_keep_on target = scope:bp_tma_m } }
+			change_local_variable = { name = bp_tma_left add = 1 }
+		}
+	}
+	if = { limit = { NOT = { exists = var:bp_tma_pass } } set_variable = { name = bp_tma_pass value = 0 } }
+	change_variable = { name = bp_tma_pass add = 1 }
+	if = {
+		limit = { exists = var:bp_debug local_var:bp_tma_left > 0 }
+		set_global_variable = { name = bp_tma_l1 value = local_var:bp_tma_left }
+		set_global_variable = { name = bp_tma_l2 value = var:bp_tma_pass }
+		debug_log = "BP|tma_again|[GetDateString]|left=[GetGlobalVariable('bp_tma_l1').GetValue]|pass=[GetGlobalVariable('bp_tma_l2').GetValue]"
+		remove_global_variable = bp_tma_l1
+		remove_global_variable = bp_tma_l2
+	}
+	clear_global_variable_list = bp_tma_now_off
+	clear_global_variable_list = bp_tma_now_on
+	clear_variable_list = bp_tma_off_list
+	clear_variable_list = bp_tma_on_list
+	remove_global_variable = bp_tma_ph
+	remove_global_variable = bp_tma_a
+	if = {
+		limit = { local_var:bp_tma_left > 0 var:bp_tma_pass < 8 }
+		if = {
+			limit = { has_variable_list = bp_tma_keep_off }
+			every_in_list = {
+				variable = bp_tma_keep_off
+				save_scope_as = bp_tma_m
+				root = { add_to_variable_list = { name = bp_tma_off_list target = scope:bp_tma_m } }
+			}
+		}
+		if = {
+			limit = { has_variable_list = bp_tma_keep_on }
+			every_in_list = {
+				variable = bp_tma_keep_on
+				save_scope_as = bp_tma_m
+				root = { add_to_variable_list = { name = bp_tma_on_list target = scope:bp_tma_m } }
+			}
+		}
+		# The other driver of the hidden window reads again (bp_tma_gate_a, bp_tma_gate_b).
+		if = {
+			limit = { exists = var:bp_tma_b }
+			remove_variable = bp_tma_b
+		}
+		else = {
+			set_variable = { name = bp_tma_b value = 1 }
+		}
+		set_variable = { name = bp_tma_wait value = 1 days = 30 }
+	}
+	else = {
+		clear_global_variable_list = bp_tma_was_auto
+		clear_global_variable_list = bp_tma_sent
+		remove_variable = bp_tma_pass
+		bp_mt_first_rounds = yes
+		if = { limit = { exists = var:bp_tma_b } remove_variable = bp_tma_b }
+		remove_variable = bp_tma_wait
+	}
+	clear_variable_list = bp_tma_keep_off
+	clear_variable_list = bp_tma_keep_on
+}
+
+# #98 (T221 to T223). Root: the player country, after the last pass of the hidden window. The same-day rounds of
+# the markets read as off run here in the order of bp_mt_markets (the country's own centres first, then the
+# capital's, then the foreign-centre markets), not in the order the passes read them, which depends on real time
+# (T219 left 17 for the second pass, T221 39): the own-centre markets come first, and the day's round is the same
+# whatever the window's speed (T222 and T223, 16 and 17 left: the same 911 trades in the same order). The year still
+# differs between runs (T223: 400 of 950 trades alike on 3.1, against 32 between T219 and T221; inferred: the
+# switches land at other moments of the day). A market read as off at an earlier pass waits for the last one (T222:
+# Naples, capacity 1.2 and no trades, read off on 5.4, its round on 5.23).
+# As in the month's round, the shortage imports of all of them come before the general trades of any.
+bp_mt_first_rounds = {
+	if = {
+		limit = { has_variable_list = bp_mt_fr_wait }
+		if = {
+			limit = { has_variable_list = bp_mt_markets }
+			every_in_list = {
+				variable = bp_mt_markets
+				limit = { root = { is_target_in_variable_list = { name = bp_mt_fr_wait target = prev } } }
+				save_scope_as = bp_tma_m
+				root = { bp_mt_first_imports = yes }
+			}
+			every_in_list = {
+				variable = bp_mt_markets
+				limit = { root = { is_target_in_variable_list = { name = bp_mt_fr_wait target = prev } } }
+				save_scope_as = bp_tma_m
+				root = { bp_mt_first_round = yes }
+			}
+		}
+		clear_variable_list = bp_mt_fr_wait
+	}
+}

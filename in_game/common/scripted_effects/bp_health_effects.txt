@@ -1,0 +1,50 @@
+﻿# #86 health frame (docs/health-plan.md): hospitals, lazarettos, medical schools, pest houses (bp_public_type_health;
+# aqueduct systems are food types and left to the food account). The account is generated (bp_generated_frames.txt, tools/gen-frame-accounts.py); the rank
+# (bp_public_rank: room under 0.6 disease resistance, x2 with a disease present, life types +1) and the policy gate
+# (no resistance type at 0.6 or more, no pest house without a disease) were there before; here: the health hooks.
+
+# Location: test record (#86 measure, var bp_debug_health) when first a candidate: its disease resistance and whether a
+# disease is present then.
+bp_health_seen_rec = {
+	set_variable = { name = bp_hl_seen_res value = intrinsic_disease_resistance }
+	set_variable = { name = bp_hl_seen_dis value = 0 }
+	if = { limit = { has_any_disease_present = yes } set_variable = { name = bp_hl_seen_dis value = 1 } }
+}
+
+# Location of a health pick (bp_hl_log_paid, bp_hl_log_t set): the log line and the test record.
+bp_health_pick_rec = {
+	set_variable = { name = bp_hl_log_res value = intrinsic_disease_resistance }
+	set_variable = { name = bp_hl_log_dis value = 0 }
+	if = { limit = { has_any_disease_present = yes } set_variable = { name = bp_hl_log_dis value = 1 } }
+	debug_log = "BP|health_pick|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[THIS.Var('bp_hl_log_t').GetBuildingType.GetNameWithNoTooltip]|paid=[THIS.Var('bp_hl_log_paid').GetValue]|res=[THIS.Var('bp_hl_log_res').GetValue]|dis=[THIS.Var('bp_hl_log_dis').GetValue]"
+	if = {
+		limit = { root = { exists = var:bp_debug_health } NOT = { exists = var:bp_hl_pick_m } }
+		set_variable = { name = bp_hl_pick_m value = root.var:bp_hl_mi }
+		set_variable = { name = bp_hl_pick_res value = intrinsic_disease_resistance }
+	}
+	remove_variable = bp_hl_log_res
+	remove_variable = bp_hl_log_dis
+}
+
+# #86 (frames-plan「100% の割り振り」): the frames' shares (base, education, food, health, faith #89) add up to at most
+# bp_api_frame_cap of the month's pool, so the profit share (what they leave) never goes to 0. Over the cap every
+# frame's deposit is scaled down by the same factor (bp_frame_scale). Root: the player country; before the deposits.
+bp_frame_scale_set = {
+	set_local_variable = { name = bp_fs_sum value = 0 }
+	if = { limit = { exists = var:bp_api_base_share var:bp_api_base_share > 0 } change_local_variable = { name = bp_fs_sum add = var:bp_api_base_share } }
+	if = { limit = { exists = var:bp_api_edu_share var:bp_api_edu_share > 0 } change_local_variable = { name = bp_fs_sum add = var:bp_api_edu_share } }
+	if = { limit = { exists = var:bp_api_food_share var:bp_api_food_share > 0 } change_local_variable = { name = bp_fs_sum add = var:bp_api_food_share } }
+	if = { limit = { exists = var:bp_api_health_share var:bp_api_health_share > 0 } change_local_variable = { name = bp_fs_sum add = var:bp_api_health_share } }
+	if = { limit = { exists = var:bp_api_faith_share var:bp_api_faith_share > 0 } change_local_variable = { name = bp_fs_sum add = var:bp_api_faith_share } }
+	# Only while the court asks for money: otherwise its share is nobody's, and the others keep all of theirs.
+	if = { limit = { bp_court_saves = yes } change_local_variable = { name = bp_fs_sum add = var:bp_api_court_share } }
+	set_variable = { name = bp_frame_scale value = 1 }
+	if = {
+		limit = { exists = var:bp_api_frame_cap local_var:bp_fs_sum > var:bp_api_frame_cap }
+		set_variable = { name = bp_frame_scale value = { value = var:bp_api_frame_cap divide = local_var:bp_fs_sum } }
+		# Only over the cap, once a month at most: logged without the debug switch, like the accounts' lines.
+		set_variable = { name = bp_fs_log_sum value = local_var:bp_fs_sum }
+		debug_log = "BP|frame_cap|[GetDateString]|sum=[THIS.Var('bp_fs_log_sum').GetValue]|cap=[THIS.Var('bp_api_frame_cap').GetValue]|scale=[THIS.Var('bp_frame_scale').GetValue]|pool=[THIS.Var('bp_pool').GetValue]|long=[THIS.Var('bp_phase_long').GetValue]"
+		remove_variable = bp_fs_log_sum
+	}
+}

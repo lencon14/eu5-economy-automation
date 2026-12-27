@@ -1,0 +1,54 @@
+﻿# Generated from vanilla goods definitions. Do not edit.
+# Root: goods. Return reference price and normalized construction priority.
+# The written price serves only when the game gives none (#373). The priority cannot be read in script.
+bp_supply_good_params = {
+	set_local_variable = { name = bp_s_default value = 0 }
+	set_local_variable = { name = bp_s_priority value = 0 }
+	if = {
+		limit = { OR = { this = goods:clay this = goods:sand } }
+		set_local_variable = { name = bp_s_default value = 0.5 }
+	}
+	if = {
+		limit = { OR = { this = goods:fish this = goods:fruit this = goods:legumes this = goods:maize this = goods:masonry this = goods:medicaments this = goods:millet this = goods:olives this = goods:potato this = goods:pottery this = goods:rice this = goods:stone this = goods:wheat this = goods:wild_game } }
+		set_local_variable = { name = bp_s_default value = 1 }
+	}
+	if = {
+		limit = { OR = { this = goods:livestock this = goods:lumber } }
+		set_local_variable = { name = bp_s_default value = 1.5 }
+	}
+	if = {
+		limit = { OR = { this = goods:beer this = goods:beeswax this = goods:coal this = goods:fiber_crops this = goods:fur this = goods:lead this = goods:paper this = goods:saltpeter this = goods:tar this = goods:tin this = goods:wine } }
+		set_local_variable = { name = bp_s_default value = 2 }
+	}
+	if = {
+		limit = { OR = { this = goods:incense this = goods:liquor this = goods:wool } }
+		set_local_variable = { name = bp_s_default value = 2.5 }
+	}
+	if = {
+		limit = { OR = { this = goods:alum this = goods:books this = goods:camels this = goods:cloth this = goods:coffee this = goods:copper this = goods:cotton this = goods:firearms this = goods:furniture this = goods:glass this = goods:horses this = goods:iron this = goods:leather this = goods:mercury this = goods:naval_supplies this = goods:porcelain this = goods:slaves_goods this = goods:sugar this = goods:tea this = goods:tobacco this = goods:tools this = goods:weaponry } }
+		set_local_variable = { name = bp_s_default value = 3 }
+	}
+	if = {
+		limit = { OR = { this = goods:amber this = goods:cannons this = goods:cocoa this = goods:dyes this = goods:gems this = goods:ivory this = goods:pearls this = goods:salt this = goods:silk } }
+		set_local_variable = { name = bp_s_default value = 4 }
+	}
+	if = {
+		limit = { OR = { this = goods:chili this = goods:cloves this = goods:elephants this = goods:jewelry this = goods:lacquerware this = goods:marble this = goods:pepper this = goods:saffron this = goods:steel } }
+		set_local_variable = { name = bp_s_default value = 5 }
+	}
+	if = {
+		limit = { OR = { this = goods:fine_cloth this = goods:silver } }
+		set_local_variable = { name = bp_s_default value = 6 }
+	}
+	if = {
+		limit = { OR = { this = goods:goods_gold } }
+		set_local_variable = { name = bp_s_default value = 8 }
+	}
+	bp_good_price_read = yes
+	if = { limit = { local_var:bp_gp_price > 0 } set_local_variable = { name = bp_s_default value = local_var:bp_gp_price } }
+	if = { limit = { this = goods:clay } set_local_variable = { name = bp_s_priority value = 0.55 } }
+	if = { limit = { this = goods:iron } set_local_variable = { name = bp_s_priority value = 0.55 } }
+	if = { limit = { this = goods:lumber } set_local_variable = { name = bp_s_priority value = 0.55 } }
+	if = { limit = { this = goods:masonry } set_local_variable = { name = bp_s_priority value = 1.0 } }
+	if = { limit = { this = goods:stone } set_local_variable = { name = bp_s_priority value = 0.55 } }
+}

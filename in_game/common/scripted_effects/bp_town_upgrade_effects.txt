@@ -1,0 +1,28 @@
+﻿# Native upgrade advice only. No script effect for a legal upgrade exists.
+# Never emulate with revocation or another grant, never spend PI here.
+bp_tr_upgrade_reset = {
+	clear_variable_list = bp_tr_upgrade_ind_sites
+	clear_variable_list = bp_tr_upgrade_market_sites
+	set_variable = { name = bp_tr_upgrade_ind_best_score value = 0 }
+	set_variable = { name = bp_tr_upgrade_market_best_score value = 0 }
+}
+bp_tr_score_market_upgrade = {
+	set_local_variable = { name = bp_tr_upgrade_gain value = { value = 1 subtract = market_access min = 0 max = local_var:bp_tr_upgrade_access } }
+	set_local_variable = { name = bp_tr_upgrade_value value = { value = local_var:bp_tr_upgrade_gain multiply = location_potential_tax_base } }
+	if = {
+		limit = { local_var:bp_tr_upgrade_gain > 0 local_var:bp_tr_upgrade_value >= 0.5 }
+		scope:bp_country = {
+			if = {
+				limit = { local_var:bp_tr_upgrade_value > var:bp_tr_upgrade_market_best_score }
+				set_variable = { name = bp_tr_upgrade_market_best_score value = local_var:bp_tr_upgrade_value }
+				set_variable = { name = bp_tr_upgrade_market_best_site value = scope:target }
+				set_variable = { name = bp_tr_upgrade_market_best_type value = scope:bp_tr_type }
+				set_variable = { name = bp_tr_upgrade_market_best_old value = scope:bp_tr_old_type }
+			}
+		}
+	}
+}
+bp_tr_upgrade_recommendations = {
+	if = { limit = { var:bp_tr_upgrade_ind_best_score > 0 } add_to_variable_list = { name = bp_tr_upgrade_ind_sites target = var:bp_tr_upgrade_ind_best_site } }
+	if = { limit = { var:bp_tr_upgrade_market_best_score > 0 } add_to_variable_list = { name = bp_tr_upgrade_market_sites target = var:bp_tr_upgrade_market_best_site } }
+}

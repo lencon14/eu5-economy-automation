@@ -1,0 +1,499 @@
+﻿# What a ship is worth in the running game (#371). Another mod can change a type, add one or take one away, and script
+# cannot read a type's strength. bp_generated_naval_designs.txt knows the game's own types by the game's own names. What
+# is measured or quoted here wins over it, and is dropped again as soon as it agrees.
+# On the country, by unit type: bp_nv_ship_map (measured strength), bp_nv_price_map (last quote, only one far from the
+# list). bp_nv_types_new: types the generated file does not know.
+
+# Ship, scope:bp_nv_c, at the end of bp_nv_ship_stats. bp_nv_named: the strength by the game's names, 0 for a new type.
+bp_nv_ship_live = {
+	set_local_variable = { name = bp_nv_strange value = 0 }
+	set_local_variable = { name = bp_nv_named value = local_var:bp_nv_power }
+	# Every type of the generated file uses sailors, so this one is not in it.
+	if = {
+		limit = { local_var:bp_nv_ship_drain <= 0 }
+		set_local_variable = { name = bp_nv_strange value = 1 }
+		set_local_variable = { name = bp_nv_named value = 0 }
+		type = { bp_nv_ship_guess = yes }
+	}
+	if = {
+		limit = { scope:bp_nv_c = { has_variable_map = bp_nv_ship_map } }
+		type = { save_scope_as = bp_nv_t }
+		scope:bp_nv_c = {
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_nv_ship_map KEY = scope:bp_nv_t } }
+				set_local_variable = { name = bp_nv_power value = "variable_map(bp_nv_ship_map|scope:bp_nv_t)" }
+			}
+		}
+	}
+}
+
+# Ship, scope:bp_nv_c, right after bp_nv_ship_stats. Keeps the list of new types true: a version of the MOD that knows a
+# type takes it off again.
+bp_nv_note_type = {
+	if = {
+		limit = { OR = { local_var:bp_nv_strange = 1 scope:bp_nv_c = { has_variable_list = bp_nv_types_new } } }
+		type = { save_scope_as = bp_nv_t }
+		scope:bp_nv_c = {
+			if = {
+				limit = { NAND = { has_variable_list = bp_nv_types_new is_target_in_variable_list = { name = bp_nv_types_new target = scope:bp_nv_t } } }
+				if = {
+					limit = { local_var:bp_nv_strange = 1 }
+					add_to_variable_list = { name = bp_nv_types_new target = scope:bp_nv_t }
+					bp_nv_log_type = { HOW = 0 FORCE = bp_nv_power }
+				}
+			}
+			else_if = {
+				limit = { local_var:bp_nv_strange = 0 }
+				remove_list_variable = { name = bp_nv_types_new target = scope:bp_nv_t }
+			}
+		}
+	}
+}
+
+# Country = scope:bp_nv_c. Once a year the ships of the whole world, for types nobody of ours has built yet. The long list
+# of types runs once for each type, not for each ship.
+bp_nv_look_world = {
+	if = {
+		limit = { NOT = { exists = var:bp_nv_world_seen } }
+		set_variable = { name = bp_nv_world_seen value = 1 days = 365 }
+		clear_variable_list = bp_nv_types_seen
+		every_country = {
+			every_navy = {
+				every_sub_unit = {
+					type = { save_scope_as = bp_nv_t }
+					# Asked in the body, ship by ship: the ones before it count already.
+					if = {
+						limit = { scope:bp_nv_c = { NAND = { has_variable_list = bp_nv_types_seen is_target_in_variable_list = { name = bp_nv_types_seen target = scope:bp_nv_t } } } }
+						scope:bp_nv_c = { add_to_variable_list = { name = bp_nv_types_seen target = scope:bp_nv_t } }
+						bp_nv_ship_stats = yes
+						bp_nv_note_type = yes
+					}
+				}
+			}
+		}
+		clear_variable_list = bp_nv_types_seen
+	}
+}
+
+# Country = scope:bp_nv_c, in bp_nv_designs after the choice of each class. The parameters name its variables.
+bp_nv_design_live = {
+	set_local_variable = { name = bp_nv_best_power value = 0 }
+	set_local_variable = { name = bp_nv_no_standard value = 1 }
+	if = {
+		limit = { exists = var:$TYPE$ }
+		set_local_variable = { name = bp_nv_no_standard value = 0 }
+		var:$TYPE$ = { save_scope_as = bp_nv_t }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_nv_ship_map KEY = scope:bp_nv_t } }
+			set_variable = { name = $POWER$ value = "variable_map(bp_nv_ship_map|scope:bp_nv_t)" }
+		}
+		set_local_variable = { name = bp_nv_best_power value = var:$POWER$ }
+	}
+	# A new type only when it was measured to be stronger. A guess is enough where the game's own list has nothing to build.
+	if = {
+		limit = { has_variable_list = bp_nv_types_new }
+		every_in_list = {
+			variable = bp_nv_types_new
+			limit = { unit_category = $CLASS$ }
+			save_scope_as = bp_nv_t
+			bp_nv_ship_guess = yes
+			scope:bp_nv_c = {
+				set_local_variable = { name = bp_nv_measured value = 0 }
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_nv_ship_map KEY = scope:bp_nv_t } }
+					set_local_variable = { name = bp_nv_measured value = 1 }
+					set_local_variable = { name = bp_nv_power value = "variable_map(bp_nv_ship_map|scope:bp_nv_t)" }
+				}
+				if = {
+					limit = {
+						OR = { local_var:bp_nv_measured = 1 local_var:bp_nv_no_standard = 1 }
+						local_var:bp_nv_power > local_var:bp_nv_best_power
+						can_build_unit_type = scope:bp_nv_t
+					}
+					set_local_variable = { name = bp_nv_best_power value = local_var:bp_nv_power }
+					set_variable = { name = $TYPE$ value = scope:bp_nv_t }
+					set_variable = { name = $POWER$ value = local_var:bp_nv_power }
+					set_variable = { name = $CREW$ value = local_var:bp_nv_crew }
+					set_variable = { name = $UPKEEP$ value = local_var:bp_nv_upkeep }
+					set_variable = { name = $BUILD$ value = local_var:bp_nv_build }
+					set_variable = { name = $DRAIN$ value = local_var:bp_nv_ship_drain }
+				}
+			}
+		}
+	}
+	if = {
+		limit = { exists = var:$TYPE$ }
+		# The list price stays known beside a quote that takes its place (bp_nv_note_quote).
+		set_variable = { name = $LIST$ value = var:$BUILD$ }
+		var:$TYPE$ = { save_scope_as = bp_nv_t }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_nv_price_map KEY = scope:bp_nv_t } }
+			set_variable = { name = $BUILD$ value = "variable_map(bp_nv_price_map|scope:bp_nv_t)" }
+		}
+	}
+}
+
+# Country, from bp_nvo_quote: the game asks scope:bp_quote for one ship of scope:bp_type. Kept only when it is off the list
+# price by more than half. The estimate alone uses it; the order itself always asks the game again.
+bp_nv_note_quote = {
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_nv_price_map KEY = scope:bp_type } }
+		remove_from_variable_map = { name = bp_nv_price_map key = scope:bp_type }
+	}
+	set_local_variable = { name = bp_nv_list_price value = 0 }
+	if = {
+		limit = { var:bp_nv_new_kind ?= 1 exists = var:bp_nv_list_light }
+		set_local_variable = { name = bp_nv_list_price value = var:bp_nv_list_light }
+	}
+	else_if = {
+		limit = { var:bp_nv_new_kind ?= 2 exists = var:bp_nv_list_galley }
+		set_local_variable = { name = bp_nv_list_price value = var:bp_nv_list_galley }
+	}
+	else_if = {
+		limit = { var:bp_nv_new_kind ?= 3 exists = var:bp_nv_list_heavy }
+		set_local_variable = { name = bp_nv_list_price value = var:bp_nv_list_heavy }
+	}
+	# A dear one soon runs out: with it no ship may be worth building, so no port would be asked again, and a passing rise
+	# would end the buying. By the list price the port is asked anew. A cheap one never holds an order back.
+	if = {
+		limit = { local_var:bp_nv_list_price > 0 scope:bp_quote > { value = local_var:bp_nv_list_price multiply = 1.5 } }
+		add_to_variable_map = { name = bp_nv_price_map key = scope:bp_type value = scope:bp_quote days = 100 }
+	}
+	else_if = {
+		limit = { local_var:bp_nv_list_price > 0 scope:bp_quote < { value = local_var:bp_nv_list_price multiply = 0.5 } }
+		add_to_variable_map = { name = bp_nv_price_map key = scope:bp_type value = scope:bp_quote days = 1095 }
+	}
+}
+
+# Country, in bp_nv_read_fleets, on its local sums over the fleets whose sailors were read: what the game takes, and what
+# the list says. bp_nv_drain_ratio corrects the estimate for a new ship when another mod changed it. The unchanged game took
+# 0.59 to 0.86 of the list in the records (Japan 1378 to 1382, the Ottomans 1500): the list stays the careful side there.
+bp_nv_read_drain = {
+	bp_nvr_clock = yes
+	set_local_variable = { name = bp_nv_ratio_now value = 1 }
+	if = {
+		limit = { local_var:bp_nv_table_drain > 0 }
+		# Each fleet was charged up to one person too many (bp_nv_report_cost).
+		set_local_variable = { name = bp_nv_real_drain value = { value = local_var:bp_nv_read_fleet_n multiply = -0.0005 add = local_var:bp_nv_read_drain_sum } }
+		if = {
+			limit = { local_var:bp_nv_real_drain > { value = local_var:bp_nv_table_drain multiply = 1.25 add = { value = local_var:bp_nv_read_fleet_n multiply = 0.0005 } } }
+			set_local_variable = { name = bp_nv_ratio_now value = { value = local_var:bp_nv_real_drain divide = local_var:bp_nv_table_drain } }
+		}
+		# A lower setting of the navy's maintenance can take less too. That passes, so it does not count.
+		else_if = {
+			limit = {
+				navy_maintenance > 0
+				local_var:bp_nv_read_drain_sum < { value = local_var:bp_nv_table_drain multiply = 0.4 multiply = navy_maintenance }
+			}
+			set_local_variable = { name = bp_nv_ratio_now value = { value = local_var:bp_nv_real_drain divide = local_var:bp_nv_table_drain divide = navy_maintenance min = 0.05 } }
+		}
+	}
+	# Not from a single month: ships move between fleets and the setting changes between two readings.
+	set_variable = { name = bp_nv_drain_ratio value = 1 }
+	if = {
+		limit = { local_var:bp_nv_ratio_now = 1 }
+		bp_drop_setting = { V = bp_nv_drain_off }
+	}
+	else_if = {
+		limit = { exists = var:bp_nv_drain_off }
+		if = {
+			limit = { local_var:bp_nvr_now > var:bp_nv_drain_off }
+			set_variable = { name = bp_nv_drain_ratio value = local_var:bp_nv_ratio_now }
+		}
+	}
+	else = { set_variable = { name = bp_nv_drain_off value = local_var:bp_nvr_now } }
+}
+
+# Sea zone, scope:bp_nv_c, in the first plan of a month, once bp_nv_here is read. What the presence gained over exactly one
+# start of a month, with the decay taken off: bp_nv_got.
+bp_nv_zone_gain = {
+	bp_drop_setting = { V = bp_nv_got }
+	set_local_variable = { name = bp_nv_month_before value = { value = local_var:bp_nvr_now subtract = 1 } }
+	if = {
+		limit = {
+			exists = var:bp_nv_was exists = var:bp_nv_was_month
+			# Two players can look at the same zone.
+			var:bp_nv_was_of ?= scope:bp_nv_c
+			var:bp_nv_was_month = local_var:bp_nv_month_before
+		}
+		set_variable = {
+			name = bp_nv_got
+			value = { value = scope:bp_nv_c.var:bp_nv_decay subtract = 1 multiply = var:bp_nv_was add = var:bp_nv_here }
+			days = 20
+		}
+	}
+	set_variable = { name = bp_nv_was value = var:bp_nv_here days = 62 }
+	set_variable = { name = bp_nv_was_month value = local_var:bp_nvr_now days = 62 }
+	set_variable = { name = bp_nv_was_of value = scope:bp_nv_c days = 62 }
+}
+
+# Fleet. Counts it for its sea. The game adds a fleet at sea to its whole province (GN-148, GN-208).
+bp_nv_count_navy = {
+	if = {
+		limit = { num_subunits > 0 unit_location ?= { is_land = no exists = var:bp_nv_head } }
+		unit_location.var:bp_nv_head = {
+			if = { limit = { NOT = { exists = var:bp_nv_navies } } set_variable = { name = bp_nv_navies value = 0 days = 2 } }
+			change_variable = { name = bp_nv_navies add = 1 }
+		}
+	}
+}
+
+# Country = scope:bp_nv_c, in the first plan of a month, after bp_nv_zone_gain on its zones. Measures the ships of a fleet by
+# what they gave to a sea where no other fleet counts for this country. It takes two months in a row that agree.
+bp_nv_measure = {
+	if = {
+		# The fleets have to be where they were when the game added them up, just before the plan of the 1st (GN-207).
+		limit = { current_day <= 1 has_variable_list = bp_nv_zones has_variable_list = bp_nv_seas }
+		bp_nvr_clock = yes
+		# These all add to this country's presence (GN-210).
+		every_navy = { bp_nv_count_navy = yes }
+		every_subject_or_below = { every_navy = { bp_nv_count_navy = yes } }
+		overlord ?= { every_navy = { bp_nv_count_navy = yes } }
+		# With no fleet there it is what ports, buildings and the rest give. Kept with what the ports were then.
+		every_in_list = {
+			variable = bp_nv_zones
+			limit = {
+				exists = var:bp_nv_got exists = var:bp_nv_ports_all exists = var:bp_nv_ports_add
+				var:bp_nv_here > 0 var:bp_nv_here < 100
+				exists = var:bp_nv_head NOT = { exists = var:bp_nv_head.var:bp_nv_navies }
+				NOT = { area = { any_privateer_in_area = { always = yes } } }
+			}
+			set_variable = { name = bp_nv_calm value = var:bp_nv_got days = 730 }
+			set_variable = { name = bp_nv_calm_of value = scope:bp_nv_c days = 730 }
+			set_variable = { name = bp_nv_calm_add value = var:bp_nv_ports_add days = 730 }
+			set_variable = { name = bp_nv_calm_all value = var:bp_nv_ports_all days = 730 }
+			set_variable = { name = bp_nv_calm_factor value = scope:bp_nv_c.var:bp_nv_factor days = 730 }
+		}
+		if = {
+			limit = { has_variable_list = bp_nv_fleets }
+			every_in_list = {
+				variable = bp_nv_fleets
+				limit = {
+					owner ?= scope:bp_nv_c bp_nv_fleet_lent = yes is_moving = no in_combat = no
+					exists = var:bp_nv_f_power var:bp_nv_f_power > 0 exists = var:bp_nv_f_output var:bp_nv_f_output > 0
+					unit_location ?= { is_land = no exists = var:bp_nv_head }
+				}
+				bp_nv_measure_fleet = yes
+			}
+		}
+		every_in_list = { variable = bp_nv_seas bp_drop_setting = { V = bp_nv_navies } }
+	}
+}
+
+# Fleet standing at sea, scope:bp_nv_c. bp_nv_m_why, for the log: 0 used, 1 first month, 2 another fleet counts there too,
+# 3 levies or mercenaries, 4 privateers, 5 open sea, 6 no zone to read, 7 the zones disagree, 8 one zone is too little,
+# 9 its admiral may not have arrived.
+bp_nv_measure_fleet = {
+	unit_location = {
+		save_scope_as = bp_nv_m_place
+		var:bp_nv_head = { save_scope_as = bp_nv_m_sea }
+	}
+	set_local_variable = { name = bp_nv_m_why value = 6 }
+	set_local_variable = { name = bp_nv_m_n value = 0 }
+	set_local_variable = { name = bp_nv_m_sum value = 0 }
+	set_local_variable = { name = bp_nv_m_low value = 1000 }
+	set_local_variable = { name = bp_nv_m_high value = -1000 }
+	set_local_variable = { name = bp_nv_m_total value = 0 }
+	set_local_variable = { name = bp_nv_m_ratio value = 0 }
+	set_local_variable = { name = bp_nv_m_bare value = 0 }
+	set_local_variable = { name = bp_nv_m_new value = 0 }
+	if = { limit = { exists = var:bp_nv_f_new } set_local_variable = { name = bp_nv_m_new value = var:bp_nv_f_new } }
+	if = {
+		limit = { NOT = { scope:bp_nv_m_sea.var:bp_nv_navies ?= 1 } }
+		set_local_variable = { name = bp_nv_m_why value = 2 }
+	}
+	else_if = {
+		limit = { any_sub_unit = { OR = { is_levy = yes is_mercenary = yes } } }
+		set_local_variable = { name = bp_nv_m_why value = 3 }
+	}
+	else_if = {
+		limit = { scope:bp_nv_m_place = { area = { any_privateer_in_area = { always = yes } } } }
+		set_local_variable = { name = bp_nv_m_why value = 4 }
+	}
+	# What the game divides by where no zone touches land is not known.
+	else_if = {
+		limit = {
+			scope:bp_nv_m_sea = {
+				OR = {
+					NOT = { exists = var:bp_nv_div }
+					province_definition = { NOT = { any_location_in_province_definition = { is_coastal = yes } } }
+				}
+			}
+		}
+		set_local_variable = { name = bp_nv_m_why value = 5 }
+	}
+	else = {
+		scope:bp_nv_m_sea = {
+			province_definition = {
+				every_location_in_province_definition = {
+					limit = {
+						var:bp_nv_seen ?= scope:bp_nv_c exists = var:bp_nv_got exists = var:bp_nv_here var:bp_nv_here < 100
+						exists = var:bp_nv_ports_all exists = var:bp_nv_ports_add
+						OR = {
+							# Without a port nothing but fleets adds to a zone.
+							var:bp_nv_ports_all <= 0
+							AND = {
+								exists = var:bp_nv_calm var:bp_nv_calm_of ?= scope:bp_nv_c
+								var:bp_nv_calm_add ?= var:bp_nv_ports_add
+								var:bp_nv_calm_all ?= var:bp_nv_ports_all
+								var:bp_nv_calm_factor ?= scope:bp_nv_c.var:bp_nv_factor
+							}
+						}
+					}
+					set_local_variable = { name = bp_nv_m_gain value = var:bp_nv_got }
+					if = {
+						limit = { var:bp_nv_ports_all > 0 }
+						change_local_variable = { name = bp_nv_m_gain subtract = var:bp_nv_calm }
+					}
+					change_local_variable = { name = bp_nv_m_n add = 1 }
+					change_local_variable = { name = bp_nv_m_sum add = local_var:bp_nv_m_gain }
+					if = { limit = { local_var:bp_nv_m_gain < local_var:bp_nv_m_low } set_local_variable = { name = bp_nv_m_low value = local_var:bp_nv_m_gain } }
+					if = { limit = { local_var:bp_nv_m_gain > local_var:bp_nv_m_high } set_local_variable = { name = bp_nv_m_high value = local_var:bp_nv_m_gain } }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_nv_m_n > 0 }
+			set_local_variable = { name = bp_nv_m_why value = 7 }
+			if = {
+				limit = { local_var:bp_nv_m_low > 0.01 local_var:bp_nv_m_high <= { value = local_var:bp_nv_m_low multiply = 1.05 } }
+				# The strength of all its ships: every zone gets it, times the fleet's own modifiers, divided by bp_nv_div.
+				set_local_variable = {
+					name = bp_nv_m_total
+					value = {
+						value = local_var:bp_nv_m_sum divide = local_var:bp_nv_m_n
+						multiply = scope:bp_nv_m_sea.var:bp_nv_div multiply = var:bp_nv_f_power divide = var:bp_nv_f_output
+					}
+				}
+				# With new types in it the others are taken as known, and the rest is theirs.
+				if = {
+					limit = { local_var:bp_nv_m_new > 0 }
+					set_local_variable = {
+						name = bp_nv_m_ratio
+						value = { value = local_var:bp_nv_m_total subtract = var:bp_nv_f_power add = local_var:bp_nv_m_new divide = local_var:bp_nv_m_new }
+					}
+				}
+				else = { set_local_variable = { name = bp_nv_m_ratio value = { value = local_var:bp_nv_m_total divide = var:bp_nv_f_power } } }
+				# The same if the admiral has not arrived.
+				if = {
+					limit = { exists = var:bp_nv_f_bare var:bp_nv_f_bare > 0 }
+					set_local_variable = { name = bp_nv_m_bare value = { value = local_var:bp_nv_m_total multiply = var:bp_nv_f_output divide = var:bp_nv_f_bare } }
+					if = {
+						limit = { local_var:bp_nv_m_new > 0 }
+						set_local_variable = {
+							name = bp_nv_m_bare
+							value = { value = local_var:bp_nv_m_bare subtract = var:bp_nv_f_power add = local_var:bp_nv_m_new divide = local_var:bp_nv_m_new }
+						}
+					}
+					else = { change_local_variable = { name = bp_nv_m_bare divide = var:bp_nv_f_power } }
+				}
+			}
+		}
+	}
+	if = {
+		limit = { local_var:bp_nv_m_ratio > 0 }
+		set_local_variable = { name = bp_nv_m_why value = 1 }
+		set_local_variable = { name = bp_nv_month_before value = { value = local_var:bp_nvr_now subtract = 1 } }
+		if = {
+			limit = {
+				exists = var:bp_nv_f_try var:bp_nv_f_try_month ?= local_var:bp_nv_month_before
+				var:bp_nv_f_try_size ?= num_subunits var:bp_nv_f_try_power ?= var:bp_nv_f_power
+				local_var:bp_nv_m_ratio >= { value = var:bp_nv_f_try multiply = 0.95 }
+				local_var:bp_nv_m_ratio <= { value = var:bp_nv_f_try multiply = 1.05 }
+			}
+			# On his way the admiral makes ships look weak, by the same share every month. So where he matters nothing is learned while
+			# he is new, nor from known ships that are worth just what is reckoned with if he is not there yet.
+			if = {
+				limit = {
+					local_var:bp_nv_m_bare > { value = local_var:bp_nv_m_ratio multiply = 1.05 }
+					OR = {
+						exists = var:bp_nv_f_leader_new
+						AND = { local_var:bp_nv_m_new <= 0 local_var:bp_nv_m_bare >= 0.95 local_var:bp_nv_m_bare <= 1.05 }
+					}
+				}
+				set_local_variable = { name = bp_nv_m_why value = 9 }
+			}
+			else = { bp_nv_learn_ships = yes }
+		}
+		set_variable = { name = bp_nv_f_try value = local_var:bp_nv_m_ratio days = 70 }
+		set_variable = { name = bp_nv_f_try_month value = local_var:bp_nvr_now days = 70 }
+		set_variable = { name = bp_nv_f_try_size value = num_subunits days = 70 }
+		set_variable = { name = bp_nv_f_try_power value = var:bp_nv_f_power days = 70 }
+	}
+	else = {
+		bp_drop_setting = { V = bp_nv_f_try }
+		bp_drop_setting = { V = bp_nv_f_try_month }
+		bp_drop_setting = { V = bp_nv_f_try_size }
+		bp_drop_setting = { V = bp_nv_f_try_power }
+	}
+	if = {
+		limit = { scope:bp_nv_c = { exists = var:bp_debug } }
+		set_variable = { name = bp_nv_log_sea value = scope:bp_nv_m_sea days = 1 }
+		set_variable = { name = bp_nv_log_n value = local_var:bp_nv_m_n days = 1 }
+		set_variable = { name = bp_nv_log_gain value = 0 days = 1 }
+		if = { limit = { local_var:bp_nv_m_n > 0 } set_variable = { name = bp_nv_log_gain value = { value = local_var:bp_nv_m_sum divide = local_var:bp_nv_m_n } days = 1 } }
+		set_variable = { name = bp_nv_log_total value = local_var:bp_nv_m_total days = 1 }
+		set_variable = { name = bp_nv_log_ratio value = local_var:bp_nv_m_ratio days = 1 }
+		set_variable = { name = bp_nv_log_why value = local_var:bp_nv_m_why days = 1 }
+		debug_log = "BP|nv_measure|[GetDateString]|fleet=[THIS.GetUnit.GetID]|sea=[THIS.Var('bp_nv_log_sea').GetLocation.GetKey]|zones=[THIS.Var('bp_nv_log_n').GetValue]|g=[THIS.Var('bp_nv_log_gain').GetValue|5]|total=[THIS.Var('bp_nv_log_total').GetValue|5]|ratio=[THIS.Var('bp_nv_log_ratio').GetValue|5]|why=[THIS.Var('bp_nv_log_why').GetValue]"
+	}
+}
+
+# Fleet, scope:bp_nv_c, local bp_nv_m_ratio: measured strength for each point of strength used so far.
+bp_nv_learn_ships = {
+	set_local_variable = { name = bp_nv_m_why value = 0 }
+	scope:bp_nv_c = { clear_variable_list = bp_nv_types_done }
+	every_sub_unit = {
+		bp_nv_ship_stats = yes
+		type = { save_scope_as = bp_nv_t }
+		# Each type once: the next ship of it would already read the new strength.
+		if = {
+			limit = {
+				OR = { local_var:bp_nv_m_new <= 0 local_var:bp_nv_strange = 1 }
+				scope:bp_nv_c = { NAND = { has_variable_list = bp_nv_types_done is_target_in_variable_list = { name = bp_nv_types_done target = scope:bp_nv_t } } }
+			}
+			set_local_variable = { name = bp_nv_m_each value = { value = local_var:bp_nv_power multiply = local_var:bp_nv_m_ratio } }
+			scope:bp_nv_c = {
+				add_to_variable_list = { name = bp_nv_types_done target = scope:bp_nv_t }
+				# The game's own name is right.
+				if = {
+					limit = {
+						local_var:bp_nv_strange = 0
+						local_var:bp_nv_m_each >= { value = local_var:bp_nv_named multiply = 0.95 }
+						local_var:bp_nv_m_each <= { value = local_var:bp_nv_named multiply = 1.05 }
+					}
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_nv_ship_map KEY = scope:bp_nv_t } }
+						remove_from_variable_map = { name = bp_nv_ship_map key = scope:bp_nv_t }
+						bp_nv_log_type = { HOW = 2 FORCE = bp_nv_named }
+					}
+				}
+				# Against the game's own name two zones have to agree: a new building can raise a single one.
+				else_if = {
+					limit = { local_var:bp_nv_strange = 0 local_var:bp_nv_m_n < 2 }
+					set_local_variable = { name = bp_nv_m_why value = 8 }
+				}
+				else = {
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_nv_ship_map KEY = scope:bp_nv_t } }
+						remove_from_variable_map = { name = bp_nv_ship_map key = scope:bp_nv_t }
+					}
+					add_to_variable_map = { name = bp_nv_ship_map key = scope:bp_nv_t value = local_var:bp_nv_m_each days = 3650 }
+					bp_nv_log_type = { HOW = 1 FORCE = bp_nv_m_each }
+				}
+			}
+		}
+	}
+	scope:bp_nv_c = { clear_variable_list = bp_nv_types_done }
+}
+
+# Country, scope:bp_nv_t the type, FORCE the local variable with its strength. HOW: 0 guessed, 1 measured, 2 the game's name is right.
+bp_nv_log_type = {
+	if = {
+		limit = { exists = var:bp_debug }
+		set_variable = { name = bp_nv_log_ship value = scope:bp_nv_t days = 1 }
+		set_variable = { name = bp_nv_log_force value = local_var:$FORCE$ days = 1 }
+		set_variable = { name = bp_nv_log_how value = $HOW$ days = 1 }
+		debug_log = "BP|nv_type|[GetDateString]|type=[THIS.Var('bp_nv_log_ship').GetUnitType.GetNameWithNoTooltip]|strength=[THIS.Var('bp_nv_log_force').GetValue|5]|how=[THIS.Var('bp_nv_log_how').GetValue]"
+	}
+}

@@ -1,0 +1,71 @@
+﻿# Build Planner: the way to open the settings window, from the Decisions tab (Economy). It replaced the
+# bottom-right button, which sat on the map mode buttons at some resolutions (user, 2026-12-09).
+# The decision only asks; gui/bp_ui_window.gui opens the window and clears the request.
+bp_open_settings = {
+	decision_category = economy_decisions
+	hide_repeatable_tag = yes
+
+	potential = {
+		is_human = yes
+		# With Court Automation in the game bp_open_both stands here instead.
+		NOT = { exists = var:bp_court_here }
+	}
+
+	allow = {
+		always = yes
+	}
+
+	ai_will_do = {
+		value = 0
+	}
+
+	option = {
+		name = bp_open_settings.a
+		ai_chance = { value = 0 }
+		effect = {
+			# Hidden: for a tooltip the game only pretends to run it, and what one line sets is not there for the next (T386: errors in the log).
+			hidden_effect = {
+				bp_settings_init = yes
+				bp_ui_collect_types = yes
+				# #95 (review 3, D #11): the market rows of the window, also made here: the monthly pulse makes them only
+				# while the mod is on, so the first month and an off mod showed none or old ones.
+				bp_mt_list_markets = { LIST = bp_ui_markets }
+				set_variable = { name = bp_ui_window_request value = 1 days = 30 }
+			}
+		}
+	}
+}
+
+# With Court Automation in the game (docs/court-plan.md): one decision for both MODs, for the window that has a page of each.
+# That MOD hides its own decision while this one is here (bp_ui_here).
+bp_open_both = {
+	decision_category = economy_decisions
+	hide_repeatable_tag = yes
+
+	potential = {
+		is_human = yes
+		exists = var:bp_court_here
+	}
+
+	allow = {
+		always = yes
+	}
+
+	ai_will_do = {
+		value = 0
+	}
+
+	option = {
+		name = bp_open_both.a
+		ai_chance = { value = 0 }
+		effect = {
+			# Hidden: for a tooltip the game only pretends to run it, and what one line sets is not there for the next (T386: errors in the log).
+			hidden_effect = {
+				bp_settings_init = yes
+				bp_ui_collect_types = yes
+				bp_mt_list_markets = { LIST = bp_ui_markets }
+				set_variable = { name = bp_ui_window_request value = 1 days = 30 }
+			}
+		}
+	}
+}

@@ -1,0 +1,145 @@
+﻿# Root: country; target and bp_tr_type are saved scopes.
+bp_tr_family_legal = {
+	OR = {
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:market_charter }
+			scope:target = {
+				NOR = {
+					has_town_rights = town_rights_type:staple_port
+					has_town_rights = town_rights_type:royal_staple_rights
+					has_town_rights = town_rights_type:free_town_charter
+				}
+			}
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:market_charter }
+				NOT = { has_town_rights = town_rights_type:royal_market_rights }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_market_rights }
+			has_advance = town_rights_enable
+			scope:target = {
+				NOR = {
+					has_town_rights = town_rights_type:staple_port
+					has_town_rights = town_rights_type:royal_staple_rights
+					has_town_rights = town_rights_type:free_town_charter
+				}
+			}
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:royal_market_rights }
+				NOT = { has_town_rights = town_rights_type:market_charter }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:mining_charter }
+			scope:target = {
+				custom_tooltip = {
+					text = mining_charter_rgo_tt
+					OR = {
+						is_mining_rgo = yes
+						AND = {
+							is_port = no
+							raw_material = goods:salt
+						}
+					}
+				}
+				NOR = {
+					has_town_rights = town_rights_type:scandinavian_bergslag_privileges
+					has_town_rights = town_rights_type:upper_bergregal
+					has_town_rights = town_rights_type:lower_bergregal
+					has_town_rights = town_rights_type:novo_brdo_charter
+				}
+			}
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:mining_charter }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:plantation_charter }
+			is_subject = yes
+			subject_type = subject_type:colonial_nation
+			scope:target = {
+				custom_tooltip = {
+					text = plantation_charter_rgo_tt
+					OR = {
+						raw_material = goods:cotton
+						raw_material = goods:sugar
+						raw_material = goods:tobacco
+						raw_material = goods:saffron
+						raw_material = goods:pepper
+						raw_material = goods:cloves
+						raw_material = goods:chili
+					}
+				}
+			}
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:plantation_charter }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:granary_town }
+			scope:target = {
+				NOT = {
+					has_town_rights = town_rights_type:imperial_breadbasket_rights
+				}
+			}
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:granary_town }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:studium_privileges }
+			scope:target = {
+				custom_tooltip = {
+					text = studium_privileges_rank_tt
+					OR = {
+						location_rank = location_rank:city
+						location_rank = location_rank:megalopolis
+					}
+				}
+			}
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:studium_privileges }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:staple_port }
+			scope:target = {
+				is_port = yes
+				NOR = {
+					has_town_rights = town_rights_type:market_charter
+					has_town_rights = town_rights_type:royal_market_rights
+					has_town_rights = town_rights_type:free_town_charter
+				}
+			}
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:staple_port }
+				NOT = { has_town_rights = town_rights_type:royal_staple_rights }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_staple_rights }
+			has_advance = town_rights_enable
+			scope:target = {
+				is_port = yes
+				NOR = {
+					has_town_rights = town_rights_type:market_charter
+					has_town_rights = town_rights_type:royal_market_rights
+					has_town_rights = town_rights_type:free_town_charter
+				}
+			}
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:royal_staple_rights }
+				NOT = { has_town_rights = town_rights_type:staple_port }
+			}
+		}
+	}
+}

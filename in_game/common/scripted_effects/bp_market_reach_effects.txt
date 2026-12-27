@@ -1,0 +1,1053 @@
+﻿# What a market centre at another place would give (#363): the loss of access from any place outwards, the market every place
+# would go to, and what the country's own places gain. The game shows neither before the move. One look at a time.
+#
+# The formula, read in eu5.exe 1.4.10: docs/research/market-edge-engine-static-1.4.10-2026-12-24.md (the cost of a step) and
+# docs/research/market-attraction-engine-static-1.4.10-2026-12-24.md (which market a place goes to). The same count without
+# the game: tools/market_map.py. How sure each part is: docs/market-plan.md.
+#
+# Who uses it: bp_cycle_market_look (bp_long_effects.txt), for a move (bp_market_move_effects.txt) and for a new market (bp_market_new_effects.txt).
+#
+# How to use it. Root and scope: the player country, all the way. loss = access at a centre (1) - access, before local_market_access.
+#  1. bp_mr_open                      saves scope:bp_mr_c, empties the table of a look before.
+#  2. bp_mr_take = { U = 1 } on every place of the market that goes away (a move); bp_mr_take = { U = 0 } on the places a new
+#     market starts from. Then bp_mr_around: three rings around them, more around a small market. The table is now the list bp_mr_all.
+#  3. bp_mr_ask_rivers: the window bp_market_river.gui writes the river neighbours onto the places while the game runs on. In
+#     the next month bp_mr_rivers_ready = yes (trigger) says it is done. Without it the look works with a wider margin.
+#  4. bp_mr_places, bp_mr_steps: the values of the places, the cost of every step between two of them, set right by the
+#     access the game has today. var:bp_mr_mode says how the rivers are known: 2 neighbours and direction, 1 neighbours, 0 neither.
+#  5. For every centre of the list bp_mr_cen but the one that goes away, saved as scope:bp_mr_src: bp_mr_market. A place then
+#     knows the two markets that stay and attract it most.
+#  6. For every town to weigh, saved as scope:bp_mr_src: bp_mr_town. It gives, on the country:
+#       bp_mr_gain   the sum over the own places that change market or access: tax base x control x (access then - now)
+#       bp_mr_base   the same sum with today's access       bp_mr_n   the land places the new market would have
+#     and on every place bp_mr_fc (its centre then), bp_mr_fl (its loss then); on the own places that count also bp_mr_ea (the
+#     access then). bp_mr_w = tax base x control, bp_mr_ac = the access now: a look that counts only some places sums them itself.
+#  7. bp_mr_clear: everything goes. Always, also when the look is given up.
+# Between two of these steps a month may pass: the table stays on the places. It is good for 135 days from step 4 on (var:bp_mr_fresh
+# on the country), four monthly steps; after that, or when a centre near it came or went, clear and begin again. Once var:bp_mr_early is
+# gone (70 days) the caller ends the look in one go: the MOD's monthly round may come late, 60 days after the last. bp_mr_work on the
+# country counts the work done in statements (about 500,000 a second), so that the caller can stop for the month; the caller sets it
+# to 0 before the month's first step and drops it after the last.
+#
+# On a place: bp_mr_u 1 = its market goes away or it has none; bp_mr_x the loss today, bp_mr_kn 1 = known exactly; bp_mr_mk its
+# centre; bp_mr_md local_market_access; bp_mr_mt the terrain; bp_mr_d the loss in the flood under way, bp_mr_in its last ring;
+# bp_mr_ba / _bl / _bc attraction, loss and centre of the best market that stays, bp_mr_sa / _so / _sc of the second; bp_mr_ca / _cl
+# of the town weighed. Maps by neighbour: bp_mr_ec the cost of the step, bp_mr_rb the cost before road and river, only where a
+# river runs along the step. Lists: bp_mr_rl the river neighbours (bp_mr_rr = they were read). bp_rv_no: bp_generated_river.txt.
+
+# Scope: country.
+bp_mr_open = {
+	bp_mr_clear = yes
+	save_scope_as = bp_mr_c
+	set_variable = { name = bp_mr_on value = 1 }
+	if = { limit = { NOT = { exists = var:bp_mr_work } } set_variable = { name = bp_mr_work value = 0 } }
+}
+
+# Scope: location. The market never enters an impassable place; corridors (is_ownable = no) are ordinary land (GM-95).
+bp_mr_take = {
+	if = {
+		limit = { is_passable = yes NOT = { has_variable = bp_mr_u } }
+		set_variable = { name = bp_mr_u value = $U$ }
+		save_scope_as = bp_mr_t
+		scope:bp_mr_c = {
+			add_to_variable_list = { name = bp_mr_all target = scope:bp_mr_t }
+			add_to_variable_list = { name = bp_mr_ln target = scope:bp_mr_t }
+		}
+	}
+}
+
+# Scope: country. The next ring takes the place of the last one.
+bp_mr_next_ring = {
+	clear_variable_list = bp_mr_lq
+	every_in_list = {
+		variable = bp_mr_ln
+		save_scope_as = bp_mr_t
+		scope:bp_mr_c = { add_to_variable_list = { name = bp_mr_lq target = scope:bp_mr_t } }
+	}
+	clear_variable_list = bp_mr_ln
+}
+
+# Three rings: what a centre pulls over from the markets around. A small market needs more: its new centre may stand at its edge and
+# reach further out than that.
+bp_mr_around = {
+	bp_mr_widen = { N = 3 }
+	while = {
+		count = 5
+		if = { limit = { var:bp_mr_size < 250 } bp_mr_widen = { N = 1 } }
+	}
+	clear_variable_list = bp_mr_ln
+}
+# The last ring stays in bp_mr_ln for the next call.
+bp_mr_widen = {
+	save_scope_as = bp_mr_c
+	while = {
+		count = $N$
+		bp_mr_next_ring = yes
+		every_in_list = {
+			variable = bp_mr_lq
+			every_neighbor_location = {
+				limit = { NOT = { has_variable = bp_mr_u } }
+				bp_mr_take = { U = 0 }
+			}
+		}
+	}
+	clear_variable_list = bp_mr_lq
+	set_variable = { name = bp_mr_size value = 0 }
+	every_in_list = {
+		variable = bp_mr_all
+		scope:bp_mr_c = { change_variable = { name = bp_mr_size add = 1 } }
+	}
+	change_variable = { name = bp_mr_work add = { value = var:bp_mr_size multiply = 18 } }
+}
+
+# The rows of the window. has_river = no on seven places of the map that hold only the first pixel of a river; the other end of
+# the step is read for them.
+bp_mr_ask_rivers = {
+	save_scope_as = bp_mr_c
+	set_variable = { name = bp_mr_calls value = 0 }
+	set_variable = { name = bp_mr_bad value = 0 }
+	set_variable = { name = bp_mr_asked value = 0 }
+	every_in_list = {
+		variable = bp_mr_all
+		limit = { has_river = yes }
+		save_scope_as = bp_mr_t
+		set_variable = { name = bp_mr_rr value = 1 }
+		scope:bp_mr_c = {
+			add_to_variable_list = { name = bp_mr_rows target = scope:bp_mr_t }
+			change_variable = { name = bp_mr_asked add = 1 }
+		}
+	}
+	if = { limit = { exists = var:bp_mr_asked var:bp_mr_asked > 0 } set_variable = { name = bp_mr_ask value = 1 } }
+	else = { set_variable = { name = bp_mr_read value = 1 } }
+}
+
+# Scope: country; scope:bp_mr_ra, scope:bp_mr_rb: the window says a river runs from one to the other. The engine fills one shared
+# list for every call of its function, so a pair that is not two neighbours shows that lists were mixed up (bp_mr_bad).
+bp_mr_river_pair = {
+	if = {
+		limit = { exists = var:bp_mr_ask exists = scope:bp_mr_ra exists = scope:bp_mr_rb scope:bp_mr_ra = { has_variable = bp_mr_rr } }
+		change_variable = { name = bp_mr_calls add = 1 }
+		if = {
+			limit = { scope:bp_mr_ra = { any_neighbor_location = { this = scope:bp_mr_rb } } }
+			scope:bp_mr_ra = {
+				if = {
+					limit = { NOT = { has_variable_list = bp_mr_rl } }
+					add_to_variable_list = { name = bp_mr_rl target = scope:bp_mr_rb }
+				}
+				else_if = {
+					limit = { NOT = { is_target_in_variable_list = { name = bp_mr_rl target = scope:bp_mr_rb } } }
+					add_to_variable_list = { name = bp_mr_rl target = scope:bp_mr_rb }
+				}
+			}
+		}
+		else = { change_variable = { name = bp_mr_bad add = 1 } }
+	}
+}
+# Scope: country. The window is through.
+bp_mr_rivers_done = {
+	if = {
+		limit = { exists = var:bp_mr_ask }
+		remove_variable = bp_mr_ask
+		clear_variable_list = bp_mr_rows
+		set_variable = { name = bp_mr_read value = 1 }
+	}
+}
+
+# Scope: country. The game's rules (bp_live_rules_market.txt) once into local variables bp_mr_k_*, which every effect called from here on reads.
+# The steps, and the lines between which a measured river step counts as down, up or neither.
+bp_mr_step_rules = {
+	set_local_variable = { name = bp_mr_k_land value = bp_lrm_land }
+	set_local_variable = { name = bp_mr_k_shore value = bp_lrm_shore }
+	set_local_variable = { name = bp_mr_k_open value = bp_lrm_open }
+	set_local_variable = { name = bp_mr_k_coast value = bp_lrm_coast }
+	set_local_variable = { name = bp_mr_k_noport value = bp_lrm_no_port }
+	set_local_variable = { name = bp_mr_k_port value = bp_lrm_port }
+	set_local_variable = { name = bp_mr_k_down value = bp_lrm_down }
+	set_local_variable = { name = bp_mr_k_up value = bp_lrm_up }
+	# The direction is not known: the mean of both. Nor whether the river runs along the step: up, down or no river.
+	set_local_variable = { name = bp_mr_k_mean value = { value = local_var:bp_mr_k_down add = local_var:bp_mr_k_up multiply = 0.5 } }
+	set_local_variable = { name = bp_mr_k_mix value = { value = local_var:bp_mr_k_down add = local_var:bp_mr_k_up add = 1 divide = 3 } }
+	set_local_variable = { name = bp_mr_k_down_lo value = { value = local_var:bp_mr_k_down subtract = 0.02 } }
+	set_local_variable = { name = bp_mr_k_down_hi value = { value = local_var:bp_mr_k_down add = 0.02 } }
+	set_local_variable = { name = bp_mr_k_down_end value = { value = local_var:bp_mr_k_down add = 0.05 } }
+	set_local_variable = { name = bp_mr_k_up_from value = { value = local_var:bp_mr_k_up subtract = 0.05 } }
+	set_local_variable = { name = bp_mr_k_up_end value = { value = local_var:bp_mr_k_up add = 0.05 } }
+}
+# The access at the centre and what draws a place to a market.
+bp_mr_pull_rules = {
+	set_local_variable = { name = bp_mr_k_base value = bp_lrm_base }
+	set_local_variable = { name = bp_mr_k_prov value = bp_lrm_province }
+	set_local_variable = { name = bp_mr_k_area value = bp_lrm_area }
+	set_local_variable = { name = bp_mr_k_reg value = bp_lrm_region }
+	set_local_variable = { name = bp_mr_k_sub value = bp_lrm_subcontinent }
+	set_local_variable = { name = bp_mr_k_cont value = bp_lrm_continent }
+	# 1: more than the area counts (0 in the unchanged game).
+	set_local_variable = { name = bp_mr_k_far value = 0 }
+	if = { limit = { NAND = { local_var:bp_mr_k_reg = 0 local_var:bp_mr_k_sub = 0 local_var:bp_mr_k_cont = 0 } } set_local_variable = { name = bp_mr_k_far value = 1 } }
+	set_local_variable = { name = bp_mr_k_lang value = bp_lrm_place_language }
+	set_local_variable = { name = bp_mr_k_fam value = bp_lrm_place_family }
+	set_local_variable = { name = bp_mr_k_olang value = bp_lrm_owner_language }
+	set_local_variable = { name = bp_mr_k_ofam value = bp_lrm_owner_family }
+	set_local_variable = { name = bp_mr_k_power value = bp_lrm_language_power }
+	set_local_variable = { name = bp_mr_k_patch value = bp_lrm_patch }
+	set_local_variable = { name = bp_mr_k_second value = bp_lrm_second }
+}
+
+# Scope: country. The values of every place of the table, and the centres they belong to (list bp_mr_cen).
+bp_mr_places = {
+	save_scope_as = bp_mr_c
+	set_local_variable = { name = bp_mr_k_base value = bp_lrm_base }
+	set_variable = { name = bp_mr_fresh value = 1 days = 135 }
+	set_variable = { name = bp_mr_early value = 1 days = 70 }
+	set_variable = { name = bp_mr_tab value = 1 }
+	every_in_list = {
+		variable = bp_mr_all
+		save_scope_as = bp_mr_a
+		set_variable = { name = bp_mr_md value = modifier:local_market_access }
+		set_variable = { name = bp_mr_ac value = market_access }
+		set_variable = { name = bp_mr_x value = { value = local_var:bp_mr_k_base subtract = market_access add = var:bp_mr_md min = 0 max = local_var:bp_mr_k_base } }
+		# movement_cost of common/topography + common/vegetation (1.4.10); script cannot read them. Water has no vegetation: 1.
+		set_variable = { name = bp_mr_mt value = 1 }
+		if = { limit = { topography = mountains } set_variable = { name = bp_mr_mt value = 2 } }
+		else_if = { limit = { OR = { topography = hills topography = wetlands } } set_variable = { name = bp_mr_mt value = 1.5 } }
+		else_if = { limit = { topography = plateau } set_variable = { name = bp_mr_mt value = 1.25 } }
+		else_if = { limit = { topography = narrows } set_variable = { name = bp_mr_mt value = 1.2 } }
+		if = { limit = { is_land = yes vegetation = jungle } change_variable = { name = bp_mr_mt add = 2 } }
+		else_if = { limit = { is_land = yes vegetation = forest } change_variable = { name = bp_mr_mt add = 1.5 } }
+		else_if = { limit = { is_land = yes vegetation = woods } change_variable = { name = bp_mr_mt add = 1.25 } }
+		else_if = { limit = { is_land = yes OR = { vegetation = farmland vegetation = desert } } change_variable = { name = bp_mr_mt add = 1.1 } }
+		else = { change_variable = { name = bp_mr_mt add = 1 } }
+		# Exact only where the game did not cut the access at 0 or 1.
+		set_variable = { name = bp_mr_kn value = 0 }
+		if = { limit = { is_market_center = yes } set_variable = { name = bp_mr_kn value = 1 } set_variable = { name = bp_mr_x value = 0 } }
+		else_if = { limit = { market_access > 0 market_access < 1 } set_variable = { name = bp_mr_kn value = 1 } }
+		set_variable = { name = bp_mr_mk value = scope:bp_mr_a }
+		if = {
+			limit = { exists = market }
+			market = { location = { save_scope_as = bp_mr_k } }
+			set_variable = { name = bp_mr_mk value = scope:bp_mr_k }
+			if = {
+				limit = { scope:bp_mr_k = { NOT = { has_variable = bp_mr_ce } } }
+				scope:bp_mr_k = { set_variable = { name = bp_mr_ce value = 1 } }
+				scope:bp_mr_c = { add_to_variable_list = { name = bp_mr_cen target = scope:bp_mr_k } }
+			}
+		}
+		else = { set_variable = { name = bp_mr_u value = 1 } }
+		set_variable = { name = bp_mr_w value = 0 }
+		if = { limit = { owner ?= scope:bp_mr_c } set_variable = { name = bp_mr_w value = { value = location_potential_tax_base multiply = local_control } } }
+		set_variable = { name = bp_mr_d value = 9 }
+		set_variable = { name = bp_mr_in value = 0 }
+		set_variable = { name = bp_mr_ba value = -999 }
+		set_variable = { name = bp_mr_bl value = local_var:bp_mr_k_base }
+		set_variable = { name = bp_mr_bc value = scope:bp_mr_a }
+		set_variable = { name = bp_mr_sa value = -999 }
+		set_variable = { name = bp_mr_so value = local_var:bp_mr_k_base }
+		set_variable = { name = bp_mr_sc value = scope:bp_mr_a }
+		set_variable = { name = bp_mr_ca value = -999 }
+		set_variable = { name = bp_mr_cl value = local_var:bp_mr_k_base }
+	}
+	change_variable = { name = bp_mr_work add = { value = var:bp_mr_size multiply = 45 } }
+}
+
+# Scope: country. The cost of every step of the table, both ways: 0.005 (bp_lrm_land) x (0.2 x straight line x mean terrain) x the factor of
+# road, river or water. Every pair once (bp_mr_dn marks the places that are done).
+bp_mr_steps = {
+	save_scope_as = bp_mr_c
+	bp_mr_step_rules = yes
+	set_local_variable = { name = bp_mr_sq value = 0 }
+	set_local_variable = { name = bp_mr_dist value = 0 }
+	set_local_variable = { name = bp_mr_dd value = 0 }
+	set_local_variable = { name = bp_mr_e value = 0 }
+	set_local_variable = { name = bp_mr_f value = 1 }
+	set_local_variable = { name = bp_mr_r value = 0 }
+	# 2: the window has written the neighbours, none of them wrong, and none are missing: only four of the 11,755 river places of the map
+	# have no neighbour along their river, so more of them in one table are rows the window never read.
+	set_local_variable = { name = bp_mr_n value = 0 }
+	every_in_list = {
+		variable = bp_mr_all
+		limit = { has_variable = bp_mr_rr NOT = { has_variable_list = bp_mr_rl } }
+		change_local_variable = { name = bp_mr_n add = 1 }
+	}
+	set_variable = { name = bp_mr_mode value = 0 }
+	if = {
+		limit = {
+			exists = var:bp_mr_read
+			exists = var:bp_mr_bad
+			exists = var:bp_mr_asked
+			var:bp_mr_bad = 0
+			local_var:bp_mr_n <= { value = var:bp_mr_asked multiply = 0.02 add = 1 }
+		}
+		set_variable = { name = bp_mr_mode value = 2 }
+	}
+	every_in_list = {
+		variable = bp_mr_all
+		save_scope_as = bp_mr_a
+		set_variable = { name = bp_mr_dn value = 1 }
+		every_neighbor_location = {
+			limit = { has_variable = bp_mr_u NOT = { has_variable = bp_mr_dn } }
+			save_scope_as = bp_mr_b
+			# distance_to is the straight line only where no port lies between (GS-117): else the square root by hand (Newton).
+			set_local_variable = { name = bp_mr_sq value = "scope:bp_mr_a.distance_to_squared(scope:bp_mr_b)" }
+			set_local_variable = { name = bp_mr_dist value = 0 }
+			if = { limit = { is_land = yes scope:bp_mr_a = { is_land = yes } } set_local_variable = { name = bp_mr_dist value = "scope:bp_mr_a.distance_to(scope:bp_mr_b)" } }
+			set_local_variable = { name = bp_mr_dd value = { value = local_var:bp_mr_dist multiply = local_var:bp_mr_dist subtract = local_var:bp_mr_sq } }
+			if = {
+				limit = {
+					OR = {
+						local_var:bp_mr_dd > { value = local_var:bp_mr_sq multiply = 0.01 }
+						local_var:bp_mr_dd < { value = local_var:bp_mr_sq multiply = -0.01 }
+					}
+				}
+				set_local_variable = { name = bp_mr_dist value = { value = local_var:bp_mr_sq divide = 40 add = 10 } }
+				while = {
+					count = 6
+					set_local_variable = { name = bp_mr_dist value = { value = local_var:bp_mr_sq divide = local_var:bp_mr_dist add = local_var:bp_mr_dist multiply = 0.5 } }
+				}
+			}
+			set_local_variable = { name = bp_mr_r value = 0 }
+			set_local_variable = { name = bp_mr_f value = 1 }
+			if = {
+				limit = { is_land = yes scope:bp_mr_a = { is_land = yes } }
+				set_local_variable = { name = bp_mr_e value = { value = var:bp_mr_mt add = scope:bp_mr_a.var:bp_mr_mt multiply = local_var:bp_mr_dist multiply = local_var:bp_mr_k_land } }
+				if = {
+					limit = { has_road_to = scope:bp_mr_a }
+					set_local_variable = { name = bp_mr_f value = 0.9 }
+					if = { limit = { has_road_of_type_to = { target = scope:bp_mr_a type = road_type:railroad } } set_local_variable = { name = bp_mr_f value = 0.6 } }
+					else_if = { limit = { has_road_of_type_to = { target = scope:bp_mr_a type = road_type:modern_road } } set_local_variable = { name = bp_mr_f value = 0.7 } }
+					else_if = { limit = { has_road_of_type_to = { target = scope:bp_mr_a type = road_type:paved_road } } set_local_variable = { name = bp_mr_f value = 0.8 } }
+				}
+				if = {
+					limit = { scope:bp_mr_c.var:bp_mr_mode = 0 has_river = yes scope:bp_mr_a = { has_river = yes } }
+					set_local_variable = { name = bp_mr_r value = 1 }
+				}
+			}
+			else_if = {
+				limit = { is_land = no scope:bp_mr_a = { is_land = no } }
+				# Both next to a coast, or else open sea.
+				set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_open }
+				if = { limit = { is_coastal = yes scope:bp_mr_a = { is_coastal = yes } } set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_coast } }
+				set_local_variable = { name = bp_mr_e value = { value = var:bp_mr_mt add = scope:bp_mr_a.var:bp_mr_mt multiply = local_var:bp_mr_dist multiply = local_var:bp_mr_k_land multiply = local_var:bp_mr_f } }
+				set_local_variable = { name = bp_mr_f value = 1 }
+			}
+			else = {
+				# Land and water: half, without the terrain, and 0.1 without a port on that water, or up to 0.02 with one. Any port will
+				# do for a lake; land with no owner has none.
+				set_local_variable = { name = bp_mr_dd value = local_var:bp_mr_k_noport }
+				if = {
+					limit = { is_land = yes }
+					scope:bp_mr_b = { save_scope_as = bp_mr_g }
+					scope:bp_mr_a = { save_scope_as = bp_mr_h }
+				}
+				else = {
+					scope:bp_mr_a = { save_scope_as = bp_mr_g }
+					scope:bp_mr_b = { save_scope_as = bp_mr_h }
+				}
+				scope:bp_mr_g = {
+					if = {
+						limit = {
+							exists = owner
+							is_port = yes
+							OR = {
+								sea_zone ?= scope:bp_mr_h
+								scope:bp_mr_h = { OR = { topography = lakes topography = high_lakes topography = salt_pans } }
+							}
+						}
+						set_local_variable = { name = bp_mr_dd value = { value = 1 subtract = modifier:harbor_suitability multiply = local_var:bp_mr_k_port min = 0 } }
+					}
+				}
+				set_local_variable = { name = bp_mr_e value = { value = local_var:bp_mr_dist multiply = local_var:bp_mr_k_shore add = local_var:bp_mr_dd } }
+			}
+			# A river runs along the step when either end has the other in its list.
+			if = {
+				limit = {
+					scope:bp_mr_c.var:bp_mr_mode = 2
+					OR = {
+						AND = { has_variable_list = bp_mr_rl is_target_in_variable_list = { name = bp_mr_rl target = scope:bp_mr_a } }
+						scope:bp_mr_a = { has_variable_list = bp_mr_rl is_target_in_variable_list = { name = bp_mr_rl target = scope:bp_mr_b } }
+					}
+				}
+				set_local_variable = { name = bp_mr_r value = 1 }
+			}
+			if = {
+				limit = { local_var:bp_mr_r = 1 }
+				add_to_variable_map = { name = bp_mr_rb key = scope:bp_mr_a value = local_var:bp_mr_e }
+				scope:bp_mr_a = { add_to_variable_map = { name = bp_mr_rb key = scope:bp_mr_b value = local_var:bp_mr_e } }
+			}
+			set_local_variable = { name = bp_mr_e value = { value = local_var:bp_mr_e multiply = local_var:bp_mr_f min = 0.0001 } }
+			add_to_variable_map = { name = bp_mr_ec key = scope:bp_mr_a value = local_var:bp_mr_e }
+			scope:bp_mr_a = { add_to_variable_map = { name = bp_mr_ec key = scope:bp_mr_b value = local_var:bp_mr_e } }
+		}
+	}
+	bp_mr_rivers = yes
+	bp_mr_correct = yes
+	change_variable = { name = bp_mr_work add = { value = var:bp_mr_size multiply = 165 } }
+}
+
+# Scope: country, from bp_mr_steps. The factor of the river steps: 0.5 down, 0.9 up (bp_lrm_down, bp_lrm_up), the lower of river and road. The direction comes from the
+# numbers of the map (bp_generated_river.txt). If the map is another one they may be wrong: more than 2% of the steps without a number,
+# or more than a tenth of the steps that today's access shows to go up called down, and they are not used (mode 1). Two places with the
+# same number do not count there: a river in a loop has them on the right map too.
+bp_mr_rivers = {
+	if = {
+		limit = { var:bp_mr_mode = 2 }
+		every_in_list = {
+			variable = bp_mr_all
+			limit = { has_variable_map = bp_mr_rb }
+			region ?= {
+				save_scope_as = bp_mr_g
+				scope:bp_mr_c = {
+					if = {
+						limit = { NAND = { has_variable_list = bp_mr_reg is_target_in_variable_list = { name = bp_mr_reg target = scope:bp_mr_g } } }
+						add_to_variable_list = { name = bp_mr_reg target = scope:bp_mr_g }
+					}
+				}
+			}
+		}
+		if = {
+			limit = { has_variable_list = bp_mr_reg }
+			every_in_list = {
+				variable = bp_mr_reg
+				save_scope_as = bp_mr_g
+				bp_rv_write = { R = bp_mr_g }
+			}
+		}
+		set_local_variable = { name = bp_mr_n value = 0 }
+		set_local_variable = { name = bp_mr_no value = 0 }
+		set_local_variable = { name = bp_mr_up value = 0 }
+		set_local_variable = { name = bp_mr_wr value = 0 }
+		every_in_list = {
+			variable = bp_mr_all
+			limit = { has_variable_map = bp_mr_rb }
+			save_scope_as = bp_mr_a
+			every_neighbor_location = {
+				limit = { has_variable = bp_mr_u bp_map_has_key = { MAP = bp_mr_rb KEY = scope:bp_mr_a } }
+				save_scope_as = bp_mr_b
+				if = {
+					limit = { is_land = yes scope:bp_mr_a = { is_land = yes } }
+					change_local_variable = { name = bp_mr_n add = 1 }
+					if = {
+						limit = { OR = { NOT = { has_variable = bp_rv_no } scope:bp_mr_a = { NOT = { has_variable = bp_rv_no } } } }
+						change_local_variable = { name = bp_mr_no add = 1 }
+					}
+					# Between 0.55 and 0.95 of the plain cost apart (well over the way down, up to the way up): it must be the way up.
+					else_if = {
+						limit = {
+							var:bp_mr_kn = 1
+							scope:bp_mr_a.var:bp_mr_kn = 1
+							var:bp_mr_mk = scope:bp_mr_a.var:bp_mr_mk
+							NOT = { has_road_to = scope:bp_mr_a }
+							var:bp_mr_x > { value = "scope:bp_mr_a.variable_map(bp_mr_rb|scope:bp_mr_b)" multiply = local_var:bp_mr_k_down_end add = scope:bp_mr_a.var:bp_mr_x }
+							var:bp_mr_x < { value = "scope:bp_mr_a.variable_map(bp_mr_rb|scope:bp_mr_b)" multiply = local_var:bp_mr_k_up_end add = scope:bp_mr_a.var:bp_mr_x }
+						}
+						change_local_variable = { name = bp_mr_up add = 1 }
+						if = { limit = { var:bp_rv_no < scope:bp_mr_a.var:bp_rv_no } change_local_variable = { name = bp_mr_wr add = 1 } }
+					}
+				}
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					local_var:bp_mr_no > { value = local_var:bp_mr_n multiply = 0.02 }
+					AND = { local_var:bp_mr_up >= 10 local_var:bp_mr_wr > { value = local_var:bp_mr_up multiply = 0.1 } }
+				}
+			}
+			set_variable = { name = bp_mr_mode value = 1 }
+		}
+	}
+	set_local_variable = { name = bp_mr_e value = 0 }
+	set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_mix }
+	if = { limit = { var:bp_mr_mode = 1 } set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_mean } }
+	every_in_list = {
+		variable = bp_mr_all
+		limit = { has_variable_map = bp_mr_rb }
+		save_scope_as = bp_mr_a
+		every_neighbor_location = {
+			limit = { has_variable = bp_mr_u bp_map_has_key = { MAP = bp_mr_rb KEY = scope:bp_mr_a } }
+			save_scope_as = bp_mr_b
+			if = {
+				limit = { scope:bp_mr_c.var:bp_mr_mode = 2 }
+				set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_up }
+				# The sea has no number: always down to it, up from it.
+				if = { limit = { NOT = { has_variable = bp_rv_no } } if = { limit = { is_land = no } set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_down } } else = { set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_mean } } }
+				else_if = { limit = { scope:bp_mr_a = { NOT = { has_variable = bp_rv_no } } } if = { limit = { scope:bp_mr_a = { is_land = yes } } set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_mean } } }
+				else_if = { limit = { var:bp_rv_no <= scope:bp_mr_a.var:bp_rv_no } set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_down } }
+			}
+			set_local_variable = { name = bp_mr_e value = { value = "scope:bp_mr_a.variable_map(bp_mr_rb|scope:bp_mr_b)" multiply = local_var:bp_mr_f } }
+			if = {
+				limit = { local_var:bp_mr_e < "scope:bp_mr_a.variable_map(bp_mr_ec|scope:bp_mr_b)" }
+				bp_mr_step_is = { A = bp_mr_a B = bp_mr_b }
+			}
+		}
+	}
+	# The numbers go at once: they are read from the map file again for the next look.
+	if = {
+		limit = { has_variable_list = bp_mr_reg }
+		every_in_list = {
+			variable = bp_mr_reg
+			every_location_in_region = { limit = { has_variable = bp_rv_no } remove_variable = bp_rv_no }
+		}
+		clear_variable_list = bp_mr_reg
+	}
+}
+
+# Any scope. The step from scope:$A$ to scope:$B$ costs local bp_mr_e. A key is taken out before it is written again.
+bp_mr_step_is = {
+	scope:$A$ = {
+		remove_from_variable_map = { name = bp_mr_ec key = scope:$B$ }
+		add_to_variable_map = { name = bp_mr_ec key = scope:$B$ value = local_var:bp_mr_e }
+	}
+}
+
+# Scope: country, from bp_mr_steps. Today's access sets the steps right: no step inside a market is cheaper than the difference of its ends, and a river
+# step the access came over costs exactly that.
+bp_mr_correct = {
+	set_local_variable = { name = bp_mr_best value = 9 }
+	set_local_variable = { name = bp_mr_e value = 0 }
+	set_local_variable = { name = bp_mr_dif value = 0 }
+	set_local_variable = { name = bp_mr_v value = 0 }
+	set_local_variable = { name = bp_mr_rat value = 0 }
+	# Up costs about as much as no river at all: only known neighbours along a river tell them apart.
+	if = { limit = { var:bp_mr_mode = 0 local_var:bp_mr_k_up_end > 1 } set_local_variable = { name = bp_mr_k_up_from value = 9 } }
+	every_in_list = {
+		variable = bp_mr_all
+		if = {
+			limit = { var:bp_mr_kn = 1 var:bp_mr_x > 0 }
+			save_scope_as = bp_mr_b
+			set_local_variable = { name = bp_mr_best value = 9 }
+			every_neighbor_location = {
+				limit = { has_variable = bp_mr_u var:bp_mr_kn = 1 var:bp_mr_mk = scope:bp_mr_b.var:bp_mr_mk }
+				save_scope_as = bp_mr_a
+				set_local_variable = { name = bp_mr_e value = "scope:bp_mr_a.variable_map(bp_mr_ec|scope:bp_mr_b)" }
+				set_local_variable = { name = bp_mr_dif value = { value = scope:bp_mr_b.var:bp_mr_x subtract = var:bp_mr_x } }
+				if = {
+					limit = { local_var:bp_mr_dif > { value = local_var:bp_mr_e add = 0.0005 } }
+					set_local_variable = { name = bp_mr_e value = local_var:bp_mr_dif }
+					bp_mr_step_is = { A = bp_mr_a B = bp_mr_b }
+				}
+				set_local_variable = { name = bp_mr_v value = { value = var:bp_mr_x add = local_var:bp_mr_e } }
+				if = {
+					limit = { local_var:bp_mr_v < local_var:bp_mr_best }
+					set_local_variable = { name = bp_mr_best value = local_var:bp_mr_v }
+					save_scope_as = bp_mr_p
+				}
+			}
+			# No neighbour of the market explains the access. The count of a step is off only where the direction of a river is: a river step
+			# that would explain it as the way down is one. (Else the access came through another market, or from outside the table.)
+			if = {
+				limit = { local_var:bp_mr_best > { value = var:bp_mr_x add = 0.002 } has_variable_map = bp_mr_rb }
+				set_local_variable = { name = bp_mr_best value = 9 }
+				every_neighbor_location = {
+					limit = { has_variable = bp_mr_u var:bp_mr_kn = 1 var:bp_mr_mk = scope:bp_mr_b.var:bp_mr_mk bp_map_has_key = { MAP = bp_mr_rb KEY = scope:bp_mr_b } }
+					save_scope_as = bp_mr_a
+					set_local_variable = { name = bp_mr_dif value = { value = scope:bp_mr_b.var:bp_mr_x subtract = var:bp_mr_x } }
+					set_local_variable = { name = bp_mr_rat value = { value = local_var:bp_mr_dif divide = "scope:bp_mr_a.variable_map(bp_mr_rb|scope:bp_mr_b)" } }
+					if = {
+						limit = { local_var:bp_mr_rat > local_var:bp_mr_k_down_lo local_var:bp_mr_rat < local_var:bp_mr_k_down_hi }
+						set_local_variable = { name = bp_mr_e value = local_var:bp_mr_dif }
+						bp_mr_step_is = { A = bp_mr_a B = bp_mr_b }
+						set_local_variable = { name = bp_mr_best value = var:bp_mr_x }
+						scope:bp_mr_a = { save_scope_as = bp_mr_p }
+					}
+				}
+			}
+			if = {
+				limit = { local_var:bp_mr_best < 9 local_var:bp_mr_best <= { value = var:bp_mr_x add = 0.002 } scope:bp_mr_p.var:bp_mr_x < var:bp_mr_x }
+				set_local_variable = { name = bp_mr_dif value = { value = var:bp_mr_x subtract = scope:bp_mr_p.var:bp_mr_x } }
+				# On a river the ratio to the plain cost tells the direction, and so the cost of the way back.
+				if = {
+					limit = {
+						scope:bp_mr_c.var:bp_mr_mode < 2
+						is_land = yes
+						has_variable_map = bp_mr_rb
+						is_key_in_variable_map = { name = bp_mr_rb target = scope:bp_mr_p }
+						NOT = { has_road_to = scope:bp_mr_p }
+					}
+					set_local_variable = { name = bp_mr_rat value = { value = local_var:bp_mr_dif divide = "scope:bp_mr_p.variable_map(bp_mr_rb|scope:bp_mr_b)" } }
+					set_local_variable = { name = bp_mr_v value = local_var:bp_mr_k_up }
+					if = { limit = { local_var:bp_mr_rat >= local_var:bp_mr_k_up_end } set_local_variable = { name = bp_mr_v value = 1 } }
+					else_if = { limit = { local_var:bp_mr_rat >= local_var:bp_mr_k_up_from } set_local_variable = { name = bp_mr_v value = local_var:bp_mr_k_down } }
+					else_if = { limit = { local_var:bp_mr_rat >= local_var:bp_mr_k_down_end } set_local_variable = { name = bp_mr_v value = 0 } }
+					if = {
+						limit = { local_var:bp_mr_v > 0 }
+						set_local_variable = { name = bp_mr_e value = { value = "scope:bp_mr_p.variable_map(bp_mr_rb|scope:bp_mr_b)" multiply = local_var:bp_mr_v } }
+						bp_mr_step_is = { A = bp_mr_b B = bp_mr_p }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Scope: location that is or would be a centre: what it brings to the attraction of its market (bp_mr_tc), and scope:bp_mr_lg, the
+# market's language (local bp_mr_hl = 1: it has one). A new centre: the language of its people, which the market takes from
+# the second month on, and what the buildings that may stand in any town give to a centre only (market_center_modifier with a
+# local_trade_center_power, common/building_types 1.4.10; those of market_buildings.txt stand at a centre only).
+bp_mr_centre = {
+	set_variable = { name = bp_mr_tc value = modifier:local_trade_center_power }
+	if = { limit = { exists = owner } change_variable = { name = bp_mr_tc add = owner.modifier:global_trade_center_power } }
+	set_local_variable = { name = bp_mr_hl value = 0 }
+	set_local_variable = { name = bp_mr_lp value = 0 }
+	if = {
+		limit = { is_market_center = yes }
+		if = {
+			limit = { exists = market.language }
+			market.language = { save_scope_as = bp_mr_lg }
+			set_local_variable = { name = bp_mr_hl value = 1 }
+		}
+	}
+	else = {
+		if = {
+			limit = { exists = dominant_language }
+			dominant_language = { save_scope_as = bp_mr_lg }
+			set_local_variable = { name = bp_mr_hl value = 1 }
+		}
+		if = { limit = { has_building_with_at_least_one_level = city_walls } change_variable = { name = bp_mr_tc add = 0.1 } }
+		if = { limit = { has_building_with_at_least_one_level = theodosian_walls } change_variable = { name = bp_mr_tc add = 0.1 } }
+		if = { limit = { has_building_with_at_least_one_level = al_qaysariyya_market } change_variable = { name = bp_mr_tc add = 0.1 } }
+		if = { limit = { has_building_with_at_least_one_level = porto_pisano } change_variable = { name = bp_mr_tc add = 0.05 } }
+	}
+	if = {
+		limit = { local_var:bp_mr_hl = 1 }
+		set_local_variable = { name = bp_mr_lp value = scope:bp_mr_lg.language_power }
+		# A share of the best language; more than 1 would be a percentage.
+		if = { limit = { local_var:bp_mr_lp > 1 } change_local_variable = { name = bp_mr_lp divide = 100 } }
+		change_variable = { name = bp_mr_tc add = { value = local_var:bp_mr_lp multiply = local_var:bp_mr_k_power } }
+	}
+}
+
+# Scope: location of the table; bp_mr_centre ran on scope:bp_mr_src. local bp_mr_loss: its loss to that centre. Sets local bp_mr_at, the
+# attraction: access, the centre's part, the same province or area, the language, less what trade protection keeps from
+# foreign centres. An owner that has not discovered the centre, or an embargo: -100.
+bp_mr_pull = {
+	save_scope_as = bp_mr_l
+	set_local_variable = { name = bp_mr_at value = { value = local_var:bp_mr_k_base subtract = local_var:bp_mr_loss add = scope:bp_mr_src.var:bp_mr_tc } }
+	# Water has neither the place's own language nor the province and area.
+	if = {
+		limit = { is_land = yes }
+		if = { limit = { province_definition = scope:bp_mr_src.province_definition } change_local_variable = { name = bp_mr_at add = local_var:bp_mr_k_prov } }
+		else_if = { limit = { area = scope:bp_mr_src.area } change_local_variable = { name = bp_mr_at add = local_var:bp_mr_k_area } }
+		else_if = {
+			limit = { local_var:bp_mr_k_far = 1 }
+			if = { limit = { region ?= scope:bp_mr_src.region } change_local_variable = { name = bp_mr_at add = local_var:bp_mr_k_reg } }
+			else_if = { limit = { sub_continent ?= scope:bp_mr_src.sub_continent } change_local_variable = { name = bp_mr_at add = local_var:bp_mr_k_sub } }
+			else_if = { limit = { continent ?= scope:bp_mr_src.continent } change_local_variable = { name = bp_mr_at add = local_var:bp_mr_k_cont } }
+		}
+	}
+	if = {
+		limit = { local_var:bp_mr_hl = 1 }
+		if = { limit = { is_land = yes dominant_language ?= scope:bp_mr_lg } change_local_variable = { name = bp_mr_at add = local_var:bp_mr_k_lang } }
+		else_if = {
+			limit = { is_land = yes exists = scope:bp_mr_lg.language_family dominant_language ?= { language_family ?= scope:bp_mr_lg.language_family } }
+			change_local_variable = { name = bp_mr_at add = local_var:bp_mr_k_fam }
+		}
+		if = { limit = { owner ?= { language ?= scope:bp_mr_lg } } change_local_variable = { name = bp_mr_at add = local_var:bp_mr_k_olang } }
+		else_if = {
+			limit = { exists = scope:bp_mr_lg.language_family owner ?= { language ?= { language_family ?= scope:bp_mr_lg.language_family } } }
+			change_local_variable = { name = bp_mr_at add = local_var:bp_mr_k_ofam }
+		}
+	}
+	if = {
+		limit = { exists = owner exists = scope:bp_mr_src.owner NOT = { owner = scope:bp_mr_src.owner } }
+		if = {
+			limit = { NOT = { owner = { is_subject_of = scope:bp_mr_src.owner } } }
+			set_local_variable = { name = bp_mr_pr value = { value = modifier:local_trade_protection_factor add = owner.modifier:global_trade_protection_factor } }
+			# The relations of 1.4.10 that touch it; the one who gives is its first country. Their 0.2 and 0.15 are in no define.
+			if = {
+				limit = { scope:bp_mr_src.owner = { giving_scripted_relation = { type = relation_type:trade_access target = scope:bp_mr_l.owner } } }
+				set_local_variable = { name = bp_mr_pr value = 0 }
+				change_local_variable = { name = bp_mr_at add = 0.2 }
+			}
+			if = {
+				limit = { owner = { giving_scripted_relation = { type = relation_type:trade_access target = scope:bp_mr_src.owner } } }
+				set_local_variable = { name = bp_mr_pr value = 0 }
+				change_local_variable = { name = bp_mr_at subtract = 0.2 }
+			}
+			if = {
+				limit = { scope:bp_mr_src.owner = { giving_scripted_relation = { type = relation_type:deny_market_access target = scope:bp_mr_l.owner } } }
+				change_local_variable = { name = bp_mr_at add = 0.15 }
+			}
+			if = {
+				limit = { owner = { giving_scripted_relation = { type = relation_type:deny_market_access target = scope:bp_mr_src.owner } } }
+				change_local_variable = { name = bp_mr_at subtract = 0.15 }
+			}
+			change_local_variable = { name = bp_mr_at subtract = local_var:bp_mr_pr }
+		}
+		if = { limit = { scope:bp_mr_src.owner = { is_embargoing = scope:bp_mr_l.owner } } set_local_variable = { name = bp_mr_at value = -100 } }
+	}
+	if = { limit = { exists = owner NOT = { owner = { has_discovered = scope:bp_mr_src } } } set_local_variable = { name = bp_mr_at value = -100 } }
+}
+
+# Scope: country. The flood from the places of bp_mr_lq (their bp_mr_d set, bp_mr_lr holds them too): ring by ring, a place whose loss fell goes
+# again in the next one. Outside the market that goes away no further than where it is 0.5 behind the market a place is in.
+# After it bp_mr_lr lists the places it reached; bp_mr_flood_end puts them back.
+bp_mr_flood = {
+	set_local_variable = { name = bp_mr_go value = 1 }
+	set_local_variable = { name = bp_mr_round value = 0 }
+	set_local_variable = { name = bp_mr_seen value = 0 }
+	set_local_variable = { name = bp_mr_v value = 0 }
+	set_local_variable = { name = bp_mr_nv value = 0 }
+	while = {
+		limit = { local_var:bp_mr_go = 1 }
+		count = 120
+		set_local_variable = { name = bp_mr_go value = 0 }
+		change_local_variable = { name = bp_mr_round add = 1 }
+		every_in_list = {
+			variable = bp_mr_lq
+			limit = {
+				OR = {
+					var:bp_mr_u = 1
+					var:bp_mr_mk = scope:bp_mr_src
+					var:bp_mr_d <= { value = var:bp_mr_x add = 0.5 }
+				}
+			}
+			save_scope_as = bp_mr_a
+			change_local_variable = { name = bp_mr_seen add = 1 }
+			set_local_variable = { name = bp_mr_v value = var:bp_mr_d }
+			every_neighbor_location = {
+				limit = { has_variable = bp_mr_u var:bp_mr_d > local_var:bp_mr_v }
+				save_scope_as = bp_mr_b
+				set_local_variable = { name = bp_mr_nv value = { value = "scope:bp_mr_a.variable_map(bp_mr_ec|scope:bp_mr_b)" add = local_var:bp_mr_v } }
+				if = {
+					limit = { local_var:bp_mr_nv < local_var:bp_mr_k_base local_var:bp_mr_nv < var:bp_mr_d }
+					if = { limit = { var:bp_mr_d >= 9 } scope:bp_mr_c = { add_to_variable_list = { name = bp_mr_lr target = scope:bp_mr_b } } }
+					set_variable = { name = bp_mr_d value = local_var:bp_mr_nv }
+					if = {
+						limit = { var:bp_mr_in < local_var:bp_mr_round }
+						set_variable = { name = bp_mr_in value = local_var:bp_mr_round }
+						scope:bp_mr_c = { add_to_variable_list = { name = bp_mr_ln target = scope:bp_mr_b } }
+						set_local_variable = { name = bp_mr_go value = 1 }
+					}
+				}
+			}
+		}
+		bp_mr_next_ring = yes
+	}
+	clear_variable_list = bp_mr_lq
+	change_variable = { name = bp_mr_work add = { value = local_var:bp_mr_seen multiply = 33 } }
+}
+bp_mr_flood_end = {
+	every_in_list = {
+		variable = bp_mr_lr
+		set_variable = { name = bp_mr_d value = 9 }
+		set_variable = { name = bp_mr_in value = 0 }
+	}
+	clear_variable_list = bp_mr_lr
+}
+
+# Scope: country; scope:bp_mr_src = a centre that stays. Its own places are where they are, with the loss they have; the places that lose
+# their market (bp_mr_u = 1) get it as their best or second best.
+bp_mr_market = {
+	save_scope_as = bp_mr_c
+	bp_mr_pull_rules = yes
+	set_local_variable = { name = bp_mr_loss value = 0 }
+	set_local_variable = { name = bp_mr_at value = 0 }
+	set_local_variable = { name = bp_mr_seeds value = 0 }
+	scope:bp_mr_src = { bp_mr_centre = yes }
+	every_in_list = {
+		variable = bp_mr_all
+		limit = { var:bp_mr_mk = scope:bp_mr_src }
+		set_local_variable = { name = bp_mr_loss value = var:bp_mr_x }
+		bp_mr_pull = yes
+		set_variable = { name = bp_mr_ba value = local_var:bp_mr_at }
+		set_variable = { name = bp_mr_bl value = local_var:bp_mr_loss }
+		set_variable = { name = bp_mr_bc value = scope:bp_mr_src }
+		if = {
+			limit = { local_var:bp_mr_loss < local_var:bp_mr_k_base }
+			set_variable = { name = bp_mr_d value = local_var:bp_mr_loss }
+			scope:bp_mr_c = { add_to_variable_list = { name = bp_mr_lr target = scope:bp_mr_l } }
+			if = {
+				limit = { any_neighbor_location = { has_variable = bp_mr_u NOT = { var:bp_mr_mk = scope:bp_mr_src } } }
+				scope:bp_mr_c = { add_to_variable_list = { name = bp_mr_lq target = scope:bp_mr_l } }
+				change_local_variable = { name = bp_mr_seeds add = 1 }
+			}
+		}
+	}
+	if = {
+		limit = { local_var:bp_mr_seeds > 0 any_in_list = { variable = bp_mr_all var:bp_mr_u = 1 } }
+		bp_mr_flood = yes
+		every_in_list = {
+			variable = bp_mr_lr
+			limit = { var:bp_mr_u = 1 }
+			set_local_variable = { name = bp_mr_loss value = var:bp_mr_d }
+			bp_mr_pull = yes
+			if = {
+				limit = { local_var:bp_mr_at > var:bp_mr_ba }
+				set_variable = { name = bp_mr_sa value = var:bp_mr_ba }
+				set_variable = { name = bp_mr_so value = var:bp_mr_bl }
+				set_variable = { name = bp_mr_sc value = var:bp_mr_bc }
+				set_variable = { name = bp_mr_ba value = local_var:bp_mr_at }
+				set_variable = { name = bp_mr_bl value = local_var:bp_mr_loss }
+				set_variable = { name = bp_mr_bc value = scope:bp_mr_src }
+			}
+			else_if = {
+				limit = { local_var:bp_mr_at > var:bp_mr_sa }
+				set_variable = { name = bp_mr_sa value = local_var:bp_mr_at }
+				set_variable = { name = bp_mr_so value = local_var:bp_mr_loss }
+				set_variable = { name = bp_mr_sc value = scope:bp_mr_src }
+			}
+		}
+	}
+	clear_variable_list = bp_mr_lq
+	bp_mr_flood_end = yes
+	change_variable = { name = bp_mr_work add = { value = var:bp_mr_size multiply = 9 } }
+}
+
+# Scope: country; scope:bp_mr_src = the town that would be a centre. Results: see the head of the file.
+bp_mr_town = {
+	save_scope_as = bp_mr_c
+	bp_mr_pull_rules = yes
+	set_local_variable = { name = bp_mr_loss value = 0 }
+	set_local_variable = { name = bp_mr_at value = 0 }
+	scope:bp_mr_src = {
+		bp_mr_centre = yes
+		set_variable = { name = bp_mr_d value = 0 }
+	}
+	add_to_variable_list = { name = bp_mr_lr target = scope:bp_mr_src }
+	add_to_variable_list = { name = bp_mr_lq target = scope:bp_mr_src }
+	bp_mr_flood = yes
+	every_in_list = {
+		variable = bp_mr_lr
+		set_local_variable = { name = bp_mr_loss value = var:bp_mr_d }
+		bp_mr_pull = yes
+		set_variable = { name = bp_mr_ca value = local_var:bp_mr_at }
+		set_variable = { name = bp_mr_cl value = local_var:bp_mr_loss }
+	}
+	bp_mr_flood_end = yes
+	bp_mr_settle = yes
+}
+
+# Scope: country, after the flood of scope:bp_mr_src. Which market every place goes to, the small patches handed over, and the sum.
+bp_mr_settle = {
+	set_variable = { name = bp_mr_gain value = 0 }
+	set_variable = { name = bp_mr_base value = 0 }
+	set_variable = { name = bp_mr_n value = 0 }
+	set_local_variable = { name = bp_mr_go value = 0 }
+	# A market with access before one without, then the higher attraction; equal: the one the place has. bp_mr_ok: 1 joined to a centre.
+	every_in_list = {
+		variable = bp_mr_all
+		save_scope_as = bp_mr_t
+		set_variable = { name = bp_mr_fc value = var:bp_mr_bc }
+		set_variable = { name = bp_mr_fl value = var:bp_mr_bl }
+		set_variable = { name = bp_mr_ok value = 0 }
+		if = {
+			limit = { this = scope:bp_mr_src }
+			set_variable = { name = bp_mr_fc value = scope:bp_mr_t }
+			set_variable = { name = bp_mr_fl value = 0 }
+			set_variable = { name = bp_mr_ok value = 1 }
+		}
+		else_if = {
+			limit = { is_market_center = yes var:bp_mr_u = 0 }
+			set_variable = { name = bp_mr_ok value = 1 }
+		}
+		else_if = {
+			limit = { var:bp_mr_cl < local_var:bp_mr_k_base OR = { var:bp_mr_ca > var:bp_mr_ba var:bp_mr_bl >= local_var:bp_mr_k_base } }
+			set_variable = { name = bp_mr_fc value = scope:bp_mr_src }
+			set_variable = { name = bp_mr_fl value = var:bp_mr_cl }
+			# It may go on outside the table.
+			if = { limit = { var:bp_mr_u = 0 any_neighbor_location = { is_passable = yes NOT = { has_variable = bp_mr_u } } } set_variable = { name = bp_mr_ok value = 1 } }
+		}
+		# No market reaches it, or it stays where it is today and may be joined outside the table. The others that stay must still be
+		# joined to their centre: the new market may cut a corner off.
+		else_if = {
+			limit = {
+				OR = {
+					var:bp_mr_bc = scope:bp_mr_t
+					AND = { var:bp_mr_u = 0 any_neighbor_location = { is_passable = yes NOT = { has_variable = bp_mr_u } } }
+				}
+			}
+			set_variable = { name = bp_mr_ok value = 1 }
+		}
+		if = {
+			limit = { var:bp_mr_ok = 1 }
+			scope:bp_mr_c = { add_to_variable_list = { name = bp_mr_lq target = scope:bp_mr_t } }
+			set_local_variable = { name = bp_mr_go value = 1 }
+		}
+	}
+	while = {
+		limit = { local_var:bp_mr_go = 1 }
+		count = 200
+		set_local_variable = { name = bp_mr_go value = 0 }
+		every_in_list = {
+			variable = bp_mr_lq
+			save_scope_as = bp_mr_a
+			every_neighbor_location = {
+				limit = { has_variable = bp_mr_u var:bp_mr_ok = 0 var:bp_mr_fc = scope:bp_mr_a.var:bp_mr_fc }
+				save_scope_as = bp_mr_b
+				set_variable = { name = bp_mr_ok value = 1 }
+				scope:bp_mr_c = { add_to_variable_list = { name = bp_mr_ln target = scope:bp_mr_b } }
+				set_local_variable = { name = bp_mr_go value = 1 }
+			}
+		}
+		bp_mr_next_ring = yes
+	}
+	clear_variable_list = bp_mr_lq
+	# Patches: places joined to no centre through places of the same market. Up to five together, each of them goes to its own second
+	# best if its best does not attract it or the second does at least 0.9 as much (bp_lrm_patch, bp_lrm_second), all by the markets from before.
+	set_local_variable = { name = bp_mr_np value = 0 }
+	set_local_variable = { name = bp_mr_se value = 0 }
+	set_local_variable = { name = bp_mr_v value = 0 }
+	every_in_list = {
+		variable = bp_mr_all
+		if = {
+			limit = { var:bp_mr_ok = 0 }
+			save_scope_as = bp_mr_p
+			set_variable = { name = bp_mr_ok value = 2 }
+			set_local_variable = { name = bp_mr_np value = 1 }
+			set_local_variable = { name = bp_mr_go value = 1 }
+			scope:bp_mr_c = {
+				clear_variable_list = bp_mr_cp
+				add_to_variable_list = { name = bp_mr_lq target = scope:bp_mr_p }
+				add_to_variable_list = { name = bp_mr_cp target = scope:bp_mr_p }
+				while = {
+					limit = { local_var:bp_mr_go = 1 }
+					count = 200
+					set_local_variable = { name = bp_mr_go value = 0 }
+					every_in_list = {
+						variable = bp_mr_lq
+						every_neighbor_location = {
+							limit = { has_variable = bp_mr_u var:bp_mr_ok = 0 var:bp_mr_fc = scope:bp_mr_p.var:bp_mr_fc }
+							save_scope_as = bp_mr_b
+							set_variable = { name = bp_mr_ok value = 2 }
+							change_local_variable = { name = bp_mr_np add = 1 }
+							set_local_variable = { name = bp_mr_go value = 1 }
+							scope:bp_mr_c = {
+								add_to_variable_list = { name = bp_mr_ln target = scope:bp_mr_b }
+								add_to_variable_list = { name = bp_mr_cp target = scope:bp_mr_b }
+							}
+						}
+					}
+					bp_mr_next_ring = yes
+				}
+				clear_variable_list = bp_mr_lq
+				if = {
+					limit = { local_var:bp_mr_np <= local_var:bp_mr_k_patch }
+					every_in_list = {
+						variable = bp_mr_cp
+						bp_mr_hand_over = yes
+					}
+				}
+				clear_variable_list = bp_mr_cp
+			}
+		}
+	}
+	every_in_list = {
+		variable = bp_mr_all
+		save_scope_as = bp_mr_t
+		if = {
+			limit = { is_land = yes var:bp_mr_fc = scope:bp_mr_src }
+			scope:bp_mr_c = { change_variable = { name = bp_mr_n add = 1 } }
+		}
+		if = {
+			limit = { var:bp_mr_w > 0 OR = { var:bp_mr_u = 1 NOT = { var:bp_mr_fc = var:bp_mr_mk } } }
+			set_variable = { name = bp_mr_ea value = { value = local_var:bp_mr_k_base subtract = var:bp_mr_fl add = var:bp_mr_md min = 0 max = 1 } }
+			scope:bp_mr_c = {
+				change_variable = { name = bp_mr_base add = { value = scope:bp_mr_t.var:bp_mr_w multiply = scope:bp_mr_t.var:bp_mr_ac } }
+				change_variable = { name = bp_mr_gain add = { value = scope:bp_mr_t.var:bp_mr_ea subtract = scope:bp_mr_t.var:bp_mr_ac multiply = scope:bp_mr_t.var:bp_mr_w } }
+			}
+		}
+		else_if = { limit = { has_variable = bp_mr_ea } remove_variable = bp_mr_ea }
+		set_variable = { name = bp_mr_ca value = -999 }
+		set_variable = { name = bp_mr_cl value = local_var:bp_mr_k_base }
+	}
+	change_variable = { name = bp_mr_work add = { value = var:bp_mr_size multiply = 48 } }
+}
+
+# Scope: a location of a small patch.
+bp_mr_hand_over = {
+	set_local_variable = { name = bp_mr_v value = var:bp_mr_ba }
+	set_local_variable = { name = bp_mr_se value = var:bp_mr_sa }
+	set_local_variable = { name = bp_mr_loss value = var:bp_mr_so }
+	set_variable = { name = bp_mr_f2 value = var:bp_mr_sc }
+	if = {
+		limit = { var:bp_mr_fc = scope:bp_mr_src }
+		set_local_variable = { name = bp_mr_v value = var:bp_mr_ca }
+		set_local_variable = { name = bp_mr_se value = var:bp_mr_ba }
+		set_local_variable = { name = bp_mr_loss value = var:bp_mr_bl }
+		set_variable = { name = bp_mr_f2 value = var:bp_mr_bc }
+	}
+	else_if = {
+		limit = { var:bp_mr_cl < local_var:bp_mr_k_base var:bp_mr_ca > var:bp_mr_sa }
+		set_local_variable = { name = bp_mr_se value = var:bp_mr_ca }
+		set_local_variable = { name = bp_mr_loss value = var:bp_mr_cl }
+		set_variable = { name = bp_mr_f2 value = scope:bp_mr_src }
+	}
+	if = {
+		limit = {
+			local_var:bp_mr_loss < local_var:bp_mr_k_base
+			OR = { local_var:bp_mr_v <= 0 local_var:bp_mr_se >= { value = local_var:bp_mr_v multiply = local_var:bp_mr_k_second } }
+		}
+		set_variable = { name = bp_mr_fc value = var:bp_mr_f2 }
+		set_variable = { name = bp_mr_fl value = local_var:bp_mr_loss }
+	}
+	remove_variable = bp_mr_f2
+}
+
+# Scope: country. Everything of a look goes, wherever it stopped.
+bp_mr_clear = {
+	if = {
+		limit = { has_variable_list = bp_mr_all }
+		every_in_list = {
+			variable = bp_mr_all
+			remove_variable = bp_mr_u
+			if = { limit = { has_variable = bp_mr_rr } remove_variable = bp_mr_rr }
+			if = { limit = { has_variable_list = bp_mr_rl } clear_variable_list = bp_mr_rl }
+			if = {
+				limit = { has_variable = bp_mr_x }
+				remove_variable = bp_mr_x
+				remove_variable = bp_mr_md
+				remove_variable = bp_mr_ac
+				remove_variable = bp_mr_mt
+				remove_variable = bp_mr_kn
+				remove_variable = bp_mr_mk
+				remove_variable = bp_mr_w
+				remove_variable = bp_mr_d
+				remove_variable = bp_mr_in
+				remove_variable = bp_mr_ba
+				remove_variable = bp_mr_bl
+				remove_variable = bp_mr_bc
+				remove_variable = bp_mr_sa
+				remove_variable = bp_mr_so
+				remove_variable = bp_mr_sc
+				remove_variable = bp_mr_ca
+				remove_variable = bp_mr_cl
+				if = { limit = { has_variable = bp_mr_dn } remove_variable = bp_mr_dn }
+				if = { limit = { has_variable = bp_mr_ea } remove_variable = bp_mr_ea }
+				if = { limit = { has_variable = bp_mr_fc } remove_variable = bp_mr_fc remove_variable = bp_mr_fl remove_variable = bp_mr_ok }
+				if = { limit = { has_variable_map = bp_mr_ec } clear_variable_map = bp_mr_ec }
+				if = { limit = { has_variable_map = bp_mr_rb } clear_variable_map = bp_mr_rb }
+			}
+			if = { limit = { has_variable = bp_mr_tc } remove_variable = bp_mr_tc }
+		}
+		clear_variable_list = bp_mr_all
+	}
+	if = {
+		limit = { has_variable_list = bp_mr_ln }
+		clear_variable_list = bp_mr_ln
+	}
+	# The centres of the markets around may lie outside the table.
+	if = {
+		limit = { has_variable_list = bp_mr_cen }
+		every_in_list = {
+			variable = bp_mr_cen
+			if = { limit = { has_variable = bp_mr_ce } remove_variable = bp_mr_ce }
+			if = { limit = { has_variable = bp_mr_tc } remove_variable = bp_mr_tc }
+		}
+		clear_variable_list = bp_mr_cen
+	}
+	if = { limit = { has_variable_list = bp_mr_rows } clear_variable_list = bp_mr_rows }
+	bp_drop_setting = { V = bp_mr_on }
+	bp_drop_setting = { V = bp_mr_fresh }
+	bp_drop_setting = { V = bp_mr_early }
+	bp_drop_setting = { V = bp_mr_tab }
+	bp_drop_setting = { V = bp_mr_size }
+	bp_drop_setting = { V = bp_mr_ask }
+	bp_drop_setting = { V = bp_mr_asked }
+	bp_drop_setting = { V = bp_mr_calls }
+	bp_drop_setting = { V = bp_mr_bad }
+	bp_drop_setting = { V = bp_mr_read }
+	bp_drop_setting = { V = bp_mr_mode }
+	bp_drop_setting = { V = bp_mr_gain }
+	bp_drop_setting = { V = bp_mr_base }
+	bp_drop_setting = { V = bp_mr_n }
+}

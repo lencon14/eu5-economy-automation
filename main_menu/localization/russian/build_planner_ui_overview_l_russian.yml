@@ -1,0 +1,28 @@
+﻿l_russian:
+ # The new settings window (#364), the page "Overview". The names of the features and the long explanations are in
+ # build_planner_ui_l_*.yml and build_planner_l_*.yml.
+
+ # Construction now: debt
+ BP_UI_OV_NOW: "Стройка сейчас"
+ BP_UI_OV_NOW_OK: "Из-за долгов ничего не задержано."
+ BP_UI_OV_HEAVY: "Долг велик, поэтому новые стройки не начинаются."
+ BP_UI_OV_L_AGAIN: "#color_yellow Возврат к обычной стройке:#!"
+ BP_UI_OV_L_RESTART: "#color_yellow Стройка возобновится:#!"
+ BP_UI_OV_HEAVY_WHEN: "$BP_UI_OV_L_RESTART$ когда есть профицит и долг не больше [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] месяцев профицита."
+ BP_UI_OV_LIGHT: "Есть долг: его сумма остаётся в Казне, и начинаются только прибыльные сооружения с окупаемостью до [GetPlayer.MakeScope.Var('bp_horizon').GetValue|0] месяцев."
+ BP_UI_OV_LIGHT_WHEN: "$BP_UI_OV_L_AGAIN$ когда долг погашен. При дефиците или долге больше [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] месяцев профицита новые стройки не начинаются."
+ BP_UI_OV_NUMBERS: "Долг при последней проверке: [GetPlayer.MakeScope.Var('bp_debt_total').GetValue|0] Дукатов. Баланс прошлого месяца: [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_balance')|0] Дукатов ([GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] месяцев профицита: [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_debt_limit')|0])."
+ BP_UI_OV_NUMBERS_TT: "Деньги, занятые за границей и у сословий. Пока займами управляет мод («$BP_UI_CREDIT$»), его государственные облигации сюда не входят: их сумма отдельно хранится в Казне."
+ BP_UI_OV_LAST_REVIEW: "Это состояние при последней проверке. Следующая проверка оценит его заново."
+ BP_UI_OV_LINK_DEBT: "$BP_DEBT$: $BP_RESP_OFF$ ($BP_UI_PG_BALANCE$)"
+
+ # Templates and slots
+ BP_UI_OV_TPL_HINT: "Насколько осторожно тратить деньги. Шаблон заполняет девять значений; потом каждое можно изменить."
+ BP_UI_OV_TPL_CUSTOM_TT: "Одно из девяти значений шаблона изменено на странице «$BP_UI_PG_BALANCE$» или «$BP_UI_PG_BUILDINGS$». Выберите шаблон, чтобы вернуться к его значениям."
+ BP_UI_OV_CUSTOM: "Свои настройки"
+
+ # The state of every feature
+ BP_UI_OV_STATE: "Состояние сейчас"
+ BP_UI_OV_STATE_TT: "Нажмите на строку, чтобы открыть её страницу."
+ BP_UI_OV_MONTH: "За месяц"
+ BP_UI_OV_DEBT_NOTE: "Работа помимо стройки, например выбор методов производства, продолжается."

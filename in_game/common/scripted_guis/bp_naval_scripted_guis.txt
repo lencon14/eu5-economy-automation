@@ -1,0 +1,63 @@
+﻿# Naval refit. A quote is not an order. The ship, owner, eligibility, availability and cash are checked again.
+bp_nv_quote_up = {
+	is_shown = { exists = var:bp_nv_quote_upgrade exists = var:bp_nv_cost_checked bp_nv_refit_valid = yes }
+}
+bp_nv_price_up = {
+	saved_scopes = { bp_nv_can bp_nv_cost bp_nv_fleet_busy bp_nv_actual_ship }
+	effect = {
+		if = {
+			limit = { exists = var:bp_nv_quote_upgrade exists = var:bp_nv_refit_ship var:bp_nv_refit_ship = scope:bp_nv_actual_ship }
+			remove_variable = bp_nv_quote_upgrade
+			set_variable = { name = bp_nv_price value = scope:bp_nv_cost }
+			bp_nv_refit_learn = yes
+			if = {
+				limit = { scope:bp_nv_can = yes scope:bp_nv_fleet_busy = no exists = var:bp_nv_cost_checked bp_nv_refit_valid = yes bp_nv_price_fits = yes }
+				set_variable = { name = bp_nv_do_upgrade value = 1 }
+			}
+			else = {
+				# A fleet called in for it (#359) does not wait in port for money, or for what the game refuses.
+				if = {
+					limit = { exists = var:bp_reserve exists = var:bp_api_reserve_min var:bp_nv_refit_fleet ?= { exists = var:bp_nv_refit_call } }
+					if = {
+						limit = { bp_nv_price_short = yes }
+						var:bp_nv_refit_fleet = { bp_nv_refit_call_end = yes }
+					}
+					else_if = {
+						limit = { OR = { scope:bp_nv_can = no scope:bp_nv_fleet_busy = yes } }
+						var:bp_nv_refit_fleet = {
+							set_variable = { name = bp_nv_refit_rest value = 1 days = 360 }
+							set_variable = { name = bp_nv_refit_rest_said value = 1 days = 360 }
+							bp_nv_refit_call_end = yes
+						}
+					}
+				}
+				bp_nv_refit_clear = yes
+			}
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|nv_refit_quote|[GetDateString]|cost=[THIS.Var('bp_nv_price').GetValue]|go=[THIS.Var('bp_nv_do_upgrade').IsSet]" }
+		}
+	}
+}
+bp_nv_send_up = {
+	is_shown = { exists = var:bp_nv_do_upgrade NOT = { exists = var:bp_nv_upgrade_sent } exists = var:bp_nv_cost_checked bp_nv_refit_valid = yes bp_nv_price_fits = yes }
+}
+# With the order itself: known as sent even if the check below never sees it. The readings of the fleets look for its
+# effect, and no other upgrade goes out meanwhile.
+bp_nv_pressed_up = {
+	effect = {
+		if = { limit = { exists = var:bp_nv_refit_ship } set_variable = { name = bp_nv_upgrade_sent value = var:bp_nv_refit_ship days = 40 } }
+	}
+}
+bp_nv_ack_up = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_nv_do_upgrade }
+			if = {
+				limit = { exists = var:bp_nv_refit_ship var:bp_nv_refit_ship = { subunit_strength < 0.99 } }
+				set_variable = { name = bp_nv_recovering value = var:bp_nv_refit_ship }
+				bp_drop_setting = { V = bp_nv_upgrade_sent }
+			}
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|nv_refit_result|[GetDateString]|confirmed=[THIS.Var('bp_nv_recovering').IsSet]|cost=[THIS.Var('bp_nv_price').GetValue]" }
+			bp_nv_refit_clear = yes
+		}
+	}
+}

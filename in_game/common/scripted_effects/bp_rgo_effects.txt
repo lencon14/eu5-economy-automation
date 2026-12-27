@@ -1,0 +1,857 @@
+﻿# Shared construction queue, calibrated against real RGO payments and labor reservations (§128).
+# Only stage RGO on the monthly review. No independent last-minute expenditure.
+bp_rgo_stage = {
+	if = {
+		limit = { has_variable_list = bp_rg_cands }
+		every_in_list = {
+			variable = bp_rg_cands
+			bp_rgo_clear = yes
+		}
+		clear_variable_list = bp_rg_cands
+	}
+	set_variable = { name = bp_rg_listed value = 0 }
+	set_variable = { name = bp_rg_recorded value = 0 }
+	clear_variable_list = bp_ax_rgo_scan
+	# docs/autoexpand-plan.md (#50): only while "build only the marked ones" is on, the hidden window reads the
+	# auto-expand mark of every own R.G.O. that could still grow, whatever the mod's own R.G.O. mode.
+	if = {
+		limit = { exists = var:bp_api_marked_only NOT = { exists = var:bp_cadence_extra } }
+		every_owned_location = {
+			limit = {
+				exists = raw_material
+				rgo_level > 0
+				NOT = { bp_loc_off = yes }
+				NOT = { bp_rgo_goods_off = yes }
+				is_full_expanded_rgo = no
+			}
+			root = {
+				add_to_variable_list = { name = bp_ax_rgo_scan target = prev }
+				change_variable = { name = bp_ax_listed add = 1 }
+			}
+		}
+	}
+	if = {
+		limit = { NOT = { bp_rgo_left_to_game = yes } NOT = { exists = var:bp_cadence_extra } }
+		every_owned_location = {
+			limit = {
+				bp_rgo_site_ok = yes
+				OR = {
+					bp_rgo_is_marked = yes
+					AND = {
+						scope:bp_country = { bp_rgo_mod_enabled = yes bp_builds_unmarked = yes }
+						OR = { scope:bp_country = { exists = var:bp_api_rgo_growth } bp_rgo_has_upstream_need = yes }
+					}
+				}
+			}
+			bp_rgo_cost_estimate = yes
+			if = {
+				limit = { local_var:bp_rg_cost_valid = 1 }
+				save_scope_as = bp_rg_location
+				if = { limit = { bp_rgo_is_marked = yes } set_variable = { name = bp_rg_marked value = 1 days = 60 } }
+				bp_rgo_price_history = yes
+				root = {
+					add_to_variable_list = { name = bp_rg_cands target = scope:bp_rg_location }
+					change_variable = { name = bp_rg_listed add = 1 }
+				}
+			}
+		}
+	}
+}
+
+# Do not reuse a previous review's GUI read, even if a save is reloaded.
+bp_rgo_clear = {
+	remove_variable = bp_rg_read
+	remove_variable = bp_rg_can
+	remove_variable = bp_rg_income
+	remove_variable = bp_rg_profit_gui
+	remove_variable = bp_rg_promo
+	remove_variable = bp_rg_rank
+	remove_variable = bp_rg_value_h
+	remove_variable = bp_rg_nd_cand
+	remove_variable = bp_rg_factor
+	remove_variable = bp_rg_food
+	remove_variable = bp_rg_price_factor
+	remove_variable = bp_rg_supply_factor
+	remove_variable = bp_rg_picked
+	remove_variable = bp_rg_marked
+}
+
+# Monthly raw-good price history, only on eligible sites. Reset on discontinuity,
+# a change of market or a change of resource. No positive price extrapolation.
+bp_rgo_price_history = {
+	raw_material = { save_scope_as = bp_rg_good }
+	market = { save_scope_as = bp_rg_price_market }
+	scope:bp_rg_good = { set_local_variable = { name = bp_rg_price value = "price_in_market(scope:bp_rg_price_market)" } }
+	set_variable = { name = bp_rg_price_factor value = 1 days = 60 }
+	if = {
+		limit = { local_var:bp_rg_price > 0 }
+		if = {
+			limit = {
+				exists = var:bp_rg_history_recent
+				exists = var:bp_rg_history_market
+				exists = var:bp_rg_history_good
+				var:bp_rg_history_market = scope:bp_rg_price_market
+				var:bp_rg_history_good = scope:bp_rg_good
+			}
+			if = {
+				limit = { exists = var:bp_rg_p11 }
+				set_local_variable = { name = bp_rg_price_old value = var:bp_rg_p11 }
+				bp_rgo_price_score = yes
+				set_variable = { name = bp_rg_price_factor value = local_var:bp_rg_price_score days = 60 }
+			}
+			if = { limit = { exists = var:bp_rg_p10 } set_variable = { name = bp_rg_p11 value = var:bp_rg_p10 } }
+			if = { limit = { exists = var:bp_rg_p9 } set_variable = { name = bp_rg_p10 value = var:bp_rg_p9 } }
+			if = { limit = { exists = var:bp_rg_p8 } set_variable = { name = bp_rg_p9 value = var:bp_rg_p8 } }
+			if = { limit = { exists = var:bp_rg_p7 } set_variable = { name = bp_rg_p8 value = var:bp_rg_p7 } }
+			if = { limit = { exists = var:bp_rg_p6 } set_variable = { name = bp_rg_p7 value = var:bp_rg_p6 } }
+			if = { limit = { exists = var:bp_rg_p5 } set_variable = { name = bp_rg_p6 value = var:bp_rg_p5 } }
+			if = { limit = { exists = var:bp_rg_p4 } set_variable = { name = bp_rg_p5 value = var:bp_rg_p4 } }
+			if = { limit = { exists = var:bp_rg_p3 } set_variable = { name = bp_rg_p4 value = var:bp_rg_p3 } }
+			if = { limit = { exists = var:bp_rg_p2 } set_variable = { name = bp_rg_p3 value = var:bp_rg_p2 } }
+			if = { limit = { exists = var:bp_rg_p1 } set_variable = { name = bp_rg_p2 value = var:bp_rg_p1 } }
+
+		}
+		else = {
+			remove_variable = bp_rg_p2
+			remove_variable = bp_rg_p3
+			remove_variable = bp_rg_p4
+			remove_variable = bp_rg_p5
+			remove_variable = bp_rg_p6
+			remove_variable = bp_rg_p7
+			remove_variable = bp_rg_p8
+			remove_variable = bp_rg_p9
+			remove_variable = bp_rg_p10
+			remove_variable = bp_rg_p11
+
+		}
+		set_variable = { name = bp_rg_p1 value = local_var:bp_rg_price }
+		set_variable = { name = bp_rg_history_recent value = 1 days = 45 }
+		set_variable = { name = bp_rg_history_market value = scope:bp_rg_price_market }
+		set_variable = { name = bp_rg_history_good value = scope:bp_rg_good }
+	}
+}
+
+# Pure threshold check for 12 consecutive monthly price observations.
+bp_rgo_price_score = {
+	set_local_variable = { name = bp_rg_price_score value = 1 }
+	if = {
+		limit = { local_var:bp_rg_price < { value = local_var:bp_rg_price_old multiply = 0.9 } }
+		set_local_variable = { name = bp_rg_price_score value = 0.4 }
+	}
+}
+
+# The actual paid upgrade immediately reserves one laborer unit (not one peasant).
+# The signed balance includes existing queued jobs. Allow the ordinary bounded
+# promotion estimate, reserving other professions' claims on the peasant pool.
+bp_rgo_labor = {
+	set_local_variable = { name = bp_rg_need value = scope:bp_country.var:bp_rgo_need_workers }
+	if = { limit = { local_var:bp_rg_need < 1 } set_local_variable = { name = bp_rg_need value = 1 } }
+	set_local_variable = { name = bp_rg_net value = "unemployed_pops_of_pop_type_in_location(pop_type:laborers)" }
+	# The fill is capped by positive peasants minus nonnegative other claims.
+	# In this same live evaluation, no possible promotion can rescue a site
+	# below this physical upper bound. Do not use this at GUI staging: days
+	# can elapse before the live gate and the unemployment can change.
+	set_local_variable = { name = bp_rg_upper value = { value = "unemployed_pops_of_pop_type_in_location(pop_type:peasants)" min = 0 } }
+	set_local_variable = { name = bp_rg_fill value = 0 }
+	if = {
+		limit = { local_var:bp_rg_net >= { value = local_var:bp_rg_need subtract = local_var:bp_rg_upper } }
+		pop_type:laborers = { save_scope_as = bp_ptype }
+		set_local_variable = { name = bp_labor_horizon value = { value = var:bp_rg_promo multiply = scope:bp_country.var:bp_fill_months } }
+		if = { limit = { local_var:bp_labor_horizon < 0 } set_local_variable = { name = bp_labor_horizon value = 0 } }
+		bp_labor_other_claims = yes
+		set_local_variable = { name = bp_labor_pool value = { value = "unemployed_pops_of_pop_type_in_location(pop_type:peasants)" subtract = local_var:bp_labor_claims } }
+		if = { limit = { local_var:bp_labor_pool < 0 } set_local_variable = { name = bp_labor_pool value = 0 } }
+		bp_promotion_factor = yes
+		set_local_variable = { name = bp_rg_fill value = { value = local_var:bp_labor_horizon multiply = local_var:bp_pfac } }
+		if = { limit = { local_var:bp_rg_fill > local_var:bp_labor_pool } set_local_variable = { name = bp_rg_fill value = local_var:bp_labor_pool } }
+	}
+}
+
+# Food scarcity is a rank-only preference, not additional fictional profit.
+# Positive financial return and all safety gates still apply. The rank bonus
+# is bounded and scaled by food stock pressure and actual output per level.
+bp_rgo_food_factor = {
+	set_local_variable = { name = bp_rg_food_factor value = 1 }
+	set_local_variable = { name = bp_rg_stock value = 1 }
+	set_local_variable = { name = bp_rg_food_balance value = 0 }
+	set_local_variable = { name = bp_rg_output value = 0 }
+	if = {
+		limit = { raw_material = { is_food = yes food_value > 0 } }
+		market = {
+			set_local_variable = { name = bp_rg_stock value = market_food_percentage }
+			set_local_variable = { name = bp_rg_food_balance value = market_monthly_food_balance }
+		}
+		raw_material = { set_local_variable = { name = bp_rg_food_value value = food_value } }
+		set_local_variable = { name = bp_rg_output value = { value = raw_material_output divide = rgo_level multiply = local_var:bp_rg_food_value } }
+		bp_rgo_food_score = yes
+	}
+}
+
+# Pure rank adjustment: caller supplies stock, balance and output; no game state changes.
+bp_rgo_food_score = {
+	set_local_variable = { name = bp_rg_food_factor value = 1 }
+	if = {
+		limit = {
+			local_var:bp_rg_output > 0
+			OR = {
+				local_var:bp_rg_stock < 0.1
+				AND = { local_var:bp_rg_stock < 0.5 local_var:bp_rg_food_balance < 0 }
+			}
+		}
+		set_local_variable = { name = bp_rg_pressure value = { value = 0.5 subtract = local_var:bp_rg_stock multiply = 2 } }
+		if = { limit = { local_var:bp_rg_pressure > 1 } set_local_variable = { name = bp_rg_pressure value = 1 } }
+		set_local_variable = { name = bp_rg_share value = 1 }
+		if = {
+			limit = { local_var:bp_rg_food_balance < 0 }
+			set_local_variable = { name = bp_rg_share value = { value = local_var:bp_rg_output divide = { value = 0 subtract = local_var:bp_rg_food_balance } } }
+			if = { limit = { local_var:bp_rg_share > 1 } set_local_variable = { name = bp_rg_share value = 1 } }
+		}
+		change_local_variable = { name = bp_rg_food_factor add = { value = local_var:bp_rg_pressure multiply = local_var:bp_rg_share } }
+	}
+}
+
+# Prepare the SAME fixed-horizon economic value as buildings, with a flat
+# per-level realized profit (no speculative six-month uplift). RGO pricing
+# momentum is isolated in rank, not invented future monthly profits.
+bp_rgo_prepare = {
+	set_variable = { name = bp_rg_passed value = 0 }
+	set_variable = { name = bp_rg_gate_read value = 0 }
+	set_variable = { name = bp_rg_gate_cost value = 0 }
+	set_variable = { name = bp_rg_gate_labor value = 0 }
+	set_variable = { name = bp_rg_gate_payback value = 0 }
+	# #117 (review 5, V-B-02): a mark the player took off since the staging (bp_ax_rotate has read this round's marks), or
+	# any mark once "build only the marked ones" is off, no longer lets the site pass the gates, as #73-33 does for buildings.
+	if = {
+		limit = { has_variable_list = bp_rg_cands NOT = { exists = var:bp_cadence_extra } }
+		every_in_list = {
+			variable = bp_rg_cands
+			limit = { exists = var:bp_rg_marked NOT = { bp_rgo_is_marked = yes } }
+			remove_variable = bp_rg_marked
+		}
+	}
+	if = {
+		limit = { NOT = { bp_rgo_left_to_game = yes } has_variable_list = bp_rg_cands NOT = { exists = var:bp_cadence_extra } }
+		every_in_list = {
+			variable = bp_rg_cands
+			limit = { exists = var:bp_rg_read exists = var:bp_rg_can bp_rgo_site_ok = yes }
+			root = { change_variable = { name = bp_rg_gate_read add = 1 } }
+			bp_rgo_cost_estimate = yes
+			bp_rgo_labor = yes
+			if = { limit = { local_var:bp_rg_cost_valid = 1 } root = { change_variable = { name = bp_rg_gate_cost add = 1 } } }
+			if = { limit = { bp_rgo_labor_ok = yes } root = { change_variable = { name = bp_rg_gate_labor add = 1 } } }
+			# #73-20: the treasury part is the GUI's income per level (profit x control x rate, GI-61..63); the rest of
+			# rgo_profit counts by bp_api_non_treasury_weight. (Profit x income/profit_gui dropped the control.)
+			set_local_variable = { name = bp_rg_inc value = 0 }
+			if = {
+				limit = { var:bp_rg_profit_gui > 0 var:bp_rg_income > 0 }
+				set_local_variable = { name = bp_rg_inc value = var:bp_rg_income }
+				if = { limit = { local_var:bp_rg_inc > rgo_profit } set_local_variable = { name = bp_rg_inc value = rgo_profit } }
+			}
+			set_local_variable = { name = bp_rg_value value = { value = rgo_profit subtract = local_var:bp_rg_inc multiply = root.var:bp_api_non_treasury_weight add = local_var:bp_rg_inc } }
+			# Exact flat-trend special case of bp_projection_sum: no per-quarter loop.
+			set_local_variable = { name = bp_rg_rank_qn value = { value = root.var:bp_api_max_payback_months divide = 3 floor = yes } }
+			set_local_variable = { name = bp_rg_gate_qn value = { value = root.var:bp_horizon divide = 3 floor = yes } }
+			set_local_variable = { name = bp_rg_rank_value value = { value = local_var:bp_rg_value multiply = 3 multiply = local_var:bp_rg_rank_qn } }
+			# #113 (review 5, V-D-05; T276): the pass is decided on the profit without the weight of what does not reach the
+			# treasury, as the buildings' (the weight only ranks).
+			set_local_variable = { name = bp_rg_gate_value value = { value = rgo_profit multiply = 3 multiply = local_var:bp_rg_gate_qn } }
+			if = { limit = { local_var:bp_rg_cost_valid = 1 local_var:bp_rg_gate_value >= local_var:bp_rg_bound } root = { change_variable = { name = bp_rg_gate_payback add = 1 } } }
+			# docs/autoexpand-plan.md (#50): a marked R.G.O. skips the payback and value gates and ranks
+			# with a small positive value when it has none.
+			if = {
+				limit = { exists = var:bp_rg_marked local_var:bp_rg_rank_value <= 0 }
+				set_local_variable = { name = bp_rg_rank_value value = 0.001 }
+			}
+			if = {
+				limit = {
+					local_var:bp_rg_cost_valid = 1
+					OR = {
+						exists = var:bp_rg_marked
+						AND = {
+							local_var:bp_rg_gate_value >= local_var:bp_rg_bound
+							local_var:bp_rg_rank_value > 0
+						}
+					}
+					bp_rgo_labor_ok = yes
+				}
+				root = { change_variable = { name = bp_rg_passed add = 1 } }
+				root = {
+					if = { limit = { local_var:bp_rg_net > var:bp_emp_max } set_variable = { name = bp_emp_max value = local_var:bp_rg_net } }
+				}
+				bp_rgo_food_factor = yes
+				set_variable = { name = bp_rg_rank value = local_var:bp_rg_rank_value days = 60 }
+				set_variable = { name = bp_rg_value_h value = local_var:bp_rg_gate_value days = 60 }
+				set_variable = { name = bp_rg_food value = local_var:bp_rg_food_factor days = 60 }
+				set_local_variable = { name = bp_s_applied value = 1 }
+				if = { limit = { root = { OR = { var:bp_supply_mode = 1 exists = var:bp_debug_supply } } } bp_supply_rgo = yes }
+				set_variable = { name = bp_rg_supply_factor value = local_var:bp_s_applied days = 60 }
+				set_variable = { name = bp_rg_factor value = { value = local_var:bp_rg_food_factor multiply = var:bp_rg_price_factor multiply = local_var:bp_s_applied } days = 60 }
+				if = { limit = { root = { exists = var:bp_debug } } bp_rgo_log_candidate = yes }
+			}
+			# #40 supply route: a site that fails only the payback check is a candidate of the #56 route
+			# (bp_rgo_consider's route branch), which pays when its goods are short in the #63 table.
+			else_if = {
+				limit = {
+					local_var:bp_rg_cost_valid = 1
+					NOT = { exists = var:bp_rg_marked }
+					bp_rgo_labor_ok = yes
+				}
+				set_variable = { name = bp_rg_nd_cand value = 1 days = 60 }
+				set_variable = { name = bp_rg_value_h value = local_var:bp_rg_gate_value days = 60 }
+			}
+		}
+	}
+	if = { limit = { var:bp_rg_listed > 0 } debug_log = "BP|rgo_round|[GetDateString]|listed=[THIS.Var('bp_rg_listed').GetValue]|recorded=[THIS.Var('bp_rg_recorded').GetValue]|can_grow=[THIS.Var('bp_rg_gate_read').GetValue]|cost=[THIS.Var('bp_rg_gate_cost').GetValue]|labor=[THIS.Var('bp_rg_gate_labor').GetValue]|payback=[THIS.Var('bp_rg_gate_payback').GetValue]|passed=[THIS.Var('bp_rg_passed').GetValue]" }
+}
+
+# Called within the ordinary greedy picker, not after it. The best ordinary
+# rank remains in bp_best; only a strictly better eligible RGO replaces it.
+bp_rgo_consider = {
+	if = {
+		limit = {
+			NOT = { bp_rgo_left_to_game = yes }
+			has_variable_list = bp_rg_cands
+			NOT = { exists = var:bp_cadence_extra }
+			NOT = { exists = var:bp_rg_failed }
+			NOT = { is_system_automated = expandrgo }
+		}
+		every_in_list = {
+			variable = bp_rg_cands
+			limit = {
+				OR = {
+					exists = var:bp_rg_rank
+					AND = { exists = var:bp_rg_nd_cand root = { exists = var:bp_nd_phase } }
+				}
+				NOT = { exists = var:bp_rg_picked }
+				# #73-28: not near the front at war (#59), as the ordinary buildings.
+				NOT = { has_variable = bp_front }
+				bp_rgo_site_ok = yes
+				OR = {
+					# docs/autoexpand-plan.md (#50): with "build only the marked ones" on.
+					exists = var:bp_rg_marked
+					AND = {
+						root = { bp_rgo_mod_enabled = yes NOT = { is_system_automated = rgo } bp_builds_unmarked = yes }
+						OR = { root = { exists = var:bp_api_rgo_growth } bp_rgo_has_upstream_need = yes }
+					}
+				}
+				market = { save_temporary_scope_as = bp_rg_m }
+				OR = {
+					exists = var:bp_rg_marked
+					root = {
+						OR = {
+							NOT = { bp_map_has_key = { MAP = bp_market_picks KEY = scope:bp_rg_m } }
+							"variable_map(bp_market_picks|scope:bp_rg_m)" < var:bp_max_per_market
+						}
+					}
+				}
+			}
+			bp_rgo_cost_estimate = yes
+			bp_rgo_labor = yes
+			# #40 supply route: in the #56 route's phase (bp_nd_phase), an R.G.O. that fails the payback check
+			# may still go on when the #63 table says its goods are short in this market or feed a shortage
+			# downstream, paid from the route's own account like the route's buildings.
+			if = {
+				limit = { root = { exists = var:bp_nd_phase } NOT = { exists = var:bp_rg_marked } }
+				bp_rgo_need_rank = yes
+				# The cheapest short R.G.O. of the month, so the route's account may save up to it.
+				if = {
+					limit = {
+						local_var:bp_rg_cost_valid = 1
+						local_var:bp_rg_nd >= root.var:bp_nd_min_short
+						root = { OR = { NOT = { exists = var:bp_nd_want } var:bp_nd_want > local_var:bp_rg_bound } }
+					}
+					root = { set_variable = { name = bp_nd_want value = local_var:bp_rg_bound } }
+				}
+				# #40 test aid: why a short site is or is not taken by the route (bp_debug_state).
+				if = {
+					limit = { local_var:bp_rg_nd >= root.var:bp_nd_min_short root = { exists = var:bp_debug_state } }
+					set_variable = { name = bp_rr_nd value = local_var:bp_rg_nd }
+					set_variable = { name = bp_rr_b value = local_var:bp_rg_bound }
+					set_variable = { name = bp_rr_v value = local_var:bp_rg_cost_valid }
+					set_variable = { name = bp_rr_lab value = 0 }
+					if = { limit = { bp_rgo_labor_ok = yes } set_variable = { name = bp_rr_lab value = 1 } }
+					set_variable = { name = bp_rr_left value = root.var:bp_nd_left }
+					set_variable = { name = bp_rr_sel_n value = root.var:bp_sel_n }
+					set_variable = { name = bp_rr_slots value = root.var:bp_free_slots }
+					set_variable = { name = bp_rr_month_left value = root.var:bp_month_left }
+					set_variable = { name = bp_rr_spent value = root.var:bp_sel_spent }
+					debug_log = "BP|rgo_route_try|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[THIS.GetLocation.GetRawMaterial.GetKey]|nd=[THIS.Var('bp_rr_nd').GetValue]|bound=[THIS.Var('bp_rr_b').GetValue]|valid=[THIS.Var('bp_rr_v').GetValue]|value_h=[THIS.Var('bp_rg_value_h').GetValue]|labor_ok=[THIS.Var('bp_rr_lab').GetValue]|left=[THIS.Var('bp_rr_left').GetValue]|sel_n=[THIS.Var('bp_rr_sel_n').GetValue]|slots=[THIS.Var('bp_rr_slots').GetValue]|month_left=[THIS.Var('bp_rr_month_left').GetValue]|spent=[THIS.Var('bp_rr_spent').GetValue]"
+					remove_variable = bp_rr_nd
+					remove_variable = bp_rr_b
+					remove_variable = bp_rr_v
+					remove_variable = bp_rr_lab
+					remove_variable = bp_rr_left
+					remove_variable = bp_rr_sel_n
+					remove_variable = bp_rr_slots
+					remove_variable = bp_rr_month_left
+					remove_variable = bp_rr_spent
+				}
+				if = {
+					limit = {
+						local_var:bp_rg_cost_valid = 1
+						local_var:bp_rg_bound > var:bp_rg_value_h
+						local_var:bp_rg_nd >= root.var:bp_nd_min_short
+						local_var:bp_rg_bound <= root.var:bp_nd_left
+						root = { gold >= { value = var:bp_reserve add = local_var:bp_rg_bound } }
+						bp_rgo_labor_ok = yes
+						market.location = { NOT = { bp_map_has_key = { MAP = bp_nd_took KEY = scope:bp_rg_nd_g } } }
+						# Not while one the MOD started for these goods in this market is still building (the
+						# table is made once a month and does not count R.G.O. works).
+						NOT = {
+							market = {
+								any_location_in_market = {
+									owner ?= root
+									has_variable = bp_rgo_started
+									num_civil_constructions > 0
+									raw_material = scope:bp_rg_nd_g
+								}
+							}
+						}
+						root = {
+							OR = {
+								AND = { NOT = { exists = var:bp_econ_strict } var:bp_sel_n < var:bp_free_slots }
+								var:bp_month_left >= { value = var:bp_sel_spent add = local_var:bp_rg_bound }
+								# #40 supply route: the account saves over months (bp_need_phase), so it pays beyond this month's budget
+								# (T78: account 135 against a target of 82, month budget left 84 after 7 ordinary picks, nothing started).
+								AND = { exists = var:bp_nd_phase var:bp_nd_left >= local_var:bp_rg_bound }
+							}
+						}
+					}
+					set_local_variable = { name = bp_rg_score value = { value = local_var:bp_rg_nd multiply = 1000 divide = local_var:bp_rg_bound } }
+					if = { limit = { root.var:bp_control_weight > 0 } change_local_variable = { name = bp_rg_score multiply = { value = local_control subtract = 1 multiply = root.var:bp_control_weight add = 1 } } }
+					if = {
+						limit = { local_var:bp_rg_score > local_var:bp_best }
+						save_scope_as = bp_rg_best_loc
+						set_local_variable = { name = bp_best value = local_var:bp_rg_score }
+						set_local_variable = { name = bp_best_kind value = 1 }
+						set_local_variable = { name = bp_best_div_base value = local_var:bp_rg_score }
+						set_local_variable = { name = bp_best_div_n value = 0 }
+						set_local_variable = { name = bp_best_div_scale value = 1 }
+						set_local_variable = { name = bp_best_div_factor value = 1 }
+						set_local_variable = { name = bp_best_labor_factor value = 1 }
+						set_local_variable = { name = bp_best_labor_available value = { value = local_var:bp_rg_net add = local_var:bp_rg_fill } }
+					}
+				}
+			}
+			if = {
+				limit = {
+					root = { NOT = { exists = var:bp_nd_phase } }
+					local_var:bp_rg_cost_valid = 1
+					local_var:bp_rg_bound <= local_var:bp_budget
+					OR = { exists = var:bp_rg_marked local_var:bp_rg_bound <= var:bp_rg_value_h }
+					bp_rgo_labor_ok = yes
+					root = {
+						OR = {
+							AND = { NOT = { exists = var:bp_econ_strict } var:bp_sel_n < var:bp_free_slots }
+							var:bp_month_left >= { value = var:bp_sel_spent add = local_var:bp_rg_bound }
+						}
+					}
+				}
+				set_local_variable = { name = bp_rg_score value = { value = var:bp_rg_rank divide = local_var:bp_rg_bound multiply = var:bp_rg_factor } }
+				if = {
+					limit = { OR = { root.var:bp_api_shortage_weight > 0 root.var:bp_api_employment_weight > 0 } }
+					set_local_variable = { name = bp_rg_extra value = 1 }
+					if = {
+						limit = { root.var:bp_api_shortage_weight > 0 }
+						raw_material = { save_scope_as = bp_rg_supply_good }
+						market = {
+							set_local_variable = { name = bp_rg_demand value = "goods_demand_in_market(scope:bp_rg_supply_good)" }
+							set_local_variable = { name = bp_rg_supply value = "goods_supply_in_market(scope:bp_rg_supply_good)" }
+						}
+						if = {
+							limit = { local_var:bp_rg_demand > 0 local_var:bp_rg_demand > local_var:bp_rg_supply }
+							change_local_variable = { name = bp_rg_extra add = { value = local_var:bp_rg_demand subtract = local_var:bp_rg_supply divide = local_var:bp_rg_demand multiply = root.var:bp_api_shortage_weight } }
+						}
+					}
+					if = {
+						limit = { root.var:bp_api_employment_weight > 0 root.var:bp_emp_max > 0 local_var:bp_rg_net > 0 }
+						set_local_variable = { name = bp_rg_emp_share value = { value = local_var:bp_rg_net divide = root.var:bp_emp_max } }
+						if = { limit = { local_var:bp_rg_emp_share > 1 } set_local_variable = { name = bp_rg_emp_share value = 1 } }
+						change_local_variable = { name = bp_rg_extra add = { value = local_var:bp_rg_emp_share multiply = root.var:bp_api_employment_weight } }
+					}
+					change_local_variable = { name = bp_rg_score multiply = local_var:bp_rg_extra }
+				}
+				# #102: the control discount is skipped in a place to grow when the test arm bp_grow_even is set.
+				if = { limit = { root.var:bp_control_weight > 0 NAND = { root = { exists = var:bp_grow_even } bp_is_grow = yes } } change_local_variable = { name = bp_rg_score multiply = { value = local_control subtract = 1 multiply = root.var:bp_control_weight add = 1 } } }
+				# #102: places to grow (the centre and the marked places) rank 1.5 times.
+				if = { limit = { bp_is_grow = yes } change_local_variable = { name = bp_rg_score multiply = 1.5 } }
+				set_local_variable = { name = bp_div_unadjusted value = local_var:bp_rg_score }
+				bp_div_rgo_rank = yes
+				set_local_variable = { name = bp_div_labor_cost value = local_var:bp_rg_bound }
+				set_local_variable = { name = bp_div_labor_need value = local_var:bp_rg_need }
+				set_local_variable = { name = bp_div_labor_available value = { value = local_var:bp_rg_net add = local_var:bp_rg_fill } }
+				bp_div_labor_adjust = yes
+				change_local_variable = { name = bp_rg_score multiply = local_var:bp_div_factor }
+				change_local_variable = { name = bp_rg_score multiply = local_var:bp_div_labor_factor }
+				if = {
+					limit = { exists = var:bp_rg_marked }
+					if = { limit = { local_var:bp_rg_score <= 0 } set_local_variable = { name = bp_rg_score value = 0.001 } }
+				}
+				if = {
+					limit = { local_var:bp_rg_score > local_var:bp_best }
+					save_scope_as = bp_rg_best_loc
+					set_local_variable = { name = bp_best value = local_var:bp_rg_score }
+					set_local_variable = { name = bp_best_kind value = 1 }
+					set_local_variable = { name = bp_best_div_base value = local_var:bp_div_unadjusted }
+					set_local_variable = { name = bp_best_div_n value = local_var:bp_div_n }
+					set_local_variable = { name = bp_best_div_scale value = local_var:bp_div_scale }
+					set_local_variable = { name = bp_best_div_factor value = local_var:bp_div_factor }
+					set_local_variable = { name = bp_best_labor_factor value = local_var:bp_div_labor_factor }
+					set_local_variable = { name = bp_best_labor_available value = local_var:bp_div_labor_available }
+				}
+			}
+		}
+	}
+}
+
+# Scope: goods. Into local_var:bp_gp_price: their normal price as the game has it now (#373), 0 when it gives none; the
+# caller then keeps the number written by its generator. For goods that do not exist the game answers 1, not 0.
+bp_good_price_read = {
+	save_scope_as = bp_gp_good
+	set_local_variable = { name = bp_gp_price value = 0 }
+	if = { limit = { exists = scope:bp_gp_good } set_local_variable = { name = bp_gp_price value = bp_gp_normal } }
+}
+
+# No game time elapses between consideration and execution. Re-evaluate the
+# price, ownership, max/occupied status, worker balance and protected funds
+# at the selected location immediately before spending.
+bp_rgo_build = {
+	set_local_variable = { name = bp_rg_before value = gold }
+	set_local_variable = { name = bp_rg_started_ok value = 0 }
+	scope:bp_rg_best_loc = {
+		bp_rgo_cost_estimate = yes
+		bp_rgo_labor = yes
+		if = {
+			limit = {
+				bp_rgo_site_ok = yes
+				exists = var:bp_rg_can
+				local_var:bp_rg_cost_valid = 1
+				root = { gold >= { value = var:bp_reserve add = local_var:bp_rg_bound } }
+				OR = {
+					exists = var:bp_rg_marked
+					local_var:bp_rg_bound <= var:bp_rg_value_h
+					root = { exists = var:bp_nd_phase local_var:bp_rg_bound <= var:bp_nd_left }
+				}
+				bp_rgo_labor_ok = yes
+				OR = {
+					exists = var:bp_rg_marked
+					root = { bp_rgo_mod_enabled = yes NOT = { is_system_automated = rgo } bp_builds_unmarked = yes }
+				}
+				root = {
+					NOT = { bp_rgo_left_to_game = yes }
+					NOT = { is_system_automated = expandrgo }
+					OR = {
+						AND = { NOT = { exists = var:bp_econ_strict } var:bp_sel_n < var:bp_free_slots }
+						var:bp_month_left >= { value = var:bp_sel_spent add = local_var:bp_rg_bound }
+						AND = { exists = var:bp_nd_phase var:bp_nd_left >= local_var:bp_rg_bound }
+					}
+				}
+			}
+			set_local_variable = { name = bp_rg_level_before value = rgo_level }
+			set_local_variable = { name = bp_rg_workers_before value = rgo_workers }
+			construct_rgo_upgrade = { }
+			root = { set_local_variable = { name = bp_rg_after value = gold } }
+			set_local_variable = { name = bp_rg_paid value = { value = local_var:bp_rg_before subtract = local_var:bp_rg_after } }
+			# #105: what was paid at a place to grow, for its row on the settings page.
+			set_local_variable = { name = bp_gn_paid value = local_var:bp_rg_paid }
+			bp_grow_note = yes
+			set_variable = { name = bp_rg_picked value = 1 days = 60 }
+			if = {
+				limit = { num_civil_constructions > 0 }
+				set_variable = { name = bp_rgo_started value = 1 }
+				set_variable = { name = bp_picked value = 1 days = 60 }
+				set_local_variable = { name = bp_rg_started_ok value = 1 }
+				market = { save_scope_as = bp_pick_m }
+				root = { bp_count_market_pick = yes }
+				bp_div_record_rgo = yes
+				# #73-25: an R.G.O. started by the ordinary picks also answers its goods' shortage for the month.
+				if = {
+					limit = { root = { NOT = { exists = var:bp_nd_phase } } exists = raw_material exists = market }
+					raw_material = { save_scope_as = bp_rg_tk_g }
+					market.location = {
+						if = {
+							limit = { NOT = { bp_map_has_key = { MAP = bp_nd_took KEY = scope:bp_rg_tk_g } } }
+							add_to_variable_map = { name = bp_nd_took key = scope:bp_rg_tk_g value = 1 }
+						}
+					}
+				}
+				# #40 supply route: the route's account pays (bp_need_phase).
+				if = {
+					limit = { root = { exists = var:bp_nd_phase } }
+					root = {
+						change_variable = { name = bp_nd_left subtract = local_var:bp_rg_paid }
+						change_variable = { name = bp_nd_bank subtract = local_var:bp_rg_paid }
+						# #111 (review 5, V-A-12, V-B-09): paid by the route's account, not the month's share (bp_sel_spent
+						# takes it below), as the route's buildings (bp_need_effects.txt, #75).
+						change_variable = { name = bp_month_left add = local_var:bp_rg_paid }
+						change_variable = { name = bp_nd_built add = 1 }
+						change_variable = { name = bp_nd_rgo_built add = 1 }
+					}
+					bp_rgo_need_rank = yes
+					market.location = {
+						if = {
+							limit = { NOT = { bp_map_has_key = { MAP = bp_nd_took KEY = scope:bp_rg_nd_g } } }
+							add_to_variable_map = { name = bp_nd_took key = scope:bp_rg_nd_g value = 1 }
+						}
+					}
+					set_variable = { name = bp_rg_log_nd value = local_var:bp_rg_nd }
+					set_variable = { name = bp_rg_log_paid value = local_var:bp_rg_paid }
+					debug_log = "BP|rgo_need_pick|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[THIS.GetLocation.GetRawMaterial.GetKey]|need=[THIS.Var('bp_rg_log_nd').GetValue]|paid=[THIS.Var('bp_rg_log_paid').GetValue]|value_h=[THIS.Var('bp_rg_value_h').GetValue]"
+					remove_variable = bp_rg_log_nd
+					remove_variable = bp_rg_log_paid
+				}
+			}
+			bp_rgo_log_pick = yes
+			if = {
+				limit = { root = { exists = var:bp_debug_supply } }
+				debug_log = "BP|supply_rgo_pick|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.GetLocation.GetRawMaterial.GetKey]|applied=[THIS.Var('bp_rg_supply_factor').GetValue]"
+			}
+			set_variable = { name = bp_div_log_base value = local_var:bp_best_div_base }
+			set_variable = { name = bp_div_log_n value = local_var:bp_best_div_n }
+			set_variable = { name = bp_div_log_scale value = local_var:bp_best_div_scale }
+			set_variable = { name = bp_div_log_factor value = local_var:bp_best_div_factor }
+			set_variable = { name = bp_div_log_labor value = local_var:bp_best_labor_factor }
+			set_variable = { name = bp_div_log_need value = local_var:bp_rg_need }
+			set_variable = { name = bp_div_log_available value = local_var:bp_best_labor_available }
+			set_variable = { name = bp_div_log_cost value = local_var:bp_rg_bound }
+			set_variable = { name = bp_div_log_typical value = root.var:bp_cost_typical }
+			set_variable = { name = bp_div_log_weight value = root.var:bp_div_labor_weight }
+			set_variable = { name = bp_div_log_rank value = local_var:bp_best }
+			debug_log = "BP|div_rgo_pick|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[THIS.GetLocation.GetRawMaterial.GetKey]|market=[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|base=[THIS.Var('bp_div_log_base').GetValue]|queued=[THIS.Var('bp_div_log_n').GetValue]|scale=[THIS.Var('bp_div_log_scale').GetValue]|factor=[THIS.Var('bp_div_log_factor').GetValue]|labor=[THIS.Var('bp_div_log_labor').GetValue]|need=[THIS.Var('bp_div_log_need').GetValue]|available=[THIS.Var('bp_div_log_available').GetValue]|cost=[THIS.Var('bp_div_log_cost').GetValue]|typical=[THIS.Var('bp_div_log_typical').GetValue]|weight=[THIS.Var('bp_div_log_weight').GetValue]|rank=[THIS.Var('bp_div_log_rank').GetValue]"
+			remove_variable = bp_div_log_base
+			remove_variable = bp_div_log_n
+			remove_variable = bp_div_log_scale
+			remove_variable = bp_div_log_factor
+			remove_variable = bp_div_log_labor
+			remove_variable = bp_div_log_need
+			remove_variable = bp_div_log_available
+			remove_variable = bp_div_log_cost
+			remove_variable = bp_div_log_typical
+			remove_variable = bp_div_log_weight
+			remove_variable = bp_div_log_rank
+			# #373: a payment far from the estimate, dearer or cheaper, shows a price another mod changed; the next estimates for the same way of
+			# extraction follow it (bp_price_learn).
+			if = {
+				limit = { local_var:bp_rg_started_ok = 1 }
+				root = {
+					set_local_variable = { name = bp_mk_paid value = local_var:bp_rg_paid }
+					set_local_variable = { name = bp_mk_guess value = local_var:bp_rg_estimate }
+					bp_rgo_price_learn = yes
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						local_var:bp_rg_started_ok = 0
+						local_var:bp_rg_paid <= 0
+						# The cost moves a little on the day (T76: paid 130.46 against 130.40); 2% is allowed.
+						local_var:bp_rg_paid > { value = local_var:bp_rg_bound multiply = 1.02 }
+						root = { gold < var:bp_reserve }
+					}
+				}
+				root = {
+					# #373: a price of another mod is known from now on (bp_rgo_price_learn): only this round's other estimates may be wrong.
+					if = {
+						limit = { local_var:bp_rg_started_ok = 1 local_var:bp_rg_paid > 0 gold >= var:bp_reserve }
+						set_variable = { name = bp_rg_failed value = 1 days = 25 }
+					}
+					else = { set_variable = { name = bp_rg_failed value = 1 days = 60 } }
+					# #117 (review 5, V-B-10): the month's other picks stop only when the treasury fell under the reserve;
+					# an odd payment alone stops the R.G.O. picks (bp_rg_failed).
+					if = { limit = { gold < var:bp_reserve } set_variable = { name = bp_sel_stop value = 1 } }
+					set_variable = { name = bp_rg_log_paid value = local_var:bp_rg_paid }
+					set_variable = { name = bp_rg_log_bound value = local_var:bp_rg_bound }
+					set_variable = { name = bp_rg_log_gold value = gold }
+					debug_log = "BP|rgo_payment_anomaly|[GetDateString]|paid=[THIS.Var('bp_rg_log_paid').GetValue]|bound=[THIS.Var('bp_rg_log_bound').GetValue]|gold=[THIS.Var('bp_rg_log_gold').GetValue]|reserve=[THIS.Var('bp_reserve').GetValue]"
+					remove_variable = bp_rg_log_gold
+					remove_variable = bp_rg_log_paid
+					remove_variable = bp_rg_log_bound
+				}
+			}
+		}
+		else = {
+			set_variable = { name = bp_rg_picked value = 1 days = 60 }
+		}
+	}
+	if = {
+		limit = { local_var:bp_rg_started_ok = 1 }
+		change_variable = { name = bp_sel_n add = 1 }
+		change_variable = { name = bp_rgo_built add = 1 }
+	}
+	change_variable = { name = bp_sel_spent add = { value = local_var:bp_rg_before subtract = gold } }
+}
+
+bp_rgo_log_candidate = {
+	bp_rgo_take_estimate = yes
+	set_variable = { name = bp_rg_log_take value = local_var:bp_rg_take }
+	set_variable = { name = bp_rg_log_blab value = local_var:bp_rg_blab }
+	set_variable = { name = bp_rg_log_estimate value = local_var:bp_rg_estimate }
+	set_variable = { name = bp_rg_log_bound value = local_var:bp_rg_bound }
+	set_variable = { name = bp_rg_log_value value = local_var:bp_rg_value }
+	set_variable = { name = bp_rg_log_value_h value = var:bp_rg_value_h }
+	set_variable = { name = bp_rg_log_rank_value value = var:bp_rg_rank }
+	set_variable = { name = bp_rg_log_rank_qn value = local_var:bp_rg_rank_qn }
+	set_variable = { name = bp_rg_log_gate_qn value = local_var:bp_rg_gate_qn }
+	set_variable = { name = bp_rg_log_net value = local_var:bp_rg_net }
+	set_variable = { name = bp_rg_log_fill value = local_var:bp_rg_fill }
+	set_variable = { name = bp_rg_log_need value = local_var:bp_rg_need }
+	set_variable = { name = bp_rg_log_food value = var:bp_rg_food }
+	set_variable = { name = bp_rg_log_stock value = local_var:bp_rg_stock }
+	set_variable = { name = bp_rg_log_balance value = local_var:bp_rg_food_balance }
+	set_variable = { name = bp_rg_log_food_output value = local_var:bp_rg_output }
+	set_variable = { name = bp_rg_log_price_factor value = var:bp_rg_price_factor }
+	set_variable = { name = bp_rg_log_gui_profit value = var:bp_rg_profit_gui }
+	set_variable = { name = bp_rg_log_income value = var:bp_rg_income }
+	# #40: the #63 table's columns for this raw material in this market, recorded only (nothing decides on
+	# them until the table is checked against the screen in game).
+	set_local_variable = { name = bp_rg_lk_s value = -1 }
+	set_local_variable = { name = bp_rg_lk_m value = -1 }
+	set_local_variable = { name = bp_rg_lk_1 value = -1 }
+	set_local_variable = { name = bp_rg_lk_2 value = -1 }
+	if = {
+		limit = { exists = raw_material exists = market }
+		raw_material = { save_scope_as = bp_rg_lk_g }
+		market.location = {
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_rg_lk_g } }
+				set_local_variable = { name = bp_rg_lk_s value = "variable_map(bp_lk_short|scope:bp_rg_lk_g)" }
+				set_local_variable = { name = bp_rg_lk_m value = "variable_map(bp_lk_months|scope:bp_rg_lk_g)" }
+			}
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_lk_feed1 KEY = scope:bp_rg_lk_g } }
+				set_local_variable = { name = bp_rg_lk_1 value = "variable_map(bp_lk_feed1|scope:bp_rg_lk_g)" }
+			}
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_lk_feed2 KEY = scope:bp_rg_lk_g } }
+				set_local_variable = { name = bp_rg_lk_2 value = "variable_map(bp_lk_feed2|scope:bp_rg_lk_g)" }
+			}
+		}
+	}
+	set_variable = { name = bp_rg_log_lk_short value = local_var:bp_rg_lk_s }
+	set_variable = { name = bp_rg_log_lk_months value = local_var:bp_rg_lk_m }
+	set_variable = { name = bp_rg_log_lk_f1 value = local_var:bp_rg_lk_1 }
+	set_variable = { name = bp_rg_log_lk_f2 value = local_var:bp_rg_lk_2 }
+	set_variable = { name = bp_rg_log_arm value = 0 }
+	if = { limit = { scope:bp_country = { exists = var:bp_rgo_gate_arm } } set_variable = { name = bp_rg_log_arm value = scope:bp_country.var:bp_rgo_gate_arm } }
+	debug_log = "BP|rgo_candidate_shared|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[THIS.GetLocation.GetRawMaterial.GetKey]|estimate=[THIS.Var('bp_rg_log_estimate').GetValue]|bound=[THIS.Var('bp_rg_log_bound').GetValue]|value=[THIS.Var('bp_rg_log_value').GetValue]|value_h=[THIS.Var('bp_rg_log_value_h').GetValue]|rank_value=[THIS.Var('bp_rg_log_rank_value').GetValue]|rank_qn=[THIS.Var('bp_rg_log_rank_qn').GetValue]|gate_qn=[THIS.Var('bp_rg_log_gate_qn').GetValue]|net=[THIS.Var('bp_rg_log_net').GetValue]|fill=[THIS.Var('bp_rg_log_fill').GetValue]|need=[THIS.Var('bp_rg_log_need').GetValue]|food=[THIS.Var('bp_rg_log_food').GetValue]|stock=[THIS.Var('bp_rg_log_stock').GetValue]|balance=[THIS.Var('bp_rg_log_balance').GetValue]|food_output=[THIS.Var('bp_rg_log_food_output').GetValue]|price_factor=[THIS.Var('bp_rg_log_price_factor').GetValue]|gui_profit=[THIS.Var('bp_rg_log_gui_profit').GetValue]|income=[THIS.Var('bp_rg_log_income').GetValue]|arm=[THIS.Var('bp_rg_log_arm').GetValue]|lk_short=[THIS.Var('bp_rg_log_lk_short').GetValue]|lk_months=[THIS.Var('bp_rg_log_lk_months').GetValue]|lk_feed1=[THIS.Var('bp_rg_log_lk_f1').GetValue]|lk_feed2=[THIS.Var('bp_rg_log_lk_f2').GetValue]|take=[THIS.Var('bp_rg_log_take').GetValue]|bld_lab=[THIS.Var('bp_rg_log_blab').GetValue]"
+	remove_variable = bp_rg_log_take
+	remove_variable = bp_rg_log_blab
+	remove_variable = bp_rg_log_estimate
+	remove_variable = bp_rg_log_bound
+	remove_variable = bp_rg_log_value
+	remove_variable = bp_rg_log_value_h
+	remove_variable = bp_rg_log_rank_value
+	remove_variable = bp_rg_log_rank_qn
+	remove_variable = bp_rg_log_gate_qn
+	remove_variable = bp_rg_log_net
+	remove_variable = bp_rg_log_fill
+	remove_variable = bp_rg_log_need
+	remove_variable = bp_rg_log_food
+	remove_variable = bp_rg_log_stock
+	remove_variable = bp_rg_log_balance
+	remove_variable = bp_rg_log_food_output
+	remove_variable = bp_rg_log_price_factor
+	remove_variable = bp_rg_log_gui_profit
+	remove_variable = bp_rg_log_income
+	remove_variable = bp_rg_log_lk_short
+	remove_variable = bp_rg_log_lk_months
+	remove_variable = bp_rg_log_lk_f1
+	remove_variable = bp_rg_log_lk_f2
+	remove_variable = bp_rg_log_arm
+}
+
+bp_rgo_log_pick = {
+	set_variable = { name = bp_rg_log_estimate value = local_var:bp_rg_estimate }
+	set_variable = { name = bp_rg_log_bound value = local_var:bp_rg_bound }
+	set_variable = { name = bp_rg_log_paid value = local_var:bp_rg_paid }
+	set_variable = { name = bp_rg_log_gold_before value = local_var:bp_rg_before }
+	set_variable = { name = bp_rg_log_gold_after value = local_var:bp_rg_after }
+	set_variable = { name = bp_rg_log_reserve value = root.var:bp_reserve }
+	set_variable = { name = bp_rg_log_value_h value = var:bp_rg_value_h }
+	# #111 (review 5, V-B-09): the supply route's candidates have no rank or food values.
+	set_variable = { name = bp_rg_log_rank_value value = 0 }
+	if = { limit = { exists = var:bp_rg_rank } set_variable = { name = bp_rg_log_rank_value value = var:bp_rg_rank } }
+	set_variable = { name = bp_rg_log_score value = local_var:bp_best }
+	set_variable = { name = bp_rg_log_net value = local_var:bp_rg_net }
+	set_variable = { name = bp_rg_log_fill value = local_var:bp_rg_fill }
+	set_variable = { name = bp_rg_log_need value = local_var:bp_rg_need }
+	set_variable = { name = bp_rg_log_level value = local_var:bp_rg_level_before }
+	set_variable = { name = bp_rg_log_workers value = local_var:bp_rg_workers_before }
+	set_variable = { name = bp_rg_log_civil_after value = num_civil_constructions }
+	set_variable = { name = bp_rg_log_month_left value = root.var:bp_month_left }
+	set_variable = { name = bp_rg_log_spent_before value = root.var:bp_sel_spent }
+	set_variable = { name = bp_rg_log_slots value = root.var:bp_free_slots }
+	set_variable = { name = bp_rg_log_picked_before value = root.var:bp_sel_n }
+	set_variable = { name = bp_rg_log_food value = 0 }
+	if = { limit = { exists = var:bp_rg_food } set_variable = { name = bp_rg_log_food value = var:bp_rg_food } }
+	set_variable = { name = bp_rg_log_price_factor value = var:bp_rg_price_factor }
+	set_variable = { name = bp_rg_log_live_net_after value = "unemployed_pops_of_pop_type_in_location(pop_type:laborers)" }
+	debug_log = "BP|rgo_pick_shared|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[THIS.GetLocation.GetRawMaterial.GetKey]|estimate=[THIS.Var('bp_rg_log_estimate').GetValue]|bound=[THIS.Var('bp_rg_log_bound').GetValue]|paid=[THIS.Var('bp_rg_log_paid').GetValue]|gold_before=[THIS.Var('bp_rg_log_gold_before').GetValue]|gold_after=[THIS.Var('bp_rg_log_gold_after').GetValue]|reserve=[THIS.Var('bp_rg_log_reserve').GetValue]|value_h=[THIS.Var('bp_rg_log_value_h').GetValue]|rank_value=[THIS.Var('bp_rg_log_rank_value').GetValue]|score=[THIS.Var('bp_rg_log_score').GetValue]|net=[THIS.Var('bp_rg_log_net').GetValue]|fill=[THIS.Var('bp_rg_log_fill').GetValue]|need=[THIS.Var('bp_rg_log_need').GetValue]|level=[THIS.Var('bp_rg_log_level').GetValue]|workers=[THIS.Var('bp_rg_log_workers').GetValue]|civil_after=[THIS.Var('bp_rg_log_civil_after').GetValue]|month_left=[THIS.Var('bp_rg_log_month_left').GetValue]|spent_before=[THIS.Var('bp_rg_log_spent_before').GetValue]|slots=[THIS.Var('bp_rg_log_slots').GetValue]|picked_before=[THIS.Var('bp_rg_log_picked_before').GetValue]|food=[THIS.Var('bp_rg_log_food').GetValue]|price_factor=[THIS.Var('bp_rg_log_price_factor').GetValue]|live_net_after=[THIS.Var('bp_rg_log_live_net_after').GetValue]"
+	remove_variable = bp_rg_log_estimate
+	remove_variable = bp_rg_log_bound
+	remove_variable = bp_rg_log_paid
+	remove_variable = bp_rg_log_gold_before
+	remove_variable = bp_rg_log_gold_after
+	remove_variable = bp_rg_log_reserve
+	remove_variable = bp_rg_log_value_h
+	remove_variable = bp_rg_log_rank_value
+	remove_variable = bp_rg_log_score
+	remove_variable = bp_rg_log_net
+	remove_variable = bp_rg_log_fill
+	remove_variable = bp_rg_log_need
+	remove_variable = bp_rg_log_level
+	remove_variable = bp_rg_log_workers
+	remove_variable = bp_rg_log_civil_after
+	remove_variable = bp_rg_log_month_left
+	remove_variable = bp_rg_log_spent_before
+	remove_variable = bp_rg_log_slots
+	remove_variable = bp_rg_log_picked_before
+	remove_variable = bp_rg_log_food
+	remove_variable = bp_rg_log_price_factor
+	remove_variable = bp_rg_log_live_net_after
+}
+
+# #40 supply route. Scope: an R.G.O. location. Into local_var:bp_rg_nd: how much the market needs more of its
+# raw material, from the #63 table at the market's centre. 0 unless the goods themselves are short here
+# (bp_lk_short > 0: more of a goods in surplus helps nothing downstream); then the shortage share plus half the
+# shortage it feeds one step down (bp_lk_feed1) and a quarter of the one two steps down (bp_lk_feed2).
+bp_rgo_need_rank = {
+	set_local_variable = { name = bp_rg_nd value = 0 }
+	if = {
+		limit = { exists = raw_material exists = market }
+		raw_material = { save_scope_as = bp_rg_nd_g }
+		market.location = {
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_rg_nd_g } "variable_map(bp_lk_short|scope:bp_rg_nd_g)" > 0 }
+				set_local_variable = { name = bp_rg_nd value = "variable_map(bp_lk_short|scope:bp_rg_nd_g)" }
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_lk_feed1 KEY = scope:bp_rg_nd_g } }
+					change_local_variable = { name = bp_rg_nd add = { value = "variable_map(bp_lk_feed1|scope:bp_rg_nd_g)" multiply = 0.5 } }
+				}
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_lk_feed2 KEY = scope:bp_rg_nd_g } }
+					change_local_variable = { name = bp_rg_nd add = { value = "variable_map(bp_lk_feed2|scope:bp_rg_nd_g)" multiply = 0.25 } }
+				}
+			}
+		}
+	}
+}
+
+# GL-31 record (#40). Scope: an R.G.O. location, after bp_rgo_labor (local_var:bp_rg_need). Labourers fill an
+# R.G.O. before buildings (GL-31), so the part of one level's need that the unemployed labourers here do not
+# cover is taken from the country's buildings in this location: local_var:bp_rg_take = max(0, need -
+# unemployed labourers), local_var:bp_rg_blab = labourers employed in those buildings. Recorded only.
+bp_rgo_take_estimate = {
+	set_local_variable = { name = bp_rg_take value = 0 }
+	set_local_variable = { name = bp_rg_blab value = 0 }
+	set_local_variable = { name = bp_rg_ulab value = "unemployed_pops_of_pop_type_in_location(pop_type:laborers)" }
+	if = { limit = { local_var:bp_rg_ulab < 0 } set_local_variable = { name = bp_rg_ulab value = 0 } }
+	if = {
+		limit = { local_var:bp_rg_need > local_var:bp_rg_ulab }
+		set_local_variable = { name = bp_rg_take value = { value = local_var:bp_rg_need subtract = local_var:bp_rg_ulab } }
+	}
+	every_buildings_in_location = {
+		limit = { owner ?= root building_pop_type = laborers }
+		change_local_variable = { name = bp_rg_blab add = building_employed_amount }
+	}
+}

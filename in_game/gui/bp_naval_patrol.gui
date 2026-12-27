@@ -1,0 +1,351 @@
+﻿# The monthly pass adds fleets to patrols that exist. Setting one up is the work of a visit (bp_patrol_intro.gui).
+# Resolve an actual row only during the short monthly check. Never create or edit geography.
+widget = {
+	name = "bp_nv_patrol_driver"
+	position = { -10000 0 }
+	size = { 0 0 }
+	filter_mouse = none
+	alwaystransparent = yes
+	visible = "[GetPlayer.Exists]"
+
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nvp_scan').IsSet)]"
+		widget = {
+			size = { 0 0 }
+			visible = "[GetPlayer.MakeScope.Var('bp_nvp_sent').IsSet]"
+			datacontext = "[GetPlayer.MakeScope.Var('bp_nvp_fleet').GetUnit]"
+			widget = {
+				size = { 0 0 }
+				visible = "[Unit.IsAutomated]"
+				state = { name = bp_nvp_confirm_membership on_finish = "[GetScriptedGui('bp_nvp_validate').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).AddScope('bp_joined', MakeScopeBool(And(And(And(Unit.IsAutomated, EqualTo_string(Unit.GetObjectiveGroup.GetObjective.GetTypeKey, 'patrol_the_seas')), Unit.GetObjectiveGroup.ContainsUnit(Unit.Self)), EqualTo_string(Concatenate('bp_nvp_', ToString_int32(Unit.GetObjectiveGroup.GetID)), GetPlayer.MakeScope.Var('bp_nvp_token').GetFlagName)))).End)]" }
+			}
+		}
+	}
+	# A pass starts once no event window is up (#279). The reader above stays, so that a pass caught by a window half way
+	# can still see that its fleet has joined.
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nvp_scan').IsSet, Not(IsGamePausedByGame))]"
+		state = { name = _show duration = 0.42 on_start = "[GetVariableSystem.Set('bp_nvp_moving', 'yes')]" on_finish = "[PdxGuiTriggerAllAnimations('bp_nvp_begin')]" }
+	}
+
+	# Is the pass still going? Every step below leaves a mark. A look every two seconds that finds none ends the pass, so that
+	# visits, repairs and splits do not wait for one that stopped. The time a step takes does not matter, only that one came.
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nvp_scan').IsSet, Not(IsGamePausedByGame))]"
+		state = { name = _show duration = 2 on_start = "[GetVariableSystem.Set('bp_nvp_moving', 'yes')]" on_finish = "[GetVariableSystem.Set('bp_nvp_moving', 'yes')]" next = bp_nvp_watch }
+		state = { name = bp_nvp_watch duration = 2 on_finish = "[GetScriptedGui('bp_nvp_finish').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_halt', MakeScopeBool(IsGamePausedByGame)).AddScope('bp_watch', MakeScopeBool(GetPlayer.Exists)).AddScope('bp_moving', MakeScopeBool(GetVariableSystem.Exists('bp_nvp_moving'))).End)]" next = bp_nvp_watch_clear }
+		state = { name = bp_nvp_watch_clear duration = 0.03 on_finish = "[GetVariableSystem.Clear('bp_nvp_moving')]" next = bp_nvp_watch }
+	}
+
+	# Keep the state machine visible for its entire lifetime, including a failed or cancelled pass.
+	# The next offer always starts at the list, not at the tail of an interrupted animation.
+	widget = {
+		size = { 0 0 }
+		state = { name = bp_nvp_begin duration = 0.01 on_finish = "[PdxGuiTriggerAllAnimations('bp_nvp_inspect_list')]" on_finish = "[GetVariableSystem.Set('bp_nvp_moving', 'yes')]" next = bp_nvp_settle_list }
+		# Every step takes a frame at least, however long the frames are. The rows report one frame after they are asked, so
+		# the steps between leave them that frame at full speed too (#335).
+		# Each of them does something: with states that changed nothing and called nothing, the chain stopped there (T379, GG-112).
+		state = { name = bp_nvp_settle_list duration = 0.03 on_finish = "[GetVariableSystem.Set('bp_nvp_moving', 'yes')]" next = bp_nvp_collect }
+		state = { name = bp_nvp_collect duration = 0.12 on_finish = "[PdxGuiTriggerAllAnimations('bp_nvp_inspect_group')]" on_finish = "[GetVariableSystem.Set('bp_nvp_moving', 'yes')]" next = bp_nvp_settle_rows }
+		state = { name = bp_nvp_settle_rows duration = 0.03 on_finish = "[GetVariableSystem.Set('bp_nvp_moving', 'yes')]" next = bp_nvp_settle_more }
+		state = { name = bp_nvp_settle_more duration = 0.03 on_finish = "[GetVariableSystem.Set('bp_nvp_moving', 'yes')]" next = bp_nvp_act }
+		state = { name = bp_nvp_act duration = 0.12 on_finish = "[GetScriptedGui('bp_nvp_choose').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_free', MakeScopeBool(And(Not(Or(Or(Or(Or(Or(Or(IsShowingDialog, IsGamePausedByGame), IsPauseMenuShown), GetVariableSystem.Exists('bp_ui_win')), IsLateralViewOpened('military_objectives')), IsLateralViewOpened('military_objective')), IsLateralViewOpened('recruit_in_location'))), Not(GetPlayer.MakeScope.Var('bp_nvp_fleet').GetUnit.IsAutomated)))).End)]" on_finish = "[GetVariableSystem.Set('bp_nvp_moving', 'yes')]" next = bp_nvp_check }
+		state = { name = bp_nvp_check duration = 0.32 on_finish = "[PdxGuiTriggerAllAnimations('bp_nvp_confirm_membership')]" on_finish = "[GetVariableSystem.Set('bp_nvp_moving', 'yes')]" next = bp_nvp_recheck }
+		state = { name = bp_nvp_recheck duration = 0.12 on_finish = "[PdxGuiTriggerAllAnimations('bp_nvp_confirm_membership')]" on_finish = "[GetVariableSystem.Set('bp_nvp_moving', 'yes')]" next = bp_nvp_settle_end }
+		state = { name = bp_nvp_settle_end duration = 0.03 on_finish = "[GetVariableSystem.Set('bp_nvp_moving', 'yes')]" next = bp_nvp_close_read }
+		state = { name = bp_nvp_close_read duration = 0.08 on_finish = "[GetScriptedGui('bp_nvp_finish').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_halt', MakeScopeBool(IsGamePausedByGame)).AddScope('bp_watch', MakeScopeBool(Not(GetPlayer.Exists))).AddScope('bp_moving', MakeScopeBool(Not(GetPlayer.Exists))).End)]" }
+	}
+
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nvp_next').IsSet, Not(IsGamePausedByGame))]"
+		state = { name = _show duration = 0.18 on_finish = "[GetScriptedGui('bp_nvp_continue').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_live'), And3(GetPlayer.MakeScope.Var('bp_nvp_recount').IsSet, Not(GetPlayer.MakeScope.Var('bp_nv_sample_duty').IsSet), Not(GetPlayer.MakeScope.Var('bp_nvp_return').IsSet)))]"
+		state = { name = _show duration = 0.08 on_finish = "[GetScriptedGui('bp_nvp_recount').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+
+	# A fleet that came free after the pass of the month (bp_nvp_pass_owed) is sent as soon as it can go. Asked twice a second, not
+	# with every picture, and only while a pass could go out (the screens of bp_nvp_act). A visit asked for by a load or a
+	# switch goes first as long as the empty screen it needs is there.
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nv_patrol').IsSet, Not(Or(IsGamePaused, IsGamePausedByGame)))]"
+		state = { name = _show duration = 0.5 on_finish = "[GetVariableSystem.Set('bp_nvp_owed_now', Select_CString(And3(Not(Or(Or(Or(Or(Or(Or(IsShowingDialog, IsGamePausedByGame), IsPauseMenuShown), GetVariableSystem.Exists('bp_ui_win')), IsLateralViewOpened('military_objectives')), IsLateralViewOpened('military_objective')), IsLateralViewOpened('recruit_in_location'))), Or3(Not(GetPlayer.MakeScope.Var('bp_nvi_asked').IsSet), LeftView.IsShown, RightView.IsShown), GetScriptedGui('bp_nvp_owed').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), 'yes', 'no'))]" next = bp_nvp_owed_beat }
+		state = { name = bp_nvp_owed_beat duration = 0.5 on_finish = "[GetVariableSystem.Set('bp_nvp_owed_now', Select_CString(And3(Not(Or(Or(Or(Or(Or(Or(IsShowingDialog, IsGamePausedByGame), IsPauseMenuShown), GetVariableSystem.Exists('bp_ui_win')), IsLateralViewOpened('military_objectives')), IsLateralViewOpened('military_objective')), IsLateralViewOpened('recruit_in_location'))), Or3(Not(GetPlayer.MakeScope.Var('bp_nvi_asked').IsSet), LeftView.IsShown, RightView.IsShown), GetScriptedGui('bp_nvp_owed').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), 'yes', 'no'))]" next = bp_nvp_owed_beat }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.HasValue('bp_nvp_owed_now', 'yes'), And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nv_patrol').IsSet, Not(Or(IsGamePaused, IsGamePausedByGame))))]"
+		# As the recount above, not in the first picture: a reading that has just ended gets its say first.
+		state = { name = _show duration = 0.08 on_finish = "[GetVariableSystem.Set('bp_nvp_owed_now', 'no')]" on_finish = "[GetScriptedGui('bp_nvp_owed').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+
+	# Entry may already be visible when this driver is created. Observe the
+	# current game state directly instead of relying on a one-shot show event.
+	# The end of a patrol the MOD has no record of.
+	vbox = {
+		size = { 0 0 }
+		visible = "[And3(IsInGame, IsPlayerValid, Not(Or(IsLobbyOpen, GetVariableSystem.Exists('bp_nvi_armed'))))]"
+		datamodel = "[GetPlayer.MakeScope.GetList('bp_nv_fleets')]"
+		item = {
+			widget = {
+				size = { 0 0 }
+				datacontext = "[Scope.GetUnit]"
+				visible = "[Unit.MakeScope.Var('bp_nv_manual_live').IsSet]"
+				widget = {
+					size = { 0 0 }
+					visible = "[Not(And(And(Unit.IsAutomated, Unit.GetObjectiveGroup.ContainsUnit(Unit.Self)), EqualTo_string(Concatenate('bp_nvp_', ToString_int32(Unit.GetObjectiveGroup.GetID)), Unit.MakeScope.Var('bp_nv_manual_live').GetFlagName)))]"
+					state = { name = _show duration = 0.20 on_finish = "[GetScriptedGui('bp_nv_manual_ended').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).End)]" }
+					state = { name = bp_nv_look duration = 0.20 on_finish = "[GetScriptedGui('bp_nv_manual_ended').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).End)]" }
+				}
+			}
+		}
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nvp_again').IsSet)]"
+		state = { name = _show duration = 0.1 on_finish = "[GetScriptedGui('bp_nvp_return_again').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	# A row that is there from the start never runs its _show (GG-107), after loading a game or when the list is rebuilt. So
+	# the rows below are asked again every two seconds.
+	widget = {
+		size = { 0 0 }
+		visible = "[GetVariableSystem.Exists('bp_live')]"
+		state = { name = _show duration = 2 on_finish = "[PdxGuiTriggerAllAnimations('bp_nv_look')]" next = bp_nv_beat }
+		state = { name = bp_nv_beat duration = 2 on_finish = "[PdxGuiTriggerAllAnimations('bp_nv_look')]" next = bp_nv_beat }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(Not(GetPlayer.MakeScope.Var('bp_nvi_open').IsSet), Or(IsLateralViewOpened('military_objectives'), IsLateralViewOpened('military_objective')))]"
+		state = { name = _show duration = 0.03 on_finish = "[GetScriptedGui('bp_nvp_panel_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	# An entrusted fleet with a task the MOD did not give (bp_nv_report_patrol): it is called off, and the next plan sends the
+	# fleet where the rules want it. What does not go through is found again by the next month's reading (#344).
+	vbox = {
+		size = { 0 0 }
+		visible = "[And3(IsInGame, IsPlayerValid, Not(Or(IsLobbyOpen, GetVariableSystem.Exists('bp_nvi_armed'))))]"
+		datamodel = "[GetPlayer.MakeScope.GetList('bp_nv_fleets')]"
+		item = {
+			widget = {
+				size = { 0 0 }
+				datacontext = "[Scope.GetUnit]"
+				visible = "[And3(And3(GetVariableSystem.Exists('bp_live'), Unit.MakeScope.Var('bp_nv_astray').IsSet, Unit.IsAutomated), Not(Or(IsGamePaused, IsGamePausedByGame)), GetScriptedGui('bp_nv_astray_ready').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).End))]"
+				state = { name = _show duration = 0.3 on_finish = "[GetScriptedGui('bp_nv_astray_off').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).End)]" on_finish = "[CancelUnitMilitaryObjective(Unit.Self)]" }
+			}
+		}
+	}
+	# The fleet whose turn it is has no such task any more: it ended it by itself, or it is in a battle. The next one's turn.
+	vbox = {
+		size = { 0 0 }
+		visible = "[And3(IsInGame, IsPlayerValid, Not(Or(IsLobbyOpen, GetVariableSystem.Exists('bp_nvi_armed'))))]"
+		datamodel = "[GetPlayer.MakeScope.GetList('bp_nv_fleets')]"
+		item = {
+			widget = {
+				size = { 0 0 }
+				datacontext = "[Scope.GetUnit]"
+				visible = "[And3(And3(GetVariableSystem.Exists('bp_live'), Unit.MakeScope.Var('bp_nv_astray').IsSet, Not(Unit.IsAutomated)), Not(Or(IsGamePaused, IsGamePausedByGame)), GetScriptedGui('bp_nv_astray_ready').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).End))]"
+				state = { name = _show duration = 0.3 on_finish = "[GetScriptedGui('bp_nv_astray_gone').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).End)]" }
+			}
+		}
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(And3(IsInGame, IsPlayerValid, GetVariableSystem.Exists('bp_live')), Not(Or(IsGamePaused, IsGamePausedByGame)), GetScriptedGui('bp_nv_astray_stuck').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+		state = { name = _show duration = 0.3 on_finish = "[GetScriptedGui('bp_nv_astray_stuck').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	# The save of a visit that went through late, on a fleet that had no patrol before.
+	vbox = {
+		size = { 0 0 }
+		visible = "[And3(IsInGame, IsPlayerValid, Not(Or(IsLobbyOpen, GetVariableSystem.Exists('bp_nvi_armed'))))]"
+		datamodel = "[GetPlayer.MakeScope.GetList('bp_nv_fleets')]"
+		item = {
+			widget = {
+				size = { 0 0 }
+				datacontext = "[Scope.GetUnit]"
+				visible = "[And3(And(GetVariableSystem.Exists('bp_live'), Unit.IsAutomated), Unit.MakeScope.Var('bp_nvp_next_post').IsSet, Not(Or(Unit.MakeScope.Var('bp_nvp_group').IsSet, GetPlayer.MakeScope.Var('bp_nvi_open').IsSet)))]"
+				state = { name = _show duration = 0.20 on_finish = "[GetScriptedGui('bp_nvp_save_late').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).AddScope('bp_key', MakeScopeFlag(Concatenate('bp_nvp_', ToString_int32(Unit.GetObjectiveGroup.GetID)))).AddScope('bp_real', MakeScopeBool(And3(Unit.IsAutomated, EqualTo_string(Unit.GetObjectiveGroup.GetObjective.GetTypeKey, 'patrol_the_seas'), Unit.GetObjectiveGroup.ContainsUnit(Unit.Self)))).AddScope('bp_named', MakeScopeBool(StringContains(Unit.GetObjectiveGroup.GetLocationTooltip, Concatenate(Concatenate('TOOLTIP:SEAZONE,', Unit.MakeScope.Var('bp_nvp_look').GetLocation.GetKey), ' ')))).AddScope('bp_seen', MakeScopeBool(Unit.MakeScope.Var('bp_nvp_look').GetLocation.IsVisibleToPlayer)).End)]" }
+				state = { name = bp_nv_look duration = 0.20 on_finish = "[GetScriptedGui('bp_nvp_save_late').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).AddScope('bp_key', MakeScopeFlag(Concatenate('bp_nvp_', ToString_int32(Unit.GetObjectiveGroup.GetID)))).AddScope('bp_real', MakeScopeBool(And3(Unit.IsAutomated, EqualTo_string(Unit.GetObjectiveGroup.GetObjective.GetTypeKey, 'patrol_the_seas'), Unit.GetObjectiveGroup.ContainsUnit(Unit.Self)))).AddScope('bp_named', MakeScopeBool(StringContains(Unit.GetObjectiveGroup.GetLocationTooltip, Concatenate(Concatenate('TOOLTIP:SEAZONE,', Unit.MakeScope.Var('bp_nvp_look').GetLocation.GetKey), ' ')))).AddScope('bp_seen', MakeScopeBool(Unit.MakeScope.Var('bp_nvp_look').GetLocation.IsVisibleToPlayer)).End)]" }
+			}
+		}
+	}
+	# A record that no longer fits is put right or dropped.
+	vbox = {
+		size = { 0 0 }
+		visible = "[And3(IsInGame, IsPlayerValid, Not(Or(IsLobbyOpen, GetVariableSystem.Exists('bp_nvi_armed'))))]"
+		datamodel = "[GetPlayer.MakeScope.GetList('bp_nvp_posted')]"
+		item = {
+			widget = {
+				size = { 0 0 }
+				datacontext = "[Scope.GetUnit]"
+				visible = "[Unit.MakeScope.Var('bp_nvp_group').IsSet]"
+				widget = {
+					size = { 0 0 }
+					# bp_named: the patrol it is in now takes in its sea. bp_seen: the tooltip would name that sea (the same test, GN-181).
+					visible = "[Not(And(And(Unit.IsAutomated, Unit.GetObjectiveGroup.ContainsUnit(Unit.Self)), EqualTo_string(Concatenate('bp_nvp_', ToString_int32(Unit.GetObjectiveGroup.GetID)), Unit.MakeScope.Var('bp_nvp_group').GetFlagName)))]"
+					state = { name = _show duration = 0.20 on_finish = "[GetScriptedGui('bp_nvp_detached').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).AddScope('bp_key', MakeScopeFlag(Concatenate('bp_nvp_', ToString_int32(Unit.GetObjectiveGroup.GetID)))).AddScope('bp_real', MakeScopeBool(And3(Unit.IsAutomated, EqualTo_string(Unit.GetObjectiveGroup.GetObjective.GetTypeKey, 'patrol_the_seas'), Unit.GetObjectiveGroup.ContainsUnit(Unit.Self)))).AddScope('bp_named', MakeScopeBool(StringContains(Unit.GetObjectiveGroup.GetLocationTooltip, Concatenate(Concatenate('TOOLTIP:SEAZONE,', Unit.MakeScope.Var('bp_nvp_look').GetLocation.GetKey), ' ')))).AddScope('bp_seen', MakeScopeBool(Unit.MakeScope.Var('bp_nvp_look').GetLocation.IsVisibleToPlayer)).End)]" }
+					state = { name = bp_nv_look duration = 0.20 on_finish = "[GetScriptedGui('bp_nvp_detached').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).AddScope('bp_key', MakeScopeFlag(Concatenate('bp_nvp_', ToString_int32(Unit.GetObjectiveGroup.GetID)))).AddScope('bp_real', MakeScopeBool(And3(Unit.IsAutomated, EqualTo_string(Unit.GetObjectiveGroup.GetObjective.GetTypeKey, 'patrol_the_seas'), Unit.GetObjectiveGroup.ContainsUnit(Unit.Self)))).AddScope('bp_named', MakeScopeBool(StringContains(Unit.GetObjectiveGroup.GetLocationTooltip, Concatenate(Concatenate('TOOLTIP:SEAZONE,', Unit.MakeScope.Var('bp_nvp_look').GetLocation.GetKey), ' ')))).AddScope('bp_seen', MakeScopeBool(Unit.MakeScope.Var('bp_nvp_look').GetLocation.IsVisibleToPlayer)).End)]" }
+				}
+				# On the MOD's own patrol, but in another sea: is that sea a part of the patrol?
+				widget = {
+					size = { 0 0 }
+					visible = "[And(Unit.IsAutomated, Unit.MakeScope.Var('bp_nvp_off_sea').IsSet)]"
+					state = { name = _show duration = 0.20 on_finish = "[GetScriptedGui('bp_nvp_strayed').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).AddScope('bp_off', MakeScopeBool(And(StringContains(Unit.GetObjectiveGroup.GetLocationTooltip, Concatenate(Concatenate('TOOLTIP:SEAZONE,', Unit.GetLocation.GetKey), ' ')), Not(StringContains(Unit.GetObjectiveGroup.GetLocationTooltip, Concatenate(Concatenate('TOOLTIP:SEAZONE,', Unit.MakeScope.Var('bp_nvp_look').GetLocation.GetKey), ' ')))))).End)]" }
+					state = { name = bp_nv_look duration = 0.20 on_finish = "[GetScriptedGui('bp_nvp_strayed').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).AddScope('bp_off', MakeScopeBool(And(StringContains(Unit.GetObjectiveGroup.GetLocationTooltip, Concatenate(Concatenate('TOOLTIP:SEAZONE,', Unit.GetLocation.GetKey), ' ')), Not(StringContains(Unit.GetObjectiveGroup.GetLocationTooltip, Concatenate(Concatenate('TOOLTIP:SEAZONE,', Unit.MakeScope.Var('bp_nvp_look').GetLocation.GetKey), ' ')))))).End)]" }
+				}
+				# Repaired in port until whole, off its patrol (bp_nv_dock_start).
+				widget = {
+					size = { 0 0 }
+					visible = "[And(Not(Or3(Unit.IsMoving, Unit.MakeScope.Var('bp_nvp_recall').IsSet, Unit.MakeScope.Var('bp_nv_dock').IsSet)), GetScriptedGui('bp_nv_dock_due').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).End))]"
+					state = { name = _show duration = 0.03 on_finish = "[GetScriptedGui('bp_nv_dock_due').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).End)]" }
+					state = { name = bp_nv_look duration = 0.20 on_finish = "[GetScriptedGui('bp_nv_dock_due').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).End)]" }
+				}
+			}
+		}
+	}
+	widget = {
+		size = { 0 0 }
+		# Never while an event window is up (#281). Time stands still then, so a war loses nothing by it either.
+		visible = "[And3(And(GetVariableSystem.Exists('bp_live'), Not(IsGamePausedByGame)), And(GetPlayer.MakeScope.Var('bp_nvp_return').IsSet, Not(GetPlayer.MakeScope.Var('bp_nvp_again').IsSet)), Or(Not(GetPlayer.MakeScope.Var('bp_nvp_return_calm').IsSet), Not(Or(Or(IsGamePaused, IsShowingDialog), IsPauseMenuShown))))]"
+		state = { name = _show duration = 0.25 on_finish = "[GetScriptedGui('bp_nvp_begin_return').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nvp_close_return }
+		state = { name = bp_nvp_close_return duration = 0.65 on_finish = "[GetScriptedGui('bp_nvp_finish_return').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+		vbox = {
+			datamodel = "[GetPlayer.MakeScope.GetList('bp_nvp_posted')]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					datacontext = "[Scope.GetUnit]"
+					visible = "[And3(Unit.IsAutomated, Unit.MakeScope.Var('bp_nvp_group').IsSet, Unit.MakeScope.Var('bp_nvp_recall').IsSet)]"
+					widget = {
+						size = { 0 0 }
+						visible = "[And(And(And(And(And(GetPlayer.MakeScope.Var('bp_nvp_cancel').IsSet, Unit.IsAutomated), EqualTo_string(Unit.GetObjectiveGroup.GetObjective.GetTypeKey, 'patrol_the_seas')), Unit.GetObjectiveGroup.ContainsUnit(Unit.Self)), EqualTo_string(Concatenate('bp_nvp_', ToString_int32(Unit.GetObjectiveGroup.GetID)), Unit.MakeScope.Var('bp_nvp_group').GetFlagName)), GetScriptedGui('bp_nvp_ours').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).End))]"
+						state = { name = _show duration = 0.03 on_start = "[GetScriptedGui('bp_nvp_let_go').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).End)]" on_start = "[CancelUnitMilitaryObjective(Unit.Self)]" }
+					}
+				}
+			}
+		}
+	}
+	# As for the reading of the fleets (bp_naval_driver.gui): fleets called back in the very moment the last call ended.
+	widget = {
+		size = { 0 0 }
+		visible = "[And(And3(And(GetVariableSystem.Exists('bp_live'), Not(IsGamePausedByGame)), And(GetPlayer.MakeScope.Var('bp_nvp_return').IsSet, Not(GetPlayer.MakeScope.Var('bp_nvp_again').IsSet)), Or(Not(GetPlayer.MakeScope.Var('bp_nvp_return_calm').IsSet), Not(Or(Or(IsGamePaused, IsShowingDialog), IsPauseMenuShown)))), Not(GetPlayer.MakeScope.Var('bp_nvp_return_begun').IsSet))]"
+		state = { name = _show duration = 0.8 on_finish = "[GetScriptedGui('bp_nvp_return_lost').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+}
+
+# Keep the two borrowed data contexts alive while their source panels remain closed.
+widget = {
+	name = "bp_nv_patrol_sources"
+	position = { -10000 0 }
+	size = { 0 0 }
+	filter_mouse = none
+	alwaystransparent = yes
+	visible = "[GetPlayer.Exists]"
+	# Independent data parent. A fresh session without list rows emits no order.
+	widget = {
+		size = { 0 0 }
+		attachto = { widgetid = "military_objective_groups_view" inherit_data_context = yes inherit_visibility = no }
+		state = {
+			name = bp_nvp_inspect_list
+			on_finish = "[GetScriptedGui('bp_nvp_source').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_count', MakeScopeFlag(Concatenate('list_', ToString_int32(GetDataModelSize(MilitaryObjectiveGroupsView.GetObjectiveTypes))))).End)]"
+		}
+		widget = {
+			size = { 0 0 }
+			visible = "[Or(GetPlayer.MakeScope.Var('bp_nvp_scan').IsSet, GetPlayer.MakeScope.Var('bp_nvi_open').IsSet)]"
+			vbox = {
+				datamodel = "[MilitaryObjectiveGroupsView.GetObjectiveTypes]"
+				item = {
+					widget = {
+						size = { 0 0 }
+						visible = "[Or(EqualTo_string(TacticalMilitaryObjectiveTypeGlue.GetTypeName, Localize('MILITARY_OBJECTIVE_TYPE_NAME_patrol_the_seas')), EqualTo_string(TacticalMilitaryObjectiveTypeGlue.GetTypeName, 'MILITARY_OBJECTIVE_TYPE_NAME_patrol_the_seas'))]"
+						state = { name = bp_nvp_inspect_list on_finish = "[GetScriptedGui('bp_nvp_list').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_loaded', MakeScopeBool(Or(EqualTo_string(TacticalMilitaryObjectiveTypeGlue.GetTypeName, Localize('MILITARY_OBJECTIVE_TYPE_NAME_patrol_the_seas')), EqualTo_string(TacticalMilitaryObjectiveTypeGlue.GetTypeName, 'MILITARY_OBJECTIVE_TYPE_NAME_patrol_the_seas')))).AddScope('bp_due', MakeScopeBool(Not(EqualTo_int32(GetDataModelSize(TacticalMilitaryObjectiveTypeGlue.GetObjectiveGroups), '(int32)0')))).End)]" }
+						vbox = {
+							datamodel = "[TacticalMilitaryObjectiveTypeGlue.GetObjectiveGroups]"
+							item = {
+								widget = {
+									size = { 0 0 }
+									visible = "[EqualTo_string(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetObjective.GetTypeKey, 'patrol_the_seas')]"
+									state = {
+										name = bp_nvi_see
+										on_finish = "[GetScriptedGui('bp_nvi_index').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_owner', TacticalObjectiveGroupGlue.GetObjectiveGroup.GetCountry.MakeScope).AddScope('bp_key', MakeScopeFlag(Concatenate('bp_nvp_', ToString_int32(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetID)))).AddScope('bp_contains', MakeScopeBool(StringContains(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetLocationTooltip, Concatenate(Concatenate('TOOLTIP:SEAZONE,', GetPlayer.MakeScope.Var('bp_nvi_zone').GetLocation.GetKey), ' ')))).End)]"
+									}
+									state = {
+										name = bp_nvp_inspect_group
+										on_finish = "[GetScriptedGui('bp_nvp_record').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_owner', TacticalObjectiveGroupGlue.GetObjectiveGroup.GetCountry.MakeScope).AddScope('bp_single', MakeScopeBool(Not(GetPlayer.Exists))).AddScope('bp_key', MakeScopeFlag(Concatenate('bp_nvp_', ToString_int32(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetID)))).AddScope('bp_contains', MakeScopeBool(StringContains(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetLocationTooltip, Concatenate(Concatenate('TOOLTIP:SEAZONE,', GetPlayer.MakeScope.Var('bp_nvp_zone').GetLocation.GetKey), ' ')))).End)]"
+									}
+									widget = {
+										size = { 0 0 }
+										visible = "[And(And(And(And(And(And(And(GetPlayer.MakeScope.Var('bp_nvp_issue').IsSet, Not(GetPlayer.MakeScope.Var('bp_nvp_from_single').IsSet)), Not(Or(Or(Or(Or(Or(Or(IsShowingDialog, IsGamePausedByGame), IsPauseMenuShown), GetVariableSystem.Exists('bp_ui_win')), IsLateralViewOpened('military_objectives')), IsLateralViewOpened('military_objective')), IsLateralViewOpened('recruit_in_location')))), Not(GetPlayer.MakeScope.Var('bp_nvp_fleet').GetUnit.IsAutomated)), EqualTo_string(Concatenate('bp_nvp_', ToString_int32(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetID)), GetPlayer.MakeScope.Var('bp_nvp_token').GetFlagName)), EqualTo_string(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetObjective.GetTypeKey, 'patrol_the_seas')), Or(StringContains(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetLocationTooltip, Concatenate(Concatenate('TOOLTIP:SEAZONE,', GetPlayer.MakeScope.Var('bp_nvp_zone').GetLocation.GetKey), ' ')), GetScriptedGui('bp_nvp_known').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_key', MakeScopeFlag(Concatenate('bp_nvp_', ToString_int32(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetID)))).End))), GetScriptedGui('bp_nvp_allow').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_owner', TacticalObjectiveGroupGlue.GetObjectiveGroup.GetCountry.MakeScope).End))]"
+										state = {
+											name = _show
+											duration = 0.03
+											on_start = "[MilitaryObjectiveGroupsView.AddUnitToGroup(TacticalObjectiveGroupGlue.Self, GetPlayer.MakeScope.Var('bp_nvp_fleet').GetUnit.Self)]"
+											on_finish = "[GetScriptedGui('bp_nvp_issued').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	# A normal fleet inspection may populate this source first. Reparent the actual row, not its children.
+	widget = {
+		size = { 0 0 }
+		attachto = { widgetid = "single_unit_window" inherit_data_context = yes inherit_visibility = no }
+		state = {
+			name = bp_nvp_inspect_list
+			on_finish = "[GetScriptedGui('bp_nvp_source').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_count', MakeScopeFlag(Concatenate('single_', ToString_int32(GetDataModelSize(SingleUnitWindow.GetObjectiveTypes))))).End)]"
+		}
+		widget = {
+			size = { 0 0 }
+			visible = "[Or(GetPlayer.MakeScope.Var('bp_nvp_scan').IsSet, GetPlayer.MakeScope.Var('bp_nvi_open').IsSet)]"
+			vbox = {
+				datamodel = "[SingleUnitWindow.GetObjectiveTypes]"
+				item = {
+					widget = {
+						size = { 0 0 }
+						visible = "[Or(EqualTo_string(TacticalMilitaryObjectiveTypeGlue.GetTypeName, Localize('MILITARY_OBJECTIVE_TYPE_NAME_patrol_the_seas')), EqualTo_string(TacticalMilitaryObjectiveTypeGlue.GetTypeName, 'MILITARY_OBJECTIVE_TYPE_NAME_patrol_the_seas'))]"
+						state = { name = bp_nvp_inspect_list on_finish = "[GetScriptedGui('bp_nvp_list').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_loaded', MakeScopeBool(Or(EqualTo_string(TacticalMilitaryObjectiveTypeGlue.GetTypeName, Localize('MILITARY_OBJECTIVE_TYPE_NAME_patrol_the_seas')), EqualTo_string(TacticalMilitaryObjectiveTypeGlue.GetTypeName, 'MILITARY_OBJECTIVE_TYPE_NAME_patrol_the_seas')))).AddScope('bp_due', MakeScopeBool(Not(EqualTo_int32(GetDataModelSize(TacticalMilitaryObjectiveTypeGlue.GetObjectiveGroups), '(int32)0')))).End)]" }
+						vbox = {
+							datamodel = "[TacticalMilitaryObjectiveTypeGlue.GetObjectiveGroups]"
+							item = {
+								widget = {
+									size = { 0 0 }
+									attachto = { widgetid = "military_objective_groups_view" inherit_data_context = yes inherit_visibility = no }
+									visible = "[EqualTo_string(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetObjective.GetTypeKey, 'patrol_the_seas')]"
+									state = {
+										name = bp_nvi_see
+										on_finish = "[GetScriptedGui('bp_nvi_index').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_owner', TacticalObjectiveGroupGlue.GetObjectiveGroup.GetCountry.MakeScope).AddScope('bp_key', MakeScopeFlag(Concatenate('bp_nvp_', ToString_int32(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetID)))).AddScope('bp_contains', MakeScopeBool(StringContains(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetLocationTooltip, Concatenate(Concatenate('TOOLTIP:SEAZONE,', GetPlayer.MakeScope.Var('bp_nvi_zone').GetLocation.GetKey), ' ')))).End)]"
+									}
+									state = {
+										name = bp_nvp_inspect_group
+										on_finish = "[GetScriptedGui('bp_nvp_record').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_owner', TacticalObjectiveGroupGlue.GetObjectiveGroup.GetCountry.MakeScope).AddScope('bp_single', MakeScopeBool(GetPlayer.Exists)).AddScope('bp_key', MakeScopeFlag(Concatenate('bp_nvp_', ToString_int32(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetID)))).AddScope('bp_contains', MakeScopeBool(StringContains(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetLocationTooltip, Concatenate(Concatenate('TOOLTIP:SEAZONE,', GetPlayer.MakeScope.Var('bp_nvp_zone').GetLocation.GetKey), ' ')))).End)]"
+									}
+									widget = {
+										size = { 0 0 }
+										visible = "[And(And(And(And(And(And(And(GetPlayer.MakeScope.Var('bp_nvp_issue').IsSet, GetPlayer.MakeScope.Var('bp_nvp_from_single').IsSet), Not(Or(Or(Or(Or(Or(Or(IsShowingDialog, IsGamePausedByGame), IsPauseMenuShown), GetVariableSystem.Exists('bp_ui_win')), IsLateralViewOpened('military_objectives')), IsLateralViewOpened('military_objective')), IsLateralViewOpened('recruit_in_location')))), Not(GetPlayer.MakeScope.Var('bp_nvp_fleet').GetUnit.IsAutomated)), EqualTo_string(Concatenate('bp_nvp_', ToString_int32(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetID)), GetPlayer.MakeScope.Var('bp_nvp_token').GetFlagName)), EqualTo_string(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetObjective.GetTypeKey, 'patrol_the_seas')), Or(StringContains(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetLocationTooltip, Concatenate(Concatenate('TOOLTIP:SEAZONE,', GetPlayer.MakeScope.Var('bp_nvp_zone').GetLocation.GetKey), ' ')), GetScriptedGui('bp_nvp_known').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_key', MakeScopeFlag(Concatenate('bp_nvp_', ToString_int32(TacticalObjectiveGroupGlue.GetObjectiveGroup.GetID)))).End))), GetScriptedGui('bp_nvp_allow').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_owner', TacticalObjectiveGroupGlue.GetObjectiveGroup.GetCountry.MakeScope).End))]"
+										state = {
+											name = _show
+											duration = 0.03
+											on_start = "[MilitaryObjectiveGroupsView.AddUnitToGroup(TacticalObjectiveGroupGlue.Self, GetPlayer.MakeScope.Var('bp_nvp_fleet').GetUnit.Self)]"
+											on_finish = "[GetScriptedGui('bp_nvp_issued').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

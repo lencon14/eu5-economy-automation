@@ -1,0 +1,76 @@
+﻿# #89 (T174b) and #90 (food, storage): the order in which the places of a public type are read (bp_public_stage_type_allowed). Only the first
+# place a type passes the gates in is staged each month, so the order chooses the place: with population alone, the
+# education, health, faith and food frames built in the biggest places, not the ones that need it (T174b: madrasas went to
+# places 75..90 % in the state religion while places under 25 % waited). Population times the axis's need, the same
+# factors as bp_public_rank (#382: with how much the type adds there, bp_eff_*). Scope: location; scope:bp_np_type = the type; root = the player country.
+bp_np_stage_order = {
+	value = population
+	if = {
+		limit = { scope:bp_np_type = { bp_role_education = { C = root } } }
+		multiply = {
+			value = 100
+			subtract = average_location_literacy
+			divide = 100
+			min = 0.1
+			max = 1
+		}
+		multiply = bp_eff_education
+	}
+	else_if = {
+		# #90: the food output types, as bp_public_rank: times 1 + the share of the place's food it does not make
+		# (bp_public_food_need; consumption is negative in the engine, §133).
+		limit = { scope:bp_np_type = { bp_role_food_production = { C = root } } }
+		multiply = {
+			value = food_consumption
+			if = { limit = { food_consumption < 0 } multiply = -1 }
+			subtract = food_production
+			divide = {
+				value = food_consumption
+				if = { limit = { food_consumption < 0 } multiply = -1 }
+				min = 0.001
+			}
+			min = 0
+			max = 1
+			add = 1
+		}
+		multiply = bp_eff_food
+	}
+	else_if = {
+		# #90: storage, as bp_public_rank: 1.5 where the province's food stockpile is at least 80 % of its capacity
+		# (province_food_percentage is stock / capacity, GM-28). A province that reaches its market sends what is above
+		# 0.75 to it (GM-67), so it rises above 0.75 only when that market is full: more capacity then stores the surplus.
+		limit = { scope:bp_np_type = { bp_role_storage = { C = root } } }
+		if = { limit = { province = { province_food_percentage >= 0.8 } } multiply = 1.5 }
+	}
+	else_if = {
+		limit = { scope:bp_np_type = { bp_role_health = { C = root } } }
+		multiply = bp_eff_health
+		if = { limit = { has_any_disease_present = yes } multiply = 2 }
+	}
+	else_if = {
+		limit = { scope:bp_np_type = { bp_role_faith = { C = root } } }
+		# The other-faith share at the middle of the step, as bp_faith_rel_read.
+		if = {
+			limit = { religion_percentage = { religion = root.religion value < 0.25 } }
+			multiply = 0.875
+		}
+		else_if = {
+			limit = { religion_percentage = { religion = root.religion value < 0.5 } }
+			multiply = 0.625
+		}
+		else_if = {
+			limit = { religion_percentage = { religion = root.religion value < 0.75 } }
+			multiply = 0.375
+		}
+		else_if = {
+			limit = { religion_percentage = { religion = root.religion value < 0.9 } }
+			multiply = 0.17
+		}
+		else_if = {
+			limit = { religion_percentage = { religion = root.religion value < 0.99 } }
+			multiply = 0.05
+		}
+		else = { multiply = 0.01 }
+		multiply = bp_eff_faith
+	}
+}

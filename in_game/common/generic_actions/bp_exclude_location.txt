@@ -1,0 +1,60 @@
+﻿# Economy Automation (#82): the player picks an own location the MOD leaves alone (no construction, no RGO, no road,
+# market, town, town rights, production method or closing there), or picks it again to give it back. From the settings
+# window. Changes nothing but the list bp_api_locs_off; the AI never uses it.
+bp_exclude_location = {
+	type = owncountry
+	ai_tick = never
+	automation_tick = never
+	show_message = no
+	show_message_to_target = no
+	show_in_gui_list = no
+
+	potential = {
+		scope:actor = { is_human = yes }
+	}
+
+	allow = {
+	}
+
+	select_trigger = {
+		looking_for_a = location
+		source = actor
+		target_flag = target
+		name = "bp_exclude_location"
+		column = {
+			data = name
+		}
+		column = {
+			data = population
+		}
+		visible = {
+			owner ?= scope:actor
+		}
+	}
+
+	effect = {
+		hidden_effect = {
+			scope:actor = {
+				if = {
+					limit = {
+						has_variable_list = bp_api_locs_off
+						is_target_in_variable_list = { name = bp_api_locs_off target = scope:target }
+					}
+					remove_list_variable = { name = bp_api_locs_off target = scope:target }
+				}
+				else = {
+					add_to_variable_list = { name = bp_api_locs_off target = scope:target }
+				}
+				if = {
+					limit = { exists = var:bp_api_navy_enabled scope:target = { is_port = yes } }
+					bp_nv_change_demand = yes
+				}
+				set_variable = { name = bp_ui_locs_off_n value = 0 }
+				if = {
+					limit = { has_variable_list = bp_api_locs_off }
+					every_in_list = { variable = bp_api_locs_off scope:actor = { change_variable = { name = bp_ui_locs_off_n add = 1 } } }
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,17 @@
+﻿# Is Court Automation in the game? (docs/court-plan.md). gui/bp_court.gui asks when its GUI variable (cau_ui_here) and the
+# country's mark (bp_court_here) differ. scope:bp_here is what the GUI saw at that moment. A save may come from a game with
+# that MOD: the mark goes, and with it the money of its account.
+bp_court_note = {
+	saved_scopes = { bp_here }
+	effect = {
+		if = {
+			limit = { scope:bp_here = yes }
+			set_variable = { name = bp_court_here value = 1 }
+		}
+		else_if = {
+			limit = { exists = var:bp_court_here }
+			remove_variable = bp_court_here
+			bp_off_court = yes
+		}
+	}
+}

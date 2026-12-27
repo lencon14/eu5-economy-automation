@@ -1,0 +1,637 @@
+﻿# Contracts for joining an existing, live Patrol the Seas objective.
+bp_nv_patrol_enabled = {
+	bp_nv_peace = yes
+	exists = var:bp_nv_patrol
+	NOT = { exists = var:bp_nvp_return }
+}
+# Country, scope:bp_key. One of the MOD's own fleets sails this mission, so its sea is on record. The game names the
+# zones of a mission only where the fog of war lets it: a patrol whose ships are still on their way shows none (T329).
+bp_nvp_known_mission = {
+	has_variable_list = bp_nvp_posted
+	exists = scope:bp_key
+	any_in_list = {
+		variable = bp_nvp_posted
+		owner ?= root var:bp_nvp_owner ?= root
+		NOT = { exists = var:bp_nvp_recall }
+		var:bp_nvp_group ?= scope:bp_key
+		var:bp_nv_post ?= root.var:$AREA$
+	}
+}
+# Country. The last pass found the list of the patrols empty or incomplete, and the visit that loads it waits for its
+# turn. Another pass finds the same and only keeps the visit from starting (T380, #337). The mark runs out by itself, so
+# a visit that cannot start for long does not stop the passes for good.
+bp_nvp_list_awaited = {
+	exists = var:bp_nvp_wait exists = var:bp_nvi_check
+	NOT = { exists = var:bp_nvi_open }
+	bp_nvi_allowed = yes
+}
+# Sea, scope:bp_nv_c. A patrol of the MOD is there and the ordinary pass can send a fleet to it.
+bp_nvp_sea_joinable = {
+	exists = var:bp_nvp_own_key NOT = { exists = var:bp_nvp_sea_rest }
+	scope:bp_nv_c = { exists = var:bp_nvp_read_ok NOT = { exists = var:bp_nvp_wait } }
+}
+# Sea. Several patrols of the player and none of the MOD (bp_nvi_note_covered): no fleet can be told which one to join.
+bp_nvp_sea_taken = { exists = var:bp_nvp_crowded NOT = { exists = var:bp_nvp_own_key } }
+# Sea of the plan, scope:bp_nv_c, after bp_nvo_count_seas. Below the target without the ships that would hold it.
+bp_nvp_sea_next = {
+	exists = var:bp_nv_rank exists = var:bp_nv_value var:bp_nv_value > 0
+	exists = var:bp_nv_low var:bp_nv_low < { value = scope:bp_nv_c.var:bp_nv_goal max = bp_nv_top subtract = 1 }
+	exists = var:bp_nv_hold exists = var:bp_nvo_here_power
+	NOT = { exists = var:bp_nvi_closed_sea }
+	bp_nvo_sea_open = yes
+	# The same seas as the matching (bp_nv_match): a sea that the plan expects to come back by itself gets no
+	# fleet there, so one sent to it was matched back to where it came from, month after month (T339, #271).
+	exists = var:bp_nv_force var:bp_nv_force > 0
+}
+# Fleet, scope:bp_nv_c. Split off for one sea (bp_nvs_take_in) and still on its old patrol: no visit has taken it there.
+bp_nvs_goes_on = {
+	exists = var:bp_nvs_go_on
+	var:bp_nvp_owner ?= scope:bp_nv_c bp_nv_fleet_lent = yes
+	NOT = { exists = var:bp_nvp_recall }
+	NOT = { exists = var:bp_nvp_failed }
+	NOT = { exists = var:bp_nv_dock }
+	NOT = { var:bp_nvs_go_on ?= var:bp_nv_post }
+	var:bp_nvs_go_on ?= { bp_nvp_sea_next = yes }
+	# Another mod can own the editor: then only a patrol that is there is of use, and the other moves go on.
+	OR = { scope:bp_nv_c = { bp_nvi_may_create = yes } var:bp_nvs_go_on ?= { bp_nvp_sea_joinable = yes } }
+	# The other half still has the old sea. Merged again, or on its own since the player took the other, it stays.
+	save_temporary_scope_as = bp_nvs_half_u
+	scope:bp_nv_c = {
+		any_navy = {
+			NOT = { this = scope:bp_nvs_half_u }
+			OR = {
+				AND = { var:bp_nvp_owner ?= scope:bp_nv_c NOT = { exists = var:bp_nvp_recall } var:bp_nv_post ?= scope:bp_nvs_half_u.var:bp_nv_post }
+				var:bp_nv_dock ?= scope:bp_nvs_half_u.var:bp_nv_post
+			}
+		}
+	}
+}
+# A missing live ID makes the cached set unsuitable for choosing between overlapping patrols.
+bp_nvp_missing_row = {
+	has_variable_list = bp_nvp_active
+	any_in_list = {
+		variable = bp_nvp_active
+		owner ?= root
+		exists = var:bp_nvp_live
+		NOT = { var:bp_nvp_listed ?= var:bp_nvp_live }
+	}
+}
+# Country, during a scan. The rows of the list have not all reported yet, or a new month is just reading the fleets anew,
+# so what is missing may still come (#335). A list that was never loaded in this session has nothing to wait for.
+bp_nvp_unread = {
+	OR = {
+		exists = var:bp_nv_sample_duty
+		AND = { exists = var:bp_nvp_lists NOT = { exists = var:bp_nvp_rows } }
+		AND = { exists = var:bp_nvp_due exists = var:bp_nvp_got var:bp_nvp_got < var:bp_nvp_due }
+	}
+}
+# Fleet, on a patrol a visit of the MOD made. That takes in the zones of one province: any other sea is not its own.
+bp_nvp_elsewhere = {
+	exists = var:bp_nvp_group exists = var:bp_nv_post
+	save_temporary_scope_as = bp_nvp_there
+	var:bp_nv_post = { exists = var:bp_nvp_own_key scope:bp_nvp_there.var:bp_nvp_group ?= var:bp_nvp_own_key }
+	unit_location ?= { NOT = { province_definition ?= scope:bp_nvp_there.var:bp_nv_post.province_definition } }
+}
+# Fleet, root its country. Another fleet of the MOD is on the patrol that the sea $SEA$ has for its own.
+bp_nvp_key_held = {
+	save_temporary_scope_as = bp_nvp_noter
+	exists = $SEA$.var:bp_nvp_own_key
+	root = {
+		any_navy = {
+			NOT = { this = scope:bp_nvp_noter }
+			var:bp_nvp_owner ?= root exists = var:bp_nvp_group
+			var:bp_nvp_group ?= scope:bp_nvp_noter.$SEA$.var:bp_nvp_own_key
+		}
+	}
+}
+# Fleet. Entrusted, and at a task the MOD has no record of.
+bp_nv_astray_now = {
+	is_navy = yes bp_nv_fleet_lent = yes
+	NOT = { exists = var:bp_nvp_owner }
+	# The save of a visit may be on its way (bp_nvp_save_late).
+	NOT = { exists = var:bp_nvp_next_post }
+	in_combat = no
+	# With an army aboard it lands that first.
+	is_carrying_troops = no
+	owner ?= {
+		bp_nv_peace = yes exists = var:bp_nv_patrol NOT = { var:bp_nvi_fleet ?= prev }
+		# Just sent to a patrol, and the check that writes the record down is still to come (bp_nvp_validate).
+		NOT = { AND = { exists = var:bp_nvp_scan var:bp_nvp_fleet ?= prev } }
+	}
+}
+# Fleet. Proposals may also include player fleets, but commands never do.
+bp_nvp_free = {
+	bp_nv_fleet_lent = yes
+	bp_nv_fleet_available = yes
+	NOT = { exists = var:bp_nv_busy }
+	NOT = { exists = var:bp_nv_dock }
+	NOT = { exists = var:bp_nv_post }
+	NOT = { exists = var:bp_nvp_owner }
+	NOT = { exists = var:bp_nvp_recall }
+	NOT = { scope:bp_nv_c = { exists = var:bp_nv_refit_fleet var:bp_nv_refit_fleet ?= prev } }
+}
+# Sea, scope:bp_nv_c. The MOD has a patrol there, and no fleet was turned away from it in the last two months: it goes
+# before the seas that may have no patrol at all. After one failure a fleet used to try every other sea of the plan
+# first, for more than a year (#328). A sea at its target waits for its ordinary turn.
+bp_nvp_sea_ready = {
+	exists = var:bp_nvp_own_key
+	NOT = { exists = var:bp_nvp_sea_rest }
+	NOT = { AND = { exists = var:bp_nv_low var:bp_nv_low >= { value = scope:bp_nv_c.var:bp_nv_goal max = bp_nv_top } } }
+}
+# Fleet on a patrol of the MOD. The other fleets of the MOD on the same sea hold it without this one.
+bp_nvp_leaves_enough = {
+	save_temporary_scope_as = bp_nvp_leaver
+	OR = {
+		# The others together hold it (review 13, Codex 13).
+		AND = {
+			exists = var:bp_nv_post.var:bp_nvo_here_power exists = var:bp_nv_post.var:bp_nvo_due_here exists = var:bp_nv_post.var:bp_nv_hold
+			# On the ships that are there now: those on order take most of a year (#283).
+			var:bp_nv_post.var:bp_nvo_here_power >= { value = var:bp_nv_post.var:bp_nv_hold add = var:bp_nv_f_plan add = var:bp_nv_post.var:bp_nvo_due_here }
+			scope:bp_nv_c = {
+				any_navy = {
+					var:bp_nvp_owner ?= scope:bp_nv_c
+					var:bp_nv_post ?= scope:bp_nvp_leaver.var:bp_nv_post
+					NOT = { this = scope:bp_nvp_leaver }
+					NOT = { exists = var:bp_nvp_recall }
+				}
+			}
+		}
+		scope:bp_nv_c = {
+			any_navy = {
+				count >= 1
+				var:bp_nvp_owner ?= scope:bp_nv_c
+				var:bp_nv_post ?= scope:bp_nvp_leaver.var:bp_nv_post
+				NOT = { this = scope:bp_nvp_leaver }
+				NOT = { exists = var:bp_nvp_recall }
+				# Not one that is under repair in port (#330).
+				NOT = { exists = var:bp_nv_f_mending }
+				exists = var:bp_nv_f_plan
+				var:bp_nv_f_plan >= var:bp_nv_post.var:bp_nv_hold
+			}
+		}
+	}
+}
+# Fleet on a patrol of the MOD whose sea has reached the target. The patrols of the game leave port only for a sea
+# below bp_nv_top (90 in the unchanged game, GN-157), so a higher target is out of reach for good and must not tie the fleet down. A sea with priority keeps
+# what holds it like any other: the checks on the rest decide that.
+bp_nvp_sea_done = {
+	var:bp_nvp_owner ?= scope:bp_nv_c bp_nv_fleet_lent = yes
+	exists = var:bp_nv_post exists = var:bp_nv_f_plan var:bp_nv_f_plan > 0
+	NOT = { exists = var:bp_nvp_recall }
+	exists = var:bp_nv_post.var:bp_nv_low exists = var:bp_nv_post.var:bp_nv_hold exists = var:bp_nv_post.var:bp_nv_value
+	var:bp_nv_post.var:bp_nv_low >= { value = scope:bp_nv_c.var:bp_nv_goal max = bp_nv_top }
+}
+# Fleet on a patrol of the MOD in a sea that asks for no new ships (bp_nv_counted: not worth them, or trade only), while
+# the next sea comes first in the plan's order. It goes there whole: the plan would send it there, and its sea is not
+# counted when ships are ordered (review 11, Fable 4, #262). Higher ranks come first (bp_nvp_find_next_sea).
+bp_nvp_below_plan = {
+	var:bp_nvp_owner ?= scope:bp_nv_c bp_nv_fleet_lent = yes
+	NOT = { exists = var:bp_nvp_recall }
+	exists = var:bp_nv_post exists = var:bp_nv_f_plan var:bp_nv_f_plan > 0
+	exists = scope:bp_nvp_target
+	NOT = { var:bp_nv_post ?= scope:bp_nvp_target }
+	var:bp_nv_post = { NOT = { exists = var:bp_nv_counted } exists = var:bp_nv_rank }
+	# The sea it goes to asks for ships of its own: a sea out of the reckoning never draws a fleet away, so two of them
+	# cannot pass one back and forth as their ranks shift (review 12, Codex 12).
+	scope:bp_nvp_target = { exists = var:bp_nv_rank exists = var:bp_nv_counted }
+	scope:bp_nvp_target.var:bp_nv_rank > var:bp_nv_post.var:bp_nv_rank
+	# A sea the player gave priority keeps its fleet.
+	NOT = { scope:bp_nv_c = { has_variable_list = bp_api_nv_priority is_target_in_variable_list = { name = bp_api_nv_priority target = prev.var:bp_nv_post } } }
+}
+# Fleet on a patrol of the MOD that shares its sea with another fleet of the MOD, while the next sea in the plan's order
+# has none. The other fleet keeps its sea, and this one goes: the first fleet of a sea is worth more than the second of
+# another. Without this, two fleets that the matching gave to one sea stayed there for good, and the yard counted them
+# as enough for both seas (T333, T335, #271). The next sea is the plan's first one below the target without the ships to
+# hold it (bp_nvp_find_next_sea), whatever its rank against this one: the matching itself gives a whole fleet to the rest
+# of a higher sea (T336). No fleet goes back and forth: it only goes to a sea with no fleet, from one that keeps another.
+bp_nvp_spare = {
+	var:bp_nvp_owner ?= scope:bp_nv_c bp_nv_fleet_lent = yes
+	NOT = { exists = var:bp_nvp_recall }
+	exists = var:bp_nv_post exists = var:bp_nv_f_plan var:bp_nv_f_plan > 0
+	exists = scope:bp_nvp_target
+	NOT = { var:bp_nv_post ?= scope:bp_nvp_target }
+	scope:bp_nvp_target = { exists = var:bp_nv_counted exists = var:bp_nv_rank exists = var:bp_nvo_here_power var:bp_nvo_here_power <= 0 }
+	# What stays behind keeps three quarters of what holds the sea, the line under which a sea asks for more
+	# (bp_nvo_sea_open). Otherwise small fleets were spread thin, and the matching sent the one that left back (#271).
+	exists = var:bp_nv_post.var:bp_nvo_here_power exists = var:bp_nv_post.var:bp_nvo_due_here exists = var:bp_nv_post.var:bp_nv_hold
+	var:bp_nv_post.var:bp_nvo_here_power >= { value = var:bp_nv_post.var:bp_nv_hold multiply = 0.75 add = var:bp_nv_f_plan add = var:bp_nv_post.var:bp_nvo_due_here }
+	save_temporary_scope_as = bp_nvp_spare_u
+	scope:bp_nv_c = {
+		any_navy = {
+			NOT = { this = scope:bp_nvp_spare_u }
+			var:bp_nvp_owner ?= scope:bp_nv_c bp_nv_fleet_lent = yes
+			NOT = { exists = var:bp_nvp_recall }
+			var:bp_nv_post ?= scope:bp_nvp_spare_u.var:bp_nv_post
+		}
+	}
+}
+# Delegated and without a task: it goes to the next sea itself.
+bp_nvp_idle = {
+	is_navy = yes num_subunits > 0
+	bp_nv_fleet_lent = yes
+	bp_nvp_free = yes
+	# As in bp_nv_match_free: one that counts for nothing gets no sea, and must not hold up the others for good (#359).
+	exists = var:bp_nv_f_plan var:bp_nv_f_plan > 0
+}
+# Fleet, scope:bp_nv_c. It could go, and no pass has looked at it since it came free (bp_nvp_weigh).
+bp_nvp_unweighed = { NOT = { exists = var:bp_nvp_weighed } bp_nvp_idle = yes }
+# Fleet. The last plan read it as it is now. The matching passes over any other (bp_nv_idle_ready).
+bp_nvp_read_as_is = { var:bp_nv_f_ready ?= 1 exists = var:bp_nv_f_size num_subunits = var:bp_nv_f_size }
+# Fleet. Laid up for repairs, and ready again or gone from that port: the next reading ends it (bp_nv_dock_month).
+bp_nvp_dock_over = {
+	exists = var:bp_nv_dock bp_nv_fleet_lent = yes num_subunits > 0
+	NOT = { exists = var:bp_nvp_owner }
+	NOT = { exists = var:bp_nv_refit_call }
+	OR = {
+		bp_nv_dock_left = yes
+		# Its sea wears ships down: a fresh reading in the middle of the month decides (bp_nv_dock_ready).
+		bp_nv_dock_look = yes
+		# Whole: for a calm sea on any day, for a rough one from the 15th on, also when its look of the month was missed.
+		AND = { bp_nv_dock_whole = yes OR = { bp_nv_dock_worn = no current_day >= 15 } }
+	}
+}
+# Country. An entrusted fleet came free after the pass of the month had gone by it: the war ended, it arrived, it was repaired,
+# or a reading had taken it for busy. Only how things are now counts, not which mark of the month is still there. It is not true
+# again for a fleet a pass has looked at, so a fleet that no sea asks for starts nothing.
+bp_nvp_pass_owed = {
+	save_temporary_scope_as = bp_nv_c
+	bp_nv_patrol_enabled = yes
+	has_variable_list = bp_nv_ranked
+	NOT = { exists = var:bp_nvp_owed_rest }
+	# Each of these ends with a reading or a pass of its own.
+	NOT = { exists = var:bp_nv_sample_duty } NOT = { exists = var:bp_nvp_recount }
+	NOT = { exists = var:bp_nvp_scan } NOT = { exists = var:bp_nvp_next }
+	NOT = { exists = var:bp_nvs_parent } NOT = { exists = var:bp_nvi_open }
+	# No fleet is sent while an order for a ship is out (bp_nvp_current).
+	NOT = { exists = var:bp_nvo_send } NOT = { exists = var:bp_nvo_wait }
+	# As in bp_nvr_pulse: the visit of the month comes first.
+	OR = { NOT = { exists = var:bp_nvi_check } exists = var:bp_nvi_asked exists = var:bp_nvi_waited }
+	bp_nvp_list_awaited = no
+	any_navy = { OR = { bp_nvp_unweighed = yes bp_nvp_dock_over = yes } }
+}
+# Country. The same, and the last plan knows that fleet.
+bp_nvp_pass_ready = {
+	save_temporary_scope_as = bp_nv_c
+	bp_nvp_pass_owed = yes
+	any_navy = { bp_nvp_unweighed = yes bp_nvp_read_as_is = yes }
+}
+# The half that stays holds the sea, with a tenth to spare for losses. While the MOD builds ships, most of what both seas
+# take is enough: the building stops at their sum, less a rounding, and the next ships go to the sea that lacks the most.
+bp_nvs_halves_enough = {
+	num_subunits >= 4
+	NOT = { exists = var:bp_nv_f_mending }
+	in_combat = no
+	is_unit_locked = no
+	OR = {
+		var:bp_nv_f_plan >= { value = var:bp_nv_post.var:bp_nv_hold multiply = 2.2 }
+		AND = {
+			scope:bp_nv_c = { exists = var:bp_nv_ships exists = var:bp_nvp_next_hold }
+			var:bp_nv_f_plan >= { value = var:bp_nv_post.var:bp_nv_hold multiply = 1.1 }
+			var:bp_nv_f_plan >= { value = scope:bp_nv_c.var:bp_nvp_next_hold multiply = 0.5 add = var:bp_nv_post.var:bp_nv_hold }
+		}
+	}
+}
+# Country. Cross-check the actual province, best sea zone and its assigned fleet, not a row index.
+bp_nvp_current = {
+	NOT = { exists = var:bp_nvo_send }
+	NOT = { exists = var:bp_nvo_wait }
+	save_temporary_scope_as = bp_nv_c
+	bp_nv_patrol_enabled = yes
+	exists = var:bp_nvp_scan
+	NOT = { exists = var:bp_nvp_abort }
+	exists = var:bp_nvp_fleet
+	exists = var:bp_nvp_area
+	exists = var:bp_nvp_zone
+	has_variable_list = bp_nv_ranked
+	is_target_in_variable_list = { name = bp_nv_ranked target = var:bp_nvp_area }
+	NOT = { AND = { has_variable_list = bp_api_nv_skip is_target_in_variable_list = { name = bp_api_nv_skip target = var:bp_nvp_area } } }
+	var:bp_nvp_zone = { bp_nv_water_ok = yes }
+	var:bp_nvp_area = {
+		var:bp_nv_best ?= scope:bp_nv_c.var:bp_nvp_zone
+		var:bp_nv_choice ?= scope:bp_nv_c.var:bp_nvp_fleet
+		exists = var:bp_nv_rank var:bp_nv_rank > 0
+	}
+	var:bp_nvp_fleet = {
+		bp_nvp_free = yes
+		num_subunits <= { value = scope:bp_nv_c.var:bp_nv_cap subtract = scope:bp_nv_c.var:bp_nv_committed }
+		var:bp_nv_proposed ?= scope:bp_nv_c.var:bp_nvp_area
+		exists = var:bp_nv_f_size num_subunits = var:bp_nv_f_size
+	}
+}
+
+# Player-initiated detachment of the light ships of a fleet in port. The MOD itself only halves its own patrols.
+bp_nvs_splittable = {
+	bp_nv_fleet_available = yes
+	OR = { bp_nv_fleet_lent = yes bp_nv_transport_free = no }
+	unit_location ?= { bp_nv_port_ok = yes has_siege = no }
+	NOT = { exists = var:bp_nvp_owner }
+	any_sub_unit = { unit_category = sub_unit_category:navy_light_ship }
+	any_sub_unit = { NOT = { unit_category = sub_unit_category:navy_light_ship } }
+}
+
+bp_nvs_start_allowed = {
+	save_temporary_scope_as = bp_nv_c
+	bp_nv_peace = yes
+	NOT = { exists = var:bp_nvs_parent }
+	NOT = { exists = var:bp_nvp_scan }
+	NOT = { exists = var:bp_nv_refit_ship }
+	exists = scope:bp_u scope:bp_can = yes
+	scope:bp_u = { bp_nvs_splittable = yes }
+}
+# Country. The light ships the player asked for (bp_ui_nv_split) may still be detached.
+bp_nvs_light_open = {
+	NOT = { exists = var:bp_nvs_halted }
+	save_temporary_scope_as = bp_nv_c
+	bp_nv_peace = yes
+	exists = var:bp_nvs_parent exists = var:bp_nvs_ship
+	NOT = { exists = var:bp_nvs_half }
+	exists = var:bp_nvs_port exists = var:bp_nvs_size
+	var:bp_nvs_parent = {
+		bp_nvs_splittable = yes
+		unit_location ?= scope:bp_nv_c.var:bp_nvs_port
+		num_subunits = scope:bp_nv_c.var:bp_nvs_size
+		any_sub_unit = { this = scope:bp_nv_c.var:bp_nvs_ship }
+	}
+}
+# Country. The split the MOD asked for (bp_nvs_prepare_half) may still go out.
+bp_nvs_half_open = {
+	exists = var:bp_nvs_half exists = var:bp_nvs_parent exists = var:bp_nvs_size
+	NOT = { exists = var:bp_nvs_halted }
+	save_temporary_scope_as = bp_nv_c
+	bp_nv_patrol_enabled = yes
+	var:bp_nvs_parent = {
+		owner ?= scope:bp_nv_c
+		num_subunits = scope:bp_nv_c.var:bp_nvs_size
+		OR = {
+			AND = { scope:bp_nv_c = { exists = var:bp_nvs_weak } bp_nvs_weak_ready = yes }
+			AND = {
+				bp_nvp_sea_done = yes bp_nvs_halves_enough = yes
+				# The sea it is for still wants a fleet. While the settings window held the split up, the player may have left it out.
+				scope:bp_nv_c = { NOT = { exists = var:bp_nvs_weak } var:bp_nvs_sea ?= { bp_nvp_sea_next = yes } }
+			}
+		}
+	}
+}
+# Fleet. Ships of it are noted for a split of the MOD, and their new fleet is not found yet (bp_nvs_mark).
+bp_nvs_pending = {
+	exists = var:bp_nvs_go_kind exists = var:bp_nvs_go_n
+	has_variable_list = bp_nvs_go has_variable_list = bp_nvs_kin
+}
+# Fleet, scope:bp_nv_c, scope:bp_nvs_from a fleet with a note. This one came out of the split the MOD ordered there. Told
+# by its ships alone, and it must be just what that order makes: other new fleets are taken in by their entrusted
+# ships at the monthly reading (#344).
+bp_nvs_came_out = {
+	is_navy = yes num_subunits > 0
+	owner ?= scope:bp_nv_c
+	bp_nv_fleet_lent = no
+	NOT = { this = scope:bp_nvs_from }
+	any_sub_unit = {
+		save_temporary_scope_as = bp_nvs_test
+		scope:bp_nvs_from = { is_target_in_variable_list = { name = bp_nvs_go target = scope:bp_nvs_test } }
+	}
+	NOT = {
+		any_sub_unit = {
+			save_temporary_scope_as = bp_nvs_test
+			NOT = { scope:bp_nvs_from = { is_target_in_variable_list = { name = bp_nvs_kin target = scope:bp_nvs_test } } }
+		}
+	}
+	OR = {
+		# Every damaged ship and no whole one. None of the noted stayed behind damaged.
+		AND = {
+			scope:bp_nvs_from = { var:bp_nvs_go_kind = 1 }
+			any_sub_unit = { subunit_strength < 1 }
+			NOT = {
+				any_sub_unit = {
+					subunit_strength >= 1
+					save_temporary_scope_as = bp_nvs_test
+					NOT = { scope:bp_nvs_from = { is_target_in_variable_list = { name = bp_nvs_go target = scope:bp_nvs_test } } }
+				}
+			}
+			NOT = {
+				scope:bp_nvs_from = {
+					any_sub_unit = {
+						subunit_strength < 1
+						save_temporary_scope_as = bp_nvs_test
+						scope:bp_nvs_from = { is_target_in_variable_list = { name = bp_nvs_go target = scope:bp_nvs_test } }
+					}
+				}
+			}
+		}
+		# Half of the ships there were when the order went out.
+		AND = {
+			scope:bp_nvs_from = { var:bp_nvs_go_kind = 2 }
+			num_subunits >= { value = scope:bp_nvs_from.var:bp_nvs_go_n divide = 2 subtract = 1 }
+			num_subunits <= { value = scope:bp_nvs_from.var:bp_nvs_go_n divide = 2 add = 1 }
+		}
+		# Every light ship and nothing else.
+		AND = {
+			scope:bp_nvs_from = { var:bp_nvs_go_kind = 3 }
+			NOT = { any_sub_unit = { NOT = { unit_category = sub_unit_category:navy_light_ship } } }
+			NOT = {
+				scope:bp_nvs_from = {
+					any_sub_unit = {
+						save_temporary_scope_as = bp_nvs_test
+						scope:bp_nvs_from = { is_target_in_variable_list = { name = bp_nvs_go target = scope:bp_nvs_test } }
+					}
+				}
+			}
+		}
+	}
+}
+# Fleet. The game's command can take its damaged ships out: some are damaged and some are not. At sea and on patrol too.
+bp_nvs_weak_ready = {
+	bp_nv_fleet_lent = yes
+	NOT = { exists = var:bp_nvp_recall }
+	in_combat = no
+	is_unit_locked = no
+	is_carrying_troops = no
+	# On a patrol of the MOD, laid up by it, or lying idle. Another task is called off first (bp_nv_astray).
+	OR = {
+		var:bp_nvp_owner ?= owner
+		AND = { NOT = { exists = var:bp_nv_busy } is_moving = no }
+	}
+	any_sub_unit = { subunit_strength >= 1 }
+	any_sub_unit = { subunit_strength < 1 }
+}
+# Fleet, on the counts of the month's reading. The command takes every ship below 100%, so a quarter at least must be
+# whole: otherwise the fleets would crumble into single ships. Without a ship below the player's line it also waits while
+# more ships are only scratched than whole. With one it does not: that ship could be lost (#334).
+bp_nvs_weak_worth = {
+	bp_nvs_weak_ready = yes
+	exists = var:bp_nv_f_whole exists = var:bp_nv_f_scratched exists = var:bp_nv_f_weakest
+	OR = {
+		var:bp_nv_f_weakest < scope:bp_nv_c.var:bp_nv_weak
+		exists = var:bp_nv_f_mending
+	}
+	OR = {
+		var:bp_nv_f_weakest < scope:bp_nv_c.var:bp_nv_weak
+		var:bp_nv_f_whole >= var:bp_nv_f_scratched
+	}
+	var:bp_nv_f_whole >= { value = num_subunits multiply = 0.25 }
+	# What comes out gets repaired: it lies in a port that does it, or is below the line on average where the game
+	# takes a patrol to one (bp_nv_line). Above that it would stay at sea as it is, in a fleet of its own.
+	OR = {
+		AND = { bp_nv_dock_lies = yes unit_location.modifier:local_repair_speed >= 0.02 }
+		AND = {
+			exists = var:bp_nv_f_average
+			var:bp_nv_f_average < { value = num_subunits subtract = var:bp_nv_f_whole multiply = bp_nv_line add = var:bp_nv_f_whole divide = num_subunits }
+		}
+	}
+}
+# Fleet, scope:bp_nv_c. A patrol of the MOD that the game has brought to a port, with most of its ships damaged
+# (bp_nv_dock_start). One with enough whole ships in it is split first. Asked all the time: the port comes first.
+bp_nv_dock_wanted = {
+	bp_nv_dock_lies = yes
+	var:bp_nvp_owner ?= scope:bp_nv_c bp_nv_fleet_lent = yes
+	exists = var:bp_nv_post exists = var:bp_nvp_group
+	NOT = { exists = var:bp_nvp_recall }
+	NOT = { exists = var:bp_nv_dock }
+	NOT = { exists = var:bp_nv_dock_failed }
+	# Just let go before it was whole, and still in port: it is not laid up again before it has sailed.
+	NOT = { exists = var:bp_nv_dock_go }
+	bp_nv_dock_whole = no
+	bp_nv_dock_pays = yes
+	# In a poor port only if the game brought it there: in the month after joining, it may still leave for a better one.
+	NAND = {
+		exists = var:bp_nvp_from_port unit_location ?= var:bp_nvp_from_port
+		NOT = { unit_location.modifier:local_repair_speed >= 0.02 }
+	}
+	NOT = { AND = { scope:bp_nv_c = { exists = var:bp_nv_weak var:bp_nv_weak > 0 } bp_nvs_weak_worth = yes } }
+}
+# Fleet in port. The last tenth is not worth years in a poor port. This tenth is a limit of the MOD, not the line of the game
+# (bp_nv_line).
+bp_nv_dock_pays = {
+	OR = {
+		any_sub_unit = { percent >= 0.5 subunit_strength < 0.9 }
+		unit_location.modifier:local_repair_speed >= 0.02
+	}
+}
+# Country, scope:bp_unit a fleet with a patrol of the MOD.
+bp_nv_dock_open = {
+	save_temporary_scope_as = bp_nv_c
+	exists = scope:bp_unit
+	scope:bp_unit = { bp_nv_dock_wanted = yes is_navy = yes owner ?= scope:bp_nv_c }
+	bp_nv_patrol_enabled = yes
+	NOT = { exists = var:bp_nvp_scan } NOT = { exists = var:bp_nvi_open } NOT = { exists = var:bp_nvs_parent }
+	# Not between two orders of the month's pass, which would end with it.
+	NOT = { exists = var:bp_nvp_cycle } NOT = { exists = var:bp_nvp_return }
+}
+# Out of its port, on its way, or in another port. A siege or a battle in port is none of these.
+bp_nv_dock_left = {
+	OR = {
+		is_moving = yes
+		NOT = { unit_location ?= { is_port = yes } }
+		AND = { exists = var:bp_nv_dock_port NOT = { unit_location ?= var:bp_nv_dock_port } }
+	}
+}
+# Fleet, entrusted. At sea without any task: nothing calls it back for repairs, and out there it only wears down (T381:
+# seven ships, three left after seven months). Not one at a task (bp_nv_busy, and the driver looks at the fleet itself): that
+# is called off first (bp_nv_astray). Nor one that waits with an army.
+# With patrols off only what the MOD itself left out there.
+bp_nv_adrift = {
+	save_temporary_scope_as = bp_nv_adrift_one
+	is_navy = yes
+	bp_nv_fleet_lent = yes
+	NOT = { exists = var:bp_nvp_owner }
+	NOT = { exists = var:bp_nvp_recall }
+	# Called in for an upgrade: that is just what takes it to a port.
+	OR = { NOT = { exists = var:bp_nv_dock } exists = var:bp_nv_refit_call }
+	NOT = { exists = var:bp_nv_busy }
+	is_carrying_troops = no
+	is_moving = no
+	in_combat = no
+	is_unit_locked = no
+	unit_location ?= { is_land = no }
+	# The switch alone: a fleet being called back turns bp_nv_patrol_enabled off for a moment, and the months would be lost.
+	OR = { exists = var:bp_nv_let_out owner ?= { exists = var:bp_nv_patrol } }
+	owner ?= { NOT = { var:bp_nvs_parent ?= scope:bp_nv_adrift_one } }
+	# The game's "Repair ship" refuses a whole fleet.
+	any_sub_unit = { subunit_strength < 1 }
+}
+# Country. No pass and no visit is about to need the fleets: they go first, and in port a fleet would be out of their reach
+# for the month. A visit that has waited since an earlier month holds nothing up.
+bp_nv_home_calm = {
+	NOT = { exists = var:bp_nvp_scan }
+	NOT = { exists = var:bp_nvp_next }
+	NOT = { exists = var:bp_nvp_deferred }
+	NOT = { exists = var:bp_nvi_open }
+	bp_nv_home_visit_due = no
+}
+bp_nv_home_visit_due = { exists = var:bp_nvi_check NOT = { exists = var:bp_nvi_waited } NOT = { exists = var:bp_nvi_open } }
+# Country. At top speed a pass can fill most of the month, and the fleets adrift draw it out themselves. So one that has been
+# out there for sixty days (bp_nv_home_fresh) waits only for a visit that is due, and for an order on itself (bp_nv_home_held).
+# One called in for an upgrade is laid up (bp_nv_dock): no pass and no visit takes it, so it waits only while the window of a
+# visit is open. A visit that was due kept such a fleet at sea for the rest of the month (T387).
+bp_nv_home_may = {
+	OR = {
+		AND = {
+			bp_nv_home_visit_due = no
+			OR = { bp_nv_home_calm = yes var:bp_nv_home ?= { exists = var:bp_nv_adrift_since NOT = { exists = var:bp_nv_home_fresh } } }
+		}
+		AND = { NOT = { exists = var:bp_nvi_open } var:bp_nv_home ?= { exists = var:bp_nv_refit_call } }
+	}
+}
+# Country. The fleet whose turn it is lies out there as it was found, and nothing else is dealing with it.
+bp_nv_home_sendable = { bp_nv_peace = yes bp_nv_home_held = no var:bp_nv_home ?= { exists = var:bp_nv_home_due bp_nv_adrift = yes } }
+# Fleet. The game refuses "Repair ship" (bp_nv_home_refuse), and has done so for five days. One look is not enough.
+bp_nv_home_shut = { exists = var:bp_nv_home_refused NOT = { exists = var:bp_nv_home_refused_new } }
+# Fleet. To be sent to a port, or only asked whether the game would take it (bp_nv_home_ask).
+bp_nv_home_turn_due = {
+	OR = { AND = { exists = var:bp_nv_home_due bp_nv_adrift = yes } AND = { exists = var:bp_nv_home_ask exists = var:bp_nv_home_refused } }
+}
+# Country. The pass or the visit is dealing with this very fleet.
+bp_nv_home_held = {
+	exists = var:bp_nv_home
+	OR = {
+		AND = { exists = var:bp_nvp_scan var:bp_nvp_fleet ?= var:bp_nv_home }
+		AND = { exists = var:bp_nvi_open OR = { var:bp_nvi_fleet ?= var:bp_nv_home var:bp_nvi_mover ?= var:bp_nv_home var:bp_nvi_rejoin ?= var:bp_nv_home } }
+	}
+}
+bp_nv_dock_lies = {
+	is_moving = no
+	in_combat = no
+	unit_location ?= { is_port = yes has_siege = no modifier:local_repair_speed > 0 }
+}
+# Damaged ships that were split off: every one of them. Any other fleet: three ships in four, as the rest is split off
+# when it is far behind (bp_nvs_split_weak) and must not hold them for years.
+bp_nv_dock_whole = {
+	OR = {
+		NOT = { any_sub_unit = { subunit_strength < 0.98 } }
+		AND = { NOT = { exists = var:bp_nv_weak_crew } any_sub_unit = { percent >= 0.75 subunit_strength >= 0.98 } }
+	}
+}
+# Fleet laid up for a sea that wears ships down (bp_nv_leave), and not last seen in a calm zone of it (bp_nv_where).
+bp_nv_dock_worn = {
+	NOT = { exists = var:bp_nv_weak_crew }
+	exists = var:bp_nv_dock exists = var:bp_nv_dock.var:bp_nv_leave
+	NOT = { var:bp_nv_f_calm ?= var:bp_nv_dock }
+}
+# Fleet laid up. It may go. Presence is counted on the 1st only, so for a sea that wears ships down it leaves about the middle
+# of the month, once it stays above the line of the game until the next 1st: whole would take months more in port. For a calm
+# sea, or as damaged ships that were split off: whole, on any day.
+bp_nv_dock_ready = {
+	OR = {
+		AND = { bp_nv_dock_worn = no bp_nv_dock_whole = yes }
+		AND = {
+			bp_nv_dock_worn = yes
+			current_day >= 15
+			OR = {
+				bp_nv_dock_whole = yes
+				AND = { current_day <= 24 exists = var:bp_nv_f_average var:bp_nv_f_average >= var:bp_nv_dock.var:bp_nv_leave }
+			}
+		}
+	}
+}
+# Fleet laid up. The average of the last reading may be from before the repairs of the 1st: one fresh reading a month, on any of
+# the days on which it may go (bp_nv_dock_ready). At high speed these are a few seconds.
+bp_nv_dock_look = {
+	bp_nv_dock_worn = yes
+	current_day >= 15 current_day <= 24
+	NOT = { exists = var:bp_nv_dock_looked }
+}
+# Two months in port and no better.
+bp_nv_dock_stuck = {
+	NOT = { exists = var:bp_nv_dock_month }
+	exists = var:bp_nv_dock_from exists = var:bp_nv_f_average
+	var:bp_nv_f_average < { value = var:bp_nv_dock_from add = 0.005 }
+}

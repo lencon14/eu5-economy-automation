@@ -1,0 +1,176 @@
+﻿# What is left behind when a part of the MOD's work goes off, one effect per part. Root: the player country.
+# Three ways lead here: the part's own switch, "Recommended settings" or a slot's load (bp_settings_after_change), and
+# the MOD's own switch. Each effect looks at the settings as they are now and does nothing while its part is on, so a
+# caller never has to know what changed. Add what a new part leaves behind here, not in the switch.
+#
+# Not here, on purpose:
+# - the export tariffs and the game's own automations: bp_engine_handover gives them back, and every way calls it;
+# - the MOD's trade: with only its switch off the month gives the markets back (bp_on_monthly_link); with the whole MOD
+#   off that month does not run, so bp_ui_toggle asks at once;
+# - the construction round under way and the month's pool: with the MOD on, the round reads the switches again before
+#   it builds. They go only with the whole MOD (bp_ui_toggle);
+# - the fleets (bp_nv_stop, bp_nv_switch, bp_custom_after_load): what stays depends on which way was taken.
+
+# The trade orders: the round under way makes and raises nothing more, and the next one, begun now, cancels the MOD's.
+bp_off_orders = {
+	if = {
+		limit = { NAND = { exists = var:bp_api_enabled exists = var:bp_api_order_enabled } }
+		bp_order_halt_new = yes
+		if = {
+			limit = { bp_ord_idle = yes has_variable_list = bp_ord_rec_mk }
+			bp_order_stage = yes
+		}
+	}
+	# #355: with the orders on, taking the player's orders may be off now, or a goods off the list.
+	else = { bp_order_halt_adopted = yes }
+}
+
+# Closing and subsidies: the MOD's subsidies end and the buildings it closed open again.
+bp_off_ops = {
+	if = {
+		limit = { NAND = { exists = var:bp_api_enabled exists = var:bp_api_ops_enabled } }
+		bp_op_halt_close = yes
+		bp_op_wind_down = yes
+	}
+}
+
+# The town rights: one chosen but not granted yet.
+bp_off_rights = {
+	if = {
+		limit = {
+			OR = {
+				NAND = { exists = var:bp_api_enabled exists = var:bp_api_tr_enabled }
+				AND = { NOT = { exists = var:bp_api_tr_market_enabled } exists = var:bp_tr_best_family var:bp_tr_best_family = 1 }
+			}
+			OR = { exists = var:bp_tr_commit_pending exists = var:bp_tr_auto_scan has_variable_list = bp_tr_commit_sites AND = { exists = var:bp_tr_streak var:bp_tr_streak > 0 } }
+		}
+		bp_tr_cancel_auto = yes
+	}
+}
+
+# New markets (#363): the look under way, the site saved for and the reasons in the window. A market being made goes on. bp_mv_hold stays until the
+# next bp_cycle_market_look: the window of the rivers must see that the look went before another one asks it. From "automatic" to "show
+# recommendations" the look and the reasons stay, and the site saved for becomes a recommendation.
+bp_off_market_new = {
+	if = {
+		limit = {
+			OR = { exists = var:bp_mn_on exists = var:bp_mn_to exists = var:bp_mn_state has_variable_list = bp_mn_rows has_variable_list = bp_mn_small }
+			OR = {
+				NAND = { exists = var:bp_api_enabled bp_market_new_looks = yes }
+				is_human = no
+			}
+		}
+		if = { limit = { exists = var:bp_mn_on } bp_mv_end_look = yes }
+		bp_mn_forget = yes
+		bp_off_market_hold = yes
+	}
+	else_if = {
+		limit = { exists = var:bp_mn_to bp_market_new_advises = yes }
+		bp_mn_to_advice = yes
+	}
+}
+# Neither part looks at markets any more: nothing is left to hold back.
+bp_off_market_hold = {
+	if = {
+		limit = {
+			exists = var:bp_mv_hold
+			OR = {
+				NAND = { exists = var:bp_api_enabled OR = { bp_market_new_looks = yes bp_market_move_looks = yes } }
+				is_human = no
+			}
+		}
+		remove_variable = bp_mv_hold
+	}
+}
+
+# Moving markets (#363): the look under way, the town saved for and the reasons in the window. What the places remember (moved here, the best
+# place) stays with its days. A move already made is still checked (bp_mv_after). To "show recommendations": as for new markets.
+bp_off_market_move = {
+	if = {
+		limit = {
+			OR = { AND = { NOT = { exists = var:bp_mn_on } OR = { exists = var:bp_mr_on exists = var:bp_mv_ph } } exists = var:bp_mv_to exists = var:bp_mv_next has_variable_list = bp_mv_coded }
+			OR = {
+				NAND = { exists = var:bp_api_enabled bp_market_move_looks = yes }
+				is_human = no
+			}
+		}
+		if = { limit = { NOT = { exists = var:bp_mn_on } } bp_mv_end_look = yes }
+		bp_off_market_hold = yes
+		bp_drop_setting = { V = bp_mv_next }
+		bp_drop_setting = { V = bp_mn_for }
+		bp_mv_unsave = yes
+		bp_mv_drop_target = yes
+		bp_mv_codes_off = yes
+	}
+	else_if = {
+		limit = { OR = { exists = var:bp_mv_to exists = var:bp_mv_next } bp_market_move_advises = yes }
+		bp_mv_to_advice = yes
+	}
+}
+
+# A special-price building waiting for the GUI (#42). #128: nor while only the marked ones are built.
+bp_off_special = {
+	if = {
+		limit = {
+			exists = var:bp_sp_wait
+			OR = {
+				NAND = { exists = var:bp_api_enabled exists = var:bp_api_sp_enabled }
+				exists = var:bp_api_marked_only
+			}
+		}
+		bp_sp_cancel = yes
+	}
+}
+
+# The game's auto-expand marks the MOD had read: they count only while "build only the marked ones" is on, and are read anew
+# when it is switched on again (docs/autoexpand-plan.md).
+bp_off_marks = {
+	if = {
+		limit = { NOT = { exists = var:bp_api_marked_only } }
+		clear_variable_list = bp_ax_scan
+		clear_variable_list = bp_ax_new
+		clear_variable_list = bp_ax_marked
+		clear_variable_list = bp_ax_rgo_scan
+		clear_variable_list = bp_ax_rgo_new
+		clear_variable_list = bp_ax_rgo_marked
+		bp_drop_setting = { V = bp_ax_n }
+		bp_drop_setting = { V = bp_ax_rgo_n }
+	}
+}
+
+# The parts of the finances (#116, review 5, V-C-11, V-A-25): without the MOD's values the hidden sliders send nothing
+# (bp_cycle.gui), so a war starting this month (bp_fin_war_now) does not put an old value over the player's own.
+bp_off_finance = {
+	if = { limit = { exists = var:bp_fin_mint_off } bp_drop_setting = { V = bp_mint_v } }
+	if = {
+		limit = { exists = var:bp_fin_court_off }
+		bp_drop_setting = { V = bp_fin_court }
+		bp_fin_court_forget = yes
+	}
+	if = {
+		limit = { exists = var:bp_fin_other_off }
+		bp_drop_setting = { V = bp_fin_cultural }
+		bp_drop_setting = { V = bp_fin_diplomatic }
+		bp_drop_setting = { V = bp_fin_upkeep }
+		bp_drop_setting = { V = bp_fin_food }
+		bp_drop_setting = { V = bp_fin_colonial }
+		bp_drop_setting = { V = bp_fin_exploration }
+	}
+	if = {
+		limit = { exists = var:bp_fin_mil_off }
+		bp_drop_setting = { V = bp_nv_post_pay }
+		bp_drop_setting = { V = bp_nv_base_pay }
+		bp_drop_setting = { V = bp_fin_army }
+		bp_drop_setting = { V = bp_fin_navy }
+		bp_drop_setting = { V = bp_fin_fort }
+	}
+}
+
+# The account of the court: with the MOD off, the share at 0 or Court Automation gone, the money and what it was told go at
+# once, or it would pay next month from a budget nobody keeps any more.
+bp_off_court = {
+	if = {
+		limit = { NOT = { bp_court_account = yes } }
+		bp_court_settle = yes
+	}
+}

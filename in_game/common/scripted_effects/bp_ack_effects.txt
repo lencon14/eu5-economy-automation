@@ -1,0 +1,87 @@
+﻿# Build Planner: one read wave per answer for the hidden readers (#54). Root: the player country.
+# One set per reader: cycle (construction), tr (urban rights). Written out in
+# full because the engine does not join a parameter into a variable name (bp_tr_seen_$SLOT$ became
+# bp_tr_seen4$, section 137).
+# A reader sends one wave of reads and then one check. Its two drivers (gate a / gate b in
+# gui/bp_cycle.gui, bp_town.gui) take turns: the check, when the reads are not complete,
+# turns to the other driver, which shows and sends the next wave. The check is queued behind the reads
+# of its wave, so a new wave never starts before the previous one has been handled. Before, the
+# drivers sent a new wave every 0.4 to 0.6 seconds without waiting, and with about 15000 locations
+# the queued commands held the game for about 11 minutes after each monthly round.
+#
+# bp_ack_next_X: the next wave, with a new number (checks of older waves are ignored) and the other driver.
+# bp_ack_start_X: right after a round has set its pending variable. The driver turns even if the last
+#   round ended in the same moment, so the newly shown driver always starts a wave. The caller starts
+#   the watchdog event (events/bp_ack_events.txt).
+# bp_ack_watch_X: the watchdog step, every 15 days while the round is pending: one more wave when no
+#   check came back since the last step (a check lost when saving, for example); ends with the round.
+
+bp_ack_next_cycle = {
+	if = { limit = { NOT = { exists = var:bp_cycle_seq } } set_variable = { name = bp_cycle_seq value = 0 } }
+	change_variable = { name = bp_cycle_seq add = 1 }
+	if = { limit = { exists = var:bp_cycle_waves } change_variable = { name = bp_cycle_waves add = 1 } }
+	if = {
+		limit = { exists = var:bp_cycle_phase_b }
+		remove_variable = bp_cycle_phase_b
+	}
+	else = {
+		set_variable = { name = bp_cycle_phase_b value = 1 }
+	}
+}
+
+bp_ack_start_cycle = {
+	bp_ack_next_cycle = yes
+	set_variable = { name = bp_cycle_waves value = 1 }
+	set_variable = { name = bp_cycle_stale value = 0 }
+	set_variable = { name = bp_cycle_wd_seq value = var:bp_cycle_seq }
+}
+
+bp_ack_watch_cycle = {
+	if = {
+		limit = { exists = var:bp_cycle_pending }
+		if = {
+			limit = { var:bp_cycle_seq = var:bp_cycle_wd_seq }
+			debug_log = "BP|ack_watchdog|[GetDateString]|reader=2|seq=[THIS.Var('bp_cycle_seq').GetValue]"
+			bp_ack_next_cycle = yes
+		}
+		set_variable = { name = bp_cycle_wd_seq value = var:bp_cycle_seq }
+	}
+	else = {
+		if = { limit = { exists = var:bp_cycle_wd_on } remove_variable = bp_cycle_wd_on }
+	}
+}
+
+bp_ack_next_tr = {
+	if = { limit = { NOT = { exists = var:bp_tr_seq } } set_variable = { name = bp_tr_seq value = 0 } }
+	change_variable = { name = bp_tr_seq add = 1 }
+	if = { limit = { exists = var:bp_tr_waves } change_variable = { name = bp_tr_waves add = 1 } }
+	if = {
+		limit = { exists = var:bp_tr_phase_b }
+		remove_variable = bp_tr_phase_b
+	}
+	else = {
+		set_variable = { name = bp_tr_phase_b value = 1 }
+	}
+}
+
+bp_ack_start_tr = {
+	bp_ack_next_tr = yes
+	set_variable = { name = bp_tr_waves value = 1 }
+	set_variable = { name = bp_tr_stale value = 0 }
+	set_variable = { name = bp_tr_wd_seq value = var:bp_tr_seq }
+}
+
+bp_ack_watch_tr = {
+	if = {
+		limit = { exists = var:bp_tr_pending }
+		if = {
+			limit = { var:bp_tr_seq = var:bp_tr_wd_seq }
+			debug_log = "BP|ack_watchdog|[GetDateString]|reader=3|seq=[THIS.Var('bp_tr_seq').GetValue]"
+			bp_ack_next_tr = yes
+		}
+		set_variable = { name = bp_tr_wd_seq value = var:bp_tr_seq }
+	}
+	else = {
+		if = { limit = { exists = var:bp_tr_wd_on } remove_variable = bp_tr_wd_on }
+	}
+}

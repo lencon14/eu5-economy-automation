@@ -1,0 +1,41 @@
+﻿# The live list of production methods (#373): called by the hidden window bp_methods_list.gui. Root: the player country.
+bp_pmr_start = {
+	effect = {
+		# A game was loaded: the mods may be others than when the list was made, and a reading cut off by the save starts anew.
+		bp_drop_setting = { V = bp_pmr_ready }
+		bp_drop_setting = { V = bp_pmr_ask }
+		# The same for a question about places: its buildings are still noted.
+		bp_drop_setting = { V = bp_pmq_ask }
+	}
+}
+bp_pmr_go = {
+	effect = {
+		bp_pmr_begin = yes
+		bp_pmq_begin = yes
+	}
+}
+bp_pmr_gate = {
+	is_shown = { exists = var:bp_pmr_ask }
+}
+bp_pmr_method = {
+	saved_scopes = { bp_pmr_t bp_pmr_m bp_pmr_f }
+	effect = { bp_pmr_row = yes }
+}
+bp_pmr_type = {
+	saved_scopes = { bp_pmr_t bp_pmr_vil bp_pmr_town }
+	effect = { bp_pmr_kind = yes }
+}
+bp_pmr_end = {
+	effect = { bp_pmr_done = yes }
+}
+# After a round: may the buildings just switched use their new method where they stand (bp_methods_place_effects.txt)?
+bp_pmq_gate = {
+	is_shown = { exists = var:bp_pmq_ask }
+}
+bp_pmq_method = {
+	saved_scopes = { bp_pmq_x bp_pmq_m bp_pmq_ok }
+	effect = { bp_pmq_row = yes }
+}
+bp_pmq_end = {
+	effect = { bp_pmq_done = yes }
+}

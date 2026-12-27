@@ -1,0 +1,1076 @@
+﻿# #383 (docs/first-plan.md): the first building of a type of which the country has no record. The value is the game's forecast for the place (GI-29),
+# read in the window, times bp_first_factor. Called from bp_stage_first_candidates, which made the tables of the markets (bp_fb_anchor, bp_fb_own,
+# bp_fb_wait) and has served the types with a record.
+#   country:  bp_fn_have (types with a building too young to tell), bp_fn_turn (types read this time round), bp_fn_seen_m (types read this month),
+#             bp_fn_back (types that passed every check and were not started), bp_fn_tried (types started in the last five years),
+#             bp_fn_locs (places waiting for what came of a start), bp_fn_pot (gold put by for a start the month's budget does not reach),
+#             bp_fn_aim (the type whose turn it is, and for which it is put by; bp_fn_aim_miss, bp_fn_aim_far: months it did not pass, was beyond reach), bp_fn_rec (types that were a proof in the last year),
+#             bp_fn_can (goods some type the MOD may build makes)
+#   location: bp_fn (candidates of this round: 1; 2 it needs goods made for it, bp_fn_want; 3 read only, an input is nowhere to be had),
+#             bp_fn_no (types turned down there: two years for the value, half a year for workers and the building limit), bp_fn_late (types it had no
+#             workers or room for: it comes after the others), bp_fn_short (types of this round that only the treasury holds back),
+#             bp_fn_lone (types of this round whose goods nobody buys there yet, only bp_fn_want asks for them: the cost of the cheapest that asks);
+#             of a waiting place bp_fn_wtype, bp_fn_age, bp_fn_wdone, bp_fn_wseen, bp_fn_wpaid, bp_fn_pv, bp_fn_lost
+#   anchor:   bp_fn_upg (goods whose makers there wait for their upgrade), bp_fn_make (goods the country is building for there)
+#   centre of the market: bp_fn_rest (types whose forecast was read there), bp_fn_miss (times a type failed there for a passing reason),
+#             bp_fn_want (goods nobody buys because nobody makes them, and without which something the country wants cannot stand),
+#             bp_fn_ask (by those goods: the cost of the cheapest that asks for them, 0 when it is not known)
+
+# Root: the player country; scope: an own building of type scope:bp_fb_bt, scope:bp_fb_a the anchor of its market. One that is being built or has no
+# three months of record yet will speak for its type. One that makes a profit has a record: its type stays with the older steps, also in the months
+# when it is no proof (a worker or an input short), but not when it was none for a year. A type with nothing but losses may be tried in another market,
+# and so may one the older steps leave out by name (bp_type_is_producer): nobody else would take it to a second market.
+bp_fn_note_own = {
+	if = {
+		limit = {
+			NOT = { root = { bp_map_has_key = { MAP = bp_fn_have KEY = scope:bp_fb_bt } } }
+			OR = {
+				building_level < 1
+				building_levels_under_construction > 0
+				location = { NOT = { bp_map_has_key = { MAP = bp_p3 KEY = scope:bp_fb_bt } } }
+				AND = {
+					building_profit >= 0.001
+					building_type = { bp_type_is_producer = { C = root } }
+					root = {
+						OR = {
+							NOT = { exists = var:bp_fn_rec_on }
+							AND = { has_variable_list = bp_fn_rec is_target_in_variable_list = { name = bp_fn_rec target = scope:bp_fb_bt } }
+						}
+					}
+				}
+			}
+		}
+		root = { add_to_variable_map = { name = bp_fn_have key = scope:bp_fb_bt value = 1 } }
+	}
+	# The first time nobody knows when a type was last a proof: a year for each that makes a profit.
+	if = {
+		limit = {
+			building_profit >= 0.001
+			root = {
+				NOT = { exists = var:bp_fn_rec_on }
+				NAND = { has_variable_list = bp_fn_rec is_target_in_variable_list = { name = bp_fn_rec target = scope:bp_fb_bt } }
+			}
+		}
+		root = { add_to_variable_list = { name = bp_fn_rec target = scope:bp_fb_bt days = 365 } }
+	}
+	# What the country is building for today (bp_lk_pending is a month old, and stays as it was when the hands that read it are off).
+	if = {
+		limit = { building_levels_under_construction > 0 }
+		every_production_method_of_building = {
+			limit = { exists = produced_goods }
+			produced_goods = { save_scope_as = bp_fn_og }
+			scope:bp_fb_a = {
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fn_make KEY = scope:bp_fn_og } } }
+					add_to_variable_map = { name = bp_fn_make key = scope:bp_fn_og value = 1 }
+				}
+			}
+		}
+	}
+	# Its upgrade is the MOD's own hand (docs/upgrade-plan.md): no building of the next type beside it.
+	if = {
+		limit = {
+			root = { exists = var:bp_api_upgrade_enabled }
+			building_can_be_upgraded_by = root
+			bp_upgrade_left_to_mod = yes
+			location = { NOT = { has_variable = bp_front } NOT = { bp_loc_off = yes } }
+		}
+		every_production_method_of_building = {
+			limit = { exists = produced_goods }
+			produced_goods = { save_scope_as = bp_fn_og }
+			scope:bp_fb_a = {
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fn_upg KEY = scope:bp_fn_og } } }
+					add_to_variable_map = { name = bp_fn_upg key = scope:bp_fn_og value = 1 }
+				}
+			}
+		}
+	}
+}
+
+# Root: the player country, once a month: what became of the starts. A wait ends three months after the building is complete, when it is gone, when it was
+# never seen (the game did not take the start), or after 36 months. Only a building that was finished counts as a try of its type (five years, bp_fn_tried).
+bp_fn_waits = {
+	if = {
+		limit = { has_variable_list = bp_fn_locs NOT = { exists = var:bp_cadence_extra } }
+		clear_variable_list = bp_fn_over
+		every_in_list = {
+			variable = bp_fn_locs
+			change_variable = { name = bp_fn_age add = 1 }
+			var:bp_fn_wtype = { save_scope_as = bp_fe_t }
+			if = {
+				limit = {
+					any_buildings_in_location = {
+						owner ?= root
+						building_type = { this = scope:bp_fe_t }
+						OR = { building_level >= 1 building_levels_under_construction > 0 }
+					}
+				}
+				set_variable = { name = bp_fn_wseen value = 1 }
+				if = {
+					limit = {
+						any_buildings_in_location = {
+							owner ?= root
+							building_type = { this = scope:bp_fe_t }
+							building_level >= 1
+							building_levels_under_construction = 0
+						}
+					}
+					change_variable = { name = bp_fn_wdone add = 1 }
+					if = {
+						limit = { any_buildings_in_location = { owner ?= root building_type = { this = scope:bp_fe_t } building_level >= 1 building_profit >= 0.001 } }
+						set_variable = { name = bp_fn_wpaid value = 1 }
+					}
+				}
+			}
+			else_if = {
+				limit = { OR = { exists = var:bp_fn_wseen var:bp_fn_age >= 2 } }
+				set_variable = { name = bp_fn_lost value = 1 }
+			}
+			if = {
+				limit = {
+					OR = {
+						var:bp_fn_age >= 36
+						var:bp_fn_wdone >= 3
+						exists = var:bp_fn_lost
+						NOT = { owner ?= root }
+					}
+				}
+				root = { add_to_variable_list = { name = bp_fn_over target = prev } }
+			}
+		}
+		if = {
+			limit = { has_variable_list = bp_fn_over }
+			every_in_list = {
+				variable = bp_fn_over
+				var:bp_fn_wtype = { save_scope_as = bp_fe_t }
+				if = {
+					limit = {
+						# Of a type the older steps leave out by name a try that paid opens the next market: nobody else takes it there.
+						OR = {
+							var:bp_fn_wdone < 1
+							AND = { exists = var:bp_fn_wpaid scope:bp_fe_t = { NOT = { bp_type_is_producer = { C = root } } } }
+						}
+						root = { has_variable_list = bp_fn_tried is_target_in_variable_list = { name = bp_fn_tried target = scope:bp_fe_t } }
+					}
+					root = { remove_list_variable = { name = bp_fn_tried target = scope:bp_fe_t } }
+				}
+				bp_fn_log_end = yes
+				remove_variable = bp_fn_wtype
+				remove_variable = bp_fn_age
+				remove_variable = bp_fn_wdone
+				remove_variable = bp_fn_pv
+				bp_drop_setting = { V = bp_fn_wseen }
+				bp_drop_setting = { V = bp_fn_lost }
+				bp_drop_setting = { V = bp_fn_wpaid }
+				root = { remove_list_variable = { name = bp_fn_locs target = prev } }
+			}
+			clear_variable_list = bp_fn_over
+		}
+	}
+}
+
+# Scope: the place of such a wait, scope:bp_fe_t its type: what came of the forecast (bp_first_factor is judged by these lines).
+bp_fn_log_end = {
+	set_variable = { name = bp_fe_p value = 0 }
+	set_variable = { name = bp_fe_l value = 0 }
+	every_buildings_in_location = {
+		limit = { owner ?= root building_type = { this = scope:bp_fe_t } building_level >= 1 }
+		set_local_variable = { name = bp_fe_bl value = building_level }
+		set_local_variable = { name = bp_fe_bp value = { value = building_profit divide = building_level } }
+		location = {
+			set_variable = { name = bp_fe_l value = local_var:bp_fe_bl }
+			set_variable = { name = bp_fe_p value = local_var:bp_fe_bp }
+		}
+	}
+	debug_log = "BP|first_end|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[THIS.Var('bp_fn_wtype').GetBuildingType.GetNameWithNoTooltip]|level=[THIS.Var('bp_fe_l').GetValue]|profit=[THIS.Var('bp_fe_p').GetValue]|forecast=[THIS.Var('bp_fn_pv').GetValue]|months=[THIS.Var('bp_fn_age').GetValue]"
+	remove_variable = bp_fe_p
+	remove_variable = bp_fe_l
+}
+
+# Root: the player country. First, in up to half of the month's readings, the types that passed every check last time. Then the types take turns
+# (bp_fn_turn). A type reads one market a month, the best of those it has not read yet.
+bp_fn_stage = {
+	set_variable = { name = bp_fn_done_m value = 1 }
+	set_variable = { name = bp_fn_n value = 0 }
+	set_variable = { name = bp_fn_w value = 0 }
+	clear_variable_list = bp_fn_seen_m
+	bp_fn_note_proofs = yes
+	bp_fn_note_can = yes
+	# The type that has the turn before all others: a month in which it is not read counts as one in which it did not pass.
+	if = {
+		limit = { bp_fn_turn_due = yes exists = var:bp_fn_aim }
+		var:bp_fn_aim = {
+			save_scope_as = bp_type
+			if = { limit = { bp_fn_type_may = yes } bp_fn_type = yes }
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_fn_back }
+		clear_variable_list = bp_fn_now
+		every_in_list = { variable = bp_fn_back root = { add_to_variable_list = { name = bp_fn_now target = prev } } }
+		clear_variable_list = bp_fn_back
+		every_in_list = {
+			variable = bp_fn_now
+			save_scope_as = bp_type
+			if = {
+				limit = { root = { var:bp_fn_n < { value = var:bp_fn_reads divide = 2 } } }
+				if = { limit = { bp_fn_type_may = yes } bp_fn_type = yes }
+			}
+			else = { root = { add_to_variable_list = { name = bp_fn_back target = scope:bp_type } } }
+		}
+		clear_variable_list = bp_fn_now
+	}
+	bp_fn_pass = yes
+	# Places are left: every type had its turn, a new time round. A type read this month waits for the next.
+	if = {
+		limit = { var:bp_fn_n < var:bp_fn_reads var:bp_fn_w < var:bp_fn_work }
+		clear_variable_list = bp_fn_turn
+		bp_fn_pass = yes
+	}
+	clear_variable_list = bp_fn_seen_m
+	if = {
+		limit = { exists = var:bp_debug }
+		debug_log = "BP|first_new|[GetDateString]|read=[THIS.Var('bp_fn_n').GetValue]|pairs=[THIS.Var('bp_fn_w').GetValue]|months=[THIS.Var('bp_fn_wait').GetValue]"
+	}
+}
+
+# Root: the player country. The types that are a proof this month (bp_fb_max) have a record for a year from now.
+bp_fn_note_proofs = {
+	# As long as the records themselves: after a year without this step nobody knows again.
+	set_variable = { name = bp_fn_rec_on value = 1 days = 365 }
+	if = {
+		limit = { has_variable_map = bp_fb_max }
+		every_key_in_variable_map = {
+			variable = bp_fb_max
+			save_scope_as = bp_fn_rt
+			root = {
+				if = {
+					limit = { has_variable_list = bp_fn_rec is_target_in_variable_list = { name = bp_fn_rec target = scope:bp_fn_rt } }
+					remove_list_variable = { name = bp_fn_rec target = scope:bp_fn_rt }
+				}
+				add_to_variable_list = { name = bp_fn_rec target = scope:bp_fn_rt days = 365 }
+			}
+		}
+	}
+}
+
+# Root: the player country. The goods that some type the MOD may build makes: only these are worth waiting for (bp_fn_want_inputs).
+bp_fn_note_can = {
+	clear_variable_list = bp_fn_can
+	set_local_variable = { name = bp_pmr_find value = 5 }
+	every_buildable_building_type = {
+		limit = {
+			bp_type_makes_goods = { C = root }
+			NOT = { bp_type_is_off = yes }
+			NOT = { bp_type_new_off = yes }
+			NOT = { bp_building_type_has_special_price = yes }
+		}
+		save_scope_as = bp_pmc_t
+		if = { limit = { bp_pmr_has = yes } bp_pmr_each = yes }
+	}
+	set_local_variable = { name = bp_pmr_find value = 0 }
+}
+
+bp_fn_pass = {
+	every_buildable_building_type = {
+		save_scope_as = bp_type
+		if = {
+			# The counts here and not in a limit of the list, which is asked of every type before the first is staged.
+			limit = {
+				root = {
+					var:bp_fn_n < var:bp_fn_reads
+					var:bp_fn_w < var:bp_fn_work
+					NAND = { has_variable_list = bp_fn_turn is_target_in_variable_list = { name = bp_fn_turn target = scope:bp_type } }
+				}
+				bp_fn_type_may = yes
+			}
+			bp_fn_type = yes
+		}
+	}
+}
+
+# Scope: the type scope:bp_type. Its best market, and the place there.
+bp_fn_type = {
+	root = {
+		add_to_variable_list = { name = bp_fn_seen_m target = scope:bp_type }
+		if = {
+			limit = { NAND = { has_variable_list = bp_fn_turn is_target_in_variable_list = { name = bp_fn_turn target = scope:bp_type } } }
+			add_to_variable_list = { name = bp_fn_turn target = scope:bp_type }
+		}
+	}
+	set_local_variable = { name = bp_need value = employment_size }
+	save_scope_as = bp_pmc_t
+	set_local_variable = { name = bp_fn_newer value = 0 }
+	if = { limit = { is_upgraded_level = yes } set_local_variable = { name = bp_fn_newer value = 1 } }
+	set_local_variable = { name = bp_fn_best value = 0 }
+	set_local_variable = { name = bp_fn_best_mode value = 1 }
+	set_local_variable = { name = bp_fn_best_dm value = 1 }
+	set_local_variable = { name = bp_fn_best_dq value = 0 }
+	set_local_variable = { name = bp_fn_rested value = 0 }
+	bp_fn_look = yes
+	# Every market it could go to was read: from the start again.
+	if = {
+		limit = { local_var:bp_fn_best <= 0 local_var:bp_fn_rested = 1 }
+		root = {
+			every_in_list = {
+				variable = bp_fb_markets
+				location = {
+					if = {
+						limit = { has_variable_list = bp_fn_rest is_target_in_variable_list = { name = bp_fn_rest target = scope:bp_type } }
+						remove_list_variable = { name = bp_fn_rest target = scope:bp_type }
+					}
+				}
+			}
+		}
+		bp_fn_look = yes
+	}
+	if = {
+		limit = { local_var:bp_fn_best > 0 }
+		scope:bp_fn_best_m = { save_scope_as = bp_cand_market }
+		bp_fn_place = yes
+	}
+}
+
+# Scope: the type scope:bp_type. Into scope:bp_fn_best_m and local_var:bp_fn_best the market that wants most of what it makes; bp_fn_rested is 1 when one
+# was passed over only because it was read already.
+bp_fn_look = {
+	root = {
+		every_in_list = {
+			variable = bp_fb_markets
+			save_scope_as = bp_cand_market
+			root = {
+				change_variable = { name = bp_first_work add = 1 }
+				change_variable = { name = bp_fn_w add = 1 }
+				"variable_map(bp_fb_anchor|scope:bp_cand_market)" = { save_scope_as = bp_fn_a }
+			}
+			if = {
+				limit = {
+					scope:bp_fn_a = {
+						NOT = { bp_map_has_key = { MAP = bp_fb_own KEY = scope:bp_type } }
+						NOT = { bp_map_has_key = { MAP = bp_fb_wait KEY = scope:bp_type } }
+					}
+				}
+				if = {
+					limit = { location = { has_variable_list = bp_fn_rest is_target_in_variable_list = { name = bp_fn_rest target = scope:bp_type } } }
+					set_local_variable = { name = bp_fn_rested value = 1 }
+				}
+				else = {
+					scope:bp_fn_a = { bp_fn_market = yes }
+					if = {
+						limit = { local_var:bp_fn_score > local_var:bp_fn_best }
+						set_local_variable = { name = bp_fn_best value = local_var:bp_fn_score }
+						set_local_variable = { name = bp_fn_best_mode value = local_var:bp_fn_mode }
+						set_local_variable = { name = bp_fn_best_dm value = local_var:bp_fn_dm }
+						set_local_variable = { name = bp_fn_best_dq value = local_var:bp_fn_dq }
+						save_scope_as = bp_fn_best_m
+					}
+				}
+			}
+		}
+	}
+}
+
+# Scope: an own location of the market scope:bp_cand_market. Into local_var:bp_fn_score what the market wants of the goods scope:bp_type makes: above
+# 1 for a shortage, up to 1 while the price holds its base, 0.5 for goods wanted by something that cannot stand without them (bp_fn_want), 0 when it is
+# not for this market (nobody buys it, the price is down, it is being built for already, or its makers wait for their upgrade). Into local_var:bp_fn_mode
+# the kind of candidate (bp_fn). When a slot of the type has no method whose inputs are there, the type is only read, after every real candidate:
+# somebody has to make the inputs first, and that is worth it only when this type would pass (bp_fn_settle).
+bp_fn_market = {
+	set_local_variable = { name = bp_fn_score value = 0 }
+	set_local_variable = { name = bp_fn_mode value = 1 }
+	set_local_variable = { name = bp_fn_lr value = 0 }
+	set_local_variable = { name = bp_fn_would value = 0 }
+	set_local_variable = { name = bp_fn_dm value = 0 }
+	set_local_variable = { name = bp_fn_dq value = -1 }
+	set_local_variable = { name = bp_fn_slots value = 0 }
+	set_local_variable = { name = bp_fn_open value = 0 }
+	set_local_variable = { name = bp_fn_dup value = 0 }
+	set_local_variable = { name = bp_fn_vi0 value = 0 }
+	set_local_variable = { name = bp_fn_vi1 value = 0 }
+	set_local_variable = { name = bp_fn_vi2 value = 0 }
+	set_local_variable = { name = bp_fn_vi3 value = 0 }
+	set_local_variable = { name = bp_fn_vi4 value = 0 }
+	set_local_variable = { name = bp_fn_vi5 value = 0 }
+	set_local_variable = { name = bp_fn_vi6 value = 0 }
+	set_local_variable = { name = bp_fn_vi7 value = 0 }
+	set_local_variable = { name = bp_fn_in0 value = 0 }
+	set_local_variable = { name = bp_fn_in1 value = 0 }
+	set_local_variable = { name = bp_fn_in2 value = 0 }
+	set_local_variable = { name = bp_fn_in3 value = 0 }
+	set_local_variable = { name = bp_fn_in4 value = 0 }
+	set_local_variable = { name = bp_fn_in5 value = 0 }
+	set_local_variable = { name = bp_fn_in6 value = 0 }
+	set_local_variable = { name = bp_fn_in7 value = 0 }
+	set_local_variable = { name = bp_pmr_find value = 2 }
+	bp_pmr_each = yes
+	if = { limit = { local_var:bp_fn_dup = 1 } set_local_variable = { name = bp_fn_score value = 0 } }
+	else_if = {
+		limit = { local_var:bp_fn_open > local_var:bp_fn_slots }
+		set_local_variable = { name = bp_fn_score value = 0 }
+		if = {
+			limit = { local_var:bp_fn_would > 0 }
+			set_local_variable = { name = bp_pmr_find value = 3 }
+			bp_pmr_each = yes
+			# The game's forecast of a slot with one method does not ask for its inputs; with more of them it is 0 when none can run (GI-30), so
+			# such a type cannot be read: its inputs are wanted only when the market is short of what it makes, and there is a place for it.
+			if = {
+				limit = { local_var:bp_fn_lr > { value = local_var:bp_fn_open subtract = local_var:bp_fn_slots } }
+				if = {
+					limit = { local_var:bp_fn_would > 1 scope:bp_cand_market = { any_location_in_market = { bp_fn_place_ok = yes } } }
+					bp_fn_want_inputs = yes
+				}
+			}
+			else = {
+				set_local_variable = { name = bp_fn_mode value = 3 }
+				set_local_variable = { name = bp_fn_score value = { value = local_var:bp_fn_would multiply = 0.01 } }
+			}
+		}
+	}
+	set_local_variable = { name = bp_pmr_find value = 0 }
+}
+
+# In the same scope, after bp_fn_market: the inputs the type lacks there are wanted from now on, or their maker and this type wait for each other. Only
+# when every slot has a method whose inputs can all be had: with one that nobody can make, the makers of the others would stand for nothing.
+bp_fn_want_inputs = {
+	set_local_variable = { name = bp_fn_cd value = 0 }
+	set_local_variable = { name = bp_pmr_find value = 6 }
+	bp_pmr_each = yes
+	if = {
+		limit = { local_var:bp_fn_cd >= { value = local_var:bp_fn_open subtract = local_var:bp_fn_slots } }
+		set_local_variable = { name = bp_pmr_find value = 4 }
+		bp_pmr_each = yes
+	}
+	set_local_variable = { name = bp_pmr_find value = 0 }
+}
+
+# One row of the live list (bp_pmr_look): the method scope:bp_pmc_cand of the slot local_var:bp_pmr_s, in the same scope. A slot whose methods are all
+# still locked asks for nothing.
+bp_fn_row = {
+	if = {
+		limit = { scope:bp_pmc_cand = { is_visible_for = root is_allowed_for = root } }
+		if = { limit = { local_var:bp_pmr_s = 0 local_var:bp_fn_vi0 = 0 } set_local_variable = { name = bp_fn_vi0 value = 1 } change_local_variable = { name = bp_fn_open add = 1 } }
+		if = { limit = { local_var:bp_pmr_s = 1 local_var:bp_fn_vi1 = 0 } set_local_variable = { name = bp_fn_vi1 value = 1 } change_local_variable = { name = bp_fn_open add = 1 } }
+		if = { limit = { local_var:bp_pmr_s = 2 local_var:bp_fn_vi2 = 0 } set_local_variable = { name = bp_fn_vi2 value = 1 } change_local_variable = { name = bp_fn_open add = 1 } }
+		if = { limit = { local_var:bp_pmr_s = 3 local_var:bp_fn_vi3 = 0 } set_local_variable = { name = bp_fn_vi3 value = 1 } change_local_variable = { name = bp_fn_open add = 1 } }
+		if = { limit = { local_var:bp_pmr_s = 4 local_var:bp_fn_vi4 = 0 } set_local_variable = { name = bp_fn_vi4 value = 1 } change_local_variable = { name = bp_fn_open add = 1 } }
+		if = { limit = { local_var:bp_pmr_s = 5 local_var:bp_fn_vi5 = 0 } set_local_variable = { name = bp_fn_vi5 value = 1 } change_local_variable = { name = bp_fn_open add = 1 } }
+		if = { limit = { local_var:bp_pmr_s = 6 local_var:bp_fn_vi6 = 0 } set_local_variable = { name = bp_fn_vi6 value = 1 } change_local_variable = { name = bp_fn_open add = 1 } }
+		if = { limit = { local_var:bp_pmr_s = 7 local_var:bp_fn_vi7 = 0 } set_local_variable = { name = bp_fn_vi7 value = 1 } change_local_variable = { name = bp_fn_open add = 1 } }
+		set_local_variable = { name = bp_fn_v value = 0 }
+		set_local_variable = { name = bp_fn_wo value = 0 }
+		if = {
+			limit = { scope:bp_pmc_cand = { exists = produced_goods } }
+			scope:bp_pmc_cand = { produced_goods = { save_scope_as = bp_fn_g } }
+			bp_fn_output = yes
+			if = { limit = { local_var:bp_fn_newer = 1 bp_map_has_key = { MAP = bp_fn_upg KEY = scope:bp_fn_g } } set_local_variable = { name = bp_fn_dup value = 1 } }
+		}
+		if = { limit = { local_var:bp_fn_v > local_var:bp_fn_would } set_local_variable = { name = bp_fn_would value = local_var:bp_fn_v } }
+		if = {
+			limit = {
+				scope:bp_pmc_cand = {
+					NOT = {
+						any_required_goods = {
+							save_temporary_scope_as = bp_fn_ig
+							scope:bp_cand_market = { bp_fn_input_short = yes }
+						}
+					}
+				}
+			}
+			if = { limit = { local_var:bp_pmr_s = 0 local_var:bp_fn_in0 = 0 } set_local_variable = { name = bp_fn_in0 value = 1 } change_local_variable = { name = bp_fn_slots add = 1 } }
+			if = { limit = { local_var:bp_pmr_s = 1 local_var:bp_fn_in1 = 0 } set_local_variable = { name = bp_fn_in1 value = 1 } change_local_variable = { name = bp_fn_slots add = 1 } }
+			if = { limit = { local_var:bp_pmr_s = 2 local_var:bp_fn_in2 = 0 } set_local_variable = { name = bp_fn_in2 value = 1 } change_local_variable = { name = bp_fn_slots add = 1 } }
+			if = { limit = { local_var:bp_pmr_s = 3 local_var:bp_fn_in3 = 0 } set_local_variable = { name = bp_fn_in3 value = 1 } change_local_variable = { name = bp_fn_slots add = 1 } }
+			if = { limit = { local_var:bp_pmr_s = 4 local_var:bp_fn_in4 = 0 } set_local_variable = { name = bp_fn_in4 value = 1 } change_local_variable = { name = bp_fn_slots add = 1 } }
+			if = { limit = { local_var:bp_pmr_s = 5 local_var:bp_fn_in5 = 0 } set_local_variable = { name = bp_fn_in5 value = 1 } change_local_variable = { name = bp_fn_slots add = 1 } }
+			if = { limit = { local_var:bp_pmr_s = 6 local_var:bp_fn_in6 = 0 } set_local_variable = { name = bp_fn_in6 value = 1 } change_local_variable = { name = bp_fn_slots add = 1 } }
+			if = { limit = { local_var:bp_pmr_s = 7 local_var:bp_fn_in7 = 0 } set_local_variable = { name = bp_fn_in7 value = 1 } change_local_variable = { name = bp_fn_slots add = 1 } }
+			if = { limit = { local_var:bp_fn_v > local_var:bp_fn_score } set_local_variable = { name = bp_fn_score value = local_var:bp_fn_v } }
+			if = { limit = { local_var:bp_fn_v > 0 local_var:bp_fn_wo = 0 } set_local_variable = { name = bp_fn_dm value = 1 } }
+			else_if = {
+				limit = { local_var:bp_fn_v > 0 OR = { local_var:bp_fn_dq < 0 local_var:bp_fn_wq < local_var:bp_fn_dq } }
+				set_local_variable = { name = bp_fn_dq value = local_var:bp_fn_wq }
+			}
+			# Its input was wanted here for a type like this one: the maker stands, so its user comes before the others (bp_cycle_pick_one).
+			if = {
+				limit = {
+					local_var:bp_fn_mode = 1
+					scope:bp_pmc_cand = {
+						any_required_goods = {
+							save_temporary_scope_as = bp_fn_ig
+							scope:bp_cand_market = { location = { has_variable_list = bp_fn_want is_target_in_variable_list = { name = bp_fn_want target = scope:bp_fn_ig } } }
+						}
+					}
+				}
+				set_local_variable = { name = bp_fn_mode value = 2 }
+			}
+		}
+	}
+}
+
+# The same row again, of a slot that found no method (one whose methods are all locked asks for nothing): how many methods there are, locked ones too
+# (bp_pmr_find 3); does one of them lack only what can be had (6, bp_fn_in 2); then the inputs of such a one that are nowhere (4). And of any type the
+# goods it makes (5).
+bp_fn_row_inputs = {
+	if = {
+		limit = {
+			local_var:bp_pmr_find = 3
+			OR = {
+				AND = { local_var:bp_pmr_s = 0 local_var:bp_fn_vi0 = 1 local_var:bp_fn_in0 = 0 }
+				AND = { local_var:bp_pmr_s = 1 local_var:bp_fn_vi1 = 1 local_var:bp_fn_in1 = 0 }
+				AND = { local_var:bp_pmr_s = 2 local_var:bp_fn_vi2 = 1 local_var:bp_fn_in2 = 0 }
+				AND = { local_var:bp_pmr_s = 3 local_var:bp_fn_vi3 = 1 local_var:bp_fn_in3 = 0 }
+				AND = { local_var:bp_pmr_s = 4 local_var:bp_fn_vi4 = 1 local_var:bp_fn_in4 = 0 }
+				AND = { local_var:bp_pmr_s = 5 local_var:bp_fn_vi5 = 1 local_var:bp_fn_in5 = 0 }
+				AND = { local_var:bp_pmr_s = 6 local_var:bp_fn_vi6 = 1 local_var:bp_fn_in6 = 0 }
+				AND = { local_var:bp_pmr_s = 7 local_var:bp_fn_vi7 = 1 local_var:bp_fn_in7 = 0 }
+			}
+		}
+		change_local_variable = { name = bp_fn_lr add = 1 }
+	}
+	else_if = {
+		limit = {
+			local_var:bp_pmr_find = 6
+			OR = {
+				AND = { local_var:bp_pmr_s = 0 local_var:bp_fn_vi0 = 1 local_var:bp_fn_in0 = 0 }
+				AND = { local_var:bp_pmr_s = 1 local_var:bp_fn_vi1 = 1 local_var:bp_fn_in1 = 0 }
+				AND = { local_var:bp_pmr_s = 2 local_var:bp_fn_vi2 = 1 local_var:bp_fn_in2 = 0 }
+				AND = { local_var:bp_pmr_s = 3 local_var:bp_fn_vi3 = 1 local_var:bp_fn_in3 = 0 }
+				AND = { local_var:bp_pmr_s = 4 local_var:bp_fn_vi4 = 1 local_var:bp_fn_in4 = 0 }
+				AND = { local_var:bp_pmr_s = 5 local_var:bp_fn_vi5 = 1 local_var:bp_fn_in5 = 0 }
+				AND = { local_var:bp_pmr_s = 6 local_var:bp_fn_vi6 = 1 local_var:bp_fn_in6 = 0 }
+				AND = { local_var:bp_pmr_s = 7 local_var:bp_fn_vi7 = 1 local_var:bp_fn_in7 = 0 }
+			}
+			scope:bp_pmc_cand = {
+					is_visible_for = root
+					is_allowed_for = root
+					NOT = {
+						any_required_goods = {
+							save_temporary_scope_as = bp_fn_ig
+							scope:bp_cand_market = { bp_fn_input_lost = yes }
+						}
+					}
+				}
+		}
+		if = { limit = { local_var:bp_pmr_s = 0 local_var:bp_fn_in0 = 0 } set_local_variable = { name = bp_fn_in0 value = 2 } change_local_variable = { name = bp_fn_cd add = 1 } }
+		if = { limit = { local_var:bp_pmr_s = 1 local_var:bp_fn_in1 = 0 } set_local_variable = { name = bp_fn_in1 value = 2 } change_local_variable = { name = bp_fn_cd add = 1 } }
+		if = { limit = { local_var:bp_pmr_s = 2 local_var:bp_fn_in2 = 0 } set_local_variable = { name = bp_fn_in2 value = 2 } change_local_variable = { name = bp_fn_cd add = 1 } }
+		if = { limit = { local_var:bp_pmr_s = 3 local_var:bp_fn_in3 = 0 } set_local_variable = { name = bp_fn_in3 value = 2 } change_local_variable = { name = bp_fn_cd add = 1 } }
+		if = { limit = { local_var:bp_pmr_s = 4 local_var:bp_fn_in4 = 0 } set_local_variable = { name = bp_fn_in4 value = 2 } change_local_variable = { name = bp_fn_cd add = 1 } }
+		if = { limit = { local_var:bp_pmr_s = 5 local_var:bp_fn_in5 = 0 } set_local_variable = { name = bp_fn_in5 value = 2 } change_local_variable = { name = bp_fn_cd add = 1 } }
+		if = { limit = { local_var:bp_pmr_s = 6 local_var:bp_fn_in6 = 0 } set_local_variable = { name = bp_fn_in6 value = 2 } change_local_variable = { name = bp_fn_cd add = 1 } }
+		if = { limit = { local_var:bp_pmr_s = 7 local_var:bp_fn_in7 = 0 } set_local_variable = { name = bp_fn_in7 value = 2 } change_local_variable = { name = bp_fn_cd add = 1 } }
+	}
+	else_if = {
+		limit = {
+			local_var:bp_pmr_find = 4
+			OR = {
+				AND = { local_var:bp_pmr_s = 0 local_var:bp_fn_in0 = 2 }
+				AND = { local_var:bp_pmr_s = 1 local_var:bp_fn_in1 = 2 }
+				AND = { local_var:bp_pmr_s = 2 local_var:bp_fn_in2 = 2 }
+				AND = { local_var:bp_pmr_s = 3 local_var:bp_fn_in3 = 2 }
+				AND = { local_var:bp_pmr_s = 4 local_var:bp_fn_in4 = 2 }
+				AND = { local_var:bp_pmr_s = 5 local_var:bp_fn_in5 = 2 }
+				AND = { local_var:bp_pmr_s = 6 local_var:bp_fn_in6 = 2 }
+				AND = { local_var:bp_pmr_s = 7 local_var:bp_fn_in7 = 2 }
+			}
+			scope:bp_pmc_cand = {
+					is_visible_for = root
+					is_allowed_for = root
+					NOT = {
+						any_required_goods = {
+							save_temporary_scope_as = bp_fn_ig
+							scope:bp_cand_market = { bp_fn_input_lost = yes }
+						}
+					}
+				}
+		}
+		scope:bp_pmc_cand = {
+			every_required_goods = {
+				save_scope_as = bp_fn_wg
+				scope:bp_cand_market = { bp_fn_want_goods = yes }
+			}
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_pmr_find = 5 scope:bp_pmc_cand = { exists = produced_goods is_visible_for = root is_allowed_for = root } }
+		scope:bp_pmc_cand = { produced_goods = { save_scope_as = bp_fn_og } }
+		root = {
+			if = {
+				limit = { NAND = { has_variable_list = bp_fn_can is_target_in_variable_list = { name = bp_fn_can target = scope:bp_fn_og } } }
+				add_to_variable_list = { name = bp_fn_can target = scope:bp_fn_og }
+			}
+		}
+	}
+}
+
+# Scope: a market; scope:bp_fn_wg a goods something there cannot do without. Nobody buys it (a purchase would call its makers by itself) and none is to be
+# had: it is wanted for three years from now, the time to build its maker and then its user. root's bp_fn_asks: the cost of what asks, not set when it is not
+# known. The cheapest is kept for three years. What costs up to a tenth more is taken for the same one a year later, and its cost is the new one: costs rise, and a
+# mark left behind lapses again and again (of several users of nearly the same cost it can so be a dearer one's). When it lapses, its cost
+# is not known until something asks again: for a few months the maker is not held (bp_fn_put_by).
+bp_fn_want_goods = {
+	if = {
+		limit = {
+			"goods_demand_in_market(scope:bp_fn_wg)" <= 0
+			"goods_supply_in_market(scope:bp_fn_wg)" <= 0
+			"stockpile_in_market(scope:bp_fn_wg)" <= 0
+		}
+		location = {
+			if = {
+				limit = { has_variable_list = bp_fn_want is_target_in_variable_list = { name = bp_fn_want target = scope:bp_fn_wg } }
+				remove_list_variable = { name = bp_fn_want target = scope:bp_fn_wg }
+			}
+			else_if = {
+				limit = { root = { exists = var:bp_debug } }
+				set_global_variable = { name = bp_fn_lg value = scope:bp_fn_wg }
+				debug_log = "BP|first_want|[GetDateString]|[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|goods=[GetGlobalVariable('bp_fn_lg').GetGoods.GetKey]"
+				remove_global_variable = bp_fn_lg
+			}
+			add_to_variable_list = { name = bp_fn_want target = scope:bp_fn_wg days = 1095 }
+			set_local_variable = { name = bp_fn_ac value = 0 }
+			if = { limit = { root = { exists = var:bp_fn_asks } } set_local_variable = { name = bp_fn_ac value = { value = root.var:bp_fn_asks divide = 1.1 } } }
+			if = {
+				limit = { NAND = { bp_map_has_key = { MAP = bp_fn_ask KEY = scope:bp_fn_wg } "variable_map(bp_fn_ask|scope:bp_fn_wg)" < local_var:bp_fn_ac } }
+				if = { limit = { bp_map_has_key = { MAP = bp_fn_ask KEY = scope:bp_fn_wg } } remove_from_variable_map = { name = bp_fn_ask key = scope:bp_fn_wg } }
+				if = { limit = { root = { exists = var:bp_fn_asks } } set_local_variable = { name = bp_fn_ac value = root.var:bp_fn_asks } }
+				add_to_variable_map = { name = bp_fn_ask key = scope:bp_fn_wg value = local_var:bp_fn_ac days = 1095 }
+			}
+		}
+	}
+}
+
+# Scope: a candidate location, scope:bp_t its type, turned down for its construction goods.
+bp_fn_want_materials = {
+	if = {
+		limit = { exists = market root = { exists = var:bp_api_first_enabled } }
+		market = { save_scope_as = bp_fn_mm }
+		scope:bp_t = {
+			every_construction_material_for_building_type = {
+				save_scope_as = bp_fn_wg
+				scope:bp_fn_mm = { bp_fn_want_goods = yes }
+			}
+		}
+	}
+}
+
+# scope:bp_fn_g the goods. Into local_var:bp_fn_v what the market wants of it.
+bp_fn_output = {
+	scope:bp_cand_market = {
+		if = {
+			# The country is building for it already.
+			limit = { NOT = { scope:bp_fn_a = { bp_map_has_key = { MAP = bp_fn_make KEY = scope:bp_fn_g } } } }
+			set_local_variable = { name = bp_fn_d value = "goods_demand_in_market(scope:bp_fn_g)" }
+			set_local_variable = { name = bp_fn_s value = "goods_supply_in_market(scope:bp_fn_g)" }
+			if = {
+				limit = { local_var:bp_fn_d > local_var:bp_fn_s local_var:bp_fn_d > 0 }
+				set_local_variable = { name = bp_fn_v value = { value = local_var:bp_fn_d subtract = local_var:bp_fn_s divide = local_var:bp_fn_d add = 1 } }
+			}
+			else_if = {
+				limit = { local_var:bp_fn_d > 0 }
+				scope:bp_fn_g = {
+					set_local_variable = { name = bp_fn_p value = "price_in_market(scope:bp_cand_market)" }
+					set_local_variable = { name = bp_fn_p0 value = "default_price(scope:bp_fn_g)" }
+				}
+				if = {
+					limit = { local_var:bp_fn_p0 > 0 local_var:bp_fn_p >= local_var:bp_fn_p0 }
+					set_local_variable = { name = bp_fn_v value = { value = local_var:bp_fn_p divide = local_var:bp_fn_p0 multiply = 0.5 max = 1 } }
+				}
+			}
+			else_if = {
+				limit = { bp_fn_goods_wanted = yes }
+				set_local_variable = { name = bp_fn_v value = 0.5 }
+				set_local_variable = { name = bp_fn_wo value = 1 }
+				set_local_variable = { name = bp_fn_wq value = 0 }
+				location = {
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_fn_ask KEY = scope:bp_fn_g } }
+						set_local_variable = { name = bp_fn_wq value = "variable_map(bp_fn_ask|scope:bp_fn_g)" }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Scope: the type scope:bp_type, scope:bp_cand_market its market. One place there: the one where most of the profit arrives (control, and the market
+# access the forecast follows) of those that did not turn the type down. By control alone the first places of a large market came again and again
+# when their two years were over, and the good ones behind them were never read. One that had no workers or no room for it comes after those not asked yet
+# (bp_fn_late): its half year is over before a type has been round its markets, and with three such places the fourth was never read.
+bp_fn_place = {
+	set_local_variable = { name = bp_fn_put value = 0 }
+	scope:bp_cand_market = {
+		ordered_location_in_market = {
+			limit = { bp_fn_place_ok = yes }
+			order_by = {
+				value = local_control
+				multiply = market_access
+				if = { limit = { bp_is_focus = yes } add = 1 }
+				if = { limit = { has_variable_list = bp_fn_late is_target_in_variable_list = { name = bp_fn_late target = scope:bp_type } } add = -10 }
+			}
+			max = 1
+			check_range_bounds = no
+			bp_stage_no_record_here = yes
+			add_to_variable_map = { name = bp_fn key = scope:bp_type value = local_var:bp_fn_best_mode }
+			if = {
+				limit = { local_var:bp_fn_best_dm = 0 local_var:bp_fn_best_dq > 0 local_var:bp_fn_best_mode < 3 }
+				add_to_variable_map = { name = bp_fn_lone key = scope:bp_type value = local_var:bp_fn_best_dq }
+			}
+			set_local_variable = { name = bp_fn_put value = 1 }
+			if = {
+				limit = { scope:bp_country = { exists = var:bp_debug } }
+				set_global_variable = { name = bp_fn_lt value = scope:bp_type }
+				set_global_variable = { name = bp_fn_ls value = local_var:bp_fn_best }
+				set_global_variable = { name = bp_fn_lm value = local_var:bp_fn_best_mode }
+				debug_log = "BP|first_new_stage|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[GetGlobalVariable('bp_fn_lt').GetBuildingType.GetNameWithNoTooltip]|m=[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|want=[GetGlobalVariable('bp_fn_ls').GetValue]|mode=[GetGlobalVariable('bp_fn_lm').GetValue]"
+				remove_global_variable = bp_fn_lt
+				remove_global_variable = bp_fn_ls
+				remove_global_variable = bp_fn_lm
+			}
+		}
+		# No place in that market: another market has its turn next time.
+		if = { limit = { local_var:bp_fn_put = 0 } location = { add_to_variable_list = { name = bp_fn_rest target = scope:bp_type } } }
+	}
+	if = { limit = { local_var:bp_fn_put = 1 } root = { change_variable = { name = bp_fn_n add = 1 } } }
+}
+
+# Root: the player country, before the ordinary picks. After bp_fn_every months without such a start one type has its turn (bp_fn_turn_due, bp_fn_aim) and
+# goes first, but a pick has to fit in what the month has left: in a small country the cost lay above it every month (T116 B: 29.5 against 27.8-28.8).
+# So while its cost is above that, up to half of the month's money is put by for it. Only its start is paid from it (bp_cycle_pick_one, bp_fn_started);
+# what is left of it afterwards comes back to the month.
+# The type is the best of those that passed every check: first of what two years of saving reach, then one whose input was made for it (the maker has no
+# other buyer), then the one that has the turn already, then value per cost. It keeps the turn while a cheap type passes too, and for two months without
+# passing or beyond reach: with the cheapest first, what cost more than a month was never built while a cheap one was left.
+# While a type whose inputs were made for it passes, a maker without a buyer (bp_fn_lone) has no turn, and one that has it loses it: makers are cheap and
+# their users are not, so one after the other went first, and stood without a buyer. Not so the maker for a user that costs half as much or less: a dear
+# user can pass for years without its start, and the cheap ones would wait as long. Half: users of about the same cost still go one after the other.
+bp_fn_put_by = {
+	if = { limit = { NOT = { exists = var:bp_fn_pot } } set_variable = { name = bp_fn_pot value = 0 } }
+	set_local_variable = { name = bp_fn_c value = 0 }
+	set_local_variable = { name = bp_fn_cs value = 0 }
+	set_local_variable = { name = bp_fn_left value = 0 }
+	if = { limit = { exists = var:bp_econ_strict } set_local_variable = { name = bp_fn_left value = { value = var:bp_month_left subtract = var:bp_sel_spent min = 0 } } }
+	if = {
+		limit = { NOT = { bp_fn_turn_due = yes } }
+		bp_drop_setting = { V = bp_fn_aim }
+		bp_drop_setting = { V = bp_fn_aim_miss }
+		bp_drop_setting = { V = bp_fn_aim_far }
+	}
+	else_if = {
+		limit = { var:bp_fn_month_n < var:bp_fn_max has_variable_list = bp_cand_locations }
+		set_local_variable = { name = bp_fn_bs value = -1 }
+		set_local_variable = { name = bp_fn_hold value = 0 }
+		every_in_list = {
+			variable = bp_cand_locations
+			limit = { has_variable_map = bp_fn owner ?= root }
+			save_scope_as = bp_fn_sl
+			every_key_in_variable_map = {
+				variable = bp_fn
+				save_scope_as = bp_fn_st
+				if = {
+					limit = {
+						scope:bp_fn_sl = {
+							"variable_map(bp_fn|scope:bp_fn_st)" = 2
+							OR = { bp_map_has_key = { MAP = bp_ok KEY = scope:bp_fn_st } bp_map_has_key = { MAP = bp_fn_short KEY = scope:bp_fn_st } }
+						}
+					}
+					scope:bp_fn_sl = {
+						if = {
+							limit = { bp_map_has_key = { MAP = bp_cost KEY = scope:bp_fn_st } }
+							set_local_variable = { name = bp_fn_cc value = { value = "variable_map(bp_cost|scope:bp_fn_st)" multiply = 0.5 } }
+							if = {
+								limit = { OR = { local_var:bp_fn_hold = 0 local_var:bp_fn_cc < local_var:bp_fn_hold } }
+								set_local_variable = { name = bp_fn_hold value = local_var:bp_fn_cc }
+							}
+						}
+					}
+				}
+			}
+		}
+		set_local_variable = { name = bp_fn_af value = 0 }
+		set_local_variable = { name = bp_fn_far value = 0 }
+		every_in_list = {
+			variable = bp_cand_locations
+			limit = { has_variable_map = bp_fn owner ?= root num_civil_constructions = 0 NOT = { exists = var:bp_picked } }
+			save_scope_as = bp_fn_sl
+			every_key_in_variable_map = {
+				variable = bp_fn
+				save_scope_as = bp_fn_st
+				if = {
+					limit = {
+						root = { exists = var:bp_fn_aim var:bp_fn_aim = scope:bp_fn_st }
+						scope:bp_fn_sl = { local_var:bp_fn_hold > 0 "variable_map(bp_fn|scope:bp_fn_st)" < 2 bp_map_has_key = { MAP = bp_fn_lone KEY = scope:bp_fn_st } "variable_map(bp_fn_lone|scope:bp_fn_st)" > local_var:bp_fn_hold }
+					}
+					root = { bp_drop_setting = { V = bp_fn_aim } bp_drop_setting = { V = bp_fn_aim_miss } bp_drop_setting = { V = bp_fn_aim_far } }
+				}
+				scope:bp_fn_sl = {
+					if = {
+						limit = {
+							# bp_fn_short: it passed every check, but the treasury does not hold its cost (bp_cycle_select).
+							OR = { bp_map_has_key = { MAP = bp_ok KEY = scope:bp_fn_st } bp_map_has_key = { MAP = bp_fn_short KEY = scope:bp_fn_st } }
+							"variable_map(bp_fn|scope:bp_fn_st)" < 3
+							NAND = { local_var:bp_fn_hold > 0 "variable_map(bp_fn|scope:bp_fn_st)" < 2 bp_map_has_key = { MAP = bp_fn_lone KEY = scope:bp_fn_st } "variable_map(bp_fn_lone|scope:bp_fn_st)" > local_var:bp_fn_hold }
+							NOT = { bp_type_excluded_here = { T = scope:bp_fn_st } }
+							bp_map_has_key = { MAP = bp_cost KEY = scope:bp_fn_st }
+							"variable_map(bp_cost|scope:bp_fn_st)" > 0
+						}
+						set_local_variable = { name = bp_fn_cc value = "variable_map(bp_cost|scope:bp_fn_st)" }
+						set_local_variable = { name = bp_fn_sr value = 0 }
+						if = {
+							limit = { bp_map_has_key = { MAP = bp_rank_value KEY = scope:bp_fn_st } }
+							set_local_variable = { name = bp_fn_sr value = { value = "variable_map(bp_rank_value|scope:bp_fn_st)" divide = local_var:bp_fn_cc min = 0 max = 1000 } }
+						}
+						if = { limit = { "variable_map(bp_fn|scope:bp_fn_st)" = 2 } change_local_variable = { name = bp_fn_sr add = 8000 } }
+						if = {
+							limit = { root = { exists = var:bp_fn_aim var:bp_fn_aim = scope:bp_fn_st } }
+							set_local_variable = { name = bp_fn_af value = 1 }
+							change_local_variable = { name = bp_fn_sr add = 5000 }
+						}
+						if = {
+							limit = {
+								OR = {
+									root = { NOT = { exists = var:bp_econ_strict } }
+									local_var:bp_fn_cc <= { value = local_var:bp_fn_left multiply = 12 add = root.var:bp_fn_pot }
+								}
+							}
+							change_local_variable = { name = bp_fn_sr add = 20000 }
+						}
+						# One month with little left (an upgrade took it) is no reason to give the turn, and the gold put by, to a cheap type: the third is.
+						else_if = {
+							limit = { root = { exists = var:bp_fn_aim var:bp_fn_aim = scope:bp_fn_st } }
+							set_local_variable = { name = bp_fn_far value = 1 }
+							if = {
+								limit = { root = { OR = { NOT = { exists = var:bp_fn_aim_far } var:bp_fn_aim_far < 2 } } }
+								change_local_variable = { name = bp_fn_sr add = 20000 }
+							}
+						}
+						if = {
+							limit = { local_var:bp_fn_sr > local_var:bp_fn_bs }
+							set_local_variable = { name = bp_fn_bs value = local_var:bp_fn_sr }
+							set_local_variable = { name = bp_fn_c value = local_var:bp_fn_cc }
+							set_local_variable = { name = bp_fn_cs value = 0 }
+							if = { limit = { bp_map_has_key = { MAP = bp_fn_short KEY = scope:bp_fn_st } } set_local_variable = { name = bp_fn_cs value = 1 } }
+							scope:bp_fn_st = { save_scope_as = bp_fn_at }
+						}
+					}
+				}
+			}
+		}
+		if = { limit = { NOT = { exists = var:bp_fn_aim_miss } } set_variable = { name = bp_fn_aim_miss value = 0 } }
+		if = {
+			limit = { local_var:bp_fn_af = 1 }
+			set_variable = { name = bp_fn_aim_miss value = 0 }
+			if = { limit = { local_var:bp_fn_far = 0 } bp_drop_setting = { V = bp_fn_aim_far } }
+			else_if = {
+				limit = { NOT = { exists = var:bp_cadence_extra } }
+				if = { limit = { NOT = { exists = var:bp_fn_aim_far } } set_variable = { name = bp_fn_aim_far value = 0 } }
+				change_variable = { name = bp_fn_aim_far add = 1 }
+			}
+		}
+		else_if = {
+			limit = { exists = var:bp_fn_aim }
+			if = { limit = { NOT = { exists = var:bp_cadence_extra } } change_variable = { name = bp_fn_aim_miss add = 1 } }
+			if = { limit = { var:bp_fn_aim_miss < 3 } set_local_variable = { name = bp_fn_c value = 0 } }
+		}
+		if = {
+			limit = { local_var:bp_fn_c > 0 }
+			if = { limit = { NAND = { exists = var:bp_fn_aim var:bp_fn_aim = scope:bp_fn_at } } bp_drop_setting = { V = bp_fn_aim_far } }
+			set_variable = { name = bp_fn_aim value = scope:bp_fn_at }
+			set_variable = { name = bp_fn_aim_miss value = 0 }
+		}
+	}
+	set_local_variable = { name = bp_fn_give value = 0 }
+	if = {
+		limit = { local_var:bp_fn_c > 0 }
+		set_variable = { name = bp_fn_pot_idle value = 0 }
+		# Nothing holds a start back to the month's money: nothing to save for.
+		if = { limit = { NOT = { exists = var:bp_econ_strict } } set_local_variable = { name = bp_fn_give value = 1 } }
+		else_if = {
+			# Also when the pot and the month together are enough: the player's "build first" goes before it and may take the month's part again.
+			limit = { NOT = { exists = var:bp_cadence_extra } OR = { local_var:bp_fn_c > local_var:bp_fn_left local_var:bp_fn_cs = 1 } local_var:bp_fn_c > var:bp_fn_pot }
+			set_local_variable = { name = bp_fn_take value = { value = gold subtract = var:bp_reserve min = 0 } }
+			if = { limit = { local_var:bp_fn_take > { value = local_var:bp_fn_left multiply = 0.5 } } set_local_variable = { name = bp_fn_take value = { value = local_var:bp_fn_left multiply = 0.5 } } }
+			if = { limit = { local_var:bp_fn_take > { value = local_var:bp_fn_c subtract = var:bp_fn_pot } } set_local_variable = { name = bp_fn_take value = { value = local_var:bp_fn_c subtract = var:bp_fn_pot } } }
+			change_variable = { name = bp_month_left subtract = local_var:bp_fn_take }
+			change_variable = { name = bp_reserve add = local_var:bp_fn_take }
+			change_variable = { name = bp_fn_pot add = local_var:bp_fn_take }
+			if = {
+				limit = { exists = var:bp_debug }
+				set_variable = { name = bp_fn_lc value = local_var:bp_fn_c }
+				debug_log = "BP|first_pot|[GetDateString]|pot=[THIS.Var('bp_fn_pot').GetValue]|cost=[THIS.Var('bp_fn_lc').GetValue]|for=[THIS.Var('bp_fn_aim').GetBuildingType.GetNameWithNoTooltip]"
+				remove_variable = bp_fn_lc
+			}
+		}
+	}
+	# Nothing to save for: at once when no start is due any more, after three months when none passes.
+	else_if = {
+		limit = { var:bp_fn_pot > 0 }
+		if = { limit = { NOT = { bp_fn_turn_due = yes } } set_local_variable = { name = bp_fn_give value = 1 } }
+		else_if = {
+			limit = { NOT = { exists = var:bp_cadence_extra } }
+			if = { limit = { NOT = { exists = var:bp_fn_pot_idle } } set_variable = { name = bp_fn_pot_idle value = 0 } }
+			change_variable = { name = bp_fn_pot_idle add = 1 }
+			if = { limit = { var:bp_fn_pot_idle >= 3 } set_local_variable = { name = bp_fn_give value = 1 } }
+		}
+	}
+	if = {
+		limit = { local_var:bp_fn_give = 1 var:bp_fn_pot > 0 }
+		change_variable = { name = bp_reserve subtract = var:bp_fn_pot }
+		change_variable = { name = bp_month_left add = var:bp_fn_pot }
+		set_variable = { name = bp_fn_pot value = 0 }
+	}
+}
+
+# Scope: the place, scope:bp_pick_type the type just started there; local_var:bp_budget what the month had for it: the rest comes from the pot.
+bp_fn_started = {
+	set_local_variable = { name = bp_fn_take value = { value = "variable_map(bp_cost|scope:bp_pick_type)" subtract = local_var:bp_budget } }
+	root = {
+		if = {
+			limit = { local_var:bp_fn_take > 0 exists = var:bp_fn_pot var:bp_fn_pot > 0 }
+			if = { limit = { local_var:bp_fn_take > var:bp_fn_pot } set_local_variable = { name = bp_fn_take value = var:bp_fn_pot } }
+			change_variable = { name = bp_fn_pot subtract = local_var:bp_fn_take }
+			change_variable = { name = bp_reserve subtract = local_var:bp_fn_take }
+			change_variable = { name = bp_month_left add = local_var:bp_fn_take }
+		}
+	}
+	set_variable = { name = bp_fn_pv value = 0 }
+	if = { limit = { bp_map_has_key = { MAP = bp_value_gui KEY = scope:bp_pick_type } } set_variable = { name = bp_fn_pv value = "variable_map(bp_value_gui|scope:bp_pick_type)" } }
+	set_variable = { name = bp_fn_wtype value = scope:bp_pick_type }
+	set_variable = { name = bp_fn_age value = 0 }
+	set_variable = { name = bp_fn_wdone value = 0 }
+	bp_drop_setting = { V = bp_fn_wseen }
+	bp_drop_setting = { V = bp_fn_lost }
+	bp_drop_setting = { V = bp_fn_wpaid }
+	root = {
+		change_variable = { name = bp_fn_month_n add = 1 }
+		# Another one that came up in the ordinary order does not end the turn of the one it is saved for.
+		if = {
+			limit = { OR = { NOT = { exists = var:bp_fn_aim } var:bp_fn_aim = scope:bp_pick_type } }
+			set_variable = { name = bp_fn_wait value = 0 }
+			bp_drop_setting = { V = bp_fn_aim }
+			bp_drop_setting = { V = bp_fn_aim_miss }
+			bp_drop_setting = { V = bp_fn_aim_far }
+		}
+		# No second try of the type for five years: until then its record speaks, or nothing (bp_fn_waits takes it off when no building came of it).
+		if = {
+			limit = { NAND = { has_variable_list = bp_fn_tried is_target_in_variable_list = { name = bp_fn_tried target = scope:bp_pick_type } } }
+			add_to_variable_list = { name = bp_fn_tried target = scope:bp_pick_type days = 1825 }
+		}
+		add_to_variable_list = { name = bp_fn_locs target = scope:bp_t_loc }
+	}
+}
+
+# Root: the player country, at the end of the picks. One that passed every check and was not started (gold, the count of the month, the order) is read again
+# next month. One turned down for what may pass (gold in the treasury, construction goods, workers, the building limit) keeps that market for its next turn,
+# three times; for workers and the limit, which are the place's own, it is read at the next place there, and this one rests half a year. The others go on
+# to their next market, and when they come back, to the next place there. One that was only read, and passed (or lacks the gold alone), calls for the inputs it lacks and goes on
+# to the other markets for a year: it would pass here every time, and the others were never read. One the window did not come to is left as it was.
+bp_fn_settle = {
+	if = {
+		limit = { has_variable_list = bp_cand_locations }
+		every_in_list = {
+			variable = bp_cand_locations
+			limit = { has_variable_map = bp_fn exists = market }
+			save_scope_as = bp_fn_sl
+			market.location = { save_scope_as = bp_fn_sc }
+			every_key_in_variable_map = {
+				variable = bp_fn
+				save_scope_as = bp_fn_st
+				if = {
+					limit = { scope:bp_fn_sl = { bp_map_has_key = { MAP = bp_why KEY = scope:bp_fn_st } bp_map_has_key = { MAP = bp_cost KEY = scope:bp_fn_st } } }
+					scope:bp_fn_sl = { set_local_variable = { name = bp_fn_y value = "variable_map(bp_why|scope:bp_fn_st)" } }
+					set_local_variable = { name = bp_fn_t value = 0 }
+					scope:bp_fn_sc = {
+						if = {
+							limit = { bp_map_has_key = { MAP = bp_fn_miss KEY = scope:bp_fn_st } }
+							set_local_variable = { name = bp_fn_t value = "variable_map(bp_fn_miss|scope:bp_fn_st)" }
+							remove_from_variable_map = { name = bp_fn_miss key = scope:bp_fn_st }
+						}
+					}
+					if = {
+						limit = {
+							scope:bp_fn_sl = { "variable_map(bp_fn|scope:bp_fn_st)" >= 3 }
+							OR = { local_var:bp_fn_y = 7 scope:bp_fn_sl = { bp_map_has_key = { MAP = bp_fn_short KEY = scope:bp_fn_st } } }
+						}
+						scope:bp_fn_st = {
+							save_scope_as = bp_type
+							save_scope_as = bp_pmc_t
+							set_local_variable = { name = bp_need value = employment_size }
+						}
+						set_local_variable = { name = bp_fn_newer value = 0 }
+						# Not while the list of methods is being read anew (a game loaded in between).
+						if = {
+							limit = { bp_pmr_has = yes }
+							scope:bp_fn_sl = {
+								save_scope_as = bp_fn_a
+								market = { save_scope_as = bp_cand_market }
+								bp_fn_market = yes
+								if = {
+									limit = { local_var:bp_fn_mode = 3 }
+									set_local_variable = { name = bp_fn_ac value = "variable_map(bp_cost|scope:bp_fn_st)" }
+									root = { set_variable = { name = bp_fn_asks value = local_var:bp_fn_ac } }
+									bp_fn_want_inputs = yes
+									root = { bp_drop_setting = { V = bp_fn_asks } }
+									scope:bp_fn_sc = {
+										if = {
+											limit = { NAND = { has_variable_list = bp_fn_rest is_target_in_variable_list = { name = bp_fn_rest target = scope:bp_fn_st } } }
+											add_to_variable_list = { name = bp_fn_rest target = scope:bp_fn_st days = 365 }
+										}
+									}
+								}
+							}
+						}
+					}
+					else_if = {
+						limit = { OR = { local_var:bp_fn_y = 7 scope:bp_fn_sl = { bp_map_has_key = { MAP = bp_fn_short KEY = scope:bp_fn_st } } } }
+						root = {
+							if = {
+								limit = { NAND = { has_variable_list = bp_fn_back is_target_in_variable_list = { name = bp_fn_back target = scope:bp_fn_st } } }
+								add_to_variable_list = { name = bp_fn_back target = scope:bp_fn_st }
+							}
+						}
+					}
+					else_if = {
+						limit = { NOT = { local_var:bp_fn_y = 8 } }
+						set_local_variable = { name = bp_fn_ps value = 0 }
+						if = { limit = { OR = { local_var:bp_fn_y = 6 local_var:bp_fn_y = 9 } } set_local_variable = { name = bp_fn_ps value = 1 } }
+						else_if = {
+							limit = {
+								OR = {
+									local_var:bp_fn_y = 5
+									AND = { local_var:bp_fn_y = 1 scope:bp_fn_sl = { bp_map_has_key = { MAP = bp_gui_short KEY = scope:bp_fn_st } } }
+								}
+							}
+							set_local_variable = { name = bp_fn_ps value = 2 }
+						}
+						if = { limit = { local_var:bp_fn_ps = 0 } scope:bp_fn_sl = { add_to_variable_list = { name = bp_fn_no target = scope:bp_fn_st days = 730 } } }
+						else_if = {
+							limit = { local_var:bp_fn_ps = 1 }
+							scope:bp_fn_sl = {
+								add_to_variable_list = { name = bp_fn_no target = scope:bp_fn_st days = 180 }
+								if = {
+									limit = { has_variable_list = bp_fn_late is_target_in_variable_list = { name = bp_fn_late target = scope:bp_fn_st } }
+									remove_list_variable = { name = bp_fn_late target = scope:bp_fn_st }
+								}
+								add_to_variable_list = { name = bp_fn_late target = scope:bp_fn_st days = 1825 }
+							}
+						}
+						if = {
+							limit = { local_var:bp_fn_ps > 0 local_var:bp_fn_t < 2 }
+							change_local_variable = { name = bp_fn_t add = 1 }
+							scope:bp_fn_sc = { add_to_variable_map = { name = bp_fn_miss key = scope:bp_fn_st value = local_var:bp_fn_t } }
+						}
+						else = {
+							scope:bp_fn_sc = {
+								if = {
+									limit = { NAND = { has_variable_list = bp_fn_rest is_target_in_variable_list = { name = bp_fn_rest target = scope:bp_fn_st } } }
+									add_to_variable_list = { name = bp_fn_rest target = scope:bp_fn_st }
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

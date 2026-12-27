@@ -1,0 +1,174 @@
+﻿# #151 / #152. Player country. Patrol fitness is a policy ranking, not a new game modifier.
+# One diplomatic point gives +0.005 presence modifier. A sailor's +0.10 speed equals 50 military
+# points and an extortioner's +0.10 maintenance efficiency equals 20 administrative points.
+bp_admiral_rate = {
+	set_local_variable = { name = bp_ad_tier value = 0 }
+	if = {
+		limit = { bp_admiral_personal_priority = yes }
+		set_local_variable = { name = bp_ad_tier value = 2 }
+	}
+	else_if = {
+		limit = { has_estate = estate_type:crown_estate scope:bp_nv_c = { exists = var:bp_nv_crown_first } }
+		set_local_variable = { name = bp_ad_tier value = 1 }
+	}
+	set_local_variable = { name = bp_ad_trait value = 0 }
+	# Score only the strongest visible trait. Script cannot inspect the native first-trait order.
+	if = { limit = { has_trait = accomplished_sailor } change_local_variable = { name = bp_ad_trait add = 10 } }
+	else_if = { limit = { has_trait = naval_engineer } change_local_variable = { name = bp_ad_trait add = 3 } }
+	else_if = { limit = { has_trait = extortioner } change_local_variable = { name = bp_ad_trait add = 2 } }
+	# 0..140 within a tier. The gap to the next tier exceeds any ability and trait combination.
+	set_variable = {
+		name = bp_ad_score
+		value = {
+			value = local_var:bp_ad_tier multiply = 1000
+			add = dip add = { value = mil multiply = 0.2 } add = { value = adm multiply = 0.1 }
+			add = local_var:bp_ad_trait
+		}
+		days = 1
+	}
+	if = {
+		limit = { scope:bp_nv_c = { exists = var:bp_debug } }
+		set_variable = { name = bp_ad_a value = adm }
+		set_variable = { name = bp_ad_d value = dip }
+		set_variable = { name = bp_ad_m value = mil }
+		set_variable = { name = bp_ad_bonus value = local_var:bp_ad_trait }
+		set_variable = { name = bp_ad_priority value = local_var:bp_ad_tier }
+		debug_log = "BP|ad_fit|[GetDateString]|[THIS.GetCharacter.GetNameWithNoTooltip]|adm=[THIS.Var('bp_ad_a').GetValue]|dip=[THIS.Var('bp_ad_d').GetValue]|mil=[THIS.Var('bp_ad_m').GetValue]|trait=[THIS.Var('bp_ad_bonus').GetValue]|tier=[THIS.Var('bp_ad_priority').GetValue]|score=[THIS.Var('bp_ad_score').GetValue]"
+		remove_variable = bp_ad_a
+		remove_variable = bp_ad_d
+		remove_variable = bp_ad_m
+		remove_variable = bp_ad_bonus
+		remove_variable = bp_ad_priority
+	}
+}
+
+# Country. Compute only for eligible free adults and clean up immediately, even on a tie.
+bp_admiral_choose = {
+	every_character = { limit = { bp_admiral_candidate = yes } bp_admiral_rate = yes }
+	ordered_character = {
+		limit = { exists = var:bp_ad_score bp_admiral_candidate = yes }
+		order_by = var:bp_ad_score
+		max = 1
+		check_range_bounds = no
+		save_scope_as = bp_ad_pick
+		set_local_variable = { name = bp_ad_best value = var:bp_ad_score }
+	}
+	every_character = { limit = { exists = var:bp_ad_score } remove_variable = bp_ad_score }
+}
+
+# Country. After cabinet recruitment. A single free person cannot fill two commands.
+bp_admiral_month = {
+	save_scope_as = bp_nv_c
+	set_local_variable = { name = bp_ad_changed value = 0 }
+	if = {
+		limit = { bp_nv_peace = yes exists = var:bp_nv_admirals any_navy = { bp_admiral_vacancy = yes } }
+		ordered_navy = {
+			limit = { bp_admiral_vacancy = yes }
+			order_by = num_subunits
+			max = navy_size
+			check_range_bounds = no
+			save_scope_as = bp_ad_unit
+			if = {
+				limit = { scope:bp_nv_c = { any_character = { bp_admiral_candidate = yes } } }
+				scope:bp_nv_c = { bp_admiral_choose = yes }
+				if = {
+					limit = {
+						bp_admiral_vacancy = yes
+						exists = scope:bp_ad_pick
+						scope:bp_ad_pick = { bp_admiral_candidate = yes }
+					}
+					set_as_commander = scope:bp_ad_pick
+					if = {
+						limit = { has_commander = yes leader ?= scope:bp_ad_pick scope:bp_ad_pick.unit ?= scope:bp_ad_unit }
+						set_local_variable = { name = bp_ad_changed value = 1 }
+						# The best one free was just chosen: that was the comparison of the year (bp_admiral_year).
+						set_variable = { name = bp_ad_seen value = 1 days = 360 }
+					}
+					if = {
+						limit = { scope:bp_nv_c = { exists = var:bp_debug } }
+						scope:bp_ad_pick = { debug_log = "BP|ad_chosen|[GetDateString]|[THIS.GetCharacter.GetNameWithNoTooltip]" }
+						if = {
+							limit = { has_commander = yes leader ?= scope:bp_ad_pick scope:bp_ad_pick.unit ?= scope:bp_ad_unit }
+							debug_log = "BP|ad_attached|[GetDateString]|fleet=[THIS.GetUnit.GetID]"
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+# Fleet. Until 2026-12-24 the MOD noted who commanded it and left an admiral who came by any other way alone for a year.
+# The rule is the same now for every admiral, and what an older save holds of that goes.
+bp_admiral_drop_old = {
+	bp_drop_setting = { V = bp_ad_who }
+	bp_drop_setting = { V = bp_ad_empty }
+	bp_drop_setting = { V = bp_ad_hand }
+	bp_drop_setting = { V = bp_ad_new }
+	bp_drop_setting = { V = bp_ad_sent }
+}
+
+# Country, after the vacancies (#332). The admiral of every delegated fleet is compared once a year with the best person
+# free to serve. The year counts from the comparison (bp_ad_seen), so a fleet that could not be looked at (a war, repairs
+# in port, nobody free) has its turn in the first month it can. Who appointed the admiral makes no difference. One is replaced only when the patrol score is
+# higher by at least the player's margin, so near equals never trade places. The tiers of bp_admiral_rate are 1000 apart:
+# a preferred person always clears the margin, and one of a lower tier never does. Ships times gain comes first, so the
+# best person goes where the points count most.
+bp_admiral_year = {
+	save_scope_as = bp_nv_c
+	if = {
+		limit = {
+			bp_nv_peace = yes exists = var:bp_nv_admirals
+			exists = var:bp_nv_adm_gap var:bp_nv_adm_gap > 0
+			any_navy = { bp_admiral_replaceable = yes }
+		}
+		set_local_variable = { name = bp_ad_more value = 1 }
+		while = {
+			limit = {
+				local_var:bp_ad_more = 1
+				any_navy = { bp_admiral_replaceable = yes }
+				any_character = { bp_admiral_candidate = yes }
+			}
+			# Each round tries one fleet, and no fleet twice (bp_ad_tried), so the rounds end.
+			set_local_variable = { name = bp_ad_more value = 0 }
+			bp_admiral_choose = yes
+			every_navy = {
+				limit = { bp_admiral_replaceable = yes }
+				leader = { bp_admiral_rate = yes }
+				set_variable = { name = bp_ad_gain value = { value = local_var:bp_ad_best subtract = leader.var:bp_ad_score } days = 1 }
+				leader = { remove_variable = bp_ad_score }
+			}
+			ordered_navy = {
+				limit = {
+					bp_admiral_replaceable = yes
+					exists = var:bp_ad_gain var:bp_ad_gain >= scope:bp_nv_c.var:bp_nv_adm_gap
+				}
+				order_by = { value = var:bp_ad_gain multiply = num_subunits }
+				max = 1
+				check_range_bounds = no
+				save_scope_as = bp_ad_unit
+				leader = { save_scope_as = bp_ad_old }
+				set_variable = { name = bp_ad_tried value = 1 days = 25 }
+				set_local_variable = { name = bp_ad_more value = 1 }
+				set_as_commander = scope:bp_ad_pick
+				if = {
+					limit = { has_commander = yes leader ?= scope:bp_ad_pick scope:bp_ad_pick.unit ?= scope:bp_ad_unit }
+					set_local_variable = { name = bp_ad_changed value = 1 }
+					set_variable = { name = bp_ad_seen value = 1 days = 360 }
+					if = {
+						limit = { scope:bp_nv_c = { exists = var:bp_debug } }
+						debug_log = "BP|ad_replaced|[GetDateString]|fleet=[THIS.GetUnit.GetID]|gain=[THIS.Var('bp_ad_gain').GetValue]"
+						scope:bp_ad_old = { debug_log = "BP|ad_relieved|[GetDateString]|[THIS.GetCharacter.GetNameWithNoTooltip]" }
+						scope:bp_ad_pick = { debug_log = "BP|ad_chosen|[GetDateString]|[THIS.GetCharacter.GetNameWithNoTooltip]" }
+					}
+				}
+			}
+			every_navy = { limit = { exists = var:bp_ad_gain } remove_variable = bp_ad_gain }
+		}
+		# The last round compared the rest, and nobody free was better by enough.
+		if = {
+			limit = { local_var:bp_ad_more = 0 }
+			every_navy = { limit = { bp_admiral_replaceable = yes } set_variable = { name = bp_ad_seen value = 1 days = 360 } }
+		}
+	}
+}

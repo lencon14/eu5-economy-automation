@@ -1,0 +1,41 @@
+﻿# The game's own rules for the reach and the pull of a market (#373), read as they are now: another mod may have changed them.
+# The limits only keep a changed rule from breaking a sum. Who uses them: bp_market_reach_effects.txt, copied once into local variables
+# (bp_mr_step_rules, bp_mr_pull_rules). In the comments: the number in the unchanged game.
+
+# The access at the centre itself (1). 9 stands for "not reached" in the count, so it stays well below that.
+bp_lrm_base = { value = "define:NMarket|MARKET_BASE_ACCESS" min = 0 max = 5 }
+
+# What a step costs for each pixel of the straight line. The game: line x 0.2 x mean terrain of the two ends x MARKET_BASE_DISTANCE_FACTOR (GM-54,
+# GM-87); the 0.2 is in its code. The count multiplies by the sum of the two terrains, so half of 0.2 (0.0005).
+bp_lrm_land = { value = "define:NMarket|MARKET_BASE_DISTANCE_FACTOR" multiply = 0.1 min = 0.00001 }
+# Between land and water the terrain does not count: the whole 0.2, times the factor of such a step (0.0005).
+bp_lrm_shore = { value = "define:NMarket|MARKET_BASE_DISTANCE_FACTOR" multiply = 0.2 multiply = "define:NMarket|MARKET_SEA_TO_LAND_DISTANCE_FACTOR" min = 0.00001 }
+# Water to water: open sea (1.5), and both ends next to a coast (0.75).
+bp_lrm_open = { value = "define:NMarket|MARKET_OPEN_SEA_DISTANCE_FACTOR" min = 0.01 }
+bp_lrm_coast = { value = "define:NMarket|MARKET_SEA_DISTANCE_FACTOR" min = 0.01 }
+# Added between land and water: without a port (0.1), and with one, times 1 - harbor suitability (0.02).
+bp_lrm_no_port = { value = "define:NMarket|MARKET_NO_PORT_EXTRA_DISTANCE" min = 0 }
+bp_lrm_port = { value = "define:NMarket|MARKET_PORT_EXTRA_DISTANCE" min = 0 }
+# Along a river: down (0.5) and up (0.9).
+bp_lrm_down = { value = "define:NMarket|MARKET_DOWNSTREAM_FACTOR" min = 0 }
+bp_lrm_up = { value = "define:NMarket|MARKET_UPSTREAM_FACTOR" min = 0 }
+
+# What draws a place to a market besides the access. The same province (0.2), area (0.1), region, subcontinent, continent (0): the smallest only.
+bp_lrm_province = { value = "define:NMarket|LOCATION_SAME_PROVINCE_MARKET_ATTRACTION" }
+bp_lrm_area = { value = "define:NMarket|LOCATION_SAME_AREA_MARKET_ATTRACTION" }
+bp_lrm_region = { value = "define:NMarket|LOCATION_SAME_REGION_MARKET_ATTRACTION" }
+bp_lrm_subcontinent = { value = "define:NMarket|LOCATION_SAME_SUBCONTINENT_MARKET_ATTRACTION" }
+bp_lrm_continent = { value = "define:NMarket|LOCATION_SAME_CONTINENT_MARKET_ATTRACTION" }
+# The market's language is that of the place (0.05) or of its owner (0.05), or only of the same family (0.01 each).
+bp_lrm_place_language = { value = "define:NMarket|LOCATION_DOMINANT_LANGUAGE_MARKET_ATTRACTION" }
+bp_lrm_place_family = { value = "define:NMarket|LOCATION_DOMINANT_LANGUAGE_GROUP_MARKET_ATTRACTION" }
+bp_lrm_owner_language = { value = "define:NMarket|COUNTRY_COMMON_LANGUAGE_MARKET_ATTRACTION" }
+bp_lrm_owner_family = { value = "define:NMarket|COUNTRY_COMMON_LANGUAGE_GROUP_MARKET_ATTRACTION" }
+# Times the power of the market's language (0.1).
+bp_lrm_language_power = { value = "define:NMarket|MARKET_LANGUAGE_POWER_ATTRACTION" }
+
+# Places cut off from their centre: up to so many together (5) go to their second market if it draws them at least so much as the first (0.9).
+bp_lrm_patch = { value = "define:NMarket|MARKET_DEISLAND_MAX_AREA_SIZE" min = 0 }
+bp_lrm_second = { value = "define:NMarket|MARKET_DEISLAND_MIN_ATTRACTION_FRACTION" min = 0 }
+# A market of so many places or fewer withers (5).
+bp_lrm_small = { value = "define:NMarket|MARKET_WITHERING_LOCATION_THRESHOLD" min = 0 }

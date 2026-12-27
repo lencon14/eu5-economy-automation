@@ -1,0 +1,219 @@
+﻿# #59 war (docs/war-plan.md). Root: the player country, once a month.
+# Marks the own locations within bp_war_front_dist of a country at war with root (bp_front), so that
+# bp_location_limit_allows keeps constructions off them; clears the marks when the war ends.
+bp_war_mark = {
+	save_scope_as = bp_wc
+	set_local_variable = { name = bp_wfd value = var:bp_war_front_dist }
+	every_owned_location = {
+		limit = { has_variable = bp_front }
+		remove_variable = bp_front
+	}
+	set_variable = { name = bp_war_fronts value = 0 }
+	# #59: a later war does not start from this war's last military expense.
+	if = {
+		limit = { bp_war_active = no exists = var:bp_war_mil_last }
+		remove_variable = bp_war_mil_last
+	}
+	if = {
+		limit = { bp_war_active = yes }
+		# A trigger list: the walk over the enemies stops at the first one near enough.
+		every_owned_location = {
+			limit = {
+				save_temporary_scope_as = bp_wlt
+				scope:bp_wc = {
+					any_country_at_war_with = {
+						save_temporary_scope_as = bp_wet
+						scope:bp_wlt = { border_distance_to = { country = scope:bp_wet value < local_var:bp_wfd } }
+					}
+				}
+			}
+			set_variable = bp_front
+			scope:bp_wc = { change_variable = { name = bp_war_fronts add = 1 } }
+		}
+		if = {
+			limit = { exists = var:bp_debug }
+			# #79: whether the front distance marks the places the war reaches. Own locations under siege or held by
+			# another country, counted with and without the front mark (front_hit, other_hit), each one logged (BP|war_hit)
+			# so the unmarked ones can be checked against the front distance.
+			set_variable = { name = bp_war_fhit value = 0 }
+			set_variable = { name = bp_war_ohit value = 0 }
+			every_owned_location = {
+				limit = { OR = { has_siege = yes NOT = { controller = scope:bp_wc } } }
+				if = {
+					limit = { has_variable = bp_front }
+					scope:bp_wc = { change_variable = { name = bp_war_fhit add = 1 } }
+					controller ?= { save_scope_as = bp_wh_c }
+					set_global_variable = { name = bp_wh_s value = 0 }
+					if = { limit = { has_siege = yes } set_global_variable = { name = bp_wh_s value = 1 } }
+					if = { limit = { exists = scope:bp_wh_c } set_global_variable = { name = bp_wh_c value = scope:bp_wh_c } }
+					debug_log = "BP|war_hit|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|id=[THIS.GetLocation.GetKey]|front=1|siege=[GetGlobalVariable('bp_wh_s').GetValue]|controller=[GetGlobalVariable('bp_wh_c').GetCountry.GetTag]"
+					remove_global_variable = bp_wh_c
+					remove_global_variable = bp_wh_s
+				}
+				else = {
+					scope:bp_wc = { change_variable = { name = bp_war_ohit add = 1 } }
+					controller ?= { save_scope_as = bp_wh_c }
+					set_global_variable = { name = bp_wh_s value = 0 }
+					if = { limit = { has_siege = yes } set_global_variable = { name = bp_wh_s value = 1 } }
+					if = { limit = { exists = scope:bp_wh_c } set_global_variable = { name = bp_wh_c value = scope:bp_wh_c } }
+					debug_log = "BP|war_hit|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|id=[THIS.GetLocation.GetKey]|front=0|siege=[GetGlobalVariable('bp_wh_s').GetValue]|controller=[GetGlobalVariable('bp_wh_c').GetCountry.GetTag]"
+					remove_global_variable = bp_wh_c
+					remove_global_variable = bp_wh_s
+				}
+			}
+			debug_log = "BP|war|[GetDateString]|fronts=[THIS.Var('bp_war_fronts').GetValue]|army=[THIS.Var('bp_ec_army').GetValue]|navy=[THIS.Var('bp_ec_navy').GetValue]|fort=[THIS.Var('bp_ec_fort').GetValue]|merc=[THIS.Var('bp_ec_mercenary').GetValue]|reserve=[THIS.Var('bp_reserve').GetValue]|front_hit=[THIS.Var('bp_war_fhit').GetValue]|other_hit=[THIS.Var('bp_war_ohit').GetValue]"
+		}
+		# #79: the war reaches places the distance does not (T125 W: Yuan landed from the sea and held up to 129
+		# Japanese locations, fronts stayed 2). Own locations under siege or held by another country, and their own
+		# neighbours, are marked too (after the record above, so front_hit / other_hit still measure the distance).
+		if = {
+			limit = { NOT = { var:bp_war_hit_front <= 0 } }
+			every_owned_location = {
+				limit = { OR = { has_siege = yes NOT = { controller = scope:bp_wc } } }
+				if = {
+					limit = { NOT = { has_variable = bp_front } }
+					set_variable = bp_front
+					scope:bp_wc = { change_variable = { name = bp_war_fronts add = 1 } }
+				}
+				every_neighbor_location = {
+					limit = { owner ?= scope:bp_wc NOT = { has_variable = bp_front } }
+					set_variable = bp_front
+					scope:bp_wc = { change_variable = { name = bp_war_fronts add = 1 } }
+				}
+			}
+		}
+		if = {
+			limit = { exists = var:bp_debug }
+			debug_log = "BP|war_fronts|[GetDateString]|fronts_all=[THIS.Var('bp_war_fronts').GetValue]"
+		}
+	}
+}
+
+# #59: root the player country, at the check after a driver's reads. Copies the staging maintenance sums (bp_ecn_*,
+# bp_cycle_scripted_guis.txt) to bp_ec_army, bp_ec_navy, bp_ec_fort and bp_ec_maint only when the read is whole:
+# - at least one slider was read (none: the slider state did not run; T100 B read army, navy, fort and the
+#   maintenance total all 0 on 1500.6.18 with the mercenaries 21.87);
+# - the maintenance total is positive and at most the economy view's total expense read in the same round (every
+#   doubled read in T95, T98, T100 B, T104 and T113, 1.96-2.00 x the read before, was over the total expense;
+#   no other read was);
+# - no fewer sliders than the last whole read (bp_ec_n_full, kept 93 days from the last whole read).
+# Otherwise the last whole read stays. bp_ec_maint lasts 93 days, so a country with no whole read for three
+# months is back to "not read" (the #73-7 guard in bp_cycle_effects.txt keeps the treasury at war).
+bp_econ_commit = {
+	remove_variable = bp_ecn_open
+	set_local_variable = { name = bp_ecn_why value = 0 }
+	set_local_variable = { name = bp_ecn_exp value = 0 }
+	if = {
+		limit = { exists = var:bp_ec_expense }
+		set_local_variable = { name = bp_ecn_exp value = var:bp_ec_expense }
+		if = { limit = { local_var:bp_ecn_exp < 0 } set_local_variable = { name = bp_ecn_exp value = { value = 0 subtract = local_var:bp_ecn_exp } } }
+	}
+	if = {
+		limit = { var:bp_ecn_n <= 0 }
+		set_local_variable = { name = bp_ecn_why value = 1 }
+	}
+	else_if = {
+		limit = { var:bp_ecn_maint <= 0 }
+		set_local_variable = { name = bp_ecn_why value = 2 }
+	}
+	else_if = {
+		limit = { local_var:bp_ecn_exp <= 0 }
+		set_local_variable = { name = bp_ecn_why value = 3 }
+	}
+	else_if = {
+		limit = { var:bp_ecn_maint > { value = local_var:bp_ecn_exp add = 0.01 } }
+		set_local_variable = { name = bp_ecn_why value = 4 }
+	}
+	else_if = {
+		limit = { exists = var:bp_ec_n_full var:bp_ecn_n < var:bp_ec_n_full }
+		set_local_variable = { name = bp_ecn_why value = 5 }
+	}
+	if = {
+		limit = { local_var:bp_ecn_why = 0 }
+		set_variable = { name = bp_ec_army value = var:bp_ecn_army }
+		set_variable = { name = bp_ec_navy value = var:bp_ecn_navy }
+		set_variable = { name = bp_ec_fort value = var:bp_ecn_fort }
+		if = { limit = { exists = var:bp_ecn_merc } set_variable = { name = bp_ec_mercenary value = var:bp_ecn_merc } }
+		set_variable = { name = bp_ec_maint value = var:bp_ecn_maint days = 93 }
+		set_variable = { name = bp_ec_n_full value = var:bp_ecn_n days = 93 }
+		# Whole reads in a row with no army or navy expense (bp_ec_zero_n): two or more mean the country really
+		# pays none (T125 W, Japan 1337 at war with levies only, the screen showed 0.00 for both), not a misread.
+		if = {
+			limit = { var:bp_ecn_army <= 0 var:bp_ecn_navy <= 0 }
+			# #356: both drivers read now, so two waves of one round come minutes apart: they count once.
+			if = { limit = { NOT = { exists = var:bp_ec_zero_n } } set_variable = { name = bp_ec_zero_n value = 0 } }
+			if = {
+				limit = { NOT = { exists = var:bp_ec_zero_seen } }
+				change_variable = { name = bp_ec_zero_n add = 1 }
+				set_variable = { name = bp_ec_zero_seen value = 1 days = 20 }
+			}
+		}
+		else = { remove_variable = bp_ec_zero_n }
+	}
+	if = {
+		limit = { exists = var:bp_debug }
+		set_global_variable = { name = bp_ecn_lw value = local_var:bp_ecn_why }
+		set_global_variable = { name = bp_ecn_le value = local_var:bp_ecn_exp }
+		debug_log = "BP|ec_read|[GetDateString]|why=[GetGlobalVariable('bp_ecn_lw').GetValue]|n=[THIS.Var('bp_ecn_n').GetValue]|maint=[THIS.Var('bp_ecn_maint').GetValue]|army=[THIS.Var('bp_ecn_army').GetValue]|navy=[THIS.Var('bp_ecn_navy').GetValue]|fort=[THIS.Var('bp_ecn_fort').GetValue]|expense=[GetGlobalVariable('bp_ecn_le').GetValue]"
+	}
+}
+
+# #79 (docs/war-plan.md). Root: the player country, once a month after the #63 table. On each market centre of the
+# table, bp_war_want holds the building types (industry, from vanilla: bp_goods_makers) that make a goods the units
+# use there (bp_lk_unit, bp_goods_units_use) while it is short (bp_lk_short > bp_war_short_min, 0). Off the war demand, cleared.
+bp_war_want_build = {
+	save_scope_as = bp_ww_c
+	if = { limit = { NOT = { exists = var:bp_war_short_min } } set_variable = { name = bp_war_short_min value = 0 } }
+	# The candidates ranked up since the last table (bp_prepare_rank_value), then counted again.
+	if = { limit = { NOT = { exists = var:bp_war_want_hit } } set_variable = { name = bp_war_want_hit value = 0 } }
+	set_variable = { name = bp_war_want_last value = var:bp_war_want_hit }
+	set_variable = { name = bp_war_want_n value = 0 }
+	set_variable = { name = bp_war_want_hit value = 0 }
+	# Record: goods the units use in the table's markets, and of those the short ones (T140: types=0 at war).
+	set_variable = { name = bp_war_unit_g value = 0 }
+	set_variable = { name = bp_war_unit_short value = 0 }
+	if = {
+		limit = { has_variable_list = bp_lk_centers }
+		every_in_list = {
+			variable = bp_lk_centers
+			save_scope_as = bp_ww_l
+			clear_variable_map = bp_war_want
+			if = {
+				limit = { scope:bp_ww_c = { bp_war_demand_on = yes } has_variable_map = bp_lk_unit }
+				every_key_in_variable_map = {
+					variable = bp_lk_unit
+					save_scope_as = bp_hm_g
+					scope:bp_ww_c = { change_variable = { name = bp_war_unit_g add = 1 } }
+					if = {
+						limit = {
+							scope:bp_ww_l = {
+								bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_hm_g }
+								# Internal bp_war_short_min (default 0): a test sets -1 so every unit goods counts.
+								"variable_map(bp_lk_short|scope:bp_hm_g)" > scope:bp_ww_c.var:bp_war_short_min
+							}
+						}
+						scope:bp_ww_c = { change_variable = { name = bp_war_unit_short add = 1 } }
+						scope:bp_ww_l = {
+							clear_variable_list = bp_hm_types
+							bp_goods_makers = yes
+							if = {
+								limit = { has_variable_list = bp_hm_types }
+								every_in_list = {
+									variable = bp_hm_types
+									save_scope_as = bp_ww_t
+									scope:bp_ww_l = { add_to_variable_map = { name = bp_war_want key = scope:bp_ww_t value = scope:bp_ww_t } }
+									scope:bp_ww_c = { change_variable = { name = bp_war_want_n add = 1 } }
+								}
+							}
+							clear_variable_list = bp_hm_types
+						}
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { exists = var:bp_debug }
+		debug_log = "BP|war_want|[GetDateString]|on=[THIS.Var('bp_war_want_on').GetValue]|unit_goods=[THIS.Var('bp_war_unit_g').GetValue]|unit_short=[THIS.Var('bp_war_unit_short').GetValue]|types=[THIS.Var('bp_war_want_n').GetValue]|ranked_up_last=[THIS.Var('bp_war_want_last').GetValue]"
+	}
+}

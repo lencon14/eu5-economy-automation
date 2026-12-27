@@ -1,0 +1,106 @@
+﻿# Generated from original public-building modifier values and pop types.
+bp_public_type_params = {
+	set_local_variable = { name = bp_np_has_pop value = 0 }
+	set_local_variable = { name = bp_np_type_resistance value = 0 }
+	set_local_variable = { name = bp_np_type_control value = 0 }
+	if = { limit = { this = building_type:aqueduct_system } set_local_variable = { name = bp_np_type_resistance value = 0.1 } }
+	if = { limit = { this = building_type:council_hall } set_local_variable = { name = bp_np_type_control value = 0.05 } }
+	if = { limit = { this = building_type:early_council_hall } set_local_variable = { name = bp_np_type_control value = 0.025 } }
+	if = { limit = { this = building_type:hospital } set_local_variable = { name = bp_np_type_resistance value = 0.1 } }
+	if = { limit = { this = building_type:lazaretto } set_local_variable = { name = bp_np_type_resistance value = 0.25 } }
+	if = { limit = { this = building_type:medical_school } set_local_variable = { name = bp_np_type_resistance value = 0.33 } }
+	if = { limit = { this = building_type:modern_council_hall } set_local_variable = { name = bp_np_type_control value = 0.1 } }
+	if = { limit = { this = building_type:pest_house } set_local_variable = { name = bp_np_type_resistance value = 0.3 } }
+	if = {
+		limit = { OR = { this = building_type:admiralty this = building_type:al_qaysariyya_market this = building_type:art_school this = building_type:arts_academy this = building_type:central_bank this = building_type:chancery this = building_type:clearing_house this = building_type:commerce_center this = building_type:council_hall this = building_type:counting_house this = building_type:customs_house this = building_type:early_council_hall this = building_type:entrepot this = building_type:funduq this = building_type:grand_marketplace this = building_type:library this = building_type:market_warehouse this = building_type:marketplace this = building_type:medical_school this = building_type:merchants_quarters this = building_type:minting_office this = building_type:modern_council_hall this = building_type:opera_house this = building_type:patrician_hall this = building_type:port_authority this = building_type:porto_pisano this = building_type:provincial_chancery this = building_type:stock_exchange this = building_type:tax_assessor this = building_type:theater this = building_type:trading_hub this = building_type:war_college this = building_type:wharf } }
+		pop_type:burghers = { save_scope_as = bp_ptype }
+		set_local_variable = { name = bp_np_has_pop value = 1 }
+	}
+	if = {
+		limit = { OR = { this = building_type:bajang_ratu this = building_type:calmecac this = building_type:fortress_church this = building_type:great_hill_complex this = building_type:gymnasium_building this = building_type:hospital this = building_type:ibadat_khana this = building_type:incamisana this = building_type:jesuit_college this = building_type:lazaretto this = building_type:madrasa this = building_type:miaphysite_monastery this = building_type:monastery this = building_type:monument_bou_inania_madrasa this = building_type:monument_qarawiyyin this = building_type:order_headquarters this = building_type:orthodox_monastery this = building_type:sacred_council this = building_type:seat_of_cardinal this = building_type:sufi_lodge this = building_type:temple this = building_type:university } }
+		pop_type:clergy = { save_scope_as = bp_ptype }
+		set_local_variable = { name = bp_np_has_pop value = 1 }
+	}
+	if = {
+		limit = { OR = { this = building_type:aqueduct_system this = building_type:bridge_infrastructure this = building_type:bund this = building_type:caravan_stop this = building_type:caravanserai this = building_type:construction_center this = building_type:grain_house this = building_type:granary this = building_type:great_valley_complex this = building_type:hippodrome this = building_type:khmer_baray this = building_type:moscow_orphanage this = building_type:polders this = building_type:pound_lock_canal_infrastructure this = building_type:protected_harbor this = building_type:terraces this = building_type:village_granary } }
+		pop_type:laborers = { save_scope_as = bp_ptype }
+		set_local_variable = { name = bp_np_has_pop value = 1 }
+	}
+	if = {
+		limit = { OR = { this = building_type:academy_of_sciences this = building_type:alhambra this = building_type:chieftain_hall this = building_type:confucian_academy this = building_type:confucian_school this = building_type:free_economic_society this = building_type:great_enclosure this = building_type:house_of_parliament this = building_type:imperial_academy_of_arts this = building_type:institute_of_noble_maidens this = building_type:khan_ordu this = building_type:qalat_al_mashwar this = building_type:republican_assembly this = building_type:royal_academy_of_arts this = building_type:royal_court this = building_type:royal_garden this = building_type:royal_society this = building_type:supreme_court this = building_type:uffizi this = building_type:venetian_palaces } }
+		pop_type:nobles = { save_scope_as = bp_ptype }
+		set_local_variable = { name = bp_np_has_pop value = 1 }
+	}
+	if = {
+		limit = { OR = { this = building_type:brothel this = building_type:fortress_granary this = building_type:irrigation_systems this = building_type:pest_house this = building_type:pirate_stronghold this = building_type:settlement_building this = building_type:smuggler_cove } }
+		pop_type:peasants = { save_scope_as = bp_ptype }
+		set_local_variable = { name = bp_np_has_pop value = 1 }
+	}
+	if = {
+		limit = { OR = { this = building_type:armory this = building_type:barracks this = building_type:bastion this = building_type:castle this = building_type:city_guard this = building_type:city_walls this = building_type:coastal_fort this = building_type:conscription_center this = building_type:copenhagen_dockyard this = building_type:dock this = building_type:dry_dock this = building_type:fortress this = building_type:grand_shipyard this = building_type:hre_imperial_armory_own this = building_type:monument_ksar_ait_benhaddou this = building_type:naval_base this = building_type:naval_battery this = building_type:pirate_tavern this = building_type:regimental_camp this = building_type:sergeantry this = building_type:shipyard this = building_type:star_fort this = building_type:stockade this = building_type:telpochcalli this = building_type:temple_militia this = building_type:training_fields this = building_type:venetian_arsenal } }
+		pop_type:soldiers = { save_scope_as = bp_ptype }
+		set_local_variable = { name = bp_np_has_pop value = 1 }
+	}
+}
+
+# Root: the player country. The amounts of scope:bp_am_t in the country variables bp_ea_*.
+bp_public_type_amounts = {
+	set_variable = { name = bp_ea_lm value = 0 }
+	set_variable = { name = bp_ea_lx value = 0 }
+	set_variable = { name = bp_ea_ln value = 0 }
+	set_variable = { name = bp_ea_lc value = 0 }
+	set_variable = { name = bp_ea_lb value = 0 }
+	set_variable = { name = bp_ea_lp value = 0 }
+	set_variable = { name = bp_ea_ll value = 0 }
+	set_variable = { name = bp_ea_lo value = 0 }
+	set_variable = { name = bp_ea_lv value = 0 }
+	set_variable = { name = bp_ea_lt value = 0 }
+	set_variable = { name = bp_ea_fm value = 0 }
+	set_variable = { name = bp_ea_ff value = 0 }
+	set_variable = { name = bp_ea_fc value = 0 }
+	set_variable = { name = bp_ea_dr value = 0 }
+	set_variable = { name = bp_ea_le value = 0 }
+	set_variable = { name = bp_ea_cm value = 0 }
+	set_variable = { name = bp_ea_cs value = 0 }
+	if = { limit = { scope:bp_am_t = building_type:academy_of_sciences } set_variable = { name = bp_ea_lx value = 1 } }
+	else_if = { limit = { scope:bp_am_t = building_type:aqueduct_system } set_variable = { name = bp_ea_dr value = 0.1 } set_variable = { name = bp_ea_fm value = 0.075 } }
+	else_if = { limit = { scope:bp_am_t = building_type:brothel } set_variable = { name = bp_ea_dr value = -0.05 } }
+	else_if = { limit = { scope:bp_am_t = building_type:bund } set_variable = { name = bp_ea_fm value = 0.05 } }
+	else_if = { limit = { scope:bp_am_t = building_type:calmecac } set_variable = { name = bp_ea_ln value = 20 } }
+	else_if = { limit = { scope:bp_am_t = building_type:confucian_academy } set_variable = { name = bp_ea_lb value = 10 } }
+	else_if = { limit = { scope:bp_am_t = building_type:confucian_school } set_variable = { name = bp_ea_lx value = 5 } }
+	else_if = { limit = { scope:bp_am_t = building_type:fortress_church } set_variable = { name = bp_ea_lc value = 10 } }
+	else_if = { limit = { scope:bp_am_t = building_type:fortress_granary } set_variable = { name = bp_ea_fc value = 500 } }
+	else_if = { limit = { scope:bp_am_t = building_type:free_economic_society } set_variable = { name = bp_ea_lm value = 0.1 } set_variable = { name = bp_ea_lp value = 3 } }
+	else_if = { limit = { scope:bp_am_t = building_type:grain_house } set_variable = { name = bp_ea_fc value = 100 } }
+	else_if = { limit = { scope:bp_am_t = building_type:granary } set_variable = { name = bp_ea_fc value = 500 } }
+	else_if = { limit = { scope:bp_am_t = building_type:great_hill_complex } set_variable = { name = bp_ea_lc value = 10 } }
+	else_if = { limit = { scope:bp_am_t = building_type:gymnasium_building } set_variable = { name = bp_ea_ln value = 10 } set_variable = { name = bp_ea_lm value = 0.1 } }
+	else_if = { limit = { scope:bp_am_t = building_type:hospital } set_variable = { name = bp_ea_dr value = 0.1 } set_variable = { name = bp_ea_le value = 5 } }
+	else_if = { limit = { scope:bp_am_t = building_type:ibadat_khana } set_variable = { name = bp_ea_lc value = 10 } set_variable = { name = bp_ea_lm value = 0.05 } }
+	else_if = { limit = { scope:bp_am_t = building_type:incamisana } set_variable = { name = bp_ea_fm value = 0.075 } set_variable = { name = bp_ea_cs value = 0.01 } }
+	else_if = { limit = { scope:bp_am_t = building_type:institute_of_noble_maidens } set_variable = { name = bp_ea_lm value = 0.1 } }
+	else_if = { limit = { scope:bp_am_t = building_type:irrigation_systems } set_variable = { name = bp_ea_fm value = 0.025 } }
+	else_if = { limit = { scope:bp_am_t = building_type:jesuit_college } set_variable = { name = bp_ea_ln value = 10 } set_variable = { name = bp_ea_lm value = 0.1 } }
+	else_if = { limit = { scope:bp_am_t = building_type:khmer_baray } set_variable = { name = bp_ea_fm value = 0.1 } }
+	else_if = { limit = { scope:bp_am_t = building_type:lazaretto } set_variable = { name = bp_ea_dr value = 0.25 } }
+	else_if = { limit = { scope:bp_am_t = building_type:library } set_variable = { name = bp_ea_lx value = 5 } set_variable = { name = bp_ea_lm value = 0.1 } }
+	else_if = { limit = { scope:bp_am_t = building_type:madrasa } set_variable = { name = bp_ea_lc value = 5 } set_variable = { name = bp_ea_cm value = 0.1 } }
+	else_if = { limit = { scope:bp_am_t = building_type:medical_school } set_variable = { name = bp_ea_le value = 3 } set_variable = { name = bp_ea_dr value = 0.33 } }
+	else_if = { limit = { scope:bp_am_t = building_type:miaphysite_monastery } set_variable = { name = bp_ea_lc value = 10 } set_variable = { name = bp_ea_cm value = 0.1 } }
+	else_if = { limit = { scope:bp_am_t = building_type:monastery } set_variable = { name = bp_ea_lc value = 10 } set_variable = { name = bp_ea_cm value = 0.1 } }
+	else_if = { limit = { scope:bp_am_t = building_type:monument_bou_inania_madrasa } set_variable = { name = bp_ea_lx value = 2.5 } }
+	else_if = { limit = { scope:bp_am_t = building_type:monument_qarawiyyin } set_variable = { name = bp_ea_lx value = 2.5 } }
+	else_if = { limit = { scope:bp_am_t = building_type:moscow_orphanage } set_variable = { name = bp_ea_lp value = 3 } set_variable = { name = bp_ea_ll value = 3 } }
+	else_if = { limit = { scope:bp_am_t = building_type:orthodox_monastery } set_variable = { name = bp_ea_lc value = 10 } set_variable = { name = bp_ea_cm value = 0.1 } }
+	else_if = { limit = { scope:bp_am_t = building_type:pest_house } set_variable = { name = bp_ea_dr value = 0.3 } }
+	else_if = { limit = { scope:bp_am_t = building_type:polders } set_variable = { name = bp_ea_fm value = 0.025 } }
+	else_if = { limit = { scope:bp_am_t = building_type:pound_lock_canal_infrastructure } set_variable = { name = bp_ea_fm value = 0.025 } }
+	else_if = { limit = { scope:bp_am_t = building_type:provincial_chancery } set_variable = { name = bp_ea_lb value = 2.5 } set_variable = { name = bp_ea_ln value = 2.5 } }
+	else_if = { limit = { scope:bp_am_t = building_type:seat_of_cardinal } set_variable = { name = bp_ea_lx value = 2.5 } }
+	else_if = { limit = { scope:bp_am_t = building_type:sufi_lodge } set_variable = { name = bp_ea_lc value = 10 } set_variable = { name = bp_ea_cm value = 0.1 } }
+	else_if = { limit = { scope:bp_am_t = building_type:temple } set_variable = { name = bp_ea_lc value = 10 } }
+	else_if = { limit = { scope:bp_am_t = building_type:terraces } set_variable = { name = bp_ea_fm value = 0.25 } }
+	else_if = { limit = { scope:bp_am_t = building_type:university } set_variable = { name = bp_ea_lb value = 10 } set_variable = { name = bp_ea_ln value = 10 } set_variable = { name = bp_ea_lm value = 0.1 } }
+	else_if = { limit = { scope:bp_am_t = building_type:village_granary } set_variable = { name = bp_ea_fc value = 250 } }
+}

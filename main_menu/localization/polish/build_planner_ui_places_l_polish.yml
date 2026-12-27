@@ -1,0 +1,54 @@
+﻿l_polish:
+ # The page "Places" of the new settings window (#364). Words the two older files have are used from there.
+
+ # Groups and short values
+ BP_UI_PL_G_GROW: "Rozwój"
+ BP_UI_PL_G_OFF: "Pominięte (we wszystkich funkcjach)"
+ BP_UI_PL_UNSET: "Nie wybrano"
+ BP_UI_PL_N_PLACES: "Wybrano: [GetDataModelSize(GetPlayer.MakeScope.GetList('bp_api_grow_locs'))]"
+ BP_UI_PL_COND_NONE: "Brak warunków"
+ BP_UI_PL_COND_NEXT: "Od następnego miesiąca"
+ BP_UI_PL_COND_N: "$BP_GC_COUNT$ [GetPlayer.MakeScope.Var('bp_grow_cond_n').GetValue|0]"
+
+ # The explanations
+ BP_UI_PL_L_PICK: "#color_yellow Wybór:#!"
+ BP_UI_PL_FOCUS_DESC: "$BP_UI_L_DOES$ Wybrana lokacja rozwija się przed innymi: najpierw staje się miasteczkiem i miastem, dostaje nabrzeże i kanał oraz ma pierwszeństwo przy nowych budowlach. Z myślą o przyszłej stolicy lub ośrodku handlowym.\n$BP_UI_PL_L_PICK$ Wybierz na mapie jedną ze swoich lokacji, ale nie stolicę.\n$BP_L_NOTE$ Przeniesienie stolicy pozostaje twoją decyzją. Reszta kraju rozwija się przez pierwsze lata nieco wolniej. Gdy lokacja staje się miasteczkiem, traci budowle, które może mieć tylko osada."
+ BP_UI_PL_GROW_DESC: "$BP_UI_L_DOES$ Od następnego miesiąca nowe budowle, Baliw i budowle publiczne zostawiają po jednym miejscu na miesiąc dla tych lokacji, które są też wcześniej w kolejności.\n$BP_UI_PL_L_PICK$ Wybierz na mapie jedną ze swoich lokacji. Wybierz ją ponownie, aby ją usunąć.\n$BP_L_NOTE$ Budowla nadal musi się zwrócić w takim samym okresie. Lokacje na froncie i pominięte lokacje nie są brane pod uwagę. Mod nigdy nie wybiera ich sam."
+ BP_UI_PL_COND_DESC: "$BP_UI_L_DOES$ Twoje lokacje, które spełniają wszystkie ustawione niżej warunki, też są rozwijane, razem z wybranymi przez ciebie.\n$BP_L_WHEN$ Warunki są stosowane na początku każdego miesiąca, więc ziemie zdobyte później wchodzą same, gdy je spełniają.\n$BP_L_NOTE$ Na początku wszystko jest wyłączone, a mod nigdy sam nie ustawia warunku. Pominięte lokacje nie są brane pod uwagę."
+ BP_UI_PL_OFF_DESC: "$BP_UI_L_DOES$ Mod nie rusza wybranych lokacji.\n$BP_L_STOPS$ Budowa, pozyskiwanie surowców, droga, rynek, miasteczko, prawa miejskie, metoda produkcji, zamykanie i praca gabinetu w tym miejscu.\n$BP_UI_PL_L_PICK$ Wybierz na mapie jedną ze swoich lokacji. Wybierz ją ponownie, aby ją przywrócić.\n$BP_L_NOTE$ Przy następnym miesięcznym przeglądzie mod otwiera budowle, które tam zamknął, i odbiera swoje subwencje. Praca gabinetu nad prowincją lub obszarem trwa tylko, dopóki potrzebują jej inne twoje lokacje; praca na określony czas trwa do końca. Asymilacja, nawracanie i wysyłanie ludzi kończą się, gdy choć jedna lokacja jest tam pominięta."
+
+ # Buttons, links and values
+ BP_UI_PL_PICK: "Wybierz na mapie"
+ BP_UI_PL_MAP: "Pokaż na mapie"
+ BP_UI_PL_MAP_TT: "Zamyka to okno i pokazuje lokacje do rozwoju na mapie (tryb mapy)."
+ BP_UI_PL_CLEAR_TT: "Usuwa ten wybór."
+ BP_UI_PL_CLEAR_ALL_TT: "Usuwa z tej listy wszystkie lokacje."
+ BP_UI_PL_MONTH: "Rozpoczęto w tym miesiącu w tych lokacjach"
+ BP_UI_PL_MONTH_N: "[GetPlayer.MakeScope.Var('bp_grow_starts_m').GetValue|0] rozpoczęto, [GetPlayer.MakeScope.Var('bp_grow_paid_m').GetValue|0] Dukatów"
+ BP_UI_PL_CTL_V: "[GetPlayer.MakeScope.Var('bp_api_grow_c_ctl').GetValue|0]%"
+ BP_UI_PL_MA_V: "[GetPlayer.MakeScope.Var('bp_api_grow_c_ma').GetValue|0]%"
+
+ # The line under each condition: the first sentence of its tooltip in build_planner_l_*.yml
+ BP_UI_PL_RANK_HINT: "Rozwija tylko Osady albo tylko Miasteczka i Miasta."
+ BP_UI_PL_CTL_HINT: "Rozwija tylko lokacje o Kontroli niższej niż ta wartość."
+ BP_UI_PL_MA_HINT: "Rozwija tylko lokacje z Dostępem do rynku poniżej tej wartości."
+ BP_UI_PL_POP_HINT: "Rozwija tylko lokacje z populacją poniżej (lub co najmniej) tylu tysięcy. Przycisk przełącza między „poniżej” a „co najmniej”."
+ BP_UI_PL_GEO_HINT: "Wybierz na mapie jedną ze swoich lokacji: rozwijane są tylko lokacje w tej samej Prowincji, tym samym Obszarze, Regionie lub na tym samym Rynku (przyciski przełączają). Wybierz ją ponownie albo naciśnij „$BP_UI_REMOVE$”, aby usunąć warunek."
+
+ # The lists on the right
+ BP_UI_PL_T_GROW_TT: "Wybrane przez ciebie lokacje: co rozpoczęto w nich w tym miesiącu i jak daleko zaszli ich kandydaci do budowy."
+ BP_UI_PL_T_OFF_TT: "Pominięte lokacje. Mod ich nie rusza."
+ BP_UI_PL_COL_PLACE: "$game_concept_location$"
+ BP_UI_PL_COL_MONTH: "Ten miesiąc"
+ BP_UI_PL_PAID: "[Location.MakeScope.Var('bp_gl_n').GetValue|0] rozpoczęto, [Location.MakeScope.Var('bp_gl_paid').GetValue|0] Dukatów"
+ BP_UI_PL_PAID_NONE: "Nic nie rozpoczęto"
+ BP_UI_PL_WHY_0: "$BP_GL_WHY$ $BP_GL_NOCAND$"
+ BP_UI_PL_WHY_1: "$BP_GL_WHY$ $BP_WHY_1$"
+ BP_UI_PL_WHY_2: "$BP_GL_WHY$ $BP_WHY_2$"
+ BP_UI_PL_WHY_3: "$BP_GL_WHY$ $BP_WHY_3$"
+ BP_UI_PL_WHY_4: "$BP_GL_WHY$ $BP_WHY_4$"
+ BP_UI_PL_WHY_5: "$BP_GL_WHY$ $BP_WHY_5$"
+ BP_UI_PL_WHY_6: "$BP_GL_WHY$ $BP_WHY_6$"
+ BP_UI_PL_WHY_7: "$BP_GL_WHY$ $BP_WHY_7$"
+ BP_UI_PL_WHY_8: "$BP_GL_WHY$ $BP_WHY_8$"
+ BP_UI_PL_WHY_9: "$BP_GL_WHY$ $BP_WHY_9$"

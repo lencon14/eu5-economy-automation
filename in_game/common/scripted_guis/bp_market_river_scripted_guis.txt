@@ -1,0 +1,12 @@
+﻿# bp_market_river.gui: the river neighbours of the places of a market look (bp_mr_ask_rivers, bp_market_reach_effects.txt).
+# Root: the player country.
+bp_ui_market_river_gate = {
+	is_shown = { exists = var:bp_mr_ask }
+}
+bp_ui_market_river_pair = {
+	saved_scopes = { bp_mr_ra bp_mr_rb }
+	effect = { bp_mr_river_pair = yes }
+}
+bp_ui_market_river_done = {
+	effect = { bp_mr_rivers_done = yes }
+}

@@ -1,0 +1,54 @@
+﻿l_japanese:
+ # The page "Places" of the new settings window (#364). Words the two older files have are used from there.
+
+ # Groups and short values
+ BP_UI_PL_G_GROW: "育てる"
+ BP_UI_PL_G_OFF: "除外（全部の機能に効く）"
+ BP_UI_PL_UNSET: "未選択"
+ BP_UI_PL_N_PLACES: "[GetDataModelSize(GetPlayer.MakeScope.GetList('bp_api_grow_locs'))]か所"
+ BP_UI_PL_COND_NONE: "条件なし"
+ BP_UI_PL_COND_NEXT: "翌月から"
+ BP_UI_PL_COND_N: "$BP_GC_COUNT$[GetPlayer.MakeScope.Var('bp_grow_cond_n').GetValue|0]"
+
+ # The explanations
+ BP_UI_PL_L_PICK: "#color_yellow 選び方：#!"
+ BP_UI_PL_FOCUS_DESC: "$BP_UI_L_DOES$選んだロケーションを、ほかより先に育てます。街と都への格上げ、埠頭・運河、新しい建造物を優先します。次の首都や市場の中心にする所に使います。\n$BP_UI_PL_L_PICK$地図で、首都でない自国のロケーションを1つ選びます。\n$BP_L_NOTE$首都の移動はプレイヤーが行います。始めの数年は、ほかの所の伸びが少し遅くなります。街になると、田園集落にしか建てられない建造物は無くなります。"
+ BP_UI_PL_GROW_DESC: "$BP_UI_L_DOES$翌月から、新しい建造物・執行官・公共の建造物のそれぞれで、毎月1枠をこれらのロケーションに回し、順番も先にします。\n$BP_UI_PL_L_PICK$地図で自国のロケーションを選びます。もう一度選ぶと外れます。\n$BP_L_NOTE$元が取れるまでの期間の基準は変えません。前線と、除外したロケーションは除きます。どこを育てるかをMODが決めることはありません。"
+ BP_UI_PL_COND_DESC: "$BP_UI_L_DOES$下で決めた条件をすべて満たす自国のロケーションも、選んだロケーションと一緒に重点的に育てます。\n$BP_L_WHEN$条件は毎月の頭に当てはめるので、後から手に入れた土地も条件に合えば自然に入ります。\n$BP_L_NOTE$始めはすべてオフで、MODが条件を決めることはありません。除外したロケーションは除きます。"
+ BP_UI_PL_OFF_DESC: "$BP_UI_L_DOES$選んだロケーションに、MODは手を出しません。\n$BP_L_STOPS$建設・RGO・街道・市場・都市化・都市特権・生産方法・閉鎖・内閣の仕事。\n$BP_UI_PL_L_PICK$地図で自国のロケーションを選びます。もう一度選ぶと元に戻ります。\n$BP_L_NOTE$MODがそこで閉鎖した建造物は次の月の見直しで再開し、MODの助成も外します。州や地域への内閣の仕事は、ほかの自国のロケーションに用がある間だけ続けます（年数の決まった仕事は最後まで続けます）。同化・改宗と、人を送り出す仕事は、除外したロケーションが1つでもあれば止めます。"
+
+ # Buttons, links and values
+ BP_UI_PL_PICK: "地図で選ぶ"
+ BP_UI_PL_MAP: "地図で見る"
+ BP_UI_PL_MAP_TT: "この窓を閉じて、育てる場所を地図で見ます（マップモード）。"
+ BP_UI_PL_CLEAR_TT: "この選択を解除します。"
+ BP_UI_PL_CLEAR_ALL_TT: "この一覧のロケーションを、すべて解除します。"
+ BP_UI_PL_MONTH: "今月、育てる場所での着工"
+ BP_UI_PL_MONTH_N: "[GetPlayer.MakeScope.Var('bp_grow_starts_m').GetValue|0]件・[GetPlayer.MakeScope.Var('bp_grow_paid_m').GetValue|0]ダカット"
+ BP_UI_PL_CTL_V: "[GetPlayer.MakeScope.Var('bp_api_grow_c_ctl').GetValue|0]%"
+ BP_UI_PL_MA_V: "[GetPlayer.MakeScope.Var('bp_api_grow_c_ma').GetValue|0]%"
+
+ # The line under each condition: the first sentence of its tooltip in build_planner_l_*.yml
+ BP_UI_PL_RANK_HINT: "田園集落だけ、または街・都だけを育てます。"
+ BP_UI_PL_CTL_HINT: "支配度がこの値より低いロケーションだけを育てます。"
+ BP_UI_PL_MA_HINT: "市場アクセスがこの値より低いロケーションだけを育てます。"
+ BP_UI_PL_POP_HINT: "人口がこの数（千人）より少ない（または以上の）ロケーションだけを育てます。ボタンで「未満」と「以上」を切り替えます。"
+ BP_UI_PL_GEO_HINT: "地図で自国のロケーションを1つ選ぶと、それと同じ州・地域・地方・市場（ボタンで切り替え）の中だけを育てます。もう一度選ぶか「$BP_UI_REMOVE$」で条件を外します。"
+
+ # The lists on the right
+ BP_UI_PL_T_GROW_TT: "選んだロケーションの一覧です。今月の着工と、建造物の候補がどこまで進んだかが分かります。"
+ BP_UI_PL_T_OFF_TT: "除外したロケーションの一覧です。MODはここに手を出しません。"
+ BP_UI_PL_COL_PLACE: "$game_concept_location$"
+ BP_UI_PL_COL_MONTH: "今月"
+ BP_UI_PL_PAID: "着工[Location.MakeScope.Var('bp_gl_n').GetValue|0]件・[Location.MakeScope.Var('bp_gl_paid').GetValue|0]ダカット"
+ BP_UI_PL_PAID_NONE: "着工なし"
+ BP_UI_PL_WHY_0: "$BP_GL_WHY$$BP_GL_NOCAND$"
+ BP_UI_PL_WHY_1: "$BP_GL_WHY$$BP_WHY_1$"
+ BP_UI_PL_WHY_2: "$BP_GL_WHY$$BP_WHY_2$"
+ BP_UI_PL_WHY_3: "$BP_GL_WHY$$BP_WHY_3$"
+ BP_UI_PL_WHY_4: "$BP_GL_WHY$$BP_WHY_4$"
+ BP_UI_PL_WHY_5: "$BP_GL_WHY$$BP_WHY_5$"
+ BP_UI_PL_WHY_6: "$BP_GL_WHY$$BP_WHY_6$"
+ BP_UI_PL_WHY_7: "$BP_GL_WHY$$BP_WHY_7$"
+ BP_UI_PL_WHY_8: "$BP_GL_WHY$$BP_WHY_8$"
+ BP_UI_PL_WHY_9: "$BP_GL_WHY$$BP_WHY_9$"

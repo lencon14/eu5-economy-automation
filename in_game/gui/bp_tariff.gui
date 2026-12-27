@@ -1,0 +1,61 @@
+﻿# docs/tariff-plan.md (#43): hidden window that reads, once a month while var:bp_tar_pending exists, every
+# goods of bp_tar_gl in every market of the player's (bp_tar_mk, market center locations): demand, supply,
+# imported supply, stockpile, export demand, and whether the export tariff slider is at the cap
+# (bp_tar_lo .. bp_tar_hi, slider = 0.5 + tariff / 2). Then script decides and sets (bp_tar_decide).
+widget = {
+	name = "bp_tariff_driver"
+	position = { -10000 0 }
+	size = { 0 0 }
+	visible = "[GetPlayer.Exists]"
+
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_tar_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = { name = _show duration = 0.3 on_start = "[GetScriptedGui('bp_tar_begin').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" on_finish = "[PdxGuiTriggerAllAnimations('bp_tar_read')]" next = bp_tar_s1 }
+		state = { name = bp_tar_s1 duration = 0.5 on_finish = "[GetScriptedGui('bp_tar_decide').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+
+	# A round staged in the moment the last one ended: the window above was never out of view, and its _show does not run (GG-111).
+	# It asks again and again: the next month may come in the very moment this one is staged again, and then this is not hidden either.
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_tar_lost_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = { name = _show duration = 1.5 on_finish = "[GetScriptedGui('bp_tar_lost_gate').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_tar_lost }
+		state = { name = bp_tar_lost duration = 1.5 on_finish = "[GetScriptedGui('bp_tar_lost_gate').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_tar_lost }
+	}
+
+	# A round that read less than every market's goods is read again after a moment (bp_tar_again, set by
+	# bp_tariff_decide).
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_tar_again_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = { name = _show duration = 0.5 on_finish = "[GetScriptedGui('bp_tar_restage').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+
+	# Lists are built into widgets only while a read is pending (#54).
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_tar_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		widget = {
+			size = { 0 0 }
+			datamodel = "[GetPlayer.MakeScope.GetList('bp_tar_mk')]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					datacontext = "[Scope.GetLocation]"
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_tar_gl')]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							datacontext = "[Scope.GetGoods]"
+							state = {
+								name = bp_tar_read
+								on_finish = "[GetScriptedGui('bp_tar_rec').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_tg', Goods.MakeScope).AddScope('bp_d', MakeScopeValue(Location.GetMarket.GetDemand(Goods.Self))).AddScope('bp_s', MakeScopeValue(Location.GetMarket.GetSupply(Goods.Self))).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(Goods.Self))).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(Goods.Self).GetStockpile)).AddScope('bp_exp', MakeScopeValue(Location.GetMarket.GetDemandExportOnly(Goods.Self))).AddScope('bp_cap', MakeScopeBool(And(GreaterThan_float(GetExportTariffInMarketSliderValue(Goods.Self, Location.GetMarket.Self), FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tar_lo').GetValue)), LessThan_float(GetExportTariffInMarketSliderValue(Goods.Self, Location.GetMarket.Self), FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tar_hi').GetValue))))).End)]"
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,310 @@
+﻿# Control value (#8). The tax base is a long-run taxable economic base, not
+# guaranteed treasury income. Apply the user's existing non-treasury weight.
+# The state can pay the full upkeep independently of any future tax increase.
+
+# Country. Exact current estate tax share, with a conservative margin.
+bp_tax_share_prepare = {
+	set_local_variable = { name = bp_ctl_tax_paid value = 0 }
+	every_estate = {
+		if = { limit = { estate_tax > 0 } change_local_variable = { name = bp_ctl_tax_paid add = estate_tax } }
+	}
+	if = {
+		limit = { monthly_income_trade_and_tax >= 0 local_var:bp_ctl_tax_paid > monthly_income_trade_and_tax }
+		set_local_variable = { name = bp_ctl_tax_paid value = monthly_income_trade_and_tax }
+	}
+	# The observed estate_tax sum can exceed reported actual total monthly
+	# income; it is not itself a proven monthly cash receipt.
+	if = { limit = { local_var:bp_ctl_tax_paid > monthly_income_total } set_local_variable = { name = bp_ctl_tax_paid value = { value = monthly_income_total min = 0 } } }
+	set_variable = { name = bp_tb_share value = 0 }
+	if = {
+		limit = { country_tax_base > 0 }
+		set_variable = { name = bp_tb_share value = { value = local_var:bp_ctl_tax_paid divide = country_tax_base min = 0 max = 0.6 multiply = 0.85 } }
+	}
+}
+
+bp_control_economy_prepare = {
+	bp_tax_share_prepare = yes
+	# Original country upkeep multiplier: base .2 plus the native yearly
+	# growth. §152 FRA 1701 actual .564, matching 1.0963 / 1.94526.
+	# Use a buffer for price changes and the whole chosen horizon's growth;
+	# round up in 0.05 steps. Ignore favourable efficiency, reserve penalties.
+	bp_control_upkeep_growth = yes
+	set_local_variable = { name = bp_ctl_live_multiplier value = modifier:building_upkeep_multiplier }
+	set_local_variable = { name = bp_ctl_live_efficiency value = modifier:building_upkeep_efficiency }
+	set_local_variable = { name = bp_ctl_factor value = { value = local_var:bp_ctl_live_multiplier multiply = 1.25 } }
+	set_local_variable = { name = bp_ctl_future_multiplier value = { value = var:bp_long_eff multiply = local_var:bp_ctl_native_growth add = local_var:bp_ctl_live_multiplier } }
+	if = { limit = { local_var:bp_ctl_future_multiplier > local_var:bp_ctl_factor } set_local_variable = { name = bp_ctl_factor value = local_var:bp_ctl_future_multiplier } }
+	if = { limit = { local_var:bp_ctl_live_efficiency < 0 } change_local_variable = { name = bp_ctl_factor multiply = { value = 1 subtract = local_var:bp_ctl_live_efficiency } } }
+	set_local_variable = { name = bp_ctl_factor_steps value = { value = local_var:bp_ctl_factor multiply = 20 ceiling = yes } }
+	set_variable = { name = bp_ctl_upkeep_factor value = { value = local_var:bp_ctl_factor_steps divide = 20 } }
+	if = { limit = { local_var:bp_ctl_live_multiplier <= 0 } set_variable = { name = bp_ctl_upkeep_factor value = 1 } }
+	# A single favourable monthly balance must not promise permanent upkeep.
+	set_local_variable = { name = bp_ctl_surplus value = monthly_balance }
+	if = { limit = { monthly_income_total < local_var:bp_ctl_surplus } set_local_variable = { name = bp_ctl_surplus value = monthly_income_total } }
+	if = { limit = { exists = var:bp_idle_balance_ema var:bp_idle_balance_ema < local_var:bp_ctl_surplus } set_local_variable = { name = bp_ctl_surplus value = var:bp_idle_balance_ema } }
+	set_variable = { name = bp_ctl_fiscal_cap value = { value = local_var:bp_ctl_surplus min = 0 multiply = 0.5 } }
+	set_variable = { name = bp_ctl_pending_upkeep value = 0 }
+	set_variable = { name = bp_ctl_pending_unknown value = 0 }
+	bp_control_pending_clear = yes
+	# Completed maintenance is already in the actual balance. Reserve the
+	# full estimated maintenance of our unfinished control projects as well.
+	every_owned_location = {
+		limit = { num_civil_constructions > 0 }
+		every_buildings_in_location = {
+			limit = { owner ?= scope:bp_country building_levels_under_construction > 0 building_type = { bp_dedicated_control_type = { C = scope:bp_country } } }
+			building_type = { save_scope_as = bp_t }
+			set_local_variable = { name = bp_ctl_pending_levels value = building_levels_under_construction }
+			location = { bp_control_parameters = yes }
+			if = {
+				limit = { local_var:bp_ctl_param_ok = 1 OR = { local_var:bp_ctl_input_cost > 0 local_var:bp_ctl_free = 1 } }
+				root = { change_variable = { name = bp_ctl_pending_upkeep add = { value = local_var:bp_ctl_input_cost multiply = var:bp_ctl_upkeep_factor multiply = 1.2 multiply = local_var:bp_ctl_pending_levels } } }
+				location = {
+					save_scope_as = bp_cm_loc
+					if = { limit = { NOT = { has_variable_map = bp_ctl_pend } } scope:bp_country = { add_to_variable_list = { name = bp_ctl_pend_l target = scope:bp_cm_loc } } }
+					bp_control_ware_each = { DO = bp_control_ware_pending }
+				}
+			}
+			else = { root = { set_variable = { name = bp_ctl_pending_unknown value = 1 } } }
+		}
+	}
+	if = {
+		limit = { exists = var:bp_debug_t6 }
+		set_variable = { name = bp_ctl_log_tax value = local_var:bp_ctl_tax_paid }
+		set_variable = { name = bp_ctl_log_balance value = monthly_balance }
+		set_variable = { name = bp_ctl_log_income value = monthly_income_total }
+		set_variable = { name = bp_ctl_log_taxbase value = country_tax_base }
+		set_variable = { name = bp_ctl_log_ema value = monthly_balance }
+		set_variable = { name = bp_ctl_log_mult value = local_var:bp_ctl_live_multiplier }
+		set_variable = { name = bp_ctl_log_eff value = local_var:bp_ctl_live_efficiency }
+		set_variable = { name = bp_ctl_log_growth value = local_var:bp_ctl_native_growth }
+		if = { limit = { exists = var:bp_idle_balance_ema } set_variable = { name = bp_ctl_log_ema value = var:bp_idle_balance_ema } }
+		debug_log = "BP|control_fiscal|[GetDateString]|[THIS.GetCountry.GetTag]|estate_tax=[THIS.Var('bp_ctl_log_tax').GetValue]|share=[THIS.Var('bp_tb_share').GetValue]|income=[THIS.Var('bp_ctl_log_income').GetValue]|balance=[THIS.Var('bp_ctl_log_balance').GetValue]|taxbase=[THIS.Var('bp_ctl_log_taxbase').GetValue]|ema=[THIS.Var('bp_ctl_log_ema').GetValue]|cap=[THIS.Var('bp_ctl_fiscal_cap').GetValue]|pending=[THIS.Var('bp_ctl_pending_upkeep').GetValue]|unknown=[THIS.Var('bp_ctl_pending_unknown').GetValue]|factor=[THIS.Var('bp_ctl_upkeep_factor').GetValue]|mult=[THIS.Var('bp_ctl_log_mult').GetValue]|eff=[THIS.Var('bp_ctl_log_eff').GetValue]|growth=[THIS.Var('bp_ctl_log_growth').GetValue]|long=[THIS.Var('bp_long_eff').GetValue]"
+		remove_variable = bp_ctl_log_tax
+		remove_variable = bp_ctl_log_balance
+		remove_variable = bp_ctl_log_income
+		remove_variable = bp_ctl_log_taxbase
+		remove_variable = bp_ctl_log_ema
+		remove_variable = bp_ctl_log_mult
+		remove_variable = bp_ctl_log_eff
+		remove_variable = bp_ctl_log_growth
+	}
+}
+
+# Location/country, local values from actual maintenance and region or local
+# max-control gain. Crown-power and unrest benefits are not fictitious gold.
+bp_control_value = {
+	set_local_variable = { name = bp_ce_state value = { value = local_var:bp_ce_gross multiply = scope:bp_country.var:bp_tb_share } }
+	set_local_variable = { name = bp_ce_weighted value = { value = local_var:bp_ce_gross subtract = local_var:bp_ce_state multiply = scope:bp_country.var:bp_api_non_treasury_weight add = local_var:bp_ce_state } }
+	set_local_variable = { name = bp_ce_net value = { value = local_var:bp_ce_weighted subtract = local_var:bp_ce_upkeep } }
+	# #113 (review 5, V-D-05; T276): the pass (reasons 7 and 8 of the gate) on the value without the weight; the rank
+	# keeps the weighted net.
+	set_local_variable = { name = bp_ce_net_gate value = { value = local_var:bp_ce_gross subtract = local_var:bp_ce_upkeep } }
+	# Nominal construction and conservative control convergence delay.
+	set_local_variable = { name = bp_ce_months value = { value = scope:bp_country.var:bp_long_eff multiply = 12 subtract = local_var:bp_ctl_delay_months min = 0 } }
+	set_local_variable = { name = bp_ce_room value = { value = scope:bp_country.var:bp_ctl_fiscal_cap subtract = scope:bp_country.var:bp_ctl_pending_upkeep } }
+	if = { limit = { local_var:bp_ce_room < 0 scope:bp_country.var:bp_ctl_pending_unknown = 0 } set_local_variable = { name = bp_ce_room value = 0 } }
+	if = { limit = { scope:bp_country.var:bp_ctl_pending_unknown = 1 } set_local_variable = { name = bp_ce_room value = 0 } }
+}
+
+
+# Council halls are explicit public permits, but evaluated only here. Do not
+# add both an old and a new member of this obsolete chain at one location.
+bp_council_stage = {
+	if = {
+		limit = { has_variable_list = bp_api_np_allowed var:bp_api_np_max_builds > 0 }
+		every_in_list = {
+			variable = bp_api_np_allowed
+			limit = { bp_public_type_council = yes NOT = { bp_type_is_off = yes } }
+			save_scope_as = bp_type
+			save_scope_as = bp_fx_t
+			scope:bp_country = {
+				bp_control_amount_for = yes
+				set_local_variable = { name = bp_council_bonus value = local_var:bp_cu }
+				if = {
+					limit = { local_var:bp_council_bonus > 0 any_buildable_building_type = { this = scope:bp_type } NOT = { building_type_is_obsolete = scope:bp_type } }
+					ordered_owned_location = {
+						limit = {
+							NOT = { location_rank = location_rank:rural_settlement }
+							num_civil_constructions = 0
+							max_control < 1 location_potential_tax_base > 0
+							NOT = { any_buildings_in_location = { building_type = { bp_public_type_council = yes } } }
+							NOT = { bp_control_unstaffed = yes }
+							NOT = { bp_ctl_resting = { T = scope:bp_type } }
+							NAND = { has_variable_list = bp_api_loc_types_off is_target_in_variable_list = { name = bp_api_loc_types_off target = scope:bp_type } }
+							# #95 (review 3, A #2): nor a location the player left alone.
+							NOT = { bp_loc_off = yes }
+							# #117 (review 5, V-A-31): nor the front (it would fail the gate with reason 4 and keep one of the 4 places).
+							NOT = { has_variable = bp_front }
+						}
+						order_by = bp_ctl_gain
+						max = 4
+						check_range_bounds = no
+						save_scope_as = bp_loc
+						set_local_variable = { name = bp_cg value = bp_ctl_gain }
+						bp_stage_control_type = yes
+					}
+				}
+			}
+		}
+	}
+}
+
+
+# Location; scope:bp_t a control building. What it uses up, and how long until its control is there: local bp_ctl_param_ok, bp_ctl_inputs_ok, bp_ctl_input_cost
+# (at the prices of this market, not the base prices), bp_ctl_labor_months, bp_ctl_delay_months (two years after it stands), and bp_ctl_free 1 when it is known
+# to use up nothing. From the reading of the effects; the written goods before the first one and for a type whose goods it did not get.
+bp_control_parameters = {
+	set_local_variable = { name = bp_ctl_param_ok value = 0 }
+	set_local_variable = { name = bp_ctl_inputs_ok value = 1 }
+	set_local_variable = { name = bp_ctl_input_cost value = 0 }
+	set_local_variable = { name = bp_ctl_labor_months value = 0 }
+	set_local_variable = { name = bp_ctl_delay_months value = 0 }
+	set_local_variable = { name = bp_ctl_free value = 0 }
+	set_local_variable = { name = bp_ctl_known value = 0 }
+	if = {
+		limit = { exists = market }
+		market = { save_scope_as = bp_ctl_input_market }
+		save_scope_as = bp_fx_place
+		scope:bp_t = { save_scope_as = bp_fx_t }
+		scope:bp_country = {
+			bp_control_written_time = yes
+			if = { limit = { local_var:bp_cw_mon > 0 } set_local_variable = { name = bp_ctl_known value = 1 } }
+			if = {
+				limit = { exists = var:bp_fx_have bp_map_has_key = { MAP = bp_fx_ub KEY = scope:bp_fx_t } bp_map_has_key = { MAP = bp_fx_mon KEY = scope:bp_fx_t } }
+				if = {
+					limit = { bp_basket_read = yes }
+					# Known, also when it stands within the month (0 spans of 30 days).
+					set_local_variable = { name = bp_ctl_known value = 1 }
+					set_local_variable = { name = bp_cw_mon value = "variable_map(bp_fx_mon|scope:bp_fx_t)" }
+					if = { limit = { "variable_map(bp_fx_ub|scope:bp_fx_t)" <= 0 } set_local_variable = { name = bp_ctl_free value = 1 } }
+				}
+				# Some of its goods did not arrive and nothing is written: what the window says it uses up, at the normal prices. Which goods is not known.
+				else_if = {
+					limit = { local_var:bp_ctl_known = 0 }
+					set_local_variable = { name = bp_cw_mon value = "variable_map(bp_fx_mon|scope:bp_fx_t)" }
+					set_local_variable = { name = bp_ctl_input_cost value = "variable_map(bp_fx_ub|scope:bp_fx_t)" }
+					set_local_variable = { name = bp_ctl_known value = 1 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_ctl_known = 1 }
+			set_local_variable = { name = bp_ctl_param_ok value = 1 }
+			set_local_variable = { name = bp_ctl_labor_months value = local_var:bp_cw_mon }
+			set_local_variable = { name = bp_ctl_delay_months value = { value = local_var:bp_cw_mon add = 25 } }
+			bp_control_ware_each = { DO = bp_control_ware_price }
+		}
+	}
+}
+# scope:bp_country; scope:bp_t a control building, scope:bp_fx_place its place: calls DO for each good of its upkeep, in the scope of the country, with scope:bp_fx_g
+# and local bp_fx_q how much. bp_control_ware_all: the goods of every method it has a choice of, for the window that reads their stocks.
+bp_control_ware_all = {
+	scope:bp_t = { save_scope_as = bp_fx_t }
+	scope:bp_country = {
+		if = { limit = { bp_basket_read = yes } bp_fx_basket_all = { DO = $DO$ } }
+		else = { bp_control_written_each = { DO = $DO$ } }
+	}
+}
+bp_control_ware_each = {
+	scope:bp_t = { save_scope_as = bp_fx_t }
+	scope:bp_country = {
+		if = { limit = { bp_basket_read = yes } bp_fx_basket_each = { DO = $DO$ } }
+		else = { bp_control_written_each = { DO = $DO$ } }
+	}
+}
+bp_control_ware_price = {
+	scope:bp_fx_g = { set_local_variable = { name = bp_ctl_input_price value = "price_in_market(scope:bp_ctl_input_market)" } }
+	change_local_variable = { name = bp_ctl_input_cost add = { value = local_var:bp_ctl_input_price multiply = local_var:bp_fx_q } }
+	if = { limit = { local_var:bp_ctl_input_price <= 0 } set_local_variable = { name = bp_ctl_inputs_ok value = 0 } }
+}
+# scope:bp_cm_loc the place, with a market: the common reader of the stocks asks the window for this good too.
+bp_control_ware_stage = {
+	scope:bp_fx_g = { save_scope_as = bp_g }
+	scope:bp_cm_loc = { bp_stage_stock_good = yes }
+}
+# scope:bp_cm_loc the place of a control building of ours that is being built: what its bp_ctl_pending_levels levels will use up, bp_ctl_pend (good -> amount).
+bp_control_ware_pending = {
+	set_local_variable = { name = bp_ctl_pending_previous value = { value = local_var:bp_fx_q multiply = local_var:bp_ctl_pending_levels } }
+	scope:bp_cm_loc = {
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_ctl_pend KEY = scope:bp_fx_g } }
+			change_local_variable = { name = bp_ctl_pending_previous add = "variable_map(bp_ctl_pend|scope:bp_fx_g)" }
+			remove_from_variable_map = { name = bp_ctl_pend key = scope:bp_fx_g }
+		}
+		add_to_variable_map = { name = bp_ctl_pend key = scope:bp_fx_g value = local_var:bp_ctl_pending_previous }
+	}
+}
+# Root: the player country. Last month's.
+bp_control_pending_clear = {
+	if = {
+		limit = { has_variable_list = bp_ctl_pend_l }
+		every_in_list = { variable = bp_ctl_pend_l clear_variable_map = bp_ctl_pend }
+		clear_variable_list = bp_ctl_pend_l
+	}
+}
+# Location, scope:bp_t. Full long-run recipe, not the cost conversion factor: each good it needs is made in the market, or the stock lasts.
+bp_control_maintenance_stock = {
+	set_local_variable = { name = bp_ctl_stock_ok value = 1 }
+	set_local_variable = { name = bp_ctl_short_goods value = 0 }
+	set_local_variable = { name = bp_ctl_buffer_months value = { value = local_var:bp_ctl_delay_months min = 12 } }
+	if = {
+		limit = { exists = market }
+		market = { save_scope_as = bp_ctl_input_market }
+		save_scope_as = bp_cm_loc
+		save_scope_as = bp_fx_place
+		bp_control_ware_each = { DO = bp_control_ware_stock }
+	}
+	else = { set_local_variable = { name = bp_ctl_stock_ok value = 0 } }
+}
+bp_control_ware_stock = {
+	scope:bp_fx_g = { save_scope_as = bp_ctl_maintenance_good }
+	# What our other control buildings on this market will need when they stand.
+	set_local_variable = { name = bp_ctl_maintenance_pending value = 0 }
+	if = {
+		limit = { has_variable_list = bp_ctl_pend_l }
+		every_in_list = {
+			variable = bp_ctl_pend_l
+			limit = { exists = market market = { this = scope:bp_ctl_input_market } bp_map_has_key = { MAP = bp_ctl_pend KEY = scope:bp_ctl_maintenance_good } }
+			change_local_variable = { name = bp_ctl_maintenance_pending add = "variable_map(bp_ctl_pend|scope:bp_ctl_maintenance_good)" }
+		}
+	}
+	scope:bp_ctl_input_market = {
+		set_local_variable = { name = bp_ctl_maintenance_deficit value = { value = "goods_demand_in_market(scope:bp_ctl_maintenance_good)" add = { value = local_var:bp_fx_q add = local_var:bp_ctl_maintenance_pending } subtract = "goods_supply_in_market(scope:bp_ctl_maintenance_good)" min = 0 } }
+	}
+	if = {
+		limit = { local_var:bp_ctl_maintenance_deficit > 0 }
+		change_local_variable = { name = bp_ctl_short_goods add = 1 }
+		scope:bp_cm_loc = { bp_control_stock_check_one = yes }
+	}
+}
+
+# Actual shared GUI stock, with the original raw recipe and all our pending
+# upkeep on the same market. The buffer covers construction and adaptation,
+# not an implausible decades-long frozen market balance.
+bp_control_stock_check_one = {
+	set_local_variable = { name = bp_ctl_actual_stock value = -1 }
+	set_local_variable = { name = bp_ctl_stock_needed value = { value = local_var:bp_ctl_maintenance_deficit multiply = local_var:bp_ctl_buffer_months } }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_stock KEY = scope:bp_ctl_maintenance_good } }
+		set_local_variable = { name = bp_ctl_actual_stock value = "variable_map(bp_stock|scope:bp_ctl_maintenance_good)" }
+	}
+	if = { limit = { local_var:bp_ctl_actual_stock < local_var:bp_ctl_stock_needed } set_local_variable = { name = bp_ctl_stock_ok value = 0 } }
+	if = {
+		limit = { scope:bp_country = { exists = var:bp_debug_t6 } }
+		set_variable = { name = bp_ctl_stock_log_good value = scope:bp_ctl_maintenance_good }
+		set_variable = { name = bp_ctl_stock_log_type value = scope:bp_t }
+		set_variable = { name = bp_ctl_stock_log_actual value = local_var:bp_ctl_actual_stock }
+		set_variable = { name = bp_ctl_stock_log_deficit value = local_var:bp_ctl_maintenance_deficit }
+		set_variable = { name = bp_ctl_stock_log_needed value = local_var:bp_ctl_stock_needed }
+		set_variable = { name = bp_ctl_stock_log_pending value = local_var:bp_ctl_maintenance_pending }
+		set_variable = { name = bp_ctl_stock_log_months value = local_var:bp_ctl_buffer_months }
+		debug_log = "BP|control_stock|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_ctl_stock_log_type').GetBuildingType.GetNameWithNoTooltip]|good=[THIS.Var('bp_ctl_stock_log_good').GetGoods.GetKey]|stock=[THIS.Var('bp_ctl_stock_log_actual').GetValue]|deficit=[THIS.Var('bp_ctl_stock_log_deficit').GetValue]|required=[THIS.Var('bp_ctl_stock_log_needed').GetValue]|pending=[THIS.Var('bp_ctl_stock_log_pending').GetValue]|months=[THIS.Var('bp_ctl_stock_log_months').GetValue]"
+		remove_variable = bp_ctl_stock_log_good
+		remove_variable = bp_ctl_stock_log_type
+		remove_variable = bp_ctl_stock_log_actual
+		remove_variable = bp_ctl_stock_log_deficit
+		remove_variable = bp_ctl_stock_log_needed
+		remove_variable = bp_ctl_stock_log_pending
+		remove_variable = bp_ctl_stock_log_months
+	}
+}

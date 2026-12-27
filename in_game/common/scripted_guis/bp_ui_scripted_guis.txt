@@ -1,0 +1,187 @@
+﻿# The new settings window (#364, docs/ui-plan.md). Its buttons call the scripted_guis of bp_settings_scripted_guis.txt;
+# this file has only what the window shows: the opening, the state badges and the gears on the page tabs.
+
+# Opening: whoever asks fills the type lists (bp_ui_collect_types) and sets bp_ui_window_request; the bridge of
+# bp_ui_window.gui opens the window and clears the request. bp_ui_pub_types: the types of the list that make no profit by
+# their kind (bp_ui_cls_public).
+bp_ui_window_request = {
+	is_shown = { exists = var:bp_ui_window_request }
+	effect = {
+		if = { limit = { exists = var:bp_ui_window_request } remove_variable = bp_ui_window_request }
+		clear_variable_list = bp_ui_pub_types
+		every_in_list = {
+			variable = bp_ui_types
+			limit = { bp_role_no_goods = { C = root } }
+			save_scope_as = bp_ui_pub_t
+			root = { add_to_variable_list = { name = bp_ui_pub_types target = scope:bp_ui_pub_t } }
+		}
+	}
+}
+
+# State badges: who does the work now. *_mod: the MOD does it. *_game: the game's own automation does it (asked only while
+# the MOD does not). Neither: off.
+# Expansion has no switch, but with "Marked only" it needs a marked building (bp_ax_n, counted at the last reading).
+bp_ui_st_expand_mod = {
+	is_shown = {
+		exists = var:bp_api_enabled
+		OR = {
+			bp_builds_unmarked = yes
+			AND = { exists = var:bp_ax_n var:bp_ax_n > 0 }
+		}
+	}
+}
+bp_ui_st_expand_game = { is_shown = { OR = { is_system_automated = buildings is_system_automated = expandbuildings } } }
+# The game's construction plan builds these kinds as well (docs/game-spec: GB-28, GB-49). Its plan for upgrades and
+# for the monasteries paid with religious influence is not confirmed, so those two rows never say the game does it.
+bp_ui_st_builds_game = { is_shown = { is_system_automated = buildings } }
+bp_ui_st_new_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_new_enabled } }
+bp_ui_st_first_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_first_enabled } }
+bp_ui_st_upgrade_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_upgrade_enabled } }
+bp_ui_st_control_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_control_enabled } }
+bp_ui_st_infra_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_infra_enabled } }
+bp_ui_st_special_mod = {
+	is_shown = {
+		bp_ui_builds_all = yes
+		exists = var:bp_api_sp_enabled
+		exists = var:bp_api_np_max_builds
+		var:bp_api_np_max_builds > 0
+	}
+}
+# Permits under the monthly limit, or an account with a share (the same gate as the public step, bp_public_effects.txt).
+bp_ui_st_public_mod = {
+	is_shown = {
+		bp_ui_builds_all = yes
+		OR = {
+			AND = {
+				exists = var:bp_api_np_max_builds
+				var:bp_api_np_max_builds > 0
+				has_variable_list = bp_api_np_allowed
+			}
+			bp_ui_account_share = yes
+		}
+	}
+}
+bp_ui_st_methods_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_methods_enabled } }
+# The game's construction and R.G.O. automation switch methods too (docs/game-spec: GA-10, GB-29).
+bp_ui_st_methods_game = {
+	is_shown = {
+		OR = {
+			is_system_automated = productionmethods
+			is_system_automated = buildings
+			is_system_automated = rgo
+		}
+	}
+}
+bp_ui_st_ops_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_ops_enabled } }
+bp_ui_st_ops_game = { is_shown = { is_system_automated = closebuildings } }
+bp_ui_st_subs_mod = {
+	is_shown = {
+		exists = var:bp_api_enabled
+		exists = var:bp_api_ops_enabled
+		exists = var:bp_api_ops_subsidy
+		var:bp_api_ops_subsidy = 1
+	}
+}
+bp_ui_st_subs_game = { is_shown = { is_system_automated = subsidizebuildings } }
+bp_ui_st_ds_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_ds_enabled } }
+# The game destroys only together with its construction (AUTOMATED_SYSTEM_DESTROYBUILDINGS_DESC).
+bp_ui_st_ds_game = { is_shown = { is_system_automated = buildings is_system_automated = destroybuildings } }
+
+# The gears on the page tabs: the MOD does something of that page.
+bp_ui_pg_buildings = { is_shown = { exists = var:bp_api_enabled } }
+bp_ui_pg_rgo = { is_shown = { exists = var:bp_api_enabled OR = { bp_rgo_mod_enabled = yes exists = var:bp_api_rgo_enhance } } }
+bp_ui_pg_urban = {
+	is_shown = {
+		exists = var:bp_api_enabled
+		OR = { exists = var:bp_api_urban_enabled exists = var:bp_api_road_enabled exists = var:bp_api_tr_enabled }
+	}
+}
+bp_ui_pg_balance = {
+	is_shown = {
+		exists = var:bp_api_enabled
+		OR = { exists = var:bp_api_fin_enabled exists = var:bp_credit_enabled exists = var:bp_api_war_prep }
+	}
+}
+bp_ui_pg_trade = {
+	is_shown = {
+		exists = var:bp_api_enabled
+		OR = {
+			bp_market_new_auto = yes
+			bp_market_move_auto = yes
+			exists = var:bp_api_trade_enabled
+			exists = var:bp_api_order_enabled
+			exists = var:bp_api_tariff_enabled
+		}
+	}
+}
+bp_ui_pg_cabinet = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_cab_enabled } }
+bp_ui_pg_navy = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_navy_enabled } }
+# Court Automation's own switch (docs/court-plan.md), whatever this MOD's is.
+bp_ui_pg_court = { is_shown = { exists = var:bp_court_here exists = var:cau_api_on var:cau_api_on = 1 } }
+
+# Which row a type left out of every automatic build is listed under (bp_ui_triggers.txt).
+bp_ui_type_is_plain = {
+	saved_scopes = { bp_type }
+	is_shown = { scope:bp_type = { bp_ui_cls_plain = yes } }
+}
+bp_ui_type_is_control = {
+	saved_scopes = { bp_type }
+	is_shown = { scope:bp_type = { bp_ui_cls_control = yes } }
+}
+bp_ui_type_is_infra = {
+	saved_scopes = { bp_type }
+	is_shown = { scope:bp_type = { bp_ui_cls_infra = yes } }
+}
+bp_ui_type_is_public = {
+	saved_scopes = { bp_type }
+	is_shown = { scope:bp_type = { bp_ui_cls_public = yes } }
+}
+
+# "Changed only" would show nothing. The conditions are those of bp_ui_type_changed (tests/tools/test_ui_window.py compares them).
+bp_ui_none_changed = {
+	is_shown = {
+		has_variable_list = bp_ui_types
+		NOT = {
+			any_in_list = {
+				variable = bp_ui_types
+				save_temporary_scope_as = bp_type
+				root = {
+					OR = {
+						AND = {
+							has_variable_list = bp_api_types_first
+							is_target_in_variable_list = { name = bp_api_types_first target = scope:bp_type }
+						}
+						AND = {
+							has_variable_list = bp_api_types_off
+							is_target_in_variable_list = { name = bp_api_types_off target = scope:bp_type }
+						}
+						AND = {
+							has_variable_list = bp_api_np_allowed
+							is_target_in_variable_list = { name = bp_api_np_allowed target = scope:bp_type }
+						}
+						AND = {
+							has_variable_list = bp_api_pm_types_off
+							is_target_in_variable_list = { name = bp_api_pm_types_off target = scope:bp_type }
+						}
+						AND = {
+							has_variable_list = bp_api_close_types_off
+							is_target_in_variable_list = { name = bp_api_close_types_off target = scope:bp_type }
+						}
+						AND = {
+							has_variable_list = bp_api_expand_types_off
+							is_target_in_variable_list = { name = bp_api_expand_types_off target = scope:bp_type }
+						}
+						AND = {
+							has_variable_list = bp_api_new_types_off
+							is_target_in_variable_list = { name = bp_api_new_types_off target = scope:bp_type }
+						}
+						AND = {
+							has_variable_list = bp_api_upgrade_types_off
+							is_target_in_variable_list = { name = bp_api_upgrade_types_off target = scope:bp_type }
+						}
+					}
+				}
+			}
+		}
+	}
+}

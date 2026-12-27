@@ -1,0 +1,260 @@
+﻿# Maritime presence (#137). Only the player's own fleet can be delegated.
+bp_ui_nv_on = { is_shown = { exists = var:bp_api_navy_enabled } }
+bp_ui_nv_toggle = {
+	effect = {
+		bp_nv_switch = yes
+		bp_nvi_ask = yes
+	}
+}
+bp_ui_nv_refresh = {
+	is_valid = { bp_api_is_active = yes exists = var:bp_api_navy_enabled }
+	effect = { if = { limit = { bp_api_is_active = yes exists = var:bp_api_navy_enabled } bp_nv_preview = yes } }
+}
+bp_ui_nv_lent = { saved_scopes = { bp_u } is_shown = { scope:bp_u = { owner ?= root bp_nv_fleet_lent = yes } } }
+bp_ui_nv_lend = {
+	saved_scopes = { bp_u }
+	# A transport keeps a fleet from being entrusted, never from being taken back.
+	is_valid = { scope:bp_u = { owner ?= root OR = { bp_nv_fleet_lent = yes bp_nv_transport_free = yes } } }
+	effect = {
+		if = {
+			limit = { exists = scope:bp_u scope:bp_u = { owner ?= root NOT = { bp_nv_fleet_lent = yes } } }
+			bp_nv_lend = yes
+			if = {
+				limit = { scope:bp_u = { bp_nv_fleet_lent = yes } }
+				bp_nvi_ask = yes
+			}
+		}
+		else = { bp_nv_lend = yes }
+	}
+}
+bp_ui_nv_priority = { saved_scopes = { bp_l } is_shown = { has_variable_list = bp_api_nv_priority is_target_in_variable_list = { name = bp_api_nv_priority target = scope:bp_l } } }
+bp_ui_nv_priority_toggle = { saved_scopes = { bp_l } effect = { bp_nv_change_area = { LIST = bp_api_nv_priority OTHER = bp_api_nv_skip } bp_nv_change_demand = yes } }
+bp_ui_nv_skip = { saved_scopes = { bp_l } is_shown = { has_variable_list = bp_api_nv_skip is_target_in_variable_list = { name = bp_api_nv_skip target = scope:bp_l } } }
+bp_ui_nv_skip_toggle = { saved_scopes = { bp_l } effect = { bp_nv_change_area = { LIST = bp_api_nv_skip OTHER = bp_api_nv_priority } bp_nv_change_demand = yes } }
+bp_ui_nv_why_0 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { exists = var:bp_nv_reason var:bp_nv_reason = 0 } } }
+bp_ui_nv_why_1 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { exists = var:bp_nv_reason var:bp_nv_reason = 1 exists = var:bp_nv_worth } } }
+bp_ui_nv_why_2 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { exists = var:bp_nv_reason var:bp_nv_reason = 2 } } }
+bp_ui_nv_why_3 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { exists = var:bp_nv_reason var:bp_nv_reason = 3 } } }
+bp_ui_nv_why_4 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { exists = var:bp_nv_reason var:bp_nv_reason = 4 } } }
+# The gain is real but does not pay for a new ship: the sea still gets a fleet the player already has.
+bp_ui_nv_why_5 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { exists = var:bp_nv_reason var:bp_nv_reason = 1 NOT = { exists = var:bp_nv_worth } } } }
+# Given up: its open water wears ships down faster than the ports of the country repair them (bp_nv_sea_wear, #371).
+bp_ui_nv_why_6 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { exists = var:bp_nv_reason var:bp_nv_reason = 6 } } }
+# The same water, but the player put the sea first: why it takes so many ships.
+bp_ui_nv_rough_first = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { var:bp_nv_vain ?= 1 NOT = { exists = var:bp_nv_given } } } }
+# Only its calm zones can be held.
+bp_ui_nv_rough = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { var:bp_nv_vain ?= 2 NOT = { var:bp_nv_reason ?= 4 } } } }
+# Why a sea below its target gets no fleet (#331): none of the MOD's ships, or fewer than hold it. Those under repair count.
+bp_ui_nv_no_fleet = {
+	saved_scopes = { bp_l }
+	is_shown = {
+		scope:bp_l = {
+			bp_nv_row_short = yes
+			NOT = { exists = var:bp_nv_choice }
+			var:bp_nvo_here_power <= 0
+		}
+	}
+}
+bp_ui_nv_few_ships = {
+	saved_scopes = { bp_l }
+	is_shown = {
+		scope:bp_l = {
+			bp_nv_row_short = yes
+			exists = var:bp_nv_choice
+			var:bp_nvo_here_power > 0 var:bp_nvo_here_power < var:bp_nv_hold
+		}
+	}
+}
+bp_ui_nv_trade_off = { is_shown = { NOT = { exists = var:bp_nv_trade_off } } }
+bp_ui_nv_trade_off_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_nv_trade_off } remove_variable = bp_nv_trade_off }
+		else = { set_variable = { name = bp_nv_trade_off value = 1 } }
+		bp_nv_change_demand = yes
+	}
+}
+bp_ui_nv_foreign = { is_shown = { exists = var:bp_nv_foreign } }
+bp_ui_nv_foreign_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_nv_foreign } remove_variable = bp_nv_foreign }
+		else = { set_variable = { name = bp_nv_foreign value = 1 } }
+		bp_nv_change_demand = yes
+	}
+}
+bp_ui_nv_upgrade = { is_shown = { exists = var:bp_nv_upgrade } }
+bp_ui_nv_upgrade_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_nv_upgrade } remove_variable = bp_nv_upgrade }
+		else = { set_variable = { name = bp_nv_upgrade value = 1 } }
+		bp_nv_refit_clear = yes
+	}
+}
+bp_ui_nv_improve_ports = { is_shown = { exists = var:bp_nv_improve_ports } }
+bp_ui_nv_improve_ports_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_nv_improve_ports } remove_variable = bp_nv_improve_ports }
+		else = { set_variable = { name = bp_nv_improve_ports value = 1 } }
+	}
+}
+bp_ui_nv_patrol = { is_shown = { exists = var:bp_nv_patrol } }
+bp_ui_nv_patrol_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_nv_patrol }
+			remove_variable = bp_nv_patrol
+			bp_nvr_schedule = yes
+			bp_drop_setting = { V = bp_nvp_wait }
+			bp_nvp_return_all = yes
+			every_navy = { limit = { exists = var:bp_nv_dock } bp_nv_undock = yes }
+		}
+		else = {
+			set_variable = { name = bp_nv_patrol value = 1 }
+			bp_nvr_schedule = yes
+			bp_nvi_ask = yes
+		}
+		if = { limit = { bp_api_is_active = yes exists = var:bp_api_navy_enabled } bp_nv_plan = yes }
+	}
+}
+bp_ui_nv_ships = { is_shown = { exists = var:bp_nv_ships } }
+bp_ui_nv_ships_toggle = {
+	effect = {
+		bp_nv_switch_ships = yes
+		bp_nvr_schedule = yes
+		if = { limit = { exists = var:bp_nv_ships } bp_nvi_ask = yes }
+	}
+}
+bp_ui_nv_state_1 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 1 } }
+bp_ui_nv_state_2 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 2 } }
+bp_ui_nv_state_3 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 3 } }
+bp_ui_nv_state_4 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 4 } }
+bp_ui_nv_state_5 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 5 } }
+bp_ui_nv_state_6 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 6 } }
+bp_ui_nv_state_7 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 7 } }
+bp_ui_nv_state_8 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 8 } }
+bp_ui_nv_state_9 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 9 } }
+bp_ui_nv_state_10 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 10 } }
+bp_ui_nv_state_11 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 11 } }
+bp_ui_nv_state_12 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 12 } }
+bp_ui_nv_goal_dec = { is_valid = { exists = var:bp_nv_goal var:bp_nv_goal > 10 } effect = { set_variable = { name = bp_nv_goal value = { value = var:bp_nv_goal add = -5 min = 10 max = 100 } } bp_nv_change_demand = yes } }
+bp_ui_nv_goal_inc = { is_valid = { exists = var:bp_nv_goal var:bp_nv_goal < 100 } effect = { set_variable = { name = bp_nv_goal value = { value = var:bp_nv_goal add = 5 min = 10 max = 100 } } bp_nv_change_demand = yes } }
+bp_ui_nv_crew_budget_dec = { is_valid = { exists = var:bp_nv_crew_budget var:bp_nv_crew_budget > 0 } effect = { set_variable = { name = bp_nv_crew_budget value = { value = var:bp_nv_crew_budget add = -0.05 min = 0 max = 1 } } bp_nv_ships_status = yes } }
+bp_ui_nv_crew_budget_inc = { is_valid = { exists = var:bp_nv_crew_budget var:bp_nv_crew_budget < 1 } effect = { set_variable = { name = bp_nv_crew_budget value = { value = var:bp_nv_crew_budget add = 0.05 min = 0 max = 1 } } bp_nv_ships_status = yes } }
+bp_ui_nv_maint_dec = { is_valid = { exists = var:bp_nv_maint var:bp_nv_maint > 0.5 } effect = { set_variable = { name = bp_nv_maint value = { value = var:bp_nv_maint add = -0.05 min = 0.5 max = 1 } } bp_fin_sync_naval_floor = yes } }
+bp_ui_nv_maint_inc = { is_valid = { exists = var:bp_nv_maint var:bp_nv_maint < 1 } effect = { set_variable = { name = bp_nv_maint value = { value = var:bp_nv_maint add = 0.05 min = 0.5 max = 1 } } bp_fin_sync_naval_floor = yes } }
+bp_ui_nv_sailors_dec = { is_valid = { exists = var:bp_nv_sailors var:bp_nv_sailors > 0 } effect = { set_variable = { name = bp_nv_sailors value = { value = var:bp_nv_sailors add = -0.05 min = 0 max = 1 } } bp_nv_ships_status = yes } }
+bp_ui_nv_sailors_inc = { is_valid = { exists = var:bp_nv_sailors var:bp_nv_sailors < 1 } effect = { set_variable = { name = bp_nv_sailors value = { value = var:bp_nv_sailors add = 0.05 min = 0 max = 1 } } bp_nv_ships_status = yes } }
+bp_ui_nv_weak_dec = { is_valid = { exists = var:bp_nv_weak var:bp_nv_weak > 0 } effect = { set_variable = { name = bp_nv_weak value = { value = var:bp_nv_weak add = -0.1 min = 0 max = 0.9 } } } }
+bp_ui_nv_weak_inc = { is_valid = { exists = var:bp_nv_weak var:bp_nv_weak < 0.9 } effect = { set_variable = { name = bp_nv_weak value = { value = var:bp_nv_weak add = 0.1 min = 0 max = 0.9 } } } }
+bp_ui_nv_w_light_toggle = { effect = { bp_nv_toggle_weight = { W = bp_nv_w_light LAST = bp_nv_prev_light } } }
+bp_ui_nv_w_light_dec = { is_valid = { exists = var:bp_nv_w_light var:bp_nv_w_light > 0 } effect = { set_variable = { name = bp_nv_w_light value = { value = var:bp_nv_w_light add = -5 min = 0 max = 100 } } bp_nv_refresh_mix = yes } }
+bp_ui_nv_w_light_inc = { is_valid = { exists = var:bp_nv_w_light var:bp_nv_w_light < 100 } effect = { set_variable = { name = bp_nv_w_light value = { value = var:bp_nv_w_light add = 5 min = 0 max = 100 } } bp_nv_refresh_mix = yes } }
+bp_ui_nv_w_galley_toggle = { effect = { bp_nv_toggle_weight = { W = bp_nv_w_galley LAST = bp_nv_prev_galley } } }
+bp_ui_nv_w_galley_dec = { is_valid = { exists = var:bp_nv_w_galley var:bp_nv_w_galley > 0 } effect = { set_variable = { name = bp_nv_w_galley value = { value = var:bp_nv_w_galley add = -5 min = 0 max = 100 } } bp_nv_refresh_mix = yes } }
+bp_ui_nv_w_galley_inc = { is_valid = { exists = var:bp_nv_w_galley var:bp_nv_w_galley < 100 } effect = { set_variable = { name = bp_nv_w_galley value = { value = var:bp_nv_w_galley add = 5 min = 0 max = 100 } } bp_nv_refresh_mix = yes } }
+bp_ui_nv_w_heavy_toggle = { effect = { bp_nv_toggle_weight = { W = bp_nv_w_heavy LAST = bp_nv_prev_heavy } } }
+bp_ui_nv_w_heavy_dec = { is_valid = { exists = var:bp_nv_w_heavy var:bp_nv_w_heavy > 0 } effect = { set_variable = { name = bp_nv_w_heavy value = { value = var:bp_nv_w_heavy add = -5 min = 0 max = 100 } } bp_nv_refresh_mix = yes } }
+bp_ui_nv_w_heavy_inc = { is_valid = { exists = var:bp_nv_w_heavy var:bp_nv_w_heavy < 100 } effect = { set_variable = { name = bp_nv_w_heavy value = { value = var:bp_nv_w_heavy add = 5 min = 0 max = 100 } } bp_nv_refresh_mix = yes } }
+
+# #151. Offering a person does not immediately assign or dismiss any commander.
+bp_ui_nv_admirals = { is_shown = { exists = var:bp_nv_admirals } }
+# #332. 0 = never replace, then 10 to 50: a margin under 10 would trade near equals.
+bp_ui_nv_adm_gap = { is_shown = { exists = var:bp_nv_adm_gap var:bp_nv_adm_gap > 0 } }
+bp_ui_nv_adm_gap_dec = {
+	is_valid = { exists = var:bp_nv_admirals exists = var:bp_nv_adm_gap var:bp_nv_adm_gap > 0 }
+	effect = {
+		if = { limit = { var:bp_nv_adm_gap > 10 } set_variable = { name = bp_nv_adm_gap value = { value = var:bp_nv_adm_gap add = -5 min = 10 } } }
+		else = { set_variable = { name = bp_nv_adm_gap value = 0 } }
+	}
+}
+bp_ui_nv_adm_gap_inc = {
+	is_valid = { exists = var:bp_nv_admirals exists = var:bp_nv_adm_gap var:bp_nv_adm_gap < 50 }
+	effect = { set_variable = { name = bp_nv_adm_gap value = { value = var:bp_nv_adm_gap add = 5 min = 10 max = 50 } } }
+}
+bp_ui_nv_admirals_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_nv_admirals } remove_variable = bp_nv_admirals }
+		else = { set_variable = { name = bp_nv_admirals value = 1 } }
+	}
+}
+bp_ui_nv_crown_first = { is_shown = { exists = var:bp_nv_crown_first } }
+bp_ui_nv_crown_first_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_nv_crown_first } remove_variable = bp_nv_crown_first }
+		else = { set_variable = { name = bp_nv_crown_first value = 1 } }
+	}
+}
+bp_ui_nv_ruler_0 = {
+	is_shown = { exists = var:bp_nv_ruler var:bp_nv_ruler = 0 }
+	effect = { set_variable = { name = bp_nv_ruler value = 0 } }
+}
+bp_ui_nv_ruler_1 = {
+	is_shown = { exists = var:bp_nv_ruler var:bp_nv_ruler = 1 }
+	effect = { set_variable = { name = bp_nv_ruler value = 1 } }
+}
+bp_ui_nv_ruler_2 = {
+	is_shown = { exists = var:bp_nv_ruler var:bp_nv_ruler = 2 }
+	effect = { set_variable = { name = bp_nv_ruler value = 2 } }
+}
+bp_ui_nv_heir_0 = {
+	is_shown = { exists = var:bp_nv_heir var:bp_nv_heir = 0 }
+	effect = { set_variable = { name = bp_nv_heir value = 0 } }
+}
+bp_ui_nv_heir_1 = {
+	is_shown = { exists = var:bp_nv_heir var:bp_nv_heir = 1 }
+	effect = { set_variable = { name = bp_nv_heir value = 1 } }
+}
+bp_ui_nv_heir_2 = {
+	is_shown = { exists = var:bp_nv_heir var:bp_nv_heir = 2 }
+	effect = { set_variable = { name = bp_nv_heir value = 2 } }
+}
+
+# The yearly interval is the initial choice. Merely enabling the timer never opens a view.
+bp_ui_nv_periodic = { is_shown = { exists = var:bp_nv_periodic } }
+bp_ui_nv_periodic_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_nv_periodic }
+			remove_variable = bp_nv_periodic
+			# A scheduled visit that has not started is called off with the timer; one asked for by a load or a switch
+			# stays (review 13, Codex 5).
+			if = {
+				limit = { exists = var:bp_nvi_check NOT = { exists = var:bp_nvi_open } NOT = { exists = var:bp_nvi_asked } }
+				bp_drop_setting = { V = bp_nvi_check }
+				bp_drop_setting = { V = bp_nvi_waited }
+				bp_drop_setting = { V = bp_nvp_move_due }
+			}
+		}
+		else = { set_variable = { name = bp_nv_periodic value = 1 } }
+		bp_nvr_schedule = yes
+		# A round of orders under way counts again what is left: without the timer the ships for the other seas are not
+		# built (bp_nvo_room_at; review 12, Codex 10).
+		if = { limit = { exists = var:bp_nvo_due } bp_nvo_count_left = yes }
+	}
+}
+bp_ui_nv_monthly = { is_shown = { exists = var:bp_nv_monthly } }
+bp_ui_nv_set_monthly = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_nv_periodic NOT = { exists = var:bp_nv_monthly } }
+			set_variable = { name = bp_nv_monthly value = 1 }
+			bp_nvr_schedule = yes
+		}
+	}
+}
+bp_ui_nv_set_yearly = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_nv_periodic exists = var:bp_nv_monthly }
+			remove_variable = bp_nv_monthly
+			bp_nvr_schedule = yes
+		}
+	}
+}
+
+bp_ui_nv_allow_galley = {
+	effect = {
+		if = { limit = { exists = var:bp_nv_allow_galley } remove_variable = bp_nv_allow_galley }
+		else = { set_variable = { name = bp_nv_allow_galley value = 1 } }
+		bp_nv_refresh_mix = yes
+	}
+}

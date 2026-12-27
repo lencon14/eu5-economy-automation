@@ -1,0 +1,54 @@
+﻿l_russian:
+ # The page "Places" of the new settings window (#364). Words the two older files have are used from there.
+
+ # Groups and short values
+ BP_UI_PL_G_GROW: "Развитие"
+ BP_UI_PL_G_OFF: "Исключено (из всех функций)"
+ BP_UI_PL_UNSET: "Не выбрано"
+ BP_UI_PL_N_PLACES: "Выбрано: [GetDataModelSize(GetPlayer.MakeScope.GetList('bp_api_grow_locs'))]"
+ BP_UI_PL_COND_NONE: "Нет условий"
+ BP_UI_PL_COND_NEXT: "Со следующего месяца"
+ BP_UI_PL_COND_N: "$BP_GC_COUNT$ [GetPlayer.MakeScope.Var('bp_grow_cond_n').GetValue|0]"
+
+ # The explanations
+ BP_UI_PL_L_PICK: "#color_yellow Выбор:#!"
+ BP_UI_PL_FOCUS_DESC: "$BP_UI_L_DOES$ Выбранный район развивается раньше других: первым становится городком и городом, получает пристань и шлюз и идёт первым для новых сооружений. Для будущей столицы или рыночного центра.\n$BP_UI_PL_L_PICK$ Выберите на карте один из своих районов, кроме столицы.\n$BP_L_NOTE$ Перенос столицы остаётся за вами. Остальная страна в первые годы растёт немного медленнее. Став городком, место теряет сооружения, доступные только рангу «Район»."
+ BP_UI_PL_GROW_DESC: "$BP_UI_L_DOES$ Со следующего месяца новые сооружения, Бейлиф и общественные сооружения каждый месяц оставляют этим районам по одному месту, и они идут раньше в очереди.\n$BP_UI_PL_L_PICK$ Выберите на карте один из своих районов. Выберите его снова, чтобы убрать.\n$BP_L_NOTE$ Сооружение по-прежнему должно окупиться за тот же срок. Районы на фронте и исключённые районы пропускаются. Мод никогда не выбирает их сам."
+ BP_UI_PL_COND_DESC: "$BP_UI_L_DOES$ Ваши районы, которые выполняют все заданные ниже условия, тоже развиваются вместе с выбранными.\n$BP_L_WHEN$ Условия применяются в начале каждого месяца, поэтому земли, взятые позже, входят сами, если им соответствуют.\n$BP_L_NOTE$ Сначала всё выключено, и мод никогда сам не задаёт условий. Исключённые районы пропускаются."
+ BP_UI_PL_OFF_DESC: "$BP_UI_L_DOES$ Мод не трогает выбранные районы.\n$BP_L_STOPS$ Строительство, добыча ресурсов, дороги, рынок, городок, городские права, методы производства, закрытие сооружений и работа совета в этих районах.\n$BP_UI_PL_L_PICK$ Выберите на карте один из своих районов. Выберите его снова, чтобы вернуть.\n$BP_L_NOTE$ При следующей ежемесячной проверке мод снова открывает закрытые им там сооружения и снимает свои субсидии. Работа совета в провинции или области продолжается, только пока она нужна другим вашим районам; работа с заданным сроком идёт до конца. Ассимиляция, обращение и отправка людей прекращаются, если там исключён хотя бы один район."
+
+ # Buttons, links and values
+ BP_UI_PL_PICK: "Выбрать на карте"
+ BP_UI_PL_MAP: "Показать на карте"
+ BP_UI_PL_MAP_TT: "Закрывает это окно и показывает районы для развития на карте (режим карты)."
+ BP_UI_PL_CLEAR_TT: "Отменяет этот выбор."
+ BP_UI_PL_CLEAR_ALL_TT: "Убирает из этого списка все районы."
+ BP_UI_PL_MONTH: "Начато в этом месяце в этих районах"
+ BP_UI_PL_MONTH_N: "Начато [GetPlayer.MakeScope.Var('bp_grow_starts_m').GetValue|0], [GetPlayer.MakeScope.Var('bp_grow_paid_m').GetValue|0] дукатов"
+ BP_UI_PL_CTL_V: "[GetPlayer.MakeScope.Var('bp_api_grow_c_ctl').GetValue|0]%"
+ BP_UI_PL_MA_V: "[GetPlayer.MakeScope.Var('bp_api_grow_c_ma').GetValue|0]%"
+
+ # The line under each condition: the first sentence of its tooltip in build_planner_l_*.yml
+ BP_UI_PL_RANK_HINT: "Развивает только ранг «Район» или только Городки и Города."
+ BP_UI_PL_CTL_HINT: "Развивает только районы с Контролем ниже этого значения."
+ BP_UI_PL_MA_HINT: "Развивает только районы с Доступом к рынку ниже этого значения."
+ BP_UI_PL_POP_HINT: "Развивает только районы с населением меньше (или не меньше) стольких тысяч. Кнопка переключает «меньше» и «не меньше»."
+ BP_UI_PL_GEO_HINT: "Выберите на карте один из своих районов: развиваются только районы той же Провинции, Области, Региона или Рынка (переключается кнопками). Выберите его снова или нажмите «$BP_UI_REMOVE$», чтобы убрать условие."
+
+ # The lists on the right
+ BP_UI_PL_T_GROW_TT: "Выбранные вами районы: что начато там в этом месяце и как далеко продвинулись их кандидаты на строительство."
+ BP_UI_PL_T_OFF_TT: "Исключённые районы. Мод их не трогает."
+ BP_UI_PL_COL_PLACE: "$game_concept_location$"
+ BP_UI_PL_COL_MONTH: "Этот месяц"
+ BP_UI_PL_PAID: "Начато [Location.MakeScope.Var('bp_gl_n').GetValue|0], [Location.MakeScope.Var('bp_gl_paid').GetValue|0] дукатов"
+ BP_UI_PL_PAID_NONE: "Ничего не начато"
+ BP_UI_PL_WHY_0: "$BP_GL_WHY$ $BP_GL_NOCAND$"
+ BP_UI_PL_WHY_1: "$BP_GL_WHY$ $BP_WHY_1$"
+ BP_UI_PL_WHY_2: "$BP_GL_WHY$ $BP_WHY_2$"
+ BP_UI_PL_WHY_3: "$BP_GL_WHY$ $BP_WHY_3$"
+ BP_UI_PL_WHY_4: "$BP_GL_WHY$ $BP_WHY_4$"
+ BP_UI_PL_WHY_5: "$BP_GL_WHY$ $BP_WHY_5$"
+ BP_UI_PL_WHY_6: "$BP_GL_WHY$ $BP_WHY_6$"
+ BP_UI_PL_WHY_7: "$BP_GL_WHY$ $BP_WHY_7$"
+ BP_UI_PL_WHY_8: "$BP_GL_WHY$ $BP_WHY_8$"
+ BP_UI_PL_WHY_9: "$BP_GL_WHY$ $BP_WHY_9$"

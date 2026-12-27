@@ -1,0 +1,12 @@
+﻿# Ranks of places as the game has them now (#373): another mod may ask for fewer people or add ranks (bp_ranks_read).
+
+# How many people (thousands) a town needs to become a city: 30 in the unchanged game, which has the number only inside the rank's allow; less once the
+# game was seen to allow it with fewer. Scope: any, scope:bp_country = the player country.
+bp_city_people = {
+	value = 30
+	if = {
+		limit = { exists = scope:bp_country scope:bp_country = { exists = var:bp_rank_fewer } }
+		subtract = scope:bp_country.var:bp_rank_fewer
+	}
+	min = 1
+}

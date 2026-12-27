@@ -1,0 +1,80 @@
+﻿# docs/tariff-plan.md (#43). Root: the player country, scope:bp_g = a goods. The goods' tariff purpose,
+# same order as the effect bp_tariff_purpose: the player's list wins (leave, revenue, shortage,
+# construction); otherwise construction goods are construction, food is shortage, the rest revenue.
+
+bp_tar_g_in = {
+	has_variable_list = $L$
+	is_target_in_variable_list = { name = $L$ target = scope:bp_g }
+}
+
+bp_tar_g_none = {
+	NOT = { bp_tar_g_in = { L = bp_api_tariff_leave } }
+	NOT = { bp_tar_g_in = { L = bp_api_tariff_revenue } }
+	NOT = { bp_tar_g_in = { L = bp_api_tariff_shortage } }
+	NOT = { bp_tar_g_in = { L = bp_api_tariff_construction } }
+}
+
+bp_tariff_p_leave = {
+	bp_tar_g_in = { L = bp_api_tariff_leave }
+}
+
+bp_tariff_p_revenue = {
+	OR = {
+		AND = {
+			bp_tar_g_in = { L = bp_api_tariff_revenue }
+			NOT = { bp_tar_g_in = { L = bp_api_tariff_leave } }
+		}
+		AND = {
+			bp_tar_g_none = yes
+			NOT = { bp_tar_g_in = { L = bp_ui_goods } }
+			scope:bp_g = { is_food = no }
+		}
+	}
+}
+
+bp_tariff_p_shortage = {
+	OR = {
+		AND = {
+			bp_tar_g_in = { L = bp_api_tariff_shortage }
+			NOT = { bp_tar_g_in = { L = bp_api_tariff_leave } }
+			NOT = { bp_tar_g_in = { L = bp_api_tariff_revenue } }
+		}
+		AND = {
+			bp_tar_g_none = yes
+			NOT = { bp_tar_g_in = { L = bp_ui_goods } }
+			scope:bp_g = { is_food = yes }
+		}
+	}
+}
+
+bp_tariff_p_construction = {
+	OR = {
+		AND = {
+			bp_tar_g_in = { L = bp_api_tariff_construction }
+			NOT = { bp_tar_g_in = { L = bp_api_tariff_leave } }
+			NOT = { bp_tar_g_in = { L = bp_api_tariff_revenue } }
+			NOT = { bp_tar_g_in = { L = bp_api_tariff_shortage } }
+		}
+		AND = {
+			bp_tar_g_none = yes
+			bp_tar_g_in = { L = bp_ui_goods }
+		}
+	}
+}
+
+# Root: the player country, scope:bp_tg = a goods. The mod has set this goods' tariff and keeps a record.
+bp_tariff_mod_touched = {
+	OR = {
+		AND = { has_variable_list = bp_tar_mod_max is_target_in_variable_list = { name = bp_tar_mod_max target = scope:bp_tg } }
+		AND = { has_variable_list = bp_tar_mod_zero is_target_in_variable_list = { name = bp_tar_mod_zero target = scope:bp_tg } }
+	}
+}
+
+# Root: the player country, scope:bp_tg, inside bp_tariff_decide_goods (local_var:now: 0 none, 1 the cap, 2 another
+# value). The goods no longer has the value the MOD last set.
+bp_tariff_moved = {
+	OR = {
+		AND = { has_variable_list = bp_tar_mod_max is_target_in_variable_list = { name = bp_tar_mod_max target = scope:bp_tg } NOT = { local_var:now = 1 } }
+		AND = { has_variable_list = bp_tar_mod_zero is_target_in_variable_list = { name = bp_tar_mod_zero target = scope:bp_tg } NOT = { local_var:now = 0 } }
+	}
+}

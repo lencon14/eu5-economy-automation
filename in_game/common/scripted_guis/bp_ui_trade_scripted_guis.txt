@@ -1,0 +1,110 @@
+﻿# The page "Trade" of the new settings window (#364): only what it shows. Its buttons call bp_settings_scripted_guis.txt and
+# bp_tariff_scripted_guis.txt. State badges: bp_ui_overview_scripted_guis.txt and bp_settings_scripted_guis.txt.
+
+# A market whose centre the MOD could move (bp_cycle_market_move). The switch is not asked, so the column also stands while it is off.
+bp_ui_trade_mkt_movable = {
+	saved_scopes = { bp_m }
+	is_shown = { scope:bp_m = { location = { owner ?= root is_capital = no } } }
+}
+
+bp_ui_trade_goods_changed = {
+	saved_scopes = { bp_g }
+	is_shown = { bp_ui_trade_g_changed = yes }
+}
+# "Changed only" would show nothing.
+bp_ui_trade_none_changed = {
+	is_shown = {
+		has_variable_list = bp_ui_all_goods
+		NOT = {
+			any_in_list = {
+				variable = bp_ui_all_goods
+				save_temporary_scope_as = bp_g
+				root = { bp_ui_trade_g_changed = yes }
+			}
+		}
+	}
+}
+
+# Goods left out of the trade orders by the columns "Export" and "Import".
+bp_ui_trade_ord_noexp_shown = {
+	saved_scopes = { bp_g }
+	is_shown = { scope:bp_g = { bp_ui_trade_ord_noexp = yes } }
+}
+bp_ui_trade_ord_noimp_shown = {
+	saved_scopes = { bp_g }
+	is_shown = { scope:bp_g = { bp_ui_trade_ord_noimp = yes } }
+}
+
+# Why the centre of a market stays or where it goes, one reason for each (the texts BP_MKT_WHY_<n>). 2 and 3 are read here, the others
+# are bp_mkt_code of the centre (bp_mv_codes, once a month and after a click on its button); none yet: its turn comes (13).
+bp_ui_mkt_why_2 = {
+	saved_scopes = { bp_l }
+	is_shown = { scope:bp_l = { owner ?= root is_capital = yes } }
+}
+bp_ui_mkt_why_3 = {
+	saved_scopes = { bp_l }
+	is_shown = { scope:bp_l = { NOT = { owner ?= root } } }
+}
+bp_ui_mkt_why_13 = {
+	saved_scopes = { bp_l }
+	is_shown = {
+		scope:bp_l = {
+			owner ?= root
+			is_capital = no
+			trigger_if = { limit = { has_variable = bp_mkt_code } var:bp_mkt_code = 13 }
+		}
+	}
+}
+bp_ui_mkt_why_1 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root is_capital = no has_variable = bp_mkt_code var:bp_mkt_code = 1 } } }
+bp_ui_mkt_why_4 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root is_capital = no has_variable = bp_mkt_code var:bp_mkt_code = 4 } } }
+bp_ui_mkt_why_5 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root is_capital = no has_variable = bp_mkt_code var:bp_mkt_code = 5 } } }
+bp_ui_mkt_why_6 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root is_capital = no has_variable = bp_mkt_code var:bp_mkt_code = 6 } } }
+bp_ui_mkt_why_7 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root is_capital = no has_variable = bp_mkt_code var:bp_mkt_code = 7 } } }
+bp_ui_mkt_why_8 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root is_capital = no has_variable = bp_mkt_code var:bp_mkt_code = 8 } } }
+bp_ui_mkt_why_9 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root is_capital = no has_variable = bp_mkt_code var:bp_mkt_code = 9 } } }
+bp_ui_mkt_why_10 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root is_capital = no has_variable = bp_mkt_code var:bp_mkt_code = 10 } } }
+bp_ui_mkt_why_11 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root is_capital = no has_variable = bp_mkt_code var:bp_mkt_code = 11 } } }
+bp_ui_mkt_why_12 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root is_capital = no has_variable = bp_mkt_code var:bp_mkt_code = 12 } } }
+bp_ui_mkt_why_14 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root is_capital = no has_variable = bp_mkt_code var:bp_mkt_code = 14 } } }
+bp_ui_mkt_why_15 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root is_capital = no has_variable = bp_mkt_code var:bp_mkt_code = 15 } } }
+bp_ui_mkt_why_16 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root is_capital = no has_variable = bp_mkt_code var:bp_mkt_code = 16 } } }
+bp_ui_mkt_why_17 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root is_capital = no has_variable = bp_mkt_code var:bp_mkt_code = 17 } } }
+bp_ui_mkt_why_18 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root is_capital = no has_variable = bp_mkt_code var:bp_mkt_code = 18 } } }
+# Beside the answer of a count that left out a town at the front (bp_mv_tell).
+bp_ui_mkt_front = {
+	saved_scopes = { bp_l }
+	is_shown = {
+		scope:bp_l = {
+			owner ?= root
+			is_capital = no
+			has_variable = bp_mkt_front
+			has_variable = bp_mkt_code
+			OR = { var:bp_mkt_code = 4 var:bp_mkt_code = 6 var:bp_mkt_code = 11 var:bp_mkt_code = 12 var:bp_mkt_code = 18 }
+		}
+	}
+}
+
+# New markets: what the MOD found for each area no market serves well (the list bp_mn_rows, one reason each: the texts BP_MKN_WHY_<n>), and for
+# the country as a whole (BP_MKN_STATE_<n>). Written once a month (bp_mn_codes); 0: not looked yet.
+bp_ui_mkn_why_1 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 1 } } }
+bp_ui_mkn_why_2 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 2 } } }
+bp_ui_mkn_why_3 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 3 } } }
+bp_ui_mkn_why_4 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 4 } } }
+bp_ui_mkn_why_5 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 5 } } }
+bp_ui_mkn_why_6 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 6 } } }
+bp_ui_mkn_why_7 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 7 } } }
+bp_ui_mkn_why_8 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 8 } } }
+bp_ui_mkn_why_9 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 9 } } }
+bp_ui_mkn_why_10 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 10 } } }
+bp_ui_mkn_why_11 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 11 } } }
+bp_ui_mkn_why_12 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 12 } } }
+bp_ui_mkn_why_13 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 13 } } }
+bp_ui_mkn_why_14 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 14 } } }
+bp_ui_mkn_why_15 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 15 } } }
+bp_ui_mkn_why_16 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { has_variable = bp_mn_code var:bp_mn_code = 16 } } }
+bp_ui_mkn_few = { is_shown = { exists = var:bp_mn_few var:bp_mn_few > 0 } }
+bp_ui_mkn_state_0 = { is_shown = { NOT = { exists = var:bp_mn_state } } }
+bp_ui_mkn_state_1 = { is_shown = { exists = var:bp_mn_state var:bp_mn_state = 1 } }
+bp_ui_mkn_state_2 = { is_shown = { exists = var:bp_mn_state var:bp_mn_state = 2 } }
+bp_ui_mkn_state_3 = { is_shown = { exists = var:bp_mn_state var:bp_mn_state = 3 } }
+bp_ui_mkn_state_4 = { is_shown = { exists = var:bp_mn_state var:bp_mn_state = 4 } }

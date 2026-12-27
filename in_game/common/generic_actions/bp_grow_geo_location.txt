@@ -1,0 +1,51 @@
+﻿# Economy Automation #102 stage 3b: the player picks one own location that stands for the province, area or region the
+# places to grow must lie in (bp_api_grow_c_geo_kind says which). Picking the same location again takes the condition
+# off. Changes nothing but the setting; bp_grow_refresh applies it next month. The AI never uses it.
+bp_grow_geo_location = {
+	type = owncountry
+	ai_tick = never
+	automation_tick = never
+	show_message = no
+	show_message_to_target = no
+	show_in_gui_list = no
+
+	potential = {
+		scope:actor = { is_human = yes }
+	}
+
+	allow = {
+	}
+
+	select_trigger = {
+		looking_for_a = location
+		source = actor
+		target_flag = target
+		name = "bp_grow_geo_location"
+		column = {
+			data = name
+		}
+		column = {
+			data = population
+		}
+		visible = {
+			owner ?= scope:actor
+		}
+	}
+
+	effect = {
+		hidden_effect = {
+			scope:actor = {
+				if = {
+					limit = {
+						exists = var:bp_api_grow_c_geo
+						var:bp_api_grow_c_geo = scope:target
+					}
+					remove_variable = bp_api_grow_c_geo
+				}
+				else = {
+					set_variable = { name = bp_api_grow_c_geo value = scope:target }
+				}
+			}
+		}
+	}
+}

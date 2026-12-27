@@ -1,0 +1,45 @@
+﻿# Build Planner: the player picks one own location to grow first (docs/long-plan.md), from the settings window.
+# Changes nothing but the variable bp_api_focus; the AI never uses it.
+bp_focus_location = {
+	type = owncountry
+	ai_tick = never
+	automation_tick = never
+	show_message = no
+	show_message_to_target = no
+	show_in_gui_list = no
+
+	potential = {
+		scope:actor = { is_human = yes }
+	}
+
+	allow = {
+	}
+
+	select_trigger = {
+		looking_for_a = location
+		source = actor
+		target_flag = target
+		name = "bp_focus_location"
+		column = {
+			data = name
+		}
+		column = {
+			data = population
+		}
+		visible = {
+			owner ?= scope:actor
+			is_capital = no
+		}
+	}
+
+	effect = {
+		hidden_effect = {
+			scope:actor = {
+				set_variable = {
+					name = bp_api_focus
+					value = scope:target
+				}
+			}
+		}
+	}
+}

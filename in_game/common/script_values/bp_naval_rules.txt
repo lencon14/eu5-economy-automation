@@ -1,0 +1,15 @@
+﻿# The game's own rules for fleets at sea (#371), read as they are now: another mod may have changed them.
+# The ones below are read out of the defines. The limits only keep a changed rule from breaking a sum.
+
+# A patrol goes back to port below this average strength, and out again from it on.
+bp_nv_line = { value = "define:NAI|FLEET_REPAIR_THRESHOLD" min = 0.05 max = 0.97 }
+# The chance a day that a ship loses strength where there is attrition.
+bp_nv_chance = { value = "define:NUnit|NAVAL_ATTRITION_CHANCE" min = 0 max = 1 }
+# What each day at sea adds to the attrition, away from land.
+bp_nv_day_wear = { value = "define:NUnit|ATTRITION_DAYS_AT_SEA" min = 0 }
+# A patrol that takes attrition goes back to port after so many days, whatever its strength.
+bp_nv_days_max = { value = "define:NAI|AI_DAYS_AT_SEA_ATTRITION_THRESHOLD" min = 16 }
+# A patrol of the game leaves port only for a sea below this presence.
+bp_nv_top = { value = "define:NEconomy|PATROL_THE_SEAS_THRESHOLD" min = 1 max = 100 }
+# The sailors a country can store, in months of what it raises.
+bp_nv_sail_months = { value = "define:NCountry|MAX_SAILORS_YEARS" multiply = 12 min = 1 }

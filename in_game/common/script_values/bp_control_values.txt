@@ -1,0 +1,19 @@
+﻿# What a control building is worth at a place (docs/long-plan.md).
+
+# Scope: an own location. The tax base one level adds here: the maximum control it brings, as far as there is room. var:bp_cv_a, var:bp_cv_u and
+# var:bp_cv_s of scope:bp_country (bp_control_amount_for): its own amount at a rural settlement and in a town or city, and the strength of the source of
+# proximity it is, 0 for none. Below 0 where it takes more away than it brings. Of two sources the stronger
+# counts (GN-115), so only what it is above the proximity of now; a point of proximity is 0.0075 of maximum control (GN-12).
+bp_ctl_gain = {
+	value = 1
+	subtract = max_control
+	max = {
+		value = scope:bp_country.var:bp_cv_s
+		subtract = proximity
+		min = 0
+		multiply = 0.0075
+		if = { limit = { is_city = yes } add = scope:bp_country.var:bp_cv_u }
+		else = { add = scope:bp_country.var:bp_cv_a }
+	}
+	multiply = location_potential_tax_base
+}

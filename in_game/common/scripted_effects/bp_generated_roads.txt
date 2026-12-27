@@ -1,0 +1,148 @@
+﻿# Original road types, descending native level. Country: scope:bp_rd_from/to.
+bp_road_native_choose = {
+	set_local_variable = { name = bp_rd_level value = 0 }
+	set_local_variable = { name = bp_rd_bound value = 0 }
+	set_local_variable = { name = bp_rd_estimate value = 0 }
+	set_local_variable = { name = bp_rd_wait value = 0 }
+	set_local_variable = { name = bp_rd_expect value = 0 }
+	set_local_variable = { name = bp_rd_expect_try value = 0 }
+	set_local_variable = { name = bp_rd_unpaid value = 0 }
+	set_local_variable = { name = bp_rd_kexp value = 0.65 }
+	if = { limit = { exists = var:bp_rd_kexp } set_local_variable = { name = bp_rd_kexp value = var:bp_rd_kexp } }
+	set_local_variable = { name = bp_rd_kpay value = 0.45 }
+	if = { limit = { exists = var:bp_rd_kpay } set_local_variable = { name = bp_rd_kpay value = var:bp_rd_kpay } }
+	if = { limit = { NOT = { exists = local_var:bp_rd_room } } set_local_variable = { name = bp_rd_room value = local_var:bp_rd_budget } }
+	scope:bp_rd_from = { set_local_variable = { name = bp_rd_distance value = "distance_to(scope:bp_rd_to)" } }
+	if = {
+		limit = { local_var:bp_rd_level = 0 local_var:bp_rd_distance > 0 road_type:railroad = { is_available_for = scope:bp_country } NOT = { bp_road_ends_lack = { G = steel } } }
+		set_local_variable = { name = bp_rd_price_mod value = modifier:build_railroad_cost_modifier }
+		set_local_variable = { name = bp_rd_raw value = { value = local_var:bp_rd_distance multiply = 100 } }
+		set_local_variable = { name = bp_rd_estimate_try value = { value = local_var:bp_rd_raw multiply = { value = 1 add = local_var:bp_rd_price_mod min = 0 } } }
+		set_local_variable = { name = bp_rd_expect_type value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kexp } }
+		set_local_variable = { name = bp_rd_pay_cost value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kpay } }
+		if = {
+			limit = { exists = local_var:bp_rd_pay local_var:bp_rd_pay_cost > { value = local_var:bp_rd_pay subtract = { value = local_var:bp_rd_distance multiply = 50 divide = 30 ceiling = yes add = 24 } min = 0 multiply = local_var:bp_rd_gross_4 } }
+			set_local_variable = { name = bp_rd_unpaid value = 1 }
+		}
+		else = {
+			set_local_variable = { name = bp_rd_expect_try value = local_var:bp_rd_expect_type }
+			if = { limit = { exists = local_var:bp_rd_pay } set_local_variable = { name = bp_rd_gross_try value = local_var:bp_rd_gross_4 } }
+			set_local_variable = { name = bp_rd_bound_try value = { value = local_var:bp_rd_raw multiply = { value = 1 add = local_var:bp_rd_price_mod min = 1 } multiply = 1.25 } }
+			if = {
+				limit = { local_var:bp_rd_expect_try <= local_var:bp_rd_budget local_var:bp_rd_bound_try <= local_var:bp_rd_room }
+				set_local_variable = { name = bp_rd_level value = 4 }
+				set_local_variable = { name = bp_rd_bound value = local_var:bp_rd_bound_try }
+				set_local_variable = { name = bp_rd_estimate value = local_var:bp_rd_estimate_try }
+				set_local_variable = { name = bp_rd_expect value = local_var:bp_rd_expect_try }
+				set_local_variable = { name = bp_rd_wait value = { value = local_var:bp_rd_distance multiply = 50 add = 180 ceiling = yes min = 400 } }
+			}
+		}
+	}
+	if = {
+		limit = { local_var:bp_rd_level = 0 local_var:bp_rd_distance > 0 road_type:modern_road = { is_available_for = scope:bp_country } }
+		set_local_variable = { name = bp_rd_price_mod value = modifier:build_modern_road_cost_modifier }
+		set_local_variable = { name = bp_rd_raw value = { value = local_var:bp_rd_distance multiply = 50 } }
+		set_local_variable = { name = bp_rd_estimate_try value = { value = local_var:bp_rd_raw multiply = { value = 1 add = local_var:bp_rd_price_mod min = 0 } } }
+		set_local_variable = { name = bp_rd_expect_type value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kexp } }
+		set_local_variable = { name = bp_rd_pay_cost value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kpay } }
+		if = {
+			limit = { exists = local_var:bp_rd_pay local_var:bp_rd_pay_cost > { value = local_var:bp_rd_pay subtract = { value = local_var:bp_rd_distance multiply = 25 divide = 30 ceiling = yes add = 24 } min = 0 multiply = local_var:bp_rd_gross_3 } }
+			set_local_variable = { name = bp_rd_unpaid value = 1 }
+		}
+		else = {
+			set_local_variable = { name = bp_rd_expect_try value = local_var:bp_rd_expect_type }
+			if = { limit = { exists = local_var:bp_rd_pay } set_local_variable = { name = bp_rd_gross_try value = local_var:bp_rd_gross_3 } }
+			set_local_variable = { name = bp_rd_bound_try value = { value = local_var:bp_rd_raw multiply = { value = 1 add = local_var:bp_rd_price_mod min = 1 } multiply = 1.25 } }
+			if = {
+				limit = { local_var:bp_rd_expect_try <= local_var:bp_rd_budget local_var:bp_rd_bound_try <= local_var:bp_rd_room }
+				set_local_variable = { name = bp_rd_level value = 3 }
+				set_local_variable = { name = bp_rd_bound value = local_var:bp_rd_bound_try }
+				set_local_variable = { name = bp_rd_estimate value = local_var:bp_rd_estimate_try }
+				set_local_variable = { name = bp_rd_expect value = local_var:bp_rd_expect_try }
+				set_local_variable = { name = bp_rd_wait value = { value = local_var:bp_rd_distance multiply = 25 add = 180 ceiling = yes min = 400 } }
+			}
+		}
+	}
+	if = {
+		limit = { local_var:bp_rd_level = 0 local_var:bp_rd_distance > 0 road_type:paved_road = { is_available_for = scope:bp_country } }
+		set_local_variable = { name = bp_rd_price_mod value = modifier:build_paved_road_cost_modifier }
+		set_local_variable = { name = bp_rd_raw value = { value = local_var:bp_rd_distance multiply = 25 } }
+		set_local_variable = { name = bp_rd_estimate_try value = { value = local_var:bp_rd_raw multiply = { value = 1 add = local_var:bp_rd_price_mod min = 0 } } }
+		set_local_variable = { name = bp_rd_expect_type value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kexp } }
+		set_local_variable = { name = bp_rd_pay_cost value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kpay } }
+		if = {
+			limit = { exists = local_var:bp_rd_pay local_var:bp_rd_pay_cost > { value = local_var:bp_rd_pay subtract = { value = local_var:bp_rd_distance multiply = 20 divide = 30 ceiling = yes add = 24 } min = 0 multiply = local_var:bp_rd_gross_2 } }
+			set_local_variable = { name = bp_rd_unpaid value = 1 }
+		}
+		else = {
+			set_local_variable = { name = bp_rd_expect_try value = local_var:bp_rd_expect_type }
+			if = { limit = { exists = local_var:bp_rd_pay } set_local_variable = { name = bp_rd_gross_try value = local_var:bp_rd_gross_2 } }
+			set_local_variable = { name = bp_rd_bound_try value = { value = local_var:bp_rd_raw multiply = { value = 1 add = local_var:bp_rd_price_mod min = 1 } multiply = 1.25 } }
+			if = {
+				limit = { local_var:bp_rd_expect_try <= local_var:bp_rd_budget local_var:bp_rd_bound_try <= local_var:bp_rd_room }
+				set_local_variable = { name = bp_rd_level value = 2 }
+				set_local_variable = { name = bp_rd_bound value = local_var:bp_rd_bound_try }
+				set_local_variable = { name = bp_rd_estimate value = local_var:bp_rd_estimate_try }
+				set_local_variable = { name = bp_rd_expect value = local_var:bp_rd_expect_try }
+				set_local_variable = { name = bp_rd_wait value = { value = local_var:bp_rd_distance multiply = 20 add = 180 ceiling = yes min = 400 } }
+			}
+		}
+	}
+	if = {
+		limit = { local_var:bp_rd_level = 0 local_var:bp_rd_distance > 0 road_type:gravel_road = { is_available_for = scope:bp_country } }
+		set_local_variable = { name = bp_rd_price_mod value = modifier:build_gravel_road_cost_modifier }
+		set_local_variable = { name = bp_rd_raw value = { value = local_var:bp_rd_distance multiply = 10 } }
+		set_local_variable = { name = bp_rd_estimate_try value = { value = local_var:bp_rd_raw multiply = { value = 1 add = local_var:bp_rd_price_mod min = 0 } } }
+		set_local_variable = { name = bp_rd_expect_type value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kexp } }
+		set_local_variable = { name = bp_rd_pay_cost value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kpay } }
+		if = {
+			limit = { exists = local_var:bp_rd_pay local_var:bp_rd_pay_cost > { value = local_var:bp_rd_pay subtract = { value = local_var:bp_rd_distance multiply = 15 divide = 30 ceiling = yes add = 24 } min = 0 multiply = local_var:bp_rd_gross } }
+			set_local_variable = { name = bp_rd_unpaid value = 1 }
+		}
+		else = {
+			set_local_variable = { name = bp_rd_expect_try value = local_var:bp_rd_expect_type }
+			if = { limit = { exists = local_var:bp_rd_pay } set_local_variable = { name = bp_rd_gross_try value = local_var:bp_rd_gross } }
+			set_local_variable = { name = bp_rd_bound_try value = { value = local_var:bp_rd_raw multiply = { value = 1 add = local_var:bp_rd_price_mod min = 1 } multiply = 1.25 } }
+			if = {
+				limit = { local_var:bp_rd_expect_try <= local_var:bp_rd_budget local_var:bp_rd_bound_try <= local_var:bp_rd_room }
+				set_local_variable = { name = bp_rd_level value = 1 }
+				set_local_variable = { name = bp_rd_bound value = local_var:bp_rd_bound_try }
+				set_local_variable = { name = bp_rd_estimate value = local_var:bp_rd_estimate_try }
+				set_local_variable = { name = bp_rd_expect value = local_var:bp_rd_expect_try }
+				set_local_variable = { name = bp_rd_wait value = { value = local_var:bp_rd_distance multiply = 15 add = 180 ceiling = yes min = 400 } }
+			}
+		}
+	}
+}
+
+# The gain of each type better than the plainest road (bp_road_spread_gain, bp_base_rate_effects.txt).
+bp_road_spread_zero = {
+	set_local_variable = { name = bp_rd_gross_2 value = 0 }
+	set_local_variable = { name = bp_rd_gross_3 value = 0 }
+	set_local_variable = { name = bp_rd_gross_4 value = 0 }
+}
+bp_road_spread_types = {
+	bp_road_spread_level = { G = bp_rd_gross_2 C = 0.25 }
+	bp_road_spread_level = { G = bp_rd_gross_3 C = 0.5 }
+	bp_road_spread_level = { G = bp_rd_gross_4 C = 0.75 }
+}
+
+# Native literal road types, only the chosen legal level.
+bp_road_build_selected = {
+	if = {
+		limit = { local_var:bp_rd_level = 4 }
+		construct_road = { road_type = road_type:railroad from = scope:bp_rd_from to = scope:bp_rd_to }
+	}
+	if = {
+		limit = { local_var:bp_rd_level = 3 }
+		construct_road = { road_type = road_type:modern_road from = scope:bp_rd_from to = scope:bp_rd_to }
+	}
+	if = {
+		limit = { local_var:bp_rd_level = 2 }
+		construct_road = { road_type = road_type:paved_road from = scope:bp_rd_from to = scope:bp_rd_to }
+	}
+	if = {
+		limit = { local_var:bp_rd_level = 1 }
+		construct_road = { road_type = road_type:gravel_road from = scope:bp_rd_from to = scope:bp_rd_to }
+	}
+}

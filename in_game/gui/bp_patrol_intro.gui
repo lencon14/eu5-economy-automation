@@ -1,0 +1,197 @@
+﻿# One visit to the game's panels for the patrols and the ships (scripted_effects/bp_patrol_intro.txt).
+# Nothing selects a unit or moves the pointer, and the map keeps the mode it had.
+widget = {
+	name = "bp_patrol_intro"
+	size = { 0 0 }
+	position = { -10000 0 }
+	alwaystransparent = yes
+	filter_mouse = none
+	visible = "[GetPlayer.Exists]"
+	# What the player has selected holds up neither a visit nor an order for a ship (#344). Both begin with nothing selected,
+	# so whatever is selected is let go of, one unit after the other, once everything else is ready for them.
+	widget = {
+		size = { 0 0 }
+		visible = "[And(HasAnyUnitsSelected, Or3(And(GetVariableSystem.Exists('bp_live'), And3(GetPlayer.MakeScope.Var('bp_nvi_check').IsSet, Not(Or(Or(Or(Or(GetPlayer.MakeScope.Var('bp_nvp_return').IsSet, GetPlayer.MakeScope.Var('bp_nvp_recount').IsSet), Or(GetPlayer.MakeScope.Var('bp_nv_sample_duty').IsSet, GetPlayer.MakeScope.Var('bp_nvp_scan').IsSet)), Or(Or(GetPlayer.MakeScope.Var('bp_nvp_next').IsSet, GetPlayer.MakeScope.Var('bp_nvs_parent').IsSet), Or(GetPlayer.MakeScope.Var('bp_nvo_wait').IsSet, GetVariableSystem.Exists('bp_ui_win')))), Or(IsGamePausedByGame, IsSaving))), And(Not(Or(Or(IsShowingDialog, Or(IsPauseMenuShown, IsPlayerObserver)), Or(Or(Or(IsLobbyOpen, IsLateralViewFullScreen), Or(IsLateralViewMenuFullScreen, IsLateralViewOpened('military_objectives'))), Or(Or(IsLateralViewOpened('military_objective'), IsLateralViewOpened('recruit_in_location')), Or(Or(Or(MapModeSelectorVars.Exists('mapmarkers_settings'), MapModeSelectorVars.Exists('action')), MapModeSelectorVars.Exists('hover')), Not(GetActiveMapMode.IsSet)))))), Or(And(GetPlayer.MakeScope.Var('bp_nvi_asked').IsSet, Not(RightView.IsShown)), And(Not(GetPlayer.MakeScope.Var('bp_nvi_asked').IsSet), Not(IsGamePaused)))))), And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nvi_open').IsSet, Not(IsGamePausedByGame)), And(GetVariableSystem.Exists('bp_live'), And3(GetPlayer.MakeScope.Var('bp_nvo_due').IsSet, Not(Or(Or(Or(Or(IsShowingDialog, IsGamePausedByGame), IsPauseMenuShown), GetVariableSystem.Exists('bp_ui_win')), Or(IsLateralViewOpened('recruit_in_location'), IsLateralViewOpened('army_builder')))), GetScriptedGui('bp_nvo_check').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))))]"
+		state = { name = _show duration = 0.05 on_start = "[DeselectUnit(GetFirstUnitSelected.Self)]" next = bp_nv_unselect }
+		state = { name = bp_nv_unselect duration = 0.05 on_finish = "[DeselectUnit(GetFirstUnitSelected.Self)]" next = bp_nv_unselect }
+	}
+	# Wait for the orders under way and for the settings window. A visit the player asked for with a switch or a load
+	# waits for an empty screen. A scheduled one waits only while the player pauses (changes are made then) and while
+	# something is being done: a dialog, a full screen view, the panels it uses itself. Panels the player
+	# opened to look at things while the time runs give way to it: that is the price of the feature (user 2026-12-21).
+	# No visit while an event window is up: the editor then takes no choice and does not close, and the panel left open
+	# held back every later visit (T346, #278). The game shows it only as a pause by the game, which a game just loaded
+	# also has until the time runs (GG-108), so a visit after a load waits for that too. Every visit waits while the
+	# player tries a map mode on the selector: the mode shown then is not the one to restore (review 13, T6).
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_live'), And3(GetPlayer.MakeScope.Var('bp_nvi_check').IsSet, Not(Or(Or(Or(Or(GetPlayer.MakeScope.Var('bp_nvp_return').IsSet, GetPlayer.MakeScope.Var('bp_nvp_recount').IsSet), Or(GetPlayer.MakeScope.Var('bp_nv_sample_duty').IsSet, GetPlayer.MakeScope.Var('bp_nvp_scan').IsSet)), Or(Or(GetPlayer.MakeScope.Var('bp_nvp_next').IsSet, GetPlayer.MakeScope.Var('bp_nvs_parent').IsSet), Or(GetPlayer.MakeScope.Var('bp_nvo_wait').IsSet, GetVariableSystem.Exists('bp_ui_win')))), Or(IsGamePausedByGame, IsSaving))), And(Not(Or(Or(Or(HasAnyUnitsSelected, IsShowingDialog), Or(IsPauseMenuShown, IsPlayerObserver)), Or(Or(Or(IsLobbyOpen, IsLateralViewFullScreen), Or(IsLateralViewMenuFullScreen, IsLateralViewOpened('military_objectives'))), Or(Or(IsLateralViewOpened('military_objective'), IsLateralViewOpened('recruit_in_location')), Or(Or(Or(MapModeSelectorVars.Exists('mapmarkers_settings'), MapModeSelectorVars.Exists('action')), MapModeSelectorVars.Exists('hover')), Not(GetActiveMapMode.IsSet)))))), Or(And(GetPlayer.MakeScope.Var('bp_nvi_asked').IsSet, Not(Or(LeftView.IsShown, RightView.IsShown))), And(Not(GetPlayer.MakeScope.Var('bp_nvi_asked').IsSet), Not(IsGamePaused))))))]"
+		state = {
+			name = _show
+			duration = 0.25
+			on_finish = "[GetVariableSystem.Set('bp_nvi_map', GetActiveMapMode.GetKey)]"
+			next = bp_nvi_gate
+		}
+		state = {
+			name = bp_nvi_gate
+			duration = 0.08
+			on_finish = "[GetScriptedGui('bp_nvi_start').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_clear', MakeScopeBool(And(Not(Or(Or(Or(HasAnyUnitsSelected, IsShowingDialog), Or(IsPauseMenuShown, IsPlayerObserver)), Or(Or(Or(IsLobbyOpen, IsLateralViewFullScreen), Or(IsLateralViewMenuFullScreen, IsLateralViewOpened('military_objectives'))), Or(Or(IsLateralViewOpened('military_objective'), IsLateralViewOpened('recruit_in_location')), Or(Or(Or(MapModeSelectorVars.Exists('mapmarkers_settings'), MapModeSelectorVars.Exists('action')), MapModeSelectorVars.Exists('hover')), Not(GetActiveMapMode.IsSet)))))), Or(And(GetPlayer.MakeScope.Var('bp_nvi_asked').IsSet, Not(Or(LeftView.IsShown, RightView.IsShown))), And(Not(GetPlayer.MakeScope.Var('bp_nvi_asked').IsSet), Not(IsGamePaused)))))).End)]"
+		}
+	}
+	# The clock: look, decide, act, clear.
+	widget = {
+		size = { 0 0 }
+		visible = "[GetPlayer.MakeScope.Var('bp_nvi_open').IsSet]"
+		state = { name = _show duration = 0.04 on_finish = "[GetScriptedGui('bp_nvi_clear').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nvi_tick_see }
+		state = { name = bp_nvi_tick_see duration = 0.04 on_start = "[PdxGuiTriggerAllAnimations('bp_nvi_see')]" next = bp_nvi_tick_rule }
+		state = {
+			name = bp_nvi_tick_rule
+			duration = 0.04
+			on_finish = "[GetScriptedGui('bp_nvi_rule').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_list', MakeScopeBool(IsLateralViewOpened('military_objectives'))).AddScope('bp_edit', MakeScopeBool(IsLateralViewOpened('military_objective'))).AddScope('bp_rows', MakeScopeBool(IsLateralViewOpened('recruit_in_location'))).AddScope('bp_busy', MakeScopeBool(Or(IsShowingDialog, Or(IsPauseMenuShown, GetVariableSystem.Exists('bp_ui_win'))))).AddScope('bp_side', MakeScopeBool(Or(RightView.IsShown, IsLateralViewFullScreen))).AddScope('bp_halt', MakeScopeBool(IsGamePausedByGame)).AddScope('bp_taken', MakeScopeBool(And(GetPlayer.MakeScope.Var('bp_nvi_fleet').IsSet, GetPlayer.MakeScope.Var('bp_nvi_fleet').GetUnit.IsAutomated))).End)]"
+			next = bp_nvi_tick_act
+		}
+		# The new patrol, which must not be asked for twice, has a call of its own, and the mark is read as the call goes out. To
+		# hide its widget is not enough: when the game hangs for a moment, the next beat can fall into the same frame, where
+		# it still counts as visible (T355, #281). The save goes out by itself (bp_naval_geography.gui, #342).
+		state = {
+			name = bp_nvi_tick_act
+			duration = 0.04
+			on_finish = "[PdxGuiTriggerAllAnimations(Select_CString(GetVariableSystem.Exists('bp_nvi_once'), 'bp_nvi_none', 'bp_nvi_send'))]"
+			on_finish = "[PdxGuiTriggerAllAnimations('bp_nvi_act')]"
+			next = bp_nvi_tick_clear
+		}
+		state = { name = bp_nvi_tick_clear duration = 0.04 on_finish = "[GetScriptedGui('bp_nvi_clear').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nvi_tick_see }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[GetPlayer.MakeScope.Var('bp_nvi_do_list').IsSet]"
+		datacontext = "[GetPlayer.MakeScope.Var('bp_nvi_fleet').GetUnit]"
+		state = { name = bp_nvi_act on_finish = "[ShowUnitMilitaryObjectiveGroups(Unit.Self)]" }
+	}
+	# One request, one new patrol and one save. The script takes a request back only once the game has worked through its
+	# commands. When that is later than the next beat, the request is still up and would go out again, and a second save
+	# makes a second patrol: the fleet moves there and the MOD keeps the number of the first (T353, T355, #281). This mark
+	# is the GUI's own, so it counts at once. It goes when the request is seen to be gone.
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetPlayer.MakeScope.Var('bp_nvi_open').IsSet, Not(Or(GetPlayer.MakeScope.Var('bp_nvi_do_save').IsSet, GetPlayer.MakeScope.Var('bp_nvi_do_new').IsSet)))]"
+		state = { name = bp_nvi_see on_finish = "[GetVariableSystem.Clear('bp_nvi_once')]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetPlayer.MakeScope.Var('bp_nvi_open').IsSet, Or(GetPlayer.MakeScope.Var('bp_nvi_do_save').IsSet, GetPlayer.MakeScope.Var('bp_nvi_do_new').IsSet))]"
+		state = { name = bp_nvi_see on_finish = "[GetScriptedGui('bp_nvi_late').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	# The list has an ID, so its own rows stay untouched.
+	widget = {
+		attachto = { widgetid = "military_objective_groups_view" inherit_data_context = yes inherit_visibility = no }
+		size = { 0 0 }
+		visible = "[And(GetPlayer.MakeScope.Var('bp_nvi_open').IsSet, IsLateralViewOpened('military_objectives'))]"
+		vbox = {
+			datamodel = "[MilitaryObjectiveGroupsView.GetFilterUnits]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					state = { name = bp_nvi_see on_finish = "[GetScriptedGui('bp_nvi_match_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).AddScope('bp_owned', MakeScopeBool(EqualTo_int32(GetDataModelSize(MilitaryObjectiveGroupsView.GetFilterUnits), '(int32)1'))).End)]" }
+				}
+			}
+		}
+		vbox = {
+			datamodel = "[MilitaryObjectiveGroupsView.GetObjectiveTypes]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					visible = "[And3(TacticalMilitaryObjectiveTypeGlue.UsesMapSelection, TacticalMilitaryObjectiveTypeGlue.CanAdd, EqualTo_string(TacticalMilitaryObjectiveTypeGlue.GetTypeName, Localize('MILITARY_OBJECTIVE_TYPE_NAME_patrol_the_seas')))]"
+					state = { name = bp_nvi_see on_finish = "[GetScriptedGui('bp_nvi_row').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					widget = {
+						size = { 0 0 }
+						visible = "[And(GetPlayer.MakeScope.Var('bp_nvi_do_new').IsSet, Not(GetVariableSystem.Exists('bp_nvi_once')))]"
+						state = { name = bp_nvi_send on_finish = "[TacticalMilitaryObjectiveTypeGlue.AddNew]" on_finish = "[GetVariableSystem.Set('bp_nvi_once', 'yes')]" }
+					}
+				}
+			}
+		}
+	}
+	# The fleet itself tells which patrol it has just been given.
+	widget = {
+		size = { 0 0 }
+		visible = "[GetPlayer.MakeScope.Var('bp_nvi_saved').IsSet]"
+		datacontext = "[GetPlayer.MakeScope.Var('bp_nvi_fleet').GetUnit]"
+		widget = {
+			size = { 0 0 }
+			visible = "[Unit.IsAutomated]"
+			state = { name = bp_nvi_see on_finish = "[GetScriptedGui('bp_nvi_adopt').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_unit', Unit.MakeScope).AddScope('bp_key', MakeScopeFlag(Concatenate('bp_nvp_', ToString_int32(Unit.GetObjectiveGroup.GetID)))).AddScope('bp_joined', MakeScopeBool(And(EqualTo_string(Unit.GetObjectiveGroup.GetObjective.GetTypeKey, 'patrol_the_seas'), Unit.GetObjectiveGroup.ContainsUnit(Unit.Self)))).End)]" }
+		}
+	}
+	# The panels ask for a map of their own. Ask for the previous one again.
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetPlayer.MakeScope.Var('bp_nvi_open').IsSet, IsLateralViewOpened('military_objective'))]"
+		state = { name = _show duration = 0.02 on_finish = "[SetMapMode(GetVariableSystem.Get('bp_nvi_map'))]" next = bp_nvi_map_edit }
+		state = { name = bp_nvi_map_edit duration = 0.1 on_finish = "[SetMapMode(GetVariableSystem.Get('bp_nvi_map'))]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetPlayer.MakeScope.Var('bp_nvi_open').IsSet, IsLateralViewOpened('recruit_in_location'))]"
+		state = { name = _show duration = 0.02 on_finish = "[SetMapMode(GetVariableSystem.Get('bp_nvi_map'))]" next = bp_nvi_map_shop }
+		state = { name = bp_nvi_map_shop duration = 0.1 on_finish = "[SetMapMode(GetVariableSystem.Get('bp_nvi_map'))]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetPlayer.MakeScope.Var('bp_nvi_do_shut').IsSet, IsLateralViewOpened('military_objectives'))]"
+		state = { name = bp_nvi_act on_finish = "[ToggleLateralView('military_objectives')]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetPlayer.MakeScope.Var('bp_nvi_do_shut').IsSet, IsLateralViewOpened('military_objective'))]"
+		state = { name = bp_nvi_act on_finish = "[ToggleLateralView('military_objective')]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetPlayer.MakeScope.Var('bp_nvi_do_shut').IsSet, IsLateralViewOpened('recruit_in_location'))]"
+		state = { name = bp_nvi_act on_finish = "[ToggleLateralView('recruit_in_location')]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[GetPlayer.MakeScope.Var('bp_nvi_do_shop').IsSet]"
+		datacontext = "[GetPlayer.MakeScope.Var('bp_nvi_ship').GetSubUnit]"
+		state = { name = bp_nvi_act on_finish = "[SelectLocationToRecruit(GetPlayer.MakeScope.Var('bp_nvi_type').GetUnitType.Self, SubUnit.GetUnit)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		datacontext = "[RecruitModeGetView]"
+		visible = "[And(GetPlayer.MakeScope.Var('bp_nvi_open').IsSet, IsLateralViewOpened('recruit_in_location'))]"
+		state = { name = bp_nvi_see on_finish = "[GetScriptedGui('bp_nvi_saw_shop').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_type', RecruitInLocationLateralView.GetUnitType.MakeScope).AddScope('bp_yes', MakeScopeBool(And(And3(RecruitInLocationLateralView.IsNavy, Not(RecruitInLocationLateralView.IsLevy), Not(RecruitInLocationLateralView.IsMercenary)), DataModelHasItems(RecruitInLocationLateralView.GetItems)))).End)]" }
+	}
+}
+# Arm once on entry. A child already visible when its parent is shown may miss _show. A mark kept in the save would make
+# the naval clocks visible from the start, so every one of them also waits for bp_live, which is set here (GG-107).
+# Whether the time runs already makes no difference: a player who lets it run at once would wait for the next date of the
+# patrols, with the prepared rows gone.
+# Use two top-level widgets so that leaving the country picker is an independent transition.
+widget = {
+	name = "bp_patrol_entry"
+	position = { -10000 0 }
+	size = { 0 0 }
+	alwaystransparent = yes
+	filter_mouse = none
+	visible = "[IsInGame]"
+	state = { name = _show duration = 0.05 on_start = "[GetVariableSystem.Clear('bp_live')]" on_finish = "[GetVariableSystem.Set('bp_nvi_armed', 'yes')]" }
+	state = { name = _hide duration = 0.01 on_start = "[GetVariableSystem.Clear('bp_nvi_armed')]" }
+}
+widget = {
+	name = "bp_patrol_ready"
+	position = { -10000 0 }
+	size = { 0 0 }
+	alwaystransparent = yes
+	filter_mouse = none
+	visible = "[And(And(IsInGame, GetVariableSystem.Exists('bp_nvi_armed')), And(Not(IsLobbyOpen), Or(IsPlayerValid, IsPlayerObserver)))]"
+	state = {
+		name = _show
+		duration = 0.08
+		on_finish = "[GetScriptedGui('bp_nvi_on_entry').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_ready', MakeScopeBool(And3(IsPlayerValid, Not(IsPlayerObserver), GetVariableSystem.Exists('bp_nvi_armed')))).End)]"
+		next = bp_nvi_release
+	}
+	state = { name = bp_nvi_release duration = 0.1 on_finish = "[GetVariableSystem.Set('bp_live', 'yes')]" next = bp_nvi_consume }
+	state = { name = bp_nvi_consume duration = 0.01 on_start = "[GetVariableSystem.Clear('bp_nvi_armed')]" }
+}

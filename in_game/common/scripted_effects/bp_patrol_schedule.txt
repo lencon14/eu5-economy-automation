@@ -1,0 +1,188 @@
+﻿# Country. Dates are absolute campaign months. A skipped period never queues a delayed screen.
+bp_nvr_reset = {
+	bp_drop_setting = { V = bp_nvr_next }
+	bp_drop_setting = { V = bp_nvr_step }
+}
+bp_nvr_clock = {
+	set_local_variable = { name = bp_nvr_now value = current_year }
+	change_local_variable = { name = bp_nvr_now multiply = 12 }
+	change_local_variable = { name = bp_nvr_now add = current_month }
+	set_local_variable = { name = bp_nvr_interval value = 12 }
+	if = {
+		limit = { exists = var:bp_nv_monthly }
+		set_local_variable = { name = bp_nvr_interval value = 1 }
+	}
+}
+bp_nvr_schedule = {
+	bp_nvr_reset = yes
+	if = {
+		limit = { exists = var:bp_nv_periodic OR = { exists = var:bp_nv_patrol exists = var:bp_nv_ships } exists = var:bp_api_navy_enabled }
+		bp_nvr_clock = yes
+		set_variable = { name = bp_nvr_step value = local_var:bp_nvr_interval }
+		set_variable = { name = bp_nvr_next value = { value = local_var:bp_nvr_now add = var:bp_nvr_step } }
+		# In a war, or getting ready for one, the first month of peace keeps its visit: a setting changed meanwhile does not
+		# move it a year on (review 13, Codex 12).
+		if = {
+			limit = { OR = { at_war = yes exists = var:bp_api_war_prep } }
+			bp_nvr_soon = yes
+		}
+		if = {
+			limit = { exists = var:bp_debug }
+			debug_log = "BP|patrol_schedule|[GetDateString]|step=[THIS.Var('bp_nvr_step').GetValue]|next=[THIS.Var('bp_nvr_next').GetValue]"
+		}
+	}
+}
+# Try again next month instead of a year later: the player was busy, or the country was at war.
+bp_nvr_soon = {
+	bp_nvr_clock = yes
+	set_variable = { name = bp_nvr_next value = { value = local_var:bp_nvr_now add = 1 } }
+}
+# Country. A fleet is to go back where the rules want it, and only a visit can make a patrol where there is none: next month,
+# not at the next yearly date. A visit with nothing to make opens no panel (bp_nvi_drop_idle), and with the regular
+# opening switched off there is none (#344), except once more after one that was asked for (bp_nvr_ask_again).
+# A visit that is due this very month stays (the fleets are looked over before the schedule).
+bp_nvr_call = {
+	if = {
+		limit = { exists = var:bp_nvr_next }
+		bp_nvr_clock = yes
+		if = { limit = { var:bp_nvr_next > { value = local_var:bp_nvr_now add = 1 } } bp_nvr_soon = yes }
+	}
+	else = { bp_nvr_ask_again = yes }
+}
+# Country. The way a fleet was to go came to nothing. The next sea is chosen anew: at the reading of the fleets that is about
+# to come, while a visit still waits for it (bp_nvr_sampled), or else with a visit next month.
+bp_nvr_decide_again = {
+	if = {
+		limit = { exists = var:bp_nvi_check NOT = { exists = var:bp_nvi_open } }
+		set_variable = { name = bp_nvp_move_due value = 1 }
+	}
+	else = { bp_nvr_call = yes }
+}
+# Country, during a visit that a load or a switch asked for, with the regular opening switched off: it is the only one, so what
+# it could not finish is asked for once more. It waits for an empty screen again (review 13, Fable B-1).
+bp_nvr_ask_again = {
+	if = {
+		limit = { exists = var:bp_nvi_was_asked NOT = { exists = var:bp_nvr_reasked } bp_nvi_allowed = yes }
+		set_variable = { name = bp_nvr_reasked value = 1 days = 300 }
+		# The end of this visit takes it (bp_nvi_end). At full speed many days can pass until then.
+		set_variable = { name = bp_nvr_reask_due value = 1 days = 240 }
+	}
+}
+# Country. A visit that could not finish is tried once more, not every month: the panel may be missing for good. $MARK$ keeps
+# the count, so that one kind of failure does not use up the second try of another.
+bp_nvr_retry = {
+	if = {
+		limit = { exists = var:bp_nvr_next NOT = { exists = var:$MARK$ } }
+		set_variable = { name = $MARK$ value = 1 days = 300 }
+		bp_nvr_soon = yes
+	}
+	else_if = { limit = { NOT = { exists = var:bp_nvr_next } } bp_nvr_ask_again = yes }
+}
+bp_nvr_retry_once = { bp_nvr_retry = { MARK = bp_nvr_again } }
+# Country. The visit made no patrol in its sea (bp_nv_sea_failed). Once more next month. With the sea left out by now, the
+# fleet needs a patrol elsewhere, and that sea gets its own second look (#359). Not after a second sea with no patrol made
+# in between (bp_nvr_save_works): then the saving itself may be broken, and the screen would open every month for good. The
+# regular visits go on trying.
+bp_nvr_after_failure = {
+	bp_nvr_retry_once = yes
+	if = {
+		limit = { var:bp_nvi_area ?= { exists = var:bp_nvi_closed_sea } }
+		if = { limit = { NOT = { exists = var:bp_nvr_shut } } set_variable = { name = bp_nvr_shut value = 0 } }
+		change_variable = { name = bp_nvr_shut add = 1 }
+		if = {
+			limit = { var:bp_nvr_shut < 2 }
+			bp_drop_setting = { V = bp_nvr_again }
+			bp_nvr_call = yes
+		}
+	}
+}
+# Country. A patrol of the MOD's own was saved: the seas left out before it no longer count.
+bp_nvr_save_works = { bp_drop_setting = { V = bp_nvr_shut } }
+# Country. The panel never opened, so nothing is wrong with it: next month again. Without the timer a visit that was asked
+# for is asked for once more.
+bp_nvr_unopened = {
+	if = { limit = { exists = var:bp_nvr_next } bp_nvr_soon = yes }
+	else = { bp_nvr_ask_again = yes }
+}
+# Country. The month's reading of the fleets is complete, so it is known which of them are on patrol. Only now can a
+# fleet be called to the next sea, and a visit with nothing to open be dropped so that the orders go out at once.
+bp_nvr_sampled = {
+	if = {
+		limit = { exists = var:bp_nvi_check NOT = { exists = var:bp_nvi_open } exists = var:bp_nv_crew_current bp_nvi_allowed = yes }
+		if = {
+			limit = { exists = var:bp_nvp_move_due NOT = { exists = var:bp_nvp_return } NOT = { exists = var:bp_nvs_parent } }
+			remove_variable = bp_nvp_move_due
+			if = { limit = { bp_nv_patrol_enabled = yes } bp_nvp_move_on = yes }
+		}
+		bp_nvi_drop_idle = yes
+	}
+}
+bp_nvr_pulse = {
+	# A new month: every idle fleet is looked at anew. A mark of a pass in the middle of last month would keep it from this
+	# one, and if the pass of this month comes to nothing, bp_nvp_pass_owed still knows of it. Not while a pass reads.
+	if = {
+		limit = { NOT = { exists = var:bp_nvp_scan } NOT = { exists = var:bp_nvp_next } }
+		every_navy = { limit = { OR = { exists = var:bp_nvp_weighed exists = var:bp_nvp_tried } } bp_nvp_owe = yes }
+	}
+	# A visit that has waited for the screen since an earlier month no longer holds back the ordinary pass and the
+	# orders: they go on, and the visit still starts once the screen is free (review 13, T1).
+	if = {
+		limit = { exists = var:bp_nvi_check NOT = { exists = var:bp_nvi_open } }
+		set_variable = { name = bp_nvi_waited value = 1 }
+	}
+	# A half split that is still waiting to be pressed after a month is called off; the next month decides again
+	# (review 13, T3). After the press it runs on.
+	if = {
+		limit = { exists = var:bp_nvs_half NOT = { exists = var:bp_nvs_clicked } NOT = { exists = var:bp_nvs_sent } }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|fleet_halve_called_off|[GetDateString]" }
+		bp_nvs_clear = yes
+		if = { limit = { exists = var:bp_nvi_check } set_variable = { name = bp_nvp_move_due value = 1 } }
+		bp_nvs_resume = yes
+	}
+	if = {
+		limit = { exists = var:bp_nv_periodic }
+		bp_nvr_clock = yes
+		if = {
+			# A restored preset starts a fresh interval rather than catching up on missed dates.
+			limit = {
+				OR = {
+					NOT = { exists = var:bp_nvr_next }
+					NOT = { var:bp_nvr_step ?= local_var:bp_nvr_interval }
+					AND = { exists = var:bp_nvr_next var:bp_nvr_next < local_var:bp_nvr_now }
+				}
+			}
+			bp_nvr_schedule = yes
+		}
+		else_if = {
+			limit = { var:bp_nvr_next = local_var:bp_nvr_now }
+			# A visit asked for by a load or a switch and still waiting is now this date's visit, and waits as one
+			# (review 13, Codex 6).
+			if = { limit = { exists = var:bp_nvi_check NOT = { exists = var:bp_nvi_open } } bp_drop_setting = { V = bp_nvi_asked } }
+			# Advance the date first. A visit that cannot start yet waits for the screen (#268); a war calls it off.
+			bp_nvr_schedule = yes
+			if = {
+				# A scan of the last month may still run. The visit waits for its end.
+				limit = {
+					bp_nvi_allowed = yes
+					NOT = { exists = var:bp_nvi_open }
+					NOT = { exists = var:bp_nvs_parent }
+				}
+				set_variable = { name = bp_nvp_move_due value = 1 }
+				bp_nvi_request = yes
+			}
+			else = { bp_nvr_soon = yes }
+		}
+	}
+	else = { bp_nvr_reset = yes }
+	# A scheduled read resumes the ordinary pass only after the native list has closed.
+	if = {
+		limit = {
+			bp_nv_patrol_enabled = yes
+			# A visit that waits for the player to close a panel can take long. The fleets go on meanwhile: at once for a
+			# visit asked for, from the next month for a scheduled one (review 13, T1).
+			OR = { NOT = { exists = var:bp_nvi_check } exists = var:bp_nvi_asked exists = var:bp_nvi_waited }
+			NOT = { exists = var:bp_nvi_open }
+		}
+		bp_nvp_month = yes
+	}
+}

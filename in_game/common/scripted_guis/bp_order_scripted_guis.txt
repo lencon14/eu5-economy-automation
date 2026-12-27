@@ -1,0 +1,371 @@
+﻿# docs/order-plan.md (#52): called from gui/bp_order.gui. Effects in scripted_effects/bp_order_effects.txt.
+
+bp_ord_gate = {
+	is_shown = { exists = var:bp_ord_pending }
+}
+
+# #95 (review 3, C #7): the hidden window starts a read: the round's reads are emptied first.
+bp_ord_reread = {
+	effect = { bp_order_reread = yes }
+}
+
+# Root: the market's center location; scope:bp_ord_g = goods. Read of one goods entry of one order of the player.
+bp_ord_rec_o = {
+	saved_scopes = { bp_ord_pc bp_ord_g bp_one bp_one_arm bp_solo bp_imp_b bp_trd bp_full bp_spare bp_big bp_over bp_pct bp_rest bp_d bp_s bp_imp bp_stock bp_xm bp_xany bp_skip bp_ppc_ok bp_ppc_pos bp_used0 bp_xd bp_low bp_gt1 }
+	effect = {
+		# Test aid (#52, branch x52-diag): why an order has no trades.
+		if = { limit = { has_global_variable = bp_debug_orders bp_ord_one_shape = yes scope:bp_imp_b = yes } bp_order_diag_log = yes }
+		if = { limit = { scope:bp_solo = yes scope:bp_imp_b = yes bp_ord_takes = { C = bp_ord_pc } } bp_order_note_taken = yes }
+		bp_order_note_goods = yes
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_ord_any KEY = scope:bp_ord_g } } }
+			add_to_variable_map = { name = bp_ord_any key = scope:bp_ord_g value = scope:bp_ord_g }
+		}
+		if = {
+			limit = { bp_ord_own_shape = { S = bp_ord_single } scope:bp_imp_b = yes }
+			# The first order with the MOD's settings takes the place of one with others.
+			if = {
+				limit = { bp_ord_one_shape = yes NOT = { bp_map_has_key = { MAP = bp_ord_single KEY = scope:bp_ord_g } } }
+				bp_order_own_clear = yes
+			}
+			if = { limit = { scope:bp_trd = yes } add_to_variable_map = { name = bp_ord_trd key = scope:bp_ord_g value = scope:bp_ord_g } }
+			if = { limit = { scope:bp_full = yes } add_to_variable_map = { name = bp_ord_full key = scope:bp_ord_g value = scope:bp_ord_g } }
+			if = { limit = { scope:bp_spare = yes } add_to_variable_map = { name = bp_ord_spare key = scope:bp_ord_g value = scope:bp_ord_g } }
+			if = { limit = { scope:bp_big = yes } add_to_variable_map = { name = bp_ord_big key = scope:bp_ord_g value = scope:bp_ord_g } }
+			if = { limit = { scope:bp_pct = yes } add_to_variable_map = { name = bp_ord_pct key = scope:bp_ord_g value = scope:bp_ord_g } }
+			if = { limit = { scope:bp_pct = yes scope:bp_rest = yes } add_to_variable_map = { name = bp_ord_pctm key = scope:bp_ord_g value = scope:bp_ord_g } }
+			if = { limit = { scope:bp_over = yes } add_to_variable_map = { name = bp_ord_over key = scope:bp_ord_g value = scope:bp_ord_g } }
+		}
+		# #81: the same for a one-goods export order (bp_ox_*).
+		if = {
+			limit = { bp_ord_own_shape = { S = bp_ox_single } scope:bp_imp_b = no }
+			bp_order_xnote_goods = yes
+			if = {
+				limit = { bp_ord_one_shape = yes NOT = { bp_map_has_key = { MAP = bp_ox_single KEY = scope:bp_ord_g } } }
+				bp_order_own_xclear = yes
+			}
+			if = { limit = { scope:bp_trd = yes } add_to_variable_map = { name = bp_ox_trd key = scope:bp_ord_g value = scope:bp_ord_g } }
+			if = { limit = { scope:bp_full = yes } add_to_variable_map = { name = bp_ox_full key = scope:bp_ord_g value = scope:bp_ord_g } }
+			if = { limit = { scope:bp_spare = yes } add_to_variable_map = { name = bp_ox_spare key = scope:bp_ord_g value = scope:bp_ord_g } }
+			if = { limit = { scope:bp_big = yes } add_to_variable_map = { name = bp_ox_big key = scope:bp_ord_g value = scope:bp_ord_g } }
+			if = { limit = { scope:bp_pct = yes } add_to_variable_map = { name = bp_ox_pct key = scope:bp_ord_g value = scope:bp_ord_g } }
+			if = { limit = { scope:bp_pct = yes scope:bp_rest = yes } add_to_variable_map = { name = bp_ox_pctm key = scope:bp_ord_g value = scope:bp_ord_g } }
+			if = { limit = { scope:bp_over = yes } add_to_variable_map = { name = bp_ox_over key = scope:bp_ord_g value = scope:bp_ord_g } }
+			if = { limit = { scope:bp_gt1 = yes } add_to_variable_map = { name = bp_ox_gt1 key = scope:bp_ord_g value = scope:bp_ord_g } }
+			# The MOD's floor (consult 2026-12-13, Fable and Codex): the order's actual profit per capacity below
+			# bp_api_order_xfloor (compared in the window, bp_low), only when it has trades (0 is read without trades,
+			# GD-18).
+			if = {
+				limit = { scope:bp_trd = yes scope:bp_low = yes }
+				add_to_variable_map = { name = bp_ox_low key = scope:bp_ord_g value = scope:bp_ord_g }
+			}
+		}
+		# Every one-goods order counts, also next to one with the MOD's settings (review 55): after the two above, which ask
+		# whether one of those came before.
+		if = {
+			limit = { scope:bp_solo = yes scope:bp_imp_b = yes }
+			bp_order_own_note = { S = bp_ord_single SB = bp_ord_twice A = bp_ord_alone AB = bp_ord_alone2 }
+		}
+		else_if = {
+			limit = { scope:bp_solo = yes }
+			bp_order_own_note = { S = bp_ox_single SB = bp_ox_twice A = bp_ox_alone AB = bp_ox_alone2 }
+		}
+	}
+}
+
+# Root: the market's center location; scope:bp_ord_g = goods. One goods of an order of the player's is the MOD's to work on
+# (bp_api_order_adopt); scope:bp_imp_b = it is imported. The window counts these: an order of several goods goes only when it is all of them.
+bp_ord_is_cov = {
+	saved_scopes = { bp_ord_pc bp_ord_g bp_imp_b }
+	is_shown = {
+		OR = {
+			AND = { scope:bp_imp_b = yes bp_ord_takes = { C = bp_ord_pc } }
+			AND = { scope:bp_imp_b = no bp_ox_takes = { C = bp_ord_pc } }
+		}
+	}
+}
+# One covered goods of an order of several goods; scope:bp_whole = the others are covered too.
+bp_ord_rec_w = {
+	saved_scopes = { bp_ord_pc bp_ord_g bp_imp_b bp_whole bp_d bp_s bp_imp bp_xd bp_stock }
+	effect = {
+		if = {
+			limit = { scope:bp_whole = no }
+			bp_order_own_mark = { M = bp_ord_part }
+		}
+		else_if = {
+			limit = { scope:bp_imp_b = yes }
+			bp_order_note_taken = yes
+			bp_order_note_goods = yes
+			bp_order_own_mark = { M = bp_ord_many }
+		}
+		else = {
+			bp_order_xnote_goods = yes
+			bp_order_own_mark = { M = bp_ox_many }
+		}
+	}
+}
+# The orders of several goods the round lets go (bp_order_decide_goods); the window asks again whether all is covered.
+bp_ord_is_split = {
+	is_shown = { exists = var:bp_ord_split }
+}
+
+# Root: the market's center location; scope:bp_ord_g = goods. A quick import suggestion that can be created.
+# #81 (#73-4): the market's row ran this round (the window read the market), whether or not any goods was listed.
+bp_ord_rec_m = {
+	effect = { set_variable = bp_ord_rm }
+}
+# After the round acted (reviews 55, 56). Only what the window says from bp_ord_look on counts: a call it kept from an
+# earlier month ends as soon as its widget shows, which is before the cancel went out (GG-104).
+bp_ord_look = {
+	effect = {
+		if = {
+			limit = { has_variable_list = bp_ord_mk }
+			every_in_list = { variable = bp_ord_mk bp_order_look_again = yes }
+		}
+	}
+}
+# Root of these: the market's center location. The market's row ran again.
+bp_ord_rec_la = {
+	effect = { if = { limit = { exists = var:bp_ord_looking } set_variable = bp_ord_la } }
+}
+# What the look tells: an order the round cancelled is still there: a one-goods order of the goods, or, when orders of both kinds stood there, one
+# with the MOD's settings (the window cancels only that one then).
+bp_ord_is_left = {
+	saved_scopes = { bp_ord_g bp_one bp_one_arm bp_solo bp_imp_b }
+	is_shown = {
+		scope:bp_solo = yes
+		scope:bp_imp_b = yes
+		OR = {
+			AND = {
+				bp_map_has_key = { MAP = bp_ord_mine KEY = scope:bp_ord_g }
+				bp_map_has_key = { MAP = bp_ord_do_cancel KEY = scope:bp_ord_g }
+				OR = {
+					bp_ord_one_shape = yes
+					NOT = { bp_map_has_key = { MAP = bp_ord_single KEY = scope:bp_ord_g } }
+					NOT = { bp_map_has_key = { MAP = bp_ord_alone KEY = scope:bp_ord_g } }
+				}
+			}
+			# #350: the share of the capacity it was told to give up is gone.
+			AND = { bp_ord_one_shape = yes bp_map_has_key = { MAP = bp_ord_back KEY = scope:bp_ord_g } }
+		}
+	}
+}
+bp_ord_is_xleft = {
+	saved_scopes = { bp_ord_g bp_one bp_one_arm bp_solo bp_imp_b }
+	is_shown = {
+		scope:bp_solo = yes
+		scope:bp_imp_b = no
+		OR = {
+			AND = {
+				bp_map_has_key = { MAP = bp_ox_mine KEY = scope:bp_ord_g }
+				bp_map_has_key = { MAP = bp_ox_do_cancel KEY = scope:bp_ord_g }
+				OR = {
+					bp_ord_one_shape = yes
+					NOT = { bp_map_has_key = { MAP = bp_ox_single KEY = scope:bp_ord_g } }
+					NOT = { bp_map_has_key = { MAP = bp_ox_alone KEY = scope:bp_ord_g } }
+				}
+			}
+			# #350: the share of the capacity it was told to give up is gone.
+			AND = { bp_ord_one_shape = yes bp_map_has_key = { MAP = bp_ox_back KEY = scope:bp_ord_g } }
+		}
+	}
+}
+bp_ord_rec_left = {
+	saved_scopes = { bp_ord_g }
+	effect = {
+		if = {
+			limit = { exists = var:bp_ord_looking bp_map_has_key = { MAP = bp_ord_do_cancel KEY = scope:bp_ord_g } }
+			bp_order_own_mark = { M = bp_ord_left }
+		}
+		else_if = {
+			limit = { exists = var:bp_ord_looking }
+			bp_order_own_drop = { M = bp_ord_alt }
+			bp_order_own_drop = { M = bp_ord_back }
+		}
+	}
+}
+bp_ord_rec_xleft = {
+	saved_scopes = { bp_ord_g }
+	effect = {
+		if = {
+			limit = { exists = var:bp_ord_looking bp_map_has_key = { MAP = bp_ox_do_cancel KEY = scope:bp_ord_g } }
+			bp_order_own_mark = { M = bp_ox_left }
+		}
+		else_if = {
+			limit = { exists = var:bp_ord_looking }
+			bp_order_own_drop = { M = bp_ox_alt }
+			bp_order_own_drop = { M = bp_ox_back }
+		}
+	}
+}
+# The window sent more or less capacity: once is enough. What was raised is kept for bp_order_push_check (bp_ord_sent).
+bp_ord_did = {
+	saved_scopes = { bp_ord_g }
+	effect = {
+		if = { limit = { bp_map_has_key = { MAP = bp_ord_do_inc KEY = scope:bp_ord_g } } bp_order_own_mark = { M = bp_ord_sent } }
+		bp_order_own_drop = { M = bp_ord_do_inc }
+		bp_order_own_drop = { M = bp_ord_do_dec }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_ord_do_abs KEY = scope:bp_ord_g } bp_map_has_key = { MAP = bp_ord_pctm KEY = scope:bp_ord_g } }
+			bp_order_own_mark = { M = bp_ord_back }
+		}
+		bp_order_own_drop = { M = bp_ord_do_abs }
+		bp_order_own_drop = { M = bp_ord_do_cut }
+	}
+}
+bp_ord_xdid = {
+	saved_scopes = { bp_ord_g }
+	effect = {
+		if = { limit = { bp_map_has_key = { MAP = bp_ox_do_inc KEY = scope:bp_ord_g } } bp_order_own_mark = { M = bp_ox_sent } }
+		bp_order_own_drop = { M = bp_ox_do_inc }
+		bp_order_own_drop = { M = bp_ox_do_dec }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_ox_do_abs KEY = scope:bp_ord_g } bp_map_has_key = { MAP = bp_ox_pctm KEY = scope:bp_ord_g } }
+			bp_order_own_mark = { M = bp_ox_back }
+		}
+		bp_order_own_drop = { M = bp_ox_do_abs }
+		bp_order_own_drop = { M = bp_ox_do_cut }
+	}
+}
+bp_ord_rec_s = {
+	saved_scopes = { bp_ord_pc bp_ord_g bp_d bp_s bp_imp bp_stock }
+	effect = {
+		bp_order_note_goods = yes
+		add_to_variable_map = { name = bp_ord_sug key = scope:bp_ord_g value = scope:bp_ord_g }
+	}
+}
+
+# #81: a quick export suggestion that can be created (read only with bp_api_order_export). #355: the switch is the player
+# country's (scope:bp_ord_pc), not the centre owner's, who may be another country.
+bp_ord_rec_xs = {
+	saved_scopes = { bp_ord_pc bp_ord_g bp_d bp_s bp_imp bp_xd bp_stock }
+	effect = {
+		if = {
+			limit = { scope:bp_ord_pc = { exists = var:bp_api_order_export var:bp_api_order_export = 1 } }
+			bp_order_xnote_goods = yes
+			add_to_variable_map = { name = bp_ox_sug key = scope:bp_ord_g value = scope:bp_ord_g }
+		}
+	}
+}
+bp_ord_x_on = {
+	is_shown = { exists = var:bp_api_order_export var:bp_api_order_export = 1 }
+}
+
+# #95 (independent read of review 3's C #7): once a round. A window shown again after the decision reads again
+# (bp_order_reread cleared the reads and with them the actions the decision chose); a second decision in the same
+# round moved the "two rounds running" marks twice in one month. The round then ends without acting and the next
+# round decides again.
+bp_ord_decide = {
+	effect = {
+		if = {
+			limit = { NOT = { exists = var:bp_ord_decided } }
+			set_variable = { name = bp_ord_decided value = 1 days = 40 }
+			bp_order_decide = yes
+		}
+		else_if = {
+			limit = { exists = var:bp_debug }
+			debug_log = "BP|order_redo|[GetDateString]"
+		}
+	}
+}
+
+bp_ord_finish = {
+	effect = { if = { limit = { exists = var:bp_ord_pending } bp_order_finish = yes } }
+}
+# Something the round told to go is still seen: the window looks again (bp_order_finish).
+bp_ord_relook_gate = {
+	is_shown = { exists = var:bp_ord_pending exists = var:bp_ord_relook }
+}
+# The end of a look that is no longer wanted (the round started over) ends nothing (review 62).
+bp_ord_relooked = {
+	effect = { if = { limit = { exists = var:bp_ord_pending exists = var:bp_ord_relook } bp_order_finish = yes } }
+}
+
+# A round its window did not see begin (it was staged in the moment the last one ended) is staged again as well.
+bp_ord_lost_gate = {
+	is_shown = { exists = var:bp_ord_pending NOT = { exists = var:bp_ord_begun } }
+	effect = {
+		if = {
+			limit = { exists = var:bp_ord_pending NOT = { exists = var:bp_ord_begun } }
+			remove_variable = bp_ord_pending
+			set_variable = { name = bp_ord_again value = 1 days = 30 }
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|order_restart|[GetDateString]" }
+		}
+	}
+}
+
+# A round that read nothing (T83, T84: read 0 in every month the game ran at full speed, the lists not yet built
+# when the read fired) is staged again shortly, up to 3 times a month (bp_order_finish sets bp_ord_again).
+bp_ord_again_gate = {
+	is_shown = { exists = var:bp_ord_again NOT = { exists = var:bp_ord_pending } }
+}
+bp_ord_restage = {
+	effect = {
+		bp_drop_setting = { V = bp_ord_again }
+		bp_order_stage = yes
+	}
+}
+
+# Root: the market's center location; scope:bp_ord_g = goods. Shown for the goods whose action this round is 1 create, 2 increase, 3 decrease or 4 cancel.
+bp_ord_is_create = {
+	saved_scopes = { bp_ord_g }
+	is_shown = { bp_map_has_key = { MAP = bp_ord_do_create KEY = scope:bp_ord_g } }
+}
+bp_ord_is_inc = {
+	saved_scopes = { bp_ord_g bp_one bp_one_arm bp_solo bp_imp_b }
+	is_shown = { bp_ord_own_shape = { S = bp_ord_single } scope:bp_imp_b = yes bp_map_has_key = { MAP = bp_ord_do_inc KEY = scope:bp_ord_g } }
+}
+bp_ord_is_dec = {
+	saved_scopes = { bp_ord_g bp_one bp_one_arm bp_solo bp_imp_b }
+	is_shown = { bp_ord_own_shape = { S = bp_ord_single } scope:bp_imp_b = yes bp_map_has_key = { MAP = bp_ord_do_dec KEY = scope:bp_ord_g } }
+}
+bp_ord_is_abs = {
+	saved_scopes = { bp_ord_g bp_one bp_one_arm bp_solo bp_imp_b }
+	is_shown = { bp_ord_own_shape = { S = bp_ord_single } scope:bp_imp_b = yes bp_map_has_key = { MAP = bp_ord_do_abs KEY = scope:bp_ord_g } }
+}
+bp_ord_is_cut = {
+	saved_scopes = { bp_ord_g bp_one bp_one_arm bp_solo bp_imp_b }
+	is_shown = { bp_ord_own_shape = { S = bp_ord_single } scope:bp_imp_b = yes bp_map_has_key = { MAP = bp_ord_do_cut KEY = scope:bp_ord_g } }
+}
+bp_ord_is_cancel = {
+	saved_scopes = { bp_ord_g bp_one bp_one_arm bp_solo bp_imp_b }
+	is_shown = {
+		scope:bp_imp_b = yes
+		OR = {
+			AND = { bp_ord_own_shape = { S = bp_ord_single } bp_map_has_key = { MAP = bp_ord_do_cancel KEY = scope:bp_ord_g } }
+			bp_ord_merged_away = { M = bp_ord_do_merge }
+		}
+	}
+}
+
+# #81: the same gates for the MOD's export orders (bp_ox_do_*).
+bp_ord_is_xcreate = {
+	saved_scopes = { bp_ord_g }
+	is_shown = { bp_map_has_key = { MAP = bp_ox_do_create KEY = scope:bp_ord_g } }
+}
+bp_ord_is_xinc = {
+	saved_scopes = { bp_ord_g bp_one bp_one_arm bp_solo bp_imp_b }
+	is_shown = { bp_ord_own_shape = { S = bp_ox_single } scope:bp_imp_b = no bp_map_has_key = { MAP = bp_ox_do_inc KEY = scope:bp_ord_g } }
+}
+bp_ord_is_xdec = {
+	saved_scopes = { bp_ord_g bp_one bp_one_arm bp_solo bp_imp_b }
+	is_shown = { bp_ord_own_shape = { S = bp_ox_single } scope:bp_imp_b = no bp_map_has_key = { MAP = bp_ox_do_dec KEY = scope:bp_ord_g } }
+}
+bp_ord_is_xabs = {
+	saved_scopes = { bp_ord_g bp_one bp_one_arm bp_solo bp_imp_b }
+	is_shown = { bp_ord_own_shape = { S = bp_ox_single } scope:bp_imp_b = no bp_map_has_key = { MAP = bp_ox_do_abs KEY = scope:bp_ord_g } }
+}
+bp_ord_is_xcut = {
+	saved_scopes = { bp_ord_g bp_one bp_one_arm bp_solo bp_imp_b }
+	is_shown = { bp_ord_own_shape = { S = bp_ox_single } scope:bp_imp_b = no bp_map_has_key = { MAP = bp_ox_do_cut KEY = scope:bp_ord_g } }
+}
+bp_ord_is_xcancel = {
+	saved_scopes = { bp_ord_g bp_one bp_one_arm bp_solo bp_imp_b }
+	is_shown = {
+		scope:bp_imp_b = no
+		OR = {
+			AND = { bp_ord_own_shape = { S = bp_ox_single } bp_map_has_key = { MAP = bp_ox_do_cancel KEY = scope:bp_ord_g } }
+			bp_ord_merged_away = { M = bp_ox_do_merge }
+		}
+	}
+}

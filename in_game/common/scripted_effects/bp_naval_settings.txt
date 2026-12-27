@@ -1,0 +1,303 @@
+﻿# Player controls for one country. An immediate recalculation has no spending or command side effects.
+# Fleet. Only a player's explicit delegation or a verified MOD-created detachment can enter.
+bp_nv_delegate_fleet = {
+	save_scope_as = bp_nv_exact
+	owner = { save_scope_as = bp_nv_principal }
+	set_variable = { name = bp_nv_lent value = scope:bp_nv_principal }
+	set_variable = { name = bp_nv_delegated_unit value = scope:bp_nv_exact }
+}
+bp_nv_drop_fleet = {
+	bp_drop_setting = { V = bp_nv_astray }
+	bp_drop_setting = { V = bp_nvp_next_post }
+	bp_drop_setting = { V = bp_nv_manual_live }
+	bp_nvp_owe = yes
+	bp_drop_setting = { V = bp_nv_lent }
+	bp_drop_setting = { V = bp_nv_delegated_unit }
+	# Of older saves: bp_nvp_paused and bp_nvp_paused_new.
+	bp_drop_setting = { V = bp_nvp_paused }
+	bp_nv_undock = yes
+	bp_drop_setting = { V = bp_nv_dock_failed }
+	bp_nv_refit_rest_end = yes
+	bp_nv_home_accept = yes
+	bp_drop_setting = { V = bp_nv_move_target }
+	bp_drop_setting = { V = bp_nvs_go_on }
+	bp_drop_setting = { V = bp_nv_dock_ask }
+	bp_nv_forget_out = yes
+	bp_drop_setting = { V = bp_nv_weak_crew }
+	bp_drop_setting = { V = bp_ad_seen }
+	bp_drop_setting = { V = bp_ad_tried }
+	bp_admiral_drop_old = yes
+	# The player took it back: what the MOD's split brings out of it is the player's too.
+	bp_nvs_unmark = yes
+	bp_drop_setting = { V = bp_nvp_paused_new }
+	bp_drop_setting = { V = bp_nvp_sent_key }
+	bp_drop_setting = { V = bp_nvp_sent_sea }
+}
+bp_nv_clear_orders = {
+	# The permission to build and the prepared rows outlast a war.
+	bp_nvo_hold = yes
+	bp_drop_setting = { V = bp_nvi_check }
+	# The visit asked for on loading or by a switch is gone with it: the first one of peace is an ordinary one (#267).
+	bp_drop_setting = { V = bp_nvi_asked }
+	bp_drop_setting = { V = bp_nvi_waited }
+	bp_drop_setting = { V = bp_nvp_move_due }
+	# The fleet called to the next sea is chosen again in peace (review 13, Fable B-2).
+	bp_drop_setting = { V = bp_nvi_mover }
+	bp_drop_setting = { V = bp_nvi_mover_sea }
+	every_navy = { limit = { exists = var:bp_nvs_go_on } bp_drop_setting = { V = bp_nvs_go_on } }
+	# The fleets come off their patrols. Look again in the first month of peace, not at the next date.
+	if = {
+		limit = { exists = var:bp_nvr_next }
+		bp_nvr_soon = yes
+	}
+	bp_nvp_return_all = yes
+	# A native split can have changed the roster before its GUI callback runs.
+	# Keep the witness for the outstanding confirmation, but never issue a new split.
+	if = {
+		limit = { exists = var:bp_nvs_parent }
+		set_variable = { name = bp_nvs_halted value = 1 days = 28 }
+		if = {
+			limit = {
+				NOT = { exists = var:bp_nvs_sent }
+				exists = var:bp_nvs_ship exists = var:bp_nvs_size
+				var:bp_nvs_parent = {
+					owner ?= root
+					num_subunits < root.var:bp_nvs_size
+					NOT = { any_sub_unit = { this = root.var:bp_nvs_ship } }
+				}
+			}
+			# Only acknowledge the already observed departure. The full child
+			# roster, port, exact hull and former size still have to match.
+			set_variable = { name = bp_nvs_sent value = 1 days = 24 }
+		}
+	}
+	bp_nv_yard_clear = yes
+	bp_nv_refit_clear = yes
+	bp_nv_forget_duty = yes
+}
+bp_nv_stop = {
+	bp_nvr_reset = yes
+	bp_nv_clear_orders = yes
+	bp_nvo_disarm = yes
+	bp_nvs_clear = yes
+	bp_drop_setting = { V = bp_nvs_adopted }
+	# Include children confirmed after a mid-month split, even during war. The whole MOD switched off keeps the fleets the
+	# player gave it, as it keeps every other setting (review 13, Antigravity B-3).
+	every_navy = {
+		limit = { owner ?= root }
+		if = { limit = { NOT = { root = { exists = var:bp_nv_keep_lent } } } bp_nv_drop_fleet = yes }
+		bp_drop_setting = { V = bp_nv_proposed }
+	}
+	bp_nvo_reconcile_order = yes
+	clear_variable_list = bp_nv_ports
+	clear_variable_list = bp_nv_works
+	if = { limit = { NOT = { exists = var:bp_nv_keep_lent } } clear_variable_list = bp_nv_hulls }
+	clear_variable_list = bp_nv_fleets
+	clear_variable_list = bp_nv_seas
+	clear_variable_list = bp_nv_zones
+	clear_variable_list = bp_nv_ranked
+	bp_drop_setting = { V = bp_nv_count }
+	bp_drop_setting = { V = bp_nvp_wait }
+	bp_drop_setting = { V = bp_nvp_lists }
+	bp_drop_setting = { V = bp_nvp_read_ok }
+	bp_drop_setting = { V = bp_nvp_half_read }
+	bp_drop_setting = { V = bp_nvp_skipped }
+	bp_nvr_save_works = yes
+}
+bp_nv_drop_settings = {
+	bp_drop_setting = { V = bp_nv_allow_galley }
+	bp_drop_setting = { V = bp_nv_prev_light }
+	bp_drop_setting = { V = bp_nv_prev_galley }
+	bp_drop_setting = { V = bp_nv_prev_heavy }
+	bp_drop_setting = { V = bp_nv_periodic }
+	bp_drop_setting = { V = bp_nv_periodic_set }
+	bp_drop_setting = { V = bp_nv_monthly }
+	bp_drop_setting = { V = bp_nv_admirals }
+	bp_drop_setting = { V = bp_nv_crown_first }
+	bp_drop_setting = { V = bp_nv_ruler }
+	bp_drop_setting = { V = bp_nv_heir }
+	bp_drop_setting = { V = bp_nv_adm_gap }
+	bp_nv_stop = yes
+	bp_drop_setting = { V = bp_api_navy_enabled }
+	bp_drop_setting = { V = bp_nv_goal }
+	bp_drop_setting = { V = bp_nv_crew_budget }
+	bp_drop_setting = { V = bp_nv_maint }
+	bp_drop_setting = { V = bp_nv_sailors }
+	bp_drop_setting = { V = bp_nv_weak }
+	bp_drop_setting = { V = bp_nv_w_light }
+	bp_drop_setting = { V = bp_nv_w_galley }
+	bp_drop_setting = { V = bp_nv_w_heavy }
+	bp_drop_setting = { V = bp_nv_trade_off }
+	bp_drop_setting = { V = bp_nv_foreign }
+	bp_drop_setting = { V = bp_nv_upgrade }
+	bp_drop_setting = { V = bp_nv_improve_ports }
+	bp_drop_setting = { V = bp_nv_patrol }
+	bp_drop_setting = { V = bp_nv_ships }
+}
+bp_nv_switch = {
+	if = {
+		limit = { exists = var:bp_api_navy_enabled }
+		remove_variable = bp_api_navy_enabled
+		# A page that was on already has the player's choice.
+		set_variable = { name = bp_nv_periodic_set value = 1 }
+		bp_nv_stop = yes
+	}
+	else = {
+		set_variable = { name = bp_api_navy_enabled value = 1 }
+		# The first time, look at the patrols once a year. After that the player's choice stays.
+		if = {
+			limit = { NOT = { exists = var:bp_nv_periodic_set } }
+			set_variable = { name = bp_nv_periodic_set value = 1 }
+			set_variable = { name = bp_nv_periodic value = 1 }
+		}
+		bp_nvr_schedule = yes
+		if = { limit = { bp_api_is_active = yes } bp_nv_plan = yes }
+	}
+	bp_engine_handover = yes
+}
+
+bp_nv_change_area = {
+	if = {
+		limit = { has_variable_list = bp_nv_ranked is_target_in_variable_list = { name = bp_nv_ranked target = scope:bp_l } }
+		if = {
+			limit = { has_variable_list = $LIST$ is_target_in_variable_list = { name = $LIST$ target = scope:bp_l } }
+			remove_list_variable = { name = $LIST$ target = scope:bp_l }
+		}
+		else = {
+			if = {
+				limit = { has_variable_list = $OTHER$ is_target_in_variable_list = { name = $OTHER$ target = scope:bp_l } }
+				remove_list_variable = { name = $OTHER$ target = scope:bp_l }
+			}
+			add_to_variable_list = { name = $LIST$ target = scope:bp_l }
+			# Explicit priority changes start a fresh turn for this destination.
+			scope:bp_l = { bp_drop_setting = { V = bp_nvp_attempt } bp_drop_setting = { V = bp_nvp_sea_rest } bp_drop_setting = { V = bp_nv_sea_fails } bp_drop_setting = { V = bp_nvi_closed_sea } bp_drop_setting = { V = bp_nvp_crowded } }
+		}
+	}
+}
+
+bp_nv_lend = {
+	if = {
+		limit = { exists = var:bp_api_navy_enabled has_variable_list = bp_nv_fleets is_target_in_variable_list = { name = bp_nv_fleets target = scope:bp_u } scope:bp_u = { is_navy = yes owner ?= root } }
+		if = {
+			limit = { scope:bp_u = { bp_nv_fleet_lent = yes } }
+			if = { limit = { exists = var:bp_nvo_ready var:bp_nvo_host ?= scope:bp_u } bp_nvo_disarm = yes }
+			bp_nvp_return_one = yes
+			save_scope_as = bp_nv_c
+			scope:bp_u = {
+				every_sub_unit = {
+					save_scope_as = bp_nv_hull
+					scope:bp_nv_c = {
+						if = {
+							limit = { has_variable_list = bp_nv_hulls is_target_in_variable_list = { name = bp_nv_hulls target = scope:bp_nv_hull } }
+							remove_list_variable = { name = bp_nv_hulls target = scope:bp_nv_hull }
+						}
+					}
+				}
+				bp_nv_drop_fleet = yes
+			}
+		}
+		else_if = {
+			limit = { scope:bp_u = { bp_nv_transport_free = yes } }
+			save_scope_as = bp_nv_c
+			scope:bp_u = { bp_nv_delegate_fleet = yes bp_nv_note_hulls = yes }
+		}
+		if = { limit = { exists = var:bp_nv_refit_fleet var:bp_nv_refit_fleet = scope:bp_u } bp_nv_refit_clear = yes }
+		if = { limit = { bp_api_is_active = yes } bp_nv_plan = yes }
+	}
+}
+
+# A positive weight selects a class. Remember the last mix when a class is unchecked.
+bp_nv_toggle_weight = {
+	if = {
+		limit = { exists = var:$W$ var:$W$ > 0 }
+		set_variable = { name = $LAST$ value = var:$W$ }
+		set_variable = { name = $W$ value = 0 }
+	}
+	else_if = {
+		limit = { exists = var:$LAST$ var:$LAST$ > 0 }
+		set_variable = { name = $W$ value = var:$LAST$ }
+	}
+	else = { set_variable = { name = $W$ value = 100 } }
+	bp_nv_refresh_mix = yes
+}
+bp_nv_refresh_mix = {
+	bp_drop_setting = { V = bp_nvo_due }
+	bp_drop_setting = { V = bp_nvo_send }
+	if = {
+		limit = { bp_api_is_active = yes exists = var:bp_api_navy_enabled }
+		save_scope_as = bp_nv_c
+		bp_nv_designs = yes
+		if = { limit = { exists = var:bp_nv_count } bp_nv_yard_preview = yes }
+	}
+}
+
+# A demand change ends the purchase under way. The new need takes effect with the next monthly review.
+bp_nv_change_demand = {
+	bp_drop_setting = { V = bp_nvo_due }
+	bp_drop_setting = { V = bp_nvo_send }
+	bp_drop_setting = { V = bp_nvo_last_wanted }
+	bp_drop_setting = { V = bp_nvo_month_cap }
+	if = { limit = { bp_nv_peace = yes } bp_nv_preview = yes }
+}
+
+# Country. The switch "build ships". It can always be pressed. While it is on the game's own ship building is off, as
+# every other system the MOD runs (bp_suppress_engine_construction), and it comes back when the switch goes off.
+bp_nv_switch_ships = {
+	if = {
+		limit = { exists = var:bp_nv_ships }
+		remove_variable = bp_nv_ships
+		bp_nvo_disarm = yes
+	}
+	else = {
+		set_variable = { name = bp_nv_ships value = 1 }
+	}
+	bp_engine_handover = yes
+	if = { limit = { bp_api_is_active = yes exists = var:bp_api_navy_enabled } bp_nv_plan = yes }
+	else = { bp_nv_ships_status = yes }
+}
+
+bp_nv_budget_changed = {
+	set_variable = { name = bp_nv_reserve_dirty value = 1 }
+	bp_drop_setting = { V = bp_nv_refit_due }
+	bp_drop_setting = { V = bp_nvo_fallback }
+	bp_drop_setting = { V = bp_nvo_due }
+	if = { limit = { NOT = { exists = var:bp_nv_do_upgrade } } bp_nv_refit_clear = yes }
+}
+
+# Compare inside each slot's format guards. No mutation of the player's lists here.
+bp_nv_compare_option = {
+	if = {
+		limit = {
+			OR = {
+				AND = { exists = var:$BEFORE$ NOT = { var:$BEFORE$ ?= var:$AFTER$ } }
+				AND = { exists = var:$AFTER$ NOT = { exists = var:$BEFORE$ } }
+			}
+		}
+		set_local_variable = { name = bp_nv_changed_slot value = 1 }
+	}
+}
+bp_nv_compare_places = {
+	if = {
+		limit = {
+			OR = {
+				AND = {
+					has_variable_list = $BEFORE$
+					any_in_list = {
+						variable = $BEFORE$
+						save_temporary_scope_as = bp_nv_slot_place
+						scope:bp_cs_c = { NOT = { AND = { has_variable_list = $AFTER$ is_target_in_variable_list = { name = $AFTER$ target = scope:bp_nv_slot_place } } } }
+					}
+				}
+				AND = {
+					has_variable_list = $AFTER$
+					any_in_list = {
+						variable = $AFTER$
+						save_temporary_scope_as = bp_nv_slot_place
+						scope:bp_cs_c = { NOT = { AND = { has_variable_list = $BEFORE$ is_target_in_variable_list = { name = $BEFORE$ target = scope:bp_nv_slot_place } } } }
+					}
+				}
+			}
+		}
+		set_local_variable = { name = bp_nv_changed_slot value = 1 }
+	}
+}

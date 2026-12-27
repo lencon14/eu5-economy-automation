@@ -1,0 +1,256 @@
+﻿# #382: what a building type is for. The effects are read from the game (bp_effects_read.txt): another mod may add a school or change what a hospital
+# does. Until the first answer is there (bp_fx_have), the written lists of the unchanged game (bp_generated_public.txt) answer; the reading keeps their
+# answer for every type whose effects are still the ones they were written for. Scope: a building type; C the player country, which holds the lists.
+
+# The answer for this type comes from what was read, not from the written lists.
+bp_role_read = {
+	save_temporary_scope_as = bp_ro_t
+	$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_read is_target_in_variable_list = { name = bp_fx_read target = scope:bp_ro_t } }
+}
+
+# The country has a place for it: a type of another mod with rules no place meets would take a share of every month's readings.
+bp_role_has_place = {
+	save_temporary_scope_as = bp_rp_t
+	OR = {
+		NOT = { bp_role_read = { C = $C$ } }
+		$C$ = { any_owned_location = { bp_place_takes_type = { T = scope:bp_rp_t C = $C$ } } }
+	}
+}
+
+# A public building the MOD may build: no goods, for the country itself.
+bp_role_no_goods = {
+	save_temporary_scope_as = bp_ro_t
+	OR = {
+		AND = { $C$ = { NOT = { exists = var:bp_fx_have } } bp_public_type_no_goods = yes }
+		$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_open is_target_in_variable_list = { name = bp_fx_open target = scope:bp_ro_t } }
+	}
+}
+
+# Never built by the public steps, whatever the player permits.
+bp_role_excluded = {
+	save_temporary_scope_as = bp_ro_t
+	OR = {
+		AND = { $C$ = { NOT = { exists = var:bp_fx_have } } bp_public_type_excluded = yes }
+		$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_closed is_target_in_variable_list = { name = bp_fx_closed target = scope:bp_ro_t } }
+	}
+}
+
+# Its place learns faster, or further.
+bp_role_education = {
+	save_temporary_scope_as = bp_ro_t
+	OR = {
+		AND = { $C$ = { NOT = { exists = var:bp_fx_have } } bp_public_type_education = yes }
+		$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_edu is_target_in_variable_list = { name = bp_fx_edu target = scope:bp_ro_t } }
+	}
+}
+
+# More food is made in its place.
+bp_role_food_production = {
+	save_temporary_scope_as = bp_ro_t
+	OR = {
+		AND = { $C$ = { NOT = { exists = var:bp_fx_have } } bp_public_type_food_production = yes }
+		$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_food is_target_in_variable_list = { name = bp_fx_food target = scope:bp_ro_t } }
+	}
+}
+
+# Room for food.
+bp_role_storage = {
+	save_temporary_scope_as = bp_ro_t
+	OR = {
+		AND = { $C$ = { NOT = { exists = var:bp_fx_have } } bp_public_type_storage = yes }
+		$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_store is_target_in_variable_list = { name = bp_fx_store target = scope:bp_ro_t } }
+	}
+}
+
+# Fewer die of diseases, or people live longer.
+bp_role_health = {
+	save_temporary_scope_as = bp_ro_t
+	OR = {
+		AND = { $C$ = { NOT = { exists = var:bp_fx_have } } bp_public_type_health = yes }
+		$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_health is_target_in_variable_list = { name = bp_fx_health target = scope:bp_ro_t } }
+	}
+}
+
+# People live longer.
+bp_role_life = {
+	save_temporary_scope_as = bp_ro_t
+	OR = {
+		AND = { $C$ = { NOT = { exists = var:bp_fx_have } } bp_public_type_life = yes }
+		$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_life is_target_in_variable_list = { name = bp_fx_life target = scope:bp_ro_t } }
+	}
+}
+
+# Health at the price of unrest: only during a disease.
+bp_role_pest = {
+	save_temporary_scope_as = bp_ro_t
+	OR = {
+		AND = { $C$ = { NOT = { exists = var:bp_fx_have } } bp_public_type_pest = yes }
+		$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_pest is_target_in_variable_list = { name = bp_fx_pest target = scope:bp_ro_t } }
+	}
+}
+
+# Pops of other religions convert faster.
+bp_role_faith = {
+	save_temporary_scope_as = bp_ro_t
+	OR = {
+		AND = { $C$ = { NOT = { exists = var:bp_fx_have } } bp_public_type_faith = yes }
+		$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_faith is_target_in_variable_list = { name = bp_fx_faith target = scope:bp_ro_t } }
+	}
+}
+
+# A fort.
+bp_role_fort = {
+	save_temporary_scope_as = bp_ro_t
+	OR = {
+		AND = { $C$ = { NOT = { exists = var:bp_fx_have } } bp_public_type_fort = yes }
+		$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_fort is_target_in_variable_list = { name = bp_fx_fort target = scope:bp_ro_t } }
+	}
+}
+
+# More maritime presence for its port: a type of another mod. The game's own are written by name (bp_nv_shore_type).
+bp_role_shore = {
+	save_temporary_scope_as = bp_ro_t
+	$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_shore is_target_in_variable_list = { name = bp_fx_shore target = scope:bp_ro_t } }
+}
+
+# More control for its place: a type of another mod. The game's own are written by name (bailiff, council halls), or wait for the player's permission.
+bp_role_control = {
+	save_temporary_scope_as = bp_ro_t
+	$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_control is_target_in_variable_list = { name = bp_fx_control target = scope:bp_ro_t } }
+}
+
+# The same, whichever step builds it: also one of an account (it teaches and raises control), a fort, or one of the game's own. None that makes goods.
+bp_role_lifts = {
+	save_temporary_scope_as = bp_ro_t
+	$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_lifts is_target_in_variable_list = { name = bp_fx_lifts target = scope:bp_ro_t } }
+}
+
+# More raw goods from the R.G.O. of its place, of whatever mod. Before the first reading the five written ones answer (bp_re_written_types).
+bp_role_boost = {
+	save_temporary_scope_as = bp_ro_t
+	$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_boost is_target_in_variable_list = { name = bp_fx_boost target = scope:bp_ro_t } }
+}
+
+# One of the five the MOD always knew (bp_generated_rgo_enhancement.txt; a test compares them).
+bp_re_type_written = {
+	OR = {
+		this = building_type:local_smelters
+		this = building_type:mercury_patio
+		this = building_type:pomor_outpost
+		this = building_type:sawmill
+		this = building_type:windmill
+	}
+}
+
+# A source of proximity and nothing else, from another mod: where one goes is a decision about the whole country, as with a governor.
+# One the player permitted before that was known stays permitted: that is the player's decision too.
+bp_role_by_hand = {
+	save_temporary_scope_as = bp_ro_t
+	$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_hand is_target_in_variable_list = { name = bp_fx_hand target = scope:bp_ro_t } }
+	NOT = { bp_role_permitted = { C = $C$ } }
+}
+
+# A bridge, a canal or a wharf that has lost what it is built for.
+bp_role_idle = {
+	save_temporary_scope_as = bp_ro_t
+	$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_idle is_target_in_variable_list = { name = bp_fx_idle target = scope:bp_ro_t } }
+}
+
+# The three works of the infrastructure step. One that has lost what it is built for is a public building like others: it waits for the player's permission.
+bp_role_infra = {
+	bp_public_type_infra = yes
+	NOT = { bp_role_idle = { C = $C$ } }
+}
+
+# The player has permitted it as a public building, and the public steps can build it: it is theirs.
+bp_role_permitted = {
+	save_temporary_scope_as = bp_rq_t
+	NOT = { bp_role_excluded = { C = $C$ } }
+	$C$ = { has_variable_list = bp_api_np_allowed is_target_in_variable_list = { name = bp_api_np_allowed target = scope:bp_rq_t } }
+}
+
+# Another step builds it now: no type has two.
+bp_role_elsewhere = {
+	OR = {
+		bp_role_permitted = { C = $C$ }
+		AND = { bp_role_shore = { C = $C$ } $C$ = { bp_nv_invest_ports = yes } }
+	}
+}
+
+# The control step or the R.G.O. step builds it by itself, so it needs no permission and its row in the window is that of any other type.
+bp_role_dedicated = {
+	OR = {
+		AND = { bp_role_control = { C = $C$ } $C$ = { exists = var:bp_api_control_enabled } }
+		AND = { bp_role_boost = { C = $C$ } $C$ = { exists = var:bp_api_rgo_enhance } }
+	}
+	NOT = { bp_role_permitted = { C = $C$ } }
+}
+
+# A building that makes goods and brings its place something besides (bp_op_use_read): LIST what was read (bp_fx_k_*), WRITTEN what the unchanged game
+# writes, for a type the window has not spoken for.
+bp_role_brings = {
+	save_temporary_scope_as = bp_ro_t
+	OR = {
+		$C$ = { has_variable_list = $LIST$ is_target_in_variable_list = { name = $LIST$ target = scope:bp_ro_t } }
+		AND = {
+			$WRITTEN$ = yes
+			$C$ = { NAND = { has_variable_list = bp_fx_k_told is_target_in_variable_list = { name = bp_fx_k_told target = scope:bp_ro_t } } }
+		}
+	}
+}
+
+# Scope: the player country; scope:bp_fx_t a type. Its row came: what was read of it holds, and not what is written for the unchanged game.
+bp_fx_type_seen = {
+	exists = var:bp_fx_have
+	NAND = { has_variable_list = bp_fx_unseen is_target_in_variable_list = { name = bp_fx_unseen target = scope:bp_fx_t } }
+}
+
+# Scope: the player country; scope:bp_fx_t a type. The goods it uses up were read, all of them.
+bp_basket_read = {
+	exists = var:bp_fx_have
+	bp_map_has_key = { MAP = bp_fx_ub KEY = scope:bp_fx_t }
+	bp_map_has_key = { MAP = bp_fx_mon KEY = scope:bp_fx_t }
+	NAND = { has_variable_list = bp_fx_basket_bad is_target_in_variable_list = { name = bp_fx_basket_bad target = scope:bp_fx_t } }
+}
+
+# Scope: a location. What its place needs, the same when a building is put up for it and when one is left standing for it (bp_op_use_read): the food of its
+# market lasts for less than half and grows less; the stores of its province are at least 90 % full, so more room is of use (GM-28).
+bp_place_hungry = { market = { market_food_percentage < 0.5 market_monthly_food_balance < 0 } }
+bp_place_stores_full = { province = { province_food_percentage >= 0.9 } }
+
+# Scope: a good. It is made into coins: how much the market wants of it says nothing.
+bp_good_is_coin = { OR = { this = goods:goods_gold this = goods:silver } }
+
+# Scope: a location, the centre of a market with a table (bp_link_build); scope:bp_op_g a good. Short there, or needed for something that is, or for what
+# cannot stand without it (#383): what makes it is not closed (bp_op_out_read, arm F).
+bp_op_good_wanted = {
+	OR = {
+		AND = { bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_op_g } "variable_map(bp_lk_short|scope:bp_op_g)" > 0 }
+		AND = { bp_map_has_key = { MAP = bp_lk_feed1 KEY = scope:bp_op_g } "variable_map(bp_lk_feed1|scope:bp_op_g)" > 0 }
+		AND = { has_variable_list = bp_fn_want is_target_in_variable_list = { name = bp_fn_want target = scope:bp_op_g } }
+	}
+}
+
+# Scope: the player country. Another mod has left the bailiff nothing that brings control: neither an amount nor a source of proximity was read.
+bp_bailiff_empty = {
+	exists = var:bp_fx_have
+	NAND = { has_variable_list = bp_fx_unseen is_target_in_variable_list = { name = bp_fx_unseen target = building_type:bailiff } }
+	# It stands at a rural settlement, where the general amount and the rural one add up (bp_control_amount): less of it, on balance, is nothing that brings it.
+	building_type:bailiff = { save_temporary_scope_as = bp_be_t }
+	NAND = {
+		bp_map_has_key = { MAP = bp_fxa_mc KEY = scope:bp_be_t }
+		bp_map_has_key = { MAP = bp_fxa_mr KEY = scope:bp_be_t }
+		"variable_map(bp_fxa_mc|scope:bp_be_t)" > { value = 0 subtract = "variable_map(bp_fxa_mr|scope:bp_be_t)" }
+	}
+	NAND = {
+		bp_map_has_key = { MAP = bp_fxa_mc KEY = scope:bp_be_t }
+		NOT = { bp_map_has_key = { MAP = bp_fxa_mr KEY = scope:bp_be_t } }
+		"variable_map(bp_fxa_mc|scope:bp_be_t)" > 0
+	}
+	NAND = {
+		bp_map_has_key = { MAP = bp_fxa_mr KEY = scope:bp_be_t }
+		NOT = { bp_map_has_key = { MAP = bp_fxa_mc KEY = scope:bp_be_t } }
+		"variable_map(bp_fxa_mr|scope:bp_be_t)" > 0
+	}
+	NAND = { bp_map_has_key = { MAP = bp_fxa_ps KEY = scope:bp_be_t } "variable_map(bp_fxa_ps|scope:bp_be_t)" > 0 }
+}

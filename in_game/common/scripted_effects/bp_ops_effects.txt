@@ -1,0 +1,1387 @@
+﻿# docs/operations-plan.md (#64): closing, reopening and subsidies by the MOD instead of the game's automation
+# (grand-design section 8). The scan chooses; subsidies are set here by script, closing and reopening run in the hidden
+# window (in_game/gui/bp_cycle.gui) and bp_op_settle keeps what really changed. Every own building in the MOD's hands is
+# judged by the same rules, whoever closed, opened or subsidised it. Two lists hold what the MOD itself did
+# (bp_op_sub_list, bp_op_closed): only that is undone when the hand goes off or the player leaves the building out.
+
+# Root: the player country, monthly after the #63 table (bp_link_build). Runs while the closing hand acts
+# (bp_ops_acting) or demolition is on; with the test variable bp_ops_record alone it only writes the record (the lines
+# need the debug log). For every own, open building with levels and no construction that is
+# losing money (building_profit < 0, recomputed when read, GI-23) or making nothing for lack of input
+# (building_profit 0 with is_lacking_goods; such a building shows 0, not a loss, GL-08), it records
+# the readings and whether each closing arm of the improvement plan (the compared options, closing) would close it:
+# - A: in deficit 3 months running, not kept by the subsidy rule, and the country's profitable buildings here have open jobs
+#   for the same pop type.
+# - F: in deficit, and none of what it makes is short in its market or feeds a shortage one step down (#63).
+# - C: F, and the open jobs of A. The building's own share of the market's supply is not readable, so the
+#   "other supply sources" part of C is left to the in-game comparison.
+bp_ops_scan = {
+	save_scope_as = bp_op_c
+	if = { limit = { NOT = { exists = var:bp_op_month } } set_variable = { name = bp_op_month value = 0 } }
+	change_variable = { name = bp_op_month add = 1 }
+	bp_op_gap_check = yes
+	# Only the closing hand fills these two. With it off (demolition alone), bp_op_wind_down may have put a building on the
+	# open list today; it stays there for the hidden window.
+	if = {
+		limit = { bp_ops_acting = yes }
+		clear_variable_list = bp_op_close_list
+		clear_variable_list = bp_op_open_list
+		bp_op_open_late = yes
+		# Only when the window never came back last month.
+		bp_op_open_marks = yes
+	}
+	set_variable = { name = bp_op_close_n value = 0 }
+	bp_op_used_clear = yes
+	bp_op_rate_read = yes
+	set_local_variable = { name = bp_op_ctl_shut value = 0 }
+	# Step 2: a building the MOD closed that is open again, or gone, leaves the MOD's list. #347 (user 2026-12-23):
+	# whoever opened it, it is judged like any other from now on (3 months in deficit in a row close it again); only the
+	# settings (its type, its location) keep it out of the MOD's hands.
+	bp_op_reconcile = yes
+	# #72: the subsidies are reviewed first; what stays is the month's subsidy cost, and new ones fit in what is left of
+	# the subsidy budget.
+	set_variable = { name = bp_op_sub_n value = 0 }
+	set_variable = { name = bp_op_sub_new value = 0 }
+	set_local_variable = { name = bp_ds_go value = 0 }
+	set_local_variable = { name = bp_ds_go_shut value = 0 }
+	if = {
+		limit = { OR = { bp_ops_acting = yes exists = var:bp_api_ds_enabled } }
+		bp_op_collect = yes
+		bp_control_short_note = yes
+	}
+	if = { limit = { bp_ops_acting = yes } bp_op_sub_review = yes }
+	set_variable = { name = bp_op_seen value = 0 }
+	set_variable = { name = bp_op_a_n value = 0 }
+	set_variable = { name = bp_op_f_n value = 0 }
+	set_variable = { name = bp_op_cc_n value = 0 }
+	every_owned_location = {
+		save_scope_as = bp_op_l
+		set_local_variable = { name = bp_op_ctl_shut value = 0 }
+		set_local_variable = { name = bp_op_has_m value = 0 }
+		if = {
+			limit = { exists = market }
+			market.location = { save_scope_as = bp_op_m }
+			set_local_variable = { name = bp_op_has_m value = 1 }
+		}
+		# Open jobs in the country's profitable buildings here, by pop type.
+		set_local_variable = { name = bp_op_j_burghers value = 0 }
+		set_local_variable = { name = bp_op_j_clergy value = 0 }
+		set_local_variable = { name = bp_op_j_laborers value = 0 }
+		set_local_variable = { name = bp_op_j_nobles value = 0 }
+		set_local_variable = { name = bp_op_j_peasants value = 0 }
+		set_local_variable = { name = bp_op_j_slaves value = 0 }
+		set_local_variable = { name = bp_op_j_soldiers value = 0 }
+		set_local_variable = { name = bp_op_j_tribesmen value = 0 }
+		every_buildings_in_location = {
+			limit = { owner ?= scope:bp_op_c building_level > 0 is_opened = yes building_profit > 0 }
+			set_local_variable = { name = bp_op_gap value = building_employment_size_amount }
+			change_local_variable = { name = bp_op_gap subtract = building_employed_amount }
+			if = {
+				limit = { local_var:bp_op_gap > 0 }
+				bp_op_jobs_add = { P = burghers V = bp_op_j_burghers }
+				bp_op_jobs_add = { P = clergy V = bp_op_j_clergy }
+				bp_op_jobs_add = { P = laborers V = bp_op_j_laborers }
+				bp_op_jobs_add = { P = nobles V = bp_op_j_nobles }
+				bp_op_jobs_add = { P = peasants V = bp_op_j_peasants }
+				bp_op_jobs_add = { P = slaves V = bp_op_j_slaves }
+				bp_op_jobs_add = { P = soldiers V = bp_op_j_soldiers }
+				bp_op_jobs_add = { P = tribesmen V = bp_op_j_tribesmen }
+			}
+		}
+		every_buildings_in_location = {
+			limit = {
+				owner ?= scope:bp_op_c
+				building_level > 0
+				is_opened = yes
+				building_levels_under_construction = 0
+				# #82: not in a location the player left out of the MOD's hands, nor of a type it keeps open, here or
+				# everywhere.
+				NOT = { bp_bld_left_out = yes }
+			}
+			building_type = { save_scope_as = bp_op_t }
+			set_local_variable = { name = bp_op_p value = building_profit }
+			# Months in deficit, on the location's map keyed by building type (buildings hold no variables, GS-56).
+			if = {
+				limit = { local_var:bp_op_p < 0 }
+				scope:bp_op_l = { bp_op_neg_add = yes }
+			}
+			else_if = {
+				limit = { scope:bp_op_l = { bp_map_has_key = { MAP = bp_op_neg KEY = scope:bp_op_t } } }
+				scope:bp_op_l = { remove_from_variable_map = { name = bp_op_neg key = scope:bp_op_t } }
+				scope:bp_op_l = { if = { limit = { bp_map_has_key = { MAP = bp_op_negm KEY = scope:bp_op_t } } remove_from_variable_map = { name = bp_op_negm key = scope:bp_op_t } } }
+			}
+			if = {
+				limit = {
+					OR = {
+						local_var:bp_op_p < 0
+						AND = { local_var:bp_op_p = 0 is_lacking_goods = yes }
+					}
+				}
+				bp_op_consider = yes
+			}
+		}
+	}
+	set_local_variable = { name = bp_op_ctl_shut value = 0 }
+	if = {
+		limit = { bp_ops_acting = yes }
+		bp_op_pick_open = yes
+		if = {
+			limit = {
+				OR = {
+					AND = { has_variable_list = bp_op_close_list any_in_list = { variable = bp_op_close_list count >= 1 } }
+					AND = { has_variable_list = bp_op_open_list any_in_list = { variable = bp_op_open_list count >= 1 } }
+				}
+			}
+			set_variable = { name = bp_op_wait value = 1 days = 20 }
+		}
+	}
+	if = { limit = { exists = var:bp_api_ds_enabled } bp_ds_shut_pass = yes }
+	clear_variable_list = bp_op_subs_on
+	clear_variable_list = bp_op_shut
+	# After the walk over the buildings: the level taken may be the building's last.
+	if = { limit = { local_var:bp_ds_go = 1 } bp_ds_take = yes }
+	if = {
+		limit = { exists = var:bp_debug }
+		debug_log = "BP|ops_done|[GetDateString]|seen=[THIS.Var('bp_op_seen').GetValue]|arm_a=[THIS.Var('bp_op_a_n').GetValue]|arm_f=[THIS.Var('bp_op_f_n').GetValue]|arm_c=[THIS.Var('bp_op_cc_n').GetValue]"
+	}
+}
+
+# Root: the player country, at the start of each scan. The months closed (bp_op_cmon) are counted by scans. After a month
+# without one (both hands were off) a building may have been opened and closed again unseen: all count from now.
+bp_op_gap_check = {
+	set_local_variable = { name = bp_op_now value = current_year }
+	change_local_variable = { name = bp_op_now multiply = 12 }
+	change_local_variable = { name = bp_op_now add = current_month }
+	if = {
+		limit = {
+			exists = var:bp_op_last
+			var:bp_op_last < { value = local_var:bp_op_now subtract = 1 }
+		}
+		every_owned_location = {
+			limit = { OR = { has_variable_map = bp_op_cmon has_variable_map = bp_op_loss } }
+			clear_variable_map = bp_op_cmon
+			clear_variable_map = bp_op_loss
+		}
+	}
+	set_variable = { name = bp_op_last value = local_var:bp_op_now }
+}
+
+# Root: the player country, before the review. Every own building in the MOD's hands that is subsidised (bp_op_subs_on,
+# while the subsidy hand is on) or closed (bp_op_shut), whoever did it. One left out by the player is not listed: only
+# what the MOD itself did there is taken back, from the MOD's own lists.
+bp_op_collect = {
+	clear_variable_list = bp_op_subs_on
+	clear_variable_list = bp_op_shut
+	set_local_variable = { name = bp_op_subs_m value = 0 }
+	if = { limit = { bp_ops_acting = yes exists = var:bp_api_ops_subsidy var:bp_api_ops_subsidy = 1 } set_local_variable = { name = bp_op_subs_m value = 1 } }
+	every_owned_location = {
+		save_scope_as = bp_op_l
+		every_buildings_in_location = {
+			limit = {
+				owner ?= scope:bp_op_c
+				building_level > 0
+				OR = {
+					is_opened = no
+					AND = { is_subsidized = yes local_var:bp_op_subs_m = 1 }
+				}
+				NOT = { bp_bld_left_out = yes }
+			}
+			save_scope_as = bp_op_b
+			if = {
+				limit = { is_opened = no }
+				scope:bp_op_c = { add_to_variable_list = { name = bp_op_shut target = scope:bp_op_b } }
+			}
+			else = { scope:bp_op_c = { add_to_variable_list = { name = bp_op_subs_on target = scope:bp_op_b } } }
+		}
+		# The month a building was closed (or first seen closed) goes when it is open again, whoever opened it, and so does what it lost then.
+		if = {
+			limit = { OR = { has_variable_map = bp_op_cmon has_variable_map = bp_op_loss } }
+			every_buildings_in_location = {
+				limit = { owner ?= scope:bp_op_c is_opened = yes }
+				building_type = { save_scope_as = bp_op_t }
+				if = {
+					limit = { scope:bp_op_l = { bp_map_has_key = { MAP = bp_op_cmon KEY = scope:bp_op_t } } }
+					scope:bp_op_l = { remove_from_variable_map = { name = bp_op_cmon key = scope:bp_op_t } }
+				}
+				if = {
+					limit = { scope:bp_op_l = { bp_map_has_key = { MAP = bp_op_loss KEY = scope:bp_op_t } } }
+					scope:bp_op_l = { remove_from_variable_map = { name = bp_op_loss key = scope:bp_op_t } }
+				}
+			}
+		}
+	}
+}
+
+# Location-loop helper (building scope): adds this building's open jobs to its pop type's count.
+bp_op_jobs_add = {
+	if = {
+		limit = { building_pop_type = $P$ }
+		change_local_variable = { name = $V$ add = local_var:bp_op_gap }
+	}
+}
+
+# Building scope: the open jobs for this building's pop type, from the location's counts.
+bp_op_jobs_pick = {
+	if = {
+		limit = { building_pop_type = $P$ }
+		set_local_variable = { name = bp_op_jobs value = local_var:$V$ }
+	}
+}
+
+# Building scope, inside bp_ops_scan: readings and arms for one building in deficit or lacking input.
+bp_op_consider = {
+	root = { change_variable = { name = bp_op_seen add = 1 } }
+	set_local_variable = { name = bp_op_neg value = 0 }
+	scope:bp_op_l = {
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_op_neg KEY = scope:bp_op_t } }
+			set_local_variable = { name = bp_op_neg value = "variable_map(bp_op_neg|scope:bp_op_t)" }
+		}
+	}
+	set_local_variable = { name = bp_op_subs value = 0 }
+	if = { limit = { is_subsidized = yes } set_local_variable = { name = bp_op_subs value = 1 } }
+	# Kept by the subsidy rule this month: the review left the subsidy on, or bp_op_sub_try gives one below. Only such a
+	# building stays out of closing and demolition; a subsidy alone does not keep it out (the subsidy hand is off).
+	set_local_variable = { name = bp_op_keep value = 0 }
+	if = {
+		limit = { local_var:bp_op_subs = 1 root = { bp_ops_acting = yes exists = var:bp_api_ops_subsidy var:bp_api_ops_subsidy = 1 } }
+		set_local_variable = { name = bp_op_keep value = 1 }
+	}
+	set_local_variable = { name = bp_op_lack value = 0 }
+	if = { limit = { is_lacking_goods = yes } set_local_variable = { name = bp_op_lack value = 1 } }
+	set_local_variable = { name = bp_op_jobs value = 0 }
+	bp_op_jobs_pick = { P = burghers V = bp_op_j_burghers }
+	bp_op_jobs_pick = { P = clergy V = bp_op_j_clergy }
+	bp_op_jobs_pick = { P = laborers V = bp_op_j_laborers }
+	bp_op_jobs_pick = { P = nobles V = bp_op_j_nobles }
+	bp_op_jobs_pick = { P = peasants V = bp_op_j_peasants }
+	bp_op_jobs_pick = { P = slaves V = bp_op_j_slaves }
+	bp_op_jobs_pick = { P = soldiers V = bp_op_j_soldiers }
+	bp_op_jobs_pick = { P = tribesmen V = bp_op_j_tribesmen }
+	bp_op_out_read = yes
+	bp_op_use_read = yes
+	if = {
+		limit = { local_var:bp_op_use = 1 local_var:bp_op_p < 0 }
+		bp_op_used_add = { N = 1 LIST = bp_op_used_1 }
+		bp_op_used_add = { N = 2 LIST = bp_op_used_2 }
+		bp_op_used_add = { N = 3 LIST = bp_op_used_3 }
+		bp_op_used_add = { N = 4 LIST = bp_op_used_4 }
+		bp_op_used_add = { N = 5 LIST = bp_op_used_5 }
+		bp_op_used_add = { N = 6 LIST = bp_op_used_6 }
+		bp_op_used_add = { N = 7 LIST = bp_op_used_7 }
+		bp_op_used_add = { N = 8 LIST = bp_op_used_8 }
+	}
+	# The need has gone, or it was opened for one: still left alone for a while (bp_op_held), and the window says so.
+	else_if = {
+		limit = { local_var:bp_op_out = 1 local_var:bp_op_p < 0 bp_op_held = yes }
+		save_scope_as = bp_op_ub
+		root = { add_to_variable_list = { name = bp_op_used_9 target = scope:bp_op_ub } }
+	}
+	set_local_variable = { name = bp_op_a value = 0 }
+	if = {
+		limit = { local_var:bp_op_neg >= 3 local_var:bp_op_keep = 0 local_var:bp_op_jobs > 0 }
+		set_local_variable = { name = bp_op_a value = 1 }
+		root = { change_variable = { name = bp_op_a_n add = 1 } }
+	}
+	set_local_variable = { name = bp_op_f value = 0 }
+	if = {
+		limit = {
+			local_var:bp_op_p < 0
+			# Review 2026-12-15 (3 B #1): as arm A, only after 3 deficit reads in a row (T105, T121: one read closed
+			# buildings at -0.0002 a month that never reopened).
+			local_var:bp_op_neg >= 3
+			local_var:bp_op_has_m = 1
+			local_var:bp_op_out = 1
+			local_var:bp_op_so <= 0
+			local_var:bp_op_f1 <= 0
+			local_var:bp_op_wt = 0
+		}
+		set_local_variable = { name = bp_op_f value = 1 }
+		root = { change_variable = { name = bp_op_f_n add = 1 } }
+	}
+	set_local_variable = { name = bp_op_cc value = 0 }
+	if = {
+		limit = { local_var:bp_op_f = 1 local_var:bp_op_jobs > 0 }
+		set_local_variable = { name = bp_op_cc value = 1 }
+		root = { change_variable = { name = bp_op_cc_n add = 1 } }
+	}
+	if = {
+		limit = { root = { bp_ops_acting = yes } }
+		bp_op_sub_try = yes
+		bp_op_pick_close = yes
+	}
+	# #68 (docs/demolish-plan.md): demolition candidates among the same buildings, logged in debug and taken one
+	# level a month when the player turned the hand on (bp_api_ds_enabled).
+	if = {
+		limit = { root = { OR = { exists = var:bp_debug exists = var:bp_api_ds_enabled } } }
+		bp_ds_consider = yes
+	}
+	if = {
+		limit = { root = { exists = var:bp_debug } }
+		set_global_variable = { name = bp_op_lt value = scope:bp_op_t }
+		set_global_variable = { name = bp_op_lp value = local_var:bp_op_p }
+		set_global_variable = { name = bp_op_lpot value = building_potential_profit }
+		set_global_variable = { name = bp_op_lemp value = building_employed_amount }
+		set_global_variable = { name = bp_op_lsize value = building_employment_size_amount }
+		set_global_variable = { name = bp_op_llv value = building_level }
+		set_global_variable = { name = bp_op_lneg value = local_var:bp_op_neg }
+		set_global_variable = { name = bp_op_lsubs value = local_var:bp_op_subs }
+		set_global_variable = { name = bp_op_llack value = local_var:bp_op_lack }
+		set_global_variable = { name = bp_op_ljobs value = local_var:bp_op_jobs }
+		set_global_variable = { name = bp_op_lso value = local_var:bp_op_so }
+		set_global_variable = { name = bp_op_lf1 value = local_var:bp_op_f1 }
+		set_global_variable = { name = bp_op_la value = local_var:bp_op_a }
+		set_global_variable = { name = bp_op_lf value = local_var:bp_op_f }
+		set_global_variable = { name = bp_op_lc value = local_var:bp_op_cc }
+		set_global_variable = { name = bp_op_lu value = local_var:bp_op_use }
+		set_global_variable = { name = bp_op_luw value = local_var:bp_op_use_w }
+		set_global_variable = { name = bp_op_luv value = local_var:bp_op_use_v }
+		scope:bp_op_l = {
+			debug_log = "BP|ops_cand|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|id=[THIS.GetLocation.GetKey]|[GetGlobalVariable('bp_op_lt').GetBuildingType.GetNameWithNoTooltip]|lvl=[GetGlobalVariable('bp_op_llv').GetValue]|profit=[GetGlobalVariable('bp_op_lp').GetValue]|potential=[GetGlobalVariable('bp_op_lpot').GetValue]|emp=[GetGlobalVariable('bp_op_lemp').GetValue]|size=[GetGlobalVariable('bp_op_lsize').GetValue]|neg_months=[GetGlobalVariable('bp_op_lneg').GetValue]|subs=[GetGlobalVariable('bp_op_lsubs').GetValue]|lack=[GetGlobalVariable('bp_op_llack').GetValue]|jobs=[GetGlobalVariable('bp_op_ljobs').GetValue]|short=[GetGlobalVariable('bp_op_lso').GetValue]|feed1=[GetGlobalVariable('bp_op_lf1').GetValue]|arm_a=[GetGlobalVariable('bp_op_la').GetValue]|arm_f=[GetGlobalVariable('bp_op_lf').GetValue]|arm_c=[GetGlobalVariable('bp_op_lc').GetValue]|use=[GetGlobalVariable('bp_op_lu').GetValue]|why=[GetGlobalVariable('bp_op_luw').GetValue]|worth=[GetGlobalVariable('bp_op_luv').GetValue|5]"
+		}
+		remove_global_variable = bp_op_lt
+		remove_global_variable = bp_op_lp
+		remove_global_variable = bp_op_lpot
+		remove_global_variable = bp_op_lemp
+		remove_global_variable = bp_op_lsize
+		remove_global_variable = bp_op_llv
+		remove_global_variable = bp_op_lneg
+		remove_global_variable = bp_op_lsubs
+		remove_global_variable = bp_op_llack
+		remove_global_variable = bp_op_ljobs
+		remove_global_variable = bp_op_lso
+		remove_global_variable = bp_op_lf1
+		remove_global_variable = bp_op_la
+		remove_global_variable = bp_op_lf
+		remove_global_variable = bp_op_lc
+		remove_global_variable = bp_op_lu
+		remove_global_variable = bp_op_luw
+		remove_global_variable = bp_op_luv
+	}
+}
+
+# Building scope; local bp_op_has_m and scope:bp_op_m (the market centre) set. What it makes: the largest shortage
+# and the largest shortage one step down, in its market's table (bp_op_out, bp_op_so, bp_op_f1).
+bp_op_out_read = {
+	set_local_variable = { name = bp_op_out value = 0 }
+	set_local_variable = { name = bp_op_so value = 0 }
+	set_local_variable = { name = bp_op_f1 value = 0 }
+	set_local_variable = { name = bp_op_wt value = 0 }
+	every_production_method_of_building = {
+		limit = { exists = produced_goods }
+		produced_goods = { save_scope_as = bp_op_g }
+		set_local_variable = { name = bp_op_out value = 1 }
+		if = {
+			limit = { local_var:bp_op_has_m = 1 }
+			scope:bp_op_m = {
+				if = {
+					limit = {
+						bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_op_g }
+						"variable_map(bp_lk_short|scope:bp_op_g)" > local_var:bp_op_so
+					}
+					set_local_variable = { name = bp_op_so value = "variable_map(bp_lk_short|scope:bp_op_g)" }
+				}
+				if = {
+					limit = {
+						bp_map_has_key = { MAP = bp_lk_feed1 KEY = scope:bp_op_g }
+						"variable_map(bp_lk_feed1|scope:bp_op_g)" > local_var:bp_op_f1
+					}
+					set_local_variable = { name = bp_op_f1 value = "variable_map(bp_lk_feed1|scope:bp_op_g)" }
+				}
+				# #383: what cannot stand without these goods is not there yet, so nothing one step down is short of them.
+				if = {
+					limit = { has_variable_list = bp_fn_want is_target_in_variable_list = { name = bp_fn_want target = scope:bp_op_g } }
+					set_local_variable = { name = bp_op_wt value = 1 }
+				}
+			}
+		}
+	}
+}
+
+# #382 (docs/operations-plan.md "What a building does besides"). Building scope, open or closed; root = the player country; scope:bp_op_l its location, scope:bp_op_t
+# its type, after bp_op_out_read. Does a building that makes goods do something its place needs now?
+#   bp_op_use    1: it is not closed, not demolished, and one that is closed opens
+#   bp_op_use_w  why: 1 the output of the R.G.O. here, 2 control, 3 food, 4 room for food, 5 literacy, 6 resistance to diseases, 7 longer lives, 8 conversion
+#   bp_op_use_v  what 1 and 2 bring a month at full staff; bp_op_use_t what of it counts for a subsidy (bp_op_rate_read)
+#   bp_op_use_later  1: a closed one that would open for its control, but the turn is another's (bp_op_control_turn): it does not open now, and it is not razed either
+#   bp_op_loss   what that is held against: the loss a month at full staff
+# 1 and 2 are gold, and must be worth the loss. The others count while the place is in need of them, by the conditions their accounts build under. The rest of what
+# a type may do (trade capacity, which is never free, places for pops, power of estates, harbour, presence, development, danger of fire) has no account here and keeps nothing open; harm neither
+# closes a building that pays nor is a reason to keep one. A building that makes no goods is not asked: closing never touches it.
+bp_op_use_read = {
+	set_local_variable = { name = bp_op_use value = 0 }
+	set_local_variable = { name = bp_op_use_w value = 0 }
+	set_local_variable = { name = bp_op_use_v value = 0 }
+	set_local_variable = { name = bp_op_use_t value = 0 }
+	set_local_variable = { name = bp_op_use_later value = 0 }
+	set_local_variable = { name = bp_op_ctl_own value = 0 }
+	bp_op_loss_read = yes
+	if = {
+		limit = { local_var:bp_op_out = 1 }
+		scope:bp_op_t = { save_scope_as = bp_fx_t }
+		set_local_variable = { name = bp_op_use_lv value = building_level }
+		bp_op_use_gold = yes
+		if = {
+			limit = { local_var:bp_op_use_v > 0 local_var:bp_op_loss >= 0 local_var:bp_op_use_v >= local_var:bp_op_loss }
+			set_local_variable = { name = bp_op_use value = 1 }
+			set_local_variable = { name = bp_op_use_w value = 1 }
+			if = { limit = { local_var:bp_op_use_c > local_var:bp_op_use_o } set_local_variable = { name = bp_op_use_w value = 2 } }
+		}
+		else = {
+			bp_op_use_need = yes
+			if = { limit = { local_var:bp_op_use_w > 0 } set_local_variable = { name = bp_op_use value = 1 } }
+			else_if = {
+				limit = { local_var:bp_op_use_l > 0 local_var:bp_op_loss >= 0 local_var:bp_op_use_l >= { value = local_var:bp_op_loss subtract = local_var:bp_op_use_o } }
+				set_local_variable = { name = bp_op_use_later value = 1 }
+			}
+		}
+		# One bad month does not undo it: closed and razed only when the reason has been gone for more than 3 reviews in a row. For food more than 12: the stores
+		# go round with the year, and winter lasts 4 months (GB-71).
+		if = {
+			limit = { local_var:bp_op_use = 1 is_opened = yes }
+			set_local_variable = { name = bp_op_until value = { value = root.var:bp_op_month add = 3 } }
+			if = {
+				limit = { OR = { local_var:bp_op_use_w = 3 local_var:bp_op_use_w = 4 } }
+				change_local_variable = { name = bp_op_until add = 9 }
+			}
+			scope:bp_op_l = { bp_op_stay_put = yes }
+		}
+	}
+}
+
+# Location; scope:bp_op_t a type, local bp_op_until the last review at which it is still left alone (bp_op_held). A later one stands.
+bp_op_stay_put = {
+	if = {
+		limit = { NAND = { bp_map_has_key = { MAP = bp_op_stay KEY = scope:bp_op_t } "variable_map(bp_op_stay|scope:bp_op_t)" >= local_var:bp_op_until } }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_op_stay KEY = scope:bp_op_t } }
+			remove_from_variable_map = { name = bp_op_stay key = scope:bp_op_t }
+		}
+		add_to_variable_map = { name = bp_op_stay key = scope:bp_op_t value = local_var:bp_op_until }
+	}
+}
+
+# Building scope. The worse of the two readings: building_profit is of the staff it has, building_potential_profit of full staff with every input at hand (GI-25).
+# A closed one makes neither (GO-29): what it lost when it was closed (bp_op_loss, for one level), and a quarter more, so that the same prices do not open it again;
+# -1 when nobody knows.
+bp_op_loss_read = {
+	set_local_variable = { name = bp_op_loss value = 0 }
+	if = {
+		limit = { is_opened = yes }
+		set_local_variable = { name = bp_op_loss value = { value = 0 subtract = building_profit min = 0 } }
+		if = {
+			limit = { building_potential_profit < { value = 0 subtract = local_var:bp_op_loss } }
+			set_local_variable = { name = bp_op_loss value = { value = 0 subtract = building_potential_profit } }
+		}
+	}
+	else = {
+		set_local_variable = { name = bp_op_loss value = -1 }
+		set_local_variable = { name = bp_op_loss_lv value = building_level }
+		scope:bp_op_l = {
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_op_loss KEY = scope:bp_op_t } }
+				set_local_variable = { name = bp_op_loss value = "variable_map(bp_op_loss|scope:bp_op_t)" }
+				change_local_variable = { name = bp_op_loss multiply = local_var:bp_op_loss_lv }
+				change_local_variable = { name = bp_op_loss multiply = 1.25 }
+			}
+		}
+	}
+}
+
+# Building scope, inside bp_op_use_read. More raw goods (local bp_op_use_o) only while the market wants them, as for what the building itself makes (arm F); more
+# control (bp_op_use_c; bp_op_use_l for a closed one whose turn it is not) is worth the tax base it opens, as far as there is room for it (bp_op_control_room). An amount of control nobody could read counts the smallest of its kind (bp_fx_take_any), one of output nothing: whether
+# it is of raw goods at all is in the same text.
+bp_op_use_gold = {
+	set_local_variable = { name = bp_op_use_o value = 0 }
+	set_local_variable = { name = bp_op_use_c value = 0 }
+	set_local_variable = { name = bp_op_use_l value = 0 }
+	set_local_variable = { name = bp_op_use_r value = 0 }
+	# How much of its effect the place has now: that of the staff it has, none of a closed one (GO-28). Out of the staff its levels are made for: the places it
+	# offers (building_employment_size_amount) shrink with those the game lays off (GL-09), and one without anybody left would read as full.
+	set_local_variable = { name = bp_op_use_st value = 0 }
+	set_local_variable = { name = bp_op_use_open value = 0 }
+	if = {
+		limit = { is_opened = yes }
+		set_local_variable = { name = bp_op_use_open value = 1 }
+		set_local_variable = { name = bp_op_use_st value = 1 }
+		set_local_variable = { name = bp_op_use_full value = { value = scope:bp_op_t.employment_size multiply = local_var:bp_op_use_lv } }
+		if = {
+			limit = { local_var:bp_op_use_full > 0 }
+			set_local_variable = { name = bp_op_use_st value = { value = building_employed_amount divide = local_var:bp_op_use_full min = 0 max = 1 } }
+		}
+	}
+	scope:bp_op_l = {
+		if = {
+			limit = { local_var:bp_op_has_m = 1 exists = raw_material rgo_workers > 0 rgo_profit > 0 }
+			raw_material = { save_scope_as = bp_op_g }
+			if = {
+				limit = { OR = { raw_material = { bp_good_is_coin = yes } scope:bp_op_m = { bp_op_good_wanted = yes } } }
+				raw_material = { save_scope_as = bp_fx_g }
+				root = { bp_fx_yield_known = yes }
+				if = {
+					limit = { local_var:bp_fx_x > 0 }
+					set_local_variable = { name = bp_re_bonus value = { value = local_var:bp_fx_x multiply = local_var:bp_op_use_lv } }
+					bp_re_gain_read = yes
+					set_local_variable = { name = bp_op_use_o value = local_var:bp_re_raw_gain }
+					# The treasury's share is of what is taxed, and only the part under control is (GI-42).
+					set_local_variable = { name = bp_op_use_r value = { value = local_control min = 0 max = 1 multiply = local_var:bp_op_tax } }
+					set_local_variable = { name = bp_op_use_r value = { value = 1 subtract = local_var:bp_op_use_r multiply = local_var:bp_op_weight add = local_var:bp_op_use_r } }
+				}
+			}
+		}
+		if = {
+			limit = { location_potential_tax_base > 0 }
+			root = { bp_control_amount = yes }
+			if = { limit = { is_city = yes } set_local_variable = { name = bp_ca value = local_var:bp_cu } }
+			if = {
+				limit = { local_var:bp_ca > 0 }
+				set_local_variable = { name = bp_op_use_c value = { value = local_var:bp_ca multiply = local_var:bp_op_use_lv } }
+				bp_op_control_room = yes
+				change_local_variable = { name = bp_op_use_c multiply = location_potential_tax_base }
+				# One closed type at a time.
+				if = {
+					limit = { local_var:bp_op_use_open = 0 NOT = { bp_op_control_turn = yes } }
+					set_local_variable = { name = bp_op_use_l value = local_var:bp_op_use_c }
+					set_local_variable = { name = bp_op_use_c value = 0 }
+				}
+			}
+		}
+	}
+	set_local_variable = { name = bp_op_use_v value = { value = local_var:bp_op_use_o add = local_var:bp_op_use_c } }
+	set_local_variable = { name = bp_op_use_t value = { value = local_var:bp_op_use_o multiply = local_var:bp_op_use_r } }
+	set_local_variable = { name = bp_op_use_cr value = { value = 1 subtract = local_var:bp_op_tax multiply = local_var:bp_op_weight add = local_var:bp_op_tax } }
+	change_local_variable = { name = bp_op_use_cr multiply = local_var:bp_op_use_c }
+	change_local_variable = { name = bp_op_use_t add = local_var:bp_op_use_cr }
+}
+
+# Location. Of the control a building brings at full staff (local bp_op_use_c), what the maximum there, 1, leaves room for without it. What it brings now (its staff,
+# local bp_op_use_st) is in max_control. That is cut off at 1: there the sum itself is taken (GN-111), so that one a place does without is told from one it needs.
+bp_op_control_room = {
+	set_local_variable = { name = bp_op_ctl_sum value = max_control }
+	if = {
+		limit = { max_control >= 1 }
+		set_local_variable = { name = bp_op_ctl_sum value = modifier:local_max_control }
+		change_local_variable = { name = bp_op_ctl_sum add = root.modifier:global_max_control }
+		if = {
+			limit = { is_city = yes }
+			change_local_variable = { name = bp_op_ctl_sum add = modifier:local_max_urban_control }
+			change_local_variable = { name = bp_op_ctl_sum add = root.modifier:global_max_urban_control }
+		}
+		else = {
+			change_local_variable = { name = bp_op_ctl_sum add = modifier:local_max_rural_control }
+			change_local_variable = { name = bp_op_ctl_sum add = root.modifier:global_max_rural_control }
+		}
+		if = { limit = { local_var:bp_op_ctl_sum < 1 } set_local_variable = { name = bp_op_ctl_sum value = 1 } }
+	}
+	set_local_variable = { name = bp_op_ctl_own value = { value = local_var:bp_op_use_c multiply = local_var:bp_op_use_st } }
+	change_local_variable = { name = bp_op_ctl_sum subtract = local_var:bp_op_ctl_own }
+	# Those to be closed here this month take theirs along: of two that fill the same room one stays.
+	change_local_variable = { name = bp_op_ctl_sum subtract = local_var:bp_op_ctl_shut }
+	set_local_variable = { name = bp_op_ctl_sum value = { value = local_var:bp_op_ctl_sum min = 0 max = 1 } }
+	set_local_variable = { name = bp_op_ctl_left value = { value = 1 subtract = local_var:bp_op_ctl_sum } }
+	if = { limit = { local_var:bp_op_use_c > local_var:bp_op_ctl_left } set_local_variable = { name = bp_op_use_c value = local_var:bp_op_ctl_left } }
+}
+
+# Building scope, inside bp_op_use_read: the first need of its place it answers, local bp_op_use_w.
+bp_op_use_need = {
+	if = {
+		limit = { scope:bp_op_t = { bp_role_brings = { C = root LIST = bp_fx_k_feed WRITTEN = bp_maker_written_feed } } scope:bp_op_l = { exists = market bp_place_hungry = yes } }
+		set_local_variable = { name = bp_op_use_w value = 3 }
+	}
+	else_if = {
+		limit = { scope:bp_op_t = { bp_role_brings = { C = root LIST = bp_fx_k_room WRITTEN = bp_maker_written_room } } scope:bp_op_l = { bp_place_stores_full = yes } }
+		set_local_variable = { name = bp_op_use_w value = 4 }
+	}
+	else_if = {
+		limit = {
+			scope:bp_op_t = { bp_role_brings = { C = root LIST = bp_fx_k_edu WRITTEN = bp_maker_written_edu } }
+			scope:bp_op_l = { average_location_literacy < 90 }
+			# Where the literacy stands at its ceiling (bp_edu_ceiling; less than a point under it is at it), only a type that raises the ceiling is of use.
+			OR = {
+				scope:bp_op_l = { average_location_literacy < { value = bp_edu_ceiling subtract = 1 } }
+				scope:bp_op_t = { bp_role_brings = { C = root LIST = bp_fx_k_roof WRITTEN = bp_maker_written_roof } }
+			}
+		}
+		set_local_variable = { name = bp_op_use_w value = 5 }
+	}
+	else_if = {
+		limit = { scope:bp_op_t = { bp_role_brings = { C = root LIST = bp_fx_k_dr WRITTEN = bp_maker_written_dr } } scope:bp_op_l = { intrinsic_disease_resistance < bp_rule_health_top } }
+		set_local_variable = { name = bp_op_use_w value = 6 }
+	}
+	else_if = {
+		limit = { scope:bp_op_t = { bp_role_brings = { C = root LIST = bp_fx_k_le WRITTEN = bp_maker_written_le } } }
+		set_local_variable = { name = bp_op_use_w value = 7 }
+	}
+	else_if = {
+		limit = { scope:bp_op_t = { bp_role_brings = { C = root LIST = bp_fx_k_faith WRITTEN = bp_maker_written_faith } } scope:bp_op_l = { has_any_convertable_pops = yes } }
+		set_local_variable = { name = bp_op_use_w value = 8 }
+	}
+}
+
+# Root: the player country, at the start of each scan. What a gold counts for a subsidy, which the treasury pays: the share it gets back in taxes (local bp_op_tax) in
+# full, the rest by bp_api_non_treasury_weight (bp_op_weight; as bp_control_value). Both 0 while nothing is subsidised. The share is read afresh and
+# left as it was found: whether the variable is there says something to the roads.
+bp_op_rate_read = {
+	set_local_variable = { name = bp_op_tax value = 0 }
+	set_local_variable = { name = bp_op_weight value = 0 }
+	if = {
+		limit = { bp_ops_acting = yes exists = var:bp_api_ops_subsidy var:bp_api_ops_subsidy = 1 exists = var:bp_api_non_treasury_weight }
+		set_local_variable = { name = bp_op_share value = -1 }
+		if = { limit = { exists = var:bp_tb_share } set_local_variable = { name = bp_op_share value = var:bp_tb_share } }
+		bp_tax_share_prepare = yes
+		set_local_variable = { name = bp_op_tax value = var:bp_tb_share }
+		set_local_variable = { name = bp_op_weight value = var:bp_api_non_treasury_weight }
+		if = { limit = { local_var:bp_op_share < 0 } remove_variable = bp_tb_share }
+		else = { set_variable = { name = bp_tb_share value = local_var:bp_op_share } }
+	}
+}
+
+# Root: the player country. The buildings left standing for what they do, for the settings window: one list for each reason (bp_op_kept_for),
+# and bp_op_used_9 for those that did something until not long ago (bp_op_held).
+bp_op_used_clear = {
+	clear_variable_list = bp_op_used_1
+	clear_variable_list = bp_op_used_2
+	clear_variable_list = bp_op_used_3
+	clear_variable_list = bp_op_used_4
+	clear_variable_list = bp_op_used_5
+	clear_variable_list = bp_op_used_6
+	clear_variable_list = bp_op_used_7
+	clear_variable_list = bp_op_used_8
+	clear_variable_list = bp_op_used_9
+}
+# Building scope, inside bp_op_consider.
+bp_op_used_add = {
+	if = {
+		limit = { local_var:bp_op_use_w = $N$ }
+		save_scope_as = bp_op_ub
+		root = { add_to_variable_list = { name = $LIST$ target = scope:bp_op_ub } }
+	}
+}
+
+# #72 (docs/operations-plan.md step 6). Building scope inside bp_op_consider. Arm S: a building in deficit whose
+# goods is short in its market (or one step down), with its inputs in hand and no subsidy yet, is subsidised
+# instead of left to shrink (GO-33: a subsidy keeps it hiring). So is one whose output or control for its place counts more than that costs (#382,
+# bp_op_use_t); what a place needs besides gets none: how much it would be worth nobody can say. The cost is the deficit at full staff (GO-38).
+# New subsidies fit in bp_op_sub_share of the closed month's surplus, less the subsidies already paid. One with no
+# deficit at full staff is not subsidised: the review would take it off again next month.
+# Only a deficit seen in bp_op_sub_negm scans in a row (default 2): T105 had 77 candidates on the first scan after
+# the load and none a month later, with no subsidy (market villages -0.08 -> +0.73).
+bp_op_sub_try = {
+	if = {
+		limit = {
+			root.var:bp_api_ops_subsidy = 1
+			local_var:bp_op_p < 0
+			local_var:bp_op_neg >= root.var:bp_op_sub_negm
+			local_var:bp_op_has_m = 1
+			local_var:bp_op_out = 1
+			OR = { local_var:bp_op_so > 0 local_var:bp_op_f1 > 0 local_var:bp_op_use_t > local_var:bp_op_loss }
+			local_var:bp_op_lack = 0
+			local_var:bp_op_subs = 0
+			building_potential_profit < 0
+		}
+		set_local_variable = { name = bp_op_sc value = local_var:bp_op_loss }
+		if = {
+			limit = { local_var:bp_op_sc <= root.var:bp_op_sub_room }
+			set_subsidized = yes
+			# Not closed nor demolished in the same pass.
+			set_local_variable = { name = bp_op_subs value = 1 }
+			set_local_variable = { name = bp_op_keep value = 1 }
+			save_scope_as = bp_op_sb
+			root = {
+				add_to_variable_list = { name = bp_op_sub_list target = scope:bp_op_sb }
+				change_variable = { name = bp_op_sub_room subtract = local_var:bp_op_sc }
+				change_variable = { name = bp_op_sub_new add = 1 }
+			}
+			if = {
+				limit = { root = { exists = var:bp_debug } }
+				set_global_variable = { name = bp_op_lt value = scope:bp_op_t }
+				set_global_variable = { name = bp_op_lp value = local_var:bp_op_sc }
+				set_global_variable = { name = bp_op_lso value = local_var:bp_op_so }
+				set_global_variable = { name = bp_op_lf1 value = local_var:bp_op_f1 }
+				scope:bp_op_l = {
+					debug_log = "BP|op_subsidy|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|id=[THIS.GetLocation.GetKey]|[GetGlobalVariable('bp_op_lt').GetBuildingType.GetNameWithNoTooltip]|cost=[GetGlobalVariable('bp_op_lp').GetValue]|short=[GetGlobalVariable('bp_op_lso').GetValue]|feed1=[GetGlobalVariable('bp_op_lf1').GetValue]"
+				}
+				remove_global_variable = bp_op_lt
+				remove_global_variable = bp_op_lp
+				remove_global_variable = bp_op_lso
+				remove_global_variable = bp_op_lf1
+			}
+		}
+	}
+}
+
+# #72. Root: the player country, before the monthly scan, after bp_op_collect. While the subsidy hand is on, every
+# subsidy in the MOD's hands is judged by the same rule, whoever set it (bp_op_sub_judge); what stays is summed as this
+# month's cost, and bp_op_sub_room is what is left for new ones.
+# bp_op_sub_list holds the MOD's own subsidies: only those are taken back when the setting goes off, when the player
+# leaves the building out (#358), or when the hand is wound down (bp_op_wind_down). A building gone or no longer the
+# country's leaves the list, and so does one no longer subsidised (#347: the scan right after judges it anew).
+bp_op_sub_review = {
+	if = { limit = { NOT = { exists = var:bp_op_sub_share } } set_variable = { name = bp_op_sub_share value = 0.25 } }
+	if = { limit = { NOT = { exists = var:bp_op_sub_negm } } set_variable = { name = bp_op_sub_negm value = 2 } }
+	set_variable = { name = bp_op_sub_cost value = 0 }
+	set_local_variable = { name = bp_op_sub_all value = 0 }
+	if = {
+		limit = {
+			OR = {
+				NOT = { var:bp_api_ops_subsidy = 1 }
+				AND = { exists = var:bp_ec_balance var:bp_ec_balance < 0 }
+			}
+		}
+		set_local_variable = { name = bp_op_sub_all value = 1 }
+	}
+	if = {
+		limit = { has_variable_list = bp_op_sub_list }
+		every_in_list = {
+			variable = bp_op_sub_list
+			save_scope_as = bp_op_sb
+			set_local_variable = { name = bp_op_sdrop value = 0 }
+			if = {
+				limit = { NOT = { owner ?= root } }
+				set_local_variable = { name = bp_op_sdrop value = 1 }
+			}
+			else_if = {
+				limit = { is_subsidized = no }
+				set_local_variable = { name = bp_op_sdrop value = 1 }
+			}
+			else = {
+				bp_op_sub_judge = yes
+			}
+			if = {
+				limit = { local_var:bp_op_sdrop = 1 }
+				root = { add_to_variable_list = { name = bp_op_subs_rm target = scope:bp_op_sb } }
+			}
+		}
+	}
+	# The others: set by hand, or by the game before the MOD took over.
+	if = {
+		limit = { has_variable_list = bp_op_subs_on }
+		every_in_list = {
+			variable = bp_op_subs_on
+			save_scope_as = bp_op_sb
+			if = {
+				limit = { root = { NAND = { has_variable_list = bp_op_sub_list is_target_in_variable_list = { name = bp_op_sub_list target = scope:bp_op_sb } } } }
+				bp_op_sub_judge = yes
+			}
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_op_sub_list }
+		if = {
+			limit = { has_variable_list = bp_op_subs_rm }
+			every_in_list = {
+				variable = bp_op_subs_rm
+				save_scope_as = bp_op_sb
+				root = { remove_list_variable = { name = bp_op_sub_list target = scope:bp_op_sb } }
+			}
+			clear_variable_list = bp_op_subs_rm
+		}
+	}
+	set_variable = { name = bp_op_sub_room value = 0 }
+	# The closed month's balance; before the economy view has been read (the first month after a load, T105: all 77
+	# candidates came then, with no room), the running month's estimate.
+	set_local_variable = { name = bp_op_bal value = monthly_balance }
+	if = { limit = { exists = var:bp_ec_balance NOT = { var:bp_ec_balance = 0 } } set_local_variable = { name = bp_op_bal value = var:bp_ec_balance } }
+	if = {
+		limit = { local_var:bp_op_sub_all = 0 local_var:bp_op_bal > 0 }
+		set_variable = { name = bp_op_sub_room value = { value = local_var:bp_op_bal multiply = var:bp_op_sub_share subtract = var:bp_op_sub_cost } }
+	}
+	if = {
+		limit = { exists = var:bp_debug }
+		debug_log = "BP|op_subs|[GetDateString]|kept=[THIS.Var('bp_op_sub_n').GetValue]|cost=[THIS.Var('bp_op_sub_cost').GetValue]|room=[THIS.Var('bp_op_sub_room').GetValue]"
+	}
+}
+
+# Building scope (a subsidised one), inside bp_op_sub_review. The subsidy comes off while the closed month ran a deficit
+# or the setting is off (local bp_op_sub_all), when the player has left the building out, when nothing it makes is short
+# in its market nor one step down and what it does for its place is not worth the cost any more (bp_op_use_t), or when it has no deficit at full staff
+# (nothing to pay, GO-38). A type that makes no goods has no output to be short of. One that stays counts in the month's cost.
+bp_op_sub_judge = {
+	building_type = { save_scope_as = bp_op_t }
+	location = { save_scope_as = bp_op_l }
+	set_local_variable = { name = bp_op_has_m value = 0 }
+	if = {
+		limit = { location = { exists = market } }
+		location = { market.location = { save_scope_as = bp_op_m } }
+		set_local_variable = { name = bp_op_has_m value = 1 }
+	}
+	bp_op_out_read = yes
+	bp_op_use_read = yes
+	if = {
+		limit = {
+			OR = {
+				local_var:bp_op_sub_all = 1
+				bp_bld_left_out = yes
+				AND = { local_var:bp_op_so <= 0 local_var:bp_op_f1 <= 0 local_var:bp_op_use_t < { value = 0 subtract = building_potential_profit } }
+				building_potential_profit >= 0
+			}
+		}
+		set_subsidized = no
+		set_local_variable = { name = bp_op_sdrop value = 1 }
+		# #72: which building the subsidy came off, for the record.
+		if = {
+			limit = { root = { exists = var:bp_debug } }
+			building_type = { save_scope_as = bp_op_ut }
+			set_global_variable = { name = bp_op_lt value = scope:bp_op_ut }
+			location = { debug_log = "BP|op_unsub|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|id=[THIS.GetLocation.GetKey]|[GetGlobalVariable('bp_op_lt').GetBuildingType.GetNameWithNoTooltip]" }
+			remove_global_variable = bp_op_lt
+		}
+	}
+	else = {
+		set_local_variable = { name = bp_op_sc value = { value = 0 subtract = building_potential_profit } }
+		root = {
+			change_variable = { name = bp_op_sub_cost add = local_var:bp_op_sc }
+			change_variable = { name = bp_op_sub_n add = 1 }
+		}
+	}
+}
+
+# Scope: a location. One more deficit month for scope:bp_op_t (map and key written out: see bp_link_effects.txt).
+# #112 (review 5, V-A-40): only months in a row count. The month of the last count (year x 12 + month) is kept in
+# bp_op_negm; a count whose last month is not the one before starts again from 1 (a month not looked at, with the
+# scan off, the building under construction or closed, is not a deficit month). An old save without bp_op_negm starts
+# from 1 too.
+bp_op_neg_add = {
+	set_local_variable = { name = bp_op_now value = current_year }
+	change_local_variable = { name = bp_op_now multiply = 12 }
+	change_local_variable = { name = bp_op_now add = current_month }
+	set_local_variable = { name = bp_op_prev value = { value = local_var:bp_op_now subtract = 1 } }
+	set_local_variable = { name = bp_op_tmp value = 1 }
+	if = {
+		limit = {
+			bp_map_has_key = { MAP = bp_op_neg KEY = scope:bp_op_t }
+			bp_map_has_key = { MAP = bp_op_negm KEY = scope:bp_op_t }
+			"variable_map(bp_op_negm|scope:bp_op_t)" = local_var:bp_op_prev
+		}
+		change_local_variable = { name = bp_op_tmp add = "variable_map(bp_op_neg|scope:bp_op_t)" }
+	}
+	if = { limit = { bp_map_has_key = { MAP = bp_op_neg KEY = scope:bp_op_t } } remove_from_variable_map = { name = bp_op_neg key = scope:bp_op_t } }
+	if = { limit = { bp_map_has_key = { MAP = bp_op_negm KEY = scope:bp_op_t } } remove_from_variable_map = { name = bp_op_negm key = scope:bp_op_t } }
+	add_to_variable_map = { name = bp_op_neg key = scope:bp_op_t value = local_var:bp_op_tmp }
+	add_to_variable_map = { name = bp_op_negm key = scope:bp_op_t value = local_var:bp_op_now }
+}
+
+# --- Step 2: closing and reopening through the hidden window (docs/operations-plan.md) ---
+
+# Building scope, inside bp_op_consider (the MOD acts). The chosen arm (bp_ops_arm: 1 A, 2 F the default,
+# 3 C) says close. F is the default since T64 (GO-77: closing does not change the treasury, and the deficit
+# buildings had almost no workers to move, so arm A frees little); closing keeps what feeds a shortage open; not one the subsidy rule keeps this month (bp_op_keep; closing drops the
+# subsidy, GO-28), nor one that does something its place needs (bp_op_use), did so not long ago or was opened for it (bp_op_held), at most 3 a month. Whether the game lets it close
+# (owner, estate, forts) is the hidden window's CanCloseBuilding.
+bp_op_pick_close = {
+	set_local_variable = { name = bp_op_arm value = 2 }
+	if = { limit = { root = { exists = var:bp_ops_arm } } set_local_variable = { name = bp_op_arm value = root.var:bp_ops_arm } }
+	if = {
+		limit = {
+			local_var:bp_op_keep = 0
+			root.var:bp_op_close_n < 3
+			NOT = { bp_op_close_refused = yes }
+			# Also one whose reason is there now: bp_op_use_read has just put the mark.
+			NOT = { bp_op_held = yes }
+			OR = {
+				AND = { local_var:bp_op_arm = 1 local_var:bp_op_a = 1 }
+				AND = { local_var:bp_op_arm = 2 local_var:bp_op_f = 1 }
+				AND = { local_var:bp_op_arm = 3 local_var:bp_op_cc = 1 }
+			}
+		}
+		save_scope_as = bp_op_b
+		root = {
+			add_to_variable_list = { name = bp_op_close_list target = scope:bp_op_b }
+			change_variable = { name = bp_op_close_n add = 1 }
+		}
+		change_local_variable = { name = bp_op_ctl_shut add = local_var:bp_op_ctl_own }
+		# What one level loses, for the day somebody asks whether to open it (bp_op_loss_read). One the window does not close loses it again at the next scan.
+		set_local_variable = { name = bp_op_loss_1 value = { value = local_var:bp_op_loss divide = building_level } }
+		scope:bp_op_l = {
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_op_loss KEY = scope:bp_op_t } }
+				remove_from_variable_map = { name = bp_op_loss key = scope:bp_op_t }
+			}
+			add_to_variable_map = { name = bp_op_loss key = scope:bp_op_t value = local_var:bp_op_loss_1 }
+		}
+	}
+}
+
+# Root: the player country. The closed buildings in the MOD's hands that may open again, whoever closed them (bp_op_shut;
+# the MOD's own are also in bp_op_closed): closed 3 months or more (counted from the first scan that saw one the MOD did
+# not close), and the reason of the arm that closes is gone. A closed building gives no profit of its own (GO-29), and
+# building_potential_profit assumes full staff and inputs (GI-25), so it may be positive when the building
+# closed; it is not a reason. Arm A (bp_ops_arm 1): the country's profitable buildings here have no open
+# jobs left for its pop type. Arms F and C: what it makes is now short in its market or one step down (#63,
+# the table passed T63), or it does something its place needs now (#382, bp_op_use_read: a need that is there, or gold worth a quarter more than it lost when
+# it was closed), or it makes no goods: those arms never close such a building, so nothing would open it and it stays open once opened.
+# One the MOD closed and the player has left out since (its type's closing switch, its location, its type here) opens at
+# once (#358); one the player closed and left out stays closed.
+bp_op_pick_open = {
+	set_local_variable = { name = bp_op_arm value = 2 }
+	if = { limit = { exists = var:bp_ops_arm } set_local_variable = { name = bp_op_arm value = var:bp_ops_arm } }
+	if = {
+		limit = { has_variable_list = bp_op_closed }
+		every_in_list = {
+			variable = bp_op_closed
+			limit = { is_opened = no }
+			save_scope_as = bp_op_b
+			bp_op_open_judge = yes
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_op_shut }
+		every_in_list = {
+			variable = bp_op_shut
+			save_scope_as = bp_op_b
+			if = {
+				limit = { root = { NAND = { has_variable_list = bp_op_closed is_target_in_variable_list = { name = bp_op_closed target = scope:bp_op_b } } } }
+				bp_op_open_judge = yes
+			}
+		}
+	}
+}
+
+# Building scope (a closed one), root = the player country. Its type and location (scope:bp_op_t, scope:bp_op_l), the
+# months it has been closed (local bp_op_age) and what it makes (bp_op_out_read).
+bp_op_shut_read = {
+	building_type = { save_scope_as = bp_op_t }
+	location = { save_scope_as = bp_op_l }
+	set_local_variable = { name = bp_op_age value = 0 }
+	scope:bp_op_l = {
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_op_cmon KEY = scope:bp_op_t } }
+			set_local_variable = { name = bp_op_age value = { value = root.var:bp_op_month subtract = "variable_map(bp_op_cmon|scope:bp_op_t)" } }
+		}
+		# Closed by someone else, or on a month the MOD did not record: the months count from now.
+		else = { add_to_variable_map = { name = bp_op_cmon key = scope:bp_op_t value = root.var:bp_op_month } }
+	}
+	set_local_variable = { name = bp_op_has_m value = 0 }
+	if = {
+		limit = { scope:bp_op_l = { exists = market } }
+		scope:bp_op_l = { market.location = { save_scope_as = bp_op_m } }
+		set_local_variable = { name = bp_op_has_m value = 1 }
+	}
+	bp_op_out_read = yes
+	bp_op_use_read = yes
+}
+
+# Building scope (a closed one, scope:bp_op_b), inside bp_op_pick_open: on the open list when it may open again.
+bp_op_open_judge = {
+	bp_op_shut_read = yes
+	set_local_variable = { name = bp_op_want value = 0 }
+	if = {
+		limit = { local_var:bp_op_arm = 1 }
+		set_local_variable = { name = bp_op_jobs value = 0 }
+		bp_op_jobs_here = { P = burghers }
+		bp_op_jobs_here = { P = clergy }
+		bp_op_jobs_here = { P = laborers }
+		bp_op_jobs_here = { P = nobles }
+		bp_op_jobs_here = { P = peasants }
+		bp_op_jobs_here = { P = slaves }
+		bp_op_jobs_here = { P = soldiers }
+		bp_op_jobs_here = { P = tribesmen }
+		if = { limit = { local_var:bp_op_jobs <= 0 } set_local_variable = { name = bp_op_want value = 1 } }
+	}
+	else_if = {
+		limit = { OR = { local_var:bp_op_out = 0 local_var:bp_op_so > 0 local_var:bp_op_f1 > 0 local_var:bp_op_wt = 1 } }
+		set_local_variable = { name = bp_op_want value = 1 }
+	}
+	# Opened for this alone, it is not closed again for three years (bp_op_open_marks).
+	else_if = {
+		limit = { local_var:bp_op_use = 1 }
+		set_local_variable = { name = bp_op_want value = 1 }
+		if = {
+			limit = { local_var:bp_op_age >= 3 }
+			# The marks wait until it really is open (bp_op_open_marks).
+			root = { add_to_variable_list = { name = bp_op_open_use target = scope:bp_op_b } }
+			if = {
+				limit = { local_var:bp_op_use_c > 0 local_var:bp_op_use_w <= 2 }
+				scope:bp_op_l = {
+					set_variable = { name = bp_op_ctl_w value = scope:bp_op_t days = 25 }
+					bp_drop_setting = { V = bp_op_ctl_next }
+				}
+			}
+			if = {
+				limit = { root = { exists = var:bp_debug } }
+				set_global_variable = { name = bp_op_lt value = scope:bp_op_t }
+				set_global_variable = { name = bp_op_luw value = local_var:bp_op_use_w }
+				set_global_variable = { name = bp_op_luv value = local_var:bp_op_use_v }
+				set_global_variable = { name = bp_op_lp value = local_var:bp_op_loss }
+				scope:bp_op_l = {
+					debug_log = "BP|op_want|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|id=[THIS.GetLocation.GetKey]|[GetGlobalVariable('bp_op_lt').GetBuildingType.GetNameWithNoTooltip]|why=[GetGlobalVariable('bp_op_luw').GetValue]|worth=[GetGlobalVariable('bp_op_luv').GetValue|5]|loss=[GetGlobalVariable('bp_op_lp').GetValue|5]"
+				}
+				remove_global_variable = bp_op_lt
+				remove_global_variable = bp_op_luw
+				remove_global_variable = bp_op_luv
+				remove_global_variable = bp_op_lp
+			}
+		}
+	}
+	# It would open but for the turn: those the game did not open let it go first at the next review. One the game has not refused comes before one it has,
+	# and keeps the place.
+	else_if = {
+		limit = { local_var:bp_op_use_later = 1 local_var:bp_op_age >= 3 }
+		scope:bp_op_l = {
+			if = {
+				limit = {
+					OR = {
+						NOT = { exists = var:bp_op_ctl_next }
+						AND = { bp_op_ctl_refused = { T = var:bp_op_ctl_next } NOT = { bp_op_ctl_refused = { T = scope:bp_op_t } } }
+					}
+				}
+				set_variable = { name = bp_op_ctl_next value = scope:bp_op_t days = 40 }
+			}
+		}
+	}
+	if = {
+		limit = { OR = { bp_bld_left_out = yes AND = { local_var:bp_op_age >= 3 local_var:bp_op_want = 1 } } }
+		root = { add_to_variable_list = { name = bp_op_open_list target = scope:bp_op_b } }
+	}
+}
+
+# Root: the player country, after the window has worked on the open list. Of those opened for what they do for their place (bp_op_open_use): one that is open now is
+# left alone for three years, because with it the stores have more room, and the need it answers would be gone as soon as it is met; and no other type opens for
+# its control there within the year, before this one has its staff (bp_op_ctl_t). One the game did not open (GG-94) gets neither mark, and at the next
+# review the turn is another's, if another there waits for it (bp_op_ctl_no, bp_op_ctl_next). It opens some a little later: the start of the next review looks once more (bp_op_open_late).
+bp_op_open_marks = {
+	if = {
+		limit = { has_variable_list = bp_op_open_use }
+		every_in_list = {
+			variable = bp_op_open_use
+			limit = { owner ?= root }
+			if = { limit = { is_opened = yes } bp_op_open_mark = yes }
+			else = {
+				save_scope_as = bp_op_b
+				building_type = { save_scope_as = bp_op_t }
+				root = { add_to_variable_list = { name = bp_op_open_wait target = scope:bp_op_b } }
+				location = {
+					if = {
+						limit = { exists = var:bp_op_ctl_w var:bp_op_ctl_w = scope:bp_op_t }
+						if = {
+							limit = { NOT = { bp_op_ctl_refused = { T = scope:bp_op_t } } }
+							add_to_variable_list = { name = bp_op_ctl_no target = scope:bp_op_t days = 180 }
+						}
+						remove_variable = bp_op_ctl_w
+					}
+				}
+			}
+		}
+		clear_variable_list = bp_op_open_use
+	}
+}
+bp_op_open_late = {
+	if = {
+		limit = { has_variable_list = bp_op_open_wait }
+		every_in_list = {
+			variable = bp_op_open_wait
+			limit = { owner ?= root is_opened = yes }
+			bp_op_open_mark = yes
+		}
+		clear_variable_list = bp_op_open_wait
+	}
+}
+# Building scope: it is open.
+bp_op_open_mark = {
+	building_type = { save_scope_as = bp_op_t }
+	set_local_variable = { name = bp_op_until value = { value = root.var:bp_op_month add = 36 } }
+	location = {
+		bp_op_stay_put = yes
+		if = {
+			limit = {
+				OR = {
+					AND = { exists = var:bp_op_ctl_w var:bp_op_ctl_w = scope:bp_op_t }
+					bp_op_ctl_refused = { T = scope:bp_op_t }
+				}
+			}
+			set_variable = { name = bp_op_ctl_t value = scope:bp_op_t days = 360 }
+			bp_drop_setting = { V = bp_op_ctl_w }
+			bp_list_drop = { LIST = bp_op_ctl_no T = scope:bp_op_t }
+		}
+	}
+}
+
+# Building scope (a closed building), scope:bp_op_l its location. When it is of pop type $P$, adds to
+# local_var:bp_op_jobs the open jobs of the country's profitable open buildings of that pop type here.
+bp_op_jobs_here = {
+	if = {
+		limit = { building_pop_type = $P$ }
+		scope:bp_op_l = {
+			every_buildings_in_location = {
+				limit = { owner ?= root building_level > 0 is_opened = yes building_profit > 0 building_pop_type = $P$ }
+				set_local_variable = { name = bp_op_gap2 value = building_employment_size_amount }
+				change_local_variable = { name = bp_op_gap2 subtract = building_employed_amount }
+				if = { limit = { local_var:bp_op_gap2 > 0 } change_local_variable = { name = bp_op_jobs add = local_var:bp_op_gap2 } }
+			}
+		}
+	}
+}
+
+# Root: the player country, at the start of each scan. Drops from the MOD's list what is no longer the MOD's
+# to give back: a building opened again by someone else, or gone (destroyed, upgraded).
+bp_op_reconcile = {
+	if = {
+		limit = { has_variable_list = bp_op_closed }
+		every_in_list = {
+			variable = bp_op_closed
+			limit = { OR = { is_opened = yes NOT = { owner ?= root } } }
+			save_scope_as = bp_op_b
+			building_type = { save_scope_as = bp_op_t }
+			# Review 2026-12-13 (Fable #5): not taken out of the list while walking it; collected and removed below.
+			root = { add_to_variable_list = { name = bp_op_rec_drop target = scope:bp_op_b } }
+			# #64: which building (location, type), for the record.
+			if = {
+				limit = { root = { exists = var:bp_debug } }
+				set_global_variable = { name = bp_op_lt value = scope:bp_op_t }
+				location = { debug_log = "BP|ops_released|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|id=[THIS.GetLocation.GetKey]|[GetGlobalVariable('bp_op_lt').GetBuildingType.GetNameWithNoTooltip]" }
+				remove_global_variable = bp_op_lt
+			}
+		}
+		if = {
+			limit = { has_variable_list = bp_op_rec_drop }
+			every_in_list = {
+				variable = bp_op_rec_drop
+				save_scope_as = bp_op_b
+				root = { remove_list_variable = { name = bp_op_closed target = scope:bp_op_b } }
+			}
+			clear_variable_list = bp_op_rec_drop
+		}
+	}
+}
+
+# Root: the player country. #73-17: closing went off (the switch or the mod) while the hidden window waits:
+# nothing more is closed (reopening still goes ahead).
+bp_op_halt_close = {
+	if = {
+		limit = { exists = var:bp_op_wait }
+		# #112 (review 5, V-D-02): the window may already have closed some (CloseBuilding runs 0.5 s before the record):
+		# they are the MOD's, so bp_op_wind_down (always called next) reopens them.
+		if = {
+			limit = { has_variable_list = bp_op_close_list }
+			every_in_list = {
+				variable = bp_op_close_list
+				limit = { owner ?= root is_opened = no }
+				save_scope_as = bp_op_b
+				root = {
+					if = {
+						limit = { NOT = { AND = { has_variable_list = bp_op_closed is_target_in_variable_list = { name = bp_op_closed target = scope:bp_op_b } } } }
+						add_to_variable_list = { name = bp_op_closed target = scope:bp_op_b }
+					}
+				}
+			}
+			clear_variable_list = bp_op_close_list
+		}
+		if = {
+			limit = { NOT = { AND = { has_variable_list = bp_op_open_list any_in_list = { variable = bp_op_open_list count >= 1 } } } }
+			remove_variable = bp_op_wait
+		}
+	}
+}
+
+# Root: the player country. Review 2026-12-13 (Fable #2): closing went off (the switch or the mod). What the MOD
+# did is undone at once, since the monthly scan no longer runs: its subsidies are taken back and the buildings it
+# closed are put on the open list for the hidden window (bp_op_gate does not need the mod on). What others closed or
+# subsidised stays as it is, also one the scan had put on the open list.
+bp_op_wind_down = {
+	if = {
+		limit = { has_variable_list = bp_op_sub_list }
+		every_in_list = {
+			variable = bp_op_sub_list
+			limit = { owner ?= root is_subsidized = yes }
+			set_subsidized = no
+		}
+		clear_variable_list = bp_op_sub_list
+	}
+	clear_variable_list = bp_op_close_list
+	clear_variable_list = bp_op_open_list
+	clear_variable_list = bp_op_open_use
+	clear_variable_list = bp_op_open_wait
+	bp_op_used_clear = yes
+	bp_op_reconcile = yes
+	if = {
+		limit = { has_variable_list = bp_op_closed }
+		every_in_list = {
+			variable = bp_op_closed
+			limit = { owner ?= root is_opened = no }
+			save_scope_as = bp_op_b
+			root = { add_to_variable_list = { name = bp_op_open_list target = scope:bp_op_b } }
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_op_open_list any_in_list = { variable = bp_op_open_list count >= 1 } }
+		set_variable = { name = bp_op_wait value = 1 days = 20 }
+	}
+	else_if = { limit = { exists = var:bp_op_wait } remove_variable = bp_op_wait }
+}
+
+# Root: the player country, scope:bp_op_b a building of bp_op_close_list the window may not close (CanCloseBuilding says no: only estates build it, a fort, a type
+# that is never closed). #381: the next month is left to others, and after a second no within half a year a whole year is, else the same three took the
+# month's three places for good. The map holds the last month it is left alone. A window that did not answer leaves no mark: only its own no does. The window may
+# say the same no twice within a month (T396): one that is left alone now was not asked again, and its rest stays what the first no made it.
+bp_op_note_refused = {
+	if = {
+		limit = {
+			has_variable_list = bp_op_close_list
+			is_target_in_variable_list = { name = bp_op_close_list target = scope:bp_op_b }
+			scope:bp_op_b = { is_opened = yes }
+		}
+		scope:bp_op_b = {
+			building_type = { save_scope_as = bp_op_t }
+			location = { save_scope_as = bp_op_l }
+			if = {
+				limit = { NOT = { bp_op_close_refused = yes } }
+				scope:bp_op_l = {
+					set_local_variable = { name = bp_op_until value = { value = root.var:bp_op_month add = 1 } }
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_op_no KEY = scope:bp_op_t } }
+						if = {
+							limit = { "variable_map(bp_op_no|scope:bp_op_t)" >= { value = root.var:bp_op_month subtract = 6 } }
+							set_local_variable = { name = bp_op_until value = { value = root.var:bp_op_month add = 12 } }
+						}
+						remove_from_variable_map = { name = bp_op_no key = scope:bp_op_t }
+					}
+					add_to_variable_map = { name = bp_op_no key = scope:bp_op_t value = local_var:bp_op_until }
+					if = {
+						limit = { root = { exists = var:bp_debug } }
+						set_global_variable = { name = bp_op_lt value = scope:bp_op_t }
+						debug_log = "BP|op_refused|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|id=[THIS.GetLocation.GetKey]|[GetGlobalVariable('bp_op_lt').GetBuildingType.GetNameWithNoTooltip]"
+						remove_global_variable = bp_op_lt
+					}
+				}
+			}
+		}
+	}
+}
+
+# Root: the player country, right after the hidden window ran CloseBuilding and OpenBuilding on the two
+# lists (bp_op_confirm). What really closed joins the MOD's list (the close month on the location's map);
+# what really opened leaves it.
+bp_op_settle = {
+	remove_variable = bp_op_wait
+	set_variable = { name = bp_op_closed_now value = 0 }
+	set_variable = { name = bp_op_opened_now value = 0 }
+	if = {
+		limit = { has_variable_list = bp_op_close_list }
+		every_in_list = {
+			variable = bp_op_close_list
+			limit = { is_opened = no }
+			save_scope_as = bp_op_b
+			building_type = { save_scope_as = bp_op_t }
+			location = {
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_op_cmon KEY = scope:bp_op_t } }
+					remove_from_variable_map = { name = bp_op_cmon key = scope:bp_op_t }
+				}
+				add_to_variable_map = { name = bp_op_cmon key = scope:bp_op_t value = root.var:bp_op_month }
+			}
+			root = {
+				if = {
+					limit = { NAND = { has_variable_list = bp_op_closed is_target_in_variable_list = { name = bp_op_closed target = scope:bp_op_b } } }
+					add_to_variable_list = { name = bp_op_closed target = scope:bp_op_b }
+				}
+				change_variable = { name = bp_op_closed_now add = 1 }
+			}
+			# #64: which building (location, type), for the record.
+			if = {
+				limit = { root = { exists = var:bp_debug } }
+				set_global_variable = { name = bp_op_lt value = scope:bp_op_t }
+				location = { debug_log = "BP|op_closed|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|id=[THIS.GetLocation.GetKey]|[GetGlobalVariable('bp_op_lt').GetBuildingType.GetNameWithNoTooltip]" }
+				remove_global_variable = bp_op_lt
+			}
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_op_open_list }
+		every_in_list = {
+			variable = bp_op_open_list
+			limit = { is_opened = yes }
+			save_scope_as = bp_op_b
+			building_type = { save_scope_as = bp_op_t }
+			# The months in deficit start again, so a reopened building is not closed again at once.
+			location = {
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_op_neg KEY = scope:bp_op_t } }
+					remove_from_variable_map = { name = bp_op_neg key = scope:bp_op_t }
+				}
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_op_cmon KEY = scope:bp_op_t } }
+					remove_from_variable_map = { name = bp_op_cmon key = scope:bp_op_t }
+				}
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_op_loss KEY = scope:bp_op_t } }
+					remove_from_variable_map = { name = bp_op_loss key = scope:bp_op_t }
+				}
+			}
+			root = {
+				if = {
+					limit = { has_variable_list = bp_op_closed is_target_in_variable_list = { name = bp_op_closed target = scope:bp_op_b } }
+					remove_list_variable = { name = bp_op_closed target = scope:bp_op_b }
+				}
+				change_variable = { name = bp_op_opened_now add = 1 }
+			}
+			# #64: which building (location, type), for the record.
+			if = {
+				limit = { root = { exists = var:bp_debug } }
+				set_global_variable = { name = bp_op_lt value = scope:bp_op_t }
+				location = { debug_log = "BP|op_opened|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|id=[THIS.GetLocation.GetKey]|[GetGlobalVariable('bp_op_lt').GetBuildingType.GetNameWithNoTooltip]" }
+				remove_global_variable = bp_op_lt
+			}
+		}
+	}
+	bp_op_open_marks = yes
+	clear_variable_list = bp_op_close_list
+	clear_variable_list = bp_op_open_list
+	if = {
+		limit = { exists = var:bp_debug }
+		debug_log = "BP|ops_settle|[GetDateString]|closed=[THIS.Var('bp_op_closed_now').GetValue]|opened=[THIS.Var('bp_op_opened_now').GetValue]"
+	}
+}
+
+# Root: the player country, when the lists of single buildings open (bp_ui_cands_open). The closing section (bp_ui_opsb): the own buildings in
+# locations the MOD handles that are closed, subsidised or at a loss, and those the player left out here
+# (bp_api_loc_close_types_off). Not a type whose closing is off everywhere: the type list has that switch. A building at a
+# loss that makes no goods is never closed nor subsidised; open, it is listed only while demolition is on and it stands above
+# its location's limit.
+bp_ui_collect_ops = {
+	clear_variable_list = bp_ui_opsb
+	if = {
+		limit = { OR = { exists = var:bp_api_ops_enabled exists = var:bp_api_ds_enabled } }
+		save_scope_as = bp_uo_c
+		every_owned_location = {
+			limit = { NOT = { bp_loc_off = yes } }
+			save_scope_as = bp_uo_l
+			every_buildings_in_location = {
+				limit = {
+					owner ?= scope:bp_uo_c
+					building_level > 0
+					OR = {
+						bp_bld_close_here_off = yes
+						AND = {
+							OR = { is_opened = no is_subsidized = yes building_profit < 0 }
+							NOT = { bp_bld_close_type_off = yes }
+						}
+					}
+				}
+				save_scope_as = bp_uo_b
+				set_local_variable = { name = bp_uo_show value = 1 }
+				if = {
+					limit = {
+						is_opened = yes
+						is_subsidized = no
+						NOT = { bp_bld_close_here_off = yes }
+						NOT = { any_production_method_of_building = { exists = produced_goods } }
+					}
+					set_local_variable = { name = bp_uo_show value = 0 }
+					if = {
+						limit = { scope:bp_uo_c = { exists = var:bp_api_ds_enabled } }
+						building_type = { save_scope_as = bp_uo_t }
+						set_local_variable = { name = bp_uo_lv value = building_level }
+						if = {
+							limit = { scope:bp_uo_l = { building_type_max_level = { building_type = scope:bp_uo_t value < local_var:bp_uo_lv } } }
+							set_local_variable = { name = bp_uo_show value = 1 }
+						}
+					}
+				}
+				if = {
+					limit = { local_var:bp_uo_show = 1 }
+					scope:bp_uo_c = { add_to_variable_list = { name = bp_ui_opsb target = scope:bp_uo_b } }
+				}
+			}
+		}
+	}
+}

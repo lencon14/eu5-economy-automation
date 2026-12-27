@@ -1,0 +1,51 @@
+﻿# The page "Cabinet" of the new settings window (#364, docs/ui-plan.md): what it shows. The settings are changed by
+# bp_generated_cabinet_guis.txt and bp_settings_scripted_guis.txt.
+
+# Who fills the empty seats now. The game's own automation of the members is its system cabinetmembers.
+bp_ui_cab_st_hire_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_cab_enabled NOT = { exists = var:bp_cab_hire_off } } }
+bp_ui_cab_st_hire_game = { is_shown = { is_system_automated = cabinetmembers } }
+
+# A place in the order without a work.
+bp_ui_cab_st_none_1 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s1 } var:bp_cab_s1 = 0 } } }
+bp_ui_cab_st_none_2 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s2 } var:bp_cab_s2 = 0 } } }
+bp_ui_cab_st_none_3 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s3 } var:bp_cab_s3 = 0 } } }
+bp_ui_cab_st_none_4 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s4 } var:bp_cab_s4 = 0 } } }
+bp_ui_cab_st_none_5 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s5 } var:bp_cab_s5 = 0 } } }
+bp_ui_cab_st_none_6 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s6 } var:bp_cab_s6 = 0 } } }
+bp_ui_cab_st_none_7 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s7 } var:bp_cab_s7 = 0 } } }
+bp_ui_cab_st_none_8 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s8 } var:bp_cab_s8 = 0 } } }
+bp_ui_cab_st_none_9 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s9 } var:bp_cab_s9 = 0 } } }
+bp_ui_cab_st_none_10 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s10 } var:bp_cab_s10 = 0 } } }
+bp_ui_cab_st_none_11 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s11 } var:bp_cab_s11 = 0 } } }
+bp_ui_cab_st_none_12 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s12 } var:bp_cab_s12 = 0 } } }
+bp_ui_cab_st_none_13 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s13 } var:bp_cab_s13 = 0 } } }
+bp_ui_cab_st_none_14 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s14 } var:bp_cab_s14 = 0 } } }
+bp_ui_cab_st_none_15 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s15 } var:bp_cab_s15 = 0 } } }
+bp_ui_cab_st_none_16 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s16 } var:bp_cab_s16 = 0 } } }
+bp_ui_cab_st_none_17 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s17 } var:bp_cab_s17 = 0 } } }
+bp_ui_cab_st_none_18 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s18 } var:bp_cab_s18 = 0 } } }
+bp_ui_cab_st_none_19 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s19 } var:bp_cab_s19 = 0 } } }
+bp_ui_cab_st_none_20 = { is_shown = { OR = { NOT = { exists = var:bp_cab_s20 } var:bp_cab_s20 = 0 } } }
+
+# Which way is chosen: the order of the places (no variable = the first way), how far a change of culture goes, and what a seat
+# does once the control is as high as it gets.
+bp_ui_cab_st_by_3_0 = { is_shown = { NOT = { exists = var:bp_cab_by_3 } } }
+bp_ui_cab_st_by_3_1 = { is_shown = { exists = var:bp_cab_by_3 var:bp_cab_by_3 = 1 } }
+bp_ui_cab_st_by_5_0 = { is_shown = { NOT = { exists = var:bp_cab_by_5 } } }
+bp_ui_cab_st_by_5_1 = { is_shown = { exists = var:bp_cab_by_5 var:bp_cab_by_5 = 1 } }
+bp_ui_cab_st_by_6_0 = { is_shown = { NOT = { exists = var:bp_cab_by_6 } } }
+bp_ui_cab_st_by_6_1 = { is_shown = { exists = var:bp_cab_by_6 var:bp_cab_by_6 = 1 } }
+bp_ui_cab_st_by_6_2 = { is_shown = { exists = var:bp_cab_by_6 var:bp_cab_by_6 = 2 } }
+bp_ui_cab_st_by_11_0 = { is_shown = { NOT = { exists = var:bp_cab_by_11 } } }
+bp_ui_cab_st_by_11_1 = { is_shown = { exists = var:bp_cab_by_11 var:bp_cab_by_11 = 1 } }
+bp_ui_cab_st_by_32_0 = { is_shown = { NOT = { exists = var:bp_cab_by_32 } } }
+bp_ui_cab_st_by_32_1 = { is_shown = { exists = var:bp_cab_by_32 var:bp_cab_by_32 = 1 } }
+bp_ui_cab_st_by_56_0 = { is_shown = { NOT = { exists = var:bp_cab_by_56 } } }
+bp_ui_cab_st_by_56_1 = { is_shown = { exists = var:bp_cab_by_56 var:bp_cab_by_56 = 1 } }
+bp_ui_cab_st_by_57_0 = { is_shown = { NOT = { exists = var:bp_cab_by_57 } } }
+bp_ui_cab_st_by_57_1 = { is_shown = { exists = var:bp_cab_by_57 var:bp_cab_by_57 = 1 } }
+bp_ui_cab_st_by_57_2 = { is_shown = { exists = var:bp_cab_by_57 var:bp_cab_by_57 = 2 } }
+bp_ui_cab_st_to_56_0 = { is_shown = { NOT = { exists = var:bp_cab_to_56 } } }
+bp_ui_cab_st_to_56_1 = { is_shown = { exists = var:bp_cab_to_56 } }
+bp_ui_cab_st_hold_0 = { is_shown = { NOT = { exists = var:bp_cab_ctl_hold } } }
+bp_ui_cab_st_hold_1 = { is_shown = { exists = var:bp_cab_ctl_hold } }

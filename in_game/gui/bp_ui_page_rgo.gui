@@ -1,0 +1,458 @@
+﻿# Economy Automation: the page "R.G.O." of the new settings window (#364, docs/ui-plan.md), made as the page "Buildings"
+# (bp_ui_page_buildings.gui). Its buttons call bp_settings_scripted_guis.txt and bp_tariff_scripted_guis.txt; what is only shown is in
+# bp_ui_rgo_scripted_guis.txt.
+#
+# GUI variables (never in the save): bp_ui_rgo_sel "boost" while the enhancement buildings are open (anything else: the
+# expansion, so the page needs no preparation), bp_ui_rgo_list set while the narrow window shows the list instead of the
+# explanation, bp_ui_rgo_search / _changed the filters.
+
+types BpUiRgoPage {
+	### Left
+
+	type bp_ui_rgo_left = vbox {
+		layoutpolicy_horizontal = expanding
+		spacing = 2
+		bp_ui_group = {
+			blockoverride "header_color" { using = color_production_texture }
+			blockoverride "bp_head_text" { text = "BP_UI_PG_RGO" }
+		}
+		bp_ui_row = {
+			blockoverride "bp_row_click" {
+				onclick = "[GetVariableSystem.Set('bp_ui_rgo_sel', 'expand')]"
+				onclick = "[GetVariableSystem.Clear('bp_ui_rgo_list')]"
+			}
+			blockoverride "bp_row_sel" { visible = "[Not(GetVariableSystem.HasValue('bp_ui_rgo_sel', 'boost'))]" }
+			blockoverride "bp_row_gear" {
+				# Two gears, one of them there: off drops both ranges, on starts with the recommended one.
+				bp_ui_gear = {
+					blockoverride "bp_gear" {
+						visible = "[GetScriptedGui('bp_ui_rgo_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						down = yes
+						onclick = "[GetScriptedGui('bp_ui_rgo_set_off').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						tooltip = "BP_UI_RGO_GEAR_TT"
+					}
+				}
+				bp_ui_gear = {
+					blockoverride "bp_gear" {
+						visible = "[Not(GetScriptedGui('bp_ui_rgo_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+						down = no
+						onclick = "[GetScriptedGui('bp_ui_rgo_set_upstream').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						tooltip = "BP_UI_RGO_GEAR_TT"
+					}
+				}
+			}
+			blockoverride "bp_row_icon" { texture = "gfx/interface/icons/flat_icons/rgo_shovel.dds" }
+			blockoverride "bp_row_name" { text = "BP_UI_RGO" }
+			blockoverride "bp_row_ex" {
+				bp_ui_ex_mark = {
+					blockoverride "bp_ex_on" { visible = "[GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_api_rgo_goods_off')), '(int32)0')]" }
+					blockoverride "bp_ex_count" { raw_text = "[GetDataModelSize(GetPlayer.MakeScope.GetList('bp_api_rgo_goods_off'))]" }
+				}
+			}
+			blockoverride "bp_row_status" {
+				bp_ui_status = {
+					blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_rgo_st_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_is_game" { visible = "[And(Not(GetScriptedGui('bp_ui_rgo_st_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), GetScriptedGui('bp_ui_rgo_st_game').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_rgo_st_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_rgo_st_game').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
+				}
+			}
+		}
+		bp_ui_row = {
+			blockoverride "bp_row_click" {
+				onclick = "[GetVariableSystem.Set('bp_ui_rgo_sel', 'boost')]"
+				onclick = "[GetVariableSystem.Clear('bp_ui_rgo_list')]"
+			}
+			blockoverride "bp_row_sel" { visible = "[GetVariableSystem.HasValue('bp_ui_rgo_sel', 'boost')]" }
+			blockoverride "bp_row_gear" {
+				bp_ui_gear = {
+					blockoverride "bp_gear" {
+						down = "[GetScriptedGui('bp_ui_re_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						onclick = "[GetScriptedGui('bp_ui_re_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						tooltip = "BP_UI_RE_DESC"
+					}
+				}
+			}
+			blockoverride "bp_row_icon" { texture = "gfx/interface/icons/buildings/sawmill.dds" }
+			blockoverride "bp_row_name" { text = "BP_UI_RGO_BOOST" }
+			blockoverride "bp_row_ex" {
+				bp_ui_ex_mark = {
+					blockoverride "bp_ex_on" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_rgo_n_boost'), '(CFixedPoint)0')]" }
+					blockoverride "bp_ex_count" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_rgo_n_boost')|0]" }
+				}
+			}
+			blockoverride "bp_row_status" {
+				bp_ui_status = {
+					blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_rgo_st_boost_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_is_game" { visible = "[And(Not(GetScriptedGui('bp_ui_rgo_st_boost_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), GetScriptedGui('bp_ui_st_builds_game').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_rgo_st_boost_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_st_builds_game').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
+				}
+			}
+		}
+	}
+
+	### Middle
+
+	type bp_ui_rgo_desc_expand = bp_ui_desc {
+		blockoverride "bp_desc_on" { visible = "[Not(GetVariableSystem.HasValue('bp_ui_rgo_sel', 'boost'))]" }
+		blockoverride "bp_desc_head" {
+			bp_ui_desc_head = {
+				blockoverride "header_color" { using = color_production_texture }
+				blockoverride "bp_desc_icon" { texture = "gfx/interface/icons/flat_icons/rgo_shovel.dds" }
+				blockoverride "bp_desc_name" { text = "BP_UI_RGO" }
+				blockoverride "bp_desc_status" {
+					bp_ui_status = {
+						blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_rgo_st_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+						blockoverride "bp_is_game" { visible = "[And(Not(GetScriptedGui('bp_ui_rgo_st_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), GetScriptedGui('bp_ui_rgo_st_game').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+						blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_rgo_st_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_rgo_st_game').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
+					}
+				}
+			}
+		}
+		blockoverride "bp_desc_body" {
+			bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_RGO_DESC" } }
+			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_LEFT_OUT" } }
+			bp_ui_hint = { visible = "[Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_api_rgo_goods_off')), '(int32)0'))]" blockoverride "bp_text" { text = "BP_UI_LEFT_NONE" } }
+			vbox = {
+				layoutpolicy_horizontal = expanding
+				ignoreinvisible = yes
+				spacing = 3
+				datamodel = "[GetPlayer.MakeScope.GetList('bp_api_rgo_goods_off')]"
+				item = {
+					bp_ui_left_out = {
+						datacontext = "[Scope.GetGoods]"
+						blockoverride "bp_out_icon" { texture = "[GetGoodsIcon(Goods.Self)]" }
+						blockoverride "bp_out_name" { text = "[Goods.GetName]" tooltip = "[Goods.GetName]" }
+						blockoverride "bp_out_click" { onclick = "[GetScriptedGui('bp_ui_goods_rgo_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_g', Goods.MakeScope).End)]" }
+					}
+				}
+			}
+			bp_ui_hint = { blockoverride "bp_text" { text = "BP_UI_RGO_HOW" } }
+			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_RGO_RANGE" } }
+			bp_ui_hint = { visible = "[Not(GetScriptedGui('bp_ui_rgo_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" blockoverride "bp_text" { text = "BP_UI_RGO_RANGE_HINT" } }
+			bp_ui_hint = { visible = "[GetScriptedGui('bp_ui_marked_only').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" blockoverride "bp_text" { text = "BP_UI_RGO_MARKED_HINT" } }
+			bp_ui_choices = {
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_rgo_upstream').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_rgo_upstream').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_rgo_set_upstream').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_RGO_UPSTREAM_TT" }
+					blockoverride "bp_choice_text" { text = "BP_RGO_UPSTREAM" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_rgo_growth').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_rgo_growth').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_rgo_set_growth').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_RGO_GROWTH_TT" }
+					blockoverride "bp_choice_text" { text = "BP_RGO_GROWTH" }
+				}
+			}
+			bp_ui_hint = { blockoverride "bp_text" { text = "BP_RGO_D_UPSTREAM" } }
+			bp_ui_hint = { blockoverride "bp_text" { text = "BP_RGO_D_GROWTH" } }
+			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_ELSEWHERE" } }
+			bp_ui_link = {
+				blockoverride "bp_link_click" {
+					onclick = "[GetVariableSystem.Set('bp_ui_tab', 'places')]"
+					onclick = "[GetVariableSystem.Set('bp_ui_pl_sel', 'off')]"
+					onclick = "[GetVariableSystem.Set('bp_ui_pl_head', 'off')]"
+					onclick = "[GetVariableSystem.Clear('bp_ui_pl_list')]"
+				}
+				blockoverride "bp_link_text" { text = "BP_UI_LOCS_OFF" }
+			}
+			bp_ui_link = {
+				blockoverride "bp_link_click" {
+					onclick = "[GetVariableSystem.Set('bp_ui_tab', 'balance')]"
+					onclick = "[GetVariableSystem.Set('bp_ui_bal_list', 'yes')]"
+				}
+				blockoverride "bp_link_text" { text = "BP_UI_LINK_RESERVE" }
+			}
+			bp_ui_link = {
+				blockoverride "bp_link_click" {
+					onclick = "[GetVariableSystem.Set('bp_ui_tab', 'balance')]"
+					onclick = "[GetVariableSystem.Set('bp_ui_bal_list', 'yes')]"
+				}
+				blockoverride "bp_link_text" { text = "BP_UI_LINK_BUDGET" }
+			}
+		}
+	}
+
+	type bp_ui_rgo_desc_boost = bp_ui_desc {
+		blockoverride "bp_desc_on" { visible = "[GetVariableSystem.HasValue('bp_ui_rgo_sel', 'boost')]" }
+		blockoverride "bp_desc_head" {
+			bp_ui_desc_head = {
+				blockoverride "header_color" { using = color_production_texture }
+				blockoverride "bp_desc_icon" { texture = "gfx/interface/icons/buildings/sawmill.dds" }
+				blockoverride "bp_desc_name" { text = "BP_UI_RGO_BOOST" }
+				blockoverride "bp_desc_status" {
+					bp_ui_status = {
+						blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_rgo_st_boost_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+						blockoverride "bp_is_game" { visible = "[And(Not(GetScriptedGui('bp_ui_rgo_st_boost_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), GetScriptedGui('bp_ui_st_builds_game').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+						blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_rgo_st_boost_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_st_builds_game').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
+					}
+				}
+			}
+		}
+		blockoverride "bp_desc_body" {
+			bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_RE_DESC" } }
+			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_LEFT_OUT" } }
+			bp_ui_hint = { visible = "[Not(GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_rgo_n_boost'), '(CFixedPoint)0'))]" blockoverride "bp_text" { text = "BP_UI_LEFT_NONE" } }
+			vbox = {
+				layoutpolicy_horizontal = expanding
+				ignoreinvisible = yes
+				spacing = 3
+				datamodel = "[GetPlayer.MakeScope.GetList('bp_api_types_off')]"
+				item = {
+					bp_ui_left_out = {
+						datacontext = "[Scope.GetBuildingType]"
+						blockoverride "bp_out_on" { visible = "[GetScriptedGui('bp_ui_rgo_type_is_boost').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_type', BuildingType.MakeScope).End)]" }
+						blockoverride "bp_out_icon" { texture = "[GetBuildingIcon(BuildingType.Self)]" }
+						blockoverride "bp_out_name" { text = "[BuildingType.GetName]" tooltip = "[BuildingType.GetName]" }
+						blockoverride "bp_out_click" { onclick = "[GetScriptedGui('bp_ui_type_cycle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_type', BuildingType.MakeScope).End)]" }
+					}
+				}
+			}
+			bp_ui_hint = { blockoverride "bp_text" { text = "BP_UI_RGO_BOOST_HOW" } }
+			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_ELSEWHERE" } }
+			bp_ui_link = {
+				blockoverride "bp_link_click" {
+					onclick = "[GetVariableSystem.Set('bp_ui_tab', 'places')]"
+					onclick = "[GetVariableSystem.Set('bp_ui_pl_sel', 'off')]"
+					onclick = "[GetVariableSystem.Set('bp_ui_pl_head', 'off')]"
+					onclick = "[GetVariableSystem.Clear('bp_ui_pl_list')]"
+				}
+				blockoverride "bp_link_text" { text = "BP_UI_LOCS_OFF" }
+			}
+			bp_ui_link = {
+				blockoverride "bp_link_click" {
+					onclick = "[GetVariableSystem.Set('bp_ui_tab', 'balance')]"
+					onclick = "[GetVariableSystem.Set('bp_ui_bal_list', 'yes')]"
+				}
+				blockoverride "bp_link_text" { text = "BP_UI_LINK_RESERVE" }
+			}
+			bp_ui_link = {
+				blockoverride "bp_link_click" {
+					onclick = "[GetVariableSystem.Set('bp_ui_tab', 'balance')]"
+					onclick = "[GetVariableSystem.Set('bp_ui_bal_list', 'yes')]"
+				}
+				blockoverride "bp_link_text" { text = "BP_UI_LINK_BUDGET" }
+			}
+		}
+	}
+
+	type bp_ui_rgo_descs = vbox {
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
+		bp_ui_rgo_desc_expand = {}
+		bp_ui_rgo_desc_boost = {}
+	}
+
+	### Right
+
+	# One raw good: may the MOD expand its R.G.O.s.
+	type bp_ui_rgo_goods_row = widget {
+		datacontext = "[Scope.GetGoods]"
+		visible = "[And3(GetScriptedGui('bp_ui_goods_is_raw').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_g', Goods.MakeScope).End), Or(Not(GetVariableSystem.Exists('bp_ui_rgo_search')), StringContains(Goods.GetName, GetVariableSystem.Get('bp_ui_rgo_search'))), Or(Not(GetVariableSystem.Exists('bp_ui_rgo_changed')), Not(GetScriptedGui('bp_ui_goods_rgo_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_g', Goods.MakeScope).End))))]"
+		layoutpolicy_horizontal = expanding
+		size = { -1 34 }
+		using = bg_paper_card
+		widget = {
+			visible = "[Not(GetScriptedGui('bp_ui_goods_rgo_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_g', Goods.MakeScope).End))]"
+			size = { 100% 100% }
+			alwaystransparent = yes
+			background = {
+				using = color_dark_red_texture
+				alpha = 0.45
+			}
+		}
+		hbox = {
+			margin_left = 6
+			margin_right = 60
+			spacing = 6
+			icon = {
+				size = { 28 28 }
+				texture = "[GetGoodsIcon(Goods.Self)]"
+			}
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				size = { -1 24 }
+				autoresize = no
+				fontsize_min = 10
+				align = left|nobaseline
+				text = "[Goods.GetName]"
+				tooltip = "[Goods.GetName]"
+			}
+		}
+		button_checkbox_auto = {
+			visible = "[GetScriptedGui('bp_ui_goods_rgo_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_g', Goods.MakeScope).End)]"
+			parentanchor = right|vcenter
+			position = { -16 0 }
+			size = { 26 26 }
+			down = yes
+			onclick = "[GetScriptedGui('bp_ui_goods_rgo_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_g', Goods.MakeScope).End)]"
+			tooltip = "BP_GOODS_RGO_TT"
+		}
+		button = {
+			visible = "[Not(GetScriptedGui('bp_ui_goods_rgo_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_g', Goods.MakeScope).End))]"
+			parentanchor = right|vcenter
+			position = { -16 0 }
+			size = { 26 26 }
+			onclick = "[GetScriptedGui('bp_ui_goods_rgo_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_g', Goods.MakeScope).End)]"
+			tooltip = "BP_GOODS_RGO_TT"
+			bp_ui_ex_icon = { parentanchor = center size = { 18 18 } }
+		}
+	}
+
+	# The right column: search, "Changed only" and the raw goods.
+	type bp_ui_rgo_goods = vbox {
+		using = layoutpolicy_expanding
+		ignoreinvisible = yes
+		margin_top = 8
+		spacing = 6
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			spacing = 8
+			hbox = {
+				layoutpolicy_horizontal = expanding
+				margin = { 8 0 }
+				spacing = 5
+				using = searchbar_background
+				using = searchbar_icon
+				editbox_standard = {
+					layoutpolicy_horizontal = expanding
+					blockoverride "editbox_standard_size" { size = { 180 30 } }
+					blockoverride "editbox_properties" {
+						name = "bp_ui_rgo_search_box"
+						maxcharacters = 30
+						ontextedited = "[GetVariableSystem.Set('bp_ui_rgo_search', GetTextFromSelfOrAnyChildEditbox(PdxGuiWidget.Self))]"
+					}
+				}
+			}
+			widget = {
+				size = { 150 30 }
+				bp_ui_choice = {
+					size = { 100% 100% }
+					blockoverride "bp_choice_on" { visible = "[GetVariableSystem.Exists('bp_ui_rgo_changed')]" onclick = "[GetVariableSystem.Clear('bp_ui_rgo_changed')]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetVariableSystem.Exists('bp_ui_rgo_changed'))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetVariableSystem.Set('bp_ui_rgo_changed', 'yes')]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_RGO_CHANGED_TT" }
+					blockoverride "bp_choice_text" { text = "BP_TYPE_CHANGED" }
+				}
+			}
+		}
+		bp_ui_note = { visible = "[Not(GetScriptedGui('bp_ui_goods_rgo_ours').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" blockoverride "bp_text_width" { max_width = 560 } blockoverride "bp_text" { text = "BP_UI_RGO_GOODS_IDLE" } }
+		widget = {
+			layoutpolicy_horizontal = expanding
+			size = { -1 24 }
+			text_single = { position = { 8 2 } size = { 240 20 } autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#yellow_titles" text = "BP_UI_RGO_COL_GOODS" tooltip = "BP_UI_RGO_GOODS_TT" }
+			# Over the gears: the rows leave 14 for the scroll bar.
+			text_single = { parentanchor = right|vcenter position = { -30 0 } size = { 240 20 } autoresize = no fontsize_min = 10 align = right|nobaseline default_format = "#yellow_titles" text = "BP_GOODS_COL_RGO" tooltip = "BP_GOODS_RGO_TT" }
+		}
+		vbox = {
+			visible = "[GetVariableSystem.Exists('bp_ui_rgo_changed')]"
+			layoutpolicy_horizontal = expanding
+			ignoreinvisible = yes
+			bp_ui_note = { visible = "[Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_api_rgo_goods_off')), '(int32)0'))]" blockoverride "bp_text_width" { max_width = 560 } blockoverride "bp_text" { text = "BP_UI_NONE_CHANGED" } }
+		}
+		bp_ui_scroll = {
+			blockoverride "bp_scroll_content" {
+				vbox = {
+					layoutpolicy_horizontal = expanding
+					ignoreinvisible = yes
+					spacing = 2
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_ui_all_goods')]"
+					item = { bp_ui_rgo_goods_row = {} }
+				}
+			}
+		}
+	}
+
+	### The two shapes of the page
+
+	type bp_ui_page_rgo_wide = hbox {
+		using = layoutpolicy_expanding
+		margin = { 12 8 }
+		spacing = 14
+		# The filters start empty each time the page is opened.
+		state = {
+			name = _show
+			duration = 0
+			on_start = "[GetVariableSystem.Clear('bp_ui_rgo_search')]"
+			on_start = "[GetVariableSystem.Clear('bp_ui_rgo_changed')]"
+			on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_rgo_search_box'))]"
+		}
+		bp_ui_scroll = {
+			blockoverride "bp_scroll_size" { layoutpolicy_horizontal = fixed minimumsize = { 540 -1 } maximumsize = { 540 -1 } }
+			blockoverride "bp_scroll_content" { bp_ui_rgo_left = {} }
+		}
+		bp_ui_scroll = {
+			blockoverride "bp_scroll_size" { layoutpolicy_horizontal = fixed minimumsize = { 470 -1 } maximumsize = { 470 -1 } }
+			blockoverride "bp_scroll_content" { bp_ui_rgo_descs = {} }
+		}
+		vbox = {
+			using = layoutpolicy_expanding
+			header_secondary_tabs = {
+				blockoverride "content" {
+					bp_ui_tab = {
+						blockoverride "bp_tab" {
+							down = yes
+							onclick = "[GetVariableSystem.Set('bp_ui_rgo_list', 'yes')]"
+							tooltip = "BP_UI_RGO_GOODS_TT"
+						}
+						blockoverride "bp_tab_text" { text = "BP_UI_RGO_GOODS" }
+					}
+				}
+			}
+			bp_ui_rgo_goods = {}
+		}
+	}
+
+	type bp_ui_page_rgo_narrow = hbox {
+		using = layoutpolicy_expanding
+		margin = { 12 8 }
+		spacing = 14
+		# The filters start empty each time the page is opened.
+		state = {
+			name = _show
+			duration = 0
+			on_start = "[GetVariableSystem.Clear('bp_ui_rgo_search')]"
+			on_start = "[GetVariableSystem.Clear('bp_ui_rgo_changed')]"
+			on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_rgo_search_box'))]"
+		}
+		bp_ui_scroll = {
+			blockoverride "bp_scroll_size" { layoutpolicy_horizontal = fixed minimumsize = { 500 -1 } maximumsize = { 500 -1 } }
+			blockoverride "bp_scroll_content" { bp_ui_rgo_left = {} }
+		}
+		vbox = {
+			using = layoutpolicy_expanding
+			ignoreinvisible = yes
+			header_secondary_tabs = {
+				blockoverride "content" {
+					bp_ui_tab = {
+						blockoverride "bp_tab" {
+							down = "[Not(GetVariableSystem.Exists('bp_ui_rgo_list'))]"
+							onclick = "[GetVariableSystem.Clear('bp_ui_rgo_list')]"
+							tooltip = "BP_UI_DESC_TAB_TT"
+						}
+						blockoverride "bp_tab_text" { text = "BP_UI_DESC_TAB" }
+					}
+					bp_ui_tab = {
+						blockoverride "bp_tab" {
+							down = "[GetVariableSystem.Exists('bp_ui_rgo_list')]"
+							onclick = "[GetVariableSystem.Set('bp_ui_rgo_list', 'yes')]"
+							tooltip = "BP_UI_RGO_GOODS_TT"
+						}
+						blockoverride "bp_tab_text" { text = "BP_UI_RGO_GOODS" }
+					}
+				}
+			}
+			bp_ui_scroll = {
+				visible = "[Not(GetVariableSystem.Exists('bp_ui_rgo_list'))]"
+				blockoverride "bp_scroll_content" {
+					widget = { size = { 10 6 } }
+					# The explanation has the whole right side here.
+					bp_ui_rgo_descs = { blockoverride "bp_text_width" { max_width = 680 } }
+				}
+			}
+			bp_ui_rgo_goods = { visible = "[GetVariableSystem.Exists('bp_ui_rgo_list')]" }
+		}
+	}
+}

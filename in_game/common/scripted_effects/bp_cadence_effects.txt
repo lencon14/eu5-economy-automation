@@ -1,0 +1,157 @@
+﻿# Optional within-month construction re-evaluation (§124).
+# Only a player who selects a nonzero mode schedules the bounded daily event.
+# The normal monthly pulse always has priority and is the only history/budget reset.
+
+bp_cadence_monthly = {
+	if = {
+		limit = { exists = var:bp_cadence_extra }
+		# A late extra read must never suppress the next monthly history update.
+		# #91 (T178, T181: an extra round staged on the 17th or 20th had all its reads done but no check yet when the
+		# month turned, at run_until speed): the monthly round reads everything again, so this is not a lost read.
+		# Log it as superseded, not as an expiry, only when its reads were complete; a read still missing (T175: two stocks
+		# unread for 27 days) stays an expiry.
+		if = {
+			limit = {
+				exists = var:bp_cycle_read_open
+				var:bp_cycle_recorded >= var:bp_cycle_staged
+				var:bp_stock_recorded >= var:bp_stock_listed
+				var:bp_con_recorded >= var:bp_con_listed
+			}
+			debug_log = "BP|extra_superseded|[GetDateString]|recorded=[THIS.Var('bp_cycle_recorded').GetValue]|candidates=[THIS.Var('bp_cycle_staged').GetValue]|stock=[THIS.Var('bp_stock_recorded').GetValue]/[THIS.Var('bp_stock_listed').GetValue]|own_constructions=[THIS.Var('bp_con_recorded').GetValue]/[THIS.Var('bp_con_listed').GetValue]|attempts=[THIS.Var('bp_cycle_attempts').GetValue]"
+			remove_variable = bp_cycle_read_open
+		}
+		bp_drop_setting = { V = bp_cadence_extra }
+		bp_drop_setting = { V = bp_cycle_pending }
+		bp_drop_setting = { V = bp_cycle_read_window }
+		bp_drop_setting = { V = bp_cadence_old_typical }
+	}
+	bp_drop_setting = { V = bp_cadence_dirty }
+	# #117 (review 5, V-A-29): the front marks of today, not last month's, for the month's staging (the monthly link,
+	# which also marks, runs after this on the first of the month).
+	if = { limit = { exists = var:bp_war_front_dist } bp_war_mark = yes }
+	bp_cycle_stage = yes
+	# Snapshot the chosen mode for this month; switching mode takes effect next month.
+	set_variable = { name = bp_cadence_mode value = var:bp_api_cadence_mode }
+	if = {
+		limit = { OR = { var:bp_cadence_mode = 1 var:bp_cadence_mode = 2 } }
+		trigger_event_silently = { id = bp_cadence.1 days = 1 }
+	}
+}
+
+bp_cadence_reset_month = {
+	set_variable = { name = bp_cadence_month_built value = 0 }
+	set_variable = { name = bp_month_report_built value = 0 }
+	set_variable = { name = bp_month_report_spent value = 0 }
+	set_variable = { name = bp_month_report_rgo value = 0 }
+	set_variable = { name = bp_month_report_road value = 0 }
+	# #104: starts per hand for the settings page (ahead of the build orders' own list in 1.5).
+	set_variable = { name = bp_month_report_public value = 0 }
+	set_variable = { name = bp_month_report_ctl value = 0 }
+	set_variable = { name = bp_month_report_upg value = 0 }
+	set_variable = { name = bp_month_report_urb value = 0 }
+	set_variable = { name = bp_month_report_mkt value = 0 }
+	set_variable = { name = bp_month_report_inf value = 0 }
+}
+
+bp_cadence_account_round = {
+	change_variable = { name = bp_cadence_month_built add = var:bp_sel_n }
+	change_variable = { name = bp_month_report_built add = var:bp_api_last_built }
+	change_variable = { name = bp_month_report_spent add = var:bp_api_last_spent }
+	change_variable = { name = bp_month_report_rgo add = var:bp_rgo_built }
+	change_variable = { name = bp_month_report_road add = var:bp_road_built }
+}
+
+# #104: the hands' starts of a full round (bp_cycle_select). Not called from the road-only round, whose counters
+# below are not reset for that round.
+bp_cadence_account_hands = {
+	if = {
+		limit = { exists = var:bp_sp_wait exists = var:bp_sp_month var:bp_sp_seq ?= var:bp_cycle_seq }
+		set_variable = { name = bp_sp_reported value = 1 }
+	}
+	if = { limit = { exists = var:bp_np_built } change_variable = { name = bp_month_report_public add = var:bp_np_built } }
+	# #111 (review 5, V-B-04): with the builds the four accounts paid.
+	if = { limit = { exists = var:bp_np_frame_built } change_variable = { name = bp_month_report_public add = var:bp_np_frame_built } }
+	if = { limit = { exists = var:bp_ctl_built } change_variable = { name = bp_month_report_ctl add = var:bp_ctl_built } }
+	if = { limit = { exists = var:bp_upg_built } change_variable = { name = bp_month_report_upg add = var:bp_upg_built } }
+	if = { limit = { exists = var:bp_urb_built } change_variable = { name = bp_month_report_urb add = var:bp_urb_built } }
+	if = { limit = { exists = var:bp_mkt_built } change_variable = { name = bp_month_report_mkt add = var:bp_mkt_built } }
+	if = { limit = { exists = var:bp_inf_built } change_variable = { name = bp_month_report_inf add = var:bp_inf_built } }
+}
+
+bp_cadence_tick = {
+	if = {
+		limit = {
+			bp_nv_peace = yes
+			NOT = { exists = var:bp_cycle_pending }
+			NOT = { exists = var:bp_nv_window_used }
+			OR = {
+				AND = { exists = var:bp_nvo_due bp_nvo_authorized = yes bp_nvo_has_use = yes bp_nv_yard_funded = yes }
+				exists = var:bp_nv_quote_upgrade
+			}
+		}
+		set_variable = { name = bp_nv_window_used value = 1 days = 32 }
+		set_variable = { name = bp_nv_cost_window value = 1 days = 10 }
+	}
+	# The completion-gated mode does no candidate work before the dirty flag.
+	if = {
+		limit = {
+			current_day > 1
+			current_day <= 20
+			NOT = {
+				AND = {
+					exists = var:bp_nv_cost_window
+					OR = { exists = var:bp_nvo_due exists = var:bp_nvo_wait exists = var:bp_nv_quote_upgrade exists = var:bp_nv_do_upgrade }
+				}
+			}
+			NOT = { exists = var:bp_cycle_pending }
+			NOT = { exists = var:bp_cadence_extra }
+			# #73-29: with the base account the market and focus savings are held in it, not by stopping rounds.
+			OR = { exists = var:bp_bs_on AND = { NOT = { exists = var:bp_mkt_saving } NOT = { exists = var:bp_foc_saving } } }
+			exists = var:bp_cadence_month_built
+			var:bp_cadence_month_built < var:bp_api_max_builds
+			# #56 (#73-39/40 load): with the month's budget binding (bp_econ_strict), a round with less left than
+			# one typical build buys nothing. T95: 28 of 29 extra rounds built 0, all with month_left below the
+			# typical cost; the one that built had 35.9 left against 28.6.
+			OR = {
+				NOT = { exists = var:bp_econ_strict }
+				var:bp_month_left >= var:bp_cost_typical
+			}
+			OR = {
+				var:bp_cadence_mode = 1
+				AND = { var:bp_cadence_mode = 2 exists = var:bp_cadence_dirty }
+			}
+		}
+		bp_marked_only_release = yes
+		bp_compute_reserve = yes
+		if = {
+			limit = { gold >= { value = var:bp_reserve add = var:bp_cost_typical } }
+			bp_drop_setting = { V = bp_cadence_dirty }
+			set_variable = { name = bp_cadence_extra value = 1 }
+			set_variable = { name = bp_cadence_old_typical value = var:bp_cost_typical }
+			bp_cycle_stage = yes
+			if = {
+				limit = { NOT = { exists = var:bp_cycle_pending } }
+				bp_cadence_finish = yes
+			}
+		}
+	}
+}
+
+bp_cadence_finish = {
+	if = {
+		limit = { exists = var:bp_cadence_extra }
+		if = {
+			limit = { exists = var:bp_cadence_old_typical }
+			set_variable = { name = bp_cost_typical value = var:bp_cadence_old_typical }
+		}
+		bp_drop_setting = { V = bp_cadence_old_typical }
+		bp_drop_setting = { V = bp_cadence_extra }
+	}
+}
+
+# Called when disabling from the UI; a scheduled event becomes a no-op.
+bp_cadence_stop = {
+	bp_cadence_finish = yes
+	bp_drop_setting = { V = bp_cadence_mode }
+	bp_drop_setting = { V = bp_cadence_dirty }
+}

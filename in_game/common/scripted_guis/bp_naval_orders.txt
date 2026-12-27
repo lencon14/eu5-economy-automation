@@ -1,0 +1,153 @@
+﻿# The prepared row of one port: read it, test it, order one ship, confirm it, go on to the next.
+# The player opened the recruitment view. Its rows now belong to another design or another fleet.
+bp_nvo_reopened = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_nvo_ready }
+			bp_nvo_disarm = yes
+			bp_nv_ships_status = yes
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|yard_rows_lost|[GetDateString]" }
+		}
+	}
+}
+bp_nvo_check = {
+	is_shown = {
+		bp_nvo_candidate = yes exists = var:bp_nv_cost_checked
+		NOT = { exists = var:bp_nvo_wait } NOT = { exists = var:bp_nvo_gap }
+	}
+}
+bp_nvo_quote = {
+	saved_scopes = { bp_type bp_port bp_quote bp_key bp_can }
+	effect = {
+		if = {
+			# Ignore a stale row callback from the previous month or a paused read.
+			limit = { bp_nvo_candidate = yes exists = var:bp_nv_cost_checked NOT = { exists = var:bp_nvo_wait } }
+			# With the key free the row tells the price of one ship: the estimate of the next plans uses it.
+			if = {
+				limit = { scope:bp_key = yes exists = scope:bp_type var:bp_nvo_type ?= scope:bp_type exists = scope:bp_quote scope:bp_quote > 0 }
+				bp_nv_note_quote = yes
+			}
+			if = {
+				limit = { scope:bp_key = yes scope:bp_can = yes bp_nvo_exact = yes }
+				bp_drop_setting = { V = bp_nvo_submitted }
+				set_variable = { name = bp_nvo_send value = 1 }
+				set_variable = { name = bp_nvo_port value = scope:bp_port }
+				set_variable = { name = bp_nvo_queue value = scope:bp_port.num_navy_constructions }
+				set_variable = { name = bp_nvo_quote_power value = var:bp_nv_new_power }
+				set_variable = { name = bp_nvo_quote_drain value = var:bp_nv_new_drain }
+				# The type goes with the quote: the prepared rows may be thrown away before the order is confirmed (review 13,
+				# Codex 4).
+				set_variable = { name = bp_nvo_quote_type value = scope:bp_type }
+				# Preserve the native quote independently of the country's next month-end balance.
+				set_variable = { name = bp_nvo_quoted_gold value = scope:bp_quote }
+				set_variable = { name = bp_nvo_gold value = gold }
+				set_variable = { name = bp_nvo_sailors value = sailors }
+				# None of these runs out: at a high speed the days pass before the order is confirmed, and one that went out
+				# would be missing from the books. A loading clears them (bp_nvi_on_entry).
+				set_variable = { name = bp_nvo_open_quote value = 1 }
+				set_variable = { name = bp_nvo_wait value = 1 }
+			}
+			# This port alone says no. The others still get their turn.
+			else_if = {
+				limit = { scope:bp_key = yes scope:bp_can = no var:bp_nv_ticket_port ?= scope:bp_port }
+				scope:bp_port = { set_variable = { name = bp_nvo_refused value = 1 days = 32 } }
+				set_variable = { name = bp_nvo_gap value = 1 days = 8 }
+				bp_nvo_next = yes
+			}
+			# The row sells something else than it was prepared for. The next visit reads it again.
+			else_if = { limit = { NOT = { var:bp_nvo_type ?= scope:bp_type } } bp_nvo_disarm = yes bp_nv_ships_status = yes }
+			# The player holds a key that changes what a click means. Look again in a moment.
+			else_if = { limit = { scope:bp_key = no } set_variable = { name = bp_nvo_gap value = 1 days = 8 } }
+			else = { bp_nvo_skip = yes }
+			if = {
+				limit = { exists = var:bp_debug }
+				set_variable = { name = bp_nvo_keys value = 0 }
+				if = { limit = { scope:bp_key = yes } set_variable = { name = bp_nvo_keys value = 1 } }
+				debug_log = "BP|yard_quote|[GetDateString]|port=[THIS.Var('bp_nv_ticket_port').GetLocation.GetKey]|host=[THIS.Var('bp_nvo_host').GetUnit.GetID]|sailors=[THIS.Var('bp_nv_mod_drain').GetValue|5]|reserved=[THIS.Var('bp_reserve').GetValue]|left=[THIS.Var('bp_nvo_left').GetValue]"
+				debug_log = "BP|yard_offer|[GetDateString]|key=[THIS.Var('bp_nvo_keys').GetValue]|go=[THIS.Var('bp_nvo_send').IsSet]"
+			}
+		}
+	}
+}
+# The reading of the next port starts with its own edge, after the previous one has run out.
+bp_nvo_go_on = {
+	effect = { bp_drop_setting = { V = bp_nvo_gap } }
+}
+bp_nvo_commit = {
+	saved_scopes = { bp_type bp_port bp_quote }
+	is_shown = {
+		exists = var:bp_nv_cost_checked exists = var:bp_nvo_send exists = var:bp_nvo_wait var:bp_nvo_port ?= scope:bp_port
+		bp_nvo_exact = yes
+	}
+}
+# With the click itself, and before it: an order that went out must not pass for one that did not, or it would be paid for
+# twice. The check can even come first; then the order is put on the books here.
+bp_nvo_pressed = {
+	effect = {
+		if = { limit = { exists = var:bp_nvo_wait } set_variable = { name = bp_nvo_submitted value = 1 } }
+		else_if = {
+			limit = { exists = var:bp_nvo_open_quote exists = var:bp_nvo_port exists = var:bp_nvo_quote_power exists = var:bp_nvo_quote_drain }
+			remove_variable = bp_nvo_open_quote
+			bp_nvo_book = yes
+			bp_nvo_next = yes
+		}
+		bp_drop_setting = { V = bp_nvo_send }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|yard_sent|[GetDateString]" }
+	}
+}
+bp_nvo_finish = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_nvo_wait }
+			bp_drop_setting = { V = bp_nvo_send }
+			remove_variable = bp_nvo_wait
+			if = {
+				limit = { bp_nvo_went_out = yes }
+				# An order that left is on the books even when the queue does not show it yet: waiting three months
+				# too long costs less than paying twice.
+				bp_nvo_book = yes
+				bp_drop_setting = { V = bp_nvo_open_quote }
+				bp_drop_setting = { V = bp_nvo_fallback }
+				if = {
+					limit = { NOT = { var:bp_nvo_port = { num_navy_constructions > root.var:bp_nvo_queue } } }
+					var:bp_nvo_port = { set_variable = { name = bp_nvo_refused value = 1 days = 32 } }
+					if = { limit = { exists = var:bp_debug } debug_log = "BP|yard_unconfirmed|[GetDateString]|port=[THIS.Var('bp_nvo_port').GetLocation.GetKey]" }
+				}
+				else_if = {
+					limit = { exists = var:bp_debug }
+					# Confirmation can cross a month boundary. Signed changes are net flows,
+					# not the price paid or the number of recruits consumed by this order.
+					set_variable = { name = bp_nvo_gold_change value = { value = gold subtract = var:bp_nvo_gold } }
+					set_variable = { name = bp_nvo_stock_change value = { value = sailors subtract = var:bp_nvo_sailors } }
+					debug_log = "BP|yard_order|[GetDateString]|port=[THIS.Var('bp_nvo_port').GetLocation.GetKey]|quoted_gold=[THIS.Var('bp_nvo_quoted_gold').GetValue|5]|treasury_change=[THIS.Var('bp_nvo_gold_change').GetValue|5]|stock_change=[THIS.Var('bp_nvo_stock_change').GetValue|5]|left=[THIS.Var('bp_nvo_left').GetValue]"
+				}
+				bp_nvo_next = yes
+			}
+			else = {
+				# No command went out: the player opened a panel or selected a unit in between. The order stays due and is
+				# read again as soon as the screen is free.
+				if = { limit = { exists = var:bp_debug } debug_log = "BP|yard_withheld|[GetDateString]" }
+				set_variable = { name = bp_nvo_gap value = 1 days = 8 }
+			}
+		}
+	}
+}
+
+bp_nvo_close_request = {
+	saved_scopes = { bp_calm }
+	effect = {
+		if = {
+			# The rows are hidden while the player has a unit selected or a panel open. That says nothing about the port.
+			limit = { scope:bp_calm = no bp_nvo_candidate = yes NOT = { exists = var:bp_nvo_wait } }
+			set_variable = { name = bp_nvo_gap value = 1 days = 8 }
+		}
+		else_if = {
+			# After a refusal the ticket already names the next port, which has not been read yet.
+			limit = { bp_nvo_candidate = yes exists = var:bp_nv_cost_checked NOT = { exists = var:bp_nvo_wait } NOT = { exists = var:bp_nvo_gap } }
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|yard_no_row|[GetDateString]|port=[THIS.Var('bp_nv_ticket_port').GetLocation.GetKey]" }
+			var:bp_nv_ticket_port ?= { set_variable = { name = bp_nvo_refused value = 1 days = 32 } }
+			set_variable = { name = bp_nvo_gap value = 1 days = 8 }
+			bp_nvo_next = yes
+		}
+	}
+}

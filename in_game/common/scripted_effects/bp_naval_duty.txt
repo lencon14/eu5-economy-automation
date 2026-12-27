@@ -1,0 +1,108 @@
+﻿# #137. What the last reading saw of the patrols, for the finance floor.
+bp_nv_forget_duty = {
+	bp_drop_setting = { V = bp_nvo_fallback }
+	bp_drop_setting = { V = bp_nv_cost_checked }
+	bp_drop_setting = { V = bp_nv_cost_read }
+	bp_drop_setting = { V = bp_nv_retry_sample }
+	bp_drop_setting = { V = bp_nv_cost_window }
+	bp_drop_setting = { V = bp_nv_crew_current }
+	bp_drop_setting = { V = bp_nvp_recount }
+	bp_drop_setting = { V = bp_nvp_deferred }
+	bp_drop_setting = { V = bp_nv_refit_due }
+	bp_drop_setting = { V = bp_nv_sample_duty }
+	bp_drop_setting = { V = bp_nv_sample_new }
+	bp_drop_setting = { V = bp_nv_duty_count }
+	bp_drop_setting = { V = bp_nv_maint_request }
+	clear_variable_list = bp_nvp_active
+	bp_drop_setting = { V = bp_nvp_active_count }
+	# At war, or switched off: every entrusted fleet gets a pass once it is over, also one that no sea asked for before it.
+	every_navy = { limit = { OR = { exists = var:bp_nvp_weighed exists = var:bp_nvp_tried } } bp_nvp_owe = yes }
+	bp_fin_sync_naval_floor = yes
+}
+
+# Country. Issue one short sample, without keeping the maintenance list alive while paused. It may come at any moment, also
+# while another is read or in the very moment one ends: the reading then starts over (bp_naval_driver.gui).
+bp_nv_watch_duty = {
+	bp_drop_setting = { V = bp_nv_cost_checked }
+	bp_drop_setting = { V = bp_nv_crew_current }
+	if = {
+		# Read every actual fleet even when no fleet is delegated. Only loans count for maintenance.
+		limit = { bp_nv_peace = yes has_variable_list = bp_nv_fleets }
+		every_in_list = {
+			variable = bp_nv_fleets
+			limit = { owner ?= root }
+			bp_drop_setting = { V = bp_nv_busy }
+			bp_drop_setting = { V = bp_nv_astray }
+			bp_drop_setting = { V = bp_nv_sampled }
+			bp_drop_setting = { V = bp_nvp_live }
+			bp_drop_setting = { V = bp_nv_manual_live }
+		}
+		bp_drop_setting = { V = bp_nv_astray_turn }
+		clear_variable_list = bp_nvp_active
+		set_variable = { name = bp_nvp_active_count value = 0 }
+		set_variable = { name = bp_nv_seen_cost value = 0 days = 30 }
+		set_variable = { name = bp_nv_seen_mod value = 0 days = 30 }
+		set_variable = { name = bp_nv_sample_duty value = 1 days = 30 }
+		# Until the clock asks the fleets (bp_nv_ask_duty_sample).
+		set_variable = { name = bp_nv_sample_new value = 1 days = 30 }
+		set_variable = { name = bp_nv_duty_count value = 0 days = 30 }
+	}
+	else = { bp_nv_forget_duty = yes }
+}
+
+# The naval floor is additional to the finance policy, and must never lower an alert or war setting.
+# Capture the finance value before applying the floor, also when the previous sample was positive.
+bp_fin_record_naval_floor = {
+	if = {
+		limit = {
+			bp_nv_peace = yes exists = var:bp_api_fin_enabled
+			NOT = { exists = var:bp_fin_mil_off } exists = var:bp_fin_navy
+		}
+		set_variable = { name = bp_nv_base_pay value = var:bp_fin_navy days = 40 }
+		if = {
+			limit = { exists = var:bp_nv_maint_request exists = var:bp_nv_maint var:bp_nv_maint > var:bp_fin_navy }
+			set_variable = { name = bp_fin_navy value = var:bp_nv_maint }
+		}
+	}
+	else = { bp_drop_setting = { V = bp_nv_base_pay } }
+	bp_drop_setting = { V = bp_nv_post_pay }
+}
+
+# Country. Called on a new sample, a release or a setting change. Only the navy slider can be sent here.
+bp_fin_sync_naval_floor = {
+	if = {
+		limit = {
+			bp_api_is_active = yes exists = var:bp_api_fin_enabled
+			NOT = { exists = var:bp_fin_mil_off } at_war = no NOT = { exists = var:bp_api_war_prep }
+			exists = var:bp_nv_base_pay exists = var:bp_fin_navy
+		}
+		set_local_variable = { name = bp_nv_target_pay value = var:bp_nv_base_pay }
+		if = {
+			limit = { exists = var:bp_api_navy_enabled exists = var:bp_nv_maint_request exists = var:bp_nv_maint var:bp_nv_maint > local_var:bp_nv_target_pay }
+			set_local_variable = { name = bp_nv_target_pay value = var:bp_nv_maint }
+		}
+		if = {
+			# The 0.001 of bp_fin_unlike and the 0.002 of bp_fin_look_at are no other share.
+			limit = {
+				OR = {
+					var:bp_fin_navy > { value = local_var:bp_nv_target_pay add = 0.0035 }
+					var:bp_fin_navy < { value = local_var:bp_nv_target_pay subtract = 0.0035 }
+				}
+			}
+			set_variable = { name = bp_fin_navy value = local_var:bp_nv_target_pay }
+			# This slider (bp_naval_driver.gui) is not the one of the finances: it has its own last value (bp_nv_sent_floor).
+			bp_fin_unlike = { V = bp_fin_navy S = bp_nv_s_floor }
+			set_variable = { name = bp_nv_post_pay value = 1 }
+			bp_drop_setting = { V = bp_nv_pay_again }
+			bp_drop_setting = { V = bp_nv_pay_rest }
+			if = {
+				limit = { exists = var:bp_debug }
+				debug_log = "BP|nv_floor|[GetDateString]|base=[THIS.Var('bp_nv_base_pay').GetValue]|active=[THIS.Var('bp_nv_maint_request').IsSet]|navy=[THIS.Var('bp_fin_navy').GetValue]"
+			}
+		}
+	}
+	else = {
+		bp_drop_setting = { V = bp_nv_post_pay }
+		bp_drop_setting = { V = bp_nv_base_pay }
+	}
+}

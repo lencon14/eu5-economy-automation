@@ -1,0 +1,421 @@
+﻿# Build Planner: long-term investments in control (docs/long-plan.md). Internal except var:bp_api_control_enabled.
+# The tax base of a location is its potential tax base x control. Bailiffs (one rural settlement each), council halls
+# and the control buildings of other mods raise max control; how much, and what they use up, is read from the game (#382,
+# bp_control_amount). They are valued by the tax base they add (bp_ctl_gain), times the share of
+# the tax base that reaches the treasury, against cost and upkeep over bp_long_eff (bp_long_years, longer while
+# gold lies idle, bp_update_idle). The two governors, and what brings proximity alone, are placed by the player (bp_type_by_hand).
+
+# Root: the player country, in bp_cycle_stage. Stages at most four bailiff sites, the council halls' cities and two places for each
+# control building of another mod, so that the GUI round reads their cost, upkeep and feasibility.
+bp_stage_control = {
+	set_variable = { name = bp_ctl_listed value = 0 }
+	save_scope_as = bp_country
+	bp_control_economy_prepare = yes
+	if = {
+		limit = {
+			exists = var:bp_api_control_enabled
+			country_tax_base > 0
+			OR = {
+				num_loans <= 0
+				exists = var:bp_api_debt_build
+			}
+		}
+		save_scope_as = bp_country
+		bp_control_short_note = yes
+		building_type:bailiff = { save_scope_as = bp_fx_t }
+		bp_control_amount_for = yes
+		if = {
+			# A mod may have left it nothing that brings control (#382).
+			limit = { OR = { var:bp_cv_a > 0 var:bp_cv_s > 0 } total_building_levels_including_construction:bailiff < modifier:num_bailiffs building_type:bailiff = { NOT = { bp_type_is_off = yes } } bp_country_may_build = { T = building_type:bailiff } }
+			# #102 stage 2: one of the four bailiff candidates goes to the best marked place (same rules and order).
+			set_local_variable = { name = bp_bl_n value = 4 }
+			if = {
+				limit = { exists = var:bp_grow_n var:bp_grow_n > 0 }
+				ordered_owned_location = {
+					limit = {
+						has_variable = bp_grow
+						NOT = { has_variable = bp_grow_hold }
+						bp_bailiff_site_ok = yes
+						NOT = { bp_ctl_gain < 0 }
+					}
+					order_by = bp_ctl_gain
+					max = 1
+					check_range_bounds = no
+					save_scope_as = bp_loc
+					set_local_variable = { name = bp_cg value = bp_ctl_gain }
+					building_type:bailiff = { save_scope_as = bp_type }
+					bp_stage_control_type = yes
+					set_variable = { name = bp_grow_bl value = 1 days = 1 }
+					save_scope_as = bp_gbl
+					if = {
+						limit = { scope:bp_country = { exists = var:bp_debug } }
+						set_global_variable = { name = bp_gs_log_type value = building_type:bailiff }
+						debug_log = "BP|grow_stage|[GetDateString]|bailiff|[THIS.GetLocation.GetNameWithNoTooltip]|[GetGlobalVariable('bp_gs_log_type').GetBuildingType.GetNameWithNoTooltip]"
+						remove_global_variable = bp_gs_log_type
+					}
+					set_local_variable = { name = bp_bl_n value = 3 }
+				}
+			}
+			ordered_owned_location = {
+				limit = {
+					NOT = { has_variable = bp_grow_bl }
+					bp_bailiff_site_ok = yes
+					# Another mod's bailiff may take control away and be a source of proximity: not where the first is more.
+					NOT = { bp_ctl_gain < 0 }
+				}
+				order_by = bp_ctl_gain
+				max = local_var:bp_bl_n
+				check_range_bounds = no
+				save_scope_as = bp_loc
+				set_local_variable = { name = bp_cg value = bp_ctl_gain }
+				building_type:bailiff = { save_scope_as = bp_type }
+				bp_stage_control_type = yes
+			}
+			if = { limit = { exists = scope:bp_gbl } scope:bp_gbl = { remove_variable = bp_grow_bl } }
+		}
+		bp_council_stage = yes
+		bp_control_added_stage = yes
+		bp_drop_setting = { V = bp_cv_a }
+		bp_drop_setting = { V = bp_cv_u }
+		bp_drop_setting = { V = bp_cv_s }
+	}
+}
+
+# Root: the player country, before the control step chooses and before the closing review. Which control buildings without goods stand short of workers: the
+# location's list bp_ctl_short has their types as long as they do, and bp_ctl_wait for the first year of it, in which nothing else is to fill the room they will
+# fill (bp_control_coming). With all its workers, or being built, a type starts anew; so does one that stands open after it had been closed or gone (bp_ctl_off):
+# its workers only come now.
+bp_control_short_note = {
+	every_owned_location = {
+		save_scope_as = bp_cn_l
+		every_buildings_in_location = {
+			limit = { owner ?= root building_type = { bp_control_no_goods = { C = root } } }
+			building_type = { save_scope_as = bp_cn_t }
+			if = {
+				limit = { is_opened = yes scope:bp_cn_l = { has_variable_list = bp_ctl_off is_target_in_variable_list = { name = bp_ctl_off target = scope:bp_cn_t } } }
+				scope:bp_cn_l = {
+					bp_list_drop = { LIST = bp_ctl_off T = scope:bp_cn_t }
+					bp_list_drop = { LIST = bp_ctl_short T = scope:bp_cn_t }
+					bp_list_drop = { LIST = bp_ctl_wait T = scope:bp_cn_t }
+				}
+			}
+			if = {
+				limit = { building_levels_under_construction = 0 bp_control_short = yes }
+				scope:bp_cn_l = {
+					if = {
+						limit = { NAND = { has_variable_list = bp_ctl_short is_target_in_variable_list = { name = bp_ctl_short target = scope:bp_cn_t } } }
+						add_to_variable_list = { name = bp_ctl_short target = scope:bp_cn_t }
+						add_to_variable_list = { name = bp_ctl_wait target = scope:bp_cn_t days = 360 }
+					}
+				}
+			}
+			else = {
+				scope:bp_cn_l = {
+					bp_list_drop = { LIST = bp_ctl_short T = scope:bp_cn_t }
+					bp_list_drop = { LIST = bp_ctl_wait T = scope:bp_cn_t }
+				}
+			}
+		}
+		if = {
+			limit = { has_variable_list = bp_ctl_short }
+			every_in_list = {
+				variable = bp_ctl_short
+				save_scope_as = bp_cn_t
+				scope:bp_cn_l = {
+					if = {
+						limit = {
+							NOT = { any_buildings_in_location = { owner ?= root building_type = scope:bp_cn_t is_opened = yes } }
+							NAND = { has_variable_list = bp_ctl_off is_target_in_variable_list = { name = bp_ctl_off target = scope:bp_cn_t } }
+						}
+						add_to_variable_list = { name = bp_ctl_off target = scope:bp_cn_t }
+					}
+				}
+			}
+		}
+	}
+}
+bp_list_drop = {
+	if = {
+		limit = { has_variable_list = $LIST$ is_target_in_variable_list = { name = $LIST$ target = $T$ } }
+		remove_list_variable = { name = $LIST$ target = $T$ }
+	}
+}
+
+# Root: the player country; scope:bp_fx_t a control building. What bp_ctl_gain reads.
+bp_control_amount_for = {
+	bp_control_amount = yes
+	set_variable = { name = bp_cv_a value = local_var:bp_ca }
+	set_variable = { name = bp_cv_u value = local_var:bp_cu }
+	set_variable = { name = bp_cv_s value = local_var:bp_cs }
+}
+
+# Root: the player country. #382: the control buildings of other mods (bp_fx_control). Two places each, and up to 16 candidates with the bailiffs' and the
+# council halls'. No more than eight types a month are looked at, each with one pass over the places; the next month goes on where this one stopped.
+bp_control_added_stage = {
+	if = {
+		limit = { exists = var:bp_fx_have has_variable_list = bp_fx_control }
+		if = { limit = { NOT = { exists = var:bp_ctl_turn } } set_variable = { name = bp_ctl_turn value = 0 } }
+		set_local_variable = { name = bp_ca_from value = var:bp_ctl_turn }
+		set_local_variable = { name = bp_ca_left value = 8 }
+		set_local_variable = { name = bp_ca_n value = 0 }
+		every_in_list = {
+			variable = bp_fx_control
+			save_scope_as = bp_type
+			root = { if = { limit = { local_var:bp_ca_n >= local_var:bp_ca_from } bp_control_added_type = yes } change_local_variable = { name = bp_ca_n add = 1 } }
+		}
+		# The turn has come to the end of the list: from its beginning, up to where it started.
+		set_local_variable = { name = bp_ca_all value = local_var:bp_ca_n }
+		set_local_variable = { name = bp_ca_n value = 0 }
+		every_in_list = {
+			variable = bp_fx_control
+			save_scope_as = bp_type
+			root = { if = { limit = { local_var:bp_ca_n < local_var:bp_ca_from } bp_control_added_type = yes } change_local_variable = { name = bp_ca_n add = 1 } }
+		}
+		if = { limit = { var:bp_ctl_turn >= local_var:bp_ca_all } set_variable = { name = bp_ctl_turn value = 0 } }
+	}
+}
+
+# Root: the player country; scope:bp_type one of them, the bp_ca_n-th.
+bp_control_added_type = {
+	if = {
+		limit = {
+			local_var:bp_ca_left > 0
+			var:bp_ctl_listed < 16
+			any_buildable_building_type = { this = scope:bp_type }
+			NOT = { building_type_is_obsolete = scope:bp_type }
+			NAND = { has_variable_list = bp_no_gold_types is_target_in_variable_list = { name = bp_no_gold_types target = scope:bp_type } }
+			scope:bp_type = {
+				NOT = { bp_type_is_off = yes }
+				NOT = { bp_role_elsewhere = { C = root } }
+			}
+		}
+		change_local_variable = { name = bp_ca_left subtract = 1 }
+		set_variable = { name = bp_ctl_turn value = { value = local_var:bp_ca_n add = 1 } }
+		scope:bp_type = { save_scope_as = bp_fx_t }
+		bp_control_amount_for = yes
+		ordered_owned_location = {
+			# More control in towns may be less at a rural settlement.
+			limit = { bp_control_site_ok = yes bp_ctl_gain > 0 }
+			order_by = bp_ctl_gain
+			max = 2
+			check_range_bounds = no
+			if = {
+				limit = { root = { var:bp_ctl_listed < 16 } }
+				save_scope_as = bp_loc
+				set_local_variable = { name = bp_cg value = bp_ctl_gain }
+				bp_stage_control_type = yes
+			}
+		}
+	}
+}
+
+# Root: an own location (also scope:bp_loc), scope:bp_type = the building type, local_var:bp_cg = the tax base
+# it would add. A candidate without value for the profit selection, marked in the map bp_ctl.
+bp_stage_control_type = {
+	if = {
+		limit = { NOT = { exists = var:bp_reserved } }
+		set_variable = { name = bp_reserved value = 0 }
+	}
+	set_local_variable = { name = bp_cs_before value = scope:bp_country.var:bp_cycle_staged }
+	bp_stage_infra_type = yes
+	if = {
+		limit = { scope:bp_country = { var:bp_cycle_staged > local_var:bp_cs_before } }
+		remove_from_variable_map = { name = bp_inf key = scope:bp_type }
+		add_to_variable_map = { name = bp_ctl key = scope:bp_type value = local_var:bp_cg }
+		scope:bp_type = { save_scope_as = bp_t set_local_variable = { name = bp_ctl_need value = employment_size } }
+		remove_from_variable_map = { name = bp_need key = scope:bp_type }
+		add_to_variable_map = { name = bp_need key = scope:bp_type value = local_var:bp_ctl_need }
+		bp_control_parameters = yes
+		if = { limit = { exists = market } save_scope_as = bp_cm_loc bp_control_ware_all = { DO = bp_control_ware_stage } }
+		if = { limit = { local_var:bp_ctl_param_ok = 1 } add_to_variable_map = { name = bp_ctl_labor_months key = scope:bp_type value = local_var:bp_ctl_labor_months } }
+		scope:bp_country = { change_variable = { name = bp_ctl_listed add = 1 } }
+	}
+}
+
+# Scope: a location. The control building T was refused here: other sites are read for DAYS days, other types go on here.
+bp_ctl_rest_for = {
+	if = {
+		limit = { NAND = { has_variable_list = bp_ctl_rest is_target_in_variable_list = { name = bp_ctl_rest target = $T$ } } }
+		add_to_variable_list = { name = bp_ctl_rest target = $T$ days = $DAYS$ }
+	}
+}
+
+# Root: the player country, after the GUI round and the profit picks. One control building a month, within half of
+# the gold above the reserve.
+bp_cycle_control_pick = {
+	save_scope_as = bp_country
+	set_variable = { name = bp_ctl_built value = 0 }
+	if = {
+		limit = { var:bp_ctl_listed > 0 }
+		set_local_variable = { name = bp_lcap value = { value = gold subtract = var:bp_reserve divide = 2 } }
+		# With the base account the gold above the reserve is the account itself: all of it may go.
+		if = { limit = { exists = var:bp_bs_on } set_local_variable = { name = bp_lcap value = { value = gold subtract = var:bp_reserve } } }
+		set_local_variable = { name = bp_lbest value = 0 }
+		every_in_list = {
+			variable = bp_cand_locations
+			limit = { has_variable_map = bp_ctl }
+			save_scope_as = bp_il
+			every_in_list = {
+				variable = bp_cand_types
+				save_scope_as = bp_t
+				scope:bp_il = {
+					if = {
+						limit = {
+							bp_map_has_key = { MAP = bp_ctl KEY = scope:bp_t }
+							NOT = { bp_type_excluded_here = { T = scope:bp_t } }
+							# #373: a price of another mod in more than gold, after another such start in this round.
+							scope:bp_country = { NOT = { bp_other_money_waits = { T = scope:bp_t } } }
+						}
+						set_local_variable = { name = bp_ce_cap value = local_var:bp_lcap }
+						bp_control_evaluate = yes
+						if = {
+							limit = { local_var:bp_ce_reason = 9 }
+							set_local_variable = { name = bp_lr value = { value = local_var:bp_ce_net divide = local_var:bp_ce_cost } }
+							if = { limit = { scope:bp_t = { bp_public_type_council = yes bp_public_type_first = yes } } change_local_variable = { name = bp_lr add = 1000 } }
+							if = {
+								limit = { local_var:bp_lr > local_var:bp_lbest }
+								set_local_variable = { name = bp_lbest value = local_var:bp_lr }
+								set_local_variable = { name = bp_lbest_loc value = scope:bp_il }
+								set_local_variable = { name = bp_lbest_t value = scope:bp_t }
+								set_local_variable = { name = bp_lbest_quote value = local_var:bp_ce_cost }
+								set_local_variable = { name = bp_lbest_upkeep value = local_var:bp_ce_upkeep }
+							}
+						}
+						else_if = {
+							# #373: a type that costs more than gold may only be short of the rest of its price: two months.
+							limit = { local_var:bp_ce_reason = 1 scope:bp_country = { bp_type_other_money = { T = scope:bp_t } } }
+							bp_ctl_rest_for = { T = scope:bp_t DAYS = 60 }
+						}
+						else_if = {
+							limit = { scope:bp_t = { OR = { this = building_type:bailiff bp_role_control = { C = root } } } OR = { local_var:bp_ce_reason = 1 local_var:bp_ce_reason = 7 local_var:bp_ce_reason = 8 } }
+							bp_ctl_rest_for = { T = scope:bp_t DAYS = 365 }
+						}
+						else_if = {
+							# #102 stage 0 (T264): a bailiff site short of workers kept its slot every month, so the
+							# same four places held all four candidates and no bailiff was built. It rests for 90 days
+							# and the next sites are read; the workers may have come when it is read again.
+							# #357: the same for the materials (6) and the location's limit (4).
+							limit = { scope:bp_t = { OR = { this = building_type:bailiff bp_role_control = { C = root } } } OR = { local_var:bp_ce_reason = 11 local_var:bp_ce_reason = 6 local_var:bp_ce_reason = 4 } }
+							bp_ctl_rest_for = { T = scope:bp_t DAYS = 90 }
+						}
+						else_if = {
+							# #357: a council hall's city too (only the four best are read), never for the money (5), the upkeep
+							# room (10) or a missed read (12).
+							limit = {
+								scope:bp_t = { bp_public_type_council = yes }
+								NOT = { bp_ctl_resting = { T = scope:bp_t } }
+								OR = { local_var:bp_ce_reason = 1 local_var:bp_ce_reason = 4 local_var:bp_ce_reason = 6 local_var:bp_ce_reason = 7 local_var:bp_ce_reason = 8 local_var:bp_ce_reason = 11 }
+							}
+							bp_ctl_rest_for = { T = scope:bp_t DAYS = 90 }
+						}
+					}
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_lbest > 0 }
+			set_variable = { name = bp_log_gold value = gold }
+			set_local_variable = { name = bp_om_before value = bp_other_money }
+			local_var:bp_lbest_t = { save_scope_as = bp_ic_t }
+			local_var:bp_lbest_loc = {
+				construct_building = {
+					building_type = scope:bp_ic_t
+					owner = scope:bp_country
+					payer = scope:bp_country
+				}
+				scope:bp_country = { bp_other_money_note = { T = bp_ic_t } }
+				bp_order_pre_mark = { T = bp_ic_t }
+				set_local_variable = { name = bp_ctl_paid value = { value = root.var:bp_log_gold subtract = root.gold } }
+				# #105: what was paid at a place to grow, for its row on the settings page.
+				set_local_variable = { name = bp_gn_paid value = local_var:bp_ctl_paid }
+				bp_grow_note = yes
+				if = {
+					limit = { local_var:bp_ctl_paid > 0 num_civil_constructions > 0 }
+					add_to_variable_map = { name = bp_why key = scope:bp_ic_t value = 8 }
+					set_variable = { name = bp_picked value = 1 }
+				}
+				else = { bp_ctl_rest_for = { T = scope:bp_ic_t DAYS = 90 } }
+				set_variable = { name = bp_ctl_log_type value = scope:bp_ic_t }
+				set_variable = { name = bp_ctl_log_quote value = local_var:bp_lbest_quote }
+				set_variable = { name = bp_ctl_log_paid value = local_var:bp_ctl_paid }
+				set_variable = { name = bp_ctl_log_civil value = num_civil_constructions }
+				debug_log = "BP|control_payment|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_ctl_log_type').GetBuildingType.GetNameWithNoTooltip]|quote=[THIS.Var('bp_ctl_log_quote').GetValue]|paid=[THIS.Var('bp_ctl_log_paid').GetValue]|civil=[THIS.Var('bp_ctl_log_civil').GetValue]"
+				remove_variable = bp_ctl_log_type
+				remove_variable = bp_ctl_log_quote
+				remove_variable = bp_ctl_log_paid
+				remove_variable = bp_ctl_log_civil
+			}
+			if = {
+				limit = { gold < var:bp_log_gold }
+				change_variable = { name = bp_ctl_built add = 1 }
+				if = { limit = { scope:bp_ic_t = { bp_public_type_council = yes } } change_variable = { name = bp_np_built add = 1 } change_variable = { name = bp_np_upkeep_sum add = local_var:bp_lbest_upkeep } }
+				change_variable = { name = bp_sel_spent add = { value = var:bp_log_gold subtract = gold } }
+			}
+		}
+	}
+	if = {
+		limit = { var:bp_ctl_built > 0 }
+		debug_log = "BP|control|[GetDateString]|built=[THIS.Var('bp_ctl_built').GetValue]|listed=[THIS.Var('bp_ctl_listed').GetValue]|spent=[THIS.Var('bp_sel_spent').GetValue]"
+	}
+}
+
+# Root: the player country, monthly after the other picks, before bp_cycle_market_pick and bp_cycle_market_move. #363: both ask what the country's
+# places would gain by another market centre, and both use the one table of bp_market_reach_effects.txt: one look at a time, over two to
+# four months each (bp_mv_look), a new market and a move in turn (bp_mv_begin). A look that ends with "worth it, and the gold is there" pays.
+# The measure is the whole country's tax base x control x market access and the price (docs/market-plan.md); the place to grow first
+# (bp_api_focus) has no part in it. Each of the two is off, "show recommendations" or "automatic" (the triggers bp_market_new_* and
+# bp_market_move_*): the looks are the same; only "automatic" saves, pays and waits.
+bp_cycle_market_look = {
+	save_scope_as = bp_country
+	set_variable = { name = bp_mkt_moved value = 0 }
+	# A save of a version before the count: the waits of the old rules mean nothing now.
+	bp_drop_setting = { V = bp_mkt_move_wait }
+	bp_drop_setting = { V = bp_mkt_none }
+	bp_drop_setting = { V = bp_mkt_save_on }
+	# The price of a new market where the access is 1 (price:create_market: gold 250, scaled_gold 5): (250 + 5 x monthly income) x inflation. Times the
+	# market access of the place, at least 0.1, it matched both cases seen in game (452 and 430, docs/v1-model-draft.md §97).
+	if = { limit = { bp_market_new_looks = yes } set_variable = { name = bp_mn_base value = { value = monthly_income_total min = 0 multiply = var:bp_lv_market_scaled add = var:bp_lv_market_gold multiply = { value = 1 add = inflation } } } }
+	bp_mv_watch = yes
+	bp_mv_check = yes
+	if = { limit = { bp_market_new_looks = yes } bp_mn_plan = yes }
+	# A month's share of the count: about 0.7 seconds with the piece that goes over the line (docs/market-plan.md). The fourth month of
+	# one look ends it whatever it takes: its table is too old after that, and a look that never ended would hold up the others.
+	if = { limit = { exists = var:bp_mv_age exists = var:bp_mr_tab } change_variable = { name = bp_mv_age add = 1 } }
+	set_variable = { name = bp_mr_work value = 0 }
+	# Recommendations never pause for a year, so nearly every month of a large country is a full one: a little less in each, or two parts that
+	# are both at their longest go over the 0.7 seconds.
+	if = { limit = { OR = { bp_market_new_advises = yes bp_market_move_advises = yes } } set_variable = { name = bp_mr_work value = 20000 } }
+	set_variable = { name = bp_mv_go value = 1 }
+	while = {
+		limit = { exists = var:bp_mv_go NOT = { exists = var:bp_mv_hold } OR = { var:bp_mr_work < 230000 AND = { exists = var:bp_mv_age var:bp_mv_age >= 3 } AND = { exists = var:bp_mr_tab NOT = { exists = var:bp_mr_early } } } }
+		count = 60
+		bp_mv_look = yes
+	}
+	if = { limit = { exists = var:bp_mr_work OR = { bp_market_new_advises = yes bp_market_move_advises = yes } } change_variable = { name = bp_mr_work add = -20000 } }
+	if = { limit = { exists = var:bp_debug exists = var:bp_mr_work var:bp_mr_work > 5000 } debug_log = "BP|market_work|[GetDateString]|statements=[THIS.Var('bp_mr_work').GetValue]" }
+	bp_drop_setting = { V = bp_mv_go }
+	bp_drop_setting = { V = bp_mv_hold }
+	bp_drop_setting = { V = bp_mr_work }
+}
+
+# Root: the player country, monthly after bp_cycle_market_look. New markets (the game's own action create_market, at its price; once a year at most
+# and one at a time) for the own places no market serves well: the parts are in bp_market_new_effects.txt. What is left after the
+# looks is to save for the site found, and to tell the window. Its own switch: bp_api_market_enabled.
+bp_cycle_market_pick = {
+	bp_mn_plan = yes
+	# A look that ended here ended a month before the next one asks the window.
+	bp_drop_setting = { V = bp_mv_hold }
+	bp_mn_save = yes
+	bp_mn_codes = yes
+}
+
+# Root: the player country, monthly after bp_cycle_market_look. #363: the centre of an own market goes to another own town of the same market where
+# it would stand better: the parts are in bp_market_move_effects.txt.
+# Its own switch (bp_api_market_move_enabled); a market of bp_api_move_markets_off stays where it is, and one whose centre is the capital.
+# After bp_cycle_market_pick: the next new market comes first, and after it a move that is known (bp_market_new_waits). In a month that saves for a
+# new market (bp_mkt_saving) the account is its own; in every other month the move saves in it and pays from it. Without the
+# account nothing is saved, so a new market that waits for the gold does not hold a move it could pay.
+bp_cycle_market_move = {
+	bp_mv_save = yes
+	bp_mv_codes = yes
+}

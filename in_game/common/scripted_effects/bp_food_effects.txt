@@ -1,0 +1,37 @@
+﻿# #84 food frame (docs/food-plan.md): food output (irrigation and the like, bp_public_type_food_production, GM-86)
+# and storage (granaries, bp_public_type_storage, GM-27). The account is generated (bp_generated_frames.txt,
+# tools/gen-frame-accounts.py); here: the food hooks.
+
+# Location: test record (#84 measure, var bp_debug_food) when first a candidate: its food output and its province's
+# food stock share then, and whether it had a food building (T162: most places not picked had one already; a clean
+# control has none).
+bp_food_seen_rec = {
+	set_variable = { name = bp_fd_seen_fp value = food_production }
+	province = { save_temporary_scope_as = bp_fd_pv }
+	set_variable = { name = bp_fd_seen_pct value = "scope:bp_fd_pv.province_food_percentage" }
+	set_variable = { name = bp_fd_seen_hf value = 0 }
+	if = {
+		limit = {
+			any_buildings_in_location = {
+				owner ?= root
+				building_type = { OR = { bp_role_food_production = { C = root } bp_role_storage = { C = root } } }
+			}
+		}
+		set_variable = { name = bp_fd_seen_hf value = 1 }
+	}
+}
+
+# Location of a food pick (bp_fd_log_paid, bp_fd_log_t set): the log line and the test record.
+bp_food_pick_rec = {
+	set_variable = { name = bp_fd_log_fp value = food_production }
+	debug_log = "BP|food_pick|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[THIS.Var('bp_fd_log_t').GetBuildingType.GetNameWithNoTooltip]|paid=[THIS.Var('bp_fd_log_paid').GetValue]|fp=[THIS.Var('bp_fd_log_fp').GetValue]"
+	if = {
+		# T163: a second pick of the same place overwrote the first; keep the first.
+		limit = { root = { exists = var:bp_debug_food } NOT = { exists = var:bp_fd_pick_m } }
+		set_variable = { name = bp_fd_pick_m value = root.var:bp_fd_mi }
+		set_variable = { name = bp_fd_pick_fp value = food_production }
+		province = { save_temporary_scope_as = bp_fd_pv }
+		set_variable = { name = bp_fd_pick_pct value = "scope:bp_fd_pv.province_food_percentage" }
+	}
+	remove_variable = bp_fd_log_fp
+}

@@ -1,0 +1,116 @@
+﻿# #382: how much of the purpose of its account one more level of a public type adds at a place, 1 = the yardstick building of the account (library,
+# irrigation, granary, monastery; for health a tenth of resistance or five years of life). Scope: location; root = the player country, whose variables
+# bp_ea_* hold the amounts of the type (bp_public_type_amounts). Read by the order of the places (bp_np_stage_order) and by the rank (bp_public_rank).
+# 10 at most: the accounts share one choice, and no single building may hide the others.
+
+# Education: how much higher the literacy (0..100) of the place is after five years, five points = 1. It rises by the monthly amount and stops at its
+# ceiling: the monthly amount alone gives nothing where the ceiling is reached. Not in it: the ceilings of cultures the country ignores or discriminates.
+bp_edu_ceiling = {
+	value = modifier:local_max_literacy
+	add = root.modifier:global_max_literacy
+	add = { value = modifier:local_nobles_max_literacy add = root.modifier:global_nobles_max_literacy multiply = percentage_pop_type_in_location:nobles }
+	add = { value = modifier:local_clergy_max_literacy add = root.modifier:global_clergy_max_literacy multiply = percentage_pop_type_in_location:clergy }
+	add = { value = modifier:local_burghers_max_literacy add = root.modifier:global_burghers_max_literacy multiply = percentage_pop_type_in_location:burghers }
+	add = { value = modifier:local_peasants_max_literacy add = root.modifier:global_peasants_max_literacy multiply = percentage_pop_type_in_location:peasants }
+	add = { value = modifier:local_laborers_max_literacy add = root.modifier:global_laborers_max_literacy multiply = percentage_pop_type_in_location:laborers }
+	add = { value = modifier:local_soldiers_max_literacy add = root.modifier:global_soldiers_max_literacy multiply = percentage_pop_type_in_location:soldiers }
+	add = { value = modifier:local_slaves_max_literacy add = root.modifier:global_slaves_max_literacy multiply = percentage_pop_type_in_location:slaves }
+	add = { value = modifier:local_tribesmen_max_literacy add = root.modifier:global_tribesmen_max_literacy multiply = percentage_pop_type_in_location:tribesmen }
+}
+# What the type adds to that ceiling.
+bp_edu_raise = {
+	value = root.var:bp_ea_lx
+	add = { value = root.var:bp_ea_ln multiply = percentage_pop_type_in_location:nobles }
+	add = { value = root.var:bp_ea_lc multiply = percentage_pop_type_in_location:clergy }
+	add = { value = root.var:bp_ea_lb multiply = percentage_pop_type_in_location:burghers }
+	add = { value = root.var:bp_ea_lp multiply = percentage_pop_type_in_location:peasants }
+	add = { value = root.var:bp_ea_ll multiply = percentage_pop_type_in_location:laborers }
+	add = { value = root.var:bp_ea_lo multiply = percentage_pop_type_in_location:soldiers }
+	add = { value = root.var:bp_ea_lv multiply = percentage_pop_type_in_location:slaves }
+	add = { value = root.var:bp_ea_lt multiply = percentage_pop_type_in_location:tribesmen }
+}
+bp_edu_speed = {
+	value = modifier:local_monthly_literacy
+	add = root.modifier:global_monthly_literacy
+	min = 0
+}
+bp_edu_without = {
+	value = bp_edu_speed
+	multiply = 60
+	add = average_location_literacy
+	max = bp_edu_ceiling
+	min = average_location_literacy
+}
+bp_edu_with = {
+	value = bp_edu_speed
+	add = root.var:bp_ea_lm
+	multiply = 60
+	add = average_location_literacy
+	max = { value = bp_edu_ceiling add = bp_edu_raise }
+	min = average_location_literacy
+}
+# Points in five years. A tenth of the full amount stays: a place where nothing is gained now is asked last, not never.
+bp_edu_gain = {
+	value = bp_edu_with
+	subtract = bp_edu_without
+	min = { value = root.var:bp_ea_lm multiply = 60 add = bp_edu_raise multiply = 0.1 }
+}
+bp_eff_education = {
+	value = bp_edu_gain
+	divide = 5
+	# A type of the account without any of these effects (the academy of arts: promotion alone) stays, last.
+	min = 0.02
+	max = 10
+}
+
+# Food: the share of the place's people one level newly feeds, 2.5 % = 1. The effect is a share of what the place makes now, so a place that makes
+# nothing gains nothing; winter and levies are in the modifier and in the output alike. Consumption is negative in the engine (GM, §133).
+bp_food_eaten = {
+	value = food_consumption
+	if = { limit = { food_consumption < 0 } multiply = -1 }
+	min = 0.001
+}
+bp_eff_food = {
+	value = food_production
+	divide = { value = 1 add = modifier:local_monthly_food_modifier add = root.modifier:global_monthly_food_modifier min = 0.1 }
+	multiply = root.var:bp_ea_fm
+	add = root.var:bp_ea_ff
+	divide = bp_food_eaten
+	divide = 0.025
+	max = 10
+}
+# Storage: a granary's 500 = 1.
+bp_eff_storage = {
+	value = root.var:bp_ea_fc
+	divide = 500
+	max = 10
+}
+
+# Health: the resistance the place has room for, a tenth = 1, less where it has much already, and five years of life = 1 (a hospital in a place without
+# any resistance is 2, as before #382). A type for the resistance alone keeps a tenth of its worth.
+bp_eff_health = {
+	value = bp_rule_health_top
+	subtract = intrinsic_disease_resistance
+	min = 0
+	max = root.var:bp_ea_dr
+	divide = 0.1
+	multiply = {
+		value = bp_rule_health_top
+		subtract = intrinsic_disease_resistance
+		divide = { value = bp_rule_health_top min = 0.01 }
+		min = 0.1
+		max = 1
+	}
+	add = { value = root.var:bp_ea_le divide = 5 }
+	max = 10
+}
+
+# Faith: the pops converted a month, against what a tenth more speed gives a country with the game's own 0.002.
+bp_eff_faith = {
+	value = root.modifier:global_pop_conversion_speed
+	if = { limit = { root.modifier:global_pop_conversion_speed <= 0 } add = { value = 0.002 subtract = root.modifier:global_pop_conversion_speed } }
+	multiply = root.var:bp_ea_cm
+	add = root.var:bp_ea_cs
+	divide = 0.0002
+	max = 10
+}

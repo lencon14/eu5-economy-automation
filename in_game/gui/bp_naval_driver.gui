@@ -1,0 +1,319 @@
+﻿# One change at a time. The native order and the verification have separate gates: a successful upgrade
+# immediately makes the ship ineligible for the first gate.
+widget = {
+	name = "bp_naval_driver"
+	position = { -10000 0 }
+	size = { 0 0 }
+	visible = "[GetPlayer.Exists]"
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_live'), And(Or(GetPlayer.MakeScope.Var('bp_nvo_due').IsSet, GetPlayer.MakeScope.Var('bp_nv_quote_upgrade').IsSet), GetScriptedGui('bp_nv_check_cost_now').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]"
+		state = { name = _show duration = 0.02 on_finish = "[GetScriptedGui('bp_nv_check_cost_now').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_nv_quote_up').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		datacontext = "[GetPlayer.MakeScope.Var('bp_nv_refit_ship').GetSubUnit]"
+		state = {
+			name = _show
+			duration = 0.05
+			on_finish = "[GetScriptedGui('bp_nv_price_up').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_nv_can', MakeScopeBool(CanUpgradeSubUnit(SubUnit.Self))).AddScope('bp_nv_cost', MakeScopeValue(GetUpgradeSubUnitCostValue(SubUnit.Self))).AddScope('bp_nv_fleet_busy', MakeScopeBool(GetPlayer.MakeScope.Var('bp_nv_refit_fleet').GetUnit.IsAutomated)).AddScope('bp_nv_actual_ship', SubUnit.MakeScope).End)]"
+		}
+	}
+	widget = {
+		size = { 0 0 }
+		# Neither the order nor its check while an event window is up (#281): the check would give up an order never sent.
+		visible = "[And(GetScriptedGui('bp_nv_send_up').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(IsGamePausedByGame))]"
+		datacontext = "[GetPlayer.MakeScope.Var('bp_nv_refit_ship').GetSubUnit]"
+		state = { name = _show duration = 0.02 on_finish = "[GetScriptedGui('bp_nv_pressed_up').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" on_finish = "[UpgradeSubUnit(SubUnit.Self)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nv_do_upgrade').IsSet, Not(IsGamePausedByGame))]"
+		state = { name = _show duration = 0.45 on_finish = "[GetScriptedGui('bp_nv_ack_up').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	# The active objective is a GUI-only property. A plan or a loan by itself is not an active patrol.
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nv_sample_duty').IsSet, Not(GetPlayer.MakeScope.Var('bp_nv_sample_gap').IsSet))]"
+		state = {
+			name = _show
+			duration = 0.15
+			on_finish = "[GetScriptedGui('bp_nv_ask_duty_sample').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_finish = "[PdxGuiTriggerAllAnimations('bp_nv_duty_row')]"
+			next = bp_nv_duty_close
+		}
+		state = { name = bp_nv_duty_close duration = 0.15 on_finish = "[GetScriptedGui('bp_nv_end_duty_sample').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+		vbox = {
+			datamodel = "[GetPlayer.MakeScope.GetList('bp_nv_fleets')]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					datacontext = "[Scope.GetUnit]"
+					state = {
+						name = bp_nv_duty_row
+						on_finish = "[GetScriptedGui('bp_nv_report_cost').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_u', Unit.MakeScope).AddScope('bp_men', MakeScopeValue(Unit.GetMaintenanceCost)).End)]"
+					}
+					widget = {
+						size = { 0 0 }
+						visible = "[Unit.IsAutomated]"
+						state = {
+							name = bp_nv_duty_row
+							on_finish = "[GetScriptedGui('bp_nv_report_patrol').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_u', Unit.MakeScope).AddScope('bp_key', MakeScopeFlag(Concatenate('bp_nvp_', ToString_int32(Unit.GetObjectiveGroup.GetID)))).AddScope('bp_real', MakeScopeBool(And(Unit.IsAutomated, EqualTo_string(Unit.GetObjectiveGroup.GetObjective.GetTypeKey, 'patrol_the_seas')))).AddScope('bp_auto', MakeScopeBool(Unit.IsAutomated)).End)]"
+						}
+					}
+				}
+			}
+		}
+	}
+	# A sample may end and another be asked for before the next picture. The clock above is then never out of view, and its _show does
+	# not run (GG-111). A sample whose fleets are still not asked takes it out of view for a moment. In widgets of their own, so that
+	# nothing of this is left in the clock's own steps.
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), And(GetPlayer.MakeScope.Var('bp_nv_sample_duty').IsSet, GetPlayer.MakeScope.Var('bp_nv_sample_new').IsSet), Not(GetPlayer.MakeScope.Var('bp_nv_sample_gap').IsSet))]"
+		state = { name = _show duration = 0.5 on_finish = "[GetScriptedGui('bp_nv_lost_duty_sample').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nv_sample_lost }
+		state = { name = bp_nv_sample_lost duration = 2 on_finish = "[GetScriptedGui('bp_nv_lost_duty_sample').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nv_sample_lost }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nv_sample_gap').IsSet)]"
+		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_nv_reopen_duty_sample').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_nv_show_floor').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+		# As the block of the finances (bp_cycle.gui, bp_fin_gate): the timer stays on this widget, each look compares the game's own setting with
+		# the pay (the view may not be read yet, #343, or the slider had no moment to send), and after three looks it rests for three days.
+		state = { name = _show duration = 0.45 on_finish = "[GetScriptedGui('bp_nv_sent_floor').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_view_read', MakeScopeBool(GreaterThanOrEqualTo_CFixedPoint(GetEconomyView.GetStabilitySliderValue, '(CFixedPoint)0'))).End)]" next = bp_nv_floor_2 }
+		state = { name = bp_nv_floor_2 duration = 1 on_finish = "[GetScriptedGui('bp_nv_sent_floor').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_view_read', MakeScopeBool(GreaterThanOrEqualTo_CFixedPoint(GetEconomyView.GetStabilitySliderValue, '(CFixedPoint)0'))).End)]" next = bp_nv_floor_3 }
+		state = { name = bp_nv_floor_3 duration = 1 on_finish = "[GetScriptedGui('bp_nv_sent_floor').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_view_read', MakeScopeBool(GreaterThanOrEqualTo_CFixedPoint(GetEconomyView.GetStabilitySliderValue, '(CFixedPoint)0'))).End)]" on_finish = "[GetScriptedGui('bp_nv_pause_floor').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nv_floor_2 }
+		# Not before the economy view is read after loading: its unread stability investment would go with it (#329, bp_cycle.gui).
+		widget = {
+			size = { 0 0 }
+			visible = "[GreaterThanOrEqualTo_CFixedPoint(GetEconomyView.GetStabilitySliderValue, '(CFixedPoint)0')]"
+			vbox = {
+				datacontext = "[GetEconomyView]"
+				datamodel = "[EconomyView.GetMaintenanceSettings]"
+				item = {
+					widget = {
+						size = { 110 10 }
+						visible = "[MaintenanceSetting.IsNavy]"
+						economy_slider = {
+							size = { 110 10 }
+							min = 0
+							max = 1
+							value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_navy').GetValue)]"
+							mincap = "[MaintenanceSetting.GetMin]"
+							maxcap = "[MaintenanceSetting.GetMax]"
+							onvaluechanged = "[MaintenanceSetting.OnChanged]"
+							onchangefinish = "[MaintenanceSetting.Post]"
+						}
+					}
+				}
+			}
+		}
+	}
+	# The player pressed the detachment button. Dispatch without selecting the newly created fleet.
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_live'), And(GetPlayer.MakeScope.Var('bp_nvs_parent').IsSet, Not(GetPlayer.MakeScope.Var('bp_nvs_half').IsSet)))]"
+		state = { name = _show duration = 0.80 on_finish = "[PdxGuiTriggerAllAnimations('bp_nvs_confirm')]" next = bp_nvs_second }
+		# A second look: when the game hangs for a moment, the first one still sees the ship in its old fleet (#285).
+		state = { name = bp_nvs_second duration = 0.75 on_finish = "[PdxGuiTriggerAllAnimations('bp_nvs_confirm')]" next = bp_nvs_timeout }
+		state = { name = bp_nvs_timeout duration = 0.75 on_finish = "[GetScriptedGui('bp_nvs_timeout').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_free', MakeScopeBool(Not(GetPlayer.MakeScope.Var('bp_nvs_parent').GetUnit.IsAutomated))).End)]" next = bp_nvs_second }
+		widget = {
+			size = { 0 0 }
+			datacontext = "[GetPlayer.MakeScope.Var('bp_nvs_ship').GetSubUnit]"
+			state = { name = bp_nvs_confirm on_finish = "[GetScriptedGui('bp_nvs_verify').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+		}
+	}
+	widget = {
+		size = { 0 0 }
+		datacontext = "[GetPlayer.MakeScope.Var('bp_nvs_parent').GetUnit]"
+		datacontext = "[GetSubUnitCategory('navy_light_ship')]"
+		visible = "[And(GetVariableSystem.Exists('bp_live'), And(And3(GetPlayer.MakeScope.Var('bp_nvs_parent').IsSet, Not(GetPlayer.MakeScope.Var('bp_nvs_sent').IsSet), GetScriptedGui('bp_nvs_ready').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), And(Not(Unit.IsAutomated), CanDetachCategory(Unit.Self, SubUnitCategory.Self))))]"
+		state = {
+			name = _show
+			duration = 0.01
+			on_start = "[GetScriptedGui('bp_nvs_sent').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[DetachCategory(Unit.Self, SubUnitCategory.Self)]"
+		}
+	}
+	# Half of a patrol that its sea no longer needs (#249), or its damaged ships (#330). It waits
+	# while the settings are open, and until the game runs without a dialog, instead
+	# of trying and giving up (review 12, Antigravity A-7; review 13, T2). Once the MOD's click went out it runs on: the
+	# game selects a half after the split.
+	widget = {
+		size = { 0 0 }
+		# An event window holds it, also after the click: once the window is answered, the steps begin again and look at
+		# what the click did (#281).
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), And(GetPlayer.MakeScope.Var('bp_nvs_parent').IsSet, GetPlayer.MakeScope.Var('bp_nvs_half').IsSet), And(Not(Or(GetVariableSystem.Exists('bp_ui_win'), IsGamePausedByGame)), Or(And(GetPlayer.MakeScope.Var('bp_nvs_clicked').IsSet, GetVariableSystem.Exists('bp_nvs_once')), Not(Or(IsGamePaused, Or(IsShowingDialog, IsPauseMenuShown))))))]"
+		state = { name = _show duration = 0.3 on_finish = "[PdxGuiTriggerAllAnimations('bp_nvs_half_go')]" next = bp_nvs_half_done }
+		state = { name = bp_nvs_half_done duration = 1.6 on_finish = "[GetVariableSystem.Set('bp_nvs_late', 'yes')]" }
+	}
+	# First no click can go out any more, and only then is it asked whether one did: both at once could miss each other. A
+	# widget of its own, because it only comes into view with the next picture, however slow the game is just then.
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetVariableSystem.Exists('bp_nvs_late'), GetPlayer.MakeScope.Var('bp_nvs_half').IsSet)]"
+		state = { name = _show duration = 0.1 on_finish = "[GetScriptedGui('bp_nvs_half_end').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pressed', MakeScopeBool(GetVariableSystem.Exists('bp_nvs_once'))).End)]" next = bp_nvs_half_close }
+		state = { name = bp_nvs_half_close duration = 1 on_finish = "[GetScriptedGui('bp_nvs_half_end').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pressed', MakeScopeBool(GetVariableSystem.Exists('bp_nvs_once'))).End)]" next = bp_nvs_half_close }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetVariableSystem.Exists('bp_nvs_late'), Not(GetPlayer.MakeScope.Var('bp_nvs_half').IsSet))]"
+		state = { name = _show duration = 0.01 on_start = "[GetVariableSystem.Clear('bp_nvs_late')]" }
+	}
+	# The command that detaches half of one class refuses a fleet of one class only (GN-169), and a patrol fleet is just
+	# that. The game's own "Split in Half" does it, and "Detach damaged ships" for bp_nvs_weak (#330). The rows are made when the MOD asks, so they are visible from the start
+	# and their _show never runs (GG-107): the mark waits for the broadcast.
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetPlayer.MakeScope.Var('bp_nvs_half').IsSet, GetScriptedGui('bp_nvs_half_ready').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+		datacontext = "[GetPlayer.MakeScope.Var('bp_nvs_parent').GetUnit]"
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(GetPlayer.MakeScope.Var('bp_nvs_half').IsSet, '(int32)1', '(int32)0'))]"
+			item = {
+				flowcontainer = {
+					datacontext = "[Unit.GetQuickUnitActions]"
+					datamodel = "[QuickUnitActions.AccessList]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							widget = {
+								size = { 0 0 }
+								visible = "[And3(Or(And(Not(GetPlayer.MakeScope.Var('bp_nvs_weak').IsSet), Or3(EqualTo_string(UnitActionItem.GetKey, 'SPLIT_HALF'), EqualTo_string(UnitActionItem.GetKey, 'split_half'), EqualTo_string(UnitActionItem.GetName, Localize('SPLIT_HALF')))), And(GetPlayer.MakeScope.Var('bp_nvs_weak').IsSet, EqualTo_string(UnitActionItem.GetName, Localize('DETACH_DAMAGED_SHIPS')))), UnitActionItem.HasSingleLeftAction, UnitActionItem.CanSingleLeftClick)]"
+								state = { name = bp_nvs_half_go duration = 0.01 on_finish = "[GetScriptedGui('bp_nvs_clicked').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_held', MakeScopeBool(Or3(Or(IsGamePaused, IsGamePausedByGame), Or(IsShowingDialog, IsPauseMenuShown), Or(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.Exists('bp_nvs_late'))))).End)]" }
+							}
+							# Only a split the MOD sent makes the new fleet one of its own (review 11, Codex 1). The mark goes first, and
+							# the click only once the mark is seen. The click takes no broadcast: a row that was out of view when one went
+							# out keeps it (GG-104), and "Split in Half" was pressed by the broadcast of the "Detach damaged ships" before
+							# it, months later, in a paused game and ahead of its own mark (T381, #339). Not in view when the row is made,
+							# so its _show runs (GG-107), and on_start leaves nothing to come out later (review 39).
+							# Every condition is its own, none left to a widget above: _show goes by the visible of the widget itself (GG-111), and
+							# the other rows are other orders.
+							widget = {
+								size = { 0 0 }
+								visible = "[And3(And3(Or(And(Not(GetPlayer.MakeScope.Var('bp_nvs_weak').IsSet), Or3(EqualTo_string(UnitActionItem.GetKey, 'SPLIT_HALF'), EqualTo_string(UnitActionItem.GetKey, 'split_half'), EqualTo_string(UnitActionItem.GetName, Localize('SPLIT_HALF')))), And(GetPlayer.MakeScope.Var('bp_nvs_weak').IsSet, EqualTo_string(UnitActionItem.GetName, Localize('DETACH_DAMAGED_SHIPS')))), UnitActionItem.HasSingleLeftAction, UnitActionItem.CanSingleLeftClick), And3(And3(GetVariableSystem.Exists('bp_live'), Not(GetVariableSystem.Exists('bp_nvs_once')), Not(GetVariableSystem.Exists('bp_nvs_late'))), And3(GetPlayer.MakeScope.Var('bp_nvs_half').IsSet, GetPlayer.MakeScope.Var('bp_nvs_clicked').IsSet, Not(GetVariableSystem.Exists('bp_nvs_back'))), Not(Or3(Or(IsGamePaused, IsGamePausedByGame), Or(IsShowingDialog, IsPauseMenuShown), GetVariableSystem.Exists('bp_ui_win')))), GetScriptedGui('bp_nvs_half_ready').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+								state = { name = _show duration = 0.01 on_start = "[GetScriptedGui('bp_nvs_pressed').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_paused', MakeScopeBool(IsGamePaused)).End)]" on_start = "[UnitActionItem.SingleLeftClick]" on_start = "[GetVariableSystem.Set('bp_nvs_once', 'yes')]" }
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	# Marked, but the game stops before the click: the note is taken back, or a split the
+	# player makes now would be taken for the MOD's (review 40). The steps begin again afterwards with a new note,
+	# and until the old one is gone nothing is pressed (bp_nvs_back).
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), And3(GetPlayer.MakeScope.Var('bp_nvs_half').IsSet, GetPlayer.MakeScope.Var('bp_nvs_clicked').IsSet, Not(GetVariableSystem.Exists('bp_nvs_once'))), Or3(Or(IsGamePaused, IsGamePausedByGame), Or(IsShowingDialog, IsPauseMenuShown), GetVariableSystem.Exists('bp_ui_win')))]"
+		state = { name = _show duration = 0.01 on_start = "[GetVariableSystem.Set('bp_nvs_back', 'yes')]" on_start = "[GetScriptedGui('bp_nvs_withdraw').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	# One click for one mark.
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nvs_half').IsSet, Not(GetPlayer.MakeScope.Var('bp_nvs_clicked').IsSet))]"
+		state = { name = _show duration = 0.01 on_start = "[GetVariableSystem.Clear('bp_nvs_once')]" on_start = "[GetVariableSystem.Clear('bp_nvs_late')]" on_start = "[GetVariableSystem.Clear('bp_nvs_back')]" }
+	}
+	# Every half second while the ships of a split are looked for (bp_nvs_mark): no number of looks ends it.
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_live'), Or(GetPlayer.MakeScope.Var('bp_nvs_seek').IsSet, GetPlayer.MakeScope.Var('bp_nvs_adopted').IsSet))]"
+		state = { name = _show duration = 0.5 on_finish = "[GetScriptedGui('bp_nvs_adopt_now').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nvs_adopt_tick }
+		state = { name = bp_nvs_adopt_tick duration = 0.5 on_finish = "[GetScriptedGui('bp_nvs_adopt_now').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nvs_adopt_tick }
+	}
+	# "Split in Half" selects one of the two halves and opens its window, and with a unit selected no visit and no pass
+	# begins. One order to let go may be lost, so it is given again and again, until a half was seen selected and then neither
+	# is (bp_nvs_sel_look). From then on a selection is the player's. "Detach damaged ships" selects nothing (GN-200).
+	# Each of the two widgets has every condition of its own: the game often selects before the split is noticed, and inside
+	# a widget that comes into view at that moment the condition is true from the start, so its _show never ran and the
+	# selection stayed for months (T381, GG-111). They tell what they saw before they let go: the clock below can come too late.
+	widget = {
+		size = { 0 0 }
+		datacontext = "[GetPlayer.MakeScope.Var('bp_nvs_sel_a').GetUnit]"
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nvs_sel_b').IsSet, IsUnitSelected(Unit.Self))]"
+		state = { name = _show duration = 0.01 on_start = "[GetScriptedGui('bp_nvs_sel_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_selected', MakeScopeBool(IsUnitSelected(Unit.Self))).End)]" on_finish = "[DeselectUnit(Unit.Self)]" next = bp_nvs_sel_again }
+		state = { name = bp_nvs_sel_again duration = 0.3 on_finish = "[DeselectUnit(Unit.Self)]" next = bp_nvs_sel_again }
+	}
+	widget = {
+		size = { 0 0 }
+		datacontext = "[GetPlayer.MakeScope.Var('bp_nvs_sel_b').GetUnit]"
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nvs_sel_b').IsSet, IsUnitSelected(Unit.Self))]"
+		state = { name = _show duration = 0.01 on_start = "[GetScriptedGui('bp_nvs_sel_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_selected', MakeScopeBool(IsUnitSelected(Unit.Self))).End)]" on_finish = "[DeselectUnit(Unit.Self)]" next = bp_nvs_sel_again }
+		state = { name = bp_nvs_sel_again duration = 0.3 on_finish = "[DeselectUnit(Unit.Self)]" next = bp_nvs_sel_again }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nvs_sel_b').IsSet)]"
+		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_nvs_sel_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_selected', MakeScopeBool(Or(IsUnitSelected(GetPlayer.MakeScope.Var('bp_nvs_sel_a').GetUnit.Self), IsUnitSelected(GetPlayer.MakeScope.Var('bp_nvs_sel_b').GetUnit.Self)))).End)]" next = bp_nvs_sel_tick }
+		state = { name = bp_nvs_sel_tick duration = 0.2 on_finish = "[GetScriptedGui('bp_nvs_sel_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_selected', MakeScopeBool(Or(IsUnitSelected(GetPlayer.MakeScope.Var('bp_nvs_sel_a').GetUnit.Self), IsUnitSelected(GetPlayer.MakeScope.Var('bp_nvs_sel_b').GetUnit.Self)))).End)]" next = bp_nvs_sel_tick }
+	}
+	# A fleet that is adrift goes to a port the game chooses (#341): "Repair ship" moves this one fleet and needs no selection.
+	# Look, then press, over and over while any of them is still out there. The looks go on while the game is paused, so the row
+	# below is ready and presses with the first picture after the pause. When a pause started them anew, a game that was stopped
+	# every few days sent no fleet for five weeks (T387). Nobody chosen yet: only look.
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nv_home_round').IsSet, Not(GetPlayer.MakeScope.Var('bp_nv_home').IsSet))]"
+		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_nv_home_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nv_home_seek }
+		state = { name = bp_nv_home_seek duration = 0.5 on_finish = "[GetScriptedGui('bp_nv_home_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nv_home_seek }
+	}
+	# The word to press is the number of the fleet that is chosen now: the row of the next one is never made with its word given.
+	widget = {
+		size = { 0 0 }
+		datacontext = "[GetPlayer.MakeScope.Var('bp_nv_home').GetUnit]"
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nv_home_round').IsSet, GetPlayer.MakeScope.Var('bp_nv_home').IsSet)]"
+		state = { name = _show duration = 0.05 on_finish = "[GetVariableSystem.Set('bp_nv_home_go', ToString_int32(Unit.GetID))]" next = bp_nv_home_turn }
+		state = { name = bp_nv_home_turn duration = 0.5 on_finish = "[GetScriptedGui('bp_nv_home_wait').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_paused', MakeScopeBool(IsGamePaused)).AddScope('bp_event', MakeScopeBool(IsGamePausedByGame)).AddScope('bp_auto', MakeScopeBool(Unit.IsAutomated)).End)]" on_finish = "[GetVariableSystem.Clear('bp_nv_home_go')]" on_finish = "[GetScriptedGui('bp_nv_home_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nv_home_push }
+		state = { name = bp_nv_home_push duration = 0.1 on_finish = "[GetVariableSystem.Set('bp_nv_home_go', ToString_int32(Unit.GetID))]" next = bp_nv_home_turn }
+	}
+	# Nobody left to send: the word goes too.
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_nv_home_go'), Not(And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nv_home_round').IsSet, GetPlayer.MakeScope.Var('bp_nv_home').IsSet)))]"
+		state = { name = _show duration = 0.01 on_start = "[GetVariableSystem.Clear('bp_nv_home_go')]" }
+	}
+	# No broadcast: a row that was hidden when it went out keeps it, and would press as soon as it is seen (GG-104). The word
+	# is not given yet when the row is made, so its _show runs (GG-107). The row itself has every condition, as things are now:
+	# the fleet is adrift and has no task, and the game runs. What the player has selected does not matter (#344).
+	widget = {
+		size = { 0 0 }
+		visible = "[GetPlayer.MakeScope.Var('bp_nv_home').IsSet]"
+		datacontext = "[GetPlayer.MakeScope.Var('bp_nv_home').GetUnit]"
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(GetPlayer.MakeScope.Var('bp_nv_home').IsSet, '(int32)1', '(int32)0'))]"
+			item = {
+				flowcontainer = {
+					datacontext = "[Unit.GetQuickUnitActions]"
+					datamodel = "[QuickUnitActions.AccessList]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							widget = {
+								size = { 0 0 }
+								visible = "[And(And3(And3(EqualTo_string(UnitActionItem.GetName, Localize('REPAIR_SHIP_ACTION')), UnitActionItem.HasSingleLeftAction, UnitActionItem.CanSingleLeftClick), Not(Or(Or(IsGamePaused, IsGamePausedByGame), Unit.IsAutomated)), And(GetScriptedGui('bp_nv_home_ready').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_nv_home_free').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))), GetVariableSystem.HasValue('bp_nv_home_go', ToString_int32(Unit.GetID)))]"
+								state = { name = _show duration = 0.01 on_start = "[GetScriptedGui('bp_nv_home_pressed').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" on_start = "[UnitActionItem.SingleLeftClick]" }
+							}
+							# The game says no to a fleet that should go, or to one that is only asked. Not a matter of time: only this ends a call
+							# (bp_nv_home_shut).
+							widget = {
+								size = { 0 0 }
+								visible = "[And3(And3(EqualTo_string(UnitActionItem.GetName, Localize('REPAIR_SHIP_ACTION')), UnitActionItem.HasSingleLeftAction, Not(UnitActionItem.CanSingleLeftClick)), GetScriptedGui('bp_nv_home_refuse').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetVariableSystem.HasValue('bp_nv_home_go', ToString_int32(Unit.GetID)))]"
+								state = { name = _show duration = 0.01 on_start = "[GetScriptedGui('bp_nv_home_refuse').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+							}
+							# It said no before, and would take the fleet now, also from its patrol.
+							widget = {
+								size = { 0 0 }
+								visible = "[And3(And3(EqualTo_string(UnitActionItem.GetName, Localize('REPAIR_SHIP_ACTION')), UnitActionItem.HasSingleLeftAction, UnitActionItem.CanSingleLeftClick), GetScriptedGui('bp_nv_home_accepts').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetVariableSystem.HasValue('bp_nv_home_go', ToString_int32(Unit.GetID)))]"
+								state = { name = _show duration = 0.01 on_start = "[GetScriptedGui('bp_nv_home_accepts').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

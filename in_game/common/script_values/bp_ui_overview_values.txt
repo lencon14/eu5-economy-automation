@@ -1,0 +1,9 @@
+﻿# The new settings window (#364), the page "Overview": the figures beside the state "in debt". Root: the player country.
+# monthly_balance is the balance of the month before (docs/game-spec: GN-91), as the MOD's review uses it.
+bp_ui_ov_balance = { value = monthly_balance }
+# The heaviest debt with which building goes on: bp_debt_light_months months of a surplus.
+bp_ui_ov_debt_limit = {
+	value = monthly_balance
+	multiply = var:bp_debt_light_months
+	min = 0
+}

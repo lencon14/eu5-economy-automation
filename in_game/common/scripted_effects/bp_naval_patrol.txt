@@ -1,0 +1,1348 @@
+﻿# Each request is short-lived. No native panel is opened, selected, hidden or closed here.
+# Scope: a sea of the plan. A fleet was sent to its patrol, or a patrol was saved for it, and nothing came of it. Once
+# can be chance. The second time within a hundred days the sea is left out for half a year, everywhere the plan asks
+# (bp_nvi_closed_sea), so that the same move and the same visit do not come back every month (#273).
+bp_nv_sea_failed = {
+	if = {
+		limit = { exists = var:bp_nv_sea_fails }
+		remove_variable = bp_nv_sea_fails
+		if = {
+			limit = { NOT = { exists = var:bp_nvi_closed_sea } }
+			set_variable = { name = bp_nvi_closed_sea value = 1 days = 180 }
+			debug_log = "BP|sea_left_out|[GetDateString]|sea=[THIS.GetLocation.GetKey]"
+		}
+	}
+	else = { set_variable = { name = bp_nv_sea_fails value = 1 days = 100 } }
+}
+bp_nvp_end_read = {
+	bp_drop_setting = { V = bp_nvp_abort }
+	bp_drop_setting = { V = bp_nvp_scan }
+	bp_drop_setting = { V = bp_nvp_fleet }
+	bp_drop_setting = { V = bp_nvp_area }
+	bp_drop_setting = { V = bp_nvp_zone }
+	bp_drop_setting = { V = bp_nvp_rows }
+	bp_drop_setting = { V = bp_nvp_hits }
+	bp_drop_setting = { V = bp_nvp_token }
+	bp_drop_setting = { V = bp_nvp_on_record }
+	bp_drop_setting = { V = bp_nvp_issue }
+	bp_drop_setting = { V = bp_nvp_sent }
+	bp_drop_setting = { V = bp_nvp_from_single }
+	bp_drop_setting = { V = bp_nvp_due }
+	bp_drop_setting = { V = bp_nvp_got }
+}
+bp_nvp_stop = {
+	# A native command may already have run on_start. Let its verification finish.
+	if = {
+		limit = { exists = var:bp_nvp_scan OR = { exists = var:bp_nvp_issue exists = var:bp_nvp_sent } }
+		set_variable = { name = bp_nvp_abort value = 1 days = 240 }
+	}
+	else = { bp_nvp_end_read = yes }
+	bp_drop_setting = { V = bp_nvp_next }
+	bp_drop_setting = { V = bp_nvp_cycle }
+}
+
+# Country, scope:bp_free, once the lists are read. The sea waits for its next turn: after the other seas, or for two months
+# where a patrol of the MOD is there. The value is overwritten, never appended. A sea keeps its turn when it was not the
+# reason: a panel was open, or the fleet was under way (#328).
+bp_nvp_note_try = {
+	if = {
+		limit = {
+			scope:bp_free = yes
+			NOT = { exists = var:bp_nvo_send } NOT = { exists = var:bp_nvo_wait }
+			exists = var:bp_nvp_area exists = var:bp_nvp_fleet
+			var:bp_nvp_fleet = { is_moving = no is_unit_locked = no in_combat = no NOT = { exists = var:bp_nv_busy } }
+		}
+		var:bp_nvp_area = {
+			set_variable = { name = bp_nvp_attempt value = { value = current_year multiply = 12 add = current_month multiply = 10 } }
+			set_variable = { name = bp_nvp_sea_rest value = 1 days = 75 }
+		}
+	}
+}
+# Country, scope:bp_free. Why the last offer did not go out, kept in the save for reports (#328). 1: a panel, a dialog or a
+# selection was in the way. 2: the fleet was busy. 3: no patrol in that sea. 4: several patrols there. 5: the plan changed.
+# 6: an order for a ship was out.
+bp_nvp_note_refusal = {
+	set_variable = { name = bp_nvp_refused_sea value = var:bp_nvp_area }
+	if = { limit = { scope:bp_free = no } set_variable = { name = bp_nvp_refused value = 1 } }
+	else_if = {
+		limit = { exists = var:bp_nvp_fleet var:bp_nvp_fleet = { OR = { is_moving = yes is_unit_locked = yes in_combat = yes exists = var:bp_nv_busy } } }
+		set_variable = { name = bp_nvp_refused value = 2 }
+	}
+	else_if = { limit = { OR = { exists = var:bp_nvo_send exists = var:bp_nvo_wait } } set_variable = { name = bp_nvp_refused value = 6 } }
+	else_if = { limit = { var:bp_nvp_hits = 0 } set_variable = { name = bp_nvp_refused value = 3 } }
+	else_if = { limit = { var:bp_nvp_hits > 1 } set_variable = { name = bp_nvp_refused value = 4 } }
+	else = { set_variable = { name = bp_nvp_refused value = 5 } }
+	# Not the sea and not the plan: the fleet goes as soon as that is over (bp_nvp_pass_owed), not next month. What was in the
+	# way of every fleet ends this pass.
+	if = {
+		limit = { exists = var:bp_nvp_fleet OR = { var:bp_nvp_refused <= 2 var:bp_nvp_refused = 6 } }
+		var:bp_nvp_fleet = { bp_nvp_owe = yes }
+		if = { limit = { NOT = { var:bp_nvp_refused = 2 } } bp_drop_setting = { V = bp_nvp_cycle } }
+		# Several fleets can be meant for one sea, and only the first is offered (bp_nv_choice): the others do not wait for that one.
+		else_if = {
+			limit = { exists = var:bp_nvp_area }
+			save_scope_as = bp_nv_c
+			every_navy = {
+				limit = {
+					exists = var:bp_nvp_weighed var:bp_nv_proposed ?= scope:bp_nv_c.var:bp_nvp_area
+					NOT = { exists = var:bp_nvp_tried } NOT = { exists = var:bp_nvp_owner }
+				}
+				remove_variable = bp_nvp_weighed
+			}
+		}
+	}
+}
+# Fleet. The next pass may take it at once, also in this month.
+bp_nvp_owe = {
+	bp_drop_setting = { V = bp_nvp_weighed }
+	bp_drop_setting = { V = bp_nvp_tried }
+}
+# Country, scope:bp_nv_c, at the start of a pass. The fleets it can choose from are marked, whether a sea asks for them or not. One
+# that cannot go now has no mark, and gets a pass of its own on the day it can (bp_nvp_pass_owed). The plan's own reading has to
+# know it as it is now, or the matching passed it over.
+bp_nvp_weigh = {
+	every_navy = {
+		limit = { bp_nv_fleet_lent = yes }
+		if = {
+			limit = { bp_nvp_idle = yes bp_nvp_read_as_is = yes }
+			set_variable = { name = bp_nvp_weighed value = 1 }
+		}
+		else = { bp_drop_setting = { V = bp_nvp_weighed } }
+	}
+}
+# Country. The reading under way, or the one that has just ended, is followed by a pass (bp_nv_end_duty_sample).
+bp_nvp_note_owed = {
+	if = { limit = { exists = var:bp_debug } debug_log = "BP|patrol_owed|[GetDateString]" }
+	set_variable = { name = bp_nvp_deferred value = 1 days = 28 }
+	# Should a patrol be dropped again as soon as it is joined, the screen is not kept busy with it.
+	set_variable = { name = bp_nvp_owed_rest value = 1 days = 3 }
+}
+# Country, scope:bp_nv_c. The pass was cut short (its days ran out, or something was in the way): the fleets that have a sea and were
+# not offered it yet. Not while the list has to be loaded by a visit first.
+bp_nvp_left_over = {
+	if = {
+		limit = { NOT = { exists = var:bp_nvp_wait } }
+		every_navy = {
+			limit = {
+				exists = var:bp_nvp_weighed exists = var:bp_nv_proposed
+				NOT = { exists = var:bp_nvp_tried } NOT = { exists = var:bp_nvp_owner }
+			}
+			remove_variable = bp_nvp_weighed
+		}
+	}
+}
+
+# Diagnostics only (bp_debug). A fleet was offered a sea and the order did not go out: name every condition that said no.
+# The same list as bp_nvp_choose, bp_nvp_current and bp_nvp_free.
+bp_nvp_log_refusal = {
+	save_scope_as = bp_nv_c
+	debug_log = "BP|patrol_refused|[GetDateString]|zone=[THIS.Var('bp_nvp_zone').GetLocation.GetKey]|hits=[THIS.Var('bp_nvp_hits').GetValue]|token=[THIS.Var('bp_nvp_token').IsSet]|cap=[THIS.Var('bp_nv_cap').GetValue]|committed=[THIS.Var('bp_nv_committed').GetValue]"
+	if = { limit = { scope:bp_free = no } debug_log = "BP|patrol_refused_by|screen_or_automated" }
+	if = { limit = { bp_nv_patrol_enabled = no } debug_log = "BP|patrol_refused_by|not_enabled" }
+	if = { limit = { OR = { exists = var:bp_nvo_send exists = var:bp_nvo_wait } } debug_log = "BP|patrol_refused_by|ship_order" }
+	if = { limit = { exists = var:bp_nvp_abort } debug_log = "BP|patrol_refused_by|abort" }
+	if = {
+		limit = { exists = var:bp_nvp_zone NOT = { var:bp_nvp_zone = { bp_nv_water_ok = yes } } }
+		debug_log = "BP|patrol_refused_by|water"
+	}
+	if = {
+		limit = { exists = var:bp_nvp_area exists = var:bp_nvp_zone NOT = { var:bp_nvp_area = { var:bp_nv_best ?= scope:bp_nv_c.var:bp_nvp_zone } } }
+		debug_log = "BP|patrol_refused_by|best_zone_changed"
+	}
+	if = {
+		limit = { exists = var:bp_nvp_area exists = var:bp_nvp_fleet NOT = { var:bp_nvp_area = { var:bp_nv_choice ?= scope:bp_nv_c.var:bp_nvp_fleet } } }
+		debug_log = "BP|patrol_refused_by|choice_changed"
+	}
+	if = {
+		limit = { exists = var:bp_nvp_fleet }
+		var:bp_nvp_fleet = {
+			if = { limit = { bp_nv_fleet_lent = no } debug_log = "BP|patrol_refused_by|not_delegated" }
+			if = { limit = { bp_nv_fleet_available = no } debug_log = "BP|patrol_refused_by|unavailable" }
+			if = { limit = { is_moving = yes } debug_log = "BP|patrol_refused_by|moving" }
+			if = { limit = { exists = var:bp_nv_busy } debug_log = "BP|patrol_refused_by|busy" }
+			if = { limit = { OR = { exists = var:bp_nv_post exists = var:bp_nvp_owner exists = var:bp_nvp_recall } } debug_log = "BP|patrol_refused_by|has_post" }
+			if = { limit = { scope:bp_nv_c.var:bp_nv_refit_fleet ?= this } debug_log = "BP|patrol_refused_by|refit" }
+			if = { limit = { NOT = { var:bp_nv_proposed ?= scope:bp_nv_c.var:bp_nvp_area } } debug_log = "BP|patrol_refused_by|proposal_changed" }
+			if = { limit = { NOT = { num_subunits <= { value = scope:bp_nv_c.var:bp_nv_cap subtract = scope:bp_nv_c.var:bp_nv_committed } } } debug_log = "BP|patrol_refused_by|capacity" }
+			if = { limit = { NOT = { AND = { exists = var:bp_nv_f_size num_subunits = var:bp_nv_f_size } } } debug_log = "BP|patrol_refused_by|size_changed" }
+		}
+	}
+}
+
+# The list can omit a newly created patrol while an older patrol still covers the same area.
+# Each read must account for all live IDs before deciding that a match is unique.
+bp_nvp_reset_seen = {
+	if = {
+		limit = { has_variable_list = bp_nvp_active }
+		every_in_list = {
+			variable = bp_nvp_active
+			limit = { owner ?= root }
+			bp_drop_setting = { V = bp_nvp_listed }
+		}
+	}
+}
+bp_nvp_note_id = {
+	if = {
+		limit = { exists = scope:bp_key scope:bp_owner ?= root has_variable_list = bp_nvp_active }
+		every_in_list = {
+			variable = bp_nvp_active
+			limit = { owner ?= root var:bp_nvp_live ?= scope:bp_key }
+			set_variable = { name = bp_nvp_listed value = scope:bp_key }
+		}
+	}
+}
+
+# The planner gives every whole fleet at most one province. Skip busy or unavailable proposals.
+bp_nvp_month = {
+	if = {
+		# Also while a fleet is being called back or split, the pass of last month still reads (bp_nvp_finish), or a visit is
+		# under way (bp_nvi_end): the pass comes after it, not next month.
+		limit = { OR = { exists = var:bp_nv_sample_duty exists = var:bp_nvp_return exists = var:bp_nvs_parent exists = var:bp_nvp_scan exists = var:bp_nvp_next exists = var:bp_nvi_open } }
+		set_variable = { name = bp_nvp_deferred value = 1 days = 28 }
+	}
+	else_if = {
+		limit = { bp_nv_patrol_enabled = yes NOT = { exists = var:bp_nvp_scan } NOT = { exists = var:bp_nvs_parent } bp_nvp_list_awaited = no }
+		bp_nvp_start_pass = yes
+	}
+}
+bp_nvp_start_pass = {
+	bp_nvp_stop = yes
+	set_local_variable = { name = bp_nvp_dispatch value = 1 }
+	bp_nv_match = yes
+	# There is no quota to trim. Withdraw only previously confirmed, excluded or unassigned orders.
+	every_navy = {
+		limit = {
+			var:bp_nvp_owner ?= scope:bp_nv_c exists = var:bp_nv_post
+			OR = {
+				NOT = { bp_nv_fleet_lent = yes }
+				scope:bp_nv_c = { has_variable_list = bp_api_nv_skip is_target_in_variable_list = { name = bp_api_nv_skip target = prev.var:bp_nv_post } }
+			}
+		}
+		save_scope_as = bp_u
+		# Off a sea the player left out: the next one may have no patrol yet, and only a visit makes it (#359).
+		if = { limit = { bp_nv_fleet_lent = yes } scope:bp_nv_c = { bp_nvr_call = yes } }
+		scope:bp_nv_c = { bp_nvp_return_one = yes }
+	}
+	if = {
+		limit = { bp_nv_patrol_enabled = yes NOT = { exists = var:bp_nvp_scan } }
+		bp_nvp_weigh = yes
+		if = {
+			limit = { exists = var:bp_nv_lent_count var:bp_nv_lent_count > 0 }
+			set_variable = { name = bp_nvp_cycle value = 1 days = 24 }
+			bp_nvp_advance = yes
+		}
+		# A pass without a fleet to send used to end without a word (T387).
+		else_if = {
+			limit = { exists = var:bp_debug }
+			every_navy = {
+				limit = { bp_nv_fleet_lent = yes NOT = { exists = var:bp_nvp_owner } }
+				debug_log = "BP|patrol_none|[GetDateString]|fleet=[THIS.GetUnit.GetID]|free=[THIS.Var('bp_nvp_weighed').IsSet]|busy=[THIS.Var('bp_nv_busy').IsSet]|dock=[THIS.Var('bp_nv_dock').IsSet]|auto=[THIS.GetUnit.IsAutomated]"
+			}
+		}
+	}
+}
+# Country. Once a sea is at its target, a fleet it no longer needs moves on to a sea where presence is still missing.
+# What stays behind must hold the sea by itself. One fleet of the MOD's own at a time, and only right before a visit to
+# the objective list, which can set up the patrol it goes to. A fleet that is not entrusted is never moved.
+bp_nvp_move_on = {
+	save_scope_as = bp_nv_c
+	if = {
+		limit = { bp_nv_peace = yes has_variable_list = bp_nv_ranked NOT = { exists = var:bp_nvp_return } NOT = { exists = var:bp_nvs_parent } }
+		# The choice of an earlier month, still on its patrol because no visit has come: the need may have changed since.
+		if = {
+			limit = { var:bp_nvi_mover ?= { exists = var:bp_nvp_owner } }
+			bp_drop_setting = { V = bp_nvi_mover }
+			bp_drop_setting = { V = bp_nvi_mover_sea }
+		}
+		bp_nvp_find_next_sea = yes
+		every_navy = {
+			limit = {
+				exists = var:bp_nvs_go_on
+				# Without a patrol, or on its way off one, it may still get there.
+				OR = {
+					bp_nv_fleet_lent = no
+					AND = { exists = var:bp_nvp_owner NOT = { exists = var:bp_nvp_recall } bp_nvs_goes_on = no }
+					NOT = { var:bp_nvs_go_on ?= { bp_nvp_sea_next = yes } }
+				}
+			}
+			bp_drop_setting = { V = bp_nvs_go_on }
+		}
+		# A half first, for the sea it was split off for: by the rules for whole fleets below it might not be chosen again, and
+		# both halves would stay where they were.
+		if = {
+			limit = { any_navy = { bp_nvs_goes_on = yes } }
+			ordered_navy = {
+				limit = { bp_nvs_goes_on = yes }
+				order_by = var:bp_nv_f_plan
+				max = 1
+				check_range_bounds = no
+				save_scope_as = bp_u
+				var:bp_nvs_go_on = { save_scope_as = bp_nvp_target }
+				bp_nvp_send_on = yes
+			}
+		}
+		else_if = {
+			limit = { local_var:bp_nvp_best_value > 0 NOT = { any_navy = { bp_nvp_idle = yes } } }
+			# Not at random: a fleet from a sea outside the reckoning first, then the spare one of a sea at its target, and
+			# the smallest of those, which takes the least from where it was (#271, both consultations).
+			ordered_navy = {
+				limit = {
+					# The game did not let it go last time (bp_nvp_finish_return): not again every month (#273).
+					NOT = { exists = var:bp_nvp_failed }
+					# Repaired first: these are the smallest, and would be the first to go.
+					NOT = { exists = var:bp_nv_f_mending }
+					OR = { AND = { bp_nvp_sea_done = yes bp_nvp_leaves_enough = yes } bp_nvp_below_plan = yes bp_nvp_spare = yes }
+				}
+				order_by = {
+					value = 0
+					if = { limit = { bp_nvp_below_plan = yes } add = 1000 }
+					else_if = { limit = { bp_nvp_sea_done = yes bp_nvp_leaves_enough = yes } add = 500 }
+					# With the ships on order, which join it wherever it is (#280).
+					subtract = var:bp_nv_f_plan
+					if = { limit = { exists = var:bp_nv_f_full } add = var:bp_nv_f_plan subtract = var:bp_nv_f_full }
+				}
+				max = 1
+				check_range_bounds = no
+				save_scope_as = bp_u
+				bp_nvp_send_on = yes
+			}
+			# One fleet alone cannot leave. Half of it can, when the other half still holds the sea (#249).
+			if = {
+				limit = { NOT = { exists = var:bp_nvp_return } NOT = { exists = var:bp_nvi_mover } }
+				ordered_navy = {
+					limit = { bp_nvp_sea_done = yes bp_nvs_halves_enough = yes NOT = { exists = var:bp_nvs_go_new } }
+					order_by = var:bp_nv_f_plan
+					max = 1
+					check_range_bounds = no
+					save_scope_as = bp_u
+					scope:bp_nv_c = { bp_nvs_prepare_half = yes }
+				}
+			}
+		}
+	}
+}
+# Fleet, scope:bp_u the same, scope:bp_nv_c, scope:bp_nvp_target the sea it goes to.
+bp_nvp_send_on = {
+	if = {
+		limit = { scope:bp_nv_c = { exists = var:bp_debug } }
+		debug_log = "BP|patrol_move_on|[GetDateString]|fleet=[THIS.GetUnit.GetID]|from=[THIS.Var('bp_nv_post').GetLocation.GetKey]"
+	}
+	if = {
+		limit = { scope:bp_nvp_target = { bp_nvp_sea_joinable = yes } }
+		# It keeps its way until it joins a patrol there, whatever the next visit or matching does (#271), however long
+		# a war or a visit holds it up.
+		set_variable = { name = bp_nv_move_target value = scope:bp_nvp_target }
+		scope:bp_nv_c = {
+			bp_nvp_return_one = yes
+			# Not while the game is paused: the player may be changing things (review 13, T2). A war does not wait.
+			set_variable = { name = bp_nvp_return_calm value = 1 days = 60 }
+		}
+	}
+	# The visit that follows sets up the patrol there. Until then the fleet stays on its own: taken off first, one lay
+	# at sea for five months and lost half its strength (T380, #338).
+	else = { scope:bp_nv_c = {
+		set_variable = { name = bp_nvi_mover value = scope:bp_u }
+		set_variable = { name = bp_nvi_mover_sea value = scope:bp_nvp_target }
+	} }
+}
+# Country, scope:bp_nv_c. The first sea in the plan's order (priority, then control, then trade, then the gain per
+# ship: bp_nv_rank, the same order as the ordinary assignment) of those below the target without the ships that would
+# hold it. Not from 90 up: there the patrols of the game stay in port (GN-157).
+bp_nvp_find_next_sea = {
+	set_local_variable = { name = bp_nvp_best_value value = 0 }
+	bp_drop_setting = { V = bp_nvp_next_hold }
+	bp_nvo_count_seas = yes
+	ordered_in_list = {
+		variable = bp_nv_ranked
+		# Seas that ask for ships first: most moves go only there, and one that does not ask would hide the next that does
+		# (#276).
+		order_by = { value = var:bp_nv_rank if = { limit = { exists = var:bp_nv_counted } add = 10 } }
+		max = 1
+		check_range_bounds = no
+		limit = {
+			bp_nvp_sea_next = yes
+		}
+		set_local_variable = { name = bp_nvp_best_value value = var:bp_nv_value }
+		save_scope_as = bp_nvp_target
+	}
+	if = {
+		limit = { local_var:bp_nvp_best_value > 0 scope:bp_nvp_target = { exists = var:bp_nv_counted } }
+		set_variable = { name = bp_nvp_next_hold value = scope:bp_nvp_target.var:bp_nv_hold days = 60 }
+	}
+}
+bp_nvp_advance = {
+	save_scope_as = bp_nv_c
+	bp_drop_setting = { V = bp_nvp_next }
+	if = {
+		limit = {
+			exists = var:bp_nvp_cycle bp_nv_patrol_enabled = yes
+			NOT = { exists = var:bp_nvp_scan } has_variable_list = bp_nv_ranked
+		}
+		ordered_in_list = {
+			variable = bp_nv_ranked
+			limit = {
+				exists = var:bp_nv_rank var:bp_nv_rank > 0
+				exists = var:bp_nv_best var:bp_nv_best = { bp_nv_water_ok = yes }
+				exists = var:bp_nv_choice
+				var:bp_nv_choice = { bp_nvp_free = yes NOT = { exists = var:bp_nvp_tried } }
+			}
+			# Keep the last attempt across arbitrarily long rotations (bp_nvp_note_try). A newly excluded or
+			# ineligible area cannot enter the selection.
+			order_by = {
+				value = var:bp_nv_rank
+				if = { limit = { bp_nvp_sea_ready = yes } add = 1000 }
+				if = { limit = { exists = var:bp_nvp_attempt bp_nvp_sea_ready = no } subtract = var:bp_nvp_attempt }
+			}
+			max = 1
+			check_range_bounds = no
+			save_scope_as = bp_nvp_sea
+			var:bp_nv_choice = {
+				save_scope_as = bp_nvp_u
+				set_variable = { name = bp_nvp_tried value = 1 days = 25 }
+			}
+			scope:bp_nv_c = {
+				set_variable = { name = bp_nvp_fleet value = scope:bp_nvp_u days = 240 }
+				set_variable = { name = bp_nvp_area value = scope:bp_nvp_sea days = 240 }
+				set_variable = { name = bp_nvp_zone value = scope:bp_nvp_sea.var:bp_nv_best days = 240 }
+				bp_nvp_reset_seen = yes
+				# What belongs to one pass is dropped at its end (bp_nvp_end_read), and the watch in bp_naval_patrol.gui ends a
+				# pass that stopped. The days only have to outlast ten seconds at full speed (20 days each).
+				set_variable = { name = bp_nvp_scan value = 1 days = 240 }
+				set_variable = { name = bp_nvp_due value = 0 days = 240 }
+				set_variable = { name = bp_nvp_got value = 0 days = 240 }
+				if = {
+					limit = { exists = var:bp_debug }
+					debug_log = "BP|patrol_offer|[GetDateString]|fleet=[THIS.Var('bp_nvp_fleet').GetUnit.GetID]|zone=[THIS.Var('bp_nvp_zone').GetLocation.GetKey]"
+				}
+			}
+		}
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_nvp_scan } }
+		if = { limit = { NOT = { exists = var:bp_nvp_cycle } } bp_nvp_left_over = yes }
+		bp_nvp_stop = yes
+		bp_nv_watch_duty = yes
+	}
+}
+
+# Fleet. Never claim a pre-existing patrol. Only a confirmed order from this controller has these marks.
+bp_nvp_forget = {
+	bp_nvp_owe = yes
+	bp_drop_setting = { V = bp_nvp_failed }
+	bp_drop_setting = { V = bp_nvp_late }
+	bp_drop_setting = { V = bp_nvp_from_port }
+	bp_drop_setting = { V = bp_nvp_unseen }
+	bp_drop_setting = { V = bp_nvp_unseen_new }
+	bp_drop_setting = { V = bp_nv_post }
+	bp_drop_setting = { V = bp_nvp_group }
+	bp_drop_setting = { V = bp_nvp_fresh }
+	bp_drop_setting = { V = bp_nvp_next_post }
+	bp_drop_setting = { V = bp_nvp_look }
+	bp_drop_setting = { V = bp_nvp_off_sea }
+	bp_drop_setting = { V = bp_nvs_out }
+	bp_drop_setting = { V = bp_nvp_owner }
+	bp_drop_setting = { V = bp_nvp_recall }
+	bp_drop_setting = { V = bp_nvp_turn }
+	bp_drop_setting = { V = bp_nvp_turns }
+	bp_drop_setting = { V = bp_nvp_told }
+	bp_drop_setting = { V = bp_nvp_sent_key }
+	bp_drop_setting = { V = bp_nvp_sent_sea }
+}
+# Fleet, root its country. It leaves the plan it was in, before its record goes (bp_nvp_forget).
+bp_nvp_let_off = {
+	save_scope_as = bp_u
+	if = { limit = { root.var:bp_nvo_host ?= scope:bp_u exists = root.var:bp_nvo_ready } root = { bp_nvo_disarm = yes } }
+	bp_nv_forget_out = yes
+	bp_nv_undock = yes
+	bp_drop_setting = { V = bp_nv_move_target }
+	bp_drop_setting = { V = bp_nvs_go_on }
+	bp_drop_setting = { V = bp_nv_dock_ask }
+	root = { bp_nvi_drop_mover = yes bp_nvr_call = yes }
+}
+# Fleet at a task the rules do not give it: it is called off that when its turn comes.
+bp_nv_call_off = { if = { limit = { bp_nv_astray_now = yes } set_variable = { name = bp_nv_astray value = 1 days = 20 } } }
+# Country. One fleet at a time is called off: two of one mission in the same moment would each put the other one back (T329).
+bp_nv_astray_next = {
+	bp_drop_setting = { V = bp_nv_astray_turn }
+	random_navy = {
+		limit = { exists = var:bp_nv_astray bp_nv_astray_now = yes }
+		save_scope_as = bp_nv_first
+		root = { set_variable = { name = bp_nv_astray_turn value = scope:bp_nv_first days = 20 } }
+	}
+}
+# Fleet. The zone of its sea that a patrol of the MOD there takes in (bp_nv_best): a patrol that names it lies where the
+# record says (bp_nvp_strayed).
+bp_nvp_look_for = {
+	set_variable = { name = bp_nvp_look value = $SEA$ }
+	if = { limit = { $SEA$ = { exists = var:bp_nv_best } } set_variable = { name = bp_nvp_look value = $SEA$.var:bp_nv_best } }
+}
+# Fleet, root its country, scope:bp_key its patrol. The sea remembers it as its own, unless another fleet of the MOD is on the
+# one the sea has.
+bp_nvp_note_key = {
+	if = {
+		limit = { NOT = { bp_nvp_key_held = { SEA = var:bp_nv_post } } }
+		var:bp_nv_post = { set_variable = { name = bp_nvp_own_key value = scope:bp_key } }
+	}
+}
+# Country, scope:bp_u a fleet, scope:bp_key its patrol: the very one the MOD sent it to. The order went through, but the
+# check right after it did not see that, so the fleet passed for one the player had sent (T368, #328).
+bp_nvp_adopt_late = {
+	save_scope_as = bp_nv_c
+	scope:bp_u = {
+		set_variable = { name = bp_nvp_owner value = scope:bp_nv_c }
+		set_variable = { name = bp_nvp_group value = scope:bp_key }
+		set_variable = { name = bp_nv_post value = var:bp_nvp_sent_sea }
+		bp_nvp_look_for = { SEA = var:bp_nv_post }
+		set_variable = { name = bp_nvp_from_port value = unit_location days = 30 }
+		bp_drop_setting = { V = bp_nv_move_target }
+		bp_nvs_there = yes
+		bp_drop_setting = { V = bp_nv_manual_live }
+		bp_drop_setting = { V = bp_nvp_sent_key }
+		bp_drop_setting = { V = bp_nvp_sent_sea }
+		bp_drop_setting = { V = bp_nvp_next_post }
+		var:bp_nv_post = {
+			bp_drop_setting = { V = bp_nvp_attempt }
+			bp_drop_setting = { V = bp_nvp_sea_rest }
+			bp_drop_setting = { V = bp_nv_sea_fails }
+		}
+		if = {
+			limit = { scope:bp_nv_c = { exists = var:bp_debug } }
+			debug_log = "BP|patrol_joined_late|[GetDateString]|fleet=[THIS.GetUnit.GetID]|key=[THIS.Var('bp_nvp_group').GetFlagName]|area=[THIS.Var('bp_nv_post').GetLocation.GetKey]"
+		}
+	}
+	if = {
+		limit = { NOT = { AND = { has_variable_list = bp_nvp_posted is_target_in_variable_list = { name = bp_nvp_posted target = scope:bp_u } } } }
+		add_to_variable_list = { name = bp_nvp_posted target = scope:bp_u }
+	}
+	# The pass that sent it may still be open: it has nothing left to report as failed.
+	if = { limit = { exists = var:bp_nvp_sent var:bp_nvp_fleet ?= scope:bp_u } remove_variable = bp_nvp_sent }
+}
+# Fleet. Its turn to leave went by and it is still there. After the third the MOD lets it be for half a year and keeps
+# its record. Where it must leave, it is told again every month (bp_nvp_return_stale).
+bp_nvp_turn_missed = {
+	bp_drop_setting = { V = bp_nvp_turn }
+	if = { limit = { NOT = { exists = var:bp_nvp_turns } } set_variable = { name = bp_nvp_turns value = 0 } }
+	change_variable = { name = bp_nvp_turns add = 1 }
+	if = {
+		limit = { owner = { exists = var:bp_debug } }
+		debug_log = "BP|patrol_release_late|fleet=[THIS.GetUnit.GetID]|try=[THIS.Var('bp_nvp_turns').GetValue]|sent=[THIS.Var('bp_nvp_told').IsSet]"
+	}
+	bp_drop_setting = { V = bp_nvp_told }
+	if = {
+		limit = { var:bp_nvp_turns >= 3 }
+		if = { limit = { owner = { exists = var:bp_debug } } debug_log = "BP|patrol_release_unconfirmed|fleet=[THIS.GetUnit.GetID]" }
+		bp_drop_setting = { V = bp_nvp_recall }
+		bp_drop_setting = { V = bp_nvp_turns }
+		set_variable = { name = bp_nvp_failed value = 1 days = 180 }
+		set_variable = { name = bp_nvp_late value = 1 }
+		# It was on its way to another sea, which still wants a fleet.
+		if = {
+			limit = { bp_nv_fleet_lent = yes OR = { exists = var:bp_nv_move_target exists = var:bp_nvs_go_on } }
+			owner = { bp_nvr_decide_again = yes }
+		}
+	}
+}
+# Country, every month, also with the patrols, the navy or the whole MOD switched off and in war. A patrol the MOD gave and
+# should no longer hold is given up again, until it is gone: three tries at one time can all fall into one long halt.
+bp_nvp_return_stale = {
+	if = {
+		limit = { NOT = { exists = var:bp_nvp_return } }
+		save_scope_as = bp_nv_c
+		every_navy = {
+			limit = {
+				var:bp_nvp_owner ?= scope:bp_nv_c exists = var:bp_nvp_group NOT = { exists = var:bp_nvp_recall }
+				OR = {
+					bp_nv_fleet_lent = no
+					scope:bp_nv_c = { OR = { bp_nv_peace = no NOT = { exists = var:bp_nv_patrol } } }
+				}
+			}
+			save_scope_as = bp_u
+			scope:bp_nv_c = { bp_nvp_return_one = yes }
+		}
+	}
+}
+# Country, at a complete reading. A record without a patrol, for twenty days or more: the moment it left was missed, for
+# example by a saved game. Forget it, or the fleet would lie there for good.
+bp_nvp_drop_stale = {
+	save_scope_as = bp_nv_c
+	every_navy = {
+		limit = { var:bp_nvp_owner ?= scope:bp_nv_c exists = var:bp_nvp_group NOT = { exists = var:bp_nvp_recall } }
+		if = {
+			limit = { exists = var:bp_nvp_live }
+			bp_drop_setting = { V = bp_nvp_unseen }
+			bp_drop_setting = { V = bp_nvp_unseen_new }
+			# On its patrol after all: the order to leave that the MOD had stopped waiting for came to nothing.
+			bp_drop_setting = { V = bp_nvp_late }
+		}
+		else_if = {
+			limit = { NOT = { exists = var:bp_nvp_unseen } }
+			set_variable = { name = bp_nvp_unseen value = 1 days = 100 }
+			set_variable = { name = bp_nvp_unseen_new value = 1 days = 20 }
+		}
+		else_if = {
+			limit = { NOT = { exists = var:bp_nvp_unseen_new } }
+			if = { limit = { scope:bp_nv_c = { exists = var:bp_debug } } debug_log = "BP|patrol_record_stale|[GetDateString]|fleet=[THIS.GetUnit.GetID]" }
+			bp_drop_setting = { V = bp_nvp_unseen }
+			bp_nvp_forget = yes
+		}
+	}
+}
+# Country. The actual cancellation has a second ownership and objective check in the GUI.
+bp_nvp_return_one = {
+	if = {
+		limit = { exists = scope:bp_u var:bp_nvp_fleet ?= scope:bp_u }
+		bp_nvp_stop = yes
+	}
+	if = {
+		limit = { exists = scope:bp_u scope:bp_u = { owner ?= root var:bp_nvp_owner ?= root exists = var:bp_nvp_group } }
+		scope:bp_u = { bp_drop_setting = { V = bp_nvp_turns } set_variable = { name = bp_nvp_recall value = 1 days = 60 } }
+		set_variable = { name = bp_nvp_return value = 1 days = 60 }
+	}
+}
+bp_nvp_return_all = {
+	bp_drop_setting = { V = bp_nvp_return_calm }
+	bp_nvp_stop = yes
+	if = {
+		limit = { has_variable_list = bp_nvp_posted }
+		every_in_list = {
+			variable = bp_nvp_posted
+			limit = { owner ?= root var:bp_nvp_owner ?= root }
+			set_variable = { name = bp_nvp_recall value = 1 days = 60 }
+		}
+		set_variable = { name = bp_nvp_return value = 1 days = 60 }
+	}
+}
+
+bp_nvs_clear = {
+	bp_drop_setting = { V = bp_nvs_halted }
+	bp_drop_setting = { V = bp_nvs_sent }
+	bp_drop_setting = { V = bp_nvs_parent }
+	bp_drop_setting = { V = bp_nvs_port }
+	bp_drop_setting = { V = bp_nvs_size }
+	bp_drop_setting = { V = bp_nvs_ship }
+	bp_drop_setting = { V = bp_nvs_half }
+	bp_drop_setting = { V = bp_nvs_weak }
+	bp_drop_setting = { V = bp_nvs_clicked }
+	bp_drop_setting = { V = bp_nvs_sea }
+	bp_drop_setting = { V = bp_nvs_post }
+	bp_drop_setting = { V = bp_nvs_group }
+}
+
+# Refresh committed ships just before the handoff, without charging the preview twice.
+bp_nvp_refresh_capacity = {
+	save_scope_as = bp_nv_c
+	set_local_variable = { name = bp_nvp_total value = var:bp_nv_planned }
+	bp_nv_reserve_fleets = yes
+	set_variable = { name = bp_nv_planned value = local_var:bp_nvp_total }
+}
+
+bp_nvs_prepare = {
+	bp_drop_setting = { V = bp_nvs_halted }
+	scope:bp_u = {
+		random_sub_unit = {
+			limit = { unit_category = sub_unit_category:navy_light_ship }
+			save_scope_as = bp_nvs_sample
+		}
+	}
+	if = {
+		limit = { exists = scope:bp_nvs_sample }
+		set_variable = { name = bp_nvs_parent value = scope:bp_u }
+		set_variable = { name = bp_nvs_ship value = scope:bp_nvs_sample }
+		set_variable = { name = bp_nvs_port value = scope:bp_u.unit_location }
+		set_variable = { name = bp_nvs_size value = scope:bp_u.num_subunits }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|fleet_split|source=[THIS.Var('bp_nvs_parent').GetUnit.GetID]|n=[THIS.Var('bp_nvs_size').GetValue]" }
+	}
+}
+
+# Half of a patrol of the MOD, at sea or in port. Its ships are noted when the order goes out (bp_nvs_mark).
+bp_nvs_prepare_half = {
+	bp_nvs_clear = yes
+	if = {
+		limit = { scope:bp_u = { num_subunits >= 2 } }
+		bp_nvs_note_roster = yes
+		set_variable = { name = bp_nvs_sea value = scope:bp_nvp_target days = 60 }
+		# The patrol of the parent, kept apart: the parent may lose it before the new fleet is taken off it (review 13,
+		# Antigravity B-1).
+		if = { limit = { exists = scope:bp_u.var:bp_nv_post } set_variable = { name = bp_nvs_post value = scope:bp_u.var:bp_nv_post days = 60 } }
+		if = { limit = { exists = scope:bp_u.var:bp_nvp_group } set_variable = { name = bp_nvs_group value = scope:bp_u.var:bp_nvp_group days = 60 } }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|fleet_halve|[GetDateString]|source=[THIS.Var('bp_nvs_parent').GetUnit.GetID]|n=[THIS.Var('bp_nvs_size').GetValue]" }
+	}
+}
+bp_nvs_note_roster = {
+	set_variable = { name = bp_nvs_parent value = scope:bp_u days = 60 }
+	set_variable = { name = bp_nvs_size value = scope:bp_u.num_subunits days = 60 }
+	set_variable = { name = bp_nvs_half value = 1 days = 60 }
+}
+
+# Fleet, scope:bp_nv_c. The ships an order of the MOD takes out of this fleet, noted on the fleet itself right before the
+# order goes out (KIND: 1 the damaged ones, 2 half, 3 the light ones). The game carries a split out when it gets to it,
+# and the player moves ships and fleets meanwhile. So no time and no number of looks ends the search: the note lasts until
+# the new fleet is found, the player takes the old one back, or a loading, over which no order lasts. It used to be one
+# look, and twenty ships belonged to nobody for a year (T378, #330).
+bp_nvs_mark = {
+	bp_nvs_unmark = yes
+	save_scope_as = bp_nvs_from
+	set_variable = { name = bp_nvs_go_kind value = $KIND$ }
+	set_variable = { name = bp_nvs_go_n value = num_subunits }
+	# Only keeps the same order from going out twice in a row.
+	set_variable = { name = bp_nvs_go_new value = 1 days = 20 }
+	if = { limit = { exists = scope:bp_nv_c.var:bp_nvs_sea } set_variable = { name = bp_nvs_go_sea value = scope:bp_nv_c.var:bp_nvs_sea } }
+	if = { limit = { exists = scope:bp_nv_c.var:bp_nvs_post } set_variable = { name = bp_nvs_go_post value = scope:bp_nv_c.var:bp_nvs_post } }
+	if = { limit = { exists = scope:bp_nv_c.var:bp_nvs_group } set_variable = { name = bp_nvs_go_group value = scope:bp_nv_c.var:bp_nvs_group } }
+	every_sub_unit = {
+		save_scope_as = bp_nvs_hull
+		scope:bp_nvs_from = { add_to_variable_list = { name = bp_nvs_kin target = scope:bp_nvs_hull } }
+		if = {
+			limit = {
+				OR = {
+					scope:bp_nvs_from = { var:bp_nvs_go_kind = 2 }
+					AND = { scope:bp_nvs_from = { var:bp_nvs_go_kind = 1 } subunit_strength < 1 }
+					AND = { scope:bp_nvs_from = { var:bp_nvs_go_kind = 3 } unit_category = sub_unit_category:navy_light_ship }
+				}
+			}
+			scope:bp_nvs_from = { add_to_variable_list = { name = bp_nvs_go target = scope:bp_nvs_hull } }
+		}
+	}
+	scope:bp_nv_c = { set_variable = { name = bp_nvs_seek value = 1 } }
+}
+# Country. The ships are noted for the split that is about to go out, once.
+bp_nvs_note_click = {
+	if = {
+		limit = {
+			exists = var:bp_nvs_half exists = var:bp_nvs_parent
+			# The note itself can have gone, for example when the player took the fleet back and gave it again.
+			NAND = { exists = var:bp_nvs_clicked var:bp_nvs_parent = { exists = var:bp_nvs_go_kind } }
+			var:bp_nvs_parent = { bp_nv_fleet_lent = yes }
+		}
+		set_variable = { name = bp_nvs_clicked value = 1 days = 60 }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|fleet_split_click|[GetDateString]" }
+		bp_nvs_adopt = yes
+		if = { limit = { exists = var:bp_nvs_weak } var:bp_nvs_parent = { bp_nvs_mark = { KIND = 1 } } }
+		else = { var:bp_nvs_parent = { bp_nvs_mark = { KIND = 2 } } }
+	}
+}
+bp_nvs_unmark = {
+	clear_variable_list = bp_nvs_go
+	clear_variable_list = bp_nvs_kin
+	bp_drop_setting = { V = bp_nvs_go_kind }
+	bp_drop_setting = { V = bp_nvs_go_n }
+	bp_drop_setting = { V = bp_nvs_go_new }
+	bp_drop_setting = { V = bp_nvs_go_sea }
+	bp_drop_setting = { V = bp_nvs_go_post }
+	bp_drop_setting = { V = bp_nvs_go_group }
+}
+# Country. Take in what came out of the splits. Asked at every reading of the fleets and all the time while a note lasts
+# (bp_nvs_adopt_now), so it only looks at how things are now.
+bp_nvs_adopt = {
+	save_scope_as = bp_nv_c
+	every_navy = {
+		limit = { bp_nvs_pending = yes }
+		save_scope_as = bp_nvs_from
+		if = {
+			limit = {
+				scope:bp_nv_c = { any_navy = { bp_nvs_came_out = yes } }
+				# Two halves: it was split a second time, and nothing tells the two apart. The monthly reading takes both in.
+				NAND = { var:bp_nvs_go_kind = 2 scope:bp_nv_c = { any_navy = { count >= 2 bp_nvs_came_out = yes } } }
+			}
+			scope:bp_nv_c = {
+				every_navy = { limit = { bp_nvs_came_out = yes } bp_nvs_take_in = yes }
+				set_variable = { name = bp_nvs_adopted value = 1 }
+			}
+			bp_nvs_unmark = yes
+		}
+	}
+	if = {
+		limit = { exists = var:bp_nvs_seek NOT = { any_navy = { bp_nvs_pending = yes } } }
+		remove_variable = bp_nvs_seek
+	}
+}
+# Country, at a complete reading. An order the game refused, for example in a battle, leaves its note. Once there is
+# nothing left to split off, it goes: a later split is not the MOD's order.
+bp_nvs_drop_needless = {
+	save_scope_as = bp_nv_c
+	every_navy = {
+		limit = {
+			bp_nvs_pending = yes NOT = { exists = var:bp_nvs_go_new } NOT = { scope:bp_nv_c = { var:bp_nvs_parent ?= prev } }
+			OR = {
+				AND = { var:bp_nvs_go_kind = 1 NOT = { any_sub_unit = { subunit_strength < 1 } } }
+				AND = { var:bp_nvs_go_kind = 2 NAND = { bp_nvp_sea_done = yes bp_nvs_halves_enough = yes } }
+				# The player's own button. Out of that port, or without a light ship among others: the next split is another one.
+				AND = { var:bp_nvs_go_kind = 3 bp_nvs_splittable = no }
+			}
+		}
+		bp_nvs_unmark = yes
+	}
+}
+# Fleet. It has a new patrol: the sea it was split off for is done with once it is this one.
+bp_nvs_there = {
+	if = { limit = { exists = var:bp_nvs_go_on var:bp_nvs_go_on ?= var:bp_nv_post } bp_drop_setting = { V = bp_nvs_go_on } }
+}
+# Fleet, scope:bp_nv_c, scope:bp_nvs_from the fleet it came out of.
+bp_nvs_take_in = {
+	save_scope_as = bp_nvs_found
+	bp_nv_delegate_fleet = yes
+	if = { limit = { scope:bp_nv_c = { exists = var:bp_debug } } debug_log = "BP|fleet_created|[GetDateString]|fleet=[THIS.GetUnit.GetID]" }
+	# Every damaged ship is to be whole before it goes back (bp_nv_dock_whole). Without a sea it gets one in bp_nv_match.
+	if = { limit = { scope:bp_nvs_from = { var:bp_nvs_go_kind = 1 } } set_variable = { name = bp_nv_weak_crew value = 1 } }
+	if = {
+		limit = { scope:bp_nvs_from = { var:bp_nvs_go_kind = 1 exists = var:bp_nvs_go_sea } }
+		# In a port that repairs well: it stays there (bp_nv_dock_month). Otherwise its patrol takes it to the best one first.
+		if = {
+			limit = { bp_nv_dock_lies = yes unit_location.modifier:local_repair_speed >= 0.02 }
+			scope:bp_nvs_from.var:bp_nvs_go_sea = { save_scope_as = bp_nv_dock_sea }
+			bp_nv_dock_put = yes
+		}
+		else = { set_variable = { name = bp_nv_move_target value = scope:bp_nvs_from.var:bp_nvs_go_sea } }
+	}
+	else_if = {
+		limit = { scope:bp_nvs_from = { var:bp_nvs_go_kind = 2 exists = var:bp_nvs_go_sea } }
+		scope:bp_nv_c = {
+			# The game selects one of the two (bp_naval_driver.gui lets go of it).
+			# The days only clear a selection that never came.
+			bp_drop_setting = { V = bp_nvs_sel_seen }
+			set_variable = { name = bp_nvs_sel_a value = scope:bp_nvs_from days = 30 }
+			set_variable = { name = bp_nvs_sel_b value = scope:bp_nvs_found days = 30 }
+		}
+		# The game leaves the patrol to the old fleet, and the new one has none (GN-192, T381). It is noted as if it had, in
+		# case it does: bp_nvp_detached looks, and sends one without a patrol back to the old sea first (bp_nvs_out).
+		if = {
+			limit = { scope:bp_nvs_from = { exists = var:bp_nvs_go_post exists = var:bp_nvs_go_group } }
+			set_variable = { name = bp_nvp_owner value = scope:bp_nv_c }
+			set_variable = { name = bp_nvp_group value = scope:bp_nvs_from.var:bp_nvs_go_group }
+			set_variable = { name = bp_nv_post value = scope:bp_nvs_from.var:bp_nvs_go_post }
+			bp_nvp_look_for = { SEA = var:bp_nv_post }
+			scope:bp_nv_c = {
+				if = {
+					limit = { NOT = { AND = { has_variable_list = bp_nvp_posted is_target_in_variable_list = { name = bp_nvp_posted target = scope:bp_nvs_found } } } }
+					add_to_variable_list = { name = bp_nvp_posted target = scope:bp_nvs_found }
+				}
+			}
+			set_variable = { name = bp_nvs_out value = 1 days = 60 }
+		}
+		# Whatever becomes of the next visit (bp_nvp_move_on).
+		set_variable = { name = bp_nvs_go_on value = scope:bp_nvs_from.var:bp_nvs_go_sea }
+		# As in bp_nvp_move_on: called back only for a patrol that is there. Else it stays until the visit has made one.
+		if = {
+			limit = { scope:bp_nvs_from.var:bp_nvs_go_sea = { bp_nvp_sea_joinable = yes } }
+			set_variable = { name = bp_nv_move_target value = scope:bp_nvs_from.var:bp_nvs_go_sea }
+			if = {
+				limit = { exists = var:bp_nvp_owner }
+				save_scope_as = bp_u
+				scope:bp_nv_c = { bp_nvp_return_one = yes }
+				set_variable = { name = bp_nvp_told value = 1 days = 60 }
+			}
+		}
+		else = {
+			scope:bp_nv_c = {
+				set_variable = { name = bp_nvi_mover value = scope:bp_nvs_found }
+				set_variable = { name = bp_nvi_mover_sea value = scope:bp_nvs_from.var:bp_nvs_go_sea }
+				# It came late, and the visit that was to take it there is over.
+				if = { limit = { NOT = { exists = var:bp_nvi_check } } bp_nvr_call = yes }
+			}
+		}
+	}
+}
+# Country. What waited for the split goes on, whatever came of it.
+bp_nvs_resume = {
+	if = { limit = { bp_nv_peace = yes } bp_nv_plan = yes }
+	# After the plan, whose new reading drops it otherwise.
+	if = { limit = { bp_nv_peace = yes exists = var:bp_nv_patrol } set_variable = { name = bp_nvp_deferred value = 1 days = 28 } }
+	if = {
+		limit = { exists = var:bp_nvo_missed_round }
+		remove_variable = bp_nvo_missed_round
+		if = { limit = { NOT = { exists = var:bp_nvo_due } } bp_nvo_start_round = yes }
+	}
+}
+
+# Country, once the month's reading of the fleets is complete (#330). The game looks at the average of a patrol only: one
+# ship at a tenth sails on among whole ones, and many weak ones keep the whole ones in port for a year (T376, T377). The
+# game's own "Detach damaged ships" puts them in a fleet of their own. That one goes back to the same patrol, where the
+# game keeps it in the best port nearby until it is repaired, and then sends it out again. One fleet a month.
+bp_nvs_split_weak = {
+	save_scope_as = bp_nv_c
+	if = {
+		limit = {
+			bp_nv_patrol_enabled = yes
+			exists = var:bp_nv_weak var:bp_nv_weak > 0
+			NOT = { exists = var:bp_nvs_parent }
+			NOT = { exists = var:bp_nvs_weak_tried }
+			NOT = { exists = var:bp_nvp_scan }
+			NOT = { exists = var:bp_nvi_open }
+			NOT = { exists = var:bp_nv_refit_ship }
+		}
+		ordered_navy = {
+			limit = {
+				bp_nvs_weak_worth = yes NOT = { exists = var:bp_nvs_go_new }
+				# Called in for an upgrade: not before it is in port (#359).
+				NAND = { exists = var:bp_nv_refit_call bp_nv_dock_lies = no }
+			}
+			# The one that frees the most whole ships, those that are held in port first.
+			order_by = { value = var:bp_nv_f_whole if = { limit = { exists = var:bp_nv_f_mending } add = 1000 } }
+			max = 1
+			check_range_bounds = no
+			save_scope_as = bp_u
+			scope:bp_nv_c = {
+				bp_nvs_clear = yes
+				bp_nvs_note_roster = yes
+				set_variable = { name = bp_nvs_weak value = 1 days = 60 }
+				set_variable = { name = bp_nvs_weak_tried value = 1 days = 25 }
+				if = { limit = { exists = scope:bp_u.var:bp_nv_post } set_variable = { name = bp_nvs_sea value = scope:bp_u.var:bp_nv_post days = 60 } }
+				else_if = { limit = { exists = scope:bp_u.var:bp_nv_dock } set_variable = { name = bp_nvs_sea value = scope:bp_u.var:bp_nv_dock days = 60 } }
+				else_if = { limit = { exists = scope:bp_u.var:bp_nv_move_target } set_variable = { name = bp_nvs_sea value = scope:bp_u.var:bp_nv_move_target days = 60 } }
+				else_if = { limit = { exists = scope:bp_u.var:bp_nv_proposed } set_variable = { name = bp_nvs_sea value = scope:bp_u.var:bp_nv_proposed days = 60 } }
+				if = {
+					limit = { exists = var:bp_debug }
+					debug_log = "BP|fleet_weak|[GetDateString]|source=[THIS.Var('bp_nvs_parent').GetUnit.GetID]|n=[THIS.Var('bp_nvs_size').GetValue]|whole=[THIS.Var('bp_nvs_parent').GetUnit.MakeScope.Var('bp_nv_f_whole').GetValue]|weakest=[THIS.Var('bp_nvs_parent').GetUnit.MakeScope.Var('bp_nv_f_weakest').GetValue]"
+				}
+			}
+		}
+	}
+}
+
+# The game sends a patrol out again at 90% on average (bp_nv_line), the very line under which it calls it back. Where the way or the
+# sea wears ships down (open ocean, winter), such a fleet only goes to and fro. Repairs come on the first of the month, so
+# it was in port or under way on every day that counts for presence (T378: six months, nothing added; the same fleet sent
+# out whole stayed six weeks and did). So once the game has brought it to a port, the MOD takes it off its patrol and
+# leaves it there until it is ready (bp_nv_dock_ready). Its sea keeps counting it, as with ships on order, and it goes back there.
+# Country, scope:bp_u a fleet that bp_nv_dock_wanted.
+bp_nv_dock_start = {
+	save_scope_as = bp_nv_c
+	scope:bp_u = {
+		var:bp_nv_post = { save_scope_as = bp_nv_dock_sea }
+		bp_nv_dock_put = yes
+		if = {
+			limit = { scope:bp_nv_c = { exists = var:bp_debug } }
+			debug_log = "BP|dock_start|[GetDateString]|fleet=[THIS.GetUnit.GetID]|sea=[THIS.Var('bp_nv_dock').GetLocation.GetKey]"
+		}
+	}
+	# It was about to go to another sea. Repaired, the rules are asked again which fleet goes (bp_nv_dock_end). Not as the
+	# half of a split (bp_nvs_go_on): the others of its sea may be in port by then too, and it would leave the sea empty.
+	if = {
+		limit = { var:bp_nvi_mover ?= scope:bp_u exists = var:bp_nvi_mover_sea }
+		scope:bp_u = { set_variable = { name = bp_nv_dock_ask value = 1 } }
+	}
+	bp_nvi_drop_mover = yes
+	bp_nvp_return_one = yes
+	# Not while the game is paused, as in bp_nvp_move_on.
+	set_variable = { name = bp_nvp_return_calm value = 1 days = 60 }
+}
+# Fleet. Its average as it is now: the one of the last plan may be from before a repair or a damage.
+bp_nv_dock_read = {
+	set_local_variable = { name = bp_nv_dock_sum value = 0 }
+	every_sub_unit = { change_local_variable = { name = bp_nv_dock_sum add = subunit_strength } }
+	set_variable = { name = bp_nv_f_average value = { value = local_var:bp_nv_dock_sum divide = num_subunits } }
+}
+# Fleet, scope:bp_nv_dock_sea. With an average from before the damage a port that repairs well would look as if it did
+# nothing (bp_nv_dock_stuck).
+bp_nv_dock_put = {
+	set_variable = { name = bp_nv_dock value = scope:bp_nv_dock_sea days = 75 }
+	bp_nv_dock_read = yes
+	set_variable = { name = bp_nv_dock_from value = var:bp_nv_f_average days = 120 }
+	set_variable = { name = bp_nv_dock_month value = 1 days = 58 }
+	set_variable = { name = bp_nv_dock_port value = unit_location }
+}
+# Country, once the month's reading of the fleets is complete.
+bp_nv_dock_month = {
+	save_scope_as = bp_nv_c
+	# A reading can come without a plan, right after a fleet was laid up for one (bp_nvp_finish_return).
+	every_navy = { limit = { exists = var:bp_nv_dock num_subunits > 0 } bp_nv_dock_read = yes }
+	# Whole again without having been laid up.
+	every_navy = {
+		limit = { exists = var:bp_nv_weak_crew NOT = { exists = var:bp_nv_dock } bp_nv_dock_whole = yes }
+		bp_drop_setting = { V = bp_nv_weak_crew }
+	}
+	bp_nv_refit_call_month = yes
+	# The order to leave the patrol did not go through: once more.
+	every_navy = {
+		limit = { exists = var:bp_nv_dock exists = var:bp_nvp_owner NOT = { exists = var:bp_nvp_recall } }
+		save_scope_as = bp_u
+		if = { limit = { OR = { bp_nv_dock_lies = yes exists = var:bp_nv_refit_call } } scope:bp_nv_c = { bp_nvp_return_one = yes } }
+		else = { bp_nv_undock = yes }
+	}
+	every_navy = {
+		# One called in for an upgrade has rules of its own (bp_nv_refit_call_month).
+		limit = { exists = var:bp_nv_dock NOT = { exists = var:bp_nvp_owner } NOT = { exists = var:bp_nv_refit_call } }
+		save_scope_as = bp_u
+		if = {
+			# Without a patrol it goes nowhere by itself: somebody took it out. The next plan sends it where the rules want it (#344).
+			limit = { bp_nv_dock_left = yes }
+			if = { limit = { scope:bp_nv_c = { exists = var:bp_debug } } debug_log = "BP|dock_manual|[GetDateString]|fleet=[THIS.GetUnit.GetID]" }
+			bp_drop_setting = { V = bp_nvs_go_on }
+			bp_nv_undock = yes
+		}
+		else_if = {
+			# Ready again, or nothing to repair with here.
+			limit = { OR = { bp_nv_dock_ready = yes bp_nv_dock_stuck = yes } }
+			if = {
+				limit = { bp_nv_dock_whole = no }
+				if = { limit = { bp_nv_dock_ready = yes } set_variable = { name = bp_nv_dock_go value = 1 days = 20 } }
+				else = { set_variable = { name = bp_nv_dock_failed value = 1 days = 180 } }
+			}
+			bp_nv_dock_end = yes
+		}
+		else = {
+			# Kept up month by month: without the MOD's reading it lapses by itself.
+			set_variable = { name = bp_nv_dock value = var:bp_nv_dock days = 75 }
+			# This was the look of the month.
+			if = { limit = { bp_nv_dock_look = yes } set_variable = { name = bp_nv_dock_looked value = 1 days = 12 } }
+			if = {
+				limit = { NOT = { exists = var:bp_nv_dock_month } exists = var:bp_nv_f_average }
+				set_variable = { name = bp_nv_dock_from value = var:bp_nv_f_average days = 120 }
+				set_variable = { name = bp_nv_dock_month value = 1 days = 58 }
+			}
+		}
+	}
+}
+# Country, whenever a reading of the fleets is complete. A fleet found adrift in two different months goes to a port,
+# whatever the reason it has no patrol: a visit that failed, a war that is over, no sea left for it (#341). Every month
+# again, until it has a patrol or lies in port.
+bp_nv_home_month = {
+	save_scope_as = bp_nv_c
+	bp_nvr_clock = yes
+	bp_drop_setting = { V = bp_nv_home_round }
+	bp_drop_setting = { V = bp_nv_home }
+	# Left at sea by the MOD, and nobody has moved it since: it still lies where it was first seen to have stopped.
+	every_navy = {
+		limit = { exists = var:bp_nv_let_out }
+		if = {
+			limit = {
+				OR = {
+					exists = var:bp_nvp_owner
+					unit_location ?= { is_land = yes }
+					AND = { exists = var:bp_nv_let_out_at OR = { is_moving = yes NOT = { unit_location ?= var:bp_nv_let_out_at } } }
+				}
+			}
+			bp_nv_forget_out = yes
+		}
+		else_if = {
+			limit = { NOT = { exists = var:bp_nv_let_out_at } is_moving = no }
+			set_variable = { name = bp_nv_let_out_at value = unit_location }
+		}
+	}
+	bp_nv_refit_call_damage = yes
+	bp_nv_home_tidy = yes
+	every_navy = {
+		limit = { bp_nv_adrift = yes }
+		if = {
+			limit = { NOT = { exists = var:bp_nv_adrift_since } }
+			set_variable = { name = bp_nv_adrift_since value = local_var:bp_nvr_now days = 100 }
+			# In days: the numbers of two months can be one day apart.
+			set_variable = { name = bp_nv_home_fresh value = 1 days = 60 }
+			bp_drop_setting = { V = bp_nv_home_due }
+			# The MOD itself wants it in port: at once.
+			if = {
+				limit = { exists = var:bp_nv_refit_call }
+				set_variable = { name = bp_nv_home_due value = 1 days = 40 }
+				scope:bp_nv_c = { set_variable = { name = bp_nv_home_round value = 1 } }
+			}
+		}
+		else = {
+			set_variable = { name = bp_nv_adrift_since value = var:bp_nv_adrift_since days = 100 }
+			if = {
+				limit = { var:bp_nv_adrift_since < local_var:bp_nvr_now }
+				set_variable = { name = bp_nv_home_due value = 1 days = 40 }
+				scope:bp_nv_c = { set_variable = { name = bp_nv_home_round value = 1 } }
+			}
+		}
+	}
+	# The game refused it before: every month it is asked again, wherever the fleet is now, until the button has answered. Nothing
+	# is pressed for that.
+	every_navy = {
+		limit = { exists = var:bp_nv_home_refused }
+		set_variable = { name = bp_nv_home_ask value = 1 days = 25 }
+		scope:bp_nv_c = { set_variable = { name = bp_nv_home_round value = 1 } }
+	}
+	if = { limit = { any_navy = { bp_nv_refit_on_way = yes } } set_variable = { name = bp_nv_home_round value = 1 } }
+	# The first one at once: a game that is stopped every few days has no time to lose (T387).
+	if = { limit = { exists = var:bp_nv_home_round } bp_nv_home_next = yes }
+}
+# Country, scope:bp_nv_c. Called in for an upgrade (#359). "Repair ship" refuses a whole fleet, so the hull to be upgraded gives
+# up half a percent: the upgrade takes it down to 1% anyway, and a port repairs it.
+bp_nv_refit_call_damage = {
+	every_navy = {
+		limit = {
+			bp_nv_refit_on_way = yes
+			is_moving = no in_combat = no
+			NOT = { any_sub_unit = { subunit_strength < 1 } }
+		}
+		random_sub_unit = {
+			limit = { bp_nv_refit_hull = yes }
+			add_subunit_strength_percentage = -0.005
+		}
+	}
+}
+# Country. Under way, in port or on a patrol: the months at sea count from the start the next time.
+bp_nv_home_tidy = {
+	every_navy = {
+		limit = { OR = { exists = var:bp_nv_adrift_since exists = var:bp_nv_home_due } bp_nv_adrift = no }
+		bp_drop_setting = { V = bp_nv_adrift_since }
+		bp_drop_setting = { V = bp_nv_home_due }
+		bp_drop_setting = { V = bp_nv_home_fresh }
+	}
+	# In a port, or whole again since: there is one after all.
+	every_navy = {
+		limit = {
+			exists = var:bp_nv_home_refused
+			OR = { unit_location ?= { is_land = yes } NOT = { any_sub_unit = { subunit_strength < 1 } } }
+		}
+		bp_nv_home_accept = yes
+	}
+}
+# Fleet. "Repair ship" would take it now.
+bp_nv_home_accept = {
+	bp_drop_setting = { V = bp_nv_home_refused }
+	bp_drop_setting = { V = bp_nv_home_refused_new }
+	bp_drop_setting = { V = bp_nv_home_ask }
+}
+# Fleet, scope:bp_nv_c. Diagnostics only (bp_debug). Why a fleet that should go to a port has not been sent yet: the first
+# condition that says no, one line for each change. bp_paused, bp_event and bp_auto come from the screen (bp_nv_home_wait).
+bp_nv_home_note = {
+	if = { limit = { is_moving = yes } set_variable = { name = bp_nv_home_now value = flag:moving } }
+	else_if = { limit = { in_combat = yes } set_variable = { name = bp_nv_home_now value = flag:combat } }
+	else_if = { limit = { is_unit_locked = yes } set_variable = { name = bp_nv_home_now value = flag:locked } }
+	else_if = { limit = { is_carrying_troops = yes } set_variable = { name = bp_nv_home_now value = flag:army } }
+	else_if = { limit = { exists = var:bp_nv_busy } set_variable = { name = bp_nv_home_now value = flag:task } }
+	else_if = { limit = { NOT = { any_sub_unit = { subunit_strength < 1 } } } set_variable = { name = bp_nv_home_now value = flag:whole } }
+	else_if = { limit = { bp_nv_adrift = no } set_variable = { name = bp_nv_home_now value = flag:not_adrift } }
+	else_if = { limit = { scope:bp_nv_c = { bp_nv_home_held = yes } } set_variable = { name = bp_nv_home_now value = flag:own_order } }
+	else_if = { limit = { exists = var:bp_nv_home_refused } set_variable = { name = bp_nv_home_now value = flag:refused } }
+	else_if = {
+		limit = { scope:bp_nv_c = { bp_nv_home_may = no } }
+		if = { limit = { scope:bp_nv_c = { exists = var:bp_nvi_open } } set_variable = { name = bp_nv_home_now value = flag:visit_open } }
+		else_if = { limit = { scope:bp_nv_c = { bp_nv_home_visit_due = yes } } set_variable = { name = bp_nv_home_now value = flag:visit_due } }
+		else = { set_variable = { name = bp_nv_home_now value = flag:pass } }
+	}
+	else_if = { limit = { exists = scope:bp_auto scope:bp_auto = yes } set_variable = { name = bp_nv_home_now value = flag:automated } }
+	else_if = { limit = { exists = scope:bp_event scope:bp_event = yes } set_variable = { name = bp_nv_home_now value = flag:event } }
+	else_if = { limit = { exists = scope:bp_paused scope:bp_paused = yes } set_variable = { name = bp_nv_home_now value = flag:paused } }
+	else_if = { limit = { exists = var:bp_nv_home_tried } set_variable = { name = bp_nv_home_now value = flag:pressed } }
+	# Every condition holds, and the row was not seen: the name of the button, or the time for it.
+	else = { set_variable = { name = bp_nv_home_now value = flag:no_row } }
+	if = {
+		limit = { NOT = { var:bp_nv_home_why ?= var:bp_nv_home_now } }
+		set_variable = { name = bp_nv_home_why value = var:bp_nv_home_now days = 15 }
+		debug_log = "BP|fleet_home_wait|[GetDateString]|fleet=[THIS.GetUnit.GetID]|why=[THIS.Var('bp_nv_home_why').GetFlagName]|called=[THIS.Var('bp_nv_refit_call').IsSet]"
+	}
+	remove_variable = bp_nv_home_now
+}
+# Fleet.
+bp_nv_forget_out = {
+	bp_drop_setting = { V = bp_nv_let_out }
+	bp_drop_setting = { V = bp_nv_let_out_at }
+}
+# Country. The next one in turn, the one that waited longest first: one without a port it can reach holds up nobody.
+bp_nv_home_next = {
+	save_scope_as = bp_nv_c
+	# One called in for an upgrade is followed until it lies in port: if it stops on its way, it is sent on at once.
+	bp_nv_refit_call_damage = yes
+	bp_nv_home_tidy = yes
+	every_navy = {
+		limit = { bp_nv_refit_on_way = yes }
+		# No port takes it: back to its sea now, or it would lie there without a patrol until the next reading.
+		if = { limit = { bp_nv_refit_call_shut = yes } bp_nv_refit_call_end = yes }
+		else_if = { limit = { bp_nv_adrift = yes } set_variable = { name = bp_nv_home_due value = 1 days = 40 } }
+		else_if = { limit = { is_moving = no scope:bp_nv_c = { exists = var:bp_debug } } bp_nv_home_note = yes }
+	}
+	bp_drop_setting = { V = bp_nv_home }
+	if = {
+		limit = { bp_nv_peace = yes any_navy = { bp_nv_home_turn_due = yes } }
+		if = { limit = { NOT = { exists = var:bp_nv_home_turn } } set_variable = { name = bp_nv_home_turn value = 0 } }
+		change_variable = { name = bp_nv_home_turn add = 1 }
+		ordered_navy = {
+			limit = { bp_nv_home_turn_due = yes }
+			order_by = { value = 0 if = { limit = { exists = var:bp_nv_home_last } subtract = var:bp_nv_home_last } }
+			max = 1
+			check_range_bounds = no
+			save_scope_as = bp_nv_home_fleet
+			scope:bp_nv_c = { set_variable = { name = bp_nv_home value = scope:bp_nv_home_fleet days = 25 } }
+			if = {
+				limit = { scope:bp_nv_c = { exists = var:bp_debug } NOT = { exists = var:bp_nv_home_said } }
+				set_variable = { name = bp_nv_home_said value = 1 days = 20 }
+				debug_log = "BP|fleet_home|[GetDateString]|fleet=[THIS.GetUnit.GetID]"
+			}
+			set_variable = { name = bp_nv_home_last value = scope:bp_nv_c.var:bp_nv_home_turn }
+		}
+	}
+	else_if = { limit = { OR = { bp_nv_peace = no NOT = { any_navy = { bp_nv_refit_on_way = yes } } } } bp_drop_setting = { V = bp_nv_home_round } }
+}
+# Fleet. Back to the sea it came from.
+bp_nv_dock_end = {
+	if = {
+		limit = { owner = { exists = var:bp_debug } }
+		# leave=0: its sea is calm, or it was last seen in a calm zone of it, and it had to be whole.
+		set_variable = { name = bp_nv_dock_said value = 0 }
+		if = { limit = { bp_nv_dock_worn = yes } set_variable = { name = bp_nv_dock_said value = var:bp_nv_dock.var:bp_nv_leave } }
+		set_variable = { name = bp_nv_dock_day value = current_day }
+		debug_log = "BP|dock_end|[GetDateString]|fleet=[THIS.GetUnit.GetID]|average=[THIS.Var('bp_nv_f_average').GetValue|5]|failed=[THIS.Var('bp_nv_dock_failed').IsSet]|leave=[THIS.Var('bp_nv_dock_said').GetValue|5]|day=[THIS.Var('bp_nv_dock_day').GetValue|0]"
+		remove_variable = bp_nv_dock_said
+		remove_variable = bp_nv_dock_day
+	}
+	set_variable = { name = bp_nv_move_target value = var:bp_nv_dock }
+	# Only a visit takes it on to the sea it was meant for.
+	if = { limit = { OR = { exists = var:bp_nvs_go_on exists = var:bp_nv_dock_ask } } owner = { bp_nvr_call = yes } }
+	bp_drop_setting = { V = bp_nv_dock_ask }
+	# Cut short, by a poor port or by the game taking it out first: every ship of it still has to be whole.
+	if = { limit = { bp_nv_dock_whole = yes } bp_drop_setting = { V = bp_nv_weak_crew } }
+	bp_nv_undock = yes
+}
+bp_nv_undock = {
+	bp_drop_setting = { V = bp_nv_dock }
+	bp_drop_setting = { V = bp_nv_dock_from }
+	bp_drop_setting = { V = bp_nv_dock_month }
+	bp_drop_setting = { V = bp_nv_dock_port }
+	bp_drop_setting = { V = bp_nv_dock_looked }
+	bp_drop_setting = { V = bp_nv_refit_call }
+}
+
+# A patrol stays at sea for good where nothing wears it down, and an upgrade needs a port of one's own: its ships stayed as
+# they were built (#359). So while no idle fleet has a ship to upgrade, one patrol of the MOD at a time is called in. It is
+# laid up like one under repair (bp_nv_dock), so its sea keeps counting it, with the mark bp_nv_refit_call on top until the
+# upgrade is done or no longer wanted. Out at sea "Repair ship" takes it to a port (bp_nv_home_month). Afterwards the rules
+# for damaged fleets go on: the new hull is split off and the others go back.
+# Country, scope:bp_nv_c, at the end of bp_nv_refit_plan.
+bp_nv_refit_call_next = {
+	if = {
+		limit = { bp_nv_refit_call_open = yes }
+		every_navy = {
+			limit = { bp_nv_refit_callable = yes }
+			save_scope_as = bp_nv_u
+			set_local_variable = { name = bp_nv_gain value = 0 }
+			every_sub_unit = {
+				limit = {
+					bp_nv_refit_hull = yes subunit_strength >= 0.99
+					# Not before the price is there. From then on it is set aside (bp_nv_refit_wanted).
+					bp_nv_refit_price_ok = yes
+					# In a port of ours the game itself tells.
+					OR = { can_upgrade_subunit = yes scope:bp_nv_u = { bp_nv_refit_port = no } }
+				}
+				bp_nv_ship_stats = yes
+				if = {
+					limit = { local_var:bp_nv_delta > local_var:bp_nv_gain scope:bp_nv_c = { bp_nv_refit_crew_ok = yes } }
+					set_local_variable = { name = bp_nv_gain value = local_var:bp_nv_delta }
+					bp_nv_refit_kind = yes
+					set_local_variable = { name = bp_nv_gain_kind value = local_var:bp_nv_kind }
+				}
+			}
+			if = {
+				limit = { local_var:bp_nv_gain > 0 }
+				set_variable = { name = bp_nv_refit_gain value = local_var:bp_nv_gain days = 1 }
+				set_variable = { name = bp_nv_refit_gain_kind value = local_var:bp_nv_gain_kind days = 1 }
+			}
+		}
+		ordered_navy = {
+			limit = { exists = var:bp_nv_refit_gain }
+			# One that lies in a fitting port first, then the one whose sea can spare it best.
+			order_by = {
+				value = var:bp_nv_refit_gain
+				if = { limit = { exists = var:bp_nv_post.var:bp_nv_low } add = var:bp_nv_post.var:bp_nv_low }
+				if = { limit = { bp_nv_refit_port = yes } add = 1000 }
+			}
+			max = 1
+			check_range_bounds = no
+			save_scope_as = bp_u
+			# The value: the class it was called in for (bp_nv_refit_kind).
+			set_variable = { name = bp_nv_refit_call value = var:bp_nv_refit_gain_kind days = 75 }
+			scope:bp_nv_c = {
+				bp_nv_dock_start = yes
+				# Looked at again as soon as it is off its patrol.
+				set_variable = { name = bp_nv_refit_due value = 1 days = 31 }
+				if = { limit = { exists = var:bp_debug } debug_log = "BP|refit_call|[GetDateString]" }
+			}
+		}
+		every_navy = { limit = { exists = var:bp_nv_refit_gain } remove_variable = bp_nv_refit_gain bp_drop_setting = { V = bp_nv_refit_gain_kind } }
+	}
+}
+# Country, scope:bp_nv_c, at a complete reading, by how things are now.
+bp_nv_refit_call_month = {
+	# Given up before: only for as long as the reason is there.
+	every_navy = {
+		limit = { exists = var:bp_nv_refit_rest bp_nv_refit_rest_holds = no }
+		bp_nv_refit_rest_end = yes
+	}
+	every_navy = {
+		limit = { exists = var:bp_nv_refit_call }
+		if = { limit = { bp_nv_refit_call_holds = no } bp_nv_refit_call_end = yes }
+		else_if = {
+			limit = { bp_nv_refit_call_vain = yes }
+			# The other two reasons are marks of their own, which end with the reason: bp_nvp_failed, bp_nv_home_refused.
+			if = {
+				limit = { bp_nv_refit_port_wrong = yes }
+				set_variable = { name = bp_nv_refit_rest value = 1 days = 360 }
+				set_variable = { name = bp_nv_refit_rest_port value = unit_location days = 360 }
+				set_variable = { name = bp_nv_refit_rest_sea value = var:bp_nv_dock days = 360 }
+			}
+			bp_nv_refit_call_end = yes
+		}
+		else = {
+			# Kept up month by month, as bp_nv_dock_month does.
+			set_variable = { name = bp_nv_refit_call value = var:bp_nv_refit_call days = 75 }
+			set_variable = { name = bp_nv_dock value = var:bp_nv_dock days = 75 }
+		}
+	}
+}
+# Country, scope:bp_nv_c. The plan chose no ship of the fleet that was called in and lies ready.
+bp_nv_refit_call_unused = {
+	every_navy = {
+		limit = { exists = var:bp_nv_refit_call bp_nv_refit_port = yes bp_nv_refit_spare = yes }
+		if = {
+			# The game sees nothing to upgrade here after all.
+			limit = { NOT = { any_sub_unit = { bp_nv_refit_hull = yes can_upgrade_subunit = yes } } }
+			set_variable = { name = bp_nv_refit_rest value = 1 days = 360 }
+			set_variable = { name = bp_nv_refit_rest_none value = 1 days = 360 }
+			bp_nv_refit_call_end = yes
+		}
+		# Whole enough, but the sailors no longer suffice. A ship still under repair is waited for.
+		else_if = {
+			limit = { any_sub_unit = { bp_nv_refit_hull = yes can_upgrade_subunit = yes subunit_strength >= 0.99 } }
+			bp_nv_refit_call_end = yes
+		}
+	}
+}
+# Fleet. It may be called in again.
+bp_nv_refit_rest_end = {
+	bp_drop_setting = { V = bp_nv_refit_rest }
+	bp_drop_setting = { V = bp_nv_refit_rest_port }
+	bp_drop_setting = { V = bp_nv_refit_rest_sea }
+	bp_drop_setting = { V = bp_nv_refit_rest_none }
+	bp_drop_setting = { V = bp_nv_refit_rest_said }
+}
+# Fleet. The upgrade is done, or will not come: back to its sea, or under the rules for repairs (bp_nv_dock_month).
+bp_nv_refit_call_end = {
+	if = {
+		limit = { owner = { exists = var:bp_debug } }
+		debug_log = "BP|refit_call_end|[GetDateString]|fleet=[THIS.GetUnit.GetID]|rest=[THIS.Var('bp_nv_refit_rest').IsSet]"
+	}
+	bp_drop_setting = { V = bp_nv_refit_call }
+	# It lay out there for the MOD's own order. From here on the months count as for any other fleet: it is to go back to its
+	# patrol, not to a port for the half percent it gave up (bp_nv_refit_call_damage).
+	bp_drop_setting = { V = bp_nv_adrift_since }
+	bp_drop_setting = { V = bp_nv_home_due }
+	bp_drop_setting = { V = bp_nv_home_fresh }
+	owner = { bp_nv_refit_unhold = yes }
+	# Still on its patrol: it simply stays.
+	if = { limit = { exists = var:bp_nvp_owner NOT = { exists = var:bp_nvp_recall } } bp_nv_undock = yes }
+	else_if = {
+		limit = { exists = var:bp_nv_dock }
+		if = {
+			# "Repair ship" can end in a port that takes eight years (GN-203). Only a patrol gets it to a better one, where
+			# bp_nv_dock_wanted lays it up (#359).
+			limit = { bp_nv_dock_lies = yes bp_nv_dock_whole = no unit_location.modifier:local_repair_speed >= 0.02 }
+			# From here on it is measured in this port.
+			var:bp_nv_dock = { save_scope_as = bp_nv_dock_sea }
+			bp_nv_dock_put = yes
+		}
+		else = {
+			# Its sea waits for it, also before the next reading has seen the damage (bp_nv_sea_awaited).
+			if = { limit = { bp_nv_dock_lies = yes bp_nv_dock_whole = no } set_variable = { name = bp_nv_weak_crew value = 1 } }
+			bp_nv_dock_end = yes
+		}
+	}
+}
+# Country. The upgrade is paid or called off: what was set aside for it leaves the reserve at once (#359).
+bp_nv_refit_unhold = {
+	if = {
+		limit = { exists = var:bp_nv_refit_hold bp_nv_refit_wanted = no }
+		if = { limit = { exists = var:bp_reserve } change_variable = { name = bp_reserve subtract = var:bp_nv_refit_hold } }
+		remove_variable = bp_nv_refit_hold
+	}
+}

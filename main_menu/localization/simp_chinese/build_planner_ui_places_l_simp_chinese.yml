@@ -1,0 +1,54 @@
+﻿l_simp_chinese:
+ # The page "Places" of the new settings window (#364). Words the two older files have are used from there.
+
+ # Groups and short values
+ BP_UI_PL_G_GROW: "发展"
+ BP_UI_PL_G_OFF: "排除（对所有功能生效）"
+ BP_UI_PL_UNSET: "未选择"
+ BP_UI_PL_N_PLACES: "[GetDataModelSize(GetPlayer.MakeScope.GetList('bp_api_grow_locs'))]处"
+ BP_UI_PL_COND_NONE: "未设条件"
+ BP_UI_PL_COND_NEXT: "下月起"
+ BP_UI_PL_COND_N: "$BP_GC_COUNT$[GetPlayer.MakeScope.Var('bp_grow_cond_n').GetValue|0]"
+
+ # The explanations
+ BP_UI_PL_L_PICK: "#color_yellow 选择方法：#!"
+ BP_UI_PL_FOCUS_DESC: "$BP_UI_L_DOES$所选地点先于其他地点发展：优先升为集镇和城市，建造船埠和运河，新建筑优先。用于未来的首都或市场中心。\n$BP_UI_PL_L_PICK$在地图上选择一个首都以外的本国地点。\n$BP_L_NOTE$迁都仍由你决定。最初几年，国内其他地区的发展会稍慢。升为集镇后，只有乡村才能拥有的建筑会消失。"
+ BP_UI_PL_GROW_DESC: "$BP_UI_L_DOES$从下个月起，新建筑、执达署和公共建筑每月各为这些地点留一个名额，并排在前面。\n$BP_UI_PL_L_PICK$在地图上选择本国地点。再次选择即可移除。\n$BP_L_NOTE$建筑仍须在相同时间内回本。前线和已排除的地点会被跳过。模组不会自行选择这些地点。"
+ BP_UI_PL_COND_DESC: "$BP_UI_L_DOES$满足下方所设全部条件的本国地点，也会和你所选的地点一起重点发展。\n$BP_L_WHEN$条件在每月月初生效，因此之后取得的土地若符合条件会自动加入。\n$BP_L_NOTE$初始全部关闭，模组不会自行设定条件。已排除的地点会被跳过。"
+ BP_UI_PL_OFF_DESC: "$BP_UI_L_DOES$模组不会插手所选的地点。\n$BP_L_STOPS$该处的建造、原产、道路、市场、集镇、城镇特权、生产方式、建筑关闭和内阁工作。\n$BP_UI_PL_L_PICK$在地图上选择本国地点。再次选择即可恢复。\n$BP_L_NOTE$在下一次每月检查时，模组会重新开启它在该处关闭的建筑，并取消自己的补贴。针对省份或地区的内阁工作，只在其中其他本国地点仍需要时继续；有固定年限的工作会做到结束。同化、皈依和迁出人口的工作，只要其中有一个已排除的地点就会停止。"
+
+ # Buttons, links and values
+ BP_UI_PL_PICK: "在地图上选择"
+ BP_UI_PL_MAP: "在地图上查看"
+ BP_UI_PL_MAP_TT: "关闭此窗口，在地图上查看重点发展的地点（地图模式）。"
+ BP_UI_PL_CLEAR_TT: "取消此选择。"
+ BP_UI_PL_CLEAR_ALL_TT: "从此列表中移除所有地点。"
+ BP_UI_PL_MONTH: "本月在发展地点的开工"
+ BP_UI_PL_MONTH_N: "[GetPlayer.MakeScope.Var('bp_grow_starts_m').GetValue|0]处·[GetPlayer.MakeScope.Var('bp_grow_paid_m').GetValue|0]杜卡特"
+ BP_UI_PL_CTL_V: "[GetPlayer.MakeScope.Var('bp_api_grow_c_ctl').GetValue|0]%"
+ BP_UI_PL_MA_V: "[GetPlayer.MakeScope.Var('bp_api_grow_c_ma').GetValue|0]%"
+
+ # The line under each condition: the first sentence of its tooltip in build_planner_l_*.yml
+ BP_UI_PL_RANK_HINT: "只发展乡村，或只发展集镇和城市。"
+ BP_UI_PL_CTL_HINT: "只发展控制力低于此值的地点。"
+ BP_UI_PL_MA_HINT: "只发展市场接入度低于此值的地点。"
+ BP_UI_PL_POP_HINT: "只发展人口少于（或至少为）此数（千人）的地点。按钮在“少于”和“至少”之间切换。"
+ BP_UI_PL_GEO_HINT: "在地图上选择一个本国地点：只发展同一省份、地区、区域或市场（按钮切换）内的地点。再次选择或按“$BP_UI_REMOVE$”即可取消此条件。"
+
+ # The lists on the right
+ BP_UI_PL_T_GROW_TT: "你所选地点的列表，可以看到本月的开工和建筑候选的进展。"
+ BP_UI_PL_T_OFF_TT: "已排除地点的列表。模组不会插手这些地点。"
+ BP_UI_PL_COL_PLACE: "$game_concept_location$"
+ BP_UI_PL_COL_MONTH: "本月"
+ BP_UI_PL_PAID: "开工[Location.MakeScope.Var('bp_gl_n').GetValue|0]处·[Location.MakeScope.Var('bp_gl_paid').GetValue|0]杜卡特"
+ BP_UI_PL_PAID_NONE: "未开工"
+ BP_UI_PL_WHY_0: "$BP_GL_WHY$$BP_GL_NOCAND$"
+ BP_UI_PL_WHY_1: "$BP_GL_WHY$$BP_WHY_1$"
+ BP_UI_PL_WHY_2: "$BP_GL_WHY$$BP_WHY_2$"
+ BP_UI_PL_WHY_3: "$BP_GL_WHY$$BP_WHY_3$"
+ BP_UI_PL_WHY_4: "$BP_GL_WHY$$BP_WHY_4$"
+ BP_UI_PL_WHY_5: "$BP_GL_WHY$$BP_WHY_5$"
+ BP_UI_PL_WHY_6: "$BP_GL_WHY$$BP_WHY_6$"
+ BP_UI_PL_WHY_7: "$BP_GL_WHY$$BP_WHY_7$"
+ BP_UI_PL_WHY_8: "$BP_GL_WHY$$BP_WHY_8$"
+ BP_UI_PL_WHY_9: "$BP_GL_WHY$$BP_WHY_9$"

@@ -1,0 +1,757 @@
+﻿# #382: which of the public types the player permits are worth building, and where first. Those of an account are measured there (education, food, health,
+# faith), and so are control, output, forts and ports; for the rest there was only people over cost, which says nothing about the building.
+# The yardstick is the one the game's own automation uses (GB-83): script asks the game what so much of an effect is worth to this country
+# (add_static_modifier_utility), and what the gold is worth (currency_utility). Both are in the same unit, which is not gold: what a building brings
+# is never compared with its price in gold directly.
+# How much of an effect a type has stands in its text alone. The hidden window bp_worth_list.gui reads it, for the permitted types only.
+#   points: what the effects bring at the place, every month for good (the game counts up to 833 months);
+#   net: the points, less what the price is worth as gold paid once and now, less what the upkeep is worth as gold that goes out every month. One sum, as the game's
+#     own automation makes it (GB-37, GN-68). bp_np_upkeep_months is not in it: gold is worth the more the less there is of it (GN-67), so five years of upkeep
+#     as one payment out of today's treasury is far too much for a small country, and too little beside points that are for good for a rich one.
+#   Not taken over from the game: the weight 1.2 it puts on the cost and its factor for the workers (the MOD has its own gate for the workers).
+# Built only where net is above 0, the highest net first. Ranked as before, by people over cost: a type of the unchanged game the yardstick says nothing about
+# (points 0 everywhere), or not everything (bp_worth_in_part) and that is not worth it by the rest alone, but never where the rest does harm; and one whose amounts
+# cannot be read.
+
+# Root: the player country. A game was loaded: a reading cut off by the save starts anew. What was read before serves on.
+bp_worth_stop = {
+	bp_drop_setting = { V = bp_wt_ask }
+	bp_drop_setting = { V = bp_wt_more }
+	bp_worth_clear_work = yes
+}
+bp_worth_clear_work = {
+	clear_variable_list = bp_wt_asked
+	clear_variable_list = bp_wt_keys
+	clear_variable_list = bp_wtn_told
+	clear_variable_list = bp_wtn_bad
+	bp_worth_clear_slots = yes
+}
+
+# Root: the player country. Other mods may be there, or the effects changed: every permitted type is asked again. The old answers serve until then.
+bp_worth_again = {
+	clear_variable_list = bp_wt_fresh
+	bp_drop_setting = { V = bp_wt_try }
+	bp_worth_begin = yes
+}
+
+# Root: the player country. Asks about the permitted types nobody asked about yet, 24 at a time (the rest after them, bp_worth_next).
+bp_worth_begin = {
+	if = {
+		limit = { is_human = yes exists = var:bp_fx_have NOT = { exists = var:bp_wt_ask } has_variable_list = bp_api_np_allowed }
+		bp_worth_clear_work = yes
+		set_local_variable = { name = bp_wt_many value = 0 }
+		every_in_list = {
+			variable = bp_api_np_allowed
+			limit = { bp_worth_type = { C = root } }
+			save_scope_as = bp_wt_t
+			root = {
+				if = {
+					limit = {
+						local_var:bp_wt_many < 24
+						NAND = { has_variable_list = bp_wt_fresh is_target_in_variable_list = { name = bp_wt_fresh target = scope:bp_wt_t } }
+					}
+					change_local_variable = { name = bp_wt_many add = 1 }
+					add_to_variable_list = { name = bp_wt_asked target = scope:bp_wt_t }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_wt_many > 0 }
+			if = { limit = { NOT = { exists = var:bp_wt_try } } set_variable = { name = bp_wt_try value = 0 } }
+			change_variable = { name = bp_wt_try add = 1 }
+			# Three times without an answer: the window cannot speak for them, and they are ranked as before.
+			if = {
+				limit = { var:bp_wt_try > 3 }
+				every_in_list = { variable = bp_wt_asked save_scope_as = bp_wt_t root = { bp_worth_give_up = yes } }
+				bp_drop_setting = { V = bp_wt_try }
+				bp_worth_clear_work = yes
+			}
+			else = { set_variable = { name = bp_wt_ask value = 1 days = 60 } }
+		}
+	}
+}
+
+# Root: the player country, from the window: scope:bp_wt_t has effects of these groups (scope:bp_h_g<n>). scope:bp_h_none: it was found to have one that
+# does not exist, so the text is not what it was.
+bp_worth_kind_row = {
+	if = {
+		limit = {
+			exists = var:bp_wt_ask var:bp_wt_ask = 1 exists = scope:bp_wt_t
+			NAND = { has_variable_list = bp_wtn_told is_target_in_variable_list = { name = bp_wtn_told target = scope:bp_wt_t } }
+		}
+		add_to_variable_list = { name = bp_wtn_told target = scope:bp_wt_t }
+		if = { limit = { scope:bp_h_none = yes } bp_worth_bad = yes }
+		else = { bp_worth_key_lists = yes }
+	}
+}
+bp_worth_kinds_done = {
+	if = { limit = { exists = var:bp_wt_ask var:bp_wt_ask = 1 } set_variable = { name = bp_wt_ask value = 2 days = 60 } }
+}
+
+# scope:bp_wt_t: its amounts are not to be trusted.
+bp_worth_bad = {
+	if = {
+		limit = { NAND = { has_variable_list = bp_wtn_bad is_target_in_variable_list = { name = bp_wtn_bad target = scope:bp_wt_t } } }
+		add_to_variable_list = { name = bp_wtn_bad target = scope:bp_wt_t }
+	}
+}
+
+# Root: the player country, from the window: a line of the text of scope:bp_wt_t is about the effect scope:bp_wt_k. How the game writes an amount of 1 of it
+# (scope:bp_h_hundred, scope:bp_h_thousand) says what the number is to be divided by.
+bp_worth_what_row = {
+	if = {
+		limit = { exists = var:bp_wt_ask var:bp_wt_ask = 2 exists = scope:bp_wt_t }
+		bp_worth_key_number = yes
+		if = {
+			limit = { local_var:bp_wt_j > 0 }
+			set_local_variable = { name = bp_wt_d value = 1 }
+			if = { limit = { scope:bp_h_thousand = yes } set_local_variable = { name = bp_wt_d value = 1000 } }
+			else_if = { limit = { scope:bp_h_hundred = yes } set_local_variable = { name = bp_wt_d value = 100 } }
+			# Written another way than the game writes it, or with a mark between the thousands.
+			if = { limit = { OR = { local_var:bp_wt_d < local_var:bp_wt_tt scope:bp_h_both = yes } } bp_worth_bad = yes }
+			if = { limit = { scope:bp_h_down = yes } change_local_variable = { name = bp_wt_d multiply = -1 } }
+			set_local_variable = { name = bp_wt_p value = 0 }
+			if = { limit = { scope:bp_h_part = yes } set_local_variable = { name = bp_wt_p value = 1 } }
+			bp_worth_slot_put = yes
+		}
+	}
+}
+# The number before the point: two digits, or (far) the first two and the next one or two (scope:bp_h_two).
+bp_worth_whole_row = {
+	if = {
+		limit = { exists = var:bp_wt_ask var:bp_wt_ask = 2 exists = scope:bp_wt_t }
+		bp_worth_key_number = yes
+		bp_fx_two_digits = yes
+		set_local_variable = { name = bp_wt_x value = local_var:bp_fx_n }
+		if = { limit = { local_var:bp_wt_j > 0 } bp_worth_put_whole = yes }
+	}
+}
+bp_worth_far_row = {
+	if = {
+		limit = { exists = var:bp_wt_ask var:bp_wt_ask = 2 exists = scope:bp_wt_t }
+		bp_worth_key_number = yes
+		bp_fx_flag_number = { F = bp_fx_ten2 }
+		set_local_variable = { name = bp_wt_x value = { value = local_var:bp_fx_o multiply = 10 } }
+		bp_fx_flag_number = { F = bp_fx_one2 }
+		change_local_variable = { name = bp_wt_x add = local_var:bp_fx_o }
+		if = { limit = { scope:bp_h_two = yes } change_local_variable = { name = bp_wt_x multiply = 100 } }
+		else = { change_local_variable = { name = bp_wt_x multiply = 10 } }
+		bp_fx_two_digits = yes
+		change_local_variable = { name = bp_wt_x add = local_var:bp_fx_n }
+		if = { limit = { local_var:bp_wt_j > 0 } bp_worth_put_whole = yes }
+	}
+}
+# The first two digits after the point; scope:bp_h_on: there are more. An effect the game writes with two: that was a mark between the thousands.
+bp_worth_part_row = {
+	if = {
+		limit = { exists = var:bp_wt_ask var:bp_wt_ask = 2 exists = scope:bp_wt_t }
+		bp_worth_key_number = yes
+		if = {
+			limit = { local_var:bp_wt_j > 0 }
+			bp_fx_two_digits = yes
+			set_local_variable = { name = bp_wt_x value = { value = local_var:bp_fx_n divide = 100 } }
+			if = { limit = { scope:bp_h_on = yes local_var:bp_wt_dp = 0 } bp_worth_bad = yes }
+			bp_worth_put_part = yes
+		}
+	}
+}
+# The third digit (scope:bp_fx_one) and the fourth, if there is one.
+bp_worth_tail_row = {
+	if = {
+		limit = { exists = var:bp_wt_ask var:bp_wt_ask = 2 exists = scope:bp_wt_t }
+		bp_worth_key_number = yes
+		if = {
+			limit = { local_var:bp_wt_j > 0 }
+			bp_fx_ones = yes
+			set_local_variable = { name = bp_wt_x value = { value = local_var:bp_fx_o divide = 1000 } }
+			if = {
+				limit = { NOT = { scope:bp_wt_fourth = flag:bp_dx } }
+				bp_fx_flag_number = { F = bp_wt_fourth }
+				change_local_variable = { name = bp_wt_x add = { value = local_var:bp_fx_o divide = 10000 } }
+			}
+			bp_worth_put_tail = yes
+		}
+	}
+}
+
+# Root: the player country. The window has spoken: for each type asked the new answer takes the place of the old one.
+bp_worth_done = {
+	if = {
+		limit = { exists = var:bp_wt_ask var:bp_wt_ask = 2 has_variable_list = bp_wt_asked }
+		set_variable = { name = bp_wt_log_a value = 0 }
+		set_variable = { name = bp_wt_log_r value = 0 }
+		set_variable = { name = bp_wt_log_u value = 0 }
+		every_in_list = {
+			variable = bp_wt_asked
+			save_scope_as = bp_wt_t
+			root = {
+				change_variable = { name = bp_wt_log_a add = 1 }
+				if = {
+					limit = { has_variable_list = bp_wtn_told is_target_in_variable_list = { name = bp_wtn_told target = scope:bp_wt_t } }
+					bp_worth_slots_whole = yes
+					if = {
+						limit = {
+							local_var:bp_wt_ok = 1
+							NAND = { has_variable_list = bp_wtn_bad is_target_in_variable_list = { name = bp_wtn_bad target = scope:bp_wt_t } }
+						}
+						bp_worth_unlist = yes
+						bp_worth_slots_copy = yes
+						add_to_variable_list = { name = bp_wt_told target = scope:bp_wt_t }
+						add_to_variable_list = { name = bp_wt_fresh target = scope:bp_wt_t }
+						change_variable = { name = bp_wt_log_r add = 1 }
+						if = { limit = { exists = var:bp_debug } bp_worth_each = { DO = bp_worth_log_effect } }
+					}
+					else = {
+						bp_worth_give_up = yes
+						change_variable = { name = bp_wt_log_u add = 1 }
+					}
+				}
+			}
+		}
+		# All of them answered: the count of the tries starts anew.
+		set_local_variable = { name = bp_wt_many value = { value = var:bp_wt_log_r add = var:bp_wt_log_u } }
+		if = { limit = { local_var:bp_wt_many >= var:bp_wt_log_a } bp_drop_setting = { V = bp_wt_try } }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|worth_list|[GetDateString]|asked=[THIS.Var('bp_wt_log_a').GetValue]|read=[THIS.Var('bp_wt_log_r').GetValue]|unread=[THIS.Var('bp_wt_log_u').GetValue]" }
+		remove_variable = bp_wt_log_a
+		remove_variable = bp_wt_log_r
+		remove_variable = bp_wt_log_u
+		bp_drop_setting = { V = bp_wt_ask }
+		bp_worth_clear_work = yes
+		# Permitted while the window was at work, or more than one reading takes. The window has to be shut in between, or it does not begin anew.
+		if = {
+			limit = { has_variable_list = bp_api_np_allowed any_in_list = { variable = bp_api_np_allowed bp_worth_type = { C = root } bp_worth_not_asked = { C = root } } }
+			set_variable = { name = bp_wt_more value = 1 days = 60 }
+		}
+	}
+}
+# Root: the player country, from the window, half a second after the last reading.
+bp_worth_next = {
+	bp_drop_setting = { V = bp_wt_more }
+	bp_worth_begin = yes
+}
+# Root: the player country; scope:bp_wt_t: what is known of it goes.
+bp_worth_unlist = {
+	bp_worth_forget_type = yes
+	bp_worth_off_list = { L = bp_wt_told }
+	bp_worth_off_list = { L = bp_wt_unread }
+	bp_worth_off_list = { L = bp_wt_fresh }
+}
+bp_worth_off_list = {
+	if = {
+		limit = { has_variable_list = $L$ is_target_in_variable_list = { name = $L$ target = scope:bp_wt_t } }
+		remove_list_variable = { name = $L$ target = scope:bp_wt_t }
+	}
+}
+# scope:bp_wt_t cannot be read: ranked as before, until it is asked again.
+bp_worth_give_up = {
+	bp_worth_unlist = yes
+	add_to_variable_list = { name = bp_wt_unread target = scope:bp_wt_t }
+	add_to_variable_list = { name = bp_wt_fresh target = scope:bp_wt_t }
+	bp_worth_off_list = { L = bp_wt_idle }
+	bp_worth_off_list = { L = bp_wt_dear }
+	if = {
+		limit = { exists = var:bp_debug }
+		set_variable = { name = bp_wt_log_t value = scope:bp_wt_t }
+		debug_log = "BP|worth_unread|[THIS.Var('bp_wt_log_t').GetBuildingType.GetNameWithNoTooltip]"
+		remove_variable = bp_wt_log_t
+	}
+}
+bp_worth_log_effect = {
+	bp_worth_key_name = yes
+	set_variable = { name = bp_wt_log_t value = scope:bp_wt_t }
+	set_variable = { name = bp_wt_log_q value = local_var:bp_wt_x }
+	set_variable = { name = bp_wt_log_w value = local_var:bp_wt_w }
+	debug_log = "BP|worth_effect|[THIS.Var('bp_wt_log_t').GetBuildingType.GetNameWithNoTooltip]|what=[THIS.Var('bp_wt_log_k').GetFlagName]|amount=[THIS.Var('bp_wt_log_q').GetValue|5]|where=[THIS.Var('bp_wt_log_w').GetValue]"
+	remove_variable = bp_wt_log_t
+	remove_variable = bp_wt_log_k
+	remove_variable = bp_wt_log_q
+	remove_variable = bp_wt_log_w
+}
+
+# --- once a month, on what the window of the round has read (cost, upkeep)
+
+# Root: the player country, before the public picks. For each place and permitted type of the month: bp_npx_pts and bp_npx_net at the place.
+# The work: for each (place, type) pair one question for each effect and two or three for the gold; for each type its effects on the country once.
+bp_worth_note = {
+	clear_variable_list = bp_wt_now
+	clear_variable_list = bp_wt_plain
+	clear_variable_map = bp_wt_cp
+	if = {
+		limit = { exists = var:bp_fx_have has_variable_list = bp_wt_told has_variable_list = bp_api_np_allowed has_variable_list = bp_np_locs }
+		every_in_list = {
+			variable = bp_api_np_allowed
+			limit = {
+				bp_worth_type = { C = root }
+				save_temporary_scope_as = bp_wt_x
+				root = { is_target_in_variable_list = { name = bp_wt_told target = scope:bp_wt_x } }
+			}
+			save_scope_as = bp_wt_t
+			root = { add_to_variable_list = { name = bp_wt_now target = scope:bp_wt_t } }
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_wt_now }
+		bp_worth_ruler = yes
+		if = { limit = { local_var:bp_wt_rule = 1 } bp_worth_weigh_all = yes }
+		# Ranked as before: what the last month said of them is no reason any more.
+		else = {
+			clear_variable_list = bp_wt_idle
+			clear_variable_list = bp_wt_dear
+		}
+		clear_variable_list = bp_wt_now
+		clear_variable_map = bp_wt_cp
+	}
+}
+
+# Does the game's yardstick answer, and does it take the amount from a scope as it takes a number? If not, nothing is weighed.
+bp_worth_ruler = {
+	set_local_variable = { name = bp_wt_rule value = 0 }
+	set_local_variable = { name = bp_wt_r1 value = "add_static_modifier_utility(bp_w_monthly_gold_income|5)" }
+	set_local_variable = { name = bp_wt_x value = 5 }
+	bp_worth_month_gold = yes
+	set_local_variable = { name = bp_wt_r2 value = local_var:bp_wt_u }
+	set_local_variable = { name = bp_wt_x value = -100 }
+	bp_worth_gold_now = yes
+	if = {
+		limit = {
+			local_var:bp_wt_r1 > 0 local_var:bp_wt_u < 0
+			local_var:bp_wt_r2 > { value = local_var:bp_wt_r1 multiply = 0.9 }
+			local_var:bp_wt_r2 < { value = local_var:bp_wt_r1 multiply = 1.1 }
+		}
+		set_local_variable = { name = bp_wt_rule value = 1 }
+	}
+	if = {
+		limit = { exists = var:bp_debug }
+		set_variable = { name = bp_wt_log_a value = local_var:bp_wt_rule }
+		set_variable = { name = bp_wt_log_r value = local_var:bp_wt_r1 }
+		set_variable = { name = bp_wt_log_u value = local_var:bp_wt_r2 }
+		set_variable = { name = bp_wt_log_q value = local_var:bp_wt_u }
+		debug_log = "BP|worth_ruler|[GetDateString]|ok=[THIS.Var('bp_wt_log_a').GetValue]|month=[THIS.Var('bp_wt_log_r').GetValue|5]|same=[THIS.Var('bp_wt_log_u').GetValue|5]|gold=[THIS.Var('bp_wt_log_q').GetValue|5]"
+		remove_variable = bp_wt_log_a
+		remove_variable = bp_wt_log_r
+		remove_variable = bp_wt_log_u
+		remove_variable = bp_wt_log_q
+	}
+}
+# Scope: the player country. local bp_wt_x gold every month, or once and now: local bp_wt_u what that is worth.
+bp_worth_month_gold = {
+	bp_worth_is_month = yes
+	bp_worth_ask_it = yes
+}
+bp_worth_gold_now = {
+	save_scope_value_as = { name = bp_wt_q value = local_var:bp_wt_x }
+	set_local_variable = { name = bp_wt_u value = "currency_utility(gold|scope:bp_wt_q)" }
+}
+# Scope: a location or the country. local bp_wt_x of the effect local bp_wt_j.
+bp_worth_ask_it = {
+	save_scope_value_as = { name = bp_wt_q value = local_var:bp_wt_x }
+	bp_worth_ask_game = yes
+}
+
+bp_worth_weigh_all = {
+	save_scope_as = bp_wt_c
+	bp_worth_shares = yes
+	every_in_list = {
+		variable = bp_wt_now
+		save_scope_as = bp_wt_t
+		root = {
+			set_local_variable = { name = bp_wt_pts value = 0 }
+			bp_worth_each = { DO = bp_worth_country_part }
+			set_local_variable = { name = bp_wt_cv value = local_var:bp_wt_pts }
+			add_to_variable_map = { name = bp_wt_cp key = scope:bp_wt_t value = local_var:bp_wt_cv }
+		}
+	}
+	clear_variable_list = bp_wt_some
+	clear_variable_list = bp_wt_good
+	clear_variable_list = bp_wt_even
+	clear_variable_list = bp_wt_seen
+	every_in_list = {
+		variable = bp_np_locs
+		limit = { owner ?= root }
+		save_scope_as = bp_wt_l
+		every_in_list = {
+			variable = bp_np_types
+			save_scope_as = bp_wt_t
+			scope:bp_wt_l = {
+				if = {
+					limit = {
+						scope:bp_wt_c = { is_target_in_variable_list = { name = bp_wt_now target = scope:bp_wt_t } }
+						bp_map_has_key = { MAP = bp_npx_cost KEY = scope:bp_wt_t }
+						bp_map_has_key = { MAP = bp_npx_upkeep KEY = scope:bp_wt_t }
+						NOT = { bp_map_has_key = { MAP = bp_npx_net KEY = scope:bp_wt_t } }
+						"variable_map(bp_npx_cost|scope:bp_wt_t)" > 0
+					}
+					bp_worth_weigh = yes
+				}
+			}
+		}
+	}
+	if = { limit = { has_variable_list = bp_wt_seen } every_in_list = { variable = bp_wt_seen save_scope_as = bp_wt_t root = { bp_worth_sum_up = yes } } }
+	clear_variable_list = bp_wt_some
+	clear_variable_list = bp_wt_good
+	clear_variable_list = bp_wt_even
+	clear_variable_list = bp_wt_seen
+}
+# scope:bp_wt_t: how it stands this month, over all the places read.
+bp_worth_sum_up = {
+	set_local_variable = { name = bp_wt_s value = 0 }
+	if = { limit = { has_variable_list = bp_wt_some is_target_in_variable_list = { name = bp_wt_some target = scope:bp_wt_t } } set_local_variable = { name = bp_wt_s value = 1 } }
+	if = { limit = { has_variable_list = bp_wt_good is_target_in_variable_list = { name = bp_wt_good target = scope:bp_wt_t } } set_local_variable = { name = bp_wt_s value = 2 } }
+	bp_worth_off_list = { L = bp_wt_idle }
+	bp_worth_off_list = { L = bp_wt_dear }
+	if = {
+		limit = { local_var:bp_wt_s = 0 }
+		# The game's own types it says nothing about go on as before; another mod's is not built.
+		if = { limit = { scope:bp_wt_t = { bp_worth_of_game = { C = root } } } add_to_variable_list = { name = bp_wt_plain target = scope:bp_wt_t } }
+		else = { add_to_variable_list = { name = bp_wt_idle target = scope:bp_wt_t } }
+	}
+	else_if = {
+		limit = { local_var:bp_wt_s = 1 }
+		# One of the game's own with more to it than the yardstick knows: as before, but not where what it knows does harm (bp_worth_here).
+		if = {
+			limit = {
+				scope:bp_wt_t = { bp_worth_in_part = { C = root } }
+				has_variable_list = bp_wt_even
+				is_target_in_variable_list = { name = bp_wt_even target = scope:bp_wt_t }
+			}
+			add_to_variable_list = { name = bp_wt_plain target = scope:bp_wt_t }
+			set_local_variable = { name = bp_wt_s value = 3 }
+		}
+		else = { add_to_variable_list = { name = bp_wt_dear target = scope:bp_wt_t } }
+	}
+	if = {
+		limit = { exists = var:bp_debug }
+		set_variable = { name = bp_wt_log_t value = scope:bp_wt_t }
+		set_variable = { name = bp_wt_log_q value = local_var:bp_wt_s }
+		debug_log = "BP|worth_type|[GetDateString]|[THIS.Var('bp_wt_log_t').GetBuildingType.GetNameWithNoTooltip]|state=[THIS.Var('bp_wt_log_q').GetValue]"
+		remove_variable = bp_wt_log_t
+		remove_variable = bp_wt_log_q
+	}
+}
+
+# Called for each effect of scope:bp_wt_t (bp_worth_each). Root scope: those that hold for the whole country.
+bp_worth_country_part = {
+	if = {
+		limit = { local_var:bp_wt_w = 2 }
+		bp_worth_ask_it = yes
+		change_local_variable = { name = bp_wt_pts add = local_var:bp_wt_u }
+		bp_worth_teaches_all = yes
+		if = { limit = { local_var:bp_wt_sc = 1 local_var:bp_wt_u = 0 } bp_worth_learning_all = yes }
+	}
+}
+# Root: the player country. local bp_wt_x more literacy a month for the whole country, for which the game gave no points (it gives none for that of a place, T395):
+# how much higher the literacy of the country is after five years (as bp_edu_with, with the country's average and the ceiling of the capital) counts as so much more
+# of its ceiling.
+bp_worth_learning_all = {
+	if = {
+		limit = { exists = capital }
+		capital = { set_local_variable = { name = bp_wt_z value = bp_edu_ceiling } }
+		set_local_variable = { name = bp_wt_y value = { value = modifier:global_monthly_literacy min = 0 multiply = 60 add = average_country_literacy max = local_var:bp_wt_z min = average_country_literacy } }
+		set_local_variable = { name = bp_wt_x value = { value = modifier:global_monthly_literacy min = 0 add = local_var:bp_wt_x multiply = 60 add = average_country_literacy max = local_var:bp_wt_z min = average_country_literacy } }
+		change_local_variable = { name = bp_wt_x subtract = local_var:bp_wt_y }
+		if = {
+			limit = { NOT = { local_var:bp_wt_x = 0 } }
+			bp_worth_is_ceiling_all = yes
+			bp_worth_ask_it = yes
+			change_local_variable = { name = bp_wt_pts add = local_var:bp_wt_u }
+		}
+	}
+}
+# Location scope: those of the place. local bp_wt_j the effect, bp_wt_x how much.
+bp_worth_place_part = {
+	if = {
+		limit = {
+			OR = {
+				local_var:bp_wt_w = 1
+				AND = { local_var:bp_wt_w = 3 is_capital = yes }
+				AND = { local_var:bp_wt_w = 4 is_market_center = yes }
+			}
+		}
+		bp_worth_ask_it = yes
+		change_local_variable = { name = bp_wt_pts add = local_var:bp_wt_u }
+	}
+}
+
+# Scope: a location, scope:bp_wt_t a type read there. One further level of it.
+bp_worth_weigh = {
+	set_local_variable = { name = bp_wt_pts value = 0 }
+	bp_worth_each = { DO = bp_worth_place_part }
+	if = { limit = { is_capital = yes } change_local_variable = { name = bp_wt_pts add = "scope:bp_wt_c.variable_map(bp_wt_cp|scope:bp_wt_t)" } }
+	bp_worth_learning = yes
+	bp_worth_goods = yes
+	set_local_variable = { name = bp_wt_c1 value = "variable_map(bp_npx_cost|scope:bp_wt_t)" }
+	set_local_variable = { name = bp_wt_c2 value = "variable_map(bp_npx_upkeep|scope:bp_wt_t)" }
+	root = {
+		if = {
+			limit = { NOT = { local_var:bp_wt_gg = 0 } }
+			set_local_variable = { name = bp_wt_x value = local_var:bp_wt_gg }
+			bp_worth_month_gold = yes
+			change_local_variable = { name = bp_wt_pts add = local_var:bp_wt_u }
+		}
+		set_local_variable = { name = bp_wt_x value = { value = local_var:bp_wt_c1 multiply = -1 } }
+		bp_worth_gold_now = yes
+		set_local_variable = { name = bp_wt_net value = { value = local_var:bp_wt_pts add = local_var:bp_wt_u } }
+		if = {
+			limit = { local_var:bp_wt_c2 > 0 }
+			set_local_variable = { name = bp_wt_x value = { value = local_var:bp_wt_c2 multiply = -1 } }
+			bp_worth_month_gold = yes
+			change_local_variable = { name = bp_wt_net add = local_var:bp_wt_u }
+		}
+		bp_worth_mark = { L = bp_wt_seen }
+		if = { limit = { NOT = { local_var:bp_wt_pts = 0 } } bp_worth_mark = { L = bp_wt_some } }
+		if = { limit = { local_var:bp_wt_pts >= 0 } bp_worth_mark = { L = bp_wt_even } }
+		if = { limit = { local_var:bp_wt_net > 0 } bp_worth_mark = { L = bp_wt_good } }
+	}
+	add_to_variable_map = { name = bp_npx_pts key = scope:bp_wt_t value = local_var:bp_wt_pts }
+	add_to_variable_map = { name = bp_npx_net key = scope:bp_wt_t value = local_var:bp_wt_net }
+	if = { limit = { root = { exists = var:bp_debug } } bp_worth_log = yes }
+}
+bp_worth_mark = {
+	if = {
+		limit = { NAND = { has_variable_list = $L$ is_target_in_variable_list = { name = $L$ target = scope:bp_wt_t } } }
+		add_to_variable_list = { name = $L$ target = scope:bp_wt_t }
+	}
+}
+
+# Scope: a location, scope:bp_wt_t. The game gives no points for the literacy of a place a month (T395). A type that raises it is one of the education account; here it can only
+# lower it (that of the whole country: bp_worth_learning_all): the literacy the place loses in five years counts as so much less of its ceiling.
+bp_worth_learning = {
+	if = {
+		limit = { root = { bp_map_has_key = { MAP = bp_fxa_lm KEY = scope:bp_wt_t } } }
+		scope:bp_wt_t = { save_scope_as = bp_am_t }
+		root = { bp_role_amounts = yes }
+		set_local_variable = { name = bp_wt_x value = bp_edu_with }
+		set_local_variable = { name = bp_wt_y value = bp_edu_without }
+		change_local_variable = { name = bp_wt_x subtract = local_var:bp_wt_y }
+		if = {
+			limit = { local_var:bp_wt_x < 0 }
+			bp_worth_is_ceiling = yes
+			bp_worth_ask_it = yes
+			change_local_variable = { name = bp_wt_pts add = local_var:bp_wt_u }
+		}
+	}
+}
+
+# Root: the player country. Local bp_wt_sh: what a gold of a private owner's gain counts, the share the treasury gets in full and the rest by
+# bp_api_non_treasury_weight (as bp_op_rate_read, which only asks for a subsidy). The share is left as it was found.
+bp_worth_shares = {
+	set_local_variable = { name = bp_wt_sh value = 1 }
+	if = {
+		limit = { exists = var:bp_api_non_treasury_weight }
+		set_local_variable = { name = bp_wt_y value = -1 }
+		if = { limit = { exists = var:bp_tb_share } set_local_variable = { name = bp_wt_y value = var:bp_tb_share } }
+		bp_tax_share_prepare = yes
+		set_local_variable = { name = bp_wt_sh value = { value = 1 subtract = var:bp_tb_share multiply = var:bp_api_non_treasury_weight add = var:bp_tb_share } }
+		if = { limit = { local_var:bp_wt_y < 0 } remove_variable = bp_tb_share }
+		else = { set_variable = { name = bp_tb_share value = local_var:bp_wt_y } }
+	}
+}
+
+# Scope: a location, scope:bp_wt_t. Local bp_wt_gg: gold a month the type brings by a bonus on the output of goods made here (cloth +5 %, less iron).
+# A workshop's bonus stands beside its other bonuses (GI-14), so this share of its profit is a low estimate: the costs do not grow with it.
+bp_worth_goods = {
+	set_local_variable = { name = bp_wt_gg value = 0 }
+	if = {
+		limit = { root = { bp_map_has_key = { MAP = bp_fx_on KEY = scope:bp_wt_t } } }
+		scope:bp_wt_t = { save_scope_as = bp_fx_t }
+		root = { bp_fx_yield_each = { DO = bp_worth_good } }
+	}
+	if = {
+		limit = { root = { bp_map_has_key = { MAP = bp_fxa_rw KEY = scope:bp_wt_t } } }
+		set_local_variable = { name = bp_fx_q value = "scope:bp_wt_c.variable_map(bp_fxa_rw|scope:bp_wt_t)" }
+		bp_worth_raw = yes
+	}
+	change_local_variable = { name = bp_wt_gg multiply = local_var:bp_wt_sh }
+}
+# From bp_fx_yield_each: scope:bp_fx_g the good, local bp_fx_q how much more of it.
+bp_worth_good = {
+	scope:bp_wt_l = {
+		if = {
+			limit = { scope:bp_fx_g = { goods_category = raw_material } }
+			if = { limit = { raw_material ?= scope:bp_fx_g } bp_worth_raw = yes }
+		}
+		else = {
+			every_buildings_in_location = {
+				limit = {
+					owner ?= root
+					building_profit > 0
+					any_production_method_of_building = { exists = produced_goods produced_goods = { this = scope:bp_fx_g } }
+				}
+				set_local_variable = { name = bp_wt_y value = building_profit }
+				change_local_variable = { name = bp_wt_gg add = { value = local_var:bp_wt_y multiply = local_var:bp_fx_q } }
+			}
+		}
+	}
+}
+# The output of the R.G.O. is workers x (1 + all its bonuses): local bp_fx_q more or less of it, as bp_re_gain_read but also when it is less.
+bp_worth_raw = {
+	if = {
+		limit = { rgo_workers > 0 rgo_profit > 0 raw_material_output > 0 }
+		set_local_variable = { name = bp_wt_y value = { value = rgo_profit multiply = rgo_workers multiply = rgo_workers divide = raw_material_output multiply = local_var:bp_fx_q } }
+		change_local_variable = { name = bp_wt_gg add = local_var:bp_wt_y }
+	}
+}
+
+bp_worth_log = {
+	set_variable = { name = bp_wt_log_t value = scope:bp_wt_t }
+	set_variable = { name = bp_wt_log_a value = local_var:bp_wt_pts }
+	set_variable = { name = bp_wt_log_r value = local_var:bp_wt_gg }
+	set_variable = { name = bp_wt_log_u value = local_var:bp_wt_c1 }
+	set_variable = { name = bp_wt_log_q value = local_var:bp_wt_c2 }
+	set_variable = { name = bp_wt_log_w value = local_var:bp_wt_net }
+	debug_log = "BP|worth|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_wt_log_t').GetBuildingType.GetNameWithNoTooltip]|points=[THIS.Var('bp_wt_log_a').GetValue|5]|goods=[THIS.Var('bp_wt_log_r').GetValue|5]|cost=[THIS.Var('bp_wt_log_u').GetValue]|upkeep=[THIS.Var('bp_wt_log_q').GetValue|5]|net=[THIS.Var('bp_wt_log_w').GetValue|5]"
+	remove_variable = bp_wt_log_t
+	remove_variable = bp_wt_log_a
+	remove_variable = bp_wt_log_r
+	remove_variable = bp_wt_log_u
+	remove_variable = bp_wt_log_q
+	remove_variable = bp_wt_log_w
+}
+
+# --- which places are read first (bp_public_stage_type_allowed)
+
+# Scope: a building type, root the player country. Are there only a few places where it can be worth anything? var:bp_wy_few 1: bp_worth_way_here says which.
+# That is so when nothing it does counts at any place it stands at: only at the capital (bp_wy_seat), at the centre of a market (bp_wy_fair), or by the workshops and
+# the R.G.O. of certain goods (list bp_wy_goods).
+bp_worth_ways = {
+	set_local_variable = { name = bp_wy_any value = 0 }
+	set_local_variable = { name = bp_wy_some value = 0 }
+	root = {
+		set_variable = { name = bp_wy_few value = 0 }
+		set_variable = { name = bp_wy_seat value = 0 }
+		set_variable = { name = bp_wy_fair value = 0 }
+		clear_variable_list = bp_wy_goods
+	}
+	if = {
+		limit = {
+			bp_worth_type = { C = root }
+			save_temporary_scope_as = bp_wy_x
+			root = { has_variable_list = bp_wt_told is_target_in_variable_list = { name = bp_wt_told target = scope:bp_wy_x } }
+		}
+		save_scope_as = bp_wt_t
+		save_scope_as = bp_fx_t
+		root = {
+			bp_worth_each = { DO = bp_worth_way }
+			if = { limit = { bp_map_has_key = { MAP = bp_fxa_rw KEY = scope:bp_wt_t } } set_local_variable = { name = bp_wy_any value = 1 } }
+			if = {
+				limit = { local_var:bp_wy_any = 0 bp_map_has_key = { MAP = bp_fx_on KEY = scope:bp_wt_t } }
+				bp_fx_yield_each = { DO = bp_worth_way_good }
+			}
+			if = { limit = { local_var:bp_wy_any = 0 local_var:bp_wy_some = 1 } set_variable = { name = bp_wy_few value = 1 } }
+		}
+	}
+}
+bp_worth_way = {
+	if = { limit = { local_var:bp_wt_w = 1 } set_local_variable = { name = bp_wy_any value = 1 } }
+	else = {
+		set_local_variable = { name = bp_wy_some value = 1 }
+		if = { limit = { local_var:bp_wt_w = 4 } set_variable = { name = bp_wy_fair value = 1 } }
+		else = { set_variable = { name = bp_wy_seat value = 1 } }
+	}
+}
+# From bp_fx_yield_each: scope:bp_fx_g the good, local bp_fx_q how much more of it.
+bp_worth_way_good = {
+	if = {
+		limit = { local_var:bp_fx_q > 0 }
+		set_local_variable = { name = bp_wy_some value = 1 }
+		add_to_variable_list = { name = bp_wy_goods target = scope:bp_fx_g }
+	}
+}
+# Scope: a place read this month, scope:bp_t the type, scope:bp_country. Not worth it here (F 1): the place goes behind all that were not read yet, and among those
+# that were, behind each that was read longer ago. So the reading goes through the whole country and does not turn back to the most crowded places. The
+# number is what bp_np_stage_order loses. F 0: worth it now, so it has its turn as before. Either way what it brings here is kept (bp_worth_remember).
+bp_worth_walk = {
+	if = { limit = { bp_map_has_key = { MAP = bp_np_poor KEY = scope:bp_t } } remove_from_variable_map = { name = bp_np_poor key = scope:bp_t } }
+	if = {
+		limit = { $F$ = 1 }
+		set_local_variable = { name = bp_wy_now value = current_year }
+		change_local_variable = { name = bp_wy_now multiply = 12 }
+		change_local_variable = { name = bp_wy_now add = current_month }
+		change_local_variable = { name = bp_wy_now multiply = 20 }
+		change_local_variable = { name = bp_wy_now add = 1500000 }
+		add_to_variable_map = { name = bp_np_poor key = scope:bp_t value = local_var:bp_wy_now }
+	}
+	bp_worth_remember = yes
+}
+# What gold is worth to the country changes with its treasury (GN-67), for all places alike; the round of the country takes years. So the points the type was seen to
+# bring here are kept, in the measure of one price for all places: that of the first place read (bp_wr_cost, bp_wr_upkeep), whose worth is asked every month
+# (bp_worth_price_now). bp_np_was = points / worth of the price here x worth of that one price. The place comes first when that is above the worth of the one price
+# (bp_public_worth_now), is read again, and the window's own numbers decide; then the measure is taken anew, so no place comes first twice for the same gold.
+# Scope: a location, scope:bp_t the type, scope:bp_country; the numbers of the month (bp_npx_pts, bp_npx_net) are there.
+bp_worth_remember = {
+	if = { limit = { bp_map_has_key = { MAP = bp_np_was KEY = scope:bp_t } } remove_from_variable_map = { name = bp_np_was key = scope:bp_t } }
+	set_local_variable = { name = bp_wy_p value = "variable_map(bp_npx_pts|scope:bp_t)" }
+	set_local_variable = { name = bp_wy_d value = local_var:bp_wy_p }
+	change_local_variable = { name = bp_wy_d subtract = "variable_map(bp_npx_net|scope:bp_t)" }
+	if = {
+		limit = { local_var:bp_wy_p > 0 local_var:bp_wy_d > 0 }
+		set_local_variable = { name = bp_wy_n value = -1 }
+		set_local_variable = { name = bp_wy_c value = "variable_map(bp_npx_cost|scope:bp_t)" }
+		set_local_variable = { name = bp_wy_u value = "variable_map(bp_npx_upkeep|scope:bp_t)" }
+		scope:bp_country = {
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_wr_cost KEY = scope:bp_t } }
+				if = { limit = { bp_map_has_key = { MAP = bp_wr_need KEY = scope:bp_t } } set_local_variable = { name = bp_wy_n value = "variable_map(bp_wr_need|scope:bp_t)" } }
+			}
+			else = {
+				add_to_variable_map = { name = bp_wr_cost key = scope:bp_t value = local_var:bp_wy_c }
+				add_to_variable_map = { name = bp_wr_upkeep key = scope:bp_t value = local_var:bp_wy_u }
+				add_to_variable_map = { name = bp_wr_need key = scope:bp_t value = local_var:bp_wy_d }
+				set_local_variable = { name = bp_wy_n value = local_var:bp_wy_d }
+			}
+		}
+		if = {
+			limit = { local_var:bp_wy_n > 0 }
+			change_local_variable = { name = bp_wy_p divide = local_var:bp_wy_d }
+			change_local_variable = { name = bp_wy_p multiply = local_var:bp_wy_n }
+			add_to_variable_map = { name = bp_np_was key = scope:bp_t value = local_var:bp_wy_p }
+		}
+	}
+}
+# Scope: a building type (also scope:bp_np_type), root the player country, before the places of the type are put in order. var:bp_wr_now: what its one price is worth today,
+# in points (bp_worth_remember); -1 when no place was read yet or the yardstick does not answer. Two questions for each type of the month, none for a place.
+bp_worth_price_now = {
+	root = {
+		set_variable = { name = bp_wr_now value = -1 }
+		if = { limit = { bp_map_has_key = { MAP = bp_wr_need KEY = scope:bp_np_type } } remove_from_variable_map = { name = bp_wr_need key = scope:bp_np_type } }
+		if = {
+			limit = {
+				bp_map_has_key = { MAP = bp_wr_cost KEY = scope:bp_np_type }
+				bp_map_has_key = { MAP = bp_wr_upkeep KEY = scope:bp_np_type }
+				has_variable_list = bp_wt_told
+				is_target_in_variable_list = { name = bp_wt_told target = scope:bp_np_type }
+			}
+			set_local_variable = { name = bp_wt_x value = "variable_map(bp_wr_cost|scope:bp_np_type)" }
+			change_local_variable = { name = bp_wt_x multiply = -1 }
+			bp_worth_gold_now = yes
+			set_local_variable = { name = bp_wy_n value = 0 }
+			change_local_variable = { name = bp_wy_n subtract = local_var:bp_wt_u }
+			if = {
+				limit = { local_var:bp_wy_n > 0 }
+				set_local_variable = { name = bp_wt_x value = "variable_map(bp_wr_upkeep|scope:bp_np_type)" }
+				if = {
+					limit = { local_var:bp_wt_x > 0 }
+					change_local_variable = { name = bp_wt_x multiply = -1 }
+					bp_worth_month_gold = yes
+					change_local_variable = { name = bp_wy_n subtract = local_var:bp_wt_u }
+				}
+				add_to_variable_map = { name = bp_wr_need key = scope:bp_np_type value = local_var:bp_wy_n }
+				set_variable = { name = bp_wr_now value = local_var:bp_wy_n }
+			}
+		}
+	}
+}
+
+# Root: a location, from the window of the round; scope:bp_type a public type whose price in gold is 0 (another mod's: prestige, piety). The public step pays in
+# gold alone: the type leaves it for a year, or it would take a share of every month's readings.
+bp_worth_no_gold = {
+	scope:bp_country = {
+		add_to_variable_list = { name = bp_no_gold_types target = scope:bp_type days = 365 }
+		if = {
+			limit = { exists = var:bp_debug }
+			set_variable = { name = bp_wt_log_t value = scope:bp_type }
+			debug_log = "BP|no_gold|[GetDateString]|[THIS.Var('bp_wt_log_t').GetBuildingType.GetNameWithNoTooltip]"
+			remove_variable = bp_wt_log_t
+		}
+	}
+}

@@ -1,0 +1,1203 @@
+import { defineConfig } from 'vitepress'
+
+export default defineConfig({
+  base: '/eu5-economy-automation/',
+  cleanUrls: true,
+  head: [
+    ['link', { rel: 'icon', type: 'image/png', href: '/eu5-economy-automation/thumbnail.png' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
+    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap' }],
+    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@400;600;700&display=swap' }],
+    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;600;700&display=swap' }],
+    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@400;600;700&display=swap' }],
+  ],
+  themeConfig: {
+    logo: '/thumbnail.png',
+    search: {
+      provider: 'local',
+    },
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/lencon14/eu5-economy-automation' },
+    ],
+  },
+  locales: {
+  "root": {
+    "label": "English",
+    "lang": "en-US",
+    "title": "Economy Automation",
+    "description": "EU5's economy is too big to run by hand, and too important to hand over blindly. Economy Automation lets you choose what to delegate: production methods, profitable expansions, roads, markets, control, trade, the budget — each one on or off, with your own limits on money and payback. Everything else stays yours, and switching the mod off gives back what it took.",
+    "themeConfig": {
+      "nav": [
+        {
+          "text": "Overview",
+          "link": "/guide/getting-started"
+        },
+        {
+          "text": "Specification",
+          "link": "/guide/overview-and-pm"
+        },
+        {
+          "text": "Settings",
+          "link": "/guide/settings"
+        },
+        {
+          "text": "Reference",
+          "link": "/reference/conditions-and-formulas"
+        },
+        {
+          "text": "Steam Workshop",
+          "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=3850941163"
+        }
+      ],
+      "sidebar": [
+        {
+          "text": "Guide",
+          "items": [
+            {
+              "text": "Getting Started",
+              "link": "/guide/getting-started"
+            },
+            {
+              "text": "Settings Window & Lists",
+              "link": "/guide/settings"
+            }
+          ]
+        },
+        {
+          "text": "Specification",
+          "items": [
+            {
+              "text": "When It Runs & Production Methods",
+              "link": "/guide/overview-and-pm"
+            },
+            {
+              "text": "Buildings, New Construction & RGOs",
+              "link": "/guide/construction"
+            },
+            {
+              "text": "Control, Markets, Places & Urban Rights",
+              "link": "/guide/territory"
+            },
+            {
+              "text": "Money Rules, Trade & Operations",
+              "link": "/guide/economy-and-trade"
+            }
+          ]
+        },
+        {
+          "text": "Optional Systems",
+          "items": [
+            {
+              "text": "Cabinet",
+              "link": "/guide/cabinet"
+            },
+            {
+              "text": "Maritime Presence",
+              "link": "/guide/navy"
+            }
+          ]
+        },
+        {
+          "text": "Technical Reference",
+          "items": [
+            {
+              "text": "Exact Conditions & Formulas",
+              "link": "/reference/conditions-and-formulas"
+            },
+            {
+              "text": "Diagnostics & Troubleshooting",
+              "link": "/reference/troubleshooting"
+            },
+            {
+              "text": "Compatibility & API (v5)",
+              "link": "/reference/api-and-compatibility"
+            }
+          ]
+        }
+      ],
+      "outline": {
+        "level": [
+          2,
+          3
+        ],
+        "label": "On this page"
+      },
+      "docFooter": {
+        "prev": "Previous page",
+        "next": "Next page"
+      }
+    }
+  },
+  "pt-BR": {
+    "label": "Brazilian Portuguese (Português)",
+    "lang": "pt-BR",
+    "title": "Automatização da Economia",
+    "description": "A economia de EU5 é grande demais para administrar à mão e importante demais para entregar às cegas. Com a “Automatização da Economia”, você escolhe o que delegar: métodos de produção, ampliações lucrativas, estradas, mercados, controle, comércio, o orçamento — cada um ligado ou desligado à parte, com seus próprios limites de dinheiro e de retorno. Todo o resto continua seu, e desligar o mod devolve o que ele assumiu.",
+    "themeConfig": {
+      "nav": [
+        {
+          "text": "Visão geral",
+          "link": "/pt-BR/guide/getting-started"
+        },
+        {
+          "text": "Especificação",
+          "link": "/pt-BR/guide/overview-and-pm"
+        },
+        {
+          "text": "Configurações",
+          "link": "/pt-BR/guide/settings"
+        },
+        {
+          "text": "Referência",
+          "link": "/pt-BR/reference/conditions-and-formulas"
+        },
+        {
+          "text": "Steam Workshop",
+          "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=3850941163"
+        }
+      ],
+      "sidebar": [
+        {
+          "text": "Guia",
+          "items": [
+            {
+              "text": "Primeiros passos",
+              "link": "/pt-BR/guide/getting-started"
+            },
+            {
+              "text": "Janela de Configurações e Listas",
+              "link": "/pt-BR/guide/settings"
+            }
+          ]
+        },
+        {
+          "text": "Especificação",
+          "items": [
+            {
+              "text": "Execução e Métodos de Produção",
+              "link": "/pt-BR/guide/overview-and-pm"
+            },
+            {
+              "text": "Edificações, Construção e RGO",
+              "link": "/pt-BR/guide/construction"
+            },
+            {
+              "text": "Controle, Mercados, Locais e Direitos",
+              "link": "/pt-BR/guide/territory"
+            },
+            {
+              "text": "Regras de Dinheiro, Comércio e Operações",
+              "link": "/pt-BR/guide/economy-and-trade"
+            }
+          ]
+        },
+        {
+          "text": "Sistemas opcionais",
+          "items": [
+            {
+              "text": "Gabinete",
+              "link": "/pt-BR/guide/cabinet"
+            },
+            {
+              "text": "Presença Marítima",
+              "link": "/pt-BR/guide/navy"
+            }
+          ]
+        },
+        {
+          "text": "Referência Técnica",
+          "items": [
+            {
+              "text": "Condições e Fórmulas Exatas",
+              "link": "/pt-BR/reference/conditions-and-formulas"
+            },
+            {
+              "text": "Diagnóstico e Soluções",
+              "link": "/pt-BR/reference/troubleshooting"
+            },
+            {
+              "text": "Compatibilidade e API (v5)",
+              "link": "/pt-BR/reference/api-and-compatibility"
+            }
+          ]
+        }
+      ],
+      "outline": {
+        "level": [
+          2,
+          3
+        ],
+        "label": "Nesta página"
+      },
+      "docFooter": {
+        "prev": "Página anterior",
+        "next": "Próxima página"
+      }
+    }
+  },
+  "fr": {
+    "label": "French (Français)",
+    "lang": "fr-FR",
+    "title": "Automatisation de l'économie",
+    "description": "L'économie d'EU5 est trop vaste pour la gérer à la main, trop importante pour la confier à l'aveugle. « Automatisation de l'économie » vous laisse choisir quoi déléguer : techniques de production, agrandissements rentables, routes, marchés, contrôle, commerce, budget — chacun activable à part, avec vos limites de dépense et d'amortissement. Le reste est à vous ; désactivé, le mod rend ce qu'il a pris.",
+    "themeConfig": {
+      "nav": [
+        {
+          "text": "Aperçu",
+          "link": "/fr/guide/getting-started"
+        },
+        {
+          "text": "Spécification",
+          "link": "/fr/guide/overview-and-pm"
+        },
+        {
+          "text": "Paramètres",
+          "link": "/fr/guide/settings"
+        },
+        {
+          "text": "Référence",
+          "link": "/fr/reference/conditions-and-formulas"
+        },
+        {
+          "text": "Steam Workshop",
+          "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=3850941163"
+        }
+      ],
+      "sidebar": [
+        {
+          "text": "Guide",
+          "items": [
+            {
+              "text": "Premiers pas",
+              "link": "/fr/guide/getting-started"
+            },
+            {
+              "text": "Fenêtre des paramètres & Listes",
+              "link": "/fr/guide/settings"
+            }
+          ]
+        },
+        {
+          "text": "Spécification",
+          "items": [
+            {
+              "text": "Fonctionnement & Techniques",
+              "link": "/fr/guide/overview-and-pm"
+            },
+            {
+              "text": "Bâtiments, Construction & RGO",
+              "link": "/fr/guide/construction"
+            },
+            {
+              "text": "Contrôle, Marchés, Lieux & Droits urbains",
+              "link": "/fr/guide/territory"
+            },
+            {
+              "text": "Budget, Commerce & Opérations",
+              "link": "/fr/guide/economy-and-trade"
+            }
+          ]
+        },
+        {
+          "text": "Systèmes optionnels",
+          "items": [
+            {
+              "text": "Cabinet",
+              "link": "/fr/guide/cabinet"
+            },
+            {
+              "text": "Présence maritime",
+              "link": "/fr/guide/navy"
+            }
+          ]
+        },
+        {
+          "text": "Référence technique",
+          "items": [
+            {
+              "text": "Conditions exactes et formules",
+              "link": "/fr/reference/conditions-and-formulas"
+            },
+            {
+              "text": "Diagnostics et dépannage",
+              "link": "/fr/reference/troubleshooting"
+            },
+            {
+              "text": "Compatibilité et API (v5)",
+              "link": "/fr/reference/api-and-compatibility"
+            }
+          ]
+        }
+      ],
+      "outline": {
+        "level": [
+          2,
+          3
+        ],
+        "label": "Sur cette page"
+      },
+      "docFooter": {
+        "prev": "Page précédente",
+        "next": "Page suivante"
+      }
+    }
+  },
+  "de": {
+    "label": "German (Deutsch)",
+    "lang": "de-DE",
+    "title": "Wirtschafts-Automatisierung",
+    "description": "Die Wirtschaft von EU5 ist zu groß für Handarbeit und zu wichtig, um sie blind abzugeben. Mit „Wirtschafts-Automatisierung“ wählen Sie, was Sie abgeben: Produktionsmethoden, profitable Ausbauten, Straßen, Märkte, Kontrolle, Handel, das Budget – jedes einzeln an oder aus, mit eigenen Grenzen für Geld und Amortisation. Der Rest bleibt bei Ihnen; abgeschaltet gibt der Mod zurück, was er übernahm.",
+    "themeConfig": {
+      "nav": [
+        {
+          "text": "Übersicht",
+          "link": "/de/guide/getting-started"
+        },
+        {
+          "text": "Spezifikation",
+          "link": "/de/guide/overview-and-pm"
+        },
+        {
+          "text": "Einstellungen",
+          "link": "/de/guide/settings"
+        },
+        {
+          "text": "Referenz",
+          "link": "/de/reference/conditions-and-formulas"
+        },
+        {
+          "text": "Steam Workshop",
+          "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=3850941163"
+        }
+      ],
+      "sidebar": [
+        {
+          "text": "Anleitung",
+          "items": [
+            {
+              "text": "Erste Schritte",
+              "link": "/de/guide/getting-started"
+            },
+            {
+              "text": "Einstellungsfenster & Listen",
+              "link": "/de/guide/settings"
+            }
+          ]
+        },
+        {
+          "text": "Spezifikation",
+          "items": [
+            {
+              "text": "Ablauf & Produktionsmethoden",
+              "link": "/de/guide/overview-and-pm"
+            },
+            {
+              "text": "Gebäude, Neubau & RGOs",
+              "link": "/de/guide/construction"
+            },
+            {
+              "text": "Kontrolle, Märkte, Orte & Stadtrechte",
+              "link": "/de/guide/territory"
+            },
+            {
+              "text": "Geldregeln, Handel & Finanzen",
+              "link": "/de/guide/economy-and-trade"
+            }
+          ]
+        },
+        {
+          "text": "Optionale Systeme",
+          "items": [
+            {
+              "text": "Kabinett",
+              "link": "/de/guide/cabinet"
+            },
+            {
+              "text": "Maritime Präsenz",
+              "link": "/de/guide/navy"
+            }
+          ]
+        },
+        {
+          "text": "Technische Referenz",
+          "items": [
+            {
+              "text": "Genaue Bedingungen & Formeln",
+              "link": "/de/reference/conditions-and-formulas"
+            },
+            {
+              "text": "Diagnose & Fehlerbehebung",
+              "link": "/de/reference/troubleshooting"
+            },
+            {
+              "text": "Kompatibilität & API (v5)",
+              "link": "/de/reference/api-and-compatibility"
+            }
+          ]
+        }
+      ],
+      "outline": {
+        "level": [
+          2,
+          3
+        ],
+        "label": "Auf dieser Seite"
+      },
+      "docFooter": {
+        "prev": "Vorherige Seite",
+        "next": "Nächste Seite"
+      }
+    }
+  },
+  "ja": {
+    "label": "Japanese (日本語)",
+    "lang": "ja-JP",
+    "title": "経済の自動化",
+    "description": "EU5 の経済は、手で回すには大きすぎ、何も考えずに任せるには大事すぎます。この MOD では、何を任せるかを選べます。生産方法、黒字の建造物の増築、街道、市場、支配度、交易、予算。どれも一つずつオン・オフでき、お金と回収の限度も自分で決めます。残りはあなたのもの。MOD を切れば、取ったものは元に戻ります。",
+    "themeConfig": {
+      "nav": [
+        {
+          "text": "概要",
+          "link": "/ja/guide/getting-started"
+        },
+        {
+          "text": "仕様",
+          "link": "/ja/guide/overview-and-pm"
+        },
+        {
+          "text": "設定",
+          "link": "/ja/guide/settings"
+        },
+        {
+          "text": "技術リファレンス",
+          "link": "/ja/reference/conditions-and-formulas"
+        },
+        {
+          "text": "Steam Workshop",
+          "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=3850941163"
+        }
+      ],
+      "sidebar": [
+        {
+          "text": "ガイド",
+          "items": [
+            {
+              "text": "はじめに",
+              "link": "/ja/guide/getting-started"
+            },
+            {
+              "text": "設定ウィンドウと一覧",
+              "link": "/ja/guide/settings"
+            }
+          ]
+        },
+        {
+          "text": "仕様",
+          "items": [
+            {
+              "text": "動作と生産方法",
+              "link": "/ja/guide/overview-and-pm"
+            },
+            {
+              "text": "建造物・新築・RGO・追加建設",
+              "link": "/ja/guide/construction"
+            },
+            {
+              "text": "支配度・市場・場所・都市特権",
+              "link": "/ja/guide/territory"
+            },
+            {
+              "text": "お金のルール・交易・収支",
+              "link": "/ja/guide/economy-and-trade"
+            }
+          ]
+        },
+        {
+          "text": "任意の機能",
+          "items": [
+            {
+              "text": "内閣",
+              "link": "/ja/guide/cabinet"
+            },
+            {
+              "text": "海洋プレゼンス",
+              "link": "/ja/guide/navy"
+            }
+          ]
+        },
+        {
+          "text": "技術リファレンス",
+          "items": [
+            {
+              "text": "正確な条件と計算式",
+              "link": "/ja/reference/conditions-and-formulas"
+            },
+            {
+              "text": "診断・トラブルシューティング",
+              "link": "/ja/reference/troubleshooting"
+            },
+            {
+              "text": "互換性と外部 API (v5)",
+              "link": "/ja/reference/api-and-compatibility"
+            }
+          ]
+        }
+      ],
+      "outline": {
+        "level": [
+          2,
+          3
+        ],
+        "label": "このページの目次"
+      },
+      "docFooter": {
+        "prev": "前のページ",
+        "next": "次のページ"
+      }
+    }
+  },
+  "ko": {
+    "label": "Korean (한국어)",
+    "lang": "ko-KR",
+    "title": "경제 자동화",
+    "description": "EU5의 경제는 일일이 손으로 다루기엔 너무 크고, 아무렇게나 맡기기엔 너무 중요합니다. “경제 자동화”에서는 무엇을 맡길지 직접 고릅니다. 생산 방식, 수익이 나는 확장, 도로, 시장, 지배, 교역, 예산. 하나하나 켜고 끌 수 있고, 돈과 회수 기간의 한도도 직접 정합니다. 나머지는 모두 당신의 몫이며, 모드를 끄면 가져간 것을 돌려줍니다.",
+    "themeConfig": {
+      "nav": [
+        {
+          "text": "개요",
+          "link": "/ko/guide/getting-started"
+        },
+        {
+          "text": "사양",
+          "link": "/ko/guide/overview-and-pm"
+        },
+        {
+          "text": "설정",
+          "link": "/ko/guide/settings"
+        },
+        {
+          "text": "기술 사양",
+          "link": "/ko/reference/conditions-and-formulas"
+        },
+        {
+          "text": "Steam Workshop",
+          "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=3850941163"
+        }
+      ],
+      "sidebar": [
+        {
+          "text": "가이드",
+          "items": [
+            {
+              "text": "시작하기",
+              "link": "/ko/guide/getting-started"
+            },
+            {
+              "text": "설정 창과 목록",
+              "link": "/ko/guide/settings"
+            }
+          ]
+        },
+        {
+          "text": "사양",
+          "items": [
+            {
+              "text": "작동 방식과 생산 방식",
+              "link": "/ko/guide/overview-and-pm"
+            },
+            {
+              "text": "건물, 신축 및 RGO",
+              "link": "/ko/guide/construction"
+            },
+            {
+              "text": "지배, 시장, 장소 및 도시 특권",
+              "link": "/ko/guide/territory"
+            },
+            {
+              "text": "자금 규칙, 무역 및 운영",
+              "link": "/ko/guide/economy-and-trade"
+            }
+          ]
+        },
+        {
+          "text": "선택 기능",
+          "items": [
+            {
+              "text": "내각",
+              "link": "/ko/guide/cabinet"
+            },
+            {
+              "text": "해양 존재감",
+              "link": "/ko/guide/navy"
+            }
+          ]
+        },
+        {
+          "text": "기술 참고 문서",
+          "items": [
+            {
+              "text": "세부 조건 및 공식",
+              "link": "/ko/reference/conditions-and-formulas"
+            },
+            {
+              "text": "진단 및 문제 해결",
+              "link": "/ko/reference/troubleshooting"
+            },
+            {
+              "text": "호환성 및 API (v5)",
+              "link": "/ko/reference/api-and-compatibility"
+            }
+          ]
+        }
+      ],
+      "outline": {
+        "level": [
+          2,
+          3
+        ],
+        "label": "이 페이지 목차"
+      },
+      "docFooter": {
+        "prev": "이전 페이지",
+        "next": "다음 페이지"
+      }
+    }
+  },
+  "pl": {
+    "label": "Polish (Polski)",
+    "lang": "pl-PL",
+    "title": "Automatyzacja gospodarki",
+    "description": "Gospodarka EU5 jest zbyt wielka, by prowadzić ją ręcznie, i zbyt ważna, by oddać ją w ciemno. Mod „Automatyzacja gospodarki” pozwala wybrać, co mu powierzysz: metody produkcji, dochodowe rozbudowy, drogi, rynki, kontrolę, handel, budżet — każde z osobna włączasz lub wyłączasz, z własnymi limitami pieniędzy i okresu zwrotu. Wszystko inne zostaje w twoich rękach, a wyłączony mod oddaje to, co przejął.",
+    "themeConfig": {
+      "nav": [
+        {
+          "text": "Przegląd",
+          "link": "/pl/guide/getting-started"
+        },
+        {
+          "text": "Specyfikacja",
+          "link": "/pl/guide/overview-and-pm"
+        },
+        {
+          "text": "Ustawienia",
+          "link": "/pl/guide/settings"
+        },
+        {
+          "text": "Dokumentacja",
+          "link": "/pl/reference/conditions-and-formulas"
+        },
+        {
+          "text": "Steam Workshop",
+          "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=3850941163"
+        }
+      ],
+      "sidebar": [
+        {
+          "text": "Przewodnik",
+          "items": [
+            {
+              "text": "Pierwsze kroki",
+              "link": "/pl/guide/getting-started"
+            },
+            {
+              "text": "Okno ustawień i listy",
+              "link": "/pl/guide/settings"
+            }
+          ]
+        },
+        {
+          "text": "Specyfikacja",
+          "items": [
+            {
+              "text": "Działanie i metody produkcji",
+              "link": "/pl/guide/overview-and-pm"
+            },
+            {
+              "text": "Budowle, budowa i RGO",
+              "link": "/pl/guide/construction"
+            },
+            {
+              "text": "Kontrola, rynki, miejsca i prawa",
+              "link": "/pl/guide/territory"
+            },
+            {
+              "text": "Zasady finansów, handel i operacje",
+              "link": "/pl/guide/economy-and-trade"
+            }
+          ]
+        },
+        {
+          "text": "Opcjonalne systemy",
+          "items": [
+            {
+              "text": "Gabinet",
+              "link": "/pl/guide/cabinet"
+            },
+            {
+              "text": "Obecność morska",
+              "link": "/pl/guide/navy"
+            }
+          ]
+        },
+        {
+          "text": "Dokumentacja techniczna",
+          "items": [
+            {
+              "text": "Dokładne warunki i wzory",
+              "link": "/pl/reference/conditions-and-formulas"
+            },
+            {
+              "text": "Diagnostyka i problemy",
+              "link": "/pl/reference/troubleshooting"
+            },
+            {
+              "text": "Zgodność i API (v5)",
+              "link": "/pl/reference/api-and-compatibility"
+            }
+          ]
+        }
+      ],
+      "outline": {
+        "level": [
+          2,
+          3
+        ],
+        "label": "Na tej stronie"
+      },
+      "docFooter": {
+        "prev": "Poprzednia strona",
+        "next": "Następna strona"
+      }
+    }
+  },
+  "ru": {
+    "label": "Russian (Русский)",
+    "lang": "ru-RU",
+    "title": "Автоматизация экономики",
+    "description": "Экономику EU5 не потянуть вручную и нельзя отдать вслепую. Выбирайте, что поручить моду: методы производства, прибыльные расширения, дороги, рынки, контроль, торговлю, бюджет; каждое отдельно, с вашими лимитами денег и окупаемости. Остальное ваше; выключенный мод вернёт взятое.",
+    "themeConfig": {
+      "nav": [
+        {
+          "text": "Обзор",
+          "link": "/ru/guide/getting-started"
+        },
+        {
+          "text": "Спецификация",
+          "link": "/ru/guide/overview-and-pm"
+        },
+        {
+          "text": "Настройки",
+          "link": "/ru/guide/settings"
+        },
+        {
+          "text": "Справочник",
+          "link": "/ru/reference/conditions-and-formulas"
+        },
+        {
+          "text": "Steam Workshop",
+          "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=3850941163"
+        }
+      ],
+      "sidebar": [
+        {
+          "text": "Руководство",
+          "items": [
+            {
+              "text": "Начало работы",
+              "link": "/ru/guide/getting-started"
+            },
+            {
+              "text": "Окно настроек и списки",
+              "link": "/ru/guide/settings"
+            }
+          ]
+        },
+        {
+          "text": "Спецификация",
+          "items": [
+            {
+              "text": "Работа мода и методы производства",
+              "link": "/ru/guide/overview-and-pm"
+            },
+            {
+              "text": "Сооружения, стройка и добыча",
+              "link": "/ru/guide/construction"
+            },
+            {
+              "text": "Контроль, рынки, районы и права",
+              "link": "/ru/guide/territory"
+            },
+            {
+              "text": "Деньги, торговля и финансы",
+              "link": "/ru/guide/economy-and-trade"
+            }
+          ]
+        },
+        {
+          "text": "Дополнительно",
+          "items": [
+            {
+              "text": "Совет",
+              "link": "/ru/guide/cabinet"
+            },
+            {
+              "text": "Морское присутствие",
+              "link": "/ru/guide/navy"
+            }
+          ]
+        },
+        {
+          "text": "Технический справочник",
+          "items": [
+            {
+              "text": "Условия и формулы",
+              "link": "/ru/reference/conditions-and-formulas"
+            },
+            {
+              "text": "Диагностика и проблемы",
+              "link": "/ru/reference/troubleshooting"
+            },
+            {
+              "text": "Совместимость и API (v5)",
+              "link": "/ru/reference/api-and-compatibility"
+            }
+          ]
+        }
+      ],
+      "outline": {
+        "level": [
+          2,
+          3
+        ],
+        "label": "На этой странице"
+      },
+      "docFooter": {
+        "prev": "Предыдущая",
+        "next": "Следующая"
+      }
+    }
+  },
+  "zh-CN": {
+    "label": "Simplified Chinese (简体中文)",
+    "lang": "zh-CN",
+    "title": "经济自动操作",
+    "description": "EU5的经济太庞大，无法全靠手动打理；又太重要，不能盲目交出去。“经济自动操作”让你自己选择交给它什么：生产方式、盈利的扩建、道路、市场、控制力、贸易、预算——每一项都能单独开关，资金与回本的限度也由你决定。其余的一切仍归你掌控；关闭本模组，它接手的东西都会交还给你。",
+    "themeConfig": {
+      "nav": [
+        {
+          "text": "概览",
+          "link": "/zh-CN/guide/getting-started"
+        },
+        {
+          "text": "规格说明",
+          "link": "/zh-CN/guide/overview-and-pm"
+        },
+        {
+          "text": "设置",
+          "link": "/zh-CN/guide/settings"
+        },
+        {
+          "text": "技术参考",
+          "link": "/zh-CN/reference/conditions-and-formulas"
+        },
+        {
+          "text": "Steam Workshop",
+          "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=3850941163"
+        }
+      ],
+      "sidebar": [
+        {
+          "text": "指南",
+          "items": [
+            {
+              "text": "快速上手",
+              "link": "/zh-CN/guide/getting-started"
+            },
+            {
+              "text": "设置窗口与列表",
+              "link": "/zh-CN/guide/settings"
+            }
+          ]
+        },
+        {
+          "text": "规格说明",
+          "items": [
+            {
+              "text": "运行方式与生产方式",
+              "link": "/zh-CN/guide/overview-and-pm"
+            },
+            {
+              "text": "建筑、新建与 RGO",
+              "link": "/zh-CN/guide/construction"
+            },
+            {
+              "text": "控制力、市场、地点与城市特权",
+              "link": "/zh-CN/guide/territory"
+            },
+            {
+              "text": "资金规则、贸易与收支",
+              "link": "/zh-CN/guide/economy-and-trade"
+            }
+          ]
+        },
+        {
+          "text": "可选系统",
+          "items": [
+            {
+              "text": "内阁",
+              "link": "/zh-CN/guide/cabinet"
+            },
+            {
+              "text": "海上存在",
+              "link": "/zh-CN/guide/navy"
+            }
+          ]
+        },
+        {
+          "text": "技术参考",
+          "items": [
+            {
+              "text": "精确条件与公式",
+              "link": "/zh-CN/reference/conditions-and-formulas"
+            },
+            {
+              "text": "诊断与排查",
+              "link": "/zh-CN/reference/troubleshooting"
+            },
+            {
+              "text": "兼容性与 API（v5）",
+              "link": "/zh-CN/reference/api-and-compatibility"
+            }
+          ]
+        }
+      ],
+      "outline": {
+        "level": [
+          2,
+          3
+        ],
+        "label": "本页目录"
+      },
+      "docFooter": {
+        "prev": "上一页",
+        "next": "下一页"
+      }
+    }
+  },
+  "es": {
+    "label": "Spanish (Español)",
+    "lang": "es-ES",
+    "title": "Automatización de la economía",
+    "description": "La economía de EU5 es demasiado grande para llevarla a mano y demasiado importante para cederla a ciegas. Con «Automatización de la economía» eliges qué delegar: métodos de producción, ampliaciones rentables, carreteras, mercados, control, comercio, el presupuesto; cada parte se activa o desactiva aparte, con tus propios límites de dinero y amortización. Lo demás sigue siendo tuyo, y el mod desactivado devuelve lo que tomó.",
+    "themeConfig": {
+      "nav": [
+        {
+          "text": "Resumen",
+          "link": "/es/guide/getting-started"
+        },
+        {
+          "text": "Especificación",
+          "link": "/es/guide/overview-and-pm"
+        },
+        {
+          "text": "Ajustes",
+          "link": "/es/guide/settings"
+        },
+        {
+          "text": "Referencia",
+          "link": "/es/reference/conditions-and-formulas"
+        },
+        {
+          "text": "Steam Workshop",
+          "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=3850941163"
+        }
+      ],
+      "sidebar": [
+        {
+          "text": "Guía",
+          "items": [
+            {
+              "text": "Primeros pasos",
+              "link": "/es/guide/getting-started"
+            },
+            {
+              "text": "Ventana de ajustes y Listas",
+              "link": "/es/guide/settings"
+            }
+          ]
+        },
+        {
+          "text": "Especificación",
+          "items": [
+            {
+              "text": "Funcionamiento y Métodos",
+              "link": "/es/guide/overview-and-pm"
+            },
+            {
+              "text": "Edificios, Construcción y RGO",
+              "link": "/es/guide/construction"
+            },
+            {
+              "text": "Control, Mercados, Lugares y Derechos",
+              "link": "/es/guide/territory"
+            },
+            {
+              "text": "Reglas de dinero, Comercio y Finanzas",
+              "link": "/es/guide/economy-and-trade"
+            }
+          ]
+        },
+        {
+          "text": "Sistemas opcionales",
+          "items": [
+            {
+              "text": "Gabinete",
+              "link": "/es/guide/cabinet"
+            },
+            {
+              "text": "Presencia marítima",
+              "link": "/es/guide/navy"
+            }
+          ]
+        },
+        {
+          "text": "Referencia técnica",
+          "items": [
+            {
+              "text": "Condiciones y fórmulas exactas",
+              "link": "/es/reference/conditions-and-formulas"
+            },
+            {
+              "text": "Diagnóstico y solución",
+              "link": "/es/reference/troubleshooting"
+            },
+            {
+              "text": "Compatibilidad y API (v5)",
+              "link": "/es/reference/api-and-compatibility"
+            }
+          ]
+        }
+      ],
+      "outline": {
+        "level": [
+          2,
+          3
+        ],
+        "label": "En esta página"
+      },
+      "docFooter": {
+        "prev": "Página anterior",
+        "next": "Página siguiente"
+      }
+    }
+  },
+  "tr": {
+    "label": "Turkish (Türkçe)",
+    "lang": "tr-TR",
+    "title": "Ekonomi Otomatikleştirme",
+    "description": "EU5'in ekonomisi elle yönetilemeyecek kadar büyük, körü körüne devredilemeyecek kadar önemli. “Ekonomi Otomatikleştirme” ile neyi devredeceğinizi siz seçersiniz: üretim yöntemleri, kârlı genişletmeler, yollar, pazarlar, kontrol, ticaret, bütçe. Her biri ayrı ayrı açılıp kapanır; para ve geri dönüş sınırlarını siz belirlersiniz. Geri kalan her şey sizde kalır ve modu kapattığınızda aldıklarını geri verir.",
+    "themeConfig": {
+      "nav": [
+        {
+          "text": "Genel Bakış",
+          "link": "/tr/guide/getting-started"
+        },
+        {
+          "text": "Spesifikasyon",
+          "link": "/tr/guide/overview-and-pm"
+        },
+        {
+          "text": "Ayarlar",
+          "link": "/tr/guide/settings"
+        },
+        {
+          "text": "Referans",
+          "link": "/tr/reference/conditions-and-formulas"
+        },
+        {
+          "text": "Steam Workshop",
+          "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=3850941163"
+        }
+      ],
+      "sidebar": [
+        {
+          "text": "Rehber",
+          "items": [
+            {
+              "text": "Başlangıç",
+              "link": "/tr/guide/getting-started"
+            },
+            {
+              "text": "Ayarlar Penceresi ve Listeler",
+              "link": "/tr/guide/settings"
+            }
+          ]
+        },
+        {
+          "text": "Spesifikasyon",
+          "items": [
+            {
+              "text": "Çalışma ve Üretim Yöntemleri",
+              "link": "/tr/guide/overview-and-pm"
+            },
+            {
+              "text": "Yapılar, Yeni İnşa ve RGO",
+              "link": "/tr/guide/construction"
+            },
+            {
+              "text": "Kontrol, Pazarlar, Bölgeler ve Haklar",
+              "link": "/tr/guide/territory"
+            },
+            {
+              "text": "Para Kuralları, Ticaret ve İşlemler",
+              "link": "/tr/guide/economy-and-trade"
+            }
+          ]
+        },
+        {
+          "text": "İsteğe bağlı sistemler",
+          "items": [
+            {
+              "text": "Kabine",
+              "link": "/tr/guide/cabinet"
+            },
+            {
+              "text": "Deniz Varlığı",
+              "link": "/tr/guide/navy"
+            }
+          ]
+        },
+        {
+          "text": "Teknik Referans",
+          "items": [
+            {
+              "text": "Kesin Koşullar ve Formüller",
+              "link": "/tr/reference/conditions-and-formulas"
+            },
+            {
+              "text": "Tanılama ve Sorun Giderme",
+              "link": "/tr/reference/troubleshooting"
+            },
+            {
+              "text": "Uyumluluk ve API (v5)",
+              "link": "/tr/reference/api-and-compatibility"
+            }
+          ]
+        }
+      ],
+      "outline": {
+        "level": [
+          2,
+          3
+        ],
+        "label": "Bu sayfada"
+      },
+      "docFooter": {
+        "prev": "Önceki sayfa",
+        "next": "Sonraki sayfa"
+      }
+    }
+  }
+},
+})

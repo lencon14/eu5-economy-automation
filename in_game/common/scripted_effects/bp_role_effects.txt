@@ -1,0 +1,68 @@
+﻿# #382: the amounts and the workers of a building type (bp_role_triggers.txt says when the reading answers and when the written lists do).
+
+# Root: the player country. The amounts of scope:bp_am_t in the country variables bp_ea_*; an effect that was not found counts nothing.
+bp_role_amounts = {
+	if = {
+		limit = { scope:bp_am_t = { bp_role_read = { C = root } } }
+		set_variable = { name = bp_ea_lm value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_lm KEY = scope:bp_am_t } } set_variable = { name = bp_ea_lm value = "variable_map(bp_fxa_lm|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_lx value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_lx KEY = scope:bp_am_t } } set_variable = { name = bp_ea_lx value = "variable_map(bp_fxa_lx|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_ln value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_ln KEY = scope:bp_am_t } } set_variable = { name = bp_ea_ln value = "variable_map(bp_fxa_ln|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_lc value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_lc KEY = scope:bp_am_t } } set_variable = { name = bp_ea_lc value = "variable_map(bp_fxa_lc|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_lb value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_lb KEY = scope:bp_am_t } } set_variable = { name = bp_ea_lb value = "variable_map(bp_fxa_lb|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_lp value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_lp KEY = scope:bp_am_t } } set_variable = { name = bp_ea_lp value = "variable_map(bp_fxa_lp|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_ll value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_ll KEY = scope:bp_am_t } } set_variable = { name = bp_ea_ll value = "variable_map(bp_fxa_ll|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_lo value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_lo KEY = scope:bp_am_t } } set_variable = { name = bp_ea_lo value = "variable_map(bp_fxa_lo|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_lv value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_lv KEY = scope:bp_am_t } } set_variable = { name = bp_ea_lv value = "variable_map(bp_fxa_lv|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_lt value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_lt KEY = scope:bp_am_t } } set_variable = { name = bp_ea_lt value = "variable_map(bp_fxa_lt|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_fm value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_fm KEY = scope:bp_am_t } } set_variable = { name = bp_ea_fm value = "variable_map(bp_fxa_fm|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_ff value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_ff KEY = scope:bp_am_t } } set_variable = { name = bp_ea_ff value = "variable_map(bp_fxa_ff|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_fc value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_fc KEY = scope:bp_am_t } } set_variable = { name = bp_ea_fc value = "variable_map(bp_fxa_fc|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_dr value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_dr KEY = scope:bp_am_t } } set_variable = { name = bp_ea_dr value = "variable_map(bp_fxa_dr|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_le value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_le KEY = scope:bp_am_t } } set_variable = { name = bp_ea_le value = "variable_map(bp_fxa_le|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_cm value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_cm KEY = scope:bp_am_t } } set_variable = { name = bp_ea_cm value = "variable_map(bp_fxa_cm|scope:bp_am_t)" } }
+		set_variable = { name = bp_ea_cs value = 0 }
+		if = { limit = { bp_map_has_key = { MAP = bp_fxa_cs KEY = scope:bp_am_t } } set_variable = { name = bp_ea_cs value = "variable_map(bp_fxa_cs|scope:bp_am_t)" } }
+	}
+	else = { bp_public_type_amounts = yes }
+}
+
+# Scope: a building type; C the player country. scope:bp_ptype the pops that work in it and local_var:bp_np_has_pop 1, or 0 when nobody knows. The
+# workers that were read count for every type: another mod may change them alone, and then the type is not on the list of the read ones.
+bp_role_pop = {
+	save_scope_as = bp_rw_t
+	bp_public_type_params = yes
+	if = { limit = { bp_role_read = { C = $C$ } } set_local_variable = { name = bp_np_has_pop value = 0 } }
+	$C$ = {
+		if = {
+			limit = { exists = var:bp_fx_have bp_map_has_key = { MAP = bp_fx_pop KEY = scope:bp_rw_t } }
+			"variable_map(bp_fx_pop|scope:bp_rw_t)" = { save_scope_as = bp_ptype }
+			set_local_variable = { name = bp_np_has_pop value = 1 }
+		}
+	}
+}
+
+# Root: the player country. scope:bp_am_t, a type that brings maritime presence (bp_role_shore): how much, in local bp_nv_shore_eff. A coastal fort's
+# 0.15 = 1, and 10 at most, as for the accounts (bp_effect_size_values.txt). What it gives its owner counts the same (GN-216).
+bp_role_shore_amount = {
+	set_local_variable = { name = bp_nv_shore_eff value = 0 }
+	if = { limit = { bp_map_has_key = { MAP = bp_fxa_mp KEY = scope:bp_am_t } } change_local_variable = { name = bp_nv_shore_eff add = "variable_map(bp_fxa_mp|scope:bp_am_t)" } }
+	if = { limit = { bp_map_has_key = { MAP = bp_fxa_mo KEY = scope:bp_am_t } } change_local_variable = { name = bp_nv_shore_eff add = "variable_map(bp_fxa_mo|scope:bp_am_t)" } }
+	change_local_variable = { name = bp_nv_shore_eff divide = 0.15 }
+	if = { limit = { local_var:bp_nv_shore_eff > 10 } set_local_variable = { name = bp_nv_shore_eff value = 10 } }
+}

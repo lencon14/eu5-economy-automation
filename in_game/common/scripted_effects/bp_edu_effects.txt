@@ -1,0 +1,19 @@
+﻿# #80 education frame (docs/education-plan.md). The account is generated (bp_generated_frames.txt,
+# tools/gen-frame-accounts.py); here: the education hooks.
+
+# Location: test record (#80 measure, var bp_debug_edu) when first a candidate: its literacy then.
+bp_edu_seen_rec = {
+	set_variable = { name = bp_ed_seen_lit value = average_location_literacy }
+}
+
+# Location of an education pick (bp_ed_log_paid, bp_ed_log_t set): the log line and the test record.
+bp_edu_pick_rec = {
+	set_variable = { name = bp_ed_log_lit value = average_location_literacy }
+	debug_log = "BP|edu_pick|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[THIS.Var('bp_ed_log_t').GetBuildingType.GetNameWithNoTooltip]|paid=[THIS.Var('bp_ed_log_paid').GetValue]|lit=[THIS.Var('bp_ed_log_lit').GetValue]"
+	if = {
+		limit = { root = { exists = var:bp_debug_edu } }
+		set_variable = { name = bp_ed_pick_m value = root.var:bp_ed_mi }
+		set_variable = { name = bp_ed_pick_lit value = average_location_literacy }
+	}
+	remove_variable = bp_ed_log_lit
+}

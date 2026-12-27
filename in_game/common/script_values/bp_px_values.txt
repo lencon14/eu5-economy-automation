@@ -1,0 +1,9 @@
+﻿# #69 (tools/gen-custom-slots.py): the place of a building type (root) in the list of every building type that
+# bp_px_universe built (global map: the GUI reads it from the type alone, without a GuiScope chain).
+bp_px_tidx = {
+	value = 0
+	if = {
+		limit = { has_global_variable_map = bp_px_tidx }
+		value = "global_variable_map(bp_px_tidx|this)"
+	}
+}

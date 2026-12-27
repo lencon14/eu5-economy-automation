@@ -1,0 +1,163 @@
+﻿# Country. Estimate what the fleet can sustain when ships in transit or in repair are back.
+# Never expand the fleet just for a temporary shortage of healthy ships or for the initial build-up.
+bp_nv_yard_preview = {
+	bp_nvo_reconcile_order = yes
+	bp_drop_setting = { V = bp_nv_new_type }
+	bp_drop_setting = { V = bp_nv_yard }
+	set_variable = { name = bp_nv_new_power value = 0 }
+	set_variable = { name = bp_nv_new_kind value = 0 }
+	set_variable = { name = bp_nv_new_crew value = 0 }
+	set_variable = { name = bp_nv_new_drain value = 0 }
+	set_variable = { name = bp_nv_new_upkeep value = 0 }
+	set_variable = { name = bp_nv_new_base value = 0 }
+	set_variable = { name = bp_nv_expected value = expected_navy_size }
+	set_variable = { name = bp_nv_max_sustained value = 0 }
+	if = {
+		limit = { exists = var:bp_nv_mod_power }
+		set_variable = { name = bp_nv_max_sustained value = var:bp_nv_mod_power }
+	}
+	bp_nvo_count_seas = yes
+	# Allocate any shortfall using the mix of delegated fleets alone.
+	if = {
+		limit = {
+			exists = var:bp_nv_wanted exists = var:bp_nvo_have
+			var:bp_nv_wanted > var:bp_nvo_have
+		}
+		set_local_variable = { name = bp_nv_weight_total value = 0 }
+		set_local_variable = { name = bp_nv_mix_light value = 0 }
+		if = {
+			limit = { exists = var:bp_nv_type_light }
+			set_local_variable = { name = bp_nv_mix_light value = var:bp_nv_w_light }
+			change_local_variable = { name = bp_nv_weight_total add = local_var:bp_nv_mix_light }
+		}
+		set_local_variable = { name = bp_nv_mix_galley value = 0 }
+		if = {
+			limit = { exists = var:bp_nv_type_galley }
+			set_local_variable = { name = bp_nv_mix_galley value = var:bp_nv_w_galley }
+			change_local_variable = { name = bp_nv_weight_total add = local_var:bp_nv_mix_galley }
+		}
+		set_local_variable = { name = bp_nv_mix_heavy value = 0 }
+		if = {
+			limit = { exists = var:bp_nv_type_heavy }
+			set_local_variable = { name = bp_nv_mix_heavy value = var:bp_nv_w_heavy }
+			change_local_variable = { name = bp_nv_weight_total add = local_var:bp_nv_mix_heavy }
+		}
+		if = {
+			limit = {
+				NOT = { exists = var:bp_nv_type_light }
+				exists = var:bp_nv_type_galley
+				var:bp_nv_w_light > 0 exists = var:bp_nv_allow_galley
+			}
+			change_local_variable = { name = bp_nv_mix_galley add = var:bp_nv_w_light }
+			change_local_variable = { name = bp_nv_weight_total add = var:bp_nv_w_light }
+		}
+		set_local_variable = { name = bp_nv_best_delta value = 0 }
+		if = {
+			limit = { local_var:bp_nv_mix_light > 0 }
+			bp_nv_yard_compare = {
+				WEIGHT = bp_nv_mix_light COUNT = bp_nv_mod_light N = 1
+				POWER = bp_nv_power_light TYPE = bp_nv_type_light CREW = bp_nv_crew_light DRAIN = bp_nv_drain_light
+				FEE = bp_nv_upkeep_light COST = bp_nv_build_light
+			}
+		}
+		if = {
+			limit = { local_var:bp_nv_mix_galley > 0 }
+			bp_nv_yard_compare = {
+				WEIGHT = bp_nv_mix_galley COUNT = bp_nv_mod_galley N = 2
+				POWER = bp_nv_power_galley TYPE = bp_nv_type_galley CREW = bp_nv_crew_galley DRAIN = bp_nv_drain_galley
+				FEE = bp_nv_upkeep_galley COST = bp_nv_build_galley
+			}
+		}
+		if = {
+			limit = { local_var:bp_nv_mix_heavy > 0 }
+			bp_nv_yard_compare = {
+				WEIGHT = bp_nv_mix_heavy COUNT = bp_nv_mod_heavy N = 3
+				POWER = bp_nv_power_heavy TYPE = bp_nv_type_heavy CREW = bp_nv_crew_heavy DRAIN = bp_nv_drain_heavy
+				FEE = bp_nv_upkeep_heavy COST = bp_nv_build_heavy
+			}
+		}
+	}
+	bp_nv_pick_yard = yes
+	if = {
+		limit = { exists = var:bp_debug }
+		debug_log = "BP|nv_design|[GetDateString]|kind=[THIS.Var('bp_nv_new_kind').GetValue]|yard=[THIS.Var('bp_nv_yard').IsSet]|keep=[THIS.Var('bp_nv_wanted').GetValue]|power=[THIS.Var('bp_nv_max_sustained').GetValue]|ships=[THIS.Var('bp_nv_count').GetValue]|expected=[THIS.Var('bp_nv_expected').GetValue]|upkeep=[THIS.Var('bp_nv_new_upkeep').GetValue]|crew=[THIS.Var('bp_nv_new_crew').GetValue]|estimate=[THIS.Var('bp_nv_new_base').GetValue]"
+	}
+	bp_nv_ships_status = yes
+}
+
+# Country. The best port with a free slot that has not refused this month. Every slot works at the same time, so several
+# ships in several ports are ready as soon as one.
+bp_nv_pick_yard = {
+	save_scope_as = bp_nv_c
+	bp_drop_setting = { V = bp_nv_yard }
+	if = {
+		limit = { exists = var:bp_nv_new_type has_variable_list = bp_nv_ports }
+		ordered_in_list = {
+			variable = bp_nv_ports
+			limit = {
+				bp_nv_yard_location = yes NOT = { exists = var:bp_nvo_refused }
+				# A port with open orders takes more of the same type only (bp_nvo_book).
+				OR = {
+					NOT = { exists = var:bp_nvo_here } var:bp_nvo_here <= 0
+					NOT = { exists = var:bp_nvo_type_here }
+					var:bp_nvo_type_here ?= scope:bp_nv_c.var:bp_nv_new_type
+				}
+			}
+			order_by = { value = local_control add = { value = proximity divide = 100 } }
+			max = 1
+			check_range_bounds = no
+			save_scope_as = bp_nv_builder
+			scope:bp_nv_c = { set_variable = { name = bp_nv_yard value = scope:bp_nv_builder days = 32 } }
+		}
+	}
+	bp_nv_yard_schedule = yes
+}
+
+bp_nv_yard_design = {
+	set_variable = { name = bp_nv_new_type value = var:$TYPE$ days = 32 }
+	set_variable = { name = bp_nv_new_kind value = $N$ }
+	set_variable = { name = bp_nv_new_power value = var:$POWER$ }
+	set_variable = { name = bp_nv_new_crew value = var:$CREW$ }
+	set_variable = { name = bp_nv_new_drain value = var:$DRAIN$ }
+	# The game takes other numbers of sailors than the list says (bp_nv_read_drain).
+	if = { limit = { exists = var:bp_nv_drain_ratio } change_variable = { name = bp_nv_new_drain multiply = var:bp_nv_drain_ratio } }
+	set_variable = { name = bp_nv_new_upkeep value = var:$FEE$ }
+	set_variable = { name = bp_nv_new_base value = var:$COST$ }
+}
+bp_nv_yard_compare = {
+	set_local_variable = {
+		name = bp_nv_delta
+		value = {
+			value = var:bp_nv_mod_count add = 1 multiply = local_var:$WEIGHT$
+			subtract = { value = var:$COUNT$ multiply = local_var:bp_nv_weight_total }
+		}
+	}
+	# The prepared rows sell one design. Stay with it until the next visit, while its class is still wanted.
+	if = {
+		limit = { NOT = { exists = local_var:bp_nv_rechoose } exists = var:bp_nvo_ready var:bp_nvo_type ?= var:$TYPE$ }
+		change_local_variable = { name = bp_nv_delta add = 1000000 }
+	}
+	if = {
+		limit = { local_var:bp_nv_delta > local_var:bp_nv_best_delta }
+		set_local_variable = { name = bp_nv_best_delta value = local_var:bp_nv_delta }
+		bp_nv_yard_design = { POWER = $POWER$ TYPE = $TYPE$ CREW = $CREW$ DRAIN = $DRAIN$ FEE = $FEE$ COST = $COST$ N = $N$ }
+	}
+}
+
+# Keep an identity ticket only. Cash uses the country's existing reserve, checked again at the native price.
+bp_nv_yard_schedule = {
+	bp_nv_yard_clear = yes
+	if = {
+		limit = {
+			bp_nv_peace = yes
+			exists = var:bp_nv_new_type exists = var:bp_nv_yard
+			exists = var:bp_nv_new_kind var:bp_nv_new_kind > 0 var:bp_nv_new_kind < 4
+		}
+		set_variable = { name = bp_nv_ticket value = var:bp_nv_new_type days = 40 }
+		set_variable = { name = bp_nv_ticket_port value = var:bp_nv_yard days = 40 }
+	}
+}
+bp_nv_yard_clear = {
+	bp_drop_setting = { V = bp_nv_ticket }
+	bp_drop_setting = { V = bp_nv_ticket_port }
+}

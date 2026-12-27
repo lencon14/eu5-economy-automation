@@ -1,0 +1,264 @@
+﻿# Generated from original definition gates and family pairs.
+# Root: country; scope:target is candidate location, bp_tr_type is the right.
+bp_tr_industry_legal = {
+	OR = {
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:artisan_charter }
+			has_advance = city_building_advance
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:artisan_charter }
+				NOT = { has_town_rights = town_rights_type:royal_artisan_rights }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:book_charter }
+			has_advance = city_building_advance
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:book_charter }
+				NOT = { has_town_rights = town_rights_type:royal_book_rights }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:brewing_charter }
+			has_advance = city_building_advance
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:brewing_charter }
+				NOT = { has_town_rights = town_rights_type:royal_brewing_rights }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:jewelry_charter }
+			has_advance = city_building_advance
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:jewelry_charter }
+				NOT = { has_town_rights = town_rights_type:royal_jewelry_rights }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:masonry_charter }
+			has_advance = city_building_advance
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:masonry_charter }
+				NOT = { has_town_rights = town_rights_type:royal_masonry_rights }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:naval_charter }
+			has_advance = city_building_advance
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:naval_charter }
+				NOT = { has_town_rights = town_rights_type:royal_naval_rights }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_artisan_rights }
+			has_advance = town_rights_enable
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:royal_artisan_rights }
+				NOT = { has_town_rights = town_rights_type:artisan_charter }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_book_rights }
+			has_advance = town_rights_enable
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:royal_book_rights }
+				NOT = { has_town_rights = town_rights_type:book_charter }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_brewing_rights }
+			has_advance = town_rights_enable
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:royal_brewing_rights }
+				NOT = { has_town_rights = town_rights_type:brewing_charter }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_jewelry_rights }
+			has_advance = town_rights_enable
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:royal_jewelry_rights }
+				NOT = { has_town_rights = town_rights_type:jewelry_charter }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_masonry_rights }
+			has_advance = town_rights_enable
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:royal_masonry_rights }
+				NOT = { has_town_rights = town_rights_type:masonry_charter }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_naval_rights }
+			has_advance = town_rights_enable
+			custom_tooltip = {
+				text = not_forcefully_revoked_last_10_years_tt
+				scope:target = {
+					NOT = {
+						has_variable = recently_forced_to_revoke_town_rights_variable
+					}
+				}
+			}
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:royal_naval_rights }
+				NOT = { has_town_rights = town_rights_type:naval_charter }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_textile_rights }
+			has_advance = town_rights_enable
+			scope:target = {
+				NOT = {
+					has_town_rights = town_rights_type:flemish_cloth_industries_right
+				}
+			}
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:royal_textile_rights }
+				NOT = { has_town_rights = town_rights_type:textile_charter }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_tooling_rights }
+			has_advance = town_rights_enable
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:royal_tooling_rights }
+				NOT = { has_town_rights = town_rights_type:tooling_charter }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_weaponry_rights }
+			has_advance = town_rights_enable
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:royal_weaponry_rights }
+				NOT = { has_town_rights = town_rights_type:weaponry_charter }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:textile_charter }
+			has_advance = city_building_advance
+			scope:target = {
+				NOT = {
+					has_town_rights = town_rights_type:flemish_cloth_industries_right
+				}
+			}
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:textile_charter }
+				NOT = { has_town_rights = town_rights_type:royal_textile_rights }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:tooling_charter }
+			has_advance = city_building_advance
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:tooling_charter }
+				NOT = { has_town_rights = town_rights_type:royal_tooling_rights }
+			}
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:weaponry_charter }
+			has_advance = city_building_advance
+			scope:target = {
+				has_max_town_rights = no
+				NOT = { has_town_rights = town_rights_type:weaponry_charter }
+				NOT = { has_town_rights = town_rights_type:royal_weaponry_rights }
+			}
+		}
+	}
+}
+
+# Root: goods; scope:bp_tr_type identifies the candidate.
+bp_tr_good_targets = {
+	OR = {
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:artisan_charter }
+			OR = { this = goods:furniture this = goods:leather this = goods:pottery }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:book_charter }
+			OR = { this = goods:books this = goods:dyes this = goods:paper }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:brewing_charter }
+			OR = { this = goods:beer this = goods:liquor this = goods:wine }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:jewelry_charter }
+			OR = { this = goods:jewelry }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:masonry_charter }
+			OR = { this = goods:glass this = goods:masonry }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:naval_charter }
+			OR = { this = goods:naval_supplies this = goods:tar }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_artisan_rights }
+			OR = { this = goods:furniture this = goods:leather this = goods:pottery }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_book_rights }
+			OR = { this = goods:books this = goods:dyes this = goods:paper }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_brewing_rights }
+			OR = { this = goods:beer this = goods:liquor this = goods:wine }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_jewelry_rights }
+			OR = { this = goods:jewelry }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_masonry_rights }
+			OR = { this = goods:glass this = goods:masonry }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_naval_rights }
+			OR = { this = goods:naval_supplies this = goods:tar }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_textile_rights }
+			OR = { this = goods:cloth this = goods:dyes this = goods:fine_cloth }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_tooling_rights }
+			OR = { this = goods:tools }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:royal_weaponry_rights }
+			OR = { this = goods:cannons this = goods:firearms this = goods:weaponry }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:textile_charter }
+			OR = { this = goods:cloth this = goods:dyes this = goods:fine_cloth }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:tooling_charter }
+			OR = { this = goods:tools }
+		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:weaponry_charter }
+			OR = { this = goods:cannons this = goods:firearms this = goods:weaponry }
+		}
+	}
+}

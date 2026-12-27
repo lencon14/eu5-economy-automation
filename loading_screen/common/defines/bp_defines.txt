@@ -1,0 +1,9 @@
+﻿# #52 (docs/order-plan.md): the minimum profit a new trade order starts with (vanilla 0.25 in 00_defines.txt).
+# The MOD's import orders for construction goods are made from the hidden window with this default and cannot
+# change it later (the setting is only in the game's own order editor). At 0.25 cheap bulk goods never got a
+# trade (France 1337, 15 orders; T6b: the same masonry order got a trade only without the minimum). At 0 an
+# order still takes no trade that loses money. Every new order starts with it, the player's own included (the
+# player can still change it in the editor); the game's AI does not use trade orders (GD-35).
+NCountry = {
+	DEFAULT_TRADE_ORDER_MIN_PROFIT = 0
+}

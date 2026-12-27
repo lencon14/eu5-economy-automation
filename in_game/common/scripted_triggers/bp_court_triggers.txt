@@ -1,0 +1,18 @@
+﻿# Court Automation, the sister MOD (docs/court-plan.md). Scope: country.
+# bp_court_here is set by gui/bp_court.gui while that MOD is in the game (its GUI variable cau_ui_here). Its variables
+# cau_api_* stay in the save when it is taken out, so nothing reads them without these triggers.
+
+# The account of the court exists: this MOD is on, the other one is here and the share is not 0.
+bp_court_account = {
+	exists = var:bp_api_enabled
+	exists = var:bp_court_here
+	exists = var:bp_api_court_share
+	var:bp_api_court_share > 0
+}
+
+# There is something to save for: the court asks for a price now.
+bp_court_saves = {
+	bp_court_account = yes
+	exists = var:cau_api_court_want
+	var:cau_api_court_want > 0
+}

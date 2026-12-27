@@ -1,0 +1,97 @@
+﻿# Orders use the rows that a visit prepared (bp_patrol_intro.gui). No panel opens here.
+widget = {
+	name = "bp_nv_shipyard_driver"
+	position = { -10000 0 }
+	size = { 0 0 }
+	visible = "[GetPlayer.Exists]"
+	# The player opened the recruitment view. Its rows no longer belong to the MOD's design and fleet. Also while a visit
+	# is busy with the patrols: the only opening that is the MOD's own is the one it asked for (bp_nvi_own_rows).
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetPlayer.MakeScope.Var('bp_nvo_ready').IsSet, Not(GetPlayer.MakeScope.Var('bp_nvi_own_rows').IsSet), IsLateralViewOpened('recruit_in_location'))]"
+		state = { name = _show on_start = "[GetScriptedGui('bp_nvo_reopened').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	# Panels opened to look at things do not stop the orders, which open none (review 13, T4: as the visits since #268).
+	# An event window holds the start of an order (#279).
+	# One ship at a time: every price, crew and slot is tested against what the previous order left. The steps run in a
+	# widget that is always there, so a step of the last ship can never be taken for one of this ship.
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_live'), And3(GetPlayer.MakeScope.Var('bp_nvo_due').IsSet, Not(Or(Or(Or(Or(IsShowingDialog, IsGamePausedByGame), IsPauseMenuShown), Or(HasAnyUnitsSelected, GetVariableSystem.Exists('bp_ui_win'))), Or(IsLateralViewOpened('recruit_in_location'), IsLateralViewOpened('army_builder')))), GetScriptedGui('bp_nvo_check').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]"
+		# This is only shown while no order is out, so a click that went out keeps its mark until it was checked.
+		state = { name = _show duration = 0.02 on_start = "[GetVariableSystem.Clear('bp_nvo_once')]" on_finish = "[PdxGuiTriggerAllAnimations('bp_nvo_begin')]" }
+	}
+	widget = {
+		size = { 0 0 }
+		state = { name = bp_nvo_begin duration = 0.06 on_finish = "[PdxGuiTriggerAllAnimations('bp_nvo_row')]" next = bp_nvo_expire }
+		state = { name = bp_nvo_expire duration = 0.2 on_finish = "[GetScriptedGui('bp_nvo_close_request').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_calm', MakeScopeBool(Not(Or(Or(Or(Or(IsShowingDialog, IsGamePausedByGame), IsPauseMenuShown), Or(HasAnyUnitsSelected, GetVariableSystem.Exists('bp_ui_win'))), Or(IsLateralViewOpened('recruit_in_location'), IsLateralViewOpened('army_builder')))))).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nvo_gap').IsSet)]"
+		state = { name = _show duration = 0.3 on_finish = "[GetScriptedGui('bp_nvo_go_on').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	# Every row names its own port. A changed selection or the recruitment view stops the request.
+	widget = {
+		size = { 0 0 }
+		datacontext = "[RecruitModeGetView]"
+		visible = "[GetPlayer.MakeScope.Var('bp_nvo_due').IsSet]"
+		widget = {
+			size = { 0 0 }
+			visible = "[And(And3(RecruitInLocationLateralView.IsNavy, Not(RecruitInLocationLateralView.IsMercenary), Not(RecruitInLocationLateralView.IsLevy)), Not(Or(Or(Or(IsShowingDialog, IsPauseMenuShown), Or(HasAnyUnitsSelected, GetVariableSystem.Exists('bp_ui_win'))), Or(IsLateralViewOpened('recruit_in_location'), IsLateralViewOpened('army_builder')))))]"
+			datacontext = "[GetPlayer.MakeScope.Var('bp_nv_ticket_port').GetLocation]"
+			widget = {
+				size = { 0 0 }
+				datacontext = "[RecruitInLocationLateralView.GetItem(Location.Self)]"
+				button = {
+					size = { 1 1 }
+					visible = "[HasContext('LocationToRecruitItem')]"
+					action_tooltip = {
+						click_type = left
+						click_mode = single
+						title = "BP_NV_TITLE"
+						visible = "[GetPlayer.Exists]"
+						enabled = "[GetPlayer.Exists]"
+						on_action = "[GetVariableSystem.Clear('bp_t_key_unused')]"
+					}
+					action_tooltip = {
+						click_type = left
+						click_mode = single
+						click_modifier = shift
+						title = "BP_NV_TITLE"
+						visible = "[GetPlayer.Exists]"
+						enabled = "[Not(GetPlayer.Exists)]"
+						on_action = "[GetVariableSystem.Clear('bp_t_key_unused')]"
+					}
+					action_tooltip = {
+						click_type = left
+						click_mode = single
+						click_modifier = ctrl
+						title = "BP_NV_TITLE"
+						visible = "[GetPlayer.Exists]"
+						enabled = "[Not(GetPlayer.Exists)]"
+						on_action = "[GetVariableSystem.Clear('bp_t_key_unused')]"
+					}
+					state = {
+						name = bp_nvo_row
+						duration = 0.01
+						on_finish = "[GetScriptedGui('bp_nvo_quote').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_type', LocationToRecruitItem.GetUnitType.MakeScope).AddScope('bp_port', LocationToRecruitItem.GetLocation.MakeScope).AddScope('bp_quote', MakeScopeValue(LocationToRecruitItem.GetGoldCostValue)).AddScope('bp_key', MakeScopeBool(PdxGuiWidget.IsUberButtonEnabled)).AddScope('bp_can', MakeScopeBool(LocationToRecruitItem.CanRecruit)).End)]"
+					}
+					widget = {
+						size = { 0 0 }
+						# One click for one quote, also when this is hidden and shown again before the click has gone through.
+						visible = "[And(And3(And(PdxGuiWidget.AccessParent.IsUberButtonEnabled, Not(GetVariableSystem.Exists('bp_nvo_once'))), LocationToRecruitItem.CanRecruit, Not(Or(Or(Or(Or(IsShowingDialog, IsGamePausedByGame), IsPauseMenuShown), Or(HasAnyUnitsSelected, GetVariableSystem.Exists('bp_ui_win'))), Or(IsLateralViewOpened('recruit_in_location'), IsLateralViewOpened('army_builder'))))), GetScriptedGui('bp_nvo_commit').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_type', LocationToRecruitItem.GetUnitType.MakeScope).AddScope('bp_port', LocationToRecruitItem.GetLocation.MakeScope).AddScope('bp_quote', MakeScopeValue(LocationToRecruitItem.GetGoldCostValue)).End))]"
+						state = { name = _show duration = 0.02 on_start = "[GetScriptedGui('bp_nvo_pressed').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" on_start = "[LocationToRecruitItem.Recruit]" on_start = "[GetVariableSystem.Set('bp_nvo_once', 'yes')]" }
+					}
+				}
+			}
+		}
+	}
+	widget = {
+		size = { 0 0 }
+		# The check waits with the click for an event window to be answered (#281).
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nvo_wait').IsSet, Not(IsGamePausedByGame))]"
+		state = { name = _show duration = 0.35 on_finish = "[GetScriptedGui('bp_nvo_finish').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nvo_finish_again }
+		state = { name = bp_nvo_finish_again duration = 0.35 on_finish = "[GetScriptedGui('bp_nvo_finish').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nvo_finish_again }
+	}
+}

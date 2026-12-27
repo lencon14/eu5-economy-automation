@@ -1,0 +1,1928 @@
+﻿# #135, #290 (docs/cabinet-plan.md, game-spec/CABINET.md): the MOD gives the cabinet its work. Runs with bp_api_cab_enabled
+# (settings window, default off); the game's own cabinet automation rests while it does (bp_engine_take). The player puts
+# any of the 81 actions into twenty slots (bp_cab_s1..s20, the numbers of tools/cabinet_table.py, 0 none); the seats go to
+# the slots in order. A seat may be left to the MOD (default), kept by the player (bp_cab_m<n> = 1) or have one work of
+# its own (bp_cab_m<n> = 2, bp_cab_f<n>). What goes action by action is generated (bp_generated_cabinet.txt).
+#
+# The works with lines of their own:
+#   1 strengthen_government   below bp_cab_gov_start of government power and not rising, or below 50, until bp_cab_gov_stop
+#   2 reduce_war_exhaustion   from bp_cab_war_start of war exhaustion in war, bp_cab_war_peace in peace, until below bp_cab_war_stop
+#   3 control of a province   the provinces that gain most, at most bp_cab_ctl_seats
+#   5 recovery_effort         provinces with a location at bp_cab_rec_start of prosperity or lower, until the game ends it
+#   6 integrate_province      provinces with a conquered location, until the game ends it (integrate_area once the country
+#                             has the advance)
+#   7 stabilize_country       below bp_cab_stb_start of stability, until bp_cab_stb_stop
+#   8 reduce_inflation        from bp_cab_inf_start of inflation, until bp_cab_inf_stop
+#   9 appease_estate          an estate below bp_cab_app_start of satisfaction, until bp_cab_app_stop (the game ends it at 0.5)
+#   10 pop_promote_action     a province with a place to grow and jobs nobody fills
+#   11 develop_province       provinces with a place to grow; seats nothing else needs also go to the best others (bp_cab_by_11)
+#   32 encourage_migration    a town on its way to a city, the nearest to 30 first, until it has them; without one, or with
+#                             bp_cab_by_32, the location with the most room, until it is full
+# The seats (#303): every work with something to do first gets one seat (bp_cab_half), then the seats no slot has
+# work for go on in the same order. Each month a higher work takes the seat of a lower one, the last slot first, and any work
+# takes what another has over its one (bp_cb_spare). A work past its urgent line (bp_cab_gov_rush, bp_cab_war_rush, bp_cab_stb_rush) goes before the order.
+# T294: a command is not checked against the action's conditions (a wrong one leaves the seat a month later: the game
+# asks every month what is_available_for asks, the country's conditions and the advance that unlocks it, GH-94, GH-131), and the
+# same province twice adds up, which the game's window does not allow; so both are checked here.
+#
+# Every seat but those the player keeps by their setting is the MOD's. What the MOD gave is remembered on the cabinet member:
+#   bp_cb_row    the work (the numbers above and of the table)
+#   bp_cb_prov   the location that stands for its place (the capital of the province), or bp_cb_target another target
+#   bp_cb_age    months; bp_cb_slot the slot of the work, 0 the one work of its seat, 99 not in the order
+#   bp_cb_keep   a work with a term of years: it stays to its end
+#   bp_cb_aim    the culture or religion that is spread; bp_cb_from the province people are sent from
+#   bp_cb_mark, bp_cb_wait  the share at the last look and the months to the next (conversion, assimilation, a town near 30)
+#   bp_cb_city   people are drawn to a town until it has the 30 a city needs (bp_cab_near_city), not until the place is full
+# A seat that no longer does it was changed by someone else: the next month gives it out by the order (bp_cab_retake).
+
+# The country keeps the same record by the number of the seat (bp_cab_seat_save): a member may die or change seats, the
+# seat the player gave to the MOD stays with it (#300).
+
+# Root: the player country, once a month after the records are compared. A seat is the player's only by the setting of that
+# seat (bp_cb_hand). In any other the MOD answers for the work, whoever gave it, also when its member is gone: what the rules
+# want as it is gets a record like the MOD's own (bp_cab_seat_wanted), and the rest is stopped, so that this very month's
+# round gives the seat out by the order (#345).
+bp_cab_retake = {
+	set_local_variable = { name = bp_cb_i value = 0 }
+	every_cabinet = {
+		change_local_variable = { name = bp_cb_i add = 1 }
+		if = {
+			limit = { NOT = { is_in_list = bp_cb_hand } bp_cab_seat_unknown = yes }
+			set_local_variable = { name = bp_cb_vacant value = 0 }
+			if = {
+				limit = { NOT = { exists = cabinet_member } }
+				set_local_variable = { name = bp_cb_vacant value = 1 }
+				scope:bp_country = { save_scope_as = bp_cb_m }
+			}
+			else = { cabinet_member = { save_scope_as = bp_cb_m } }
+			bp_cab_inherited_role = yes
+			if = { limit = { bp_cab_seat_wanted = yes } bp_cab_adopt_seat = yes }
+			if = {
+				limit = { scope:bp_country = { exists = var:bp_debug } }
+				scope:bp_cb_m = { debug_log = "BP|cab_retaken|[GetDateString]|goes_on=[THIS.Var('bp_cb_row').IsSet]" }
+			}
+			if = { limit = { scope:bp_cb_m = { NOT = { exists = var:bp_cb_row } } } stop_cabinet_action = {} }
+			else_if = {
+				# Its record goes by the number of the seat until someone sits in it.
+				limit = { local_var:bp_cb_vacant = 1 }
+				bp_cab_seat_store = yes
+				scope:bp_cb_m = { bp_cab_forget = yes }
+			}
+			set_local_variable = { name = bp_cb_vacant value = 0 }
+		}
+	}
+}
+# Root: the player country, once a month.
+bp_cab_month = {
+	bp_settings_init = yes
+	save_scope_as = bp_country
+	bp_cab_targets = yes
+	bp_cab_control_kind = yes
+	bp_cab_rows = yes
+	# bp_cab_gov_up: more government power than a month ago; kept for the window, which counts again within the month.
+	if = {
+		# The first month knows no change: only below 50 does the work start then.
+		limit = { OR = { NOT = { exists = var:bp_cab_gov_prev } government_power > var:bp_cab_gov_prev } }
+		set_variable = { name = bp_cab_gov_up value = 1 }
+	}
+	else = { bp_drop_setting = { V = bp_cab_gov_up } }
+	set_variable = { name = bp_cab_gov_prev value = government_power }
+	set_local_variable = { name = bp_cb_pos value = 99 }
+	set_local_variable = { name = bp_cb_pass value = 1 }
+	set_local_variable = { name = bp_cb_cap value = 99 }
+	bp_cab_wishes = yes
+	bp_cab_seat_lists = yes
+	# Before the records are compared: an old one of an area has no place yet.
+	bp_cab_old_areas = yes
+	bp_cab_seat_resume = yes
+	bp_cab_retake = yes
+	# Only now: nobody is hired for a work that is stopped. The new member takes the record of the seat over.
+	bp_cab_inherit_vacancies = yes
+	bp_cab_seat_resume = yes
+	bp_cab_prune_departures = yes
+	bp_cab_only_ready = yes
+	bp_cab_rests_over = yes
+	bp_cab_wip_over = yes
+	bp_cab_mark_slots = yes
+	bp_cab_mark_rush = yes
+	bp_cab_review = yes
+	bp_cab_review_empty = yes
+	bp_cab_trims = yes
+	bp_cab_rebels_swap = yes
+	bp_cab_half = yes
+	bp_cab_lands = yes
+	bp_cab_round = yes
+	bp_cab_lands_end = yes
+	bp_cab_hire = yes
+	bp_cab_status = yes
+	# The list the player has open says what can begin now.
+	if = { limit = { exists = var:bp_cab_edit } bp_cab_scan = yes }
+}
+
+# Root: the player country, after the work local_var:bp_cb_want of a slot was tried. local_var:bp_cb_left 1: it has something to
+# do and a seat was there for it, so what is missing is a place or a person (kept in bp_cab_x<n> until the next month).
+bp_cab_slot_left = {
+	set_local_variable = { name = bp_cb_left value = 0 }
+	if = {
+		limit = { any_cabinet = { bp_cab_seat_over = yes } }
+		set_local_variable = { name = bp_cb_tried value = 0 }
+		set_local_variable = { name = bp_cb_st value = 0 }
+		bp_cab_slot_state = yes
+		if = { limit = { OR = { local_var:bp_cb_st = 2 local_var:bp_cb_st = 7 } } set_local_variable = { name = bp_cb_left value = 1 } }
+	}
+}
+# Root: the player country. A setting changed: what the last month found says nothing any more.
+bp_cab_changed = {
+	bp_cab_untold = yes
+	bp_cab_status = yes
+}
+
+# #150. Character allegiance follows the game's Crown estate. Recheck the pool for each vacancy.
+# A preference filters eligible candidates only. Without an eligible Crown character the full pool remains.
+bp_cab_choose_member = {
+	set_local_variable = { name = bp_cb_prefer_crown value = 0 }
+	if = {
+		limit = {
+			exists = var:bp_cab_crown_first
+			any_character = { bp_cab_may_serve_here = yes has_estate = estate_type:crown_estate }
+		}
+		set_local_variable = { name = bp_cb_prefer_crown value = 1 }
+	}
+	every_character = {
+		limit = {
+			bp_cab_may_serve_here = yes
+			OR = { local_var:bp_cb_prefer_crown = 0 has_estate = estate_type:crown_estate }
+		}
+		bp_cab_score_member = yes
+	}
+	ordered_character = {
+		limit = {
+			bp_cab_may_serve_here = yes
+			exists = var:bp_cb_fit
+			OR = { local_var:bp_cb_prefer_crown = 0 has_estate = estate_type:crown_estate }
+		}
+		order_by = var:bp_cb_fit
+		max = 1
+		check_range_bounds = no
+		save_scope_as = bp_cb_h
+	}
+}
+
+# Root: the player country. #138: fill remaining vacancies by general fitness among eligible non-commanders
+# (the game's automation, which rests while the MOD has the cabinet, did this too). An empty seat costs nothing to fill
+# (the price set_cabinet_member is empty); a member at work is never replaced. Off with bp_cab_hire_off.
+# When nobody may serve, the game's own action brings a courtier (T296: the command runs after this effect and takes its
+# price, 10 political influence before discounts), who gets the seat a month later. One a month, from 30 influence on;
+# bp_cab_courtier holds the next one back for a year unless somebody took a seat since.
+bp_cab_hire = {
+	# bp_cb_nobody: a seat nobody may take (the religion its work spreads); the next one gets its turn.
+	every_cabinet = { limit = { is_in_list = bp_cb_nobody } remove_from_list = bp_cb_nobody }
+	while = {
+		limit = {
+			NOT = { exists = var:bp_cab_hire_off }
+			any_cabinet = { NOT = { exists = cabinet_member } NOT = { is_in_list = bp_cb_hand } NOT = { is_in_list = bp_cb_nobody } }
+			any_character = { bp_cab_may_serve = yes }
+		}
+		count = 12
+		ordered_cabinet = {
+			limit = { NOT = { exists = cabinet_member } NOT = { is_in_list = bp_cb_hand } NOT = { is_in_list = bp_cb_nobody } }
+			max = 1
+			check_range_bounds = no
+			bp_cab_inherited_role = yes
+			bp_cab_seat_faith = yes
+			bp_cab_fill_one = yes
+			if = { limit = { NOT = { exists = cabinet_member } } add_to_list = bp_cb_nobody }
+		}
+	}
+	if = {
+		limit = {
+			NOT = { exists = var:bp_cab_hire_off }
+			NOT = { exists = var:bp_cab_courtier }
+			any_cabinet = { NOT = { exists = cabinet_member } NOT = { is_in_list = bp_cb_hand } }
+			NOT = { any_character = { bp_cab_may_serve = yes } }
+			political_influence >= 30
+			can_pay_price = price:hire_advisor
+		}
+		set_variable = { name = bp_cab_courtier value = 1 years = 1 }
+		fire_generic_action = { type = hire_advisor actor = root }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|cab_courtier|[GetDateString]" }
+	}
+}
+
+# Scope: cabinet, after bp_cab_inherited_role. The religion the work left in this seat asks for: the one it spreads, not
+# the one the MOD would (GH-128).
+bp_cab_seat_faith = {
+	bp_cab_need_faith = yes
+	if = {
+		limit = { local_var:bp_cb_job = 57 exists = interaction_target:target_religion }
+		interaction_target:target_religion = { save_scope_as = bp_cb_rite }
+	}
+}
+
+# Root: the player country. Which of the three control actions this country may begin now (GH-131): 0 none, 1
+# increase_control_province, 2 send_secret_royal_inspectors, 3 noblesse_oblige_cabinet_action. The game's rule
+# also asks for a province with low control, so 0 is not only a question of the government.
+bp_cab_control_kind = {
+	set_variable = { name = bp_cab_kind value = 0 }
+	if = { limit = { cabinet_action:send_secret_royal_inspectors = { is_available_for = scope:bp_country } } set_variable = { name = bp_cab_kind value = 2 } }
+	else_if = { limit = { cabinet_action:noblesse_oblige_cabinet_action = { is_available_for = scope:bp_country } } set_variable = { name = bp_cab_kind value = 3 } }
+	else_if = { limit = { cabinet_action:increase_control_province = { is_available_for = scope:bp_country } } set_variable = { name = bp_cab_kind value = 1 } }
+}
+
+# Scope: character. The MOD no longer answers for this member's seat.
+bp_cab_forget = {
+	bp_drop_setting = { V = bp_cb_target }
+	bp_drop_setting = { V = bp_cb_aim }
+	bp_drop_setting = { V = bp_cb_from }
+	if = { limit = { exists = var:bp_cb_row } remove_variable = bp_cb_row }
+	if = { limit = { exists = var:bp_cb_prov } remove_variable = bp_cb_prov }
+	if = { limit = { exists = var:bp_cb_age } remove_variable = bp_cb_age }
+	if = { limit = { exists = var:bp_cb_slot } remove_variable = bp_cb_slot }
+	if = { limit = { exists = var:bp_cb_loose } remove_variable = bp_cb_loose }
+	if = { limit = { exists = var:bp_cb_spare } remove_variable = bp_cb_spare }
+	if = { limit = { exists = var:bp_cb_keep } remove_variable = bp_cb_keep }
+	if = { limit = { exists = var:bp_cb_mark } remove_variable = bp_cb_mark }
+	if = { limit = { exists = var:bp_cb_wait } remove_variable = bp_cb_wait }
+	if = { limit = { exists = var:bp_cb_city } remove_variable = bp_cb_city }
+}
+
+# Scope: character. Remembers what the MOD gave: the work local_var:bp_cb_job at the place local_var:bp_cb_pos.
+bp_cab_note = {
+	bp_cab_forget = yes
+	save_scope_as = bp_cb_holder
+	scope:bp_country = {
+		if = {
+			# Not the country, which stands in for a member that is gone (bp_cab_retake).
+			limit = { NOT = { AND = { has_local_variable = bp_cb_vacant local_var:bp_cb_vacant = 1 } } NOT = { AND = { has_variable_list = bp_cb_holders is_target_in_variable_list = { name = bp_cb_holders target = scope:bp_cb_holder } } } }
+			add_to_variable_list = { name = bp_cb_holders target = scope:bp_cb_holder }
+		}
+	}
+	set_variable = { name = bp_cb_row value = local_var:bp_cb_job }
+	set_variable = { name = bp_cb_age value = 0 }
+	set_variable = { name = bp_cb_slot value = local_var:bp_cb_pos }
+}
+
+# Scope: character. The province scope:bp_cb_p stands for is where the people come from.
+bp_cab_note_from = {
+	scope:bp_cb_p.province = { save_scope_as = bp_cb_x }
+	set_variable = { name = bp_cb_from value = scope:bp_cb_x }
+}
+
+# Root: the player country. Before #292 a seat on the control of an area was kept with the area itself (bp_cb_target); now
+# with one of its locations (bp_cb_prov), as every other place.
+bp_cab_old_areas = {
+	every_cabinet = {
+		limit = {
+			exists = cabinet_member
+			has_cabinet_action = yes
+			cabinet_action = cabinet_action:increase_control_area
+			cabinet_member = { exists = var:bp_cb_row var:bp_cb_row = 4 NOT = { exists = var:bp_cb_prov } }
+		}
+		cabinet_member = { save_scope_as = bp_cb_m }
+		if = {
+			limit = { exists = scope:bp_cb_m.var:bp_cb_target interaction_target:selected_area ?= { this = scope:bp_cb_m.var:bp_cb_target } }
+			bp_cab_adopt_seat = yes
+		}
+		else = { cabinet_member = { bp_cab_forget = yes } }
+	}
+}
+
+# Root: the player country, after bp_cab_seat_lists. A seat whose member has no record that fits it, but which still does
+# what the MOD gave it (the record by its number), goes on with the member it has now. A seat whose province lost the
+# location of the record to another country is recorded anew. Also when the window opens: two members may have changed
+# seats, or the player gave other work, since the month began (review 14). A seat without a member that still works keeps
+# its record by the number; the country stands in for the member while it is read.
+bp_cab_seat_resume = {
+	set_local_variable = { name = bp_cb_i value = 0 }
+	every_cabinet = {
+		change_local_variable = { name = bp_cb_i add = 1 }
+		if = {
+			limit = { is_in_list = bp_cb_hand }
+			bp_cab_seat_drop = yes
+		}
+		else_if = {
+			limit = { has_cabinet_action = no }
+			if = { limit = { exists = cabinet_member.var:bp_cb_row } cabinet_member = { bp_cab_forget = yes } }
+			bp_cab_seat_drop = yes
+		}
+		else_if = {
+			limit = { exists = cabinet_member }
+			cabinet_member = { save_scope_as = bp_cb_m }
+			bp_cab_seat_place = yes
+			if = {
+				limit = { NOT = { bp_cab_seat_ours = yes } }
+				bp_cab_seat_load = yes
+				bp_cab_seat_place = yes
+				if = {
+					limit = { scope:bp_cb_m = { exists = var:bp_cb_row } NOT = { bp_cab_seat_ours = yes } }
+					bp_cab_inherited_role = yes
+					if = {
+						limit = {
+							local_var:bp_cb_job = scope:bp_cb_m.var:bp_cb_row
+							scope:bp_cb_m = { exists = var:bp_cb_prov }
+							scope:bp_cb_q = { NOT = { owner ?= scope:bp_country } }
+							bp_cab_seat_same_land = yes
+						}
+						bp_cab_adopt_seat = yes
+					}
+					else = {
+						scope:bp_cb_m = { bp_cab_forget = yes }
+						bp_cab_seat_drop = yes
+					}
+				}
+			}
+		}
+		else = {
+			scope:bp_country = { save_scope_as = bp_cb_m }
+			bp_cab_seat_load = yes
+			bp_cab_seat_place = yes
+			if = { limit = { NOT = { bp_cab_seat_ours = yes } } bp_cab_seat_drop = yes }
+			scope:bp_country = { bp_cab_forget = yes }
+		}
+	}
+}
+# Scope: cabinet, scope:bp_cb_m its member. scope:bp_cb_q the place of the record, scope:bp_cb_aim what it spreads.
+bp_cab_seat_place = {
+	if = {
+		limit = { scope:bp_cb_m = { exists = var:bp_cb_prov } }
+		scope:bp_cb_m.var:bp_cb_prov = { save_scope_as = bp_cb_q }
+	}
+	if = {
+		limit = { scope:bp_cb_m = { exists = var:bp_cb_aim } }
+		scope:bp_cb_m.var:bp_cb_aim = { save_scope_as = bp_cb_aim }
+	}
+}
+
+# Scope: cabinet with a work on control. local_var:bp_cb_c = what the seat adds to the highest control with its member of today.
+bp_cab_ctl_skill = {
+	set_local_variable = { name = bp_cb_c value = effective_skill }
+	change_local_variable = { name = bp_cb_c add = 1 }
+	if = { limit = { cabinet_action ?= cabinet_action:send_secret_royal_inspectors } change_local_variable = { name = bp_cb_c multiply = 0.12 } }
+	else = { change_local_variable = { name = bp_cb_c multiply = 0.10 } }
+}
+
+# Scope: cabinet with a work of the MOD, scope:bp_cb_m its member, scope:bp_cb_q the place. What the seat adds to the highest
+# control now (GN-136, GN-137), on the place for bp_cab_ctl_own. The highest control follows a change of member some days late
+# (GN-137), whoever made it, so of last month's number (bp_cb_adds_was) and this one's the smaller counts: more than the seat adds
+# would read as a work that is done (#348).
+bp_cab_ctl_adds = {
+	if = {
+		limit = { scope:bp_cb_m = { var:bp_cb_row = 3 } exists = scope:bp_cb_q }
+		bp_cab_ctl_skill = yes
+		scope:bp_cb_q = {
+			set_variable = { name = bp_cb_adds value = local_var:bp_cb_c days = 40 }
+			if = { limit = { exists = var:bp_cb_adds_was var:bp_cb_adds_was < local_var:bp_cb_c } set_variable = { name = bp_cb_adds value = var:bp_cb_adds_was days = 40 } }
+			set_variable = { name = bp_cb_adds_was value = local_var:bp_cb_c days = 40 }
+		}
+	}
+}
+
+# Scope: cabinet, scope:bp_cb_m its member (or the country, for an empty seat), scope:bp_cb_q the place, before a done work is
+# taken off. A town a seat left because it has the 30 of a city, or may no longer become one, loses its turn for five years, as
+# one that nobody came to (bp_cab_rest_place): without the seat a few people leave again, or the control goes to and fro at its
+# line, and the seat would be back every other month (assumption). Not when the player chose another order, or the place is not
+# the MOD's any more: those are no news about the town.
+bp_cab_town_left = {
+	if = {
+		limit = {
+			scope:bp_cb_m = { exists = var:bp_cb_city }
+			NOT = { exists = scope:bp_country.var:bp_cab_by_32 }
+			scope:bp_cb_q ?= {
+				owner ?= scope:bp_country
+				bp_loc_off = no
+				bp_cab_near_city = no
+			}
+		}
+		scope:bp_cb_q = { set_variable = { name = bp_cb_rests_town value = 1 years = 5 } }
+	}
+}
+
+# Root: the player country. The seats the MOD answers for: forgotten when someone changed them, ended when their work is
+# done, one month older otherwise.
+bp_cab_review = {
+	every_cabinet = {
+		limit = { exists = cabinet_member }
+		cabinet_member = { save_scope_as = bp_cb_m }
+		if = {
+			limit = { scope:bp_cb_m = { exists = var:bp_cb_row } }
+			bp_cab_seat_place = yes
+			bp_cab_ctl_adds = yes
+			if = {
+				limit = { NOT = { bp_cab_seat_ours = yes } }
+				if = { limit = { scope:bp_country = { exists = var:bp_debug } } scope:bp_cb_m = { debug_log = "BP|cab_lost|[GetDateString]|row=[THIS.Var('bp_cb_row').GetValue]|age=[THIS.Var('bp_cb_age').GetValue]" } }
+				scope:bp_cb_m = { bp_cab_forget = yes }
+			}
+			else_if = {
+				limit = { bp_cab_seat_done = yes }
+				if = { limit = { scope:bp_country = { exists = var:bp_debug } } scope:bp_cb_m = { debug_log = "BP|cab_done|[GetDateString]|row=[THIS.Var('bp_cb_row').GetValue]|age=[THIS.Var('bp_cb_age').GetValue]" } }
+				if = { limit = { scope:bp_cb_m = { var:bp_cb_row = 3 } bp_cab_seat_finished = yes } scope:bp_cb_q = { bp_drop_setting = { V = bp_cb_wip } } }
+				bp_cab_town_left = yes
+				stop_cabinet_action = {}
+				scope:bp_cb_m = { bp_cab_forget = yes }
+			}
+			else = {
+				scope:bp_cb_m = { change_variable = { name = bp_cb_age add = 1 } }
+				bp_cab_check_share = yes
+			}
+		}
+	}
+}
+
+# Root: the player country. The same for the seats whose member is gone: their work goes on weaker (GH-122), so it ends as any
+# other and counts as a seat of its row (local_var:bp_cb_x<n>, 0 none or the one work of its seat).
+bp_cab_review_empty = {
+	bp_cab_empty_none = yes
+	set_local_variable = { name = bp_cb_i value = 0 }
+	every_cabinet = {
+		change_local_variable = { name = bp_cb_i add = 1 }
+		if = {
+			limit = { NOT = { exists = cabinet_member } has_cabinet_action = yes NOT = { is_in_list = bp_cb_hand } }
+			scope:bp_country = { save_scope_as = bp_cb_m }
+			bp_cab_seat_load = yes
+			if = {
+				limit = { scope:bp_cb_m = { exists = var:bp_cb_row } }
+				bp_cab_seat_place = yes
+				bp_cab_ctl_adds = yes
+				bp_cab_empty_slot = yes
+				if = {
+					limit = { bp_cab_seat_done = yes }
+					if = { limit = { scope:bp_cb_m = { var:bp_cb_row = 3 } bp_cab_seat_finished = yes } scope:bp_cb_q = { bp_drop_setting = { V = bp_cb_wip } } }
+					bp_cab_town_left = yes
+					stop_cabinet_action = {}
+					scope:bp_cb_m = { bp_cab_forget = yes }
+				}
+				else = {
+					scope:bp_cb_m = { change_variable = { name = bp_cb_age add = 1 } }
+					bp_cab_check_share = yes
+				}
+				bp_cab_seat_drop = yes
+				if = {
+					limit = { scope:bp_cb_m = { exists = var:bp_cb_row } }
+					bp_cab_seat_store = yes
+					bp_cab_empty_mark = yes
+				}
+				scope:bp_cb_m = { bp_cab_forget = yes }
+			}
+		}
+	}
+}
+
+# Scope: cabinet, scope:bp_cb_m its member, scope:bp_cb_q the place. A conversion or an assimilation that moved less than
+# a fifth of a point of the province in twelve months ends, and the province rests for five years (assumptions). The same for
+# a work on a number of the country that a seat did not make better (T.STALL in tools/cabinet_table.py): the work rests, but not
+# past its urgent line, where the seat still slows what gets worse (#316).
+bp_cab_check_share = {
+	bp_cab_share_now = yes
+	if = {
+		limit = { local_var:bp_cb_now >= 0 }
+		if = {
+			limit = { scope:bp_cb_m = { NOT = { exists = var:bp_cb_mark } } }
+			scope:bp_cb_m = {
+				set_variable = { name = bp_cb_mark value = local_var:bp_cb_now }
+				set_variable = { name = bp_cb_wait value = 12 }
+			}
+		}
+		else = {
+			scope:bp_cb_m = { change_variable = { name = bp_cb_wait add = -1 } }
+			if = {
+				limit = { scope:bp_cb_m = { var:bp_cb_wait <= 0 } }
+				if = {
+					limit = { local_var:bp_cb_now < { value = scope:bp_cb_m.var:bp_cb_mark add = 0.002 } scope:bp_cb_m = { bp_cab_row_holds = no } }
+					if = { limit = { scope:bp_country = { exists = var:bp_debug } } scope:bp_cb_m = { debug_log = "BP|cab_stall|[GetDateString]|row=[THIS.Var('bp_cb_row').GetValue]" } }
+					bp_cab_rest_place = yes
+					stop_cabinet_action = {}
+					scope:bp_cb_m = { bp_cab_forget = yes }
+				}
+				else = {
+					scope:bp_cb_m = {
+						set_variable = { name = bp_cb_mark value = local_var:bp_cb_now }
+						set_variable = { name = bp_cb_wait value = 12 }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Root: the player country. Seats of the row $ROW$ over its limit $SEATS$ (the player lowered it) end, the last begun first.
+# The one work of a seat (slot 0) neither counts nor ends here: bp_cab_count, which gives the seats, leaves it out too.
+bp_cab_trim = {
+	set_local_variable = { name = bp_cb_n value = 0 }
+	every_cabinet = {
+		limit = { exists = cabinet_member cabinet_member = { exists = var:bp_cb_row var:bp_cb_row = $ROW$ exists = var:bp_cb_slot var:bp_cb_slot > 0 } }
+		change_local_variable = { name = bp_cb_n add = 1 }
+	}
+	bp_cab_count_empty_all = { ROW = $ROW$ }
+	while = {
+		limit = { local_var:bp_cb_n > var:$SEATS$ }
+		count = 20
+		change_local_variable = { name = bp_cb_n add = -1 }
+		ordered_cabinet = {
+			limit = { exists = cabinet_member cabinet_member = { exists = var:bp_cb_row var:bp_cb_row = $ROW$ var:bp_cb_slot > 0 NOT = { exists = var:bp_cb_keep } } }
+			order_by = { value = 0 subtract = cabinet_member.var:bp_cb_age }
+			max = 1
+			check_range_bounds = no
+			stop_cabinet_action = {}
+			cabinet_member = { bp_cab_forget = yes }
+		}
+	}
+}
+
+# Root: the player country. local_var:bp_cb_half: the seats of one work until every other work that has something to do got one:
+# one, so a long work does not hold them all. Without a limit when the player turned that off. The seats past it are marked
+# (bp_cb_spare) and go to any other work at once.
+bp_cab_half = {
+	set_local_variable = { name = bp_cb_half value = 1 }
+	if = { limit = { exists = var:bp_cab_half_off } set_local_variable = { name = bp_cb_half value = 99 } }
+	bp_cab_spares = yes
+}
+# The seats of the row $ROW$ over that half, the last begun first: any other work may have them. Development at a place nobody
+# marked gives way anyway and does not count, so it never makes a marked place spare.
+bp_cab_spare = {
+	set_local_variable = { name = bp_cb_n value = 0 }
+	every_cabinet = {
+		limit = { exists = cabinet_member cabinet_member = { exists = var:bp_cb_row var:bp_cb_row = $ROW$ exists = var:bp_cb_slot var:bp_cb_slot > 0 } }
+		if = { limit = { cabinet_member = { NOT = { bp_cab_loose_dev = yes } } } change_local_variable = { name = bp_cb_n add = 1 } }
+		cabinet_member = { if = { limit = { exists = var:bp_cb_spare } remove_variable = bp_cb_spare } }
+	}
+	# A seat nobody sits in goes on with the work and cannot be given away, so it is the one the work keeps (#315).
+	bp_cab_count_empty = { ROW = $ROW$ }
+	while = {
+		limit = { local_var:bp_cb_n > local_var:bp_cb_half }
+		count = 12
+		change_local_variable = { name = bp_cb_n add = -1 }
+		ordered_cabinet = {
+			limit = {
+				exists = cabinet_member
+				cabinet_member = { exists = var:bp_cb_row var:bp_cb_row = $ROW$ exists = var:bp_cb_slot var:bp_cb_slot > 0 NOT = { exists = var:bp_cb_spare } NOT = { exists = var:bp_cb_keep } NOT = { bp_cab_loose_dev = yes } }
+			}
+			order_by = { value = 0 subtract = cabinet_member.var:bp_cb_age }
+			max = 1
+			check_range_bounds = no
+			cabinet_member = { set_variable = { name = bp_cb_spare value = 1 } }
+		}
+	}
+}
+
+# Root: the player country, after bp_cab_mark_slots. A work past its urgent line stands before the first slot, so no slot
+# takes its seat back while it is there.
+bp_cab_mark_rush = {
+	every_cabinet = {
+		limit = {
+			exists = cabinet_member.var:bp_cb_row
+			cabinet_member = { exists = var:bp_cb_slot var:bp_cb_slot > 0 var:bp_cb_slot < 99 }
+		}
+		cabinet_member = {
+			if = {
+				limit = { bp_cab_row_rushes = yes }
+				change_variable = { name = bp_cb_slot multiply = 0.04 }
+			}
+		}
+	}
+}
+
+# Root: the player country. Recruit one candidate for an actual demand, not for a projected slot.
+# An idle member comes first, then one whose work loses nothing, then another seat of such a work; then always the seat of
+# the last slot. Ability only decides within each of them (#303, #315): a work that is stopped may not begin again (GH-24, #322).
+bp_cab_pick_seat = {
+	set_local_variable = { name = bp_cb_picked value = 0 }
+	set_local_variable = { name = bp_cb_job value = $ROW$ }
+	if = {
+		limit = {
+			NOT = { exists = var:bp_cab_hire_off }
+			any_cabinet = { NOT = { exists = cabinet_member } has_cabinet_action = no NOT = { is_in_list = bp_cb_shut } }
+			any_character = { bp_cab_may_serve_here = yes }
+		}
+		ordered_cabinet = {
+			limit = { NOT = { exists = cabinet_member } has_cabinet_action = no NOT = { is_in_list = bp_cb_shut } }
+			max = 1
+			check_range_bounds = no
+			bp_cab_fill_one = yes
+		}
+	}
+	every_cabinet = {
+		limit = { exists = cabinet_member bp_cab_seat_open = yes }
+		cabinet_member = { bp_cab_score_member = yes }
+	}
+	ordered_cabinet = {
+		limit = { exists = cabinet_member.var:bp_cb_fit bp_cab_seat_open = yes }
+		order_by = {
+			value = cabinet_member.var:bp_cb_fit
+			if = { limit = { has_cabinet_action = no } add = 1000 }
+			else_if = { limit = { cabinet_member = { OR = { exists = var:bp_cb_spare bp_cab_loose_dev = yes bp_cab_fills_seat = yes } } } add = 0 }
+			else_if = { limit = { cabinet_member = { bp_cab_row_over = yes } } subtract = 500 }
+			# A slot higher up counts for more than any ability. A work that is not in the order (99) goes as the ones above.
+			else = { add = { value = cabinet_member.var:bp_cb_slot subtract = 21 multiply = 1000 max = 0 } }
+		}
+		max = 1
+		check_range_bounds = no
+		save_scope_as = bp_cb_seat
+		set_local_variable = { name = bp_cb_picked value = 1 }
+	}
+	# A seat within the half of its work goes: one that was over the half takes its place.
+	if = {
+		limit = { local_var:bp_cb_picked = 1 exists = scope:bp_cb_seat.cabinet_member.var:bp_cb_row scope:bp_cb_seat = { cabinet_member = { NOT = { exists = var:bp_cb_spare } NOT = { bp_cab_loose_dev = yes } } } }
+		set_local_variable = { name = bp_cb_was value = scope:bp_cb_seat.cabinet_member.var:bp_cb_row }
+		ordered_cabinet = {
+			limit = { exists = cabinet_member cabinet_member = { exists = var:bp_cb_spare exists = var:bp_cb_row var:bp_cb_row = local_var:bp_cb_was } }
+			order_by = cabinet_member.var:bp_cb_age
+			max = 1
+			check_range_bounds = no
+			cabinet_member = { remove_variable = bp_cb_spare }
+		}
+	}
+	if = {
+		limit = { local_var:bp_cb_picked = 1 exists = var:bp_debug exists = scope:bp_cb_seat.cabinet_member.var:bp_cb_fit }
+		scope:bp_cb_seat.cabinet_member = {
+			debug_log = "BP|cab_pick|[GetDateString]|[THIS.GetCharacter.GetNameWithNoTooltip]|score=[THIS.Var('bp_cb_fit').GetValue]"
+		}
+	}
+	every_cabinet = {
+		limit = { exists = cabinet_member.var:bp_cb_fit }
+		cabinet_member = { remove_variable = bp_cb_fit }
+	}
+}
+
+bp_cab_give = {
+	if = {
+		limit = { any_cabinet = { bp_cab_seat_open = yes } }
+		bp_cab_pick_seat = { ROW = $ROW$ }
+		if = {
+			limit = { local_var:bp_cb_picked = 1 }
+			scope:bp_cb_seat = {
+				set_cabinet_action = { type = cabinet_action:$ACTION$ }
+				cabinet_member = { bp_cab_note = yes save_scope_as = bp_cb_m }
+				# Measured from the first day on (#316).
+				bp_cab_check_share = yes
+			}
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|cab_give|[GetDateString]| $ACTION$ " }
+		}
+	}
+}
+
+# Root: the player country. A work without a target: one seat for the country (the game allows one). $KEEP$ yes: it has a
+# term of years, so it stays to its end.
+bp_cab_place_plain = {
+	if = {
+		limit = {
+			cabinet_action:$ACTION$ = { is_available_for = scope:bp_country }
+			any_cabinet = { bp_cab_seat_open = yes }
+			NOT = { any_cabinet = { has_cabinet_action = yes cabinet_action = cabinet_action:$ACTION$ } }
+		}
+		bp_cab_give = { ROW = $ROW$ ACTION = $ACTION$ }
+		if = {
+			limit = { always = $KEEP$ local_var:bp_cb_picked = 1 }
+			scope:bp_cb_seat.cabinet_member = { set_variable = { name = bp_cb_keep value = 1 } }
+		}
+	}
+}
+# As above, up to var:$SEATS$ seats.
+bp_cab_place_many = {
+	bp_cab_count = { ROW = $ROW$ }
+	while = {
+		limit = {
+			OR = { local_var:bp_cb_pos = 0 AND = { local_var:bp_cb_n < var:$SEATS$ local_var:bp_cb_n < local_var:bp_cb_cap } }
+			cabinet_action:$ACTION$ = { is_available_for = scope:bp_country }
+			any_cabinet = { bp_cab_seat_open = yes }
+		}
+		count = 12
+		change_local_variable = { name = bp_cb_n add = 1 }
+		bp_cab_give = { ROW = $ROW$ ACTION = $ACTION$ }
+	}
+}
+# local_var:bp_cb_n the seats of the slots that do the work $ROW$; a seat with that one work (slot 0) is beside them. Until the
+# last pass development counts only where the player marked a place: the rest gives way to it (review 14).
+bp_cab_count = {
+	set_local_variable = { name = bp_cb_n value = 0 }
+	every_cabinet = {
+		limit = {
+			exists = cabinet_member
+			cabinet_member = {
+				exists = var:bp_cb_row
+				var:bp_cb_row = $ROW$
+				NOT = { AND = { exists = var:bp_cb_slot var:bp_cb_slot = 0 } }
+				NOT = { AND = { local_var:bp_cb_pass < 3 bp_cab_loose_dev = yes } }
+			}
+		}
+		change_local_variable = { name = bp_cb_n add = 1 }
+	}
+	if = { limit = { local_var:bp_cb_pass = 3 } bp_cab_count_empty_all = { ROW = $ROW$ } }
+	else = { bp_cab_count_empty = { ROW = $ROW$ } }
+}
+
+bp_cab_place_gov = {
+	if = {
+		limit = {
+			cabinet_action:strengthen_government = { is_available_for = scope:bp_country }
+			bp_cab_gov_falls = yes
+			NOT = { any_cabinet = { has_cabinet_action = yes cabinet_action = cabinet_action:strengthen_government } }
+		}
+		bp_cab_give = { ROW = 1 ACTION = strengthen_government }
+	}
+}
+
+bp_cab_place_war = {
+	if = {
+		limit = {
+			cabinet_action:reduce_war_exhaustion = { is_available_for = scope:bp_country }
+			bp_cab_war_tires = yes
+			NOT = { any_cabinet = { has_cabinet_action = yes cabinet_action = cabinet_action:reduce_war_exhaustion } }
+		}
+		bp_cab_give = { ROW = 2 ACTION = reduce_war_exhaustion }
+	}
+}
+
+bp_cab_place_stb = {
+	if = {
+		limit = {
+			cabinet_action:stabilize_country = { is_available_for = scope:bp_country }
+			bp_cab_stb_low = yes
+			NOT = { any_cabinet = { has_cabinet_action = yes cabinet_action = cabinet_action:stabilize_country } }
+		}
+		bp_cab_give = { ROW = 7 ACTION = stabilize_country }
+	}
+}
+
+bp_cab_place_inf = {
+	if = {
+		limit = {
+			cabinet_action:reduce_inflation = { is_available_for = scope:bp_country }
+			inflation >= var:bp_cab_inf_start
+			NOT = { any_cabinet = { has_cabinet_action = yes cabinet_action = cabinet_action:reduce_inflation } }
+		}
+		bp_cab_give = { ROW = 8 ACTION = reduce_inflation }
+	}
+}
+
+# Root: the player country. One seat (the game allows one) of $ACTION$ for the estate with the most income: the seat moves where
+# every estate settles by the same amount, and a higher settling point lets the tax hand take more (docs/budget-plan.md).
+bp_cab_place_estate = {
+	if = {
+		limit = {
+			cabinet_action:$ACTION$ = { is_available_for = scope:bp_country }
+			any_estate = { $TEST$ = yes bp_cab_estate_free = yes }
+			any_cabinet = { bp_cab_seat_open = yes }
+			NOT = { any_cabinet = { has_cabinet_action = yes cabinet_action = cabinet_action:$ACTION$ } }
+		}
+		ordered_estate = {
+			limit = { $TEST$ = yes bp_cab_estate_free = yes }
+			order_by = { value = estate_taxable_income add = 0.01 }
+			max = 1
+			check_range_bounds = no
+			save_scope_as = bp_cb_e
+		}
+		bp_cab_pick_seat = { ROW = $ROW$ }
+		if = {
+			limit = { local_var:bp_cb_picked = 1 }
+			scope:bp_cb_seat = {
+				set_cabinet_action = { type = cabinet_action:$ACTION$ target = scope:bp_cb_e }
+				cabinet_member = { bp_cab_note = yes set_variable = { name = bp_cb_target value = scope:bp_cb_e } }
+			}
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|cab_give|[GetDateString]|estate" }
+		}
+	}
+}
+bp_cab_place_app = {
+	if = { limit = { local_var:bp_cb_pos = 0 } bp_cab_place_estate = { ROW = 9 ACTION = appease_estate TEST = bp_cab_estate_low } }
+	else = { bp_cab_place_estate = { ROW = 9 ACTION = appease_estate TEST = bp_cab_estate_unhappy } }
+}
+bp_cab_place_harmony = {
+	if = { limit = { local_var:bp_cb_pos = 0 } bp_cab_place_estate = { ROW = 76 ACTION = tyranny_of_the_capital_action TEST = bp_cab_estate_low } }
+	else = { bp_cab_place_estate = { ROW = 76 ACTION = tyranny_of_the_capital_action TEST = bp_cab_estate_unhappy } }
+}
+
+# Root: the player country. The provinces that need a recovery (bp_cb_vr, list bp_cb_recs: the potential tax base of the
+# locations below the line x how far they are below 0) or an integration (bp_cb_vi, list bp_cb_ints: the potential tax
+# base of the conquered locations over the months they take), marks on the province's capital; places to grow count 1.5 times. The provinces with
+# a place to grow: bp_cb_vg, list bp_cb_grows, the tax base of those places.
+bp_cab_lands = {
+	set_local_variable = { name = bp_cb_on_rec value = 0 }
+	set_local_variable = { name = bp_cb_on_int value = 0 }
+	set_local_variable = { name = bp_cb_on_grow value = 0 }
+	if = { limit = { bp_cab_wants_5 = yes } set_local_variable = { name = bp_cb_on_rec value = 1 } }
+	if = { limit = { bp_cab_wants_6 = yes } set_local_variable = { name = bp_cb_on_int value = 1 } }
+	if = { limit = { OR = { bp_cab_wants_10 = yes bp_cab_wants_11 = yes } } set_local_variable = { name = bp_cb_on_grow value = 1 } }
+	clear_variable_list = bp_cb_recs
+	clear_variable_list = bp_cb_ints
+	clear_variable_list = bp_cb_grows
+	every_owned_location = {
+		limit = {
+			OR = {
+				AND = { bp_cab_ravaged = yes local_var:bp_cb_on_rec = 1 }
+				AND = { bp_cab_to_integrate = yes local_var:bp_cb_on_int = 1 }
+				AND = {
+					bp_cab_grow_active = yes
+					local_var:bp_cb_on_grow = 1
+				}
+			}
+			exists = province
+			exists = province.province_capital
+			NOT = { bp_loc_off = yes }
+		}
+		save_scope_as = bp_cb_l
+		province.province_capital = { save_scope_as = bp_cb_p }
+		# A location without a tax base still counts a little, so its province is not left out for ever.
+		set_local_variable = { name = bp_cb_g value = { value = location_potential_tax_base add = 0.01 } }
+		if = { limit = { bp_cab_grow_active = yes } change_local_variable = { name = bp_cb_g multiply = 1.5 } }
+		if = {
+			limit = { bp_cab_grow_active = yes }
+			bp_cab_land_add = { V = bp_cb_vg LIST = bp_cb_grows }
+		}
+		if = {
+			limit = { bp_cab_to_integrate = yes local_var:bp_cb_on_int = 1 }
+			# Reuse a single representative capital for all conquered land in one area.
+			if = {
+				limit = { scope:bp_country = { bp_cab_by_area = yes has_variable_list = bp_cb_ints } }
+				scope:bp_country = {
+					every_in_list = {
+						variable = bp_cb_ints
+						limit = { area = scope:bp_cb_l.area }
+						save_scope_as = bp_cb_p
+					}
+				}
+			}
+			# One seat works on all conquered locations of a province at once, but each goes slower the more there are, up to
+			# five (GH-96). The country's own culture doubles the speed; with an accepted one the land becomes core at once (GH-97).
+			set_local_variable = { name = bp_cb_c value = 0 }
+			province = {
+				every_location_in_province = {
+					limit = { owner ?= scope:bp_country integration_level = conquered }
+					change_local_variable = { name = bp_cb_c add = 1 }
+				}
+			}
+			set_local_variable = { name = bp_cb_h value = local_var:bp_cb_g }
+			change_local_variable = { name = bp_cb_g multiply = { value = 100 divide = { value = 100 subtract = integration_progress min = 5 } } }
+			set_local_variable = { name = bp_cb_g value = { value = local_var:bp_cb_g divide = { value = local_var:bp_cb_c min = 1 max = 5 } } }
+			if = { limit = { dominant_culture ?= { this = scope:bp_country.culture } } change_local_variable = { name = bp_cb_g multiply = 4 } }
+			else_if = { limit = { dominant_culture ?= { is_primary_or_accepted_in = scope:bp_country } } change_local_variable = { name = bp_cb_g multiply = 2 } }
+			# 2 the land of the primary and accepted cultures before any other.
+			if = {
+				limit = {
+					scope:bp_country = { exists = var:bp_cab_by_6 var:bp_cab_by_6 = 2 }
+					dominant_culture ?= { is_primary_or_accepted_in = scope:bp_country }
+				}
+				change_local_variable = { name = bp_cb_g multiply = 1000 }
+			}
+			# bp_cab_by_6 1: what is finished first. The points left in the province, half as many where the primary culture leads
+			# (GH-96); an area is as late as its last province.
+			if = {
+				limit = { scope:bp_country = { exists = var:bp_cab_by_6 var:bp_cab_by_6 = 1 } }
+				set_local_variable = { name = bp_cb_k value = 0 }
+				province = {
+					every_location_in_province = {
+						limit = { owner ?= scope:bp_country integration_level = conquered }
+						set_local_variable = { name = bp_cb_left value = { value = 100 subtract = integration_progress min = 1 } }
+						if = { limit = { dominant_culture ?= { this = scope:bp_country.culture } } change_local_variable = { name = bp_cb_left multiply = 0.5 } }
+						change_local_variable = { name = bp_cb_k add = local_var:bp_cb_left }
+					}
+				}
+				if = { limit = { local_var:bp_cb_c > 5 } change_local_variable = { name = bp_cb_k multiply = { value = 5 divide = local_var:bp_cb_c } } }
+				set_local_variable = { name = bp_cb_g value = { value = 1000 divide = { value = local_var:bp_cb_k min = 0.5 } } }
+				if = {
+					limit = { scope:bp_cb_p = { exists = var:bp_cb_vi } }
+					if = {
+						limit = { scope:bp_cb_p.var:bp_cb_vi > local_var:bp_cb_g }
+						scope:bp_cb_p = { set_variable = { name = bp_cb_vi value = local_var:bp_cb_g } }
+					}
+				}
+				else = { bp_cab_land_add = { V = bp_cb_vi LIST = bp_cb_ints } }
+			}
+			else = { bp_cab_land_add = { V = bp_cb_vi LIST = bp_cb_ints } }
+			set_local_variable = { name = bp_cb_g value = local_var:bp_cb_h }
+			province.province_capital = { save_scope_as = bp_cb_p }
+		}
+		if = {
+			limit = { bp_cab_ravaged = yes local_var:bp_cb_on_rec = 1 }
+			# bp_cab_by_5: 1 the worst damage first, whatever the place is worth.
+			if = { limit = { scope:bp_country = { exists = var:bp_cab_by_5 } } set_local_variable = { name = bp_cb_g value = 1 } }
+			set_local_variable = { name = bp_cb_g value = { value = local_var:bp_cb_g multiply = prosperity multiply = -1 } }
+			bp_cab_land_add = { V = bp_cb_vr LIST = bp_cb_recs }
+		}
+	}
+}
+
+# Scope: location, scope:bp_cb_p the capital of its province.
+bp_cab_land_add = {
+	if = {
+		limit = { scope:bp_cb_p = { NOT = { exists = var:$V$ } } }
+		scope:bp_cb_p = { set_variable = { name = $V$ value = 0 } }
+		scope:bp_country = { add_to_variable_list = { name = $LIST$ target = scope:bp_cb_p } }
+	}
+	scope:bp_cb_p = { change_variable = { name = $V$ add = local_var:bp_cb_g } }
+}
+
+bp_cab_lands_end = {
+	if = { limit = { has_variable_list = bp_cb_recs } every_in_list = { variable = bp_cb_recs if = { limit = { exists = var:bp_cb_vr } remove_variable = bp_cb_vr } } }
+	if = { limit = { has_variable_list = bp_cb_ints } every_in_list = { variable = bp_cb_ints if = { limit = { exists = var:bp_cb_vi } remove_variable = bp_cb_vi } } }
+	if = { limit = { has_variable_list = bp_cb_grows } every_in_list = { variable = bp_cb_grows if = { limit = { exists = var:bp_cb_vg } remove_variable = bp_cb_vg } } }
+	clear_variable_list = bp_cb_recs
+	clear_variable_list = bp_cb_ints
+	clear_variable_list = bp_cb_grows
+}
+
+# The same marks for the walk of a single work (bp_cab_place_<number>): bp_cb_vx, list bp_cb_spots.
+bp_cab_spots_end = {
+	if = { limit = { has_variable_list = bp_cb_spots } every_in_list = { variable = bp_cb_spots if = { limit = { exists = var:bp_cb_vx } remove_variable = bp_cb_vx } } }
+	clear_variable_list = bp_cb_spots
+}
+
+# Root: the player country. Seats for the row $ROW$ until its limit $SEATS$, the best province of $LIST$ by $V$ first.
+bp_cab_place_land = {
+	bp_cab_count = { ROW = $ROW$ }
+	while = {
+		limit = {
+			OR = { local_var:bp_cb_pos = 0 AND = { local_var:bp_cb_n < var:$SEATS$ local_var:bp_cb_n < local_var:bp_cb_cap } }
+			any_cabinet = { bp_cab_seat_open = yes }
+			has_variable_list = $LIST$
+			any_in_list = { variable = $LIST$ $CLOSED$ = no }
+		}
+		count = 20
+		change_local_variable = { name = bp_cb_n add = 1 }
+		ordered_in_list = {
+			variable = $LIST$
+			limit = { $CLOSED$ = no }
+			order_by = var:$V$
+			max = 1
+			check_range_bounds = no
+			save_scope_as = bp_cb_p
+		}
+		bp_cab_pick_seat = { ROW = $ROW$ }
+		if = {
+			limit = { local_var:bp_cb_picked = 1 }
+			scope:bp_cb_seat = {
+				# The record first: a work with a term marks it (bp_cb_keep).
+				cabinet_member = {
+					bp_cab_note = yes
+					set_variable = { name = bp_cb_prov value = scope:bp_cb_p }
+				}
+				$GIVE$ = yes
+				# What the work has to raise is first measured now, so a year later twelve months have passed.
+				cabinet_member = { save_scope_as = bp_cb_m }
+				bp_cab_seat_place = yes
+				bp_cab_check_share = yes
+			}
+			if = {
+				limit = { exists = var:bp_debug }
+				# A parameter inside a log line loses the sign before it, so the numbers go through variables.
+				scope:bp_cb_p = {
+					set_variable = { name = bp_cb_lr value = $ROW$ }
+					set_variable = { name = bp_cb_lv value = var:$V$ }
+					debug_log = "BP|cab_give|[GetDateString]|row=[THIS.Var('bp_cb_lr').GetValue]|[THIS.GetLocation.GetNameWithNoTooltip]|value=[THIS.Var('bp_cb_lv').GetValue|3]"
+					remove_variable = bp_cb_lr
+					remove_variable = bp_cb_lv
+				}
+			}
+		}
+	}
+}
+
+bp_cab_place_rec = { if = { limit = { cabinet_action:recovery_effort = { is_available_for = scope:bp_country } } bp_cab_place_land = { ROW = 5 SEATS = bp_cab_rec_seats LIST = bp_cb_recs V = bp_cb_vr CLOSED = bp_cab_rec_closed GIVE = bp_cab_give_rec } } }
+bp_cab_place_int = { if = { limit = { bp_cab_int_available = yes } bp_cab_place_land = { ROW = 6 SEATS = bp_cab_int_seats LIST = bp_cb_ints V = bp_cb_vi CLOSED = bp_cab_int_closed GIVE = bp_cab_give_int } } }
+# One seat for the jobs (the game allows one).
+bp_cab_place_urb = {
+	if = {
+		limit = {
+			cabinet_action:pop_promote_action = { is_available_for = scope:bp_country }
+			NOT = { any_cabinet = { has_cabinet_action = yes cabinet_action = cabinet_action:pop_promote_action } }
+		}
+		bp_cab_place_land = { ROW = 10 SEATS = bp_cab_urb_seats LIST = bp_cb_grows V = bp_cb_vg CLOSED = bp_cab_urb_closed GIVE = bp_cab_give_urb }
+	}
+}
+
+# The marked places first. The seats no slot has work for (bp_cb_pass 3) go to the provinces with the most tax base under
+# control, unless the player wants the marked ones alone (bp_cab_by_11).
+bp_cab_place_dev = {
+	if = {
+		limit = { cabinet_action:develop_province = { is_available_for = scope:bp_country } }
+		bp_cab_place_land = { ROW = 11 SEATS = bp_cab_dev_seats LIST = bp_cb_grows V = bp_cb_vg CLOSED = bp_cab_dev_closed GIVE = bp_cab_give_dev }
+		# With the marked places the seats may be more than the player allows: those at places nobody marked end.
+		if = {
+			limit = { local_var:bp_cb_pass < 3 local_var:bp_cb_pos > 0 }
+			set_local_variable = { name = bp_cb_n value = 0 }
+			every_cabinet = {
+				limit = { exists = cabinet_member cabinet_member = { exists = var:bp_cb_row var:bp_cb_row = 11 exists = var:bp_cb_slot var:bp_cb_slot > 0 } }
+				change_local_variable = { name = bp_cb_n add = 1 }
+			}
+			while = {
+				limit = {
+					local_var:bp_cb_n > var:bp_cab_dev_seats
+					any_cabinet = { exists = cabinet_member cabinet_member = { bp_cab_loose_dev = yes } }
+				}
+				count = 12
+				change_local_variable = { name = bp_cb_n add = -1 }
+				ordered_cabinet = {
+					limit = { exists = cabinet_member cabinet_member = { bp_cab_loose_dev = yes } }
+					order_by = { value = 0 subtract = cabinet_member.var:bp_cb_age }
+					max = 1
+					check_range_bounds = no
+					stop_cabinet_action = {}
+					cabinet_member = { bp_cab_forget = yes }
+				}
+			}
+		}
+		if = {
+			limit = {
+				NOT = { exists = var:bp_cab_by_11 }
+				OR = { local_var:bp_cb_pass = 3 local_var:bp_cb_pos = 0 }
+				any_cabinet = { bp_cab_seat_open = yes }
+			}
+			every_owned_location = {
+				limit = { bp_cab_can_develop = yes }
+				save_scope_as = bp_cb_l
+				province.province_capital = { save_scope_as = bp_cb_p }
+				set_local_variable = { name = bp_cb_g value = { value = location_potential_tax_base multiply = local_control min = 0 add = 0.01 } }
+				bp_cab_land_add = { V = bp_cb_vx LIST = bp_cb_spots }
+			}
+			bp_cab_place_land = { ROW = 11 SEATS = bp_cab_dev_seats LIST = bp_cb_spots V = bp_cb_vx CLOSED = bp_cab_dev_closed GIVE = bp_cab_give_dev }
+			bp_cab_spots_end = yes
+		}
+	}
+}
+# Scope: cabinet, scope:bp_cb_p the capital of the province.
+bp_cab_give_urb = { set_cabinet_action = { type = cabinet_action:pop_promote_action target = scope:bp_cb_p.province } }
+bp_cab_give_dev = { set_cabinet_action = { type = cabinet_action:develop_province target = scope:bp_cb_p.province } }
+bp_cab_give_rec = { set_cabinet_action = { type = cabinet_action:recovery_effort target = scope:bp_cb_p.province } }
+bp_cab_give_int = {
+	if = {
+		limit = { scope:bp_country = { bp_cab_by_area = yes } }
+		set_cabinet_action = { type = cabinet_action:integrate_area target = scope:bp_cb_p.area }
+	}
+	else = { set_cabinet_action = { type = cabinet_action:integrate_province target = scope:bp_cb_p.province } }
+}
+
+# Root: the player country. Every own province gets bp_cb_v: the potential tax base of its locations x how much higher
+# their control is in twelve months with the seat than without it. The same sum for a province with a seat (its highest
+# control already holds the seat's part) says what taking the seat away would cost, so the two compare. A seat adds
+# 0.10 to the highest control and 0.01 a month (the inspectors 0.12 and 0.012) x bp_cab_mult (default 1.5; GN-136); above
+# the highest control it falls by 0.005 a month (GN-113). So a province at its top holds its seat with 0.06, and one
+# without a seat asks with up to 0.15: the seats make rounds, as control rises three times as fast as it falls. That is with
+# bp_cab_ctl_hold; without it only the rise to the location's own highest control counts, which stays without the seat. Marked places to grow count 1.5 times (as for bailiffs).
+bp_cab_provinces = {
+	clear_variable_list = bp_cb_provs
+	set_local_variable = { name = bp_cb_lift_c value = 0 }
+	set_local_variable = { name = bp_cb_lift_r value = 0 }
+	if = { limit = { bp_cab_wants_56 = yes } set_local_variable = { name = bp_cb_lift_c value = 1 } }
+	if = { limit = { bp_cab_wants_57 = yes } set_local_variable = { name = bp_cb_lift_r value = 1 } }
+	set_local_variable = { name = bp_cb_max value = { value = 0.10 multiply = var:bp_cab_mult } }
+	if = { limit = { exists = var:bp_cab_kind var:bp_cab_kind = 2 } set_local_variable = { name = bp_cb_max value = { value = 0.12 multiply = var:bp_cab_mult } } }
+	set_local_variable = { name = bp_cb_s value = { value = local_var:bp_cb_max multiply = 1.2 } }
+	every_cabinet = {
+		limit = { exists = cabinet_member cabinet_member = { exists = var:bp_cb_prov var:bp_cb_row = 3 } }
+		cabinet_member = { save_scope_as = bp_cb_m }
+		scope:bp_cb_m.var:bp_cb_prov = { set_variable = { name = bp_cb_held value = 1 } }
+	}
+	every_owned_location = {
+		limit = {
+			exists = province
+			exists = province.province_capital
+			location_potential_tax_base > 0
+			NOT = { bp_loc_off = yes }
+		}
+		save_scope_as = bp_cb_l
+		province.province_capital = { save_scope_as = bp_cb_p }
+		set_local_variable = { name = bp_cb_m1 value = max_control }
+		set_local_variable = { name = bp_cb_m0 value = max_control }
+		if = {
+			# The same number that ends the work.
+			limit = { scope:bp_cb_p = { exists = var:bp_cb_held } }
+			set_local_variable = { name = bp_cb_m0 value = bp_cab_ctl_own }
+		}
+		else = {
+			change_local_variable = { name = bp_cb_m1 add = local_var:bp_cb_max }
+			if = { limit = { local_var:bp_cb_m1 > 1 } set_local_variable = { name = bp_cb_m1 value = 1 } }
+		}
+		# Only what stays without the seat counts, unless the player wants the seat to stay at the top.
+		if = { limit = { scope:bp_country = { NOT = { bp_cab_ctl_holds = yes } } } set_local_variable = { name = bp_cb_m1 value = local_var:bp_cb_m0 } }
+		# The month's own rise (GN-34), twelve times, without the part of a seat that is there now.
+		set_local_variable = { name = bp_cb_r value = { value = modifier:local_monthly_control add = scope:bp_country.modifier:global_monthly_control multiply = 12 } }
+		# That part is twelve times a tenth of what the seat adds to the highest control (GN-137). With the usual number in
+		# its place a weaker member's seat read as a place where control falls, and moved on early (#348).
+		if = {
+			limit = { scope:bp_cb_p = { exists = var:bp_cb_held exists = var:bp_cb_adds } }
+			change_local_variable = { name = bp_cb_r subtract = { value = scope:bp_cb_p.var:bp_cb_adds multiply = 1.2 } }
+		}
+		else_if = { limit = { scope:bp_cb_p = { exists = var:bp_cb_held } } change_local_variable = { name = bp_cb_r subtract = local_var:bp_cb_s } }
+		# Control that falls even with a seat ends the work at once (bp_cab_ctl_rises), so none begins there (#317): counted for
+		# somebody without any ability, or it would begin and end every month (#325).
+		set_local_variable = { name = bp_cb_up value = { value = local_var:bp_cb_r add = 0.12 } }
+		if = { limit = { local_var:bp_cb_r < 0 } set_local_variable = { name = bp_cb_r value = 0 } }
+		set_local_variable = { name = bp_cb_with value = { value = local_control add = local_var:bp_cb_r add = local_var:bp_cb_s } }
+		if = { limit = { local_var:bp_cb_with > local_var:bp_cb_m1 } set_local_variable = { name = bp_cb_with value = local_var:bp_cb_m1 } }
+		if = {
+			limit = { local_control > local_var:bp_cb_m0 }
+			set_local_variable = { name = bp_cb_wo value = { value = local_control subtract = 0.06 } }
+			if = { limit = { local_var:bp_cb_wo < local_var:bp_cb_m0 } set_local_variable = { name = bp_cb_wo value = local_var:bp_cb_m0 } }
+		}
+		else = {
+			set_local_variable = { name = bp_cb_wo value = { value = local_control add = local_var:bp_cb_r } }
+			if = { limit = { local_var:bp_cb_wo > local_var:bp_cb_m0 } set_local_variable = { name = bp_cb_wo value = local_var:bp_cb_m0 } }
+		}
+		set_local_variable = { name = bp_cb_g value = { value = local_var:bp_cb_with subtract = local_var:bp_cb_wo min = 0 multiply = location_potential_tax_base } }
+		if = { limit = { local_var:bp_cb_up <= 0 scope:bp_country = { NOT = { bp_cab_ctl_holds = yes } } } set_local_variable = { name = bp_cb_g value = 0 } }
+		# bp_cab_by_3: 1 the places to grow before any other.
+		if = { limit = { bp_cab_grow_active = yes scope:bp_country = { exists = var:bp_cab_by_3 } } change_local_variable = { name = bp_cb_g multiply = 1000 } }
+		else_if = { limit = { bp_cab_grow_active = yes } change_local_variable = { name = bp_cb_g multiply = 1.5 } }
+		# A place to assimilate or to convert is only taken from bp_cab_reach of control on, so control comes first there.
+		if = {
+			limit = {
+				local_control < scope:bp_country.var:bp_cab_reach
+				OR = {
+					AND = { local_var:bp_cb_lift_c = 1 NOT = { integration_level = conquered } bp_cab_culture_left = { INTO = scope:bp_cb_into } }
+					AND = { local_var:bp_cb_lift_r = 1 population > 0 "religion_percentage(scope:bp_cb_creed)" < scope:bp_country.var:bp_cab_cnv_stop }
+				}
+			}
+			change_local_variable = { name = bp_cb_g multiply = 1.5 }
+		}
+		if = {
+			limit = { scope:bp_cb_p = { NOT = { exists = var:bp_cb_v } } }
+			scope:bp_cb_p = { set_variable = { name = bp_cb_v value = 0 } }
+			scope:bp_country = { add_to_variable_list = { name = bp_cb_provs target = scope:bp_cb_p } }
+		}
+		scope:bp_cb_p = { change_variable = { name = bp_cb_v add = local_var:bp_cb_g } }
+	}
+	# Not for a new seat: one that is held, one the player's own seat works on (province or area), and one the game
+	# does not offer (average control at bp_rule_control_line or more).
+	if = {
+		limit = { has_variable_list = bp_cb_provs }
+		every_in_list = {
+			variable = bp_cb_provs
+			if = { limit = { bp_cab_province_closed = yes } set_variable = { name = bp_cb_no value = 1 } }
+		}
+	}
+}
+
+# Root: the player country. The marks of bp_cab_provinces go.
+bp_cab_provinces_end = {
+	if = {
+		limit = { has_variable_list = bp_cb_provs }
+		every_in_list = {
+			variable = bp_cb_provs
+			if = { limit = { exists = var:bp_cb_v } remove_variable = bp_cb_v }
+			if = { limit = { exists = var:bp_cb_no } remove_variable = bp_cb_no }
+			if = { limit = { exists = var:bp_cb_held } remove_variable = bp_cb_held }
+		}
+	}
+	every_cabinet = {
+		limit = { exists = cabinet_member cabinet_member = { exists = var:bp_cb_prov } }
+		cabinet_member = { save_scope_as = bp_cb_m }
+		scope:bp_cb_m.var:bp_cb_prov = { if = { limit = { exists = var:bp_cb_held } remove_variable = bp_cb_held } }
+	}
+	clear_variable_list = bp_cb_provs
+}
+
+# Root: the player country, once a month. A province a seat left before it was done (bp_cb_wip) has come to its highest control by
+# itself: from now on it counts as any other (#325).
+bp_cab_wip_over = {
+	every_owned_location = {
+		limit = { exists = var:bp_cb_wip exists = province province = { bp_cab_ctl_room <= 0 } }
+		remove_variable = bp_cb_wip
+	}
+}
+
+# Scope: cabinet, scope:bp_cb_p the province's capital location. Gives the country's control action and remembers it.
+bp_cab_give_province = {
+	# What it was without the seat, and that the place is not done yet: it goes on later when a higher work takes the seat (#317).
+	scope:bp_cb_p = { set_variable = { name = bp_cb_wip value = 1 years = 10 } }
+	scope:bp_cb_p.province = {
+		every_location_in_province = {
+			limit = { owner ?= scope:bp_country }
+			set_variable = { name = bp_cb_top value = max_control years = 10 }
+		}
+	}
+	if = {
+		limit = { scope:bp_country = { exists = var:bp_cab_kind var:bp_cab_kind = 2 } }
+		set_cabinet_action = { type = cabinet_action:send_secret_royal_inspectors target = scope:bp_cb_p.province }
+	}
+	else_if = {
+		limit = { scope:bp_country = { exists = var:bp_cab_kind var:bp_cab_kind = 3 } }
+		set_cabinet_action = { type = cabinet_action:noblesse_oblige_cabinet_action selected_province = scope:bp_cb_p.province }
+	}
+	else = { set_cabinet_action = { type = cabinet_action:increase_control_province selected_province = scope:bp_cb_p.province } }
+	cabinet_member = {
+		bp_cab_note = yes
+		set_variable = { name = bp_cb_prov value = scope:bp_cb_p }
+	}
+	# The number of the first month, for bp_cab_ctl_adds: whoever sits here a month from now, it was this member's (review 54).
+	bp_cab_ctl_skill = yes
+	scope:bp_cb_p = { set_variable = { name = bp_cb_adds_was value = local_var:bp_cb_c days = 40 } }
+	scope:bp_cb_p = { set_variable = { name = bp_cb_no value = 1 } }
+	if = {
+		limit = { scope:bp_country = { exists = var:bp_debug } }
+		scope:bp_cb_p = { debug_log = "BP|cab_give|[GetDateString]|control|[THIS.GetLocation.GetNameWithNoTooltip]|value=[THIS.Var('bp_cb_v').GetValue|3]" }
+	}
+}
+
+bp_cab_place_ctl = {
+	# Nothing to give and nothing to move: the walk over the locations is left out.
+	if = {
+		limit = { var:bp_cab_kind > 0 any_cabinet = { OR = { bp_cab_seat_open = yes bp_cab_seat_may_move = yes } } }
+		bp_cab_place_ctl_do = yes
+	}
+}
+
+bp_cab_place_ctl_do = {
+	if = { limit = { bp_cab_control_free = yes any_cabinet = { bp_cab_seat_open = yes } } bp_cab_make_way_3 = yes }
+	bp_cab_provinces = yes
+	# One seat for the country, whoever gave it, as in the game's window (GH-127, #301).
+	if = {
+		limit = {
+			bp_cab_control_free = yes
+			any_cabinet = { bp_cab_seat_open = yes }
+			bp_cab_province_waits = yes
+		}
+		bp_cab_best_province = yes
+		bp_cab_pick_seat = { ROW = 3 }
+		if = {
+			limit = { local_var:bp_cb_picked = 1 }
+			scope:bp_cb_seat = { bp_cab_give_province = yes }
+		}
+	}
+	# The seat moves after six months, when the best other province is worth 1.5 times as much.
+	else_if = {
+		limit = { bp_cab_province_waits = yes any_cabinet = { bp_cab_seat_may_move = yes } }
+		bp_cab_best_province = yes
+		set_local_variable = { name = bp_cb_best value = { value = scope:bp_cb_p.var:bp_cb_v divide = 1.5 } }
+		random_cabinet = {
+			limit = { bp_cab_seat_may_move = yes }
+			cabinet_member = { save_scope_as = bp_cb_m }
+			set_local_variable = { name = bp_cb_sv value = 0 }
+			if = {
+				limit = { scope:bp_cb_m.var:bp_cb_prov = { exists = var:bp_cb_v } }
+				scope:bp_cb_m.var:bp_cb_prov = { set_local_variable = { name = bp_cb_sv value = var:bp_cb_v } }
+			}
+			if = {
+				limit = { local_var:bp_cb_sv < local_var:bp_cb_best }
+				if = {
+					limit = { scope:bp_country = { exists = var:bp_debug } }
+					cabinet_member = { debug_log = "BP|cab_move|[GetDateString]|age=[THIS.Var('bp_cb_age').GetValue]" }
+				}
+				bp_cab_give_province = yes
+			}
+		}
+	}
+	bp_cab_provinces_end = yes
+}
+
+# Root: the player country. The best province open to a new seat, as scope:bp_cb_p.
+bp_cab_best_province = {
+	ordered_in_list = {
+		variable = bp_cb_provs
+		limit = { NOT = { exists = var:bp_cb_no } var:bp_cb_v > 0 }
+		order_by = var:bp_cb_v
+		max = 1
+		check_range_bounds = no
+		save_scope_as = bp_cb_p
+	}
+}
+
+# Root: the player country. merge_culture_group (ten years): a group of the country's culture that is not merged yet and
+# of which a quarter lives here (the game's own condition).
+bp_cab_place_group = {
+	set_local_variable = { name = bp_cb_found value = 0 }
+	if = {
+		limit = {
+			cabinet_action:merge_culture_group = { is_available_for = scope:bp_country }
+			any_cabinet = { bp_cab_seat_open = yes }
+			NOT = { any_cabinet = { has_cabinet_action = yes cabinet_action = cabinet_action:merge_culture_group } }
+		}
+		culture = {
+			every_culture_group = {
+				limit = { is_already_merged = no }
+				save_scope_as = bp_cb_x
+				scope:bp_country = {
+					if = {
+						limit = {
+							local_var:bp_cb_found = 0
+							culture_group_population_in_country = { culture_group = scope:bp_cb_x value >= { value = "world_culture_group_population(scope:bp_cb_x)" multiply = 0.25 } }
+						}
+						set_local_variable = { name = bp_cb_found value = 1 }
+						scope:bp_cb_x = { save_scope_as = bp_cb_e }
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { local_var:bp_cb_found = 1 }
+		bp_cab_pick_seat = { ROW = 46 }
+		if = {
+			limit = { local_var:bp_cb_picked = 1 }
+			scope:bp_cb_seat = {
+				set_cabinet_action = { type = cabinet_action:merge_culture_group target = scope:bp_cb_e }
+				cabinet_member = {
+					bp_cab_note = yes
+					set_variable = { name = bp_cb_target value = scope:bp_cb_e }
+					set_variable = { name = bp_cb_keep value = 1 }
+				}
+			}
+		}
+	}
+}
+
+# Root: the player country. rebel_crackdown: the rebels nearest to their rising that no seat works on.
+bp_cab_place_rebels = {
+	bp_cab_count = { ROW = 61 }
+	while = {
+		limit = {
+			OR = { local_var:bp_cb_pos = 0 AND = { local_var:bp_cb_n < var:bp_cab_seats_61 local_var:bp_cb_n < local_var:bp_cb_cap } }
+			cabinet_action:rebel_crackdown = { is_available_for = scope:bp_country }
+			any_cabinet = { bp_cab_seat_open = yes }
+			any_rebel = { OR = { bp_cab_rebel_due = yes AND = { local_var:bp_cb_pos = 0 rebel_progress >= scope:bp_country.var:bp_cab_reb_start bp_cab_rebels_free = yes } } }
+		}
+		count = 12
+		change_local_variable = { name = bp_cb_n add = 1 }
+		ordered_rebel = {
+			limit = { OR = { bp_cab_rebel_due = yes AND = { local_var:bp_cb_pos = 0 rebel_progress >= scope:bp_country.var:bp_cab_reb_start bp_cab_rebels_free = yes } } }
+			order_by = rebel_progress
+			max = 1
+			check_range_bounds = no
+			save_scope_as = bp_cb_e
+		}
+		bp_cab_pick_seat = { ROW = 61 }
+		if = {
+			limit = { local_var:bp_cb_picked = 1 }
+			scope:bp_cb_seat = {
+				set_cabinet_action = { type = cabinet_action:rebel_crackdown target = scope:bp_cb_e }
+				cabinet_member = { bp_cab_note = yes set_variable = { name = bp_cb_target value = scope:bp_cb_e } save_scope_as = bp_cb_m }
+				bp_cab_check_share = yes
+			}
+		}
+	}
+}
+
+# Root: the player country, before the seats are given out. Rebels without a seat that are ten points nearer to their rising
+# than those a seat works on take over one seat, the one with the least to do, when no other seat is there for them (#324).
+bp_cab_rebels_swap = {
+	bp_cab_count = { ROW = 61 }
+	if = {
+		limit = {
+			local_var:bp_cb_n > 0
+			any_rebel = { bp_cab_rebel_due = yes }
+			OR = { local_var:bp_cb_n >= var:bp_cab_seats_61 NOT = { any_cabinet = { bp_cab_seat_idle = yes } } }
+		}
+		ordered_rebel = {
+			limit = { bp_cab_rebel_due = yes }
+			order_by = rebel_progress
+			max = 1
+			check_range_bounds = no
+			save_scope_as = bp_cb_e
+		}
+		ordered_cabinet = {
+			limit = {
+				exists = cabinet_member
+				cabinet_member = {
+					exists = var:bp_cb_row
+					var:bp_cb_row = 61
+					exists = var:bp_cb_slot
+					var:bp_cb_slot > 0
+					exists = var:bp_cb_target
+					var:bp_cb_target = { rebel_progress <= { value = scope:bp_cb_e.rebel_progress subtract = 0.1 } }
+				}
+			}
+			order_by = { value = 0 subtract = cabinet_member.var:bp_cb_target.rebel_progress }
+			max = 1
+			check_range_bounds = no
+			set_local_variable = { name = bp_cb_was value = cabinet_member.var:bp_cb_slot }
+			set_local_variable = { name = bp_cb_job value = 61 }
+			set_cabinet_action = { type = cabinet_action:rebel_crackdown target = scope:bp_cb_e }
+			cabinet_member = {
+				bp_cab_note = yes
+				set_variable = { name = bp_cb_slot value = local_var:bp_cb_was }
+				set_variable = { name = bp_cb_target value = scope:bp_cb_e }
+				save_scope_as = bp_cb_m
+			}
+			bp_cab_check_share = yes
+		}
+	}
+}
+
+# Root: the player country. The provinces people can be sent from (bp_cb_vx, list bp_cb_spots): how many more live there
+# than the land holds. The game ends such a work when a location of the province falls below 1 (thousand).
+bp_cab_crowded = {
+	every_province = {
+		limit = {
+			exists = province_capital
+			NOT = { bp_cab_keeps_people = yes }
+			NOT = { any_location_in_province = { population < $LOW$ } }
+			population > 1.5
+		}
+		province_capital = { save_scope_as = bp_cb_p }
+		set_local_variable = { name = bp_cb_g value = { value = 0 every_location_in_province = { add = { value = population subtract = location_max_population } } } }
+		# Where nobody is too many, after all the crowded ones: the most people first (below 0, no province has 100 million).
+		if = { limit = { local_var:bp_cb_g <= 0 } set_local_variable = { name = bp_cb_g value = { value = population subtract = 100000 } } }
+		scope:bp_cb_p = { set_variable = { name = bp_cb_vx value = local_var:bp_cb_g } }
+		scope:bp_country = { add_to_variable_list = { name = bp_cb_spots target = scope:bp_cb_p } }
+	}
+}
+
+# Root: the player country. direct_domestic_migration: from the most crowded province to the one with the most room.
+bp_cab_place_inland = {
+	if = {
+		limit = {
+			cabinet_action:direct_domestic_migration = { is_available_for = scope:bp_country }
+			any_cabinet = { bp_cab_seat_open = yes }
+			NOT = { any_cabinet = { has_cabinet_action = yes cabinet_action = cabinet_action:direct_domestic_migration } }
+		}
+		bp_cab_crowded = { LOW = 1.5 }
+		if = {
+			limit = {
+				has_variable_list = bp_cb_spots
+				any_in_list = { variable = bp_cb_spots var:bp_cb_vx > 0 }
+				any_owned_location = { bp_cab_has_room = yes }
+			}
+			ordered_in_list = {
+				variable = bp_cb_spots
+				limit = { var:bp_cb_vx > 0 }
+				order_by = var:bp_cb_vx
+				max = 1
+				check_range_bounds = no
+				save_scope_as = bp_cb_p
+			}
+			# The province with the most room as a whole; a place to grow counts 1.5 times.
+			# Room for a thousand at least, or the work would end as soon as it began.
+			set_local_variable = { name = bp_cb_found value = 0 }
+			set_local_variable = { name = bp_cb_best value = 1 }
+			every_province = {
+				limit = { NOT = { this = scope:bp_cb_p.province } any_location_in_province = { bp_cab_has_room = yes } }
+				set_local_variable = { name = bp_cb_g value = { value = 0 every_location_in_province = { add = { value = location_max_population subtract = population } } } }
+				if = { limit = { any_location_in_province = { bp_cab_grow_active = yes } } change_local_variable = { name = bp_cb_g multiply = 1.5 } }
+				if = {
+					limit = { local_var:bp_cb_g > local_var:bp_cb_best }
+					save_scope_as = bp_cb_e
+					set_local_variable = { name = bp_cb_best value = local_var:bp_cb_g }
+					set_local_variable = { name = bp_cb_found value = 1 }
+				}
+			}
+			if = {
+				limit = { local_var:bp_cb_found = 1 }
+				bp_cab_pick_seat = { ROW = 31 }
+				if = {
+					limit = { local_var:bp_cb_picked = 1 }
+					scope:bp_cb_seat = {
+						set_cabinet_action = { type = cabinet_action:direct_domestic_migration source = scope:bp_cb_p.province destination = scope:bp_cb_e }
+						cabinet_member = { bp_cab_note = yes set_variable = { name = bp_cb_target value = scope:bp_cb_e } bp_cab_note_from = yes }
+					}
+				}
+			}
+		}
+		bp_cab_spots_end = yes
+	}
+}
+
+# Root: the player country. send_people_to_colonial_charter: the charters no seat sends people to, the most valuable first.
+bp_cab_place_charter = {
+	if = {
+		limit = {
+			cabinet_action:send_people_to_colonial_charter = { is_available_for = scope:bp_country }
+			any_cabinet = { bp_cab_seat_open = yes }
+			any_colonial_charter = { bp_cab_charter_free = yes }
+		}
+		bp_cab_count = { ROW = 64 }
+		bp_cab_crowded = { LOW = 1.5 }
+		while = {
+			limit = {
+				OR = { local_var:bp_cb_pos = 0 AND = { local_var:bp_cb_n < var:bp_cab_seats_64 local_var:bp_cb_n < local_var:bp_cb_cap } }
+				any_cabinet = { bp_cab_seat_open = yes }
+				any_colonial_charter = { bp_cab_charter_free = yes }
+				has_variable_list = bp_cb_spots
+				any_in_list = { variable = bp_cb_spots bp_cab_no_charter_here = yes }
+			}
+			count = 12
+			change_local_variable = { name = bp_cb_n add = 1 }
+			ordered_colonial_charter = {
+				limit = { bp_cab_charter_free = yes }
+				order_by = colonial_charter_value
+				max = 1
+				check_range_bounds = no
+				save_scope_as = bp_cb_e
+			}
+			ordered_in_list = {
+				variable = bp_cb_spots
+				limit = { bp_cab_no_charter_here = yes }
+				order_by = var:bp_cb_vx
+				max = 1
+				check_range_bounds = no
+				save_scope_as = bp_cb_p
+			}
+			bp_cab_pick_seat = { ROW = 64 }
+			if = {
+				limit = { local_var:bp_cb_picked = 1 }
+				scope:bp_cb_seat = {
+					set_cabinet_action = { type = cabinet_action:send_people_to_colonial_charter target = scope:bp_cb_p.province target_1 = scope:bp_cb_e }
+					cabinet_member = { bp_cab_note = yes set_variable = { name = bp_cb_target value = scope:bp_cb_e } bp_cab_note_from = yes }
+				}
+			}
+		}
+		bp_cab_spots_end = yes
+	}
+}
+
+# Root: the player country. send_people_to_the_colonies: to the province of a colonial nation with the fewest people (the
+# game asks that fewer live there than where they come from).
+bp_cab_place_colony = {
+	if = {
+		limit = {
+			cabinet_action:send_people_to_the_colonies = { is_available_for = scope:bp_country }
+			any_cabinet = { bp_cab_seat_open = yes }
+		}
+		bp_cab_count = { ROW = 65 }
+		bp_cab_crowded = { LOW = 1.5 }
+		set_local_variable = { name = bp_cb_go value = 1 }
+		while = {
+			limit = {
+				local_var:bp_cb_go = 1
+				OR = { local_var:bp_cb_pos = 0 AND = { local_var:bp_cb_n < var:bp_cab_seats_65 local_var:bp_cb_n < local_var:bp_cb_cap } }
+				any_cabinet = { bp_cab_seat_open = yes }
+				has_variable_list = bp_cb_spots
+			}
+			count = 12
+			set_local_variable = { name = bp_cb_go value = 0 }
+			# The emptiest free province of the colonies, then the most crowded of ours with more people (the game's condition).
+			set_local_variable = { name = bp_cb_found value = 0 }
+			set_local_variable = { name = bp_cb_best value = 1000000 }
+			every_subject = {
+				limit = { is_subject_type = colonial_nation }
+				save_scope_as = bp_cb_sub
+				every_province = {
+					limit = { bp_cab_colony_free = yes population < local_var:bp_cb_best }
+					save_scope_as = bp_cb_e
+					scope:bp_cb_sub = { save_scope_as = bp_cb_x }
+					set_local_variable = { name = bp_cb_best value = population }
+					set_local_variable = { name = bp_cb_found value = 1 }
+				}
+			}
+			if = {
+				limit = {
+					local_var:bp_cb_found = 1
+					any_in_list = { variable = bp_cb_spots province = { population > local_var:bp_cb_best } }
+				}
+				ordered_in_list = {
+					variable = bp_cb_spots
+					limit = { province = { population > local_var:bp_cb_best } }
+					order_by = var:bp_cb_vx
+					max = 1
+					check_range_bounds = no
+					save_scope_as = bp_cb_p
+				}
+				bp_cab_pick_seat = { ROW = 65 }
+				if = {
+					limit = { local_var:bp_cb_picked = 1 }
+					change_local_variable = { name = bp_cb_n add = 1 }
+					set_local_variable = { name = bp_cb_go value = 1 }
+					scope:bp_cb_seat = {
+						set_cabinet_action = { type = cabinet_action:send_people_to_the_colonies target = scope:bp_cb_p.province target_1 = scope:bp_cb_x target_2 = scope:bp_cb_e }
+						cabinet_member = { bp_cab_note = yes set_variable = { name = bp_cb_target value = scope:bp_cb_e } bp_cab_note_from = yes }
+					}
+				}
+			}
+		}
+		bp_cab_spots_end = yes
+	}
+}
+
+# Root: the player country. settle_the_frontier (ten years): land without an owner next to the country, people from the most
+# crowded province at that border, led by the least able courtier (the character is bound to it).
+bp_cab_place_frontier = {
+	if = {
+		limit = {
+			cabinet_action:settle_the_frontier = { is_available_for = scope:bp_country }
+			any_cabinet = { bp_cab_seat_open = yes }
+			NOT = { any_cabinet = { has_cabinet_action = yes cabinet_action = cabinet_action:settle_the_frontier } }
+			any_character = { bp_cab_may_settle = yes }
+			any_owned_location = { bp_cab_at_frontier = yes }
+		}
+		# No floor for a single location: a small one does not end this work (GH-34).
+		bp_cab_crowded = { LOW = 0 }
+		set_local_variable = { name = bp_cb_found value = 0 }
+		if = {
+			limit = {
+				has_variable_list = bp_cb_spots
+				any_in_list = { variable = bp_cb_spots province = { any_location_in_province = { owner ?= scope:bp_country bp_cab_at_frontier = yes } } }
+			}
+			ordered_in_list = {
+				variable = bp_cb_spots
+				limit = { province = { any_location_in_province = { owner ?= scope:bp_country bp_cab_at_frontier = yes } } }
+				order_by = var:bp_cb_vx
+				max = 1
+				check_range_bounds = no
+				save_scope_as = bp_cb_p
+			}
+			scope:bp_cb_p.province = {
+				random_location_in_province = {
+					limit = { owner ?= scope:bp_country bp_cab_at_frontier = yes }
+					random_neighbor_location = {
+						limit = { bp_cab_unowned_land = yes }
+						province_definition = { save_scope_as = bp_cb_e }
+						set_local_variable = { name = bp_cb_found value = 1 }
+					}
+				}
+			}
+			ordered_character = {
+				limit = { bp_cab_may_settle = yes }
+				# The ten years are lost when the leader dies; the abilities do nothing here (GH-34).
+				order_by = { value = 0 subtract = age_in_years }
+				max = 1
+				check_range_bounds = no
+				save_scope_as = bp_cb_who
+			}
+		}
+		set_local_variable = { name = bp_cb_picked value = 0 }
+		if = {
+			limit = { local_var:bp_cb_found = 1 exists = scope:bp_cb_who }
+			# bp_cb_leads: a free seat is not filled with the courtier who leads the settlers.
+			scope:bp_cb_who = { set_variable = { name = bp_cb_leads value = 1 } }
+			bp_cab_pick_seat = { ROW = 66 }
+			scope:bp_cb_who = { remove_variable = bp_cb_leads }
+		}
+		if = {
+			limit = { local_var:bp_cb_picked = 1 scope:bp_cb_who = { bp_cab_may_settle = yes } }
+			scope:bp_cb_seat = {
+				set_cabinet_action = { type = cabinet_action:settle_the_frontier target = scope:bp_cb_e source = scope:bp_cb_p.province recipient = scope:bp_cb_who }
+				cabinet_member = {
+					bp_cab_note = yes
+					set_variable = { name = bp_cb_target value = scope:bp_cb_e }
+					set_variable = { name = bp_cb_keep value = 1 }
+					bp_cab_note_from = yes
+				}
+			}
+		}
+		bp_cab_spots_end = yes
+	}
+}
+
+# Root: the player country. Shut for the work that asks: every seat but number $N$; every seat the player keeps or that has
+# one work.
+bp_cab_shut_but = {
+	set_local_variable = { name = bp_cb_i value = 0 }
+	every_cabinet = {
+		change_local_variable = { name = bp_cb_i add = 1 }
+		if = {
+			limit = { local_var:bp_cb_i = $N$ }
+			if = { limit = { is_in_list = bp_cb_shut } remove_from_list = bp_cb_shut }
+		}
+		else_if = { limit = { NOT = { is_in_list = bp_cb_shut } } add_to_list = bp_cb_shut }
+	}
+}
+bp_cab_shut_kept = {
+	every_cabinet = {
+		if = {
+			limit = { OR = { is_in_list = bp_cb_hand is_in_list = bp_cb_only } }
+			if = { limit = { NOT = { is_in_list = bp_cb_shut } } add_to_list = bp_cb_shut }
+		}
+		else_if = { limit = { is_in_list = bp_cb_shut } remove_from_list = bp_cb_shut }
+	}
+}
+
+# Root: the player country. Also called when a setting changes: what the window says of the slots and the seats.
+# In a console preview even the counts below may not exist yet (GS-74). Check before comparing.
+bp_cab_status = {
+	save_scope_as = bp_country
+	bp_cab_targets = yes
+	bp_cab_rows = yes
+	# The records are compared with what the seats do now, before they are shown or kept (review 14).
+	set_local_variable = { name = bp_cb_pos value = 99 }
+	bp_cab_seat_lists = yes
+	bp_cab_old_areas = yes
+	bp_cab_seat_resume = yes
+	set_variable = { name = bp_cab_mine value = 0 }
+	set_variable = { name = bp_cab_empty value = 0 }
+	every_cabinet = {
+		limit = { exists = cabinet_member }
+		if = { limit = { exists = cabinet_member.var:bp_cb_row } scope:bp_country = { change_variable = { name = bp_cab_mine add = 1 } } }
+		if = { limit = { has_cabinet_action = no } scope:bp_country = { change_variable = { name = bp_cab_empty add = 1 } } }
+	}
+	bp_cab_slot_states = yes
+	bp_cab_seat_states = yes
+	bp_cab_seat_save = yes
+	set_variable = { name = bp_cab_ls value = stability }
+	set_variable = { name = bp_cab_li value = inflation }
+	set_variable = { name = bp_cab_lp value = government_power }
+	set_variable = { name = bp_cab_lw value = war_exhaustion }
+	if = {
+		limit = { exists = var:bp_debug }
+		debug_log = "BP|cab|[GetDateString]|seats=[THIS.Var('bp_cab_seats').GetValue]|mine=[THIS.Var('bp_cab_mine').GetValue]|empty=[THIS.Var('bp_cab_empty').GetValue]|power=[THIS.Var('bp_cab_lp').GetValue|2]|exhaustion=[THIS.Var('bp_cab_lw').GetValue|2]|stability=[THIS.Var('bp_cab_ls').GetValue|2]|inflation=[THIS.Var('bp_cab_li').GetValue|4]"
+		debug_log = "BP|cab_slots|[GetDateString]|1=[THIS.Var('bp_cab_r1').GetValue]:[THIS.Var('bp_cab_t1').GetValue]:[THIS.Var('bp_cab_k1').GetValue]|2=[THIS.Var('bp_cab_r2').GetValue]:[THIS.Var('bp_cab_t2').GetValue]:[THIS.Var('bp_cab_k2').GetValue]|3=[THIS.Var('bp_cab_r3').GetValue]:[THIS.Var('bp_cab_t3').GetValue]:[THIS.Var('bp_cab_k3').GetValue]|4=[THIS.Var('bp_cab_r4').GetValue]:[THIS.Var('bp_cab_t4').GetValue]:[THIS.Var('bp_cab_k4').GetValue]|5=[THIS.Var('bp_cab_r5').GetValue]:[THIS.Var('bp_cab_t5').GetValue]:[THIS.Var('bp_cab_k5').GetValue]|6=[THIS.Var('bp_cab_r6').GetValue]:[THIS.Var('bp_cab_t6').GetValue]:[THIS.Var('bp_cab_k6').GetValue]|7=[THIS.Var('bp_cab_r7').GetValue]:[THIS.Var('bp_cab_t7').GetValue]:[THIS.Var('bp_cab_k7').GetValue]|8=[THIS.Var('bp_cab_r8').GetValue]:[THIS.Var('bp_cab_t8').GetValue]:[THIS.Var('bp_cab_k8').GetValue]|9=[THIS.Var('bp_cab_r9').GetValue]:[THIS.Var('bp_cab_t9').GetValue]:[THIS.Var('bp_cab_k9').GetValue]|10=[THIS.Var('bp_cab_r10').GetValue]:[THIS.Var('bp_cab_t10').GetValue]:[THIS.Var('bp_cab_k10').GetValue]"
+		debug_log = "BP|cab_slots2|[GetDateString]|11=[THIS.Var('bp_cab_r11').GetValue]:[THIS.Var('bp_cab_t11').GetValue]:[THIS.Var('bp_cab_k11').GetValue]|12=[THIS.Var('bp_cab_r12').GetValue]:[THIS.Var('bp_cab_t12').GetValue]:[THIS.Var('bp_cab_k12').GetValue]|13=[THIS.Var('bp_cab_r13').GetValue]:[THIS.Var('bp_cab_t13').GetValue]:[THIS.Var('bp_cab_k13').GetValue]|14=[THIS.Var('bp_cab_r14').GetValue]:[THIS.Var('bp_cab_t14').GetValue]:[THIS.Var('bp_cab_k14').GetValue]|15=[THIS.Var('bp_cab_r15').GetValue]:[THIS.Var('bp_cab_t15').GetValue]:[THIS.Var('bp_cab_k15').GetValue]|16=[THIS.Var('bp_cab_r16').GetValue]:[THIS.Var('bp_cab_t16').GetValue]:[THIS.Var('bp_cab_k16').GetValue]|17=[THIS.Var('bp_cab_r17').GetValue]:[THIS.Var('bp_cab_t17').GetValue]:[THIS.Var('bp_cab_k17').GetValue]|18=[THIS.Var('bp_cab_r18').GetValue]:[THIS.Var('bp_cab_t18').GetValue]:[THIS.Var('bp_cab_k18').GetValue]|19=[THIS.Var('bp_cab_r19').GetValue]:[THIS.Var('bp_cab_t19').GetValue]:[THIS.Var('bp_cab_k19').GetValue]|20=[THIS.Var('bp_cab_r20').GetValue]:[THIS.Var('bp_cab_t20').GetValue]:[THIS.Var('bp_cab_k20').GetValue]"
+		debug_log = "BP|cab_seats|[GetDateString]|1=[THIS.Var('bp_cab_w1').GetValue]:[THIS.Var('bp_cab_q1').GetValue]|2=[THIS.Var('bp_cab_w2').GetValue]:[THIS.Var('bp_cab_q2').GetValue]|3=[THIS.Var('bp_cab_w3').GetValue]:[THIS.Var('bp_cab_q3').GetValue]|4=[THIS.Var('bp_cab_w4').GetValue]:[THIS.Var('bp_cab_q4').GetValue]|5=[THIS.Var('bp_cab_w5').GetValue]:[THIS.Var('bp_cab_q5').GetValue]|6=[THIS.Var('bp_cab_w6').GetValue]:[THIS.Var('bp_cab_q6').GetValue]|7=[THIS.Var('bp_cab_w7').GetValue]:[THIS.Var('bp_cab_q7').GetValue]|8=[THIS.Var('bp_cab_w8').GetValue]:[THIS.Var('bp_cab_q8').GetValue]|9=[THIS.Var('bp_cab_w9').GetValue]:[THIS.Var('bp_cab_q9').GetValue]|10=[THIS.Var('bp_cab_w10').GetValue]:[THIS.Var('bp_cab_q10').GetValue]|11=[THIS.Var('bp_cab_w11').GetValue]:[THIS.Var('bp_cab_q11').GetValue]|12=[THIS.Var('bp_cab_w12').GetValue]:[THIS.Var('bp_cab_q12').GetValue]"
+	}
+}
+
+# The MOD lets go of seat number $N$, which keeps its work.
+bp_cab_leave_seat = {
+	save_scope_as = bp_country
+	set_local_variable = { name = bp_cb_i value = 0 }
+	every_cabinet = {
+		change_local_variable = { name = bp_cb_i add = 1 }
+		if = { limit = { local_var:bp_cb_i = $N$ exists = cabinet_member.var:bp_cb_row } cabinet_member = { bp_cab_forget = yes } }
+		if = { limit = { local_var:bp_cb_i = $N$ } bp_cab_seat_drop = yes }
+	}
+}
+
+# Root: the player country. The MOD lets go of the cabinet: the seats keep their work.
+bp_cab_release = {
+	# Include living former members from saves that predate the holder list.
+	every_character = { limit = { exists = var:bp_cb_row } bp_cab_forget = yes }
+	clear_variable_list = bp_cb_holders
+	save_scope_as = bp_country
+	bp_cab_seat_drop_all = yes
+}
+
+# Only the named occupants of current seats can carry an assignment across two reviews.
+bp_cab_prune_departures = {
+	# Older campaigns did not track the holders. Migrate before the first review.
+	if = {
+		limit = { NOT = { exists = var:bp_cb_migrated } }
+		every_character = {
+			limit = { exists = var:bp_cb_row }
+			save_scope_as = bp_cb_legacy
+			if = {
+				limit = { scope:bp_country = { NOT = { any_cabinet = { cabinet_member ?= scope:bp_cb_legacy } } } }
+				bp_cab_forget = yes
+			}
+		}
+		set_variable = { name = bp_cb_migrated value = 1 }
+	}
+	if = {
+		limit = { has_variable_list = bp_cb_holders }
+		every_in_list = {
+			variable = bp_cb_holders
+			limit = { exists = var:bp_cb_row }
+			save_scope_as = bp_cb_former
+			if = {
+				limit = { scope:bp_country = { NOT = { any_cabinet = { cabinet_member ?= scope:bp_cb_former } } } }
+				bp_cab_forget = yes
+			}
+		}
+	}
+	clear_variable_list = bp_cb_holders
+	every_cabinet = {
+		limit = { exists = cabinet_member.var:bp_cb_row }
+		cabinet_member = { save_scope_as = bp_cb_holder }
+		scope:bp_country = { add_to_variable_list = { name = bp_cb_holders target = scope:bp_cb_holder } }
+	}
+}
+
+# Root: the player country. Two slots change places.
+bp_cab_swap = {
+	set_local_variable = { name = bp_cb_from value = var:$A$ }
+	set_variable = { name = $A$ value = var:$B$ }
+	set_variable = { name = $B$ value = local_var:bp_cb_from }
+	bp_cab_rows = yes
+	bp_cab_changed = yes
+}
+# Root: the player country, scope:bp_country. scope:bp_cb_into and scope:bp_cb_creed: the culture and the religion the works
+# spread, the player's choice (bp_cab_into, bp_cab_creed) while the game allows it, else the country's own.
+bp_cab_targets = {
+	culture = { save_scope_as = bp_cb_into }
+	if = {
+		limit = { exists = var:bp_cab_into var:bp_cab_into = { is_primary_or_accepted_in = scope:bp_country } }
+		var:bp_cab_into = { save_scope_as = bp_cb_into }
+	}
+	set_variable = { name = bp_cab_into_now value = scope:bp_cb_into }
+	religion = { save_scope_as = bp_cb_creed }
+	if = {
+		limit = { exists = var:bp_cab_creed var:bp_cab_creed = { bp_cab_may_spread = yes } }
+		var:bp_cab_creed = { save_scope_as = bp_cb_creed }
+	}
+	set_variable = { name = bp_cab_creed_now value = scope:bp_cb_creed }
+}
+# Root: the player country. The next one of those the game allows, the country's own after the last. Only the
+# wish is stored: the seats are looked at once a month, after those of the player are set aside (#300).
+bp_cab_next_culture = {
+	save_scope_as = bp_country
+	bp_cab_targets = yes
+	set_local_variable = { name = bp_cb_hit value = 0 }
+	if = { limit = { scope:bp_cb_into = { this = scope:bp_country.culture } } set_local_variable = { name = bp_cb_hit value = 1 } }
+	every_accepted_culture = {
+		limit = { NOT = { this = scope:bp_country.culture } }
+		if = {
+			limit = { local_var:bp_cb_hit = 1 }
+			save_scope_as = bp_cb_y
+			set_local_variable = { name = bp_cb_hit value = 2 }
+		}
+		else_if = { limit = { this = scope:bp_cb_into } set_local_variable = { name = bp_cb_hit value = 1 } }
+	}
+	if = { limit = { local_var:bp_cb_hit = 2 } set_variable = { name = bp_cab_into value = scope:bp_cb_y } }
+	else = { bp_drop_setting = { V = bp_cab_into } }
+	bp_cab_changed = yes
+}
+bp_cab_next_creed = {
+	save_scope_as = bp_country
+	bp_cab_targets = yes
+	set_local_variable = { name = bp_cb_hit value = 0 }
+	if = { limit = { scope:bp_cb_creed = { this = scope:bp_country.religion } } set_local_variable = { name = bp_cb_hit value = 1 } }
+	religion.group = {
+		every_religion_in_religion_group = {
+			limit = { NOT = { this = scope:bp_country.religion } bp_cab_may_spread = yes }
+			if = {
+				limit = { local_var:bp_cb_hit = 1 }
+				save_scope_as = bp_cb_y
+				set_local_variable = { name = bp_cb_hit value = 2 }
+			}
+			else_if = { limit = { this = scope:bp_cb_creed } set_local_variable = { name = bp_cb_hit value = 1 } }
+		}
+	}
+	if = { limit = { local_var:bp_cb_hit = 2 } set_variable = { name = bp_cab_creed value = scope:bp_cb_y } }
+	else = { bp_drop_setting = { V = bp_cab_creed } }
+	bp_cab_changed = yes
+}
+# Root: the player country, once a month after bp_cab_targets. What the works spread changed since the last month: the
+# places that rested for the one before are open again. The seats end in bp_cab_review (bp_cab_seat_finished).
+bp_cab_wishes = {
+	if = {
+		limit = { NOT = { AND = { exists = var:bp_cab_into_was var:bp_cab_into_was = scope:bp_cb_into } } }
+		every_owned_location = {
+			limit = { OR = { exists = var:bp_cb_rests_culture exists = var:bp_cb_rests_area } }
+			bp_drop_setting = { V = bp_cb_rests_culture }
+			bp_drop_setting = { V = bp_cb_rests_area }
+		}
+		set_variable = { name = bp_cab_into_was value = scope:bp_cb_into }
+	}
+	if = {
+		limit = { NOT = { AND = { exists = var:bp_cab_creed_was var:bp_cab_creed_was = scope:bp_cb_creed } } }
+		every_owned_location = { limit = { exists = var:bp_cb_rests_religion } remove_variable = bp_cb_rests_religion }
+		set_variable = { name = bp_cab_creed_was value = scope:bp_cb_creed }
+	}
+}
+# The list to choose from, for a slot ($EDIT$ 1..10) or a seat (101..112).
+bp_cab_open_list = {
+	set_variable = { name = bp_cab_edit value = $EDIT$ }
+	set_variable = { name = bp_cab_edit_n value = $N$ }
+	bp_cab_rows = yes
+	bp_cab_scan = yes
+}
+bp_cab_close_list = {
+	bp_drop_setting = { V = bp_cab_edit }
+	bp_drop_setting = { V = bp_cab_edit_n }
+	bp_cab_scan_end = yes
+}
+
+# Root: the player country. The order and the numbers of the cabinet back to the recommended ones; who has which seat stays.
+bp_cab_drop_settings = {
+	bp_cab_untold = yes
+	bp_cab_rests_drop = yes
+	bp_cab_drop_slots = yes
+	bp_drop_setting = { V = bp_cab_app_start }
+	bp_drop_setting = { V = bp_cab_app_stop }
+	bp_drop_setting = { V = bp_cab_stb_start }
+	bp_drop_setting = { V = bp_cab_stb_stop }
+	bp_drop_setting = { V = bp_cab_inf_start }
+	bp_drop_setting = { V = bp_cab_inf_stop }
+	bp_drop_setting = { V = bp_cab_rec_start }
+	bp_drop_setting = { V = bp_cab_gov_start }
+	bp_drop_setting = { V = bp_cab_gov_stop }
+	bp_drop_setting = { V = bp_cab_gov_rush }
+	bp_drop_setting = { V = bp_cab_war_start }
+	bp_drop_setting = { V = bp_cab_war_stop }
+	bp_drop_setting = { V = bp_cab_war_peace }
+	bp_drop_setting = { V = bp_cab_war_rush }
+	bp_drop_setting = { V = bp_cab_stb_rush }
+	bp_drop_setting = { V = bp_cab_reach }
+	bp_drop_setting = { V = bp_cab_cnv_stop }
+	bp_drop_setting = { V = bp_cab_set_start }
+	bp_drop_setting = { V = bp_cab_reb_start }
+	bp_drop_setting = { V = bp_cab_reb_stop }
+	bp_drop_setting = { V = bp_cab_ctl_start }
+	bp_drop_setting = { V = bp_cab_ctl_hold }
+	bp_drop_setting = { V = bp_cab_half_off }
+	bp_drop_setting = { V = bp_cab_to_56 }
+	bp_drop_setting = { V = bp_cab_cul_stop }
+	bp_drop_setting = { V = bp_cab_by_3 }
+	bp_drop_setting = { V = bp_cab_by_5 }
+	bp_drop_setting = { V = bp_cab_by_6 }
+	bp_drop_setting = { V = bp_cab_by_11 }
+	bp_drop_setting = { V = bp_cab_by_32 }
+	bp_drop_setting = { V = bp_cab_by_56 }
+	bp_drop_setting = { V = bp_cab_by_57 }
+}
+
+# Root: the player country. The three buttons: the MOD, the game's own automation, or the player.
+bp_ui_cab_to_mod = {
+	if = {
+		limit = { NOT = { exists = var:bp_api_cab_enabled } }
+		set_variable = { name = bp_api_cab_enabled value = 1 }
+		bp_drop_setting = { V = bp_cab_gov_prev }
+		bp_settings_init = yes
+		bp_engine_handover = yes
+	}
+}
+
+bp_ui_cab_to_game = {
+	if = { limit = { exists = var:bp_api_cab_enabled } remove_variable = bp_api_cab_enabled }
+	bp_engine_handover = yes
+	if = {
+		limit = { NOT = { is_system_automated = cabinet } }
+		set_automated_system = { system = cabinet }
+	}
+}
+
+# The record goes first, so the hand-over does not turn the game's on.
+bp_ui_cab_to_hand = {
+	if = { limit = { exists = var:bp_eng_was_cabinet } remove_variable = bp_eng_was_cabinet }
+	if = { limit = { exists = var:bp_api_cab_enabled } remove_variable = bp_api_cab_enabled }
+	bp_engine_handover = yes
+	if = {
+		limit = { is_system_automated = cabinet }
+		set_automated_system = { system = cabinet activate = no }
+	}
+}

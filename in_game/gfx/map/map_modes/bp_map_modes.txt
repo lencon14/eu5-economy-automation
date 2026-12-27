@@ -1,0 +1,209 @@
+﻿# Economy Automation #105 item 3: a map mode of the places to grow (T272: a bp_ file adds one; it shows in the map mode
+# search). The @ values are copied from vanilla map_modes.txt (they are local to each file); review them after a game patch.
+@zoom_step_flatmap_far = 	21 	# the furthest zoom out
+@zoom_step_flatmap = 		12 	# zoom step where the paper map kicks in
+@zoom_step_far = 			11	# furthest zoom before the paper map
+@zoom_step_mid_far = 		9	# terrain map reaches full country colors
+@zoom_step_mid = 			4 	# intorduce some color
+@zoom_step_near = 			2	# closest zoom
+@zoom_step_nearest = 		0	# closest zoom for the terrain map
+
+# Zoomed in terrain map
+@hollow_near_gradient_alpha_inside = 			0
+@hollow_near_gradient_alpha_outside = 			0
+@hollow_near_gradient_width = 					0.1
+@hollow_near_gradient_color_mult = 				0.25
+@hollow_near_edge_width = 						0
+@hollow_near_edge_sharpness = 					0.0000
+@hollow_near_edge_alpha = 						0
+@hollow_near_edge_color_mult = 					0.7
+@hollow_near_before_lighting_blend = 			0
+@hollow_near_after_lighting_blend = 			0
+
+# Mid zoom terrain map
+@hollow_mid_gradient_alpha_inside = 			0.0
+@hollow_mid_gradient_alpha_outside = 			0.3
+@hollow_mid_gradient_width = 					0.05
+@hollow_mid_gradient_color_mult = 				0.5
+@hollow_mid_edge_width = 						0.03
+@hollow_mid_edge_sharpness = 					@hollow_near_edge_sharpness
+@hollow_mid_edge_alpha = 						0.4
+@hollow_mid_edge_color_mult = 					0.5
+@hollow_mid_before_lighting_blend = 			1
+@hollow_mid_after_lighting_blend = 				0
+
+# Zoomed out terrain map
+@hollow_mid_far_gradient_alpha_inside = 		1
+@hollow_mid_far_gradient_alpha_outside = 		1
+@hollow_mid_far_gradient_width = 				0.125
+@hollow_mid_far_gradient_color_mult = 			0.5
+@hollow_mid_far_edge_width = 					0.03
+@hollow_mid_far_edge_sharpness = 				@hollow_mid_edge_sharpness
+@hollow_mid_far_edge_alpha = 					1
+@hollow_mid_far_edge_color_mult = 				0.3
+@hollow_mid_far_before_lighting_blend = 		1
+@hollow_mid_far_after_lighting_blend = 			0.5
+
+# Furthest zoom terrain map
+@hollow_far_gradient_alpha_inside = 			1
+@hollow_far_gradient_alpha_outside = 			1
+@hollow_far_gradient_width = 					1
+@hollow_far_gradient_color_mult = 				0.4
+@hollow_far_edge_width = 						0.03
+@hollow_far_edge_sharpness = 					@hollow_mid_edge_sharpness
+@hollow_far_edge_alpha = 						1
+@hollow_far_edge_color_mult = 					0.3
+@hollow_far_before_lighting_blend = 			1
+@hollow_far_after_lighting_blend = 				0.5
+
+# Paper map
+@flatmap_gradient_alpha_inside = 		0.75
+@flatmap_gradient_alpha_outside = 		1
+@flatmap_gradient_width = 				0.25
+@flatmap_gradient_color_mult = 			0.9 
+@flatmap_edge_width = 					0.03
+@flatmap_edge_sharpness = 				0.00
+@flatmap_edge_alpha = 					1.0
+@flatmap_edge_color_mult = 				@hollow_near_edge_color_mult
+@flatmap_before_lighting_blend = 		0.5
+@flatmap_after_lighting_blend = 		0.5 
+
+# Paper map (far out)
+@flatmap_far_gradient_alpha_inside = 	@flatmap_gradient_alpha_inside
+@flatmap_far_gradient_alpha_outside = 	@flatmap_gradient_alpha_outside
+@flatmap_far_gradient_width = 			@[flatmap_edge_color_mult*1.25]
+@flatmap_far_gradient_color_mult = 		@flatmap_gradient_color_mult
+@flatmap_far_edge_width = 				@[flatmap_edge_width*1.5]
+@flatmap_far_edge_sharpness = 			@flatmap_edge_sharpness
+@flatmap_far_edge_alpha = 				@flatmap_edge_alpha
+@flatmap_far_edge_color_mult = 			@flatmap_edge_color_mult
+@flatmap_far_before_lighting_blend = 	@flatmap_before_lighting_blend
+@flatmap_far_after_lighting_blend = 	@flatmap_after_lighting_blend 
+
+# Zoomed out political map
+@filled_far_gradient_alpha_inside = 	1
+@filled_far_gradient_alpha_outside = 	1
+@filled_far_gradient_width = 			1
+@filled_far_gradient_color_mult = 		0.4
+@filled_far_edge_width = 				0.03
+@filled_far_edge_sharpness = 			@hollow_mid_edge_sharpness
+@filled_far_edge_alpha = 				1
+@filled_far_edge_color_mult = 			0.3
+@filled_far_before_lighting_blend = 	1
+@filled_far_after_lighting_blend = 		0.5
+# Zoomed in political map
+@filled_near_gradient_alpha_inside = 	1
+@filled_near_gradient_alpha_outside = 	1
+@filled_near_gradient_width = 			1
+@filled_near_gradient_color_mult = 		0.4
+@filled_near_edge_width = 				0.03
+@filled_near_edge_sharpness = 			@hollow_mid_edge_sharpness
+@filled_near_edge_alpha = 				1
+@filled_near_edge_color_mult = 			0.3
+@filled_near_before_lighting_blend = 	1
+@filled_near_after_lighting_blend = 	0.25
+
+# Map mode that works well with data and heatmaps
+@data_gradient_alpha_inside = 			1
+@data_gradient_alpha_outside = 			1
+@data_gradient_width = 					@flatmap_far_gradient_width
+@data_gradient_color_mult = 			@flatmap_far_gradient_color_mult
+@data_edge_width = 						0
+@data_edge_sharpness = 					@flatmap_far_edge_sharpness
+@data_edge_alpha = 						0
+@data_edge_color_mult = 				0
+@data_before_lighting_blend = 			@flatmap_far_before_lighting_blend
+@data_after_lighting_blend = 			@flatmap_far_after_lighting_blend
+
+### GOVERNMENT MAPMODES 
+
+bp_grow_places = {
+	# The places to grow of the player (bp_grow, the chosen places and those meeting the conditions, copied each month),
+	# the player's other locations, other land.
+	map_color = {
+		if = {
+			limit = { has_variable = bp_grow owner ?= scope:player }
+			value = define:NMapColors|MAP_COLOR_HIGH
+		}
+		else_if = {
+			limit = { owner ?= scope:player }
+			value = define:NMapColors|MAP_COLOR_LOW
+		}
+		else = {
+			value = define:NMapColors|DEFAULT_COLOR
+		}
+	}
+	tooltip_key = {
+	}
+
+	legend_key = {
+		desc = "BP_MAPMODE_LEGEND_GROW"
+		color = define:NMapColors|MAP_COLOR_HIGH
+	}
+	legend_key = {
+		desc = "BP_MAPMODE_LEGEND_OWN"
+		color = define:NMapColors|MAP_COLOR_LOW
+	}
+
+	small_map_names = location
+	medium_map_names = country
+	large_map_names = country
+
+	small_tooltip_context = country
+	medium_tooltip_context = country
+	large_tooltip_context = country
+
+	flatmap_behaviour = Always
+	force_brown_in_flatmap = only_in_rg_colorblind_mode
+	use_fow = no
+
+	category = economy
+	index = 3
+
+	gradient_parameters = {
+		zoom_step = @zoom_step_near
+
+		gradient_alpha_inside = 	@data_gradient_alpha_inside
+		gradient_alpha_outside = 	@data_gradient_alpha_outside
+		gradient_width = 			@data_gradient_width
+		gradient_color_mult =		@data_gradient_color_mult
+		edge_width = 				@data_edge_width
+		edge_sharpness = 			@data_edge_sharpness
+		edge_alpha = 				@data_edge_alpha
+		edge_color_mult = 			@data_edge_color_mult
+		before_lighting_blend =		@data_before_lighting_blend
+		after_lighting_blend =		@data_after_lighting_blend
+	}
+	
+	flatmap_gradient_parameters = {
+		zoom_step = @zoom_step_flatmap
+
+		gradient_alpha_inside = 	@flatmap_gradient_alpha_inside
+		gradient_alpha_outside = 	@flatmap_gradient_alpha_outside
+		gradient_width = 			@flatmap_gradient_width
+		gradient_color_mult =		@flatmap_gradient_color_mult
+		edge_width = 				@flatmap_edge_width
+		edge_sharpness = 			@flatmap_edge_sharpness
+		edge_alpha = 				@flatmap_edge_alpha
+		edge_color_mult = 			@flatmap_edge_color_mult
+		before_lighting_blend =		@flatmap_before_lighting_blend
+		after_lighting_blend =		@flatmap_after_lighting_blend
+	}
+	flatmap_gradient_parameters = {
+		zoom_step = @zoom_step_flatmap_far
+
+		gradient_alpha_inside = 	@flatmap_far_gradient_alpha_inside
+		gradient_alpha_outside = 	@flatmap_far_gradient_alpha_outside
+		gradient_width = 			@flatmap_far_gradient_width 
+		gradient_color_mult =		@flatmap_far_gradient_color_mult 
+		edge_width = 				@flatmap_far_edge_width 		
+		edge_sharpness = 			@flatmap_far_edge_sharpness 	
+		edge_alpha = 				@flatmap_far_edge_alpha 	
+		edge_color_mult = 			@flatmap_far_edge_color_mult 
+		before_lighting_blend =		@flatmap_far_before_lighting_blend 
+		after_lighting_blend =		@flatmap_far_after_lighting_blend 
+	}
+	
+	refresh_colors_on_selection_change = yes
+	color_refresh_counters = { Day }
+}

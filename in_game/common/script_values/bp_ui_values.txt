@@ -1,0 +1,91 @@
+﻿# The new settings window (#364): how many types each row of the buildings page leaves out. Read by the window alone, only
+# while its page is open. Root: the player country.
+
+bp_ui_n_expand = {
+	value = 0
+	every_in_list = {
+		variable = bp_api_types_off
+		limit = { bp_ui_cls_plain = yes }
+		add = 1
+	}
+	every_in_list = {
+		variable = bp_api_expand_types_off
+		limit = { NOT = { bp_ui_never_built = yes } }
+		add = 1
+	}
+}
+
+bp_ui_n_new = {
+	value = 0
+	every_in_list = {
+		variable = bp_api_types_off
+		limit = { bp_ui_cls_plain = yes }
+		add = 1
+	}
+	every_in_list = {
+		variable = bp_api_new_types_off
+		limit = { NOT = { bp_ui_never_built = yes } }
+		add = 1
+	}
+}
+
+bp_ui_n_upgrade = {
+	value = 0
+	every_in_list = {
+		variable = bp_api_types_off
+		limit = { bp_ui_cls_plain = yes }
+		add = 1
+	}
+	every_in_list = {
+		variable = bp_api_upgrade_types_off
+		limit = { NOT = { bp_ui_never_built = yes } }
+		add = 1
+	}
+}
+
+# Demolition leaves out both: the types left out of every automatic build (bp_type_excluded_here) and those left out of closing.
+bp_ui_n_ds = {
+	value = 0
+	every_in_list = {
+		variable = bp_api_types_off
+		add = 1
+	}
+	every_in_list = {
+		variable = bp_api_close_types_off
+		limit = { NOT = { bp_ui_never_built = yes } }
+		add = 1
+	}
+}
+
+bp_ui_n_control = {
+	value = 0
+	every_in_list = {
+		variable = bp_api_types_off
+		limit = { bp_ui_cls_control = yes }
+		add = 1
+	}
+}
+
+bp_ui_n_infra = {
+	value = 0
+	every_in_list = {
+		variable = bp_api_types_off
+		limit = { bp_ui_cls_infra = yes }
+		add = 1
+	}
+}
+
+bp_ui_n_public = {
+	value = 0
+	every_in_list = {
+		variable = bp_api_types_off
+		limit = { bp_ui_cls_public = yes }
+		add = 1
+	}
+}
+
+# The line of the credit, only shown with a number set (bp_ui_credit_margin_set): a missing variable is not read.
+bp_ui_credit_margin = {
+	value = 0
+	if = { limit = { exists = var:bp_credit_margin } add = var:bp_credit_margin }
+}

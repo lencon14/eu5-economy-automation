@@ -1,0 +1,85 @@
+﻿# Fleet. Delegated by the player and on a real patrol, seen this month or set up by the MOD.
+bp_nvo_on_patrol = {
+	is_navy = yes
+	num_subunits > 0
+	bp_nv_fleet_lent = yes
+	NOT = { exists = var:bp_nvp_recall }
+	OR = { exists = var:bp_nvp_live exists = var:bp_nvp_owner }
+}
+# Country. The permission, the prepared rows and a lasting need. Money and sailors are tested for every single ship.
+bp_nvo_authorized = {
+	bp_nv_peace = yes
+	exists = var:bp_nv_ships
+	exists = var:bp_nvo_ready
+	exists = var:bp_nv_new_type var:bp_nvo_type ?= var:bp_nv_new_type
+	bp_nvo_same_fleet = yes
+	NOT = { exists = var:bp_nvs_parent }
+	exists = var:bp_nv_wanted exists = var:bp_nvo_have
+	var:bp_nv_wanted > var:bp_nvo_have
+}
+# Sea of the plan, after bp_nvo_count_seas. It is meant to be held, and has less than three quarters of what that takes.
+bp_nvo_sea_open = {
+	exists = var:bp_nv_hold var:bp_nv_hold > 0 exists = var:bp_nvo_here_power
+	# The game offered no patrol there (bp_nvi_closed_sea): ships built for it would have nowhere to go.
+	NOT = { exists = var:bp_nvi_closed_sea }
+	# Nor where several patrols of the player are, and none of the MOD (bp_nvi_note_covered).
+	NOT = { exists = var:bp_nvp_crowded }
+	var:bp_nvo_here_power < { value = var:bp_nv_hold multiply = 0.75 }
+}
+# Country. Half a ship or more is missing. A smaller gap is the rounding of the last one.
+bp_nvo_wants_ship = {
+	exists = var:bp_nvo_left
+	exists = var:bp_nv_new_power var:bp_nv_new_power > 0
+	var:bp_nvo_left >= { value = var:bp_nv_new_power multiply = 0.5 }
+}
+# Country. A ship for a fleet that waits in port would wait with it.
+bp_nvo_has_use = {
+	exists = var:bp_nvo_host
+	var:bp_nvo_host = { bp_nvo_on_patrol = yes }
+}
+bp_nvo_candidate = {
+	bp_nvo_has_use = yes
+	exists = var:bp_nvo_due
+	bp_nvo_authorized = yes
+	bp_nvo_wants_ship = yes
+	exists = var:bp_nv_crew_current
+	NOT = { exists = var:bp_nv_sample_duty }
+	bp_nv_yard_affordable = yes
+	NOT = { exists = var:bp_nvi_open }
+	# A visit due this month goes first; one that has waited since an earlier month does not hold the orders (review 13).
+	OR = { NOT = { exists = var:bp_nvi_check } exists = var:bp_nvi_waited }
+	# Reading a patrol list does not issue a command. At high speed that scan
+	# can last until month end. Only serialize the actual native operations.
+	NOT = { exists = var:bp_nvp_issue }
+	NOT = { exists = var:bp_nvp_sent }
+	NOT = { exists = var:bp_nvp_return }
+}
+# Country. The order under way left: the click came back, or the queue of the port grew although a new month or a saved
+# game cut the confirmation short.
+bp_nvo_went_out = {
+	exists = var:bp_nvo_port var:bp_nvo_port = { owner ?= root }
+	exists = var:bp_nvo_quote_power exists = var:bp_nvo_quote_drain
+	OR = {
+		exists = var:bp_nvo_submitted
+		AND = { exists = var:bp_nvo_queue var:bp_nvo_port = { num_navy_constructions > root.var:bp_nvo_queue } }
+	}
+}
+bp_nvo_exact = {
+	bp_nvo_candidate = yes
+	exists = scope:bp_type exists = scope:bp_port exists = scope:bp_quote
+	var:bp_nvo_type ?= scope:bp_type var:bp_nv_ticket_port ?= scope:bp_port
+	scope:bp_quote > 0
+	# The configured treasury reserve is the sole cash buffer. Test recurring costs separately.
+	gold >= { value = var:bp_reserve add = scope:bp_quote }
+	gold >= { value = var:bp_api_reserve_min add = scope:bp_quote }
+}
+
+# Keep the link valid even when the previous witness is still alive in a different fleet.
+bp_nvo_same_fleet = {
+	exists = var:bp_nvo_host exists = var:bp_nvo_ship
+	save_temporary_scope_as = bp_nvo_country
+	var:bp_nvo_host = {
+		owner ?= root is_navy = yes num_subunits > 0 bp_nv_fleet_lent = yes
+		any_sub_unit = { this = scope:bp_nvo_country.var:bp_nvo_ship }
+	}
+}

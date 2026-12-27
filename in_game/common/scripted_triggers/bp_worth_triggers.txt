@@ -1,0 +1,97 @@
+﻿# #382: the public types the game's own yardstick decides about (bp_worth_effects.txt). Scope: a building type; C the player country.
+
+# Permitted by the player, no goods, and measured nowhere else: not of an account, not for control or output, no fort, not for the ports.
+bp_worth_type = {
+	$C$ = { exists = var:bp_fx_have }
+	bp_role_permitted = { C = $C$ }
+	bp_role_no_goods = { C = $C$ }
+	NOT = { bp_building_type_has_special_price = yes }
+	NOT = { bp_public_type_council = yes }
+	NOT = { bp_role_education = { C = $C$ } }
+	NOT = { bp_role_food_production = { C = $C$ } }
+	NOT = { bp_role_storage = { C = $C$ } }
+	NOT = { bp_role_health = { C = $C$ } }
+	NOT = { bp_role_faith = { C = $C$ } }
+	# The game itself decides about forts by other rules (GB-37).
+	NOT = { bp_role_fort = { C = $C$ } }
+	NOT = { bp_nv_shore_type = yes }
+	NOT = { bp_role_shore = { C = $C$ } }
+	NOT = { bp_role_control = { C = $C$ } }
+	NOT = { bp_role_boost = { C = $C$ } }
+}
+
+# The unchanged game has it. The names of a DLC's types are not written down: with no other mod's types there, all are the game's.
+bp_worth_of_game = {
+	OR = {
+		bp_public_type_known = yes
+		$C$ = { exists = var:bp_fx_alone }
+	}
+}
+
+# One of the game's own that does more than the yardstick has points for: not worth it by the rest alone says little, so it is ranked as before. Of a DLC's types
+# it is not written down whether they do: taken as if.
+bp_worth_in_part = {
+	bp_worth_of_game = { C = $C$ }
+	OR = {
+		NOT = { bp_public_type_known = yes }
+		bp_worth_does_more = yes
+	}
+}
+
+# Permitted, and in no reading yet.
+bp_worth_not_asked = {
+	save_temporary_scope_as = bp_ww_t
+	$C$ = { NAND = { has_variable_list = bp_wt_fresh is_target_in_variable_list = { name = bp_wt_fresh target = scope:bp_ww_t } } }
+}
+
+# Another mod's, and nobody has read yet what it does: not built until then.
+bp_worth_waits = {
+	NOT = { bp_worth_of_game = { C = $C$ } }
+	bp_worth_type = { C = $C$ }
+	save_temporary_scope_as = bp_ww_t
+	$C$ = {
+		NAND = { has_variable_list = bp_wt_told is_target_in_variable_list = { name = bp_wt_told target = scope:bp_ww_t } }
+		NAND = { has_variable_list = bp_wt_unread is_target_in_variable_list = { name = bp_wt_unread target = scope:bp_ww_t } }
+	}
+}
+
+# Scope: a location; scope:bp_t a type read there this month, C the player country. The yardstick has spoken about it here.
+bp_worth_here = {
+	bp_map_has_key = { MAP = bp_npx_net KEY = scope:bp_t }
+	OR = {
+		$C$ = { NAND = { has_variable_list = bp_wt_plain is_target_in_variable_list = { name = bp_wt_plain target = scope:bp_t } } }
+		# Ranked as before, but here what is known of it does harm.
+		"variable_map(bp_npx_pts|scope:bp_t)" < 0
+	}
+}
+
+# Scope: an own location, root the player country, after bp_worth_ways: can the type be worth anything here?
+bp_worth_way_here = {
+	OR = {
+		AND = { root.var:bp_wy_seat = 1 is_capital = yes }
+		AND = { root.var:bp_wy_fair = 1 is_market_center = yes }
+		AND = {
+			root = { has_variable_list = bp_wy_goods }
+			OR = {
+				AND = {
+					exists = raw_material
+					raw_material = {
+						save_temporary_scope_as = bp_wy_g
+						root = { is_target_in_variable_list = { name = bp_wy_goods target = scope:bp_wy_g } }
+					}
+				}
+				any_buildings_in_location = {
+					owner ?= root
+					building_profit > 0
+					any_production_method_of_building = {
+						exists = produced_goods
+						produced_goods = {
+							save_temporary_scope_as = bp_wy_g
+							root = { is_target_in_variable_list = { name = bp_wy_goods target = scope:bp_wy_g } }
+						}
+					}
+				}
+			}
+		}
+	}
+}

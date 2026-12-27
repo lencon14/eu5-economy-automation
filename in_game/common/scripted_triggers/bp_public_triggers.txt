@@ -1,0 +1,46 @@
+﻿# Staging of the public buildings (bp_public_effects.txt, #357).
+
+# Scope: an own location, scope:bp_country, scope:bp_np_type = a building type. The infrastructure step builds the
+# chosen place's first wharf or canal itself (a bridge only with bp_inf_bridges; bp_cycle_stage), so the public step
+# leaves that one alone. Everywhere else the player's permit holds.
+bp_public_infra_at_focus = {
+	bp_is_focus = yes
+	scope:bp_np_type = { bp_role_infra = { C = scope:bp_country } }
+	OR = { NOT = { scope:bp_np_type = building_type:bridge_infrastructure } scope:bp_country = { exists = var:bp_inf_bridges } }
+	NOT = { has_building = scope:bp_np_type }
+}
+
+# Scope: an own location, scope:bp_np_type = a building type. A place the public step turned down for too few unemployed
+# (map bp_np_lab: how many it needs) that still has too few; it ends the month they are there. Read last.
+bp_public_short_of_workers = {
+	bp_map_has_key = { MAP = bp_np_lab KEY = scope:bp_np_type }
+	"location_unemployed_population_for_building_type(scope:bp_np_type)" < "variable_map(bp_np_lab|scope:bp_np_type)"
+}
+
+# Same scope. A place turned down for its limit, the front, or workers other works have claimed (list bp_np_full, which
+# runs out). Read after the places that only wait for materials, before those without the workers.
+bp_public_full_lately = {
+	has_variable_list = bp_np_full
+	is_target_in_variable_list = { name = bp_np_full target = scope:bp_np_type }
+}
+
+# Same scope. A place where the type was not worth its price by the game's yardstick when it was last read (bp_worth_walk). Read after all the places not
+# read yet, the one read longest ago first.
+# Those worth it today by what the type was seen to bring there come before all others (bp_public_worth_now).
+bp_public_poor = { bp_map_has_key = { MAP = bp_np_poor KEY = scope:bp_np_type } }
+
+# Same scope, root the player country. The place was read before, and what the type brings there (bp_np_was, bp_worth_remember) is more than its price is worth to the
+# country today (var:bp_wr_now, bp_worth_price_now; -1 when nobody can say). Not while it waits for materials or room.
+bp_public_worth_now = {
+	root.var:bp_wr_now >= 0
+	bp_map_has_key = { MAP = bp_np_was KEY = scope:bp_np_type }
+	"variable_map(bp_np_was|scope:bp_np_type)" > root.var:bp_wr_now
+	NOR = { bp_public_full_lately = yes bp_public_refused_lately = yes }
+}
+
+# Same scope. A place turned down for its market's materials (list bp_np_later, which runs out). Read after the places not
+# turned down.
+bp_public_refused_lately = {
+	has_variable_list = bp_np_later
+	is_target_in_variable_list = { name = bp_np_later target = scope:bp_np_type }
+}

@@ -1,0 +1,1128 @@
+﻿# The coastal network for one human country (#137, GN-117, GN-148, GN-149, GN-155 and GN-160).
+# Carry a province's score on one real sea zone. A province_definition has no variable store.
+# Calculation marks are removed at the end, with an expiry as a backstop for an interrupted game.
+bp_nv_read_seas = {
+	clear_variable_list = bp_nv_ports
+	clear_variable_list = bp_nv_zones
+	clear_variable_list = bp_nv_seas
+	clear_variable_list = bp_nv_ranked
+	set_variable = { name = bp_nv_n_ports value = 0 }
+	set_variable = { name = bp_nv_n_seas value = 0 }
+	set_variable = { name = bp_nv_wanted value = 0 }
+	# bp_nv_first = 1 in the first plan of a month only, however often the plan is made: what is judged by comparing one month
+	# with the next (bp_nv_zone_wear, bp_nv_where, bp_nv_measure) looks once a month.
+	bp_nvr_clock = yes
+	set_local_variable = { name = bp_nv_first value = 0 }
+	if = {
+		limit = { NOT = { var:bp_nv_read_month ?= local_var:bp_nvr_now } }
+		set_local_variable = { name = bp_nv_first value = 1 }
+		set_variable = { name = bp_nv_read_month value = local_var:bp_nvr_now }
+	}
+	# How much of the attrition of a zone reaches the ships of this country.
+	set_variable = { name = bp_nv_shrink value = { value = 1 add = modifier:naval_unit_attrition min = 0 } }
+	bp_drop_setting = { V = bp_nv_pending_dock }
+	if = {
+		limit = { exists = var:bp_nv_dock_site }
+		if = {
+			limit = { var:bp_nv_dock_site = { owner ?= scope:bp_nv_c num_civil_constructions > 0 } }
+			set_variable = { name = bp_nv_pending_dock value = 1 days = 40 }
+		}
+		else = { remove_variable = bp_nv_dock_site }
+	}
+	set_variable = { name = bp_nv_queue value = 0 }
+	set_variable = { name = bp_nv_decay value = { value = modifier:global_maritime_presence_decay min = 0 max = 1 } }
+	# K(t) = 1 + (1 - decay) K(t-1). One pass for the whole country, including zero decay.
+	set_local_variable = { name = bp_nv_mult value = { value = 1 subtract = modifier:global_maritime_presence_decay min = 0 max = 1 } }
+	set_variable = { name = bp_nv_k value = 0 }
+	set_local_variable = { name = bp_nv_i value = 0 }
+	while = {
+		limit = { local_var:bp_nv_i < 60 }
+		count = 60
+		change_variable = { name = bp_nv_k multiply = local_var:bp_nv_mult }
+		change_variable = { name = bp_nv_k add = 1 }
+		change_local_variable = { name = bp_nv_i add = 1 }
+	}
+	set_variable = { name = bp_nv_eff value = { value = 1 add = modifier:global_distance_from_capital_speed_propagation min = 0.05 } }
+	set_variable = { name = bp_nv_sea_cost value = modifier:sea_cost_on_distance_from_capital }
+	set_variable = { name = bp_nv_save value = { value = var:bp_nv_sea_cost subtract = modifier:sea_cost_on_distance_from_capital_when_maritime min = 0 } }
+	set_variable = { name = bp_nv_port_cost value = modifier:port_cost_distance_from_capital }
+	bp_nv_horizon = yes
+	bp_nv_land_reach = yes
+	every_port_in_country = {
+		limit = { owner ?= scope:bp_nv_c }
+		bp_drop_setting = { V = bp_nv_port_weight }
+		if = {
+			limit = {
+				num_civil_constructions > 0
+				any_buildings_in_location = { building_type = { bp_nv_shipyard_type = yes } building_levels_under_construction > 0 }
+			}
+			scope:bp_nv_c = { set_variable = { name = bp_nv_pending_dock value = 1 days = 40 } }
+		}
+		set_local_variable = { name = bp_nv_q value = num_navy_constructions }
+		scope:bp_nv_c = { change_variable = { name = bp_nv_queue add = local_var:bp_nv_q } }
+		if = {
+			limit = { bp_nv_port_ok = yes sea_zone = { bp_nv_water_ok = yes } }
+			save_scope_as = bp_nv_port
+			scope:bp_nv_c = {
+				change_variable = { name = bp_nv_n_ports add = 1 }
+				add_to_variable_list = { name = bp_nv_ports target = scope:bp_nv_port }
+			}
+			# Leave with what reaches the port by land from the capital, a governor or another source. The live
+			# proximity can itself have come over the sea, and would be carried back over it a second time (#245).
+			set_variable = { name = bp_nv_entry value = { value = 1 add = modifier:local_port_cost_distance_impact min = 0.05 multiply = scope:bp_nv_c.var:bp_nv_port_cost divide = scope:bp_nv_c.var:bp_nv_eff } days = 62 }
+			sea_zone = {
+				bp_nv_zone = yes
+				# The objective picker offers nearby coastal water. Only visible zones within naval range enter.
+				every_neighbor_location = { limit = { bp_nv_water_ok = yes } bp_nv_zone = yes }
+			}
+		}
+	}
+	bp_nv_strait_zones = yes
+	if = {
+		limit = { has_variable_list = bp_nv_zones exists = var:bp_nv_k var:bp_nv_k > 0 }
+		every_in_list = { variable = bp_nv_zones limit = { exists = var:bp_nv_head } bp_nv_zone_read = yes }
+		if = { limit = { local_var:bp_nv_first = 1 } bp_nv_measure = yes }
+		every_in_list = { variable = bp_nv_seas bp_nv_sea_rise = yes }
+		bp_nv_best_repair = yes
+		if = {
+			limit = { local_var:bp_nv_first = 1 }
+			if = { limit = { exists = var:bp_debug } bp_nv_note_rules = yes }
+			bp_nv_where = yes
+		}
+		every_in_list = { variable = bp_nv_seas bp_nv_sea_wear = yes }
+		every_in_list = { variable = bp_nv_zones limit = { exists = var:bp_nv_head } bp_nv_zone_cost = yes }
+		bp_nv_cross_straits = yes
+		every_in_list = { variable = bp_nv_ports bp_nv_send_port = yes }
+		bp_nv_routes = yes
+		bp_nv_value_land = yes
+		every_in_list = { variable = bp_nv_ports limit = { exists = var:bp_nv_yield } bp_nv_credit_path = yes }
+		set_variable = { name = bp_nv_surge value = 0 }
+		every_in_list = { variable = bp_nv_seas bp_nv_rank_sea = yes }
+		# What holds every paying sea, plus one squadron large enough to raise them one after another.
+		change_variable = { name = bp_nv_wanted add = var:bp_nv_surge }
+		every_in_list = {
+			variable = bp_nv_ports
+			limit = { exists = sea_zone.var:bp_nv_gap exists = sea_zone.var:bp_nv_head.var:bp_nv_rank exists = sea_zone.var:bp_nv_head.var:bp_nv_worth }
+			set_variable = { name = bp_nv_port_weight value = { value = sea_zone.var:bp_nv_gap multiply = sea_zone.var:bp_nv_head.var:bp_nv_rank divide = 100 } days = 32 }
+		}
+		ordered_in_list = {
+			variable = bp_nv_seas
+			order_by = var:bp_nv_rank
+			max = var:bp_nv_n_seas
+			check_range_bounds = no
+			save_scope_as = bp_nv_item
+			scope:bp_nv_c = { add_to_variable_list = { name = bp_nv_ranked target = scope:bp_nv_item } }
+		}
+		every_in_list = {
+			variable = bp_nv_zones
+			remove_variable = bp_nv_seen
+		}
+		every_in_list = {
+			variable = bp_nv_seas
+			province_definition = {
+				every_location_in_province_definition = { if = { limit = { exists = var:bp_nv_head } remove_variable = bp_nv_head } }
+			}
+		}
+	}
+	# Only ports and sorted representatives survive for the UI. Never walk stale zones in a
+	# later preview: their links to the representatives belong exclusively to this calculation.
+	clear_variable_list = bp_nv_zones
+	clear_variable_list = bp_nv_seas
+}
+
+# Scope: sea zone. Claim the province once and count *all* its zones, including ones outside the route search.
+bp_nv_zone = {
+	if = {
+		limit = { NOT = { exists = var:bp_nv_seen } }
+		save_scope_as = bp_nv_z
+		set_variable = { name = bp_nv_seen value = scope:bp_nv_c days = 62 }
+		scope:bp_nv_c = { add_to_variable_list = { name = bp_nv_zones target = scope:bp_nv_z } }
+		# The game shares the ports out over every port on the zone, whoever owns it (GN-213). Ours count by who holds them, and
+		# those of a subject count for us in full, with its own modifier (GN-212). bp_nv_zone_cost multiplies the sum by ours.
+		set_variable = { name = bp_nv_ports_all value = 0 days = 62 }
+		set_variable = { name = bp_nv_ports_add value = 0 days = 62 }
+		every_neighbor_location = {
+			limit = { is_port = yes sea_zone ?= scope:bp_nv_z }
+			save_scope_as = bp_nv_p
+			scope:bp_nv_z = { change_variable = { name = bp_nv_ports_all add = 1 } }
+			if = {
+				limit = { controller ?= scope:bp_nv_c }
+				scope:bp_nv_z = { change_variable = { name = bp_nv_ports_add add = scope:bp_nv_p.modifier:local_maritime_presence } }
+			}
+			else_if = {
+				limit = { controller ?= { is_subject_of = scope:bp_nv_c } scope:bp_nv_c.var:bp_nv_factor > 0 }
+				set_local_variable = { name = bp_nv_port_part value = { value = 1 add = controller.modifier:global_maritime_presence_modifier min = 0 multiply = modifier:local_maritime_presence divide = scope:bp_nv_c.var:bp_nv_factor } }
+				scope:bp_nv_z = { change_variable = { name = bp_nv_ports_add add = local_var:bp_nv_port_part } }
+			}
+		}
+		set_variable = { name = bp_nv_reach value = 0 days = 62 }
+		set_variable = { name = bp_nv_base value = 0 days = 62 }
+		bp_drop_setting = { V = bp_nv_via }
+		if = {
+			limit = { NOT = { exists = var:bp_nv_head } }
+			# Keep the canonical zone independent of port order, ownership changes and the capital.
+			province_definition = {
+				ordered_location_in_province_definition = {
+					max = 1
+					check_range_bounds = no
+					save_scope_as = bp_nv_anchor
+					set_variable = { name = bp_nv_size value = 0 days = 62 }
+					set_variable = { name = bp_nv_div value = 0 days = 62 }
+					set_variable = { name = bp_nv_tax value = 0 days = 62 }
+					set_variable = { name = bp_nv_trade value = 0 days = 62 }
+					set_variable = { name = bp_nv_low value = 100 days = 62 }
+					set_variable = { name = bp_nv_force value = 0 days = 62 }
+					set_variable = { name = bp_nv_hold value = 0 days = 62 }
+					set_variable = { name = bp_nv_best value = scope:bp_nv_z days = 62 }
+					set_variable = { name = bp_nv_rank value = 0 days = 62 }
+					if = { limit = { exists = var:bp_nv_choice } remove_variable = bp_nv_choice }
+					scope:bp_nv_c = {
+						add_to_variable_list = { name = bp_nv_seas target = scope:bp_nv_anchor }
+						change_variable = { name = bp_nv_n_seas add = 1 }
+					}
+				}
+				every_location_in_province_definition = {
+					set_variable = { name = bp_nv_head value = scope:bp_nv_anchor days = 62 }
+					scope:bp_nv_anchor = { change_variable = { name = bp_nv_size add = 1 } }
+					# Every zone of the province, as bp_nv_sea_wear judges them all.
+					if = { limit = { local_var:bp_nv_first = 1 } bp_nv_zone_wear = yes }
+					# The game divides a fleet by the zones that touch land, not by all of them (GN-148). is_coastal is the game's own
+					# mark (GS-153): land nobody can enter does not count, and is_land is true there too.
+					if = {
+						limit = { is_coastal = yes }
+						scope:bp_nv_anchor = { change_variable = { name = bp_nv_div add = 1 } }
+					}
+				}
+				# What it divides by on the open sea is not known: all the zones.
+				scope:bp_nv_anchor = {
+					if = { limit = { var:bp_nv_div < 1 } set_variable = { name = bp_nv_div value = var:bp_nv_size days = 62 } }
+				}
+			}
+		}
+	}
+}
+
+# Scope: sea zone. Its own attrition and the cap on it. Not on a day of ice, winter or weather, or ships would be ordered every
+# autumn. A new value counts when two clear readings, a month apart at least, agree: something temporary could be in the first.
+# The very first one counts at once.
+bp_nv_zone_wear = {
+	if = {
+		limit = {
+			NOT = { any_weather_system_in_location = { always = yes } }
+			is_frozen = no
+			NOT = { winter_level = mild } NOT = { winter_level = normal } NOT = { winter_level = severe }
+		}
+		set_local_variable = { name = bp_nv_now_raw value = modifier:local_navy_attrition }
+		if = {
+			limit = { OR = { NOT = { exists = var:bp_nv_att } var:bp_nv_raw ?= local_var:bp_nv_now_raw } }
+			set_variable = { name = bp_nv_att value = local_var:bp_nv_now_raw days = 1100 }
+			set_variable = { name = bp_nv_att_cap value = modifier:max_attrition days = 1100 }
+		}
+		set_variable = { name = bp_nv_raw value = local_var:bp_nv_now_raw days = 1100 }
+	}
+}
+# Scope: sea zone, scope:bp_nv_c. How rough it is for a fleet (GN-204, GN-223 to GN-228). bp_nv_d16 and bp_nv_d46: the strength a
+# ship loses on average in 16 and in 46 days there, that is until the next first of a month and the one after. bp_nv_fac: the
+# ships it takes to have one of them there on every first of a month, 1 + the months in port for each month at sea.
+bp_nv_zone_factor = {
+	# The kinds of water of the unchanged game, until there is a clear reading.
+	set_local_variable = { name = bp_nv_a value = 0 }
+	set_local_variable = { name = bp_nv_top_wear value = 10 }
+	if = {
+		limit = { topography = ocean }
+		set_local_variable = { name = bp_nv_a value = 2 }
+		set_local_variable = { name = bp_nv_top_wear value = 20 }
+	}
+	else_if = {
+		limit = { topography = deep_ocean }
+		set_local_variable = { name = bp_nv_a value = 10 }
+		set_local_variable = { name = bp_nv_top_wear value = 50 }
+	}
+	if = { limit = { exists = var:bp_nv_att } set_local_variable = { name = bp_nv_a value = var:bp_nv_att } }
+	# No water has a cap of nothing: that would be a reading that failed, and every sea would pass for calm.
+	if = { limit = { exists = var:bp_nv_att_cap var:bp_nv_att_cap > 0 } set_local_variable = { name = bp_nv_top_wear value = var:bp_nv_att_cap } }
+	# The days at sea add up only away from land (GN-227). Over 16 days they are 8.5 on average, over 46 days 23.5.
+	set_local_variable = { name = bp_nv_b value = bp_nv_day_wear }
+	if = { limit = { is_coastal = yes } set_local_variable = { name = bp_nv_b value = 0 } }
+	set_local_variable = {
+		name = bp_nv_d16
+		value = { value = local_var:bp_nv_b multiply = 8.5 add = local_var:bp_nv_a max = local_var:bp_nv_top_wear min = 0 multiply = 16 multiply = bp_nv_chance divide = 100 multiply = scope:bp_nv_c.var:bp_nv_shrink }
+	}
+	set_local_variable = {
+		name = bp_nv_d46
+		value = { value = local_var:bp_nv_b multiply = 23.5 add = local_var:bp_nv_a max = local_var:bp_nv_top_wear min = 0 multiply = 46 multiply = bp_nv_chance divide = 100 multiply = scope:bp_nv_c.var:bp_nv_shrink }
+	}
+	set_local_variable = { name = bp_nv_fac value = 1 }
+	if = {
+		limit = { local_var:bp_nv_d16 > 0 local_var:bp_nv_d46 > local_var:bp_nv_d16 }
+		# What a ship can lose before the game calls the fleet back.
+		set_local_variable = { name = bp_nv_room value = { value = 1 subtract = bp_nv_line } }
+		# Firsts of a month at sea beyond the one it is sent out for.
+		set_local_variable = {
+			name = bp_nv_more
+			value = { value = scope:bp_nv_c.var:bp_nv_mend max = local_var:bp_nv_room subtract = local_var:bp_nv_d16 min = 0 divide = { value = local_var:bp_nv_d46 subtract = local_var:bp_nv_d16 } }
+		}
+		if = {
+			limit = { local_var:bp_nv_b > 0 }
+			set_local_variable = { name = bp_nv_more value = { value = local_var:bp_nv_more max = { value = bp_nv_days_max subtract = 16 divide = 30 subtract = 0.5 min = 0 } } }
+		}
+		# Months in port for each stay. 0.8 and 1.1 are fitted to a simulation day by day (docs/research/presence-design-2026-12-25.md).
+		set_local_variable = { name = bp_nv_m1 value = { value = local_var:bp_nv_d16 divide = scope:bp_nv_c.var:bp_nv_mend add = 0.8 min = 1 } }
+		set_local_variable = { name = bp_nv_m2 value = { value = local_var:bp_nv_d16 divide = local_var:bp_nv_room multiply = 1.1 min = 1 } }
+		set_local_variable = { name = bp_nv_fac value = { value = local_var:bp_nv_m1 multiply = local_var:bp_nv_m2 divide = { value = local_var:bp_nv_more add = 1 } add = 1 } }
+	}
+}
+
+# Scope: sea zone. The presence now, and the lowest of its province.
+bp_nv_zone_read = {
+	save_scope_as = bp_nv_z
+	set_variable = { name = bp_nv_here value = "location_maritime_presence_power(scope:bp_nv_c)" days = 62 }
+	# What it gained since last month, for the strength of the ships (bp_nv_measure).
+	if = { limit = { local_var:bp_nv_first = 1 } bp_nv_zone_gain = yes }
+	var:bp_nv_head = {
+		if = {
+			limit = { scope:bp_nv_z.var:bp_nv_here < var:bp_nv_low }
+			set_variable = { name = bp_nv_low value = scope:bp_nv_z.var:bp_nv_here days = 62 }
+		}
+	}
+}
+# Scope: a sea province's representative. How much the presence rose since last month with no fleet of the MOD there.
+# Read again within a month it is the same, and the answer stays; so it does while the sea is full.
+bp_nv_sea_rise = {
+	save_scope_as = bp_nv_group
+	if = {
+		limit = { scope:bp_nv_c = { any_navy = { var:bp_nvp_owner ?= scope:bp_nv_c var:bp_nv_post ?= scope:bp_nv_group } } }
+		bp_drop_setting = { V = bp_nv_rising }
+		# The gain of the fleet is not the sea's own: start again once it has left.
+		bp_drop_setting = { V = bp_nv_low_was }
+	}
+	else = {
+		if = {
+			limit = { exists = var:bp_nv_low_was var:bp_nv_low > var:bp_nv_low_was }
+			set_variable = { name = bp_nv_rising value = { value = var:bp_nv_low subtract = var:bp_nv_low_was } days = 62 }
+		}
+		else_if = {
+			limit = { exists = var:bp_nv_low_was var:bp_nv_low < var:bp_nv_low_was }
+			bp_drop_setting = { V = bp_nv_rising }
+		}
+		else_if = {
+			limit = { exists = var:bp_nv_rising var:bp_nv_low >= 100 }
+			set_variable = { name = bp_nv_rising value = var:bp_nv_rising days = 62 }
+		}
+		set_variable = { name = bp_nv_low_was value = var:bp_nv_low days = 62 }
+	}
+}
+
+# Country, once a month. Where the fleets of the MOD really stand: the game chooses the zone of a patrol, not the MOD.
+# bp_nv_d16_here is from the last plan, so in the very first month nothing is known yet.
+# bp_nv_f_calm: the sea in which the fleet was last seen in a calm zone (bp_nv_dock_worn).
+# bp_nv_out: the part of the strength in a sea that stands in rough water. It follows by a quarter a month, one look decides
+# nothing. A month in which none of them stands there, all in port or under way, leaves it as it is.
+bp_nv_where = {
+	every_navy = {
+		limit = {
+			bp_nv_fleet_lent = yes is_moving = no in_combat = no exists = var:bp_nv_f_plan var:bp_nv_f_plan > 0
+			unit_location ?= { is_land = no exists = var:bp_nv_head exists = var:bp_nv_d16_here }
+		}
+		save_scope_as = bp_nv_u
+		unit_location.var:bp_nv_head = {
+			if = {
+				limit = { NOT = { exists = var:bp_nv_st_all } }
+				set_variable = { name = bp_nv_st_all value = 0 days = 5 }
+				set_variable = { name = bp_nv_st_out value = 0 days = 5 }
+			}
+			change_variable = { name = bp_nv_st_all add = scope:bp_nv_u.var:bp_nv_f_plan }
+		}
+		if = {
+			limit = { unit_location.var:bp_nv_d16_here > 0 }
+			bp_drop_setting = { V = bp_nv_f_calm }
+			unit_location.var:bp_nv_head = { change_variable = { name = bp_nv_st_out add = scope:bp_nv_u.var:bp_nv_f_plan } }
+		}
+		else = { set_variable = { name = bp_nv_f_calm value = unit_location.var:bp_nv_head } }
+	}
+	every_in_list = {
+		variable = bp_nv_seas
+		limit = { exists = var:bp_nv_st_all }
+		if = {
+			limit = { exists = var:bp_nv_out }
+			set_variable = { name = bp_nv_out value = { value = var:bp_nv_st_out divide = var:bp_nv_st_all subtract = var:bp_nv_out multiply = 0.25 add = var:bp_nv_out min = 0 max = 1 } }
+		}
+		remove_variable = bp_nv_st_all
+		remove_variable = bp_nv_st_out
+	}
+	if = { limit = { exists = var:bp_debug } bp_nv_note_stands = yes }
+}
+# Country. Diagnostics only (bp_debug): where each fleet on duty is on the first look of the month.
+bp_nv_note_stands = {
+	every_navy = {
+		limit = { bp_nv_fleet_lent = yes OR = { exists = var:bp_nv_post exists = var:bp_nv_dock } exists = unit_location }
+		if = { limit = { exists = var:bp_nv_post } set_variable = { name = bp_nv_said_sea value = var:bp_nv_post } }
+		else = { set_variable = { name = bp_nv_said_sea value = var:bp_nv_dock } }
+		set_variable = { name = bp_nv_said_zone value = unit_location }
+		if = { limit = { is_moving = yes } set_variable = { name = bp_nv_said_how value = flag:moving } }
+		else_if = { limit = { unit_location = { is_land = yes } } set_variable = { name = bp_nv_said_how value = flag:port } }
+		else_if = { limit = { NOT = { exists = unit_location.var:bp_nv_d16_here } } set_variable = { name = bp_nv_said_how value = flag:unknown } }
+		else_if = { limit = { unit_location.var:bp_nv_d16_here > 0 } set_variable = { name = bp_nv_said_how value = flag:rough } }
+		else = { set_variable = { name = bp_nv_said_how value = flag:calm } }
+		debug_log = "BP|nv_stand|[GetDateString]|fleet=[THIS.GetUnit.GetID]|sea=[THIS.Var('bp_nv_said_sea').GetLocation.GetKey]|zone=[THIS.Var('bp_nv_said_zone').GetLocation.GetKey]|how=[THIS.Var('bp_nv_said_how').GetFlagName]"
+		remove_variable = bp_nv_said_sea
+		remove_variable = bp_nv_said_zone
+		remove_variable = bp_nv_said_how
+	}
+}
+# Country. Diagnostics only (bp_debug): the rules of the game as they were read (bp_naval_rules.txt), once a month.
+bp_nv_note_rules = {
+	set_variable = { name = bp_nv_said_line value = bp_nv_line }
+	set_variable = { name = bp_nv_said_chance value = bp_nv_chance }
+	set_variable = { name = bp_nv_said_day value = bp_nv_day_wear }
+	set_variable = { name = bp_nv_said_days value = bp_nv_days_max }
+	set_variable = { name = bp_nv_said_top value = bp_nv_top }
+	set_variable = { name = bp_nv_said_sail value = bp_nv_sail_months }
+	debug_log = "BP|nv_rules|[GetDateString]|line=[THIS.Var('bp_nv_said_line').GetValue|5]|chance=[THIS.Var('bp_nv_said_chance').GetValue|5]|day=[THIS.Var('bp_nv_said_day').GetValue|5]|days=[THIS.Var('bp_nv_said_days').GetValue]|patrol=[THIS.Var('bp_nv_said_top').GetValue]|sailors=[THIS.Var('bp_nv_said_sail').GetValue]|shrink=[THIS.Var('bp_nv_shrink').GetValue|5]|mend=[THIS.Var('bp_nv_mend').GetValue|5]"
+	remove_variable = bp_nv_said_line
+	remove_variable = bp_nv_said_chance
+	remove_variable = bp_nv_said_day
+	remove_variable = bp_nv_said_days
+	remove_variable = bp_nv_said_top
+	remove_variable = bp_nv_said_sail
+}
+
+# Country. The best repair of its own ports, a month. The game sends a worn patrol to the best port near it (GN-203).
+bp_nv_best_repair = {
+	set_variable = { name = bp_nv_mend value = 0.01 days = 62 }
+	# Compared in the body, one port after another.
+	every_in_list = {
+		variable = bp_nv_ports
+		set_local_variable = { name = bp_nv_mend_here value = modifier:local_repair_speed }
+		scope:bp_nv_c = { if = { limit = { local_var:bp_nv_mend_here > var:bp_nv_mend } set_variable = { name = bp_nv_mend value = local_var:bp_nv_mend_here days = 62 } } }
+	}
+	# With less paid for the navy, repairs go slower by the same share (GN-201). Reckoned with what is paid once a fleet is on duty
+	# or laid up, as the price of the ships is (bp_nv_ship_cost): before the first one the pay can be lower.
+	set_local_variable = { name = bp_nv_mend_pay value = navy_maintenance }
+	if = {
+		limit = { bp_nv_pays_duty = yes exists = var:bp_nv_maint var:bp_nv_maint > local_var:bp_nv_mend_pay }
+		set_local_variable = { name = bp_nv_mend_pay value = var:bp_nv_maint }
+	}
+	set_variable = { name = bp_nv_mend value = { value = var:bp_nv_mend multiply = local_var:bp_nv_mend_pay min = 0.01 } days = 62 }
+}
+# Scope: a sea province's representative. In rough water ships wear down, and a patrol spends part of its time in port
+# (GN-204, #331, #371). Presence counts on the first of the month only. bp_nv_lay: the ships it takes to have one of them at sea
+# on that day, 1 in calm water, 5 at most. bp_nv_leave: the average from which a laid-up fleet can go out again
+# (bp_nv_dock_ready). bp_nv_vain = 1: no zone of it can be held from the ports there are now, 2: only its calm ones.
+# Over every zone of the province: with those below the goal alone, a sea would ask for half as much again whenever its ocean
+# fell behind.
+bp_nv_sea_wear = {
+	save_scope_as = bp_nv_group
+	set_local_variable = { name = bp_nv_n_wear value = 0 }
+	set_local_variable = { name = bp_nv_n_calm value = 0 }
+	set_local_variable = { name = bp_nv_n_hold value = 0 }
+	set_local_variable = { name = bp_nv_n_open value = 0 }
+	set_local_variable = { name = bp_nv_n_open_wear value = 0 }
+	set_local_variable = { name = bp_nv_n_rough value = 0 }
+	set_local_variable = { name = bp_nv_fac_sum value = 0 }
+	set_local_variable = { name = bp_nv_fac_all value = 0 }
+	set_local_variable = { name = bp_nv_d_max value = 0 }
+	set_local_variable = { name = bp_nv_d_all value = 0 }
+	# More than six ships for one at sea is given up, and taken up again at five: it is not to go to and fro at the line.
+	set_local_variable = { name = bp_nv_give_up value = 6 }
+	if = { limit = { exists = var:bp_nv_vain } set_local_variable = { name = bp_nv_give_up value = 5 } }
+	province_definition = {
+		every_location_in_province_definition = {
+			bp_nv_zone_factor = yes
+			set_variable = { name = bp_nv_d16_here value = local_var:bp_nv_d16 days = 62 }
+			# A zone without a port of ours needs the fleet most.
+			set_local_variable = { name = bp_nv_is_open value = 1 }
+			if = { limit = { exists = var:bp_nv_ports_add var:bp_nv_ports_add > 0 } set_local_variable = { name = bp_nv_is_open value = 0 } }
+			change_local_variable = { name = bp_nv_n_open add = local_var:bp_nv_is_open }
+			if = {
+				limit = { local_var:bp_nv_d16 > 0 }
+				change_local_variable = { name = bp_nv_n_wear add = 1 }
+				change_local_variable = { name = bp_nv_n_open_wear add = local_var:bp_nv_is_open }
+				if = { limit = { local_var:bp_nv_a > 0 } change_local_variable = { name = bp_nv_n_rough add = 1 } }
+				change_local_variable = { name = bp_nv_fac_all add = { value = local_var:bp_nv_fac max = 5 } }
+				if = { limit = { local_var:bp_nv_d16 > local_var:bp_nv_d_all } set_local_variable = { name = bp_nv_d_all value = local_var:bp_nv_d16 } }
+				if = {
+					limit = { local_var:bp_nv_fac <= local_var:bp_nv_give_up }
+					change_local_variable = { name = bp_nv_n_hold add = 1 }
+					change_local_variable = { name = bp_nv_fac_sum add = { value = local_var:bp_nv_fac max = 5 } }
+					if = { limit = { local_var:bp_nv_d16 > local_var:bp_nv_d_max } set_local_variable = { name = bp_nv_d_max value = local_var:bp_nv_d16 } }
+				}
+			}
+			else = { change_local_variable = { name = bp_nv_n_calm add = 1 } }
+		}
+	}
+	bp_drop_setting = { V = bp_nv_given }
+	if = {
+		limit = { local_var:bp_nv_n_wear > 0 local_var:bp_nv_n_hold = 0 local_var:bp_nv_n_calm = 0 }
+		set_variable = { name = bp_nv_vain value = 1 }
+		# The player put it first: his wish comes before the reckoning. All its zones then count, at the highest price.
+		if = {
+			limit = { scope:bp_nv_c = { has_variable_list = bp_api_nv_priority is_target_in_variable_list = { name = bp_api_nv_priority target = scope:bp_nv_group } } }
+			set_local_variable = { name = bp_nv_n_hold value = local_var:bp_nv_n_wear }
+			set_local_variable = { name = bp_nv_fac_sum value = local_var:bp_nv_fac_all }
+			set_local_variable = { name = bp_nv_d_max value = local_var:bp_nv_d_all }
+		}
+		else = { set_variable = { name = bp_nv_given value = 1 days = 62 } }
+	}
+	else_if = {
+		limit = { local_var:bp_nv_n_wear > 0 local_var:bp_nv_n_hold = 0 }
+		set_variable = { name = bp_nv_vain value = 2 }
+	}
+	else = { bp_drop_setting = { V = bp_nv_vain } }
+	bp_drop_setting = { V = bp_nv_leave }
+	set_variable = { name = bp_nv_lay value = 1 days = 62 }
+	if = {
+		limit = { local_var:bp_nv_n_hold > 0 }
+		# The part of the strength that stands in rough water: half of what could, until a fleet has been seen (bp_nv_where). All of
+		# it where there is no calm zone. Hardly any where only the days at sea wear, in a zone away from land: no fleet of the records
+		# stood there, and where none is ever sent a start that is too high would stay.
+		if = {
+			limit = { NOT = { exists = var:bp_nv_out } }
+			if = { limit = { local_var:bp_nv_n_calm = 0 } set_variable = { name = bp_nv_out value = 1 } }
+			else_if = {
+				limit = { local_var:bp_nv_n_rough > 0 local_var:bp_nv_n_open > 0 }
+				set_variable = { name = bp_nv_out value = { value = local_var:bp_nv_n_open_wear divide = local_var:bp_nv_n_open multiply = 0.5 } }
+			}
+			else = { set_variable = { name = bp_nv_out value = { value = local_var:bp_nv_n_wear divide = var:bp_nv_size multiply = 0.5 } } }
+		}
+		set_variable = { name = bp_nv_leave value = { value = local_var:bp_nv_d_max add = bp_nv_line max = 0.98 } days = 75 }
+		set_variable = { name = bp_nv_lay value = { value = local_var:bp_nv_fac_sum divide = local_var:bp_nv_n_hold subtract = 1 multiply = var:bp_nv_out add = 1 } days = 62 }
+	}
+}
+
+# Scope: sea zone. A province's fleet reaches every zone, so keep the maximum shortfall, not its sum.
+bp_nv_zone_cost = {
+	save_scope_as = bp_nv_z
+	var:bp_nv_head = { save_scope_as = bp_nv_anchor }
+	set_local_variable = { name = bp_nv_add value = 0 }
+	if = {
+		limit = { var:bp_nv_ports_all > 0 }
+		set_local_variable = { name = bp_nv_add value = { value = var:bp_nv_ports_add divide = var:bp_nv_ports_all multiply = scope:bp_nv_c.var:bp_nv_factor min = 0 } }
+	}
+	# What the sea was seen to gain without a fleet of the MOD, when that is more than the estimate: fleets of the player's
+	# own, for one, are not in it. The forecast, the strength needed and what a new ship is worth all follow (#282).
+	if = {
+		limit = { exists = scope:bp_nv_anchor.var:bp_nv_rising }
+		set_local_variable = { name = bp_nv_seen_add value = { value = var:bp_nv_here multiply = scope:bp_nv_c.var:bp_nv_decay add = scope:bp_nv_anchor.var:bp_nv_rising } }
+		if = { limit = { local_var:bp_nv_seen_add > local_var:bp_nv_add } set_local_variable = { name = bp_nv_add value = local_var:bp_nv_seen_add } }
+	}
+	# The forecast without fleets of the MOD, in points (0..100). The port term is an estimate (GN-149).
+	set_local_variable = { name = bp_nv_future value = { value = var:bp_nv_here multiply = scope:bp_nv_c.var:bp_nv_decay multiply = -1 add = local_var:bp_nv_add multiply = scope:bp_nv_c.var:bp_nv_k add = var:bp_nv_here min = 0 max = 100 } }
+	set_local_variable = { name = bp_nv_gap_value value = { value = scope:bp_nv_c.var:bp_nv_goal subtract = local_var:bp_nv_future min = 0 } }
+	set_variable = { name = bp_nv_gap value = local_var:bp_nv_gap_value days = 62 }
+	set_variable = { name = bp_nv_cost0 value = { value = local_var:bp_nv_future multiply = scope:bp_nv_c.var:bp_nv_save divide = -100 add = scope:bp_nv_c.var:bp_nv_sea_cost divide = scope:bp_nv_c.var:bp_nv_eff min = 0.01 } days = 62 }
+	# A sea the player excluded, or one that is given up (bp_nv_sea_wear), gets no fleet, so the way through it stays as dear
+	# as it is.
+	set_local_variable = { name = bp_nv_rise value = local_var:bp_nv_gap_value }
+	if = {
+		limit = {
+			OR = {
+				scope:bp_nv_c = { has_variable_list = bp_api_nv_skip is_target_in_variable_list = { name = bp_api_nv_skip target = scope:bp_nv_anchor } }
+				exists = scope:bp_nv_anchor.var:bp_nv_given
+			}
+		}
+		set_local_variable = { name = bp_nv_rise value = 0 }
+	}
+	set_variable = { name = bp_nv_cost1 value = { value = local_var:bp_nv_rise multiply = scope:bp_nv_c.var:bp_nv_save divide = -100 divide = scope:bp_nv_c.var:bp_nv_eff add = var:bp_nv_cost0 min = 0.01 } days = 62 }
+	if = {
+		limit = { scope:bp_nv_c.var:bp_nv_factor > 0 NOT = { exists = scope:bp_nv_anchor.var:bp_nv_given } }
+		set_local_variable = { name = bp_nv_need value = { value = local_var:bp_nv_gap_value divide = scope:bp_nv_c.var:bp_nv_k multiply = scope:bp_nv_anchor.var:bp_nv_div multiply = scope:bp_nv_anchor.var:bp_nv_lay divide = scope:bp_nv_c.var:bp_nv_factor } }
+		set_local_variable = { name = bp_nv_keep value = { value = scope:bp_nv_c.var:bp_nv_goal multiply = scope:bp_nv_c.var:bp_nv_decay subtract = local_var:bp_nv_add min = 0 multiply = scope:bp_nv_anchor.var:bp_nv_div multiply = scope:bp_nv_anchor.var:bp_nv_lay divide = scope:bp_nv_c.var:bp_nv_factor } }
+		if = {
+			limit = { local_var:bp_nv_need > scope:bp_nv_anchor.var:bp_nv_force }
+			scope:bp_nv_anchor = {
+				set_variable = { name = bp_nv_force value = local_var:bp_nv_need days = 62 }
+				set_variable = { name = bp_nv_best value = scope:bp_nv_z days = 62 }
+			}
+		}
+		if = { limit = { local_var:bp_nv_keep > scope:bp_nv_anchor.var:bp_nv_hold } scope:bp_nv_anchor = { set_variable = { name = bp_nv_hold value = local_var:bp_nv_keep days = 62 } } }
+	}
+	if = {
+		limit = { local_var:bp_nv_gap_value > 0 exists = market.location.owner }
+		set_local_variable = { name = bp_nv_mer value = "location_maritime_merchant_power(scope:bp_nv_c)" }
+		if = {
+			limit = { var:bp_nv_here > 0 }
+			change_local_variable = { name = bp_nv_mer divide = var:bp_nv_here }
+			change_local_variable = { name = bp_nv_mer multiply = local_var:bp_nv_gap_value }
+		}
+		if = {
+			limit = { market.location.owner = scope:bp_nv_c }
+			scope:bp_nv_anchor = { change_variable = { name = bp_nv_trade add = local_var:bp_nv_mer } }
+		}
+		else_if = {
+			limit = { scope:bp_nv_c = { exists = var:bp_nv_foreign } }
+			scope:bp_nv_anchor = { change_variable = { name = bp_nv_trade add = local_var:bp_nv_mer } }
+		}
+	}
+}
+
+# Country. Multi-source relaxation over the visible coastal graph. Two projections share the same graph:
+# without a fleet, and with presence up to the target. Both start at what reaches each port by land and over straits.
+# Average the two endpoints' costs, as the engine's choice of endpoint is not established. A positive cost
+# prevents loops. Stop early if nothing improved. Eight sweeps bound the work in large empires.
+bp_nv_routes = {
+	set_local_variable = { name = bp_nv_changed value = 1 }
+	while = {
+		limit = { local_var:bp_nv_changed > 0 }
+		count = 8
+		set_local_variable = { name = bp_nv_changed value = 0 }
+		every_in_list = {
+			variable = bp_nv_zones
+			limit = { var:bp_nv_reach > 0 }
+			save_scope_as = bp_nv_from
+			every_neighbor_location = {
+				limit = {
+					exists = var:bp_nv_seen
+					var:bp_nv_seen = scope:bp_nv_c
+					OR = {
+						var:bp_nv_base < scope:bp_nv_from.var:bp_nv_base
+						var:bp_nv_reach < scope:bp_nv_from.var:bp_nv_reach
+					}
+				}
+				set_local_variable = { name = bp_nv_path0 value = { value = var:bp_nv_cost0 add = scope:bp_nv_from.var:bp_nv_cost0 multiply = -0.5 add = scope:bp_nv_from.var:bp_nv_base } }
+				if = {
+					limit = { local_var:bp_nv_path0 > var:bp_nv_base }
+					set_variable = { name = bp_nv_base value = local_var:bp_nv_path0 days = 62 }
+					set_local_variable = { name = bp_nv_changed value = 1 }
+				}
+				set_local_variable = { name = bp_nv_path1 value = { value = var:bp_nv_cost1 add = scope:bp_nv_from.var:bp_nv_cost1 multiply = -0.5 add = scope:bp_nv_from.var:bp_nv_reach } }
+				if = {
+					limit = { local_var:bp_nv_path1 > var:bp_nv_reach }
+					set_variable = { name = bp_nv_reach value = local_var:bp_nv_path1 days = 62 }
+					set_local_variable = { name = bp_nv_changed value = 1 }
+					set_variable = { name = bp_nv_via value = scope:bp_nv_from days = 62 }
+				}
+			}
+		}
+	}
+}
+
+# Country. Land-only proximity from all of the country's sources at their own strength, in one native calculation
+# (GS-94). A location the land does not reach has no value here.
+bp_nv_land_reach = {
+	every_owned_location = { bp_drop_setting = { V = bp_nv_land } }
+	clear_local_variable_map = map
+	if = {
+		limit = { exists = capital }
+		prospective_proximity_calculation = { location = capital strength = 100 proximity_cache = yes avoid_sea = yes rivers = yes frozen = yes distance = 0 }
+	}
+	if = {
+		limit = { has_local_variable_map = map }
+		every_key_in_local_variable_map = {
+			variable = map
+			limit = { owner ?= scope:bp_nv_c }
+			save_scope_as = bp_nv_at
+			set_variable = { name = bp_nv_land value = { value = "local_variable_map(map|scope:bp_nv_at)" min = 0 max = 100 } days = 62 }
+		}
+	}
+	clear_local_variable_map = map
+}
+
+# A strait is a land route at the price of the sea under it (GN-117): the dearer, the less presence that sea has. The
+# land-only calculation leaves it out, so take the step here, once without a fleet (bp_nv_land) and once with the sea at
+# the target (bp_nv_land_up), with the land behind the far coast. An island between two coasts takes a second round.
+bp_nv_strait_zone = {
+	if = {
+		limit = {
+			location:$A$ = { owner ?= scope:bp_nv_c }
+			location:$B$ = { owner ?= scope:bp_nv_c }
+			location:$SEA$ = { bp_nv_water_ok = yes }
+		}
+		location:$SEA$ = { bp_nv_zone = yes }
+	}
+}
+bp_nv_cross_straits = {
+	every_owned_location = {
+		bp_drop_setting = { V = bp_nv_ford }
+		bp_drop_setting = { V = bp_nv_land_up }
+		if = { limit = { exists = var:bp_nv_land } set_variable = { name = bp_nv_land_up value = var:bp_nv_land days = 62 } }
+	}
+	set_local_variable = { name = bp_nv_changed value = 1 }
+	while = {
+		limit = { local_var:bp_nv_changed > 0 }
+		count = 4
+		set_local_variable = { name = bp_nv_changed value = 0 }
+		bp_nv_strait_steps = yes
+	}
+}
+bp_nv_strait_step = {
+	if = {
+		limit = {
+			location:$A$ = { owner ?= scope:bp_nv_c }
+			location:$B$ = { owner ?= scope:bp_nv_c }
+			location:$SEA$ = { var:bp_nv_seen ?= scope:bp_nv_c exists = var:bp_nv_cost1 }
+		}
+		location:$SEA$ = { save_scope_as = bp_nv_ford_sea }
+		location:$A$ = { save_scope_as = bp_nv_shore }
+		location:$B$ = { save_scope_as = bp_nv_far }
+		bp_nv_cross = yes
+		location:$B$ = { save_scope_as = bp_nv_shore }
+		location:$A$ = { save_scope_as = bp_nv_far }
+		bp_nv_cross = yes
+	}
+}
+# From scope:bp_nv_shore to scope:bp_nv_far over scope:bp_nv_ford_sea.
+bp_nv_cross = {
+	set_local_variable = { name = bp_nv_over0 value = 0 }
+	set_local_variable = { name = bp_nv_over1 value = 0 }
+	set_local_variable = { name = bp_nv_far0 value = 0.1 }
+	set_local_variable = { name = bp_nv_far1 value = 0.1 }
+	if = { limit = { exists = scope:bp_nv_shore.var:bp_nv_land } set_local_variable = { name = bp_nv_over0 value = { value = scope:bp_nv_shore.var:bp_nv_land subtract = scope:bp_nv_ford_sea.var:bp_nv_cost0 } } }
+	if = { limit = { exists = scope:bp_nv_shore.var:bp_nv_land_up } set_local_variable = { name = bp_nv_over1 value = { value = scope:bp_nv_shore.var:bp_nv_land_up subtract = scope:bp_nv_ford_sea.var:bp_nv_cost1 } } }
+	if = { limit = { exists = scope:bp_nv_far.var:bp_nv_land } change_local_variable = { name = bp_nv_far0 add = scope:bp_nv_far.var:bp_nv_land } }
+	if = { limit = { exists = scope:bp_nv_far.var:bp_nv_land_up } change_local_variable = { name = bp_nv_far1 add = scope:bp_nv_far.var:bp_nv_land_up } }
+	if = {
+		limit = { OR = { local_var:bp_nv_over0 > local_var:bp_nv_far0 local_var:bp_nv_over1 > local_var:bp_nv_far1 } }
+		set_local_variable = { name = bp_nv_changed value = 1 }
+		scope:bp_nv_c = {
+			clear_local_variable_map = map
+			prospective_proximity_calculation = { location = scope:bp_nv_far strength = 100 proximity_cache = no avoid_sea = yes rivers = yes frozen = yes distance = 0 }
+			if = {
+				limit = { has_local_variable_map = map }
+				every_key_in_local_variable_map = {
+					variable = map
+					limit = { owner ?= scope:bp_nv_c }
+					save_scope_as = bp_nv_at
+					set_local_variable = { name = bp_nv_walk value = { value = 100 subtract = "local_variable_map(map|scope:bp_nv_at)" min = 0 } }
+					set_local_variable = { name = bp_nv_try value = { value = local_var:bp_nv_over0 subtract = local_var:bp_nv_walk } }
+					if = {
+						limit = { local_var:bp_nv_try > 0 OR = { NOT = { exists = var:bp_nv_land } local_var:bp_nv_try > var:bp_nv_land } }
+						set_variable = { name = bp_nv_land value = local_var:bp_nv_try days = 62 }
+					}
+					set_local_variable = { name = bp_nv_try value = { value = local_var:bp_nv_over1 subtract = local_var:bp_nv_walk } }
+					if = {
+						limit = { local_var:bp_nv_try > 0 OR = { NOT = { exists = var:bp_nv_land_up } local_var:bp_nv_try > var:bp_nv_land_up } }
+						set_variable = { name = bp_nv_land_up value = local_var:bp_nv_try days = 62 }
+						# A strait whose sea a fleet does not make cheaper passes on what the strait before it gained
+						# (review 11, Codex 15, Antigravity A-2, #263). Two straits that both gain still give it to the last.
+						if = {
+							limit = {
+								exists = scope:bp_nv_shore.var:bp_nv_ford exists = scope:bp_nv_ford_sea.var:bp_nv_cost0
+								scope:bp_nv_ford_sea.var:bp_nv_cost1 >= scope:bp_nv_ford_sea.var:bp_nv_cost0
+							}
+							set_variable = { name = bp_nv_ford value = scope:bp_nv_shore.var:bp_nv_ford days = 62 }
+						}
+						else = { set_variable = { name = bp_nv_ford value = scope:bp_nv_ford_sea days = 62 } }
+					}
+				}
+			}
+			clear_local_variable_map = map
+		}
+	}
+}
+
+# Scope: port. What leaves over the sea in each projection.
+bp_nv_send_port = {
+	# A tooltip can evaluate a local value before the persistent port value has been written.
+	set_local_variable = { name = bp_nv_send value = 0 }
+	set_local_variable = { name = bp_nv_send_up value = 0 }
+	if = {
+		limit = { exists = var:bp_nv_entry exists = var:bp_nv_land }
+		set_local_variable = { name = bp_nv_send value = { value = var:bp_nv_land subtract = var:bp_nv_entry min = 0 } }
+	}
+	if = {
+		limit = { exists = var:bp_nv_entry exists = var:bp_nv_land_up }
+		set_local_variable = { name = bp_nv_send_up value = { value = var:bp_nv_land_up subtract = var:bp_nv_entry min = 0 } }
+	}
+	sea_zone = {
+		if = {
+			limit = { exists = var:bp_nv_base local_var:bp_nv_send > var:bp_nv_base }
+			set_variable = { name = bp_nv_base value = local_var:bp_nv_send days = 62 }
+		}
+		if = {
+			limit = { exists = var:bp_nv_reach local_var:bp_nv_send_up > var:bp_nv_reach }
+			set_variable = { name = bp_nv_reach value = local_var:bp_nv_send_up days = 62 }
+		}
+	}
+}
+
+# Country. What the seas at their target would add to the taxable base, over the same seas without a fleet. Count
+# every owned location once, at its best port or strait, with the land beyond it. What arrives by land, over straits too,
+# is the floor of each projection, so a sea earns only what the land route cannot give.
+bp_nv_value_land = {
+	every_owned_location = {
+		set_variable = { name = bp_nv_old value = 0 days = 62 }
+		if = { limit = { exists = var:bp_nv_land } set_variable = { name = bp_nv_old value = var:bp_nv_land days = 62 } }
+		set_variable = { name = bp_nv_new value = var:bp_nv_old days = 62 }
+		if = { limit = { exists = var:bp_nv_land_up } set_variable = { name = bp_nv_new value = var:bp_nv_land_up days = 62 } }
+		bp_drop_setting = { V = bp_nv_gate }
+	}
+	every_in_list = {
+		variable = bp_nv_ports
+		save_scope_as = bp_nv_gate_port
+		bp_drop_setting = { V = bp_nv_yield }
+		set_variable = { name = bp_nv_in0 value = { value = sea_zone.var:bp_nv_base subtract = var:bp_nv_entry min = 0 } days = 62 }
+		set_variable = { name = bp_nv_in1 value = { value = sea_zone.var:bp_nv_reach subtract = var:bp_nv_entry min = 0 } days = 62 }
+		if = { limit = { var:bp_nv_in0 > var:bp_nv_old } set_variable = { name = bp_nv_old value = var:bp_nv_in0 days = 62 } }
+		if = {
+			limit = { var:bp_nv_in1 > var:bp_nv_new }
+			set_variable = { name = bp_nv_new value = var:bp_nv_in1 days = 62 }
+			set_variable = { name = bp_nv_gate value = scope:bp_nv_gate_port days = 62 }
+		}
+	}
+	# The land beyond a port. The best arrivals first, and no port that the land behind an earlier one already serves
+	# better. The limit bounds the work in an empire of hundreds of ports. Where a strait brings the gain, the same land
+	# may have been held by ships into a port all along, and that is its floor (T329, Mestre).
+	ordered_in_list = {
+		variable = bp_nv_ports
+		limit = {
+			OR = {
+				AND = { var:bp_nv_in1 > var:bp_nv_in0 exists = var:bp_nv_gate }
+				AND = { exists = var:bp_nv_ford var:bp_nv_in0 > 0 var:bp_nv_in0 >= var:bp_nv_old }
+			}
+		}
+		order_by = var:bp_nv_in1
+		max = 24
+		check_range_bounds = no
+		save_scope_as = bp_nv_gate_port
+		if = {
+			limit = { OR = { var:bp_nv_gate ?= scope:bp_nv_gate_port AND = { exists = var:bp_nv_ford var:bp_nv_in0 >= var:bp_nv_old } } }
+			scope:bp_nv_c = {
+				clear_local_variable_map = map
+				# As far as the strongest arrival can reach, like the straits (review 11, Antigravity A-3, #263).
+				prospective_proximity_calculation = { location = scope:bp_nv_gate_port strength = 100 proximity_cache = no avoid_sea = yes rivers = yes frozen = yes distance = 0 }
+				if = {
+					limit = { has_local_variable_map = map }
+					every_key_in_local_variable_map = {
+						variable = map
+						limit = { owner ?= scope:bp_nv_c exists = var:bp_nv_new NOT = { this = scope:bp_nv_gate_port } }
+						save_scope_as = bp_nv_at
+						set_local_variable = { name = bp_nv_walk value = { value = 100 subtract = "local_variable_map(map|scope:bp_nv_at)" min = 0 } }
+						set_local_variable = { name = bp_nv_try value = { value = scope:bp_nv_gate_port.var:bp_nv_in0 subtract = local_var:bp_nv_walk } }
+						if = { limit = { local_var:bp_nv_try > var:bp_nv_old } set_variable = { name = bp_nv_old value = local_var:bp_nv_try days = 62 } }
+						set_local_variable = { name = bp_nv_try value = { value = scope:bp_nv_gate_port.var:bp_nv_in1 subtract = local_var:bp_nv_walk } }
+						if = {
+							limit = { local_var:bp_nv_try > var:bp_nv_new }
+							set_variable = { name = bp_nv_new value = local_var:bp_nv_try days = 62 }
+							set_variable = { name = bp_nv_gate value = scope:bp_nv_gate_port days = 62 }
+						}
+					}
+				}
+				clear_local_variable_map = map
+			}
+		}
+	}
+	# Max control takes 0.75 of proximity / 100 (GN-12) and stays within 0..1 in each projection.
+	every_owned_location = {
+		if = {
+			limit = { OR = { exists = var:bp_nv_gate exists = var:bp_nv_ford } var:bp_nv_new > var:bp_nv_old location_potential_tax_base > 0 }
+			set_local_variable = { name = bp_nv_ctl0 value = { value = var:bp_nv_old subtract = proximity multiply = 0.0075 add = max_control min = 0 max = 1 } }
+			set_local_variable = { name = bp_nv_gain value = { value = var:bp_nv_new subtract = proximity multiply = 0.0075 add = max_control min = 0 max = 1 subtract = local_var:bp_nv_ctl0 multiply = location_potential_tax_base } }
+			if = {
+				limit = { local_var:bp_nv_gain > 0 NOT = { exists = var:bp_nv_gate } exists = var:bp_nv_ford.var:bp_nv_head }
+				# Only a strait brought it: the sea of the strait earns it.
+				var:bp_nv_ford.var:bp_nv_head = { change_variable = { name = bp_nv_tax add = local_var:bp_nv_gain } }
+			}
+			if = {
+				limit = { local_var:bp_nv_gain > 0 exists = var:bp_nv_gate }
+				var:bp_nv_gate = {
+					if = { limit = { NOT = { exists = var:bp_nv_yield } } set_variable = { name = bp_nv_yield value = 0 days = 62 } }
+					change_variable = { name = bp_nv_yield add = local_var:bp_nv_gain }
+				}
+			}
+		}
+		bp_drop_setting = { V = bp_nv_old }
+		bp_drop_setting = { V = bp_nv_new }
+		bp_drop_setting = { V = bp_nv_gate }
+		bp_drop_setting = { V = bp_nv_ford }
+		bp_drop_setting = { V = bp_nv_land_up }
+	}
+}
+
+# Scope: port. Share its gain over the seas on its way, by what each one saves. An edge costs the mean of its two ends,
+# so the first and the last zone count half. A sea near the capital or a governor serves many ports and adds up.
+bp_nv_credit_path = {
+	set_local_variable = { name = bp_nv_saved value = 0 }
+	bp_nv_walk_path = { DO = bp_nv_path_sum }
+	if = {
+		limit = { local_var:bp_nv_saved > 0 }
+		set_local_variable = { name = bp_nv_part value = { value = var:bp_nv_yield divide = local_var:bp_nv_saved } }
+		bp_nv_walk_path = { DO = bp_nv_path_pay }
+	}
+}
+bp_nv_walk_path = {
+	sea_zone = { save_scope_as = bp_nv_step }
+	set_local_variable = { name = bp_nv_end_step value = 1 }
+	set_local_variable = { name = bp_nv_go value = 1 }
+	while = {
+		limit = { local_var:bp_nv_go = 1 }
+		count = 60
+		scope:bp_nv_step = {
+			set_local_variable = { name = bp_nv_cut value = { value = var:bp_nv_cost0 subtract = var:bp_nv_cost1 min = 0 } }
+			if = {
+				limit = { OR = { local_var:bp_nv_end_step = 1 NOT = { exists = var:bp_nv_via } } }
+				change_local_variable = { name = bp_nv_cut multiply = 0.5 }
+			}
+			set_local_variable = { name = bp_nv_end_step value = 0 }
+			$DO$ = yes
+			if = { limit = { exists = var:bp_nv_via } var:bp_nv_via = { save_scope_as = bp_nv_step } }
+			else = { set_local_variable = { name = bp_nv_go value = 0 } }
+		}
+	}
+}
+bp_nv_path_sum = { change_local_variable = { name = bp_nv_saved add = local_var:bp_nv_cut } }
+bp_nv_path_pay = {
+	set_local_variable = { name = bp_nv_pay value = { value = local_var:bp_nv_part multiply = local_var:bp_nv_cut } }
+	var:bp_nv_head = { change_variable = { name = bp_nv_tax add = local_var:bp_nv_pay } }
+}
+
+# Country. How far a steady fleet has lifted a sea at eight points of the investment period that roads and governors
+# use too, and how much a month of taxable base is worth to the player (bp_control_value weighs it the same way).
+bp_nv_horizon = {
+	if = { limit = { NOT = { exists = var:bp_tb_share } } bp_tax_share_prepare = yes }
+	set_variable = { name = bp_nv_worth_rate value = var:bp_tb_share }
+	if = {
+		limit = { exists = var:bp_api_non_treasury_weight }
+		set_variable = { name = bp_nv_worth_rate value = { value = 1 subtract = var:bp_tb_share multiply = var:bp_api_non_treasury_weight add = var:bp_tb_share } }
+	}
+	set_variable = { name = bp_nv_span value = 240 }
+	if = { limit = { exists = var:bp_long_eff } set_variable = { name = bp_nv_span value = { value = var:bp_long_eff multiply = 12 min = 48 max = 480 } } }
+	set_local_variable = { name = bp_nv_leg value = { value = var:bp_nv_span divide = 8 floor = yes } }
+	set_local_variable = { name = bp_nv_sum value = 0 }
+	bp_nv_horizon_point = { K = bp_nv_k1 }
+	bp_nv_horizon_point = { K = bp_nv_k2 }
+	bp_nv_horizon_point = { K = bp_nv_k3 }
+	bp_nv_horizon_point = { K = bp_nv_k4 }
+	bp_nv_horizon_point = { K = bp_nv_k5 }
+	bp_nv_horizon_point = { K = bp_nv_k6 }
+	bp_nv_horizon_point = { K = bp_nv_k7 }
+	bp_nv_horizon_point = { K = bp_nv_k8 }
+}
+bp_nv_horizon_point = {
+	set_local_variable = { name = bp_nv_i value = 0 }
+	while = {
+		limit = { local_var:bp_nv_i < local_var:bp_nv_leg }
+		count = 60
+		change_local_variable = { name = bp_nv_sum multiply = local_var:bp_nv_mult }
+		change_local_variable = { name = bp_nv_sum add = 1 }
+		change_local_variable = { name = bp_nv_i add = 1 }
+	}
+	set_variable = { name = $K$ value = local_var:bp_nv_sum }
+}
+
+# Scope: a sea province's representative. Try $F$ times the fleet that holds it: the share of the gain that arrives
+# within the period, against the price and the upkeep of the ships over the same period. Keep the best.
+bp_nv_try_size = {
+	set_local_variable = { name = bp_nv_pace value = { value = $F$ multiply = var:bp_nv_hold divide = { value = var:bp_nv_force multiply = scope:bp_nv_c.var:bp_nv_k } } }
+	set_local_variable = { name = bp_nv_seen_part value = 0 }
+	bp_nv_try_point = { K = bp_nv_k1 }
+	bp_nv_try_point = { K = bp_nv_k2 }
+	bp_nv_try_point = { K = bp_nv_k3 }
+	bp_nv_try_point = { K = bp_nv_k4 }
+	bp_nv_try_point = { K = bp_nv_k5 }
+	bp_nv_try_point = { K = bp_nv_k6 }
+	bp_nv_try_point = { K = bp_nv_k7 }
+	bp_nv_try_point = { K = bp_nv_k8 }
+	set_local_variable = { name = bp_nv_hulls value = { value = $F$ multiply = var:bp_nv_hold divide = local_var:bp_nv_buy_one ceiling = yes } }
+	set_local_variable = {
+		name = bp_nv_net
+		value = {
+			value = var:bp_nv_tax
+			multiply = scope:bp_nv_c.var:bp_nv_worth_rate
+			multiply = scope:bp_nv_c.var:bp_nv_span
+			multiply = local_var:bp_nv_seen_part
+			divide = 8
+			subtract = { value = local_var:bp_nv_hulls multiply = local_var:bp_nv_buy_life }
+		}
+	}
+	if = {
+		limit = { local_var:bp_nv_net > local_var:bp_nv_best_net }
+		set_local_variable = { name = bp_nv_best_net value = local_var:bp_nv_net }
+		set_local_variable = { name = bp_nv_best_size value = $F$ }
+	}
+}
+bp_nv_try_point = {
+	change_local_variable = { name = bp_nv_seen_part add = { value = scope:bp_nv_c.var:$K$ multiply = local_var:bp_nv_pace max = 1 } }
+}
+
+# Scope: a sea province's representative. Rank within tiers: priority, control, trade. Within a tier the sea that gains
+# most for the same fleet comes first. The rank sends the fleets the player has; bp_nv_worth alone asks for new ships.
+bp_nv_rank_sea = {
+	save_scope_as = bp_nv_group
+	set_variable = { name = bp_nv_reason value = 0 days = 62 }
+	set_variable = { name = bp_nv_rise_n value = 0 days = 62 }
+	set_variable = { name = bp_nv_hold_n value = 0 days = 62 }
+	set_variable = { name = bp_nv_net value = 0 days = 62 }
+	set_variable = { name = bp_nv_value value = 0 days = 62 }
+	set_variable = { name = bp_nv_aim value = var:bp_nv_force days = 62 }
+	# Worth its ships last month for the control alone, and a fleet of the MOD holds it.
+	set_local_variable = { name = bp_nv_held value = 0 }
+	if = {
+		limit = {
+			exists = var:bp_nv_worth exists = var:bp_nv_worth_own
+			scope:bp_nv_c = { any_navy = { bp_nv_holds_sea = yes } }
+		}
+		set_local_variable = { name = bp_nv_held value = 1 }
+	}
+	bp_drop_setting = { V = bp_nv_worth }
+	bp_drop_setting = { V = bp_nv_worth_own }
+	bp_drop_setting = { V = bp_nv_counted }
+	set_local_variable = { name = bp_nv_priority value = 0 }
+	set_local_variable = { name = bp_nv_skip value = 0 }
+	scope:bp_nv_c = {
+		if = { limit = { has_variable_list = bp_api_nv_priority is_target_in_variable_list = { name = bp_api_nv_priority target = scope:bp_nv_group } } set_local_variable = { name = bp_nv_priority value = 1 } }
+		if = { limit = { has_variable_list = bp_api_nv_skip is_target_in_variable_list = { name = bp_api_nv_skip target = scope:bp_nv_group } } set_local_variable = { name = bp_nv_skip value = 1 } }
+	}
+	# The country's current light design, or a galley if there is none, stands for the ships of the estimate.
+	set_local_variable = { name = bp_nv_one value = 0 }
+	set_local_variable = { name = bp_nv_ship_life value = 0 }
+	if = {
+		limit = { exists = scope:bp_nv_c.var:bp_nv_type_light }
+		bp_nv_ship_cost = { POWER = bp_nv_power_light COST = bp_nv_build_light FEE = bp_nv_upkeep_light }
+	}
+	else_if = {
+		limit = { exists = scope:bp_nv_c.var:bp_nv_type_galley }
+		bp_nv_ship_cost = { POWER = bp_nv_power_galley COST = bp_nv_build_galley FEE = bp_nv_upkeep_galley }
+	}
+	# The ships that would be bought are of a type the player allows (review 11, Codex 13; review 12, Codex 11 and
+	# Antigravity A-5): of the types the yard may choose (bp_nv_yard_preview), the dearest for the same strength, so a sea
+	# never asks for ships that would not pay for themselves whichever is built. The counts on the screen stay in the
+	# design above. With none allowed, that design stands.
+	set_local_variable = { name = bp_nv_buy_one value = local_var:bp_nv_one }
+	set_local_variable = { name = bp_nv_buy_life value = local_var:bp_nv_ship_life }
+	set_local_variable = { name = bp_nv_buy_ratio value = -1 }
+	if = {
+		limit = { scope:bp_nv_c = { exists = var:bp_nv_type_light var:bp_nv_w_light > 0 } }
+		bp_nv_buy_cost = { POWER = bp_nv_power_light COST = bp_nv_build_light FEE = bp_nv_upkeep_light }
+	}
+	if = {
+		limit = {
+			scope:bp_nv_c = {
+				exists = var:bp_nv_type_galley
+				OR = {
+					var:bp_nv_w_galley > 0
+					AND = { NOT = { exists = var:bp_nv_type_light } var:bp_nv_w_light > 0 exists = var:bp_nv_allow_galley }
+				}
+			}
+		}
+		bp_nv_buy_cost = { POWER = bp_nv_power_galley COST = bp_nv_build_galley FEE = bp_nv_upkeep_galley }
+	}
+	if = {
+		limit = { scope:bp_nv_c = { exists = var:bp_nv_type_heavy var:bp_nv_w_heavy > 0 } }
+		bp_nv_buy_cost = { POWER = bp_nv_power_heavy COST = bp_nv_build_heavy FEE = bp_nv_upkeep_heavy }
+	}
+	set_local_variable = { name = bp_nv_best_size value = 1 }
+	if = {
+		limit = { local_var:bp_nv_skip = 1 }
+		set_variable = { name = bp_nv_reason value = 4 days = 62 }
+	}
+	# Too rough to be held from the ports there are now (bp_nv_sea_wear): no value, so no ship for it. Judged anew in every plan.
+	else_if = {
+		limit = { exists = var:bp_nv_given }
+		set_variable = { name = bp_nv_reason value = 6 days = 62 }
+	}
+	else_if = {
+		limit = { var:bp_nv_force > 0 var:bp_nv_size > 0 }
+		set_local_variable = { name = bp_nv_weight value = 0 }
+		if = {
+			limit = { var:bp_nv_tax > 0 }
+			set_variable = { name = bp_nv_reason value = 1 days = 62 }
+			set_local_variable = { name = bp_nv_weight value = { value = var:bp_nv_tax divide = var:bp_nv_force } }
+			if = {
+				limit = { local_var:bp_nv_one > 0 local_var:bp_nv_buy_one > 0 var:bp_nv_hold > 0 scope:bp_nv_c.var:bp_nv_k > 0 }
+				set_local_variable = { name = bp_nv_best_net value = 0 }
+				bp_nv_try_size = { F = 1 }
+				bp_nv_try_size = { F = 2 }
+				bp_nv_try_size = { F = 3 }
+				bp_nv_try_size = { F = 4 }
+				if = {
+					limit = { local_var:bp_nv_best_net > 0 }
+					set_variable = { name = bp_nv_net value = local_var:bp_nv_best_net days = 62 }
+					set_variable = { name = bp_nv_worth value = 1 days = 62 }
+					set_variable = { name = bp_nv_worth_own value = 1 days = 62 }
+				}
+				# The estimate above weighs new ships against the fall from today's presence. Once a fleet has raised the
+				# sea, that fall is smaller, and the sea would drop out of the reckoning because its fleet did its work:
+				# the fleet would be called away and the sea would sink again (#274). Its ships are already paid for.
+				else_if = {
+					limit = { local_var:bp_nv_held = 1 }
+					set_variable = { name = bp_nv_worth value = 1 days = 62 }
+					set_variable = { name = bp_nv_worth_own value = 1 days = 62 }
+				}
+			}
+		}
+		else_if = {
+			limit = { var:bp_nv_trade > 0 scope:bp_nv_c = { NOT = { exists = var:bp_nv_trade_off } } }
+			set_variable = { name = bp_nv_reason value = 2 days = 62 }
+			set_local_variable = { name = bp_nv_weight value = { value = var:bp_nv_trade divide = var:bp_nv_force } }
+		}
+		if = {
+			limit = { local_var:bp_nv_priority = 1 }
+			set_variable = { name = bp_nv_reason value = 3 days = 62 }
+			change_local_variable = { name = bp_nv_weight add = 0.01 }
+			# The player's own wish to hold a sea is reason enough for the ships that hold it.
+			set_variable = { name = bp_nv_worth value = 1 days = 62 }
+		}
+		if = {
+			limit = { local_var:bp_nv_weight > 0 }
+			set_variable = { name = bp_nv_value value = local_var:bp_nv_weight days = 62 }
+			# The force to gather here before the next sea gets any. Ports that hold a sea alone still let it rise slowly.
+			if = { limit = { var:bp_nv_hold > 0 } set_variable = { name = bp_nv_aim value = { value = var:bp_nv_hold multiply = local_var:bp_nv_best_size } days = 62 } }
+			set_variable = { name = bp_nv_rank value = { value = local_var:bp_nv_weight divide = { value = local_var:bp_nv_weight add = 0.1 } } days = 62 }
+			if = { limit = { var:bp_nv_reason = 1 } change_variable = { name = bp_nv_rank add = 1 } }
+			if = { limit = { var:bp_nv_reason = 3 } change_variable = { name = bp_nv_rank add = 2 } }
+		}
+		# No ships yet for a sea that is nearly full: the patrols of the game stay in port until it falls below 90 (bp_nv_top)
+		# (GN-157), and a ship is built within a year. A sea that rises by itself needs none by its forecast (#282).
+		if = {
+			limit = {
+				exists = var:bp_nv_worth
+				OR = {
+					# The game offered no patrol there: ships built for it would have nowhere to go (review 12). A sea
+					# that a fleet of the MOD already holds stays in, or a second fleet that failed to join would call
+					# the first one away too (bp_nvp_below_plan, #276).
+					AND = { NOT = { exists = var:bp_nvp_crowded } NOT = { exists = var:bp_nvi_closed_sea } var:bp_nv_low < { value = bp_nv_top add = 5 } }
+					scope:bp_nv_c = { any_navy = { bp_nv_holds_sea = yes } }
+				}
+			}
+			set_variable = { name = bp_nv_counted value = 1 days = 62 }
+			set_local_variable = { name = bp_nv_extra value = { value = local_var:bp_nv_best_size subtract = 1 multiply = var:bp_nv_hold } }
+			scope:bp_nv_c = {
+				change_variable = { name = bp_nv_wanted add = scope:bp_nv_group.var:bp_nv_hold }
+				if = { limit = { local_var:bp_nv_extra > var:bp_nv_surge } set_variable = { name = bp_nv_surge value = local_var:bp_nv_extra } }
+			}
+		}
+	}
+	# Its ports hold it alone, so it asks for no ships and has no place in the order. Damaged ones on their way back there
+	# still go: only on a patrol does the game take them to a port (#330). Last of all, and with nothing to gather.
+	if = {
+		limit = { var:bp_nv_rank <= 0 NOT = { local_var:bp_nv_skip = 1 } bp_nv_sea_awaited = yes }
+		set_variable = { name = bp_nv_rank value = 0.01 days = 62 }
+		set_variable = { name = bp_nv_aim value = 0 days = 62 }
+	}
+	if = {
+		limit = { local_var:bp_nv_one > 0 }
+		set_variable = { name = bp_nv_rise_n value = { value = var:bp_nv_hold multiply = local_var:bp_nv_best_size divide = local_var:bp_nv_one ceiling = yes } days = 62 }
+		set_variable = { name = bp_nv_hold_n value = { value = var:bp_nv_hold divide = local_var:bp_nv_one ceiling = yes } days = 62 }
+	}
+	if = {
+		limit = { scope:bp_nv_c = { exists = var:bp_debug } }
+		set_variable = { name = bp_nv_said_out value = 0 }
+		set_variable = { name = bp_nv_said_leave value = 0 }
+		set_variable = { name = bp_nv_said_vain value = 0 }
+		if = { limit = { exists = var:bp_nv_out } set_variable = { name = bp_nv_said_out value = var:bp_nv_out } }
+		if = { limit = { exists = var:bp_nv_leave } set_variable = { name = bp_nv_said_leave value = var:bp_nv_leave } }
+		if = { limit = { exists = var:bp_nv_vain } set_variable = { name = bp_nv_said_vain value = var:bp_nv_vain } }
+		debug_log = "BP|nv_area|[GetDateString]|[THIS.GetLocation.GetProvinceDefinition.GetNameWithNoTooltip]|key=[THIS.GetLocation.GetKey]|best=[THIS.Var('bp_nv_best').GetLocation.GetKey]|zones=[THIS.Var('bp_nv_size').GetValue]|presence=[THIS.Var('bp_nv_low').GetValue]|force=[THIS.Var('bp_nv_force').GetValue]|hold=[THIS.Var('bp_nv_hold').GetValue]|rise_n=[THIS.Var('bp_nv_rise_n').GetValue]|hold_n=[THIS.Var('bp_nv_hold_n').GetValue]|tax=[THIS.Var('bp_nv_tax').GetValue]|net=[THIS.Var('bp_nv_net').GetValue]|worth=[THIS.Var('bp_nv_worth').IsSet]|trade=[THIS.Var('bp_nv_trade').GetValue]|why=[THIS.Var('bp_nv_reason').GetValue]|rank=[THIS.Var('bp_nv_rank').GetValue]|lay=[THIS.Var('bp_nv_lay').GetValue]|land=[THIS.Var('bp_nv_div').GetValue]|w=[THIS.Var('bp_nv_said_out').GetValue|5]|leave=[THIS.Var('bp_nv_said_leave').GetValue|5]|vain=[THIS.Var('bp_nv_said_vain').GetValue]"
+		remove_variable = bp_nv_said_out
+		remove_variable = bp_nv_said_leave
+		remove_variable = bp_nv_said_vain
+	}
+}
+# Keep this type when it costs more for the same strength than the one kept so far.
+bp_nv_buy_cost = {
+	if = {
+		limit = { scope:bp_nv_c.var:$POWER$ > 0 }
+		set_local_variable = { name = bp_nv_buy_try value = { value = scope:bp_nv_c.var:$FEE$ multiply = scope:bp_nv_c.var:bp_nv_maint multiply = scope:bp_nv_c.var:bp_nv_span add = scope:bp_nv_c.var:$COST$ } }
+		if = {
+			limit = { local_var:bp_nv_buy_try > { value = local_var:bp_nv_buy_ratio multiply = scope:bp_nv_c.var:$POWER$ } }
+			set_local_variable = { name = bp_nv_buy_one value = scope:bp_nv_c.var:$POWER$ }
+			set_local_variable = { name = bp_nv_buy_life value = local_var:bp_nv_buy_try }
+			set_local_variable = { name = bp_nv_buy_ratio value = { value = local_var:bp_nv_buy_try divide = scope:bp_nv_c.var:$POWER$ } }
+		}
+	}
+}
+bp_nv_ship_cost = {
+	set_local_variable = { name = bp_nv_one value = scope:bp_nv_c.var:$POWER$ }
+	set_local_variable = { name = bp_nv_ship_life value = { value = scope:bp_nv_c.var:$FEE$ multiply = scope:bp_nv_c.var:bp_nv_maint multiply = scope:bp_nv_c.var:bp_nv_span add = scope:bp_nv_c.var:$COST$ } }
+}

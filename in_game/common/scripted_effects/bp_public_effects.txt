@@ -1,0 +1,1393 @@
+﻿# Explicitly permitted non-producing buildings, including NEW locations.
+# Shared gold/pace/month/market limits; no invented monetary payback.
+bp_public_stage = {
+	if = {
+		limit = { has_variable_list = bp_np_locs }
+		every_in_list = {
+			variable = bp_np_locs
+			clear_variable_list = bp_np_types
+			clear_variable_map = bp_np_staged_level
+			clear_variable_map = bp_npx_cost
+			clear_variable_map = bp_npx_level
+			clear_variable_map = bp_npx_ok
+			clear_variable_map = bp_npx_no
+			clear_variable_map = bp_npx_upkeep
+			clear_variable_map = bp_npx_pts
+			clear_variable_map = bp_npx_net
+			clear_variable_map = bp_np_need
+			clear_variable_map = bp_np_trade_total
+			clear_variable_map = bp_np_trade_free
+		}
+		clear_variable_list = bp_np_locs
+	}
+	set_variable = { name = bp_np_listed value = 0 }
+	set_variable = { name = bp_np_recorded value = 0 }
+	clear_variable_list = bp_nv_works
+	bp_drop_setting = { V = bp_nv_port_started }
+	if = {
+		limit = {
+			NOT = { exists = var:bp_cadence_extra }
+			bp_builds_unmarked = yes
+			# #111 (review 5, V-B-03): the four accounts' types do not count against the public limit (api.md), so a limit
+			# of 0 stops only the permits and the monasteries, not the accounts.
+			OR = {
+				AND = { var:bp_api_np_max_builds > 0 OR = { has_variable_list = bp_api_np_allowed exists = var:bp_api_sp_enabled } }
+				bp_nv_invest_ports = yes
+				var:bp_api_edu_share > 0
+				var:bp_api_food_share > 0
+				var:bp_api_health_share > 0
+				var:bp_api_faith_share > 0
+			}
+		}
+		# #80 education frame: with a share, the buildable education types are its permits (the player's never build
+		# and per-type off still hold). Paid from the education account only (bp_edu_effects.txt).
+		clear_variable_list = bp_ed_types
+		if = {
+			limit = { var:bp_api_edu_share > 0 }
+			every_buildable_building_type = {
+				limit = {
+					bp_role_education = { C = root }
+					bp_role_no_goods = { C = root }
+					NOT = { bp_building_type_has_special_price = yes }
+					NOT = { bp_role_excluded = { C = root } }
+					NOT = { bp_public_type_council = yes }
+					NOT = { bp_type_is_off = yes }
+					bp_role_has_place = { C = root }
+					NAND = { root = { has_variable_list = bp_api_np_allowed } root = { is_target_in_variable_list = { name = bp_api_np_allowed target = prev } } }
+				}
+				root = { add_to_variable_list = { name = bp_ed_types target = prev } }
+			}
+		}
+		# #84 food frame: the same for the food buildings (food output and storage; docs/food-plan.md).
+		clear_variable_list = bp_fd_types
+		if = {
+			limit = { var:bp_api_food_share > 0 }
+			every_buildable_building_type = {
+				limit = {
+					OR = { bp_role_food_production = { C = root } bp_role_storage = { C = root } }
+					NOT = { bp_role_education = { C = root } }
+					bp_role_no_goods = { C = root }
+					NOT = { bp_building_type_has_special_price = yes }
+					NOT = { bp_role_excluded = { C = root } }
+					NOT = { bp_public_type_council = yes }
+					NOT = { bp_type_is_off = yes }
+					bp_role_has_place = { C = root }
+					NAND = { root = { has_variable_list = bp_api_np_allowed } root = { is_target_in_variable_list = { name = bp_api_np_allowed target = prev } } }
+				}
+				root = { add_to_variable_list = { name = bp_fd_types target = prev } }
+			}
+		}
+		# #86 health frame: the same for the health buildings (docs/health-plan.md). A type of an earlier frame stays there.
+		clear_variable_list = bp_hl_types
+		if = {
+			limit = { var:bp_api_health_share > 0 }
+			every_buildable_building_type = {
+				limit = {
+					bp_role_health = { C = root }
+					NOT = { bp_role_education = { C = root } }
+					NOT = { bp_role_food_production = { C = root } }
+					NOT = { bp_role_storage = { C = root } }
+					bp_role_no_goods = { C = root }
+					NOT = { bp_building_type_has_special_price = yes }
+					NOT = { bp_role_excluded = { C = root } }
+					NOT = { bp_public_type_council = yes }
+					NOT = { bp_type_is_off = yes }
+					bp_role_has_place = { C = root }
+					NAND = { root = { has_variable_list = bp_api_np_allowed } root = { is_target_in_variable_list = { name = bp_api_np_allowed target = prev } } }
+				}
+				root = { add_to_variable_list = { name = bp_hl_types target = prev } }
+			}
+		}
+		# #89 faith frame: the same for the conversion buildings (docs/faith-plan.md). A type of an earlier frame stays there.
+		clear_variable_list = bp_fa_types
+		if = {
+			limit = { var:bp_api_faith_share > 0 }
+			every_buildable_building_type = {
+				limit = {
+					bp_role_faith = { C = root }
+					NOT = { bp_role_health = { C = root } }
+					NOT = { bp_role_education = { C = root } }
+					NOT = { bp_role_food_production = { C = root } }
+					NOT = { bp_role_storage = { C = root } }
+					bp_role_no_goods = { C = root }
+					NOT = { bp_building_type_has_special_price = yes }
+					NOT = { bp_role_excluded = { C = root } }
+					NOT = { bp_public_type_council = yes }
+					NOT = { bp_type_is_off = yes }
+					bp_role_has_place = { C = root }
+					NAND = { root = { has_variable_list = bp_api_np_allowed } root = { is_target_in_variable_list = { name = bp_api_np_allowed target = prev } } }
+				}
+				root = { add_to_variable_list = { name = bp_fa_types target = prev } }
+			}
+		}
+		set_local_variable = { name = bp_np_stage_cap value = { value = var:bp_api_np_max_builds multiply = 8 } }
+		if = { limit = { local_var:bp_np_stage_cap < 20 } set_local_variable = { name = bp_np_stage_cap value = 20 } }
+		if = { limit = { local_var:bp_np_stage_cap > 80 } set_local_variable = { name = bp_np_stage_cap value = 80 } }
+		set_local_variable = { name = bp_np_type_quota value = { value = var:bp_api_np_max_builds multiply = 3 } }
+		if = { limit = { local_var:bp_np_type_quota < 6 } set_local_variable = { name = bp_np_type_quota value = 6 } }
+		if = { limit = { local_var:bp_np_type_quota > 30 } set_local_variable = { name = bp_np_type_quota value = 30 } }
+		# Share the read quota among explicitly permitted types rather
+		# than let the first type consume every GUI slot.
+		set_local_variable = { name = bp_np_allowed_n value = 0 }
+		bp_nv_public_prepare = yes
+		if = {
+			limit = { var:bp_api_np_max_builds > 0 has_variable_list = bp_api_np_allowed }
+			every_in_list = {
+				variable = bp_api_np_allowed
+				limit = { NOT = { bp_role_excluded = { C = root } } NOT = { bp_public_type_council = yes } NOT = { bp_special_price_blocked = yes } }
+				change_local_variable = { name = bp_np_allowed_n add = 1 }
+			}
+		}
+		if = { limit = { has_variable_list = bp_ed_types } every_in_list = { variable = bp_ed_types change_local_variable = { name = bp_np_allowed_n add = 1 } } }
+		if = { limit = { has_variable_list = bp_fd_types } every_in_list = { variable = bp_fd_types change_local_variable = { name = bp_np_allowed_n add = 1 } } }
+		if = { limit = { has_variable_list = bp_hl_types } every_in_list = { variable = bp_hl_types change_local_variable = { name = bp_np_allowed_n add = 1 } } }
+		if = { limit = { has_variable_list = bp_fa_types } every_in_list = { variable = bp_fa_types change_local_variable = { name = bp_np_allowed_n add = 1 } } }
+		# #357: the monasteries staged last below are counted too, and every type gets at least one place read a month:
+		# with more types than places the last ones (the accounts, the ports, the monasteries) were never read.
+		if = {
+			limit = { exists = var:bp_api_sp_enabled var:bp_api_np_max_builds > 0 }
+			every_buildable_building_type = {
+				limit = {
+					bp_building_type_has_special_price = yes
+					bp_special_price_supported = yes
+					bp_public_type_no_goods = yes
+					NOT = { bp_public_type_excluded = yes }
+					NOT = { bp_public_type_council = yes }
+				}
+				change_local_variable = { name = bp_np_allowed_n add = 1 }
+			}
+		}
+		if = { limit = { local_var:bp_np_stage_cap < local_var:bp_np_allowed_n } set_local_variable = { name = bp_np_stage_cap value = local_var:bp_np_allowed_n } }
+		if = {
+			limit = { local_var:bp_np_allowed_n > 0 }
+			set_local_variable = { name = bp_np_even_quota value = { value = local_var:bp_np_stage_cap divide = local_var:bp_np_allowed_n floor = yes } }
+			if = { limit = { local_var:bp_np_even_quota < 1 } set_local_variable = { name = bp_np_even_quota value = 1 } }
+			if = { limit = { local_var:bp_np_even_quota < local_var:bp_np_type_quota } set_local_variable = { name = bp_np_type_quota value = local_var:bp_np_even_quota } }
+		}
+		# #382: those nobody asked about yet, for the yardstick of the picks (bp_worth_effects.txt).
+		bp_worth_begin = yes
+		# Player-marked types first, then all other permits (#111: only under a public limit above 0).
+		if = {
+			limit = { var:bp_api_np_max_builds > 0 has_variable_list = bp_api_np_allowed }
+			every_in_list = {
+				variable = bp_api_np_allowed
+				limit = { bp_public_type_first = yes NOT = { bp_special_price_blocked = yes } NOT = { bp_role_excluded = { C = root } } NOT = { bp_public_type_council = yes } }
+				bp_public_stage_type = yes
+			}
+			every_in_list = {
+				variable = bp_api_np_allowed
+				limit = { NOT = { bp_public_type_first = yes } NOT = { bp_special_price_blocked = yes } NOT = { bp_role_excluded = { C = root } } NOT = { bp_public_type_council = yes } }
+				bp_public_stage_type = yes
+			}
+		}
+		if = { limit = { has_variable_list = bp_ed_types } every_in_list = { variable = bp_ed_types bp_public_stage_type = yes } }
+		if = { limit = { has_variable_list = bp_fd_types } every_in_list = { variable = bp_fd_types bp_public_stage_type = yes } }
+		if = { limit = { has_variable_list = bp_hl_types } every_in_list = { variable = bp_hl_types bp_public_stage_type = yes } }
+		if = { limit = { has_variable_list = bp_fa_types } every_in_list = { variable = bp_fa_types bp_public_stage_type = yes } }
+		bp_nv_public_stage = yes
+		# Special-price public types (#42), only with the player's switch: the monasteries.
+		if = {
+			limit = { exists = var:bp_api_sp_enabled var:bp_api_np_max_builds > 0 }
+			every_buildable_building_type = {
+				limit = {
+					bp_building_type_has_special_price = yes
+					bp_special_price_supported = yes
+					bp_public_type_no_goods = yes
+					NOT = { bp_public_type_excluded = yes }
+					NOT = { bp_public_type_council = yes }
+				}
+				bp_public_stage_type = yes
+			}
+		}
+	}
+}
+
+# Scope: building type chosen by the player, root the owning country.
+bp_public_stage_type = {
+	if = {
+		limit = { root.var:bp_np_listed < local_var:bp_np_stage_cap }
+		save_scope_as = bp_np_type
+		# The country-specific obsolescence and dedicated infrastructure
+		# route must not be bypassed by a generic public priority. #357: with only a chosen place (no switch) that route
+		# builds at that place alone, so the permits go on elsewhere (bp_public_stage_type_allowed).
+		if = {
+			limit = {
+				root = { NOT = { building_type_is_obsolete = scope:bp_np_type } }
+				# #382: another mod's type without a price in gold (bp_worth_no_gold).
+				root = { NAND = { has_variable_list = bp_no_gold_types is_target_in_variable_list = { name = bp_no_gold_types target = scope:bp_np_type } } }
+				NAND = { bp_role_infra = { C = root } root = { exists = var:bp_api_infra_enabled } }
+			}
+			bp_public_stage_type_allowed = yes
+		}
+	}
+}
+
+bp_public_stage_type_allowed = {
+	save_scope_as = bp_am_t
+	root = { bp_role_amounts = yes }
+	bp_worth_ways = yes
+	bp_worth_price_now = yes
+	set_local_variable = { name = bp_np_new_allowed value = 0 }
+	if = {
+		limit = {
+			bp_role_no_goods = { C = root }
+			root = { any_buildable_building_type = { this = scope:bp_np_type } }
+		}
+		set_local_variable = { name = bp_np_new_allowed value = 1 }
+	}
+	set_local_variable = { name = bp_np_type_n value = 0 }
+	# #102 stage 2: one of the type's staging slots goes first to the best marked place (same rules, same quota),
+	# so a place to grow is read even when its population keeps it below the ordinary order.
+	if = {
+		limit = { root = { exists = var:bp_grow_n var:bp_grow_n > 0 } local_var:bp_np_type_quota >= 2 }
+		root = {
+			ordered_owned_location = {
+				limit = {
+					has_variable = bp_grow
+					NOT = { has_variable = bp_grow_hold }
+					bp_public_site_ok = yes
+					NOT = { bp_public_infra_at_focus = yes }
+				}
+				order_by = {
+					value = bp_np_stage_order
+					# #357: a place turned down is read after the others, in three steps: its materials, then its limit, then
+					# no workers now (on one step, the last two hid the places that only waited for materials).
+					if = { limit = { bp_public_short_of_workers = yes } subtract = 2000000 }
+					# #382: worth its price today by what it was seen to bring there.
+					else_if = { limit = { bp_public_worth_now = yes } add = 3000000 }
+					else_if = { limit = { bp_public_poor = yes } multiply = 0.001 subtract = "variable_map(bp_np_poor|scope:bp_np_type)" }
+					else_if = { limit = { bp_public_full_lately = yes } subtract = 1500000 }
+					else_if = { limit = { bp_public_refused_lately = yes } subtract = 1000000 }
+					# #382: where nothing it does can count: after all the others.
+					if = { limit = { root.var:bp_wy_few = 1 NOT = { bp_worth_way_here = yes } } subtract = 4000000 }
+				}
+				max = 1
+				check_range_bounds = no
+				if = {
+					limit = { local_var:bp_np_type_n < local_var:bp_np_type_quota root.var:bp_np_listed < local_var:bp_np_stage_cap }
+					bp_public_stage_here = yes
+					if = {
+						limit = { scope:bp_country = { exists = var:bp_debug } }
+						set_global_variable = { name = bp_gs_log_type value = scope:bp_np_type }
+						debug_log = "BP|grow_stage|[GetDateString]|public|[THIS.GetLocation.GetNameWithNoTooltip]|[GetGlobalVariable('bp_gs_log_type').GetBuildingType.GetNameWithNoTooltip]"
+						remove_global_variable = bp_gs_log_type
+					}
+				}
+			}
+		}
+	}
+	root = {
+		ordered_owned_location = {
+			limit = {
+				bp_public_site_ok = yes
+				NOT = { bp_public_infra_at_focus = yes }
+			}
+			order_by = {
+				value = bp_np_stage_order
+				# #357: as above.
+				if = { limit = { bp_public_short_of_workers = yes } subtract = 2000000 }
+				# #382: worth its price today by what it was seen to bring there.
+				else_if = { limit = { bp_public_worth_now = yes } add = 3000000 }
+				else_if = { limit = { bp_public_poor = yes } multiply = 0.001 subtract = "variable_map(bp_np_poor|scope:bp_np_type)" }
+				else_if = { limit = { bp_public_full_lately = yes } subtract = 1500000 }
+				else_if = { limit = { bp_public_refused_lately = yes } subtract = 1000000 }
+				# #382: where nothing it does can count: after all the others.
+				if = { limit = { root.var:bp_wy_few = 1 NOT = { bp_worth_way_here = yes } } subtract = 4000000 }
+			}
+			max = 100000
+			check_range_bounds = no
+			if = {
+				limit = { local_var:bp_np_type_n < local_var:bp_np_type_quota root.var:bp_np_listed < local_var:bp_np_stage_cap }
+				bp_public_stage_here = yes
+			}
+		}
+	}
+}
+
+# Scope: location. Both new and existing candidates are location x type,
+# not a Building object that doesn't exist for new construction.
+# All sites are owned, so building_type_max_level uses its default owner.
+bp_public_stage_here = {
+	set_local_variable = { name = bp_np_level value = 0 }
+	every_buildings_in_location = {
+		limit = { owner ?= scope:bp_country building_type = { this = scope:bp_np_type } }
+		set_local_variable = { name = bp_np_level value = building_level }
+	}
+	scope:bp_np_type = { save_scope_as = bp_t set_local_variable = { name = bp_np_workers value = employment_size } }
+	set_local_variable = { name = bp_np_lvl value = local_var:bp_np_level }
+	set_local_variable = { name = bp_np_level_1 value = { value = local_var:bp_np_level add = 1 } }
+	bp_public_policy_gate = yes
+	if = { limit = { local_var:bp_np_policy_ok = 0 root = { exists = var:bp_debug_public } } bp_public_log_policy_reject = yes }
+	if = {
+		limit = {
+			local_var:bp_np_policy_ok = 1
+			building_type_max_level = { building_type = scope:bp_np_type value > local_var:bp_np_level }
+			# #381: as bp_type_has_level_room, which has the last word at the start: one it would refuse took the month's pick.
+			OR = {
+				local_var:bp_np_level = 0
+				NOT = { bp_cap_moves = { T = scope:bp_np_type C = scope:bp_country } }
+				building_type_max_level = { building_type = scope:bp_np_type value > local_var:bp_np_level_1 }
+			}
+			NOT = { bp_map_has_key = { MAP = bp_np_staged_level KEY = scope:bp_np_type } }
+		}
+		save_scope_as = bp_loc
+		add_to_variable_list = { name = bp_np_types target = scope:bp_np_type }
+		add_to_variable_map = { name = bp_np_staged_level key = scope:bp_np_type value = local_var:bp_np_level }
+		add_to_variable_map = { name = bp_np_need key = scope:bp_np_type value = local_var:bp_np_workers }
+		if = {
+			limit = { root = { NOT = { is_target_in_variable_list = { name = bp_np_locs target = scope:bp_loc } } } }
+			root = { add_to_variable_list = { name = bp_np_locs target = scope:bp_loc } }
+		}
+		if = {
+			limit = { root = { NOT = { is_target_in_variable_list = { name = bp_cand_locations target = scope:bp_loc } } } }
+			root = { add_to_variable_list = { name = bp_cand_locations target = scope:bp_loc } }
+		}
+		scope:bp_np_type = { bp_stage_materials = yes }
+		root = { change_variable = { name = bp_np_listed add = 1 } }
+		change_local_variable = { name = bp_np_type_n add = 1 }
+	}
+}
+
+# At the start of selection, player-priority permits get first consideration.
+# The ordinary greedy loop handles profit investments next; non-priority
+# permits use only the remaining shared money and pace.
+bp_public_pick_loop = {
+	remove_variable = bp_np_stop
+	if = {
+		limit = { NOT = { exists = var:bp_cadence_extra } has_variable_list = bp_np_locs local_var:bp_np_priority_only = 1 }
+		bp_worth_note = yes
+		bp_public_note_refused = yes
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_cadence_extra } has_variable_list = bp_np_locs OR = { has_variable_list = bp_api_np_allowed has_variable_list = bp_ed_types has_variable_list = bp_fd_types has_variable_list = bp_hl_types has_variable_list = bp_fa_types has_variable_list = bp_nv_works } }
+		while = {
+			count = 10
+			if = {
+				limit = {
+					NOT = { exists = var:bp_np_stop }
+					NOT = { exists = var:bp_np_failed }
+					# #111 (review 5, V-B-03): the public limit binds only the types outside the four accounts (below).
+					var:bp_sel_n < { value = var:bp_api_max_builds subtract = var:bp_cadence_month_built }
+					monthly_balance >= 0
+					num_loans <= 0
+				}
+				bp_public_pick_one = yes
+			}
+		}
+	}
+}
+
+# #357: once a month, before the picks and the accounts' deposits. A place read this month that has no workers for the
+# type, no building materials or no room under the location's limit goes to the back of the staging order
+# (bp_public_short_of_workers, bp_public_full_lately, bp_public_refused_lately), so the next places are read; it is still read when no other
+# is left. Money, the upkeep room and the market's monthly cap are no reason. The accounts do not
+# save for it this month (bp_npx_no).
+bp_public_note_refused = {
+	every_in_list = {
+		variable = bp_np_locs
+		limit = { owner ?= root num_civil_constructions = 0 }
+		save_scope_as = bp_np_loc
+		every_in_list = {
+			variable = bp_np_types
+			save_scope_as = bp_t
+			scope:bp_np_loc = {
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_npx_cost KEY = scope:bp_t } NOT = { bp_map_has_key = { MAP = bp_npx_no KEY = scope:bp_t } } }
+					bp_public_labor_gate = yes
+					set_local_variable = { name = bp_nr_why value = 0 }
+					if = { limit = { local_var:bp_np_labor_ok = 0 } set_local_variable = { name = bp_nr_why value = 1 } }
+					else_if = { limit = { bp_stock_runs_out = yes } set_local_variable = { name = bp_nr_why value = 2 } }
+					else_if = { limit = { NOT = { bp_location_limit_allows = yes } } set_local_variable = { name = bp_nr_why value = 3 } }
+					# #382: it would bring less here than it costs: all the other places are read first.
+					else_if = {
+						limit = { bp_worth_here = { C = scope:bp_country } }
+						if = { limit = { "variable_map(bp_npx_net|scope:bp_t)" <= 0 } set_local_variable = { name = bp_nr_why value = 4 } }
+						else = { bp_worth_walk = { F = 0 } }
+					}
+					if = {
+						limit = { local_var:bp_nr_why > 0 }
+						bp_public_mark_refused = yes
+					}
+				}
+			}
+		}
+	}
+}
+
+# Scope: a place read this month, scope:bp_t = the type, after bp_public_labor_gate; local_var:bp_nr_why = 1 workers,
+# 2 building materials, 3 the location's limit or the front, 4 worth less there than it costs.
+bp_public_mark_refused = {
+	add_to_variable_map = { name = bp_npx_no key = scope:bp_t value = scope:bp_t }
+	set_local_variable = { name = bp_nr_need value = { value = local_var:bp_np_workers subtract = local_var:bp_np_fill } }
+	if = {
+		# Too few unemployed: how many it needs is kept, and the place is back in front the month it has them.
+		limit = { local_var:bp_nr_why = 1 "location_unemployed_population_for_building_type(scope:bp_t)" < local_var:bp_nr_need }
+		if = { limit = { bp_map_has_key = { MAP = bp_np_lab KEY = scope:bp_t } } remove_from_variable_map = { name = bp_np_lab key = scope:bp_t } }
+		add_to_variable_map = { name = bp_np_lab key = scope:bp_t value = local_var:bp_nr_need days = 1095 }
+	}
+	else_if = {
+		limit = { local_var:bp_nr_why = 2 }
+		if = {
+			# The whole market is short: its other places would be turned down one by one.
+			limit = { exists = market }
+			market = { save_scope_as = bp_nr_m }
+			scope:bp_country = {
+				every_owned_location = {
+					limit = {
+						market ?= scope:bp_nr_m
+						NAND = { has_variable_list = bp_np_later is_target_in_variable_list = { name = bp_np_later target = scope:bp_t } }
+					}
+					add_to_variable_list = { name = bp_np_later target = scope:bp_t days = 180 }
+				}
+			}
+		}
+		else_if = {
+			limit = { NAND = { has_variable_list = bp_np_later is_target_in_variable_list = { name = bp_np_later target = scope:bp_t } } }
+			add_to_variable_list = { name = bp_np_later target = scope:bp_t days = 180 }
+		}
+	}
+	else_if = { limit = { local_var:bp_nr_why = 4 } bp_worth_walk = { F = 1 } }
+	else_if = {
+		limit = { NAND = { has_variable_list = bp_np_full is_target_in_variable_list = { name = bp_np_full target = scope:bp_t } } }
+		add_to_variable_list = { name = bp_np_full target = scope:bp_t days = 365 }
+	}
+	# The ports for the fleet are staged by bp_nv_public_stage, three at most and in its own order: with more of them the
+	# refused one rests.
+	if = {
+		limit = {
+			root = {
+				has_variable_list = bp_nv_works
+				is_target_in_variable_list = { name = bp_nv_works target = scope:bp_t }
+				has_variable_list = bp_nv_ports
+				variable_list_size = { name = bp_nv_ports value > 3 }
+			}
+		}
+		add_to_variable_list = { name = bp_np_tried target = scope:bp_t days = 90 }
+	}
+	if = {
+		limit = { root = { exists = var:bp_debug_public } }
+		set_variable = { name = bp_np_log_type value = scope:bp_t }
+		set_variable = { name = bp_np_log_why value = local_var:bp_nr_why }
+		debug_log = "BP|public_later|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_np_log_type').GetBuildingType.GetNameWithNoTooltip]|why=[THIS.Var('bp_np_log_why').GetValue]"
+		remove_variable = bp_np_log_type
+		remove_variable = bp_np_log_why
+	}
+}
+
+bp_public_pick_one = {
+	set_local_variable = { name = bp_np_best value = 0 }
+	# #382: the best of those the game's yardstick measures, by what it says (bp_wo_most), and their best rank by people over cost (bp_wo_rank).
+	set_local_variable = { name = bp_wo_best value = 0 }
+	set_local_variable = { name = bp_wo_most value = 0 }
+	set_local_variable = { name = bp_wo_rank value = 0 }
+	set_local_variable = { name = bp_ed_top value = 0 }
+	set_local_variable = { name = bp_ed_top_cost value = 0 }
+	set_local_variable = { name = bp_fd_top value = 0 }
+	set_local_variable = { name = bp_fd_top_cost value = 0 }
+	set_local_variable = { name = bp_hl_top value = 0 }
+	set_local_variable = { name = bp_hl_top_cost value = 0 }
+	set_local_variable = { name = bp_fa_top value = 0 }
+	set_local_variable = { name = bp_fa_top_cost value = 0 }
+	set_local_variable = { name = bp_np_budget value = { value = gold subtract = var:bp_reserve } }
+	bp_edu_budget = yes
+	bp_food_budget = yes
+	bp_health_budget = yes
+	bp_faith_budget = yes
+	set_local_variable = { name = bp_np_balance value = { value = monthly_balance multiply = 0.5 subtract = var:bp_np_upkeep_sum } }
+	if = { limit = { exists = var:bp_ctl_pending_upkeep } change_local_variable = { name = bp_np_balance subtract = var:bp_ctl_pending_upkeep } }
+	every_in_list = {
+		variable = bp_np_locs
+		limit = { owner ?= root num_civil_constructions = 0 NOT = { exists = var:bp_picked } }
+		save_scope_as = bp_np_loc
+		every_in_list = {
+			variable = bp_np_types
+			save_scope_as = bp_t
+			if = {
+				limit = {
+					scope:bp_country = { OR = { bp_np_type_permitted = yes bp_nv_public_permit = yes } }
+					scope:bp_t = { NOT = { bp_public_type_council = yes } }
+					# Special-price types go through bp_public_pick_special (GUI build, no gold cost).
+					scope:bp_t = { NOT = { bp_building_type_has_special_price = yes } }
+					# #373: a price of another mod in more than gold, after another such start in this round.
+					scope:bp_country = { NOT = { bp_other_money_waits = { T = scope:bp_t } } }
+					# #382: another mod's, and what it does is not read yet.
+					scope:bp_t = { NOT = { bp_worth_waits = { C = scope:bp_country } } }
+					# #80: an education-frame type is paid from money set aside, so it is chosen in the first pass,
+					# before the profit picks take the month's per-market slots (T148: the account was full for months
+					# while London's one slot a month went to profit picks; 5 libraries in 27 months).
+					OR = {
+						local_var:bp_np_priority_only = 0 bp_public_type_first = yes
+						scope:bp_country = { bp_np_type_frame = yes }
+						AND = { bp_nv_shipyard_type = yes scope:bp_country = { bp_nv_sailor_priority = yes } }
+					}
+					# #111 (review 5, V-B-03): an account's type is not held by the public limit; a priority public building
+					# built first no longer stops the month's account builds.
+					OR = { scope:bp_country = { bp_np_type_frame = yes } root = { var:bp_np_built < var:bp_api_np_max_builds } }
+					scope:bp_np_loc = {
+						bp_map_has_key = { MAP = bp_npx_ok KEY = scope:bp_t }
+						bp_map_has_key = { MAP = bp_npx_cost KEY = scope:bp_t }
+						bp_map_has_key = { MAP = bp_npx_upkeep KEY = scope:bp_t }
+						bp_location_limit_allows = yes
+						"variable_map(bp_npx_cost|scope:bp_t)" > 0
+						# #80: an education-frame type is paid from the education account only; its budget is checked after
+						# the rank (below), so the account can save for the best candidate, not only the cheapest.
+						OR = {
+							scope:bp_country = { bp_np_type_frame = yes }
+							"variable_map(bp_npx_cost|scope:bp_t)" <= { value = local_var:bp_np_budget subtract = 1 }
+						}
+						"variable_map(bp_npx_upkeep|scope:bp_t)" >= 0
+						"variable_map(bp_npx_upkeep|scope:bp_t)" <= local_var:bp_np_balance
+						NOT = { bp_stock_runs_out = yes }
+						NAND = { has_variable_list = bp_api_loc_types_off is_target_in_variable_list = { name = bp_api_loc_types_off target = scope:bp_t } }
+						market = { save_temporary_scope_as = bp_np_market }
+						scope:bp_country = {
+							OR = {
+								NOT = { bp_map_has_key = { MAP = bp_market_picks KEY = scope:bp_np_market } }
+								"variable_map(bp_market_picks|scope:bp_np_market)" < var:bp_max_per_market
+							}
+						}
+					}
+				}
+				scope:bp_np_loc = {
+					set_local_variable = { name = bp_np_cost value = "variable_map(bp_npx_cost|scope:bp_t)" }
+					set_local_variable = { name = bp_np_bound value = { value = local_var:bp_np_cost add = 1 } }
+					set_local_variable = { name = bp_np_upkeep value = "variable_map(bp_npx_upkeep|scope:bp_t)" }
+					set_local_variable = { name = bp_np_lvl value = "variable_map(bp_npx_level|scope:bp_t)" }
+					bp_public_live_level = yes
+					bp_public_policy_gate = yes
+					bp_public_labor_gate = yes
+					# A location-level check uses the actual vanilla/type cap
+					# immediately before choosing. Always respect engine max.
+					if = {
+						limit = {
+							local_var:bp_np_live = local_var:bp_np_lvl
+							local_var:bp_np_policy_ok = 1
+							local_var:bp_np_labor_ok = 1
+							building_type_max_level = { building_type = scope:bp_t value > local_var:bp_np_lvl }
+							# The month's share does not bind a type paid from the education account (#80).
+							# #111 (review 5, V-A-08): under the month's cap (bp_econ_strict) a free slot alone does not buy a
+							# permit, as with the profit picks.
+							root = { OR = { AND = { NOT = { exists = var:bp_econ_strict } var:bp_sel_n < var:bp_free_slots } var:bp_month_left >= { value = var:bp_sel_spent add = local_var:bp_np_bound } scope:bp_country = { bp_np_type_frame = yes } } }
+						}
+						bp_public_rank = yes
+						if = { limit = { root = { exists = var:bp_debug_public } } bp_public_log_rank = yes }
+						# #80: the best education candidate that passes every gate but the money is what the account saves for
+						# (T149: saving for the cheapest left the account full in 8 of 27 months and picked by cost).
+						set_local_variable = { name = bp_np_edu_fits value = 1 }
+						if = {
+							limit = { scope:bp_country = { bp_np_type_edu = yes } }
+							if = {
+								limit = { local_var:bp_np_score > local_var:bp_ed_top }
+								set_local_variable = { name = bp_ed_top value = local_var:bp_np_score }
+								set_local_variable = { name = bp_ed_top_cost value = local_var:bp_np_cost }
+							}
+							if = { limit = { local_var:bp_np_cost > { value = local_var:bp_np_ed_budget subtract = 1 } } set_local_variable = { name = bp_np_edu_fits value = 0 } }
+						}
+						# #84: the same for a food-frame type and the food account.
+						if = {
+							limit = { scope:bp_country = { bp_np_type_food = yes } }
+							if = {
+								limit = { local_var:bp_np_score > local_var:bp_fd_top }
+								set_local_variable = { name = bp_fd_top value = local_var:bp_np_score }
+								set_local_variable = { name = bp_fd_top_cost value = local_var:bp_np_cost }
+							}
+							if = { limit = { local_var:bp_np_cost > { value = local_var:bp_np_fd_budget subtract = 1 } } set_local_variable = { name = bp_np_edu_fits value = 0 } }
+						}
+						# #86: the same for a health-frame type and the health account.
+						if = {
+							limit = { scope:bp_country = { bp_np_type_health = yes } }
+							if = {
+								limit = { local_var:bp_np_score > local_var:bp_hl_top }
+								set_local_variable = { name = bp_hl_top value = local_var:bp_np_score }
+								set_local_variable = { name = bp_hl_top_cost value = local_var:bp_np_cost }
+							}
+							if = { limit = { local_var:bp_np_cost > { value = local_var:bp_np_hl_budget subtract = 1 } } set_local_variable = { name = bp_np_edu_fits value = 0 } }
+						}
+						# #89: the same for a faith-frame type and the faith account.
+						if = {
+							limit = { scope:bp_country = { bp_np_type_faith = yes } }
+							if = {
+								limit = { local_var:bp_np_score > local_var:bp_fa_top }
+								set_local_variable = { name = bp_fa_top value = local_var:bp_np_score }
+								set_local_variable = { name = bp_fa_top_cost value = local_var:bp_np_cost }
+							}
+							if = { limit = { local_var:bp_np_cost > { value = local_var:bp_np_fa_budget subtract = 1 } } set_local_variable = { name = bp_np_edu_fits value = 0 } }
+						}
+						# #382: worth it by the game's yardstick here, the highest first. Its unit is not that of the other candidates: the
+						# best of these stands among them with the highest rank by people over cost any of these has.
+						if = {
+							limit = { bp_worth_here = { C = scope:bp_country } }
+							set_local_variable = { name = bp_wo_net value = "variable_map(bp_npx_net|scope:bp_t)" }
+							if = {
+								limit = { local_var:bp_wo_net > 0 local_var:bp_np_edu_fits = 1 }
+								# #102: as in bp_public_rank.
+								if = { limit = { bp_is_grow = yes } change_local_variable = { name = bp_wo_net multiply = 1.5 } }
+								if = { limit = { local_var:bp_np_score > local_var:bp_wo_rank } set_local_variable = { name = bp_wo_rank value = local_var:bp_np_score } }
+								if = {
+									limit = { local_var:bp_wo_net > local_var:bp_wo_most }
+									set_local_variable = { name = bp_wo_most value = local_var:bp_wo_net }
+									bp_public_keep = { P = bp_wo_best }
+								}
+							}
+						}
+						else_if = {
+							limit = { local_var:bp_np_edu_fits = 1 local_var:bp_np_score > local_var:bp_np_best }
+							bp_public_keep = { P = bp_np_best }
+						}
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { local_var:bp_wo_most > 0 local_var:bp_wo_rank > local_var:bp_np_best }
+		scope:bp_wo_best_loc = { save_scope_as = bp_np_best_loc }
+		scope:bp_wo_best_type = { save_scope_as = bp_np_best_type }
+		set_local_variable = { name = bp_np_best value = local_var:bp_wo_rank }
+		set_local_variable = { name = bp_np_best_cost value = local_var:bp_wo_best_cost }
+		set_local_variable = { name = bp_np_best_upkeep value = local_var:bp_wo_best_upkeep }
+		set_local_variable = { name = bp_np_best_level value = local_var:bp_wo_best_level }
+		set_local_variable = { name = bp_np_best_factor value = local_var:bp_wo_best_factor }
+		set_local_variable = { name = bp_np_best_workers value = local_var:bp_wo_best_workers }
+		set_local_variable = { name = bp_np_best_net value = local_var:bp_wo_best_net }
+		set_local_variable = { name = bp_np_best_fill value = local_var:bp_wo_best_fill }
+		set_local_variable = { name = bp_np_best_ignore value = local_var:bp_wo_best_ignore }
+	}
+	if = { limit = { local_var:bp_ed_top > 0 } set_variable = { name = bp_ed_want_top value = local_var:bp_ed_top_cost } }
+	if = { limit = { local_var:bp_fd_top > 0 } set_variable = { name = bp_fd_want_top value = local_var:bp_fd_top_cost } }
+	if = { limit = { local_var:bp_hl_top > 0 } set_variable = { name = bp_hl_want_top value = local_var:bp_hl_top_cost } }
+	if = { limit = { local_var:bp_fa_top > 0 } set_variable = { name = bp_fa_want_top value = local_var:bp_fa_top_cost } }
+	if = {
+		limit = { local_var:bp_np_best > 0 }
+		bp_public_build = yes
+	}
+	else = { set_variable = { name = bp_np_stop value = 1 } }
+}
+
+# Scope: a location, scope:bp_t the type: the candidate just ranked is the best so far. P: the beginning of the names it is kept under.
+bp_public_keep = {
+	set_local_variable = { name = $P$ value = local_var:bp_np_score }
+	set_local_variable = { name = $P$_cost value = local_var:bp_np_cost }
+	set_local_variable = { name = $P$_upkeep value = local_var:bp_np_upkeep }
+	set_local_variable = { name = $P$_level value = local_var:bp_np_lvl }
+	set_local_variable = { name = $P$_factor value = local_var:bp_np_need_factor }
+	set_local_variable = { name = $P$_workers value = local_var:bp_np_workers }
+	set_local_variable = { name = $P$_net value = local_var:bp_np_net }
+	set_local_variable = { name = $P$_fill value = local_var:bp_np_fill }
+	set_local_variable = { name = $P$_ignore value = local_var:bp_np_ignore }
+	save_scope_as = $P$_loc
+	scope:bp_t = { save_scope_as = $P$_type }
+}
+
+# Scope: location, scope:bp_t = selected type; do not reuse a stale level.
+bp_public_live_level = {
+	set_local_variable = { name = bp_np_live value = 0 }
+	every_buildings_in_location = {
+		limit = { owner ?= scope:bp_country building_type = { this = scope:bp_t } }
+		set_local_variable = { name = bp_np_live value = building_level }
+	}
+}
+
+# Scope: location, scope:bp_t and bp_np_lvl. Long-term benefit does not
+# eliminate clear waste/negative effects. Life-expectancy benefit is not
+# discarded just because disease resistance is already saturated.
+bp_public_policy_gate = {
+	set_local_variable = { name = bp_np_policy_ok value = 1 }
+	# #382: a type stands in one account, and education is the first. What a school does besides (another mod's library that also converts or
+	# heals) does not bar it where that is of no use.
+	set_local_variable = { name = bp_np_school value = 0 }
+	if = { limit = { scope:bp_t = { bp_role_education = { C = scope:bp_country } } } set_local_variable = { name = bp_np_school value = 1 } }
+	if = {
+		limit = {
+			OR = {
+				AND = { local_var:bp_np_school = 0 scope:bp_t = { bp_role_health = { C = scope:bp_country } NOT = { bp_role_life = { C = scope:bp_country } } } intrinsic_disease_resistance >= bp_rule_health_top }
+				AND = { local_var:bp_np_school = 0 scope:bp_t = { bp_role_pest = { C = scope:bp_country } } has_any_disease_present = no }
+				# #89: no conversion building where no pop can be converted to the state religion.
+				AND = { local_var:bp_np_school = 0 scope:bp_t = { bp_role_faith = { C = scope:bp_country } } has_any_convertable_pops = no }
+				# A further granary level (one is there already) only where the province's stockpile is at least 90 % of its
+				# capacity (stock / capacity, GM-28; above 0.75 only when its market is full, GM-67). The first level has no such check.
+				AND = { local_var:bp_np_school = 0 scope:bp_t = { bp_role_storage = { C = scope:bp_country } } local_var:bp_np_lvl >= 1 NOT = { bp_place_stores_full = yes } }
+				AND = { scope:bp_t = { bp_public_type_council = yes } OR = { max_control >= 1 location_potential_tax_base <= 0 } }
+				AND = { scope:bp_t = { bp_role_fort = { C = scope:bp_country } } root = { used_fort_limit_percentage >= 1 } }
+			}
+		}
+		set_local_variable = { name = bp_np_policy_ok value = 0 }
+	}
+	# #382: a school of another mod may teach faster and lower the ceiling, or raise the ceiling and teach slower. Where the literacy would not be higher in five
+	# years with it, it only takes.
+	# None of the game's own lowers either, so only what was read is asked.
+	else_if = {
+		limit = { local_var:bp_np_school = 1 scope:bp_t = { bp_role_read = { C = scope:bp_country } } }
+		scope:bp_t = { save_scope_as = bp_am_t }
+		root = { bp_role_amounts = yes }
+		if = { limit = { OR = { bp_edu_raise < 0 root.var:bp_ea_lm < 0 } bp_edu_with <= bp_edu_without } set_local_variable = { name = bp_np_policy_ok value = 0 } }
+	}
+}
+
+# Called by the GUI record, with the ordinary signed labor inputs. Known
+# native exceptions (education, granaries etc.) are left exempt. The
+# generated type->pop scope avoids nullable GUI pop promotions.
+bp_public_prepare_labor = {
+	if = {
+		limit = {
+			NOT = { scope:bp_type = { bp_public_type_ignore = yes } }
+			bp_map_has_key = { MAP = bp_np_need KEY = scope:bp_type }
+			"variable_map(bp_np_need|scope:bp_type)" > 0
+		}
+		scope:bp_type = { bp_role_pop = { C = scope:bp_country } }
+		if = {
+			limit = { local_var:bp_np_has_pop = 1 }
+			bp_labor_prepare = yes
+		}
+		else = {
+			# Unknown/legacy type: no speculative promotion factor.
+			add_to_variable_map = { name = bp_labor_net key = scope:bp_type value = "location_unemployed_population_for_building_type(scope:bp_type)" }
+			add_to_variable_map = { name = bp_fill key = scope:bp_type value = 0 }
+		}
+	}
+}
+
+bp_public_labor_gate = {
+	set_local_variable = { name = bp_np_labor_ok value = 0 }
+	set_local_variable = { name = bp_np_workers value = "variable_map(bp_np_need|scope:bp_t)" }
+	set_local_variable = { name = bp_np_net value = 0 }
+	set_local_variable = { name = bp_np_fill value = 0 }
+	set_local_variable = { name = bp_np_ignore value = 0 }
+	if = {
+		limit = { OR = { local_var:bp_np_workers <= 0 scope:bp_t = { bp_public_type_ignore = yes } } }
+		set_local_variable = { name = bp_np_ignore value = 1 }
+		set_local_variable = { name = bp_np_labor_ok value = 1 }
+	}
+	else_if = {
+		limit = { bp_map_has_key = { MAP = bp_labor_net KEY = scope:bp_t } bp_map_has_key = { MAP = bp_fill KEY = scope:bp_t } }
+		set_local_variable = { name = bp_np_net value = "variable_map(bp_labor_net|scope:bp_t)" }
+		set_local_variable = { name = bp_np_fill value = "variable_map(bp_fill|scope:bp_t)" }
+		if = {
+			limit = {
+				local_var:bp_np_net >= { value = local_var:bp_np_workers subtract = local_var:bp_np_fill }
+				"location_unemployed_population_for_building_type(scope:bp_t)" >= { value = local_var:bp_np_workers subtract = local_var:bp_np_fill }
+			}
+			set_local_variable = { name = bp_np_labor_ok value = 1 }
+		}
+	}
+}
+
+# Rank-only public benefit proxy: more beneficiaries, spread levels; for
+# educational modifiers prefer lower literacy (0..100), but not zero at 100.
+bp_public_rank = {
+	# grand-design §2 (long-term frame): the growth over the cost and the upkeep for a period (#80, bp_np_upkeep_months).
+	set_local_variable = { name = bp_np_score value = { value = population add = 0.01 divide = { value = local_var:bp_np_upkeep multiply = root.var:bp_np_upkeep_months add = local_var:bp_np_cost multiply = { value = local_var:bp_np_lvl add = 1 } } } }
+	set_local_variable = { name = bp_np_need_factor value = 1 }
+	set_local_variable = { name = bp_np_foodgap value = 0 }
+	# #382: need times what the type adds here (bp_eff_*), of the purpose of its own account only (the same order as the accounts: a type stands in one).
+	set_local_variable = { name = bp_np_eff value = 1 }
+	scope:bp_t = { save_scope_as = bp_am_t }
+	root = { bp_role_amounts = yes }
+	if = {
+		limit = { scope:bp_t = { bp_role_education = { C = root } } }
+		set_local_variable = { name = bp_np_eff value = bp_eff_education }
+		# A further level where nothing is gained (none of the game's types has one).
+		if = { limit = { local_var:bp_np_lvl >= 1 bp_edu_with <= bp_edu_without } set_local_variable = { name = bp_np_eff value = 0 } }
+	}
+	else_if = {
+		limit = { scope:bp_t = { OR = { bp_role_food_production = { C = root } bp_role_storage = { C = root } } } }
+		set_local_variable = { name = bp_np_eff value = 0 }
+		if = { limit = { scope:bp_t = { bp_role_food_production = { C = root } } } set_local_variable = { name = bp_np_eff value = bp_eff_food } }
+		if = { limit = { scope:bp_t = { bp_role_storage = { C = root } } } change_local_variable = { name = bp_np_eff add = bp_eff_storage } }
+	}
+	else_if = { limit = { scope:bp_t = { bp_role_health = { C = root } } } set_local_variable = { name = bp_np_eff value = bp_eff_health } }
+	else_if = { limit = { scope:bp_t = { bp_role_faith = { C = root } } } set_local_variable = { name = bp_np_eff value = bp_eff_faith } }
+	change_local_variable = { name = bp_np_need_factor multiply = local_var:bp_np_eff }
+	if = {
+		limit = { scope:bp_t = { bp_role_education = { C = root } } }
+		set_local_variable = { name = bp_np_litgap value = { value = 100 subtract = average_location_literacy divide = 100 } }
+		if = { limit = { local_var:bp_np_litgap < 0.1 } set_local_variable = { name = bp_np_litgap value = 0.1 } }
+		if = { limit = { local_var:bp_np_litgap > 1 } set_local_variable = { name = bp_np_litgap value = 1 } }
+		change_local_variable = { name = bp_np_need_factor multiply = local_var:bp_np_litgap }
+		if = { limit = { province = { province_possible_institutions > 0 } } change_local_variable = { name = bp_np_need_factor multiply = 1.25 } }
+	}
+	# The other needs of a type that is no school: an account counts what it is for (bp_public_policy_gate has the same).
+	else = {
+		if = {
+			# How far the place is from the limit of the resistance is in bp_eff_health.
+			limit = { scope:bp_t = { bp_role_health = { C = root } } has_any_disease_present = yes }
+			change_local_variable = { name = bp_np_need_factor multiply = 2 }
+		}
+		# #89: the more pops of other religions, the higher (the other-faith share in steps, bp_faith_rel_read).
+		if = {
+			limit = { scope:bp_t = { bp_role_faith = { C = root } } }
+			bp_faith_rel_read = yes
+			# The score is people over cost; times the other-faith share it is the other-faith people over cost.
+			change_local_variable = { name = bp_np_need_factor multiply = local_var:bp_fa_gap }
+		}
+		if = {
+			limit = { scope:bp_t = { bp_role_food_production = { C = root } } }
+			set_local_variable = { name = bp_np_food_prod value = food_production }
+			set_local_variable = { name = bp_np_food_cons value = food_consumption }
+			bp_public_food_need = yes
+			change_local_variable = { name = bp_np_need_factor multiply = { value = 1 add = local_var:bp_np_foodgap } }
+		}
+		if = {
+			limit = { scope:bp_t = { bp_role_storage = { C = root } } province = { province_food_percentage >= 0.8 } }
+			# Capacity helps store a surplus; scarcity alone cannot create food. 0.8 is stock / capacity (GM-28), above the 0.75
+			# a province keeps while its market has room (GM-67).
+			change_local_variable = { name = bp_np_need_factor multiply = 1.5 }
+		}
+	}
+	if = {
+		limit = { scope:bp_t = { bp_public_type_trade = yes } bp_map_has_key = { MAP = bp_np_trade_total KEY = scope:bp_t } "variable_map(bp_np_trade_total|scope:bp_t)" > 0 }
+		set_local_variable = { name = bp_np_tradepressure value = { value = 1 subtract = { value = "variable_map(bp_np_trade_free|scope:bp_t)" divide = "variable_map(bp_np_trade_total|scope:bp_t)" } } }
+		if = { limit = { local_var:bp_np_tradepressure < 0 } set_local_variable = { name = bp_np_tradepressure value = 0 } }
+		if = { limit = { local_var:bp_np_tradepressure > 1 } set_local_variable = { name = bp_np_tradepressure value = 1 } }
+		change_local_variable = { name = bp_np_need_factor multiply = { value = 1 add = local_var:bp_np_tradepressure } }
+	}
+	if = {
+		limit = { scope:bp_t = { bp_public_type_council = yes } }
+		# Temporary direct control headroom proxy until M3 owns this chain.
+		scope:bp_t = { bp_public_type_params = yes }
+		set_local_variable = { name = bp_np_controlgap value = { value = 1 subtract = max_control } }
+		if = { limit = { local_var:bp_np_controlgap > local_var:bp_np_type_control } set_local_variable = { name = bp_np_controlgap value = local_var:bp_np_type_control } }
+		set_local_variable = { name = bp_np_score value = { value = location_potential_tax_base multiply = local_var:bp_np_controlgap divide = local_var:bp_np_cost } }
+	}
+	if = { limit = { scope:bp_t = { bp_role_fort = { C = root } } is_border = yes } change_local_variable = { name = bp_np_need_factor multiply = 2 } }
+	# #102: places to grow (the centre and the marked places) rank 1.5 times.
+	if = { limit = { bp_is_grow = yes } change_local_variable = { name = bp_np_need_factor multiply = 1.5 } }
+	change_local_variable = { name = bp_np_score multiply = local_var:bp_np_need_factor }
+	if = {
+		limit = { exists = var:bp_nv_port_weight scope:bp_country = { bp_nv_public_permit = yes } }
+		change_local_variable = { name = bp_np_score multiply = { value = 1 add = var:bp_nv_port_weight } }
+		# #382: how much maritime presence it brings, a coastal fort = 1. The types of the game stay as they were.
+		if = {
+			limit = { scope:bp_t = { bp_role_shore = { C = root } } }
+			root = { bp_role_shore_amount = yes }
+			change_local_variable = { name = bp_np_score multiply = local_var:bp_nv_shore_eff }
+		}
+	}
+	if = {
+		limit = { scope:bp_t = { bp_nv_shipyard_type = yes } scope:bp_country = { bp_nv_sailor_priority = yes } }
+		# Monthly sailors per life-cycle cost, weighted by local control. Ordinary labour, market
+		# and affordability gates remain in force. Never bid against another dock already in progress.
+		scope:bp_t = { bp_nv_dock_output = yes }
+		change_local_variable = { name = bp_np_score add = { value = local_var:bp_nv_yield multiply = local_control divide = { value = local_var:bp_np_cost add = { value = local_var:bp_np_upkeep multiply = root.var:bp_np_upkeep_months } } } }
+	}
+}
+
+# The engine reports food consumption as NEGATIVE in actual location
+# observations (§133). Normalize signed magnitude before using a deficit.
+# Pure helper for paused in-engine boundary verification.
+bp_public_food_need = {
+	set_local_variable = { name = bp_np_foodgap value = 0 }
+	set_local_variable = { name = bp_np_food_required value = local_var:bp_np_food_cons }
+	if = { limit = { local_var:bp_np_food_required < 0 } change_local_variable = { name = bp_np_food_required multiply = -1 } }
+	if = {
+		limit = { local_var:bp_np_food_required > 0 local_var:bp_np_food_required > local_var:bp_np_food_prod }
+		set_local_variable = { name = bp_np_foodgap value = { value = local_var:bp_np_food_required subtract = local_var:bp_np_food_prod divide = local_var:bp_np_food_required } }
+		if = { limit = { local_var:bp_np_foodgap > 1 } set_local_variable = { name = bp_np_foodgap value = 1 } }
+	}
+}
+
+bp_public_build = {
+	set_local_variable = { name = bp_np_before value = gold }
+	set_local_variable = { name = bp_om_before value = bp_other_money }
+	set_local_variable = { name = bp_np_from_ed value = 0 }
+	set_local_variable = { name = bp_np_from_fd value = 0 }
+	set_local_variable = { name = bp_np_from_hl value = 0 }
+	set_local_variable = { name = bp_np_from_fa value = 0 }
+	set_local_variable = { name = bp_np_started value = 0 }
+	scope:bp_np_best_type = { save_scope_as = bp_nc_t save_scope_as = bp_t }
+	if = { limit = { bp_np_type_edu = yes } set_local_variable = { name = bp_np_from_ed value = 1 } bp_edu_open = yes }
+	else_if = { limit = { bp_np_type_food = yes } set_local_variable = { name = bp_np_from_fd value = 1 } bp_food_open = yes }
+	else_if = { limit = { bp_np_type_health = yes } set_local_variable = { name = bp_np_from_hl value = 1 } bp_health_open = yes }
+	else_if = { limit = { bp_np_type_faith = yes } set_local_variable = { name = bp_np_from_fa value = 1 } bp_faith_open = yes }
+	scope:bp_np_best_loc = {
+		bp_public_live_level = yes
+		set_local_variable = { name = bp_np_lvl value = local_var:bp_np_best_level }
+		bp_public_policy_gate = yes
+		bp_public_labor_gate = yes
+		# Recheck live location ownership, cap and construction slot before
+		# paying. Same script execution as the GUI-confirmed candidate.
+		# The cap also counts every owner's levels and the levels under construction (#62, GC-54, GC-77).
+		bp_count_type_levels = { T = scope:bp_nc_t C = scope:bp_country }
+		if = {
+			limit = {
+				owner ?= scope:bp_country
+				num_civil_constructions = 0
+				bp_type_has_level_room = { T = scope:bp_nc_t C = scope:bp_country }
+				NOT = { bp_type_excluded_here = { T = scope:bp_nc_t } }
+				local_var:bp_np_live = local_var:bp_np_best_level
+				local_var:bp_np_policy_ok = 1
+				local_var:bp_np_labor_ok = 1
+				building_type_max_level = { building_type = scope:bp_nc_t value > local_var:bp_np_best_level }
+				root = { gold >= { value = var:bp_reserve add = local_var:bp_np_best_cost add = 1 } }
+			}
+			construct_building = {
+				building_type = scope:bp_nc_t
+				owner = root
+				payer = root
+			}
+			root = { bp_other_money_note = { T = bp_nc_t } }
+			bp_order_pre_mark = { T = bp_nc_t }
+			root = { set_local_variable = { name = bp_np_after value = gold } }
+			set_local_variable = { name = bp_np_paid value = { value = local_var:bp_np_before subtract = local_var:bp_np_after } }
+			# #105: what was paid at a place to grow, for its row on the settings page.
+			set_local_variable = { name = bp_gn_paid value = local_var:bp_np_paid }
+			bp_grow_note = yes
+			if = {
+				limit = { num_civil_constructions > 0 }
+				set_local_variable = { name = bp_np_started value = 1 }
+				set_variable = { name = bp_picked value = 1 }
+				market = { save_scope_as = bp_pick_m }
+				root = { bp_count_market_pick = yes }
+			}
+			bp_public_log_pick = yes
+			if = {
+				limit = {
+					OR = {
+						local_var:bp_np_started = 0
+						local_var:bp_np_paid <= 0
+						local_var:bp_np_paid > { value = local_var:bp_np_best_cost add = 1 }
+						root = { gold < var:bp_reserve }
+					}
+				}
+				root = {
+					set_variable = { name = bp_np_failed value = 1 }
+					set_variable = { name = bp_sel_stop value = 1 }
+					debug_log = "BP|public_payment_anomaly|[GetDateString]"
+				}
+			}
+		}
+		else = { set_variable = { name = bp_picked value = 1 } }
+	}
+	if = {
+		limit = { local_var:bp_np_started = 1 }
+		if = {
+			limit = {
+				OR = {
+					AND = { has_variable_list = bp_nv_works is_target_in_variable_list = { name = bp_nv_works target = scope:bp_np_best_type } }
+					AND = { scope:bp_np_best_type = { bp_nv_shipyard_type = yes } bp_nv_sailor_priority = yes }
+				}
+			}
+			set_variable = { name = bp_nv_port_started value = 1 }
+			if = {
+				limit = { scope:bp_np_best_type = { bp_nv_shipyard_type = yes } }
+				set_variable = { name = bp_nv_dock_site value = scope:bp_np_best_loc }
+			}
+			set_variable = { name = bp_nv_port_last value = scope:bp_np_best_loc days = 32 }
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|nv_port_start|[GetDateString]|key=[THIS.Var('bp_nv_port_last').GetLocation.GetKey]" }
+		}
+		# #86 T173: a build paid from a frame's account does not take the month's public slot. With one slot the frames
+		# raced each other and the health account sat full for 3 months (its hospitals cost 4 times a library, so they
+		# lost on the rank every month), the very "a kind never picked" of frames-plan. The account holds one item at a
+		# time, and the running constructions (bp_sel_n) still count.
+		if = {
+			limit = { local_var:bp_np_from_ed = 0 local_var:bp_np_from_fd = 0 local_var:bp_np_from_hl = 0 local_var:bp_np_from_fa = 0 }
+			change_variable = { name = bp_np_built add = 1 }
+		}
+		# #111 (review 5, V-B-04): an account's build is a public building of the month's report all the same.
+		else = { change_variable = { name = bp_np_frame_built add = 1 } }
+		change_variable = { name = bp_sel_n add = 1 }
+		change_variable = { name = bp_np_upkeep_sum add = local_var:bp_np_best_upkeep }
+		# #73-26: counted again each month until it is built (bp_np_pending_upkeep).
+		scope:bp_np_best_loc = {
+			set_variable = { name = bp_np_pend_u value = local_var:bp_np_best_upkeep }
+			set_variable = { name = bp_np_pend_t value = scope:bp_np_best_type }
+		}
+	}
+	if = {
+		limit = { local_var:bp_np_from_ed = 1 }
+		bp_edu_close = yes
+	}
+	else_if = {
+		limit = { local_var:bp_np_from_fd = 1 }
+		bp_food_close = yes
+	}
+	else_if = {
+		limit = { local_var:bp_np_from_hl = 1 }
+		bp_health_close = yes
+	}
+	else_if = {
+		limit = { local_var:bp_np_from_fa = 1 }
+		bp_faith_close = yes
+	}
+	else = { change_variable = { name = bp_sel_spent add = { value = local_var:bp_np_before subtract = gold } } }
+}
+
+# User-facing list includes buildable but not yet owned types, and keeps
+# old explicit permits visible so the player can undo them.
+bp_public_ui_collect = {
+	every_buildable_building_type = {
+		limit = {
+			bp_role_no_goods = { C = root }
+			# Special-price types have their own switch in the settings window (#42).
+			NOT = { bp_building_type_has_special_price = yes }
+			# #382: the control step or the R.G.O. step builds these by itself, or the player does: their row is added there.
+			NOT = { bp_role_dedicated = { C = root } }
+			NOT = { bp_role_by_hand = { C = root } }
+			save_temporary_scope_as = bp_ui_np_candidate
+			root = { NOT = { building_type_is_obsolete = scope:bp_ui_np_candidate } }
+		}
+		save_scope_as = bp_ui_type
+		root = { bp_public_ui_add = yes }
+	}
+	every_in_list = {
+		variable = bp_api_np_allowed
+		save_scope_as = bp_ui_type
+		root = { bp_public_ui_add = yes }
+	}
+}
+
+bp_public_ui_add = {
+	if = {
+		limit = { NOT = { is_target_in_variable_list = { name = bp_ui_types target = scope:bp_ui_type } } }
+		add_to_variable_list = { name = bp_ui_types target = scope:bp_ui_type }
+	}
+	if = {
+		limit = { NOT = { is_target_in_variable_list = { name = bp_ui_np_types target = scope:bp_ui_type } } }
+		add_to_variable_list = { name = bp_ui_np_types target = scope:bp_ui_type }
+	}
+}
+
+bp_public_log_pick = {
+	set_variable = { name = bp_np_log_type value = scope:bp_nc_t }
+	set_variable = { name = bp_np_log_level value = local_var:bp_np_best_level }
+	set_variable = { name = bp_np_log_cost value = local_var:bp_np_best_cost }
+	set_variable = { name = bp_np_log_paid value = local_var:bp_np_paid }
+	set_variable = { name = bp_np_log_gold_before value = local_var:bp_np_before }
+	set_variable = { name = bp_np_log_gold_after value = local_var:bp_np_after }
+	set_variable = { name = bp_np_log_reserve value = root.var:bp_reserve }
+	set_variable = { name = bp_np_log_upkeep value = local_var:bp_np_best_upkeep }
+	set_variable = { name = bp_np_log_upkeep_before value = root.var:bp_np_upkeep_sum }
+	set_variable = { name = bp_np_log_balance value = local_var:bp_np_balance }
+	set_variable = { name = bp_np_log_priority value = local_var:bp_np_priority_only }
+	set_variable = { name = bp_np_log_count_before value = root.var:bp_np_built }
+	set_variable = { name = bp_np_log_cap value = root.var:bp_api_np_max_builds }
+	set_variable = { name = bp_np_log_slot value = root.var:bp_free_slots }
+	set_variable = { name = bp_np_log_picked_before value = root.var:bp_sel_n }
+	set_variable = { name = bp_np_log_month_left value = root.var:bp_month_left }
+	set_variable = { name = bp_np_log_spent_before value = root.var:bp_sel_spent }
+	set_variable = { name = bp_np_log_civil_after value = num_civil_constructions }
+	set_variable = { name = bp_np_log_literacy value = average_location_literacy }
+	set_variable = { name = bp_np_log_population value = population }
+	set_variable = { name = bp_np_log_score value = local_var:bp_np_best }
+	set_variable = { name = bp_np_log_need_factor value = local_var:bp_np_best_factor }
+	set_variable = { name = bp_np_log_workers value = local_var:bp_np_best_workers }
+	set_variable = { name = bp_np_log_net value = local_var:bp_np_best_net }
+	set_variable = { name = bp_np_log_fill value = local_var:bp_np_best_fill }
+	set_variable = { name = bp_np_log_ignore value = local_var:bp_np_best_ignore }
+	set_variable = { name = bp_np_log_limit_on value = 0 }
+	if = { limit = { root = { exists = var:bp_api_respect_building_limit } } set_variable = { name = bp_np_log_limit_on value = 1 } }
+	set_variable = { name = bp_np_log_limit_used value = var:bp_limit_used }
+	set_variable = { name = bp_np_log_limit_max value = var:bp_limit_max }
+	debug_log = "BP|public_pick|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_np_log_type').GetBuildingType.GetNameWithNoTooltip]|level=[THIS.Var('bp_np_log_level').GetValue]|cost=[THIS.Var('bp_np_log_cost').GetValue]|paid=[THIS.Var('bp_np_log_paid').GetValue]|gold_before=[THIS.Var('bp_np_log_gold_before').GetValue]|gold_after=[THIS.Var('bp_np_log_gold_after').GetValue]|reserve=[THIS.Var('bp_np_log_reserve').GetValue]|upkeep=[THIS.Var('bp_np_log_upkeep').GetValue]|upkeep_before=[THIS.Var('bp_np_log_upkeep_before').GetValue]|balance=[THIS.Var('bp_np_log_balance').GetValue]|priority=[THIS.Var('bp_np_log_priority').GetValue]|count_before=[THIS.Var('bp_np_log_count_before').GetValue]|cap=[THIS.Var('bp_np_log_cap').GetValue]|slot=[THIS.Var('bp_np_log_slot').GetValue]|picked_before=[THIS.Var('bp_np_log_picked_before').GetValue]|month_left=[THIS.Var('bp_np_log_month_left').GetValue]|spent_before=[THIS.Var('bp_np_log_spent_before').GetValue]|civil_after=[THIS.Var('bp_np_log_civil_after').GetValue]|literacy=[THIS.Var('bp_np_log_literacy').GetValue]|population=[THIS.Var('bp_np_log_population').GetValue]|score=[THIS.Var('bp_np_log_score').GetValue]|need_factor=[THIS.Var('bp_np_log_need_factor').GetValue]|workers=[THIS.Var('bp_np_log_workers').GetValue]|net=[THIS.Var('bp_np_log_net').GetValue]|fill=[THIS.Var('bp_np_log_fill').GetValue]|ignore_workers=[THIS.Var('bp_np_log_ignore').GetValue]|limit_on=[THIS.Var('bp_np_log_limit_on').GetValue]|used=[THIS.Var('bp_np_log_limit_used').GetValue]|supported=[THIS.Var('bp_np_log_limit_max').GetValue]"
+	remove_variable = bp_np_log_type
+	remove_variable = bp_np_log_level
+	remove_variable = bp_np_log_cost
+	remove_variable = bp_np_log_paid
+	remove_variable = bp_np_log_gold_before
+	remove_variable = bp_np_log_gold_after
+	remove_variable = bp_np_log_reserve
+	remove_variable = bp_np_log_upkeep
+	remove_variable = bp_np_log_upkeep_before
+	remove_variable = bp_np_log_balance
+	remove_variable = bp_np_log_priority
+	remove_variable = bp_np_log_count_before
+	remove_variable = bp_np_log_cap
+	remove_variable = bp_np_log_slot
+	remove_variable = bp_np_log_picked_before
+	remove_variable = bp_np_log_month_left
+	remove_variable = bp_np_log_spent_before
+	remove_variable = bp_np_log_civil_after
+	remove_variable = bp_np_log_literacy
+	remove_variable = bp_np_log_population
+	remove_variable = bp_np_log_score
+	remove_variable = bp_np_log_need_factor
+	remove_variable = bp_np_log_workers
+	remove_variable = bp_np_log_net
+	remove_variable = bp_np_log_fill
+	remove_variable = bp_np_log_ignore
+	remove_variable = bp_np_log_limit_on
+	remove_variable = bp_np_log_limit_used
+	remove_variable = bp_np_log_limit_max
+}
+
+# Extra test-only diagnostics of the policy branches, not production scores.
+bp_public_log_policy_reject = {
+	set_variable = { name = bp_np_log_type value = scope:bp_t }
+	set_variable = { name = bp_np_log_resistance value = intrinsic_disease_resistance }
+	set_variable = { name = bp_np_log_level value = local_var:bp_np_lvl }
+	debug_log = "BP|public_policy_reject|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_np_log_type').GetBuildingType.GetNameWithNoTooltip]|resistance=[THIS.Var('bp_np_log_resistance').GetValue]|level=[THIS.Var('bp_np_log_level').GetValue]"
+	remove_variable = bp_np_log_type
+	remove_variable = bp_np_log_resistance
+	remove_variable = bp_np_log_level
+}
+
+bp_public_log_rank = {
+	set_variable = { name = bp_np_log_type value = scope:bp_t }
+	set_variable = { name = bp_np_log_score value = local_var:bp_np_score }
+	set_variable = { name = bp_np_log_need_factor value = local_var:bp_np_need_factor }
+	set_variable = { name = bp_np_log_resistance value = intrinsic_disease_resistance }
+	set_variable = { name = bp_np_log_food_prod value = food_production }
+	set_variable = { name = bp_np_log_food_cons value = food_consumption }
+	set_variable = { name = bp_np_log_foodgap value = local_var:bp_np_foodgap }
+	province = { set_local_variable = { name = bp_np_food_pct value = province_food_percentage } }
+	set_variable = { name = bp_np_log_food_pct value = local_var:bp_np_food_pct }
+	set_variable = { name = bp_np_log_trade_total value = "variable_map(bp_np_trade_total|scope:bp_t)" }
+	set_variable = { name = bp_np_log_trade_free value = "variable_map(bp_np_trade_free|scope:bp_t)" }
+	debug_log = "BP|public_rank|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_np_log_type').GetBuildingType.GetNameWithNoTooltip]|score=[THIS.Var('bp_np_log_score').GetValue]|factor=[THIS.Var('bp_np_log_need_factor').GetValue]|resistance=[THIS.Var('bp_np_log_resistance').GetValue]|food_prod=[THIS.Var('bp_np_log_food_prod').GetValue]|food_cons=[THIS.Var('bp_np_log_food_cons').GetValue]|food_gap=[THIS.Var('bp_np_log_foodgap').GetValue]|food_pct=[THIS.Var('bp_np_log_food_pct').GetValue]|trade_total=[THIS.Var('bp_np_log_trade_total').GetValue]|trade_free=[THIS.Var('bp_np_log_trade_free').GetValue]"
+	remove_variable = bp_np_log_type
+	remove_variable = bp_np_log_score
+	remove_variable = bp_np_log_need_factor
+	remove_variable = bp_np_log_resistance
+	remove_variable = bp_np_log_food_prod
+	remove_variable = bp_np_log_food_cons
+	remove_variable = bp_np_log_foodgap
+	remove_variable = bp_np_log_food_pct
+	remove_variable = bp_np_log_trade_total
+	remove_variable = bp_np_log_trade_free
+}
+
+# Special-price public types (#42, docs/research/x42-special-cost-2026-12-09.md): the monasteries cost
+# religious influence, which construct_building takes without asking whether it is there (GS-10). With the player's switch, one is built by the hidden
+# widget in gui/bp_cycle.gui through BuildOrExpandBuildingDefault, which pays the price as the game's own
+# button does (calibration A2). Root: the player country, after the public loops. One at a time: the
+# next waits until the GUI build is confirmed (bp_sp_confirm) or the wait expires.
+bp_public_pick_special = {
+	# An interrupted GUI confirmation must never lead to a quiet second purchase.
+	if = {
+		limit = { has_variable_list = bp_sp_locs NOT = { exists = var:bp_sp_wait } }
+		bp_sp_cancel = yes
+		set_variable = { name = bp_sp_stop value = 1 days = 30 }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|special_timeout|[GetDateString]" }
+	}
+	if = {
+		limit = {
+			NOT = { exists = var:bp_cadence_extra }
+			NOT = { exists = var:bp_sp_wait }
+			NOT = { exists = var:bp_sp_stop }
+			NOT = { exists = var:bp_np_failed }
+			has_variable_list = bp_np_locs
+			exists = var:bp_api_sp_enabled
+			var:bp_np_built < var:bp_api_np_max_builds
+			var:bp_sel_n < { value = var:bp_api_max_builds subtract = var:bp_cadence_month_built }
+			monthly_balance >= 0
+			num_loans <= 0
+		}
+		set_local_variable = { name = bp_sp_best value = 0 }
+		set_local_variable = { name = bp_np_balance value = { value = monthly_balance multiply = 0.5 subtract = var:bp_np_upkeep_sum } }
+		# #73-26: the same upkeep still to come as the ordinary public picks see.
+		if = { limit = { exists = var:bp_ctl_pending_upkeep } change_local_variable = { name = bp_np_balance subtract = var:bp_ctl_pending_upkeep } }
+		every_in_list = {
+			variable = bp_np_locs
+			limit = { owner ?= root num_civil_constructions = 0 NOT = { exists = var:bp_picked } }
+			save_scope_as = bp_np_loc
+			every_in_list = {
+				variable = bp_np_types
+				save_scope_as = bp_t
+				if = {
+					limit = {
+						scope:bp_t = { bp_building_type_has_special_price = yes bp_special_price_supported = yes }
+						scope:bp_np_loc = { NOT = { bp_type_excluded_here = { T = scope:bp_t } } }
+						scope:bp_country = { bp_special_price_can_spend = yes }
+						scope:bp_np_loc = {
+							bp_map_has_key = { MAP = bp_npx_ok KEY = scope:bp_t }
+							bp_map_has_key = { MAP = bp_npx_upkeep KEY = scope:bp_t }
+							bp_map_has_key = { MAP = bp_npx_level KEY = scope:bp_t }
+							"variable_map(bp_npx_upkeep|scope:bp_t)" >= 0
+							"variable_map(bp_npx_upkeep|scope:bp_t)" <= local_var:bp_np_balance
+							bp_location_limit_allows = yes
+							NOT = { bp_stock_runs_out = yes }
+							NAND = { has_variable_list = bp_api_loc_types_off is_target_in_variable_list = { name = bp_api_loc_types_off target = scope:bp_t } }
+						}
+					}
+					scope:bp_np_loc = {
+						set_local_variable = { name = bp_np_lvl value = "variable_map(bp_npx_level|scope:bp_t)" }
+						bp_public_live_level = yes
+						bp_public_policy_gate = yes
+						bp_public_labor_gate = yes
+						if = {
+							limit = {
+								local_var:bp_np_live = local_var:bp_np_lvl
+								local_var:bp_np_policy_ok = 1
+								local_var:bp_np_labor_ok = 1
+								building_type_max_level = { building_type = scope:bp_t value > local_var:bp_np_lvl }
+								population > local_var:bp_sp_best
+							}
+							# Most people served first, as the public rank's base term (no gold cost to divide by).
+							set_local_variable = { name = bp_sp_best value = population }
+							set_local_variable = { name = bp_sp_best_upkeep value = "variable_map(bp_npx_upkeep|scope:bp_t)" }
+							save_scope_as = bp_sp_loc
+							scope:bp_t = { save_scope_as = bp_sp_type }
+						}
+					}
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_sp_best > 0 }
+			bp_public_special_handoff = yes
+		}
+	}
+}
+
+# Root: the player country, at the start of the round's public picks. #73-26: the upkeep of public, special
+# and supply-route buildings the MOD started that are still being built is not in the balance yet; it is
+# counted against this month's room as if it were (the control buildings have bp_ctl_pending_upkeep).
+bp_np_pending_upkeep = {
+	set_variable = { name = bp_np_upkeep_sum value = 0 }
+	every_owned_location = {
+		limit = { has_variable = bp_np_pend_u }
+		var:bp_np_pend_t = { save_scope_as = bp_npp_t }
+		if = {
+			limit = { any_buildings_in_location = { building_type = scope:bp_npp_t building_levels_under_construction > 0 } }
+			set_local_variable = { name = bp_npp_u value = var:bp_np_pend_u }
+			root = { change_variable = { name = bp_np_upkeep_sum add = local_var:bp_npp_u } }
+		}
+		else = {
+			remove_variable = bp_np_pend_u
+			remove_variable = bp_np_pend_t
+		}
+	}
+}
+
+# Root: the player country. Hands the chosen location and type to the GUI and books the pick now, so the
+# rest of this round and the next ones count it (the GUI builds a moment later).
+bp_public_special_handoff = {
+	# The monthly report books a provisional start. Remember its own round,
+	# month and market so a later veto never debits an unrelated budget.
+	bp_drop_setting = { V = bp_sp_reported }
+	bp_drop_setting = { V = bp_sp_submitted }
+	set_variable = { name = bp_sp_year value = current_year }
+	set_variable = { name = bp_sp_month value = current_month }
+	set_variable = { name = bp_sp_charge value = local_var:bp_sp_best_upkeep }
+	if = { limit = { exists = var:bp_cycle_seq } set_variable = { name = bp_sp_seq value = var:bp_cycle_seq } }
+	clear_variable_list = bp_sp_locs
+	clear_variable_list = bp_sp_types
+	add_to_variable_list = { name = bp_sp_locs target = scope:bp_sp_loc }
+	add_to_variable_list = { name = bp_sp_types target = scope:bp_sp_type }
+	set_variable = { name = bp_sp_wait value = 1 days = 27 }
+	set_variable = { name = bp_sp_ri_before value = religious_influence }
+	set_variable = { name = bp_sp_gold_before value = gold }
+	scope:bp_sp_loc = {
+		set_variable = { name = bp_sp_civil_before value = num_civil_constructions days = 27 }
+		set_variable = { name = bp_picked value = 1 }
+		market = { save_scope_as = bp_pick_m }
+	}
+	bp_count_market_pick = yes
+	set_variable = { name = bp_sp_market value = scope:bp_pick_m }
+	change_variable = { name = bp_np_built add = 1 }
+	change_variable = { name = bp_sel_n add = 1 }
+	change_variable = { name = bp_np_upkeep_sum add = local_var:bp_sp_best_upkeep }
+	# #73-26: counted again each month until it is built (bp_np_pending_upkeep).
+	scope:bp_sp_loc = {
+		set_variable = { name = bp_np_pend_u value = local_var:bp_sp_best_upkeep }
+		set_variable = { name = bp_np_pend_t value = scope:bp_sp_type }
+	}
+	set_variable = { name = bp_sp_log_type value = scope:bp_sp_type }
+	scope:bp_sp_loc = { save_scope_as = bp_sp_log_loc }
+	set_variable = { name = bp_sp_log_loc value = scope:bp_sp_log_loc }
+	debug_log = "BP|special_pick|[GetDateString]|[THIS.Var('bp_sp_log_loc').GetLocation.GetKey]|[THIS.Var('bp_sp_log_type').GetBuildingType.GetNameWithNoTooltip]|influence=[THIS.Var('bp_sp_ri_before').GetValue]"
+	remove_variable = bp_sp_log_type
+	remove_variable = bp_sp_log_loc
+}
+
+# Root: the player country. Check the special-price build and settle it (bp_sp_confirm, and on loading: #264).
+bp_sp_settle = {
+	if = {
+		limit = { exists = var:bp_sp_wait has_variable_list = bp_sp_locs has_variable_list = bp_sp_types }
+		bp_sp_unbook = yes
+		remove_variable = bp_sp_wait
+		set_variable = { name = bp_sp_ok value = 0 }
+		set_variable = { name = bp_sp_ri_after value = religious_influence }
+		set_variable = { name = bp_sp_gold_after value = gold }
+		every_in_list = {
+			variable = bp_sp_locs
+			save_scope_as = bp_sp_cloc
+			set_local_variable = { name = bp_sp_civil_after value = num_civil_constructions }
+			if = {
+				limit = {
+					exists = var:bp_sp_civil_before
+					local_var:bp_sp_civil_after > var:bp_sp_civil_before
+					root = {
+						var:bp_sp_ri_after < var:bp_sp_ri_before
+						var:bp_sp_gold_after >= { value = var:bp_sp_gold_before subtract = 1 }
+					}
+				}
+				root = { set_variable = { name = bp_sp_ok value = 1 } }
+			}
+			if = { limit = { exists = var:bp_sp_civil_before } remove_variable = bp_sp_civil_before }
+		}
+		every_in_list = { variable = bp_sp_types save_scope_as = bp_sp_ctype }
+		set_variable = { name = bp_sp_log_type value = scope:bp_sp_ctype }
+		set_variable = { name = bp_sp_log_loc value = scope:bp_sp_cloc }
+		debug_log = "BP|special_build|[GetDateString]|[THIS.Var('bp_sp_log_loc').GetLocation.GetKey]|[THIS.Var('bp_sp_log_type').GetBuildingType.GetNameWithNoTooltip]|ok=[THIS.Var('bp_sp_ok').GetValue]|influence=[THIS.Var('bp_sp_ri_before').GetValue]>[THIS.Var('bp_sp_ri_after').GetValue]|gold=[THIS.Var('bp_sp_gold_before').GetValue]>[THIS.Var('bp_sp_gold_after').GetValue]"
+		if = {
+			limit = { var:bp_sp_ok = 0 }
+			# Not built, or charged otherwise than expected: no special builds for a month.
+			set_variable = { name = bp_sp_stop value = 1 days = 30 }
+		}
+		remove_variable = bp_sp_log_type
+		remove_variable = bp_sp_log_loc
+		remove_variable = bp_sp_ok
+		remove_variable = bp_sp_ri_after
+		remove_variable = bp_sp_gold_after
+		clear_variable_list = bp_sp_locs
+		clear_variable_list = bp_sp_types
+	}
+}
+
+# Only an unsent reservation with no payment and no new construction can be released.
+bp_sp_unbook = {
+	if = {
+		limit = {
+			NOT = { exists = var:bp_sp_submitted }
+			exists = var:bp_sp_year exists = var:bp_sp_month current_year = var:bp_sp_year current_month = var:bp_sp_month
+			exists = var:bp_sp_ri_before religious_influence >= var:bp_sp_ri_before
+			has_variable_list = bp_sp_locs
+			any_in_list = { variable = bp_sp_locs exists = var:bp_sp_civil_before num_civil_constructions = var:bp_sp_civil_before }
+		}
+		if = {
+			limit = { exists = var:bp_sp_reported }
+			set_variable = { name = bp_cadence_month_built value = { value = var:bp_cadence_month_built subtract = 1 min = 0 } }
+			set_variable = { name = bp_month_report_built value = { value = var:bp_month_report_built subtract = 1 min = 0 } }
+			set_variable = { name = bp_month_report_public value = { value = var:bp_month_report_public subtract = 1 min = 0 } }
+		}
+		if = {
+			limit = { exists = var:bp_sp_seq var:bp_sp_seq ?= var:bp_cycle_seq }
+			if = { limit = { exists = var:bp_sp_reported } set_variable = { name = bp_api_last_built value = { value = var:bp_api_last_built subtract = 1 min = 0 } } }
+			set_variable = { name = bp_sel_n value = { value = var:bp_sel_n subtract = 1 min = 0 } }
+			set_variable = { name = bp_np_built value = { value = var:bp_np_built subtract = 1 min = 0 } }
+			set_variable = { name = bp_np_upkeep_sum value = { value = var:bp_np_upkeep_sum subtract = var:bp_sp_charge min = 0 } }
+		}
+		if = {
+			limit = { exists = var:bp_sp_market bp_map_has_key = { MAP = bp_market_picks KEY = var:bp_sp_market } }
+			set_local_variable = { name = bp_sp_left value = { value = "variable_map(bp_market_picks|var:bp_sp_market)" add = -1 } }
+			remove_from_variable_map = { name = bp_market_picks key = var:bp_sp_market }
+			if = { limit = { local_var:bp_sp_left > 0 } add_to_variable_map = { name = bp_market_picks key = var:bp_sp_market value = local_var:bp_sp_left } }
+		}
+		every_in_list = {
+			variable = bp_sp_locs
+			bp_drop_setting = { V = bp_picked }
+			bp_drop_setting = { V = bp_np_pend_u }
+			bp_drop_setting = { V = bp_np_pend_t }
+		}
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|special_unbook|[GetDateString]" }
+	}
+	bp_drop_setting = { V = bp_sp_seq }
+	bp_drop_setting = { V = bp_sp_month }
+	bp_drop_setting = { V = bp_sp_year }
+	bp_drop_setting = { V = bp_sp_market }
+	bp_drop_setting = { V = bp_sp_charge }
+	bp_drop_setting = { V = bp_sp_reported }
+	bp_drop_setting = { V = bp_sp_submitted }
+}
+
+bp_sp_cancel = {
+	bp_sp_unbook = yes
+	bp_drop_setting = { V = bp_sp_wait }
+	if = {
+		limit = { has_variable_list = bp_sp_locs }
+		every_in_list = { variable = bp_sp_locs bp_drop_setting = { V = bp_sp_civil_before } }
+	}
+	clear_variable_list = bp_sp_locs
+	clear_variable_list = bp_sp_types
+}

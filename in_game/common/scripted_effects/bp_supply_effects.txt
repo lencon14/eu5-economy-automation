@@ -1,0 +1,454 @@
+﻿# Monthly market supply/price observations. Rank-only; treasury, labor,
+# construction feasibility and the economic payback gate remain unchanged.
+# A single owned anchor per market, not one GUI stock read per candidate.
+bp_supply_stage = {
+	if = {
+		limit = { NOT = { exists = var:bp_cadence_extra } }
+		# Public opt-in. Applied at the monthly boundary; additional reviews
+		# use that same snapshot and setting.
+		set_variable = { name = bp_supply_mode value = 0 }
+		if = { limit = { exists = var:bp_api_supply_balance } set_variable = { name = bp_supply_mode value = 1 } }
+		if = {
+			limit = { has_variable_list = bp_supply_locs }
+			every_in_list = {
+				variable = bp_supply_locs
+				clear_variable_list = bp_supply_goods
+				clear_variable_map = bp_supply_full
+				clear_variable_map = bp_supply_first
+				clear_variable_map = bp_supply_rejected
+				clear_variable_map = bp_supply_factor
+				clear_variable_map = bp_supply_signal
+				clear_variable_map = bp_supply_pm
+			}
+			clear_variable_list = bp_supply_locs
+		}
+		clear_variable_map = bp_supply_anchor
+		set_variable = { name = bp_supply_listed value = 0 }
+		set_variable = { name = bp_supply_recorded value = 0 }
+		set_variable = { name = bp_supply_resolved value = 0 }
+		set_variable = { name = bp_supply_neutral value = 0 }
+		set_variable = { name = bp_supply_ready value = 0 }
+		# Even the disabled benchmark condition collects the same input
+		# observations. Release mode can turn the adjustment on independently.
+		if = {
+			limit = { OR = { var:bp_supply_mode = 1 exists = var:bp_debug_supply } }
+			every_in_list = { variable = bp_cand_locations bp_supply_register = yes }
+			if = {
+				limit = { has_variable_list = bp_rg_cands }
+				every_in_list = { variable = bp_rg_cands bp_supply_register = yes }
+			}
+		}
+	}
+	else = {
+		# Old save or monthly read not yet present: no extra GUI read.
+		if = { limit = { NOT = { exists = var:bp_supply_listed } } set_variable = { name = bp_supply_listed value = 0 } set_variable = { name = bp_supply_recorded value = 0 } set_variable = { name = bp_supply_resolved value = 0 } set_variable = { name = bp_supply_neutral value = 0 } set_variable = { name = bp_supply_ready value = 0 } }
+	}
+}
+
+# Root: candidate location. Register its market once; only goods with
+# observed demand or supply need a stockpile-percentage read.
+bp_supply_register = {
+	if = {
+		limit = { owner ?= root exists = market }
+		save_scope_as = bp_s_reg_loc
+		market = { save_scope_as = bp_s_reg_market }
+		if = {
+			limit = { root = { NOT = { bp_map_has_key = { MAP = bp_supply_anchor KEY = scope:bp_s_reg_market } } } }
+			clear_variable_list = bp_supply_goods
+			clear_variable_map = bp_supply_full
+			clear_variable_map = bp_supply_first
+			clear_variable_map = bp_supply_rejected
+			clear_variable_map = bp_supply_factor
+			clear_variable_map = bp_supply_signal
+			clear_variable_map = bp_supply_pm
+			root = {
+				add_to_variable_map = { name = bp_supply_anchor key = scope:bp_s_reg_market value = scope:bp_s_reg_loc }
+				add_to_variable_list = { name = bp_supply_locs target = scope:bp_s_reg_loc }
+			}
+			every_goods = {
+				limit = {
+					save_temporary_scope_as = bp_s_reg_t
+					scope:bp_s_reg_market = {
+						OR = {
+							"goods_demand_in_market(scope:bp_s_reg_t)" > 0
+							"goods_supply_in_market(scope:bp_s_reg_t)" > 0
+						}
+					}
+				}
+				save_scope_as = bp_s_reg_g
+				scope:bp_s_reg_loc = { add_to_variable_list = { name = bp_supply_goods target = scope:bp_s_reg_g } }
+				root = { change_variable = { name = bp_supply_listed add = 1 } }
+			}
+		}
+	}
+}
+
+# Pure rank signal. Demand/supply is an accessible proxy, not the engine's
+# undocumented net-needs field. Price premium and stock saturation confirm
+# the direction. Priority is generated from the original goods definitions.
+bp_supply_good_score = {
+	set_local_variable = { name = bp_s_ratio value = 0 }
+	set_local_variable = { name = bp_s_pressure value = 0 }
+	set_local_variable = { name = bp_s_premium value = 0 }
+	set_local_variable = { name = bp_s_signal value = 0 }
+	set_local_variable = { name = bp_s_over value = 0 }
+	set_local_variable = { name = bp_s_factor value = 1 }
+	if = {
+		limit = { local_var:bp_s_demand > 0 }
+		if = {
+			limit = { local_var:bp_s_supply > 0 }
+			set_local_variable = { name = bp_s_ratio value = { value = local_var:bp_s_demand divide = local_var:bp_s_supply } }
+		}
+		else = { set_local_variable = { name = bp_s_ratio value = 1 } }
+		if = {
+			limit = { local_var:bp_s_ratio > 0.8 }
+			set_local_variable = { name = bp_s_pressure value = { value = local_var:bp_s_ratio subtract = 0.8 multiply = 5 } }
+			if = { limit = { local_var:bp_s_pressure > 1 } set_local_variable = { name = bp_s_pressure value = 1 } }
+		}
+	}
+	if = {
+		limit = { local_var:bp_s_default > 0 local_var:bp_s_price > local_var:bp_s_default }
+		set_local_variable = { name = bp_s_premium value = { value = local_var:bp_s_price divide = local_var:bp_s_default subtract = 1 } }
+		if = { limit = { local_var:bp_s_premium > 1 } set_local_variable = { name = bp_s_premium value = 1 } }
+	}
+	if = {
+		limit = { local_var:bp_s_full = 1 local_var:bp_s_supply > local_var:bp_s_demand local_var:bp_s_supply > 0 }
+		if = {
+			limit = { local_var:bp_s_food_urgent = 0 }
+			set_local_variable = { name = bp_s_over value = { value = local_var:bp_s_supply subtract = local_var:bp_s_demand divide = local_var:bp_s_supply } }
+			if = { limit = { local_var:bp_s_over > 1 } set_local_variable = { name = bp_s_over value = 1 } }
+			set_local_variable = { name = bp_s_factor value = { value = 1 subtract = { value = local_var:bp_s_over multiply = 0.5 } } }
+		}
+	}
+	else = {
+		set_local_variable = { name = bp_s_signal value = { value = local_var:bp_s_priority multiply = local_var:bp_s_pressure multiply = local_var:bp_s_premium } }
+		if = { limit = { local_var:bp_s_signal > 0.5 } set_local_variable = { name = bp_s_signal value = 0.5 } }
+		change_local_variable = { name = bp_s_factor add = local_var:bp_s_signal }
+	}
+}
+
+# Country: snapshot per-good scores once after GUI read. The daily/finish
+# reviews retain the same monthly macro-market snapshot. Unread goods neutral.
+bp_supply_prepare = {
+	if = {
+		limit = {
+			has_variable_list = bp_supply_locs
+			exists = var:bp_supply_ready
+			var:bp_supply_ready = 0
+		}
+		every_in_list = {
+			variable = bp_supply_locs
+			limit = { owner ?= root exists = market }
+			save_scope_as = bp_s_anchor
+			market = {
+				save_scope_as = bp_s_market
+				set_local_variable = { name = bp_s_food_stock value = market_food_percentage }
+				set_local_variable = { name = bp_s_food_balance value = market_monthly_food_balance }
+			}
+			every_in_list = {
+				variable = bp_supply_goods
+				save_scope_as = bp_s_goods
+				if = {
+					limit = {
+						scope:bp_s_anchor = { bp_map_has_key = { MAP = bp_supply_full KEY = scope:bp_s_goods } }
+						root = {
+							bp_map_has_key = { MAP = bp_supply_anchor KEY = scope:bp_s_market }
+							"variable_map(bp_supply_anchor|scope:bp_s_market)" = { this = scope:bp_s_anchor }
+						}
+					}
+					bp_supply_good_params = yes
+					set_local_variable = { name = bp_s_price value = "price_in_market(scope:bp_s_market)" }
+					scope:bp_s_market = {
+						set_local_variable = { name = bp_s_demand value = "goods_demand_in_market(scope:bp_s_goods)" }
+						set_local_variable = { name = bp_s_supply value = "goods_supply_in_market(scope:bp_s_goods)" }
+					}
+					scope:bp_s_anchor = { set_local_variable = { name = bp_s_full value = "variable_map(bp_supply_full|scope:bp_s_goods)" } }
+					set_local_variable = { name = bp_s_food_urgent value = 0 }
+					if = {
+						limit = {
+							is_food = yes
+							OR = {
+								local_var:bp_s_food_stock < 0.1
+								AND = { local_var:bp_s_food_stock < 0.5 local_var:bp_s_food_balance < 0 }
+							}
+						}
+						set_local_variable = { name = bp_s_food_urgent value = 1 }
+					}
+					bp_supply_good_score = yes
+					scope:bp_s_anchor = {
+						add_to_variable_map = { name = bp_supply_factor key = scope:bp_s_goods value = local_var:bp_s_factor }
+						add_to_variable_map = { name = bp_supply_signal key = scope:bp_s_goods value = local_var:bp_s_signal }
+						if = { limit = { root = { exists = var:bp_debug_supply } } bp_supply_log_good = yes }
+					}
+				}
+			}
+		}
+		set_variable = { name = bp_supply_ready value = 1 }
+	}
+	if = {
+		limit = { exists = var:bp_supply_listed var:bp_supply_listed > 0 NOT = { exists = var:bp_cadence_extra } }
+		debug_log = "BP|supply_round|[GetDateString]|listed=[THIS.Var('bp_supply_listed').GetValue]|recorded=[THIS.Var('bp_supply_recorded').GetValue]|mode=[THIS.Var('bp_supply_mode').GetValue]|neutral=[THIS.Var('bp_supply_neutral').GetValue]"
+	}
+}
+
+# Candidate location: get its monthly anchor, not a stale different market.
+# Outputs scope:bp_s_target; bp_s_has_anchor=1 only if the anchor is available.
+bp_supply_find_anchor = {
+	set_local_variable = { name = bp_s_has_anchor value = 0 }
+	if = {
+		limit = { exists = market }
+		market = { save_scope_as = bp_s_candidate_market }
+		root = {
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_supply_anchor KEY = scope:bp_s_candidate_market } }
+				"variable_map(bp_supply_anchor|scope:bp_s_candidate_market)" = {
+					save_scope_as = bp_s_target
+					if = { limit = { owner ?= root market = scope:bp_s_candidate_market } set_local_variable = { name = bp_s_has_anchor value = 1 } }
+				}
+			}
+		}
+	}
+}
+
+# A known method's output and *required* inputs. Cache by actual method
+# scope per market, avoiding repeated goods scans for the same PM. If the
+# output or any input is unread (or non-producing slot), neutral. No guess.
+bp_supply_method_factor = {
+	save_scope_as = bp_s_method
+	if = {
+		limit = { scope:bp_s_target = { bp_map_has_key = { MAP = bp_supply_pm KEY = scope:bp_s_method } } }
+		scope:bp_s_target = { set_local_variable = { name = bp_s_pm_factor value = "variable_map(bp_supply_pm|scope:bp_s_method)" } }
+	}
+	else = {
+		set_local_variable = { name = bp_s_pm_factor value = 1 }
+		set_local_variable = { name = bp_s_ok value = 0 }
+		set_local_variable = { name = bp_s_out value = 1 }
+		set_local_variable = { name = bp_s_input value = 0 }
+		if = {
+			limit = { exists = produced_goods }
+			produced_goods = {
+				save_scope_as = bp_s_pm_good
+				save_scope_as = bp_s_pm_output
+				scope:bp_s_target = {
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_supply_factor KEY = scope:bp_s_pm_good } }
+						set_local_variable = { name = bp_s_ok value = 1 }
+						set_local_variable = { name = bp_s_out value = "variable_map(bp_supply_factor|scope:bp_s_pm_good)" }
+					}
+				}
+			}
+			every_required_goods = {
+				save_scope_as = bp_s_pm_good
+				scope:bp_s_target = {
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_supply_signal KEY = scope:bp_s_pm_good } }
+						if = {
+							limit = { "variable_map(bp_supply_signal|scope:bp_s_pm_good)" > local_var:bp_s_input }
+							set_local_variable = { name = bp_s_input value = "variable_map(bp_supply_signal|scope:bp_s_pm_good)" }
+						}
+					}
+					else = { set_local_variable = { name = bp_s_ok value = 0 } }
+				}
+			}
+			if = {
+				limit = { local_var:bp_s_ok = 1 }
+				set_local_variable = { name = bp_s_pm_factor value = { value = local_var:bp_s_out divide = { value = 1 add = local_var:bp_s_input } } }
+			}
+			scope:bp_s_target = {
+				if = { limit = { root = { exists = var:bp_debug_supply } } bp_supply_log_method = yes }
+			}
+		}
+		scope:bp_s_target = {
+			add_to_variable_map = { name = bp_supply_pm key = scope:bp_s_method value = local_var:bp_s_pm_factor }
+		}
+	}
+}
+
+# Candidate location and building type, proof is an actual building (new
+# locations use their existing staged proof of profitability). If available
+# PMs disagree in direction, leave the candidate unchanged. For the same
+# direction take the factor closest to 1, never assume a particular PM.
+bp_supply_building = {
+	set_local_variable = { name = bp_s_candidate value = 1 }
+	set_local_variable = { name = bp_s_min value = 1 }
+	set_local_variable = { name = bp_s_max value = 1 }
+	set_local_variable = { name = bp_s_methods value = 0 }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_supply_proof KEY = scope:bp_t } }
+		bp_supply_find_anchor = yes
+		if = {
+			limit = { local_var:bp_s_has_anchor = 1 }
+			"variable_map(bp_supply_proof|scope:bp_t)" = {
+				every_production_method_of_building = {
+					bp_supply_method_factor = yes
+					if = {
+						limit = { local_var:bp_s_methods = 0 }
+						set_local_variable = { name = bp_s_min value = local_var:bp_s_pm_factor }
+						set_local_variable = { name = bp_s_max value = local_var:bp_s_pm_factor }
+					}
+					else = {
+						if = { limit = { local_var:bp_s_pm_factor < local_var:bp_s_min } set_local_variable = { name = bp_s_min value = local_var:bp_s_pm_factor } }
+						if = { limit = { local_var:bp_s_pm_factor > local_var:bp_s_max } set_local_variable = { name = bp_s_max value = local_var:bp_s_pm_factor } }
+					}
+					change_local_variable = { name = bp_s_methods add = 1 }
+				}
+			}
+			if = {
+				limit = { local_var:bp_s_methods > 0 local_var:bp_s_min > 1 }
+				set_local_variable = { name = bp_s_candidate value = local_var:bp_s_min }
+			}
+			else_if = {
+				limit = { local_var:bp_s_methods > 0 local_var:bp_s_max < 1 }
+				set_local_variable = { name = bp_s_candidate value = local_var:bp_s_max }
+			}
+		}
+	}
+	set_local_variable = { name = bp_s_applied value = 1 }
+	if = { limit = { root.var:bp_supply_mode = 1 } set_local_variable = { name = bp_s_applied value = local_var:bp_s_candidate } }
+	add_to_variable_map = { name = bp_supply_rank_factor key = scope:bp_t value = local_var:bp_s_applied }
+	if = { limit = { root = { exists = var:bp_debug_supply } } bp_supply_log_candidate = yes }
+}
+
+bp_supply_rgo = {
+	set_local_variable = { name = bp_s_candidate value = 1 }
+	bp_supply_find_anchor = yes
+	if = {
+		limit = { local_var:bp_s_has_anchor = 1 exists = raw_material }
+		raw_material = { save_scope_as = bp_s_rg_good }
+		scope:bp_s_target = {
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_supply_factor KEY = scope:bp_s_rg_good } }
+				set_local_variable = { name = bp_s_candidate value = "variable_map(bp_supply_factor|scope:bp_s_rg_good)" }
+			}
+		}
+	}
+	set_local_variable = { name = bp_s_applied value = 1 }
+	if = { limit = { root.var:bp_supply_mode = 1 } set_local_variable = { name = bp_s_applied value = local_var:bp_s_candidate } }
+	if = { limit = { root = { exists = var:bp_debug_supply } } bp_supply_log_rgo = yes }
+}
+
+bp_supply_log_good = {
+	set_variable = { name = bp_s_log_id value = scope:bp_s_goods }
+	set_variable = { name = bp_s_log_demand value = local_var:bp_s_demand }
+	set_variable = { name = bp_s_log_supply value = local_var:bp_s_supply }
+	set_variable = { name = bp_s_log_price value = local_var:bp_s_price }
+	set_variable = { name = bp_s_log_default value = local_var:bp_s_default }
+	set_variable = { name = bp_s_log_priority value = local_var:bp_s_priority }
+	set_variable = { name = bp_s_log_full value = local_var:bp_s_full }
+	set_variable = { name = bp_s_log_food_urgent value = local_var:bp_s_food_urgent }
+	set_variable = { name = bp_s_log_ratio value = local_var:bp_s_ratio }
+	set_variable = { name = bp_s_log_pressure value = local_var:bp_s_pressure }
+	set_variable = { name = bp_s_log_premium value = local_var:bp_s_premium }
+	set_variable = { name = bp_s_log_signal value = local_var:bp_s_signal }
+	set_variable = { name = bp_s_log_over value = local_var:bp_s_over }
+	set_variable = { name = bp_s_log_factor value = local_var:bp_s_factor }
+	debug_log = "BP|supply_good|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|[THIS.Var('bp_s_log_id').GetGoods.GetKey]|demand=[THIS.Var('bp_s_log_demand').GetValue]|supply=[THIS.Var('bp_s_log_supply').GetValue]|price=[THIS.Var('bp_s_log_price').GetValue]|default=[THIS.Var('bp_s_log_default').GetValue]|priority=[THIS.Var('bp_s_log_priority').GetValue]|full=[THIS.Var('bp_s_log_full').GetValue]|food_urgent=[THIS.Var('bp_s_log_food_urgent').GetValue]|ratio=[THIS.Var('bp_s_log_ratio').GetValue]|pressure=[THIS.Var('bp_s_log_pressure').GetValue]|premium=[THIS.Var('bp_s_log_premium').GetValue]|signal=[THIS.Var('bp_s_log_signal').GetValue]|over=[THIS.Var('bp_s_log_over').GetValue]|factor=[THIS.Var('bp_s_log_factor').GetValue]"
+	remove_variable = bp_s_log_demand
+	remove_variable = bp_s_log_supply
+	remove_variable = bp_s_log_price
+	remove_variable = bp_s_log_default
+	remove_variable = bp_s_log_priority
+	remove_variable = bp_s_log_full
+	remove_variable = bp_s_log_food_urgent
+	remove_variable = bp_s_log_ratio
+	remove_variable = bp_s_log_pressure
+	remove_variable = bp_s_log_premium
+	remove_variable = bp_s_log_signal
+	remove_variable = bp_s_log_over
+	remove_variable = bp_s_log_factor
+	remove_variable = bp_s_log_id
+}
+
+bp_supply_log_candidate = {
+	set_variable = { name = bp_s_log_id value = scope:bp_t }
+	set_variable = { name = bp_s_log_methods value = local_var:bp_s_methods }
+	set_variable = { name = bp_s_log_min value = local_var:bp_s_min }
+	set_variable = { name = bp_s_log_max value = local_var:bp_s_max }
+	set_variable = { name = bp_s_log_factor value = local_var:bp_s_candidate }
+	set_variable = { name = bp_s_log_applied value = local_var:bp_s_applied }
+	debug_log = "BP|supply_candidate|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|[THIS.Var('bp_s_log_id').GetBuildingType.GetNameWithNoTooltip]|methods=[THIS.Var('bp_s_log_methods').GetValue]|min=[THIS.Var('bp_s_log_min').GetValue]|max=[THIS.Var('bp_s_log_max').GetValue]|factor=[THIS.Var('bp_s_log_factor').GetValue]|applied=[THIS.Var('bp_s_log_applied').GetValue]"
+	remove_variable = bp_s_log_methods
+	remove_variable = bp_s_log_min
+	remove_variable = bp_s_log_max
+	remove_variable = bp_s_log_factor
+	remove_variable = bp_s_log_applied
+	remove_variable = bp_s_log_id
+}
+
+bp_supply_log_rgo = {
+	set_variable = { name = bp_s_log_factor value = local_var:bp_s_candidate }
+	set_variable = { name = bp_s_log_applied value = local_var:bp_s_applied }
+	debug_log = "BP|supply_rgo|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|[THIS.GetLocation.GetRawMaterial.GetKey]|factor=[THIS.Var('bp_s_log_factor').GetValue]|applied=[THIS.Var('bp_s_log_applied').GetValue]"
+	remove_variable = bp_s_log_factor
+	remove_variable = bp_s_log_applied
+}
+
+
+# Once per market/actual method used in a candidate, observe the output and
+# largest known input pressure. Inputs and output are different scopes.
+bp_supply_log_method = {
+	set_variable = { name = bp_s_log_method value = scope:bp_s_method }
+	set_variable = { name = bp_s_log_output value = scope:bp_s_pm_output }
+	set_variable = { name = bp_s_log_outfactor value = local_var:bp_s_out }
+	set_variable = { name = bp_s_log_inf value = local_var:bp_s_input }
+	set_variable = { name = bp_s_log_known value = local_var:bp_s_ok }
+	set_variable = { name = bp_s_log_pmf value = local_var:bp_s_pm_factor }
+	debug_log = "BP|supply_method|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|[THIS.Var('bp_s_log_method').GetProductionMethod.GetNameWithNoTooltip]|output=[THIS.Var('bp_s_log_output').GetGoods.GetKey]|out=[THIS.Var('bp_s_log_outfactor').GetValue]|input=[THIS.Var('bp_s_log_inf').GetValue]|known=[THIS.Var('bp_s_log_known').GetValue]|factor=[THIS.Var('bp_s_log_pmf').GetValue]"
+	remove_variable = bp_s_log_method
+	remove_variable = bp_s_log_output
+	remove_variable = bp_s_log_outfactor
+	remove_variable = bp_s_log_inf
+	remove_variable = bp_s_log_known
+	remove_variable = bp_s_log_pmf
+}
+
+# Root: anchor location; called only for a listed unresolved observation.
+bp_supply_reject_read = {
+	add_to_variable_map = { name = bp_supply_rejected key = scope:bp_g value = 1 }
+	if = {
+		limit = { scope:bp_country = { exists = var:bp_debug_supply } }
+		set_variable = { name = bp_s_read_good value = scope:bp_g }
+		set_variable = { name = bp_s_read_log value = $REASON$ }
+		debug_log = "BP|supply_neutral|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_s_read_good').GetGoods.GetKey]|reason=[THIS.Var('bp_s_read_log').GetValue]"
+		remove_variable = bp_s_read_good
+		remove_variable = bp_s_read_log
+	}
+	scope:bp_country = {
+		change_variable = { name = bp_supply_resolved add = 1 }
+		change_variable = { name = bp_supply_neutral add = 1 }
+	}
+}
+
+# Root: anchor location. Input bp_s_read_full (0/1), bp_country, bp_g, bp_market.
+bp_supply_confirm_read = {
+	save_scope_as = bp_supply_read_anchor
+	if = {
+		limit = {
+			market = scope:bp_market
+			scope:bp_country = {
+				bp_map_has_key = { MAP = bp_supply_anchor KEY = scope:bp_market }
+				"variable_map(bp_supply_anchor|scope:bp_market)" = { this = scope:bp_supply_read_anchor }
+			}
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_supply_first KEY = scope:bp_g } } }
+			add_to_variable_map = { name = bp_supply_first key = scope:bp_g value = local_var:bp_s_read_full }
+		}
+		else_if = {
+			limit = { "variable_map(bp_supply_first|scope:bp_g)" = local_var:bp_s_read_full }
+			add_to_variable_map = { name = bp_supply_full key = scope:bp_g value = local_var:bp_s_read_full }
+			scope:bp_country = { change_variable = { name = bp_supply_recorded add = 1 } }
+			if = {
+				limit = { scope:bp_country = { exists = var:bp_debug_supply } }
+				set_variable = { name = bp_s_read_good value = scope:bp_g }
+				set_variable = { name = bp_s_read_log value = local_var:bp_s_read_full }
+				debug_log = "BP|supply_read|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|[THIS.Var('bp_s_read_good').GetGoods.GetKey]|pct=[THIS.GetLocation.GetMarket.GetMarketEntry(THIS.Var('bp_s_read_good').GetGoods.Self).GetStockpilePercentage]|full=[THIS.Var('bp_s_read_log').GetValue]"
+				remove_variable = bp_s_read_good
+				remove_variable = bp_s_read_log
+			}
+			scope:bp_country = { change_variable = { name = bp_supply_resolved add = 1 } }
+		}
+		else = { bp_supply_reject_read = { REASON = 1 } }
+	}
+	else = { bp_supply_reject_read = { REASON = 2 } }
+}

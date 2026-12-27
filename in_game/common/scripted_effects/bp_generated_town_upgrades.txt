@@ -1,0 +1,136 @@
+﻿# Generated native upgrade deltas, suggestion only.
+bp_tr_upgrade_evaluate = {
+	town_rights_type:artisan_charter = { save_scope_as = bp_tr_old_type }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_upgrade_can KEY = scope:bp_tr_old_type } has_town_rights = town_rights_type:artisan_charter NOT = { has_town_rights = town_rights_type:royal_artisan_rights } }
+		town_rights_type:royal_artisan_rights = { save_scope_as = bp_tr_type }
+		if = {
+			limit = { var:bp_tr_upgrade_safe = 1 var:bp_tr_bad_site = 0 var:bp_tr_site_done_n = var:bp_tr_site_n has_variable_list = bp_tr_site_buildings }
+			set_local_variable = { name = bp_tr_bonus value = 0.10000 }
+			set_local_variable = { name = bp_tr_penalty value = 0.02500 }
+			set_local_variable = { name = bp_tr_share_floor value = 0.50000 }
+			set_local_variable = { name = bp_tr_upgrade_mode value = 1 }
+			bp_tr_score_industry = yes
+			set_local_variable = { name = bp_tr_upgrade_mode value = 0 }
+		}
+	}
+	town_rights_type:book_charter = { save_scope_as = bp_tr_old_type }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_upgrade_can KEY = scope:bp_tr_old_type } has_town_rights = town_rights_type:book_charter NOT = { has_town_rights = town_rights_type:royal_book_rights } }
+		town_rights_type:royal_book_rights = { save_scope_as = bp_tr_type }
+		if = {
+			limit = { var:bp_tr_upgrade_safe = 1 var:bp_tr_bad_site = 0 var:bp_tr_site_done_n = var:bp_tr_site_n has_variable_list = bp_tr_site_buildings }
+			set_local_variable = { name = bp_tr_bonus value = 0.10000 }
+			set_local_variable = { name = bp_tr_penalty value = 0.02500 }
+			set_local_variable = { name = bp_tr_share_floor value = 0.50000 }
+			set_local_variable = { name = bp_tr_upgrade_mode value = 1 }
+			bp_tr_score_industry = yes
+			set_local_variable = { name = bp_tr_upgrade_mode value = 0 }
+		}
+	}
+	town_rights_type:brewing_charter = { save_scope_as = bp_tr_old_type }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_upgrade_can KEY = scope:bp_tr_old_type } has_town_rights = town_rights_type:brewing_charter NOT = { has_town_rights = town_rights_type:royal_brewing_rights } }
+		town_rights_type:royal_brewing_rights = { save_scope_as = bp_tr_type }
+		if = {
+			limit = { var:bp_tr_upgrade_safe = 1 var:bp_tr_bad_site = 0 var:bp_tr_site_done_n = var:bp_tr_site_n has_variable_list = bp_tr_site_buildings }
+			set_local_variable = { name = bp_tr_bonus value = 0.10000 }
+			set_local_variable = { name = bp_tr_penalty value = 0.02500 }
+			set_local_variable = { name = bp_tr_share_floor value = 0.50000 }
+			set_local_variable = { name = bp_tr_upgrade_mode value = 1 }
+			bp_tr_score_industry = yes
+			set_local_variable = { name = bp_tr_upgrade_mode value = 0 }
+		}
+	}
+	town_rights_type:jewelry_charter = { save_scope_as = bp_tr_old_type }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_upgrade_can KEY = scope:bp_tr_old_type } has_town_rights = town_rights_type:jewelry_charter NOT = { has_town_rights = town_rights_type:royal_jewelry_rights } }
+		town_rights_type:royal_jewelry_rights = { save_scope_as = bp_tr_type }
+		if = {
+			limit = { var:bp_tr_upgrade_safe = 1 var:bp_tr_bad_site = 0 var:bp_tr_site_done_n = var:bp_tr_site_n has_variable_list = bp_tr_site_buildings }
+			set_local_variable = { name = bp_tr_bonus value = 0.10000 }
+			set_local_variable = { name = bp_tr_penalty value = 0.02500 }
+			set_local_variable = { name = bp_tr_share_floor value = 0.50000 }
+			set_local_variable = { name = bp_tr_upgrade_mode value = 1 }
+			bp_tr_score_industry = yes
+			set_local_variable = { name = bp_tr_upgrade_mode value = 0 }
+		}
+	}
+	town_rights_type:market_charter = { save_scope_as = bp_tr_old_type }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_upgrade_can KEY = scope:bp_tr_old_type } has_town_rights = town_rights_type:market_charter NOT = { has_town_rights = town_rights_type:royal_market_rights } }
+		town_rights_type:royal_market_rights = { save_scope_as = bp_tr_type }
+		set_local_variable = { name = bp_tr_upgrade_access value = 0.05000 }
+		bp_tr_score_market_upgrade = yes
+	}
+	town_rights_type:masonry_charter = { save_scope_as = bp_tr_old_type }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_upgrade_can KEY = scope:bp_tr_old_type } has_town_rights = town_rights_type:masonry_charter NOT = { has_town_rights = town_rights_type:royal_masonry_rights } }
+		town_rights_type:royal_masonry_rights = { save_scope_as = bp_tr_type }
+		if = {
+			limit = { var:bp_tr_upgrade_safe = 1 var:bp_tr_bad_site = 0 var:bp_tr_site_done_n = var:bp_tr_site_n has_variable_list = bp_tr_site_buildings }
+			set_local_variable = { name = bp_tr_bonus value = 0.13000 }
+			set_local_variable = { name = bp_tr_penalty value = 0.02500 }
+			set_local_variable = { name = bp_tr_share_floor value = 0.40000 }
+			set_local_variable = { name = bp_tr_upgrade_mode value = 1 }
+			bp_tr_score_industry = yes
+			set_local_variable = { name = bp_tr_upgrade_mode value = 0 }
+		}
+	}
+	town_rights_type:naval_charter = { save_scope_as = bp_tr_old_type }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_upgrade_can KEY = scope:bp_tr_old_type } has_town_rights = town_rights_type:naval_charter NOT = { has_town_rights = town_rights_type:royal_naval_rights } }
+		town_rights_type:royal_naval_rights = { save_scope_as = bp_tr_type }
+		if = {
+			limit = { var:bp_tr_upgrade_safe = 1 var:bp_tr_bad_site = 0 var:bp_tr_site_done_n = var:bp_tr_site_n has_variable_list = bp_tr_site_buildings }
+			set_local_variable = { name = bp_tr_bonus value = 0.15000 }
+			set_local_variable = { name = bp_tr_penalty value = 0.02500 }
+			set_local_variable = { name = bp_tr_share_floor value = 0.40000 }
+			set_local_variable = { name = bp_tr_upgrade_mode value = 1 }
+			bp_tr_score_industry = yes
+			set_local_variable = { name = bp_tr_upgrade_mode value = 0 }
+		}
+	}
+	town_rights_type:textile_charter = { save_scope_as = bp_tr_old_type }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_upgrade_can KEY = scope:bp_tr_old_type } has_town_rights = town_rights_type:textile_charter NOT = { has_town_rights = town_rights_type:royal_textile_rights } }
+		town_rights_type:royal_textile_rights = { save_scope_as = bp_tr_type }
+		if = {
+			limit = { var:bp_tr_upgrade_safe = 1 var:bp_tr_bad_site = 0 var:bp_tr_site_done_n = var:bp_tr_site_n has_variable_list = bp_tr_site_buildings }
+			set_local_variable = { name = bp_tr_bonus value = 0.10000 }
+			set_local_variable = { name = bp_tr_penalty value = 0.02500 }
+			set_local_variable = { name = bp_tr_share_floor value = 0.50000 }
+			set_local_variable = { name = bp_tr_upgrade_mode value = 1 }
+			bp_tr_score_industry = yes
+			set_local_variable = { name = bp_tr_upgrade_mode value = 0 }
+		}
+	}
+	town_rights_type:tooling_charter = { save_scope_as = bp_tr_old_type }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_upgrade_can KEY = scope:bp_tr_old_type } has_town_rights = town_rights_type:tooling_charter NOT = { has_town_rights = town_rights_type:royal_tooling_rights } }
+		town_rights_type:royal_tooling_rights = { save_scope_as = bp_tr_type }
+		if = {
+			limit = { var:bp_tr_upgrade_safe = 1 var:bp_tr_bad_site = 0 var:bp_tr_site_done_n = var:bp_tr_site_n has_variable_list = bp_tr_site_buildings }
+			set_local_variable = { name = bp_tr_bonus value = 0.15000 }
+			set_local_variable = { name = bp_tr_penalty value = 0.02500 }
+			set_local_variable = { name = bp_tr_share_floor value = 0.40000 }
+			set_local_variable = { name = bp_tr_upgrade_mode value = 1 }
+			bp_tr_score_industry = yes
+			set_local_variable = { name = bp_tr_upgrade_mode value = 0 }
+		}
+	}
+	town_rights_type:weaponry_charter = { save_scope_as = bp_tr_old_type }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_upgrade_can KEY = scope:bp_tr_old_type } has_town_rights = town_rights_type:weaponry_charter NOT = { has_town_rights = town_rights_type:royal_weaponry_rights } }
+		town_rights_type:royal_weaponry_rights = { save_scope_as = bp_tr_type }
+		if = {
+			limit = { var:bp_tr_upgrade_safe = 1 var:bp_tr_bad_site = 0 var:bp_tr_site_done_n = var:bp_tr_site_n has_variable_list = bp_tr_site_buildings }
+			set_local_variable = { name = bp_tr_bonus value = 0.10000 }
+			set_local_variable = { name = bp_tr_penalty value = 0.02500 }
+			set_local_variable = { name = bp_tr_share_floor value = 0.50000 }
+			set_local_variable = { name = bp_tr_upgrade_mode value = 1 }
+			bp_tr_score_industry = yes
+			set_local_variable = { name = bp_tr_upgrade_mode value = 0 }
+		}
+	}
+}

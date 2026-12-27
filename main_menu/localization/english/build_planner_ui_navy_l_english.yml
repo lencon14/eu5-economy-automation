@@ -1,0 +1,25 @@
+﻿l_english:
+ # The new settings window (#364), the page "Maritime Presence". The names of the features are in build_planner_ui_l_*.yml, the
+ # names and long explanations of the settings in build_planner_l_*.yml.
+
+ # The left column
+ # The name of the row "BP_UI_NAVY_REVIEW", shortened where it is long: it stands beside another name.
+ BP_UI_NAVY_OFF: "Monthly Review: off"
+ BP_UI_NAVY_OFF_NOTE: "“$BP_UI_NAVY_REVIEW$” is off, so the mod does not do this now."
+
+ # The explanation
+ BP_UI_NAVY_L_WHO: "#color_yellow Applies to:#!"
+ BP_UI_NAVY_REVIEW_DESC: "$BP_UI_L_DOES$ Each month the mod looks at the waters your ports reach and plans the order of the sea provinces to patrol, the ships they need and the fleet for each. This alone gives no orders and costs nothing.\n$BP_L_WHEN$ The four features below and the lists “$BP_NV_FLEET$” and “$BP_NV_AREA$” on the right work only while this is on.\n$BP_L_OFF$ The mod gives no new orders, takes the fleets it sent off their patrols and switches “$BP_NV_LEND$” off for every fleet.\n$BP_L_REC_OFF$"
+ BP_UI_NAVY_PATROL_DESC: "$BP_UI_L_DOES$ The mod puts entrusted fleets on patrol in the seas planned for them and creates patrols that are missing. Once a sea reaches the target, enough ships to hold it stay and the rest go to the next sea. Damaged ships are repaired in port and then return.\n$BP_L_WHEN$ only at peace and while not preparing for war.\n$BP_UI_NAVY_L_WHO$ only fleets with “$BP_NV_LEND$” on in the list “$BP_NV_FLEET$” on the right. If you move one, give it another task, split it or merge it, the mod puts it back to work by its rules by the next month.\n$BP_L_LEAVE$ For a fleet, switch “$BP_NV_LEND$” off. For a sea, mark “$BP_UI_EXCLUDED$” in the list “$BP_NV_AREA$” on the right.\n$BP_L_OFF$ The mod takes the fleets it sent off their patrols. “$BP_NV_LEND$” stays on.\n$BP_L_NOTE$ $BP_NV_VISIT$\n$BP_L_REC_OFF$"
+ BP_UI_NAVY_BUILD_DESC: "$BP_UI_L_DOES$ The mod orders the ships the patrols lack in free shipyard slots. New ships join the entrusted fleet on patrol that lacks the most.\n$BP_L_WHEN$ at peace, with an entrusted fleet on patrol. The treasury reserve and the shares of Sailors are kept.\n$BP_UI_NAVY_L_WHO$ only ships for Maritime Presence.\n$BP_L_ON$ the game's own “$AUTOMATED_SYSTEM_NAVYBUILDER$” is turned off. Recruit warships and transports yourself.\n$BP_L_OFF$ Only new orders stop, and the game's automation is given back. Ships under construction are completed.\n$BP_L_NOTE$ $BP_NV_VISIT$\nIf you open the recruitment panel yourself, the mod's orders stop until it next opens the panel by itself.\n$BP_L_REC_OFF$"
+ BP_UI_NAVY_UPGRADE_DESC: "$BP_UI_L_DOES$ The mod upgrades the ships of entrusted fleets one at a time in your own ports and waits until they recover. If no idle fleet has a ship to upgrade, it calls one patrol at a time to port and sends it back afterwards.\n$BP_L_WHEN$ only at peace. The treasury reserve and the Sailors to keep are respected.\n$BP_L_OFF$ No new upgrade is started.\n$BP_L_REC_OFF$"
+ BP_UI_NAVY_ADMIRALS_DESC: "$BP_UI_L_DOES$ The mod appoints admirals to entrusted fleets without one, largest first. With a score gap set below, it also reviews the current admirals once a year.\n$BP_L_WHEN$ only at peace. Fleets under repair in port or averaging below 90% wait until they are repaired.\n$BP_UI_NAVY_L_WHO$ Cabinet members and commanders of other units are not chosen. The rule is the same whoever chose the admiral, and a command you vacate is filled again next month.\n$BP_L_LEAVE$ To keep a command vacant, switch “$BP_NV_LEND$” off for that fleet. The ruler and the heir can be excluded below.\n$BP_L_OFF$ The mod appoints nobody. The current admirals stay.\n$BP_L_REC_OFF$"
+ BP_UI_NAVY_GAP_HINT: "Once a year, an admiral is replaced if someone else scores higher by at least this much. If you use it, 20 is a good value."
+ BP_UI_NAVY_PERSON_TT: "$BP_UI_EXCLUDED$: never chosen.\n$BP_NV_ALLOW$: compared in the normal ranking.\n$BP_NV_FIRST$: chosen even before preferred Crown characters.\n\n$BP_L_NOTE$ Command carries the risk of death in battle. It shifts societal values toward belligerence and naval power and adds monthly Prestige at war.\n$BP_L_REC$ $BP_UI_EXCLUDED$"
+ BP_UI_NAVY_SEA_REMOVE_TT: "Makes this sea a candidate for patrols again. This works only while “$BP_UI_NAVY_REVIEW$” is on and the sea is in the list “$BP_NV_AREA$”."
+
+ # The lists on the right
+ BP_UI_NAVY_LIST_OFF: "Turn on “$BP_UI_NAVY_REVIEW$” to see this list."
+ BP_UI_NAVY_T_FLEETS_TT: "Your fleets. Choose which ones the mod runs."
+ BP_UI_NAVY_T_SEAS_TT: "The sea provinces your ports reach, in the order the mod considers them. Set priorities and exclusions here."
+ BP_UI_NAVY_COL_SEA: "$BP_NV_AREA$ / $BP_NV_PROPOSAL$"

@@ -1,0 +1,116 @@
+﻿# Monthly fiscal smoothing (#10). Root: country, local_var:bp_ir is the
+# unchanged stage reserve. No change to the later actual reserve/debt gate.
+bp_idle_fiscal_update = {
+	set_local_variable = { name = bp_idle_old value = var:bp_idle_ext }
+	set_local_variable = { name = bp_idle_prev value = monthly_balance }
+	set_local_variable = { name = bp_idle_had_prev value = 0 }
+	if = {
+		# #329: a balance of -92 trillion (the broken stability investment) would stay in the average for years.
+		limit = { exists = var:bp_idle_balance_ema var:bp_idle_balance_ema > -1000000 }
+		set_local_variable = { name = bp_idle_prev value = var:bp_idle_balance_ema }
+		set_local_variable = { name = bp_idle_had_prev value = 1 }
+	}
+	# Three-month effective memory, initialized from the actual first observation.
+	set_local_variable = { name = bp_idle_ema value = { value = local_var:bp_idle_prev multiply = 2 add = monthly_balance divide = 3 } }
+	set_local_variable = { name = bp_idle_year value = current_year }
+	set_local_variable = { name = bp_idle_gold value = gold }
+	set_local_variable = { name = bp_idle_income value = monthly_income_total }
+	set_local_variable = { name = bp_idle_balance value = monthly_balance }
+	set_local_variable = { name = bp_idle_loans value = num_loans }
+	set_local_variable = { name = bp_idle_reserve value = local_var:bp_ir }
+	set_local_variable = { name = bp_idle_typical value = var:bp_cost_typical }
+	set_local_variable = { name = bp_idle_step value = var:bp_idle_step }
+	set_local_variable = { name = bp_idle_max value = var:bp_idle_max }
+	set_local_variable = { name = bp_idle_weight value = var:bp_idle_weight }
+	bp_idle_fiscal_decide = yes
+	set_variable = { name = bp_idle_ext value = local_var:bp_idle_next }
+	set_variable = { name = bp_idle_balance_ema value = local_var:bp_idle_ema }
+	if = { limit = { exists = var:bp_debug } bp_idle_fiscal_log = yes }
+}
+
+# Pure local calculation shared with paused boundary probes. No changes to
+# country state or the economy; bp_idle_next and bp_idle_reason are outputs.
+bp_idle_fiscal_decide = {
+	set_local_variable = { name = bp_idle_next value = local_var:bp_idle_old }
+	set_local_variable = { name = bp_idle_headroom value = { value = local_var:bp_idle_gold subtract = local_var:bp_idle_reserve subtract = local_var:bp_idle_typical } }
+	set_local_variable = { name = bp_idle_loss value = { value = local_var:bp_idle_balance multiply = -1 min = 0 } }
+	if = {
+		limit = { local_var:bp_idle_ema < 0 }
+		set_local_variable = { name = bp_idle_ema_loss value = { value = local_var:bp_idle_ema multiply = -1 } }
+		if = { limit = { local_var:bp_idle_ema_loss > local_var:bp_idle_loss } set_local_variable = { name = bp_idle_loss value = local_var:bp_idle_ema_loss } }
+	}
+	if = {
+		limit = { local_var:bp_idle_loans > 0 }
+		set_local_variable = { name = bp_idle_next value = 0 }
+		set_local_variable = { name = bp_idle_reason value = 5 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				local_var:bp_idle_year >= 1800
+				local_var:bp_idle_headroom <= 0
+				local_var:bp_idle_typical > { value = local_var:bp_idle_income multiply = local_var:bp_idle_weight }
+				# Keep the reserve and one usual construction intact even after
+				# three months of the worse of live and smoothed monthly losses.
+				local_var:bp_idle_headroom < { value = local_var:bp_idle_loss multiply = 3 }
+			}
+		}
+		set_local_variable = { name = bp_idle_next value = { value = local_var:bp_idle_next divide = 2 floor = yes } }
+		set_local_variable = { name = bp_idle_reason value = 4 }
+	}
+	else_if = {
+		# #128 (review 6): not while only the marked buildings are built: the gold that piles up then is the player's
+		# choice, not gold the MOD finds no use for, and the longer payback would meet the unmarked ones after it.
+		limit = { local_var:bp_idle_balance >= 0 local_var:bp_idle_ema >= 0 bp_builds_unmarked = yes }
+		change_local_variable = { name = bp_idle_next add = local_var:bp_idle_step }
+		if = { limit = { local_var:bp_idle_next > local_var:bp_idle_max } set_local_variable = { name = bp_idle_next value = local_var:bp_idle_max } }
+		set_local_variable = { name = bp_idle_reason value = 1 }
+	}
+	else_if = {
+		# One negative observation with positive history, or one month of
+		# recovery with negative history: preserve the extension, never grow.
+		limit = { OR = { local_var:bp_idle_balance >= 0 local_var:bp_idle_ema >= 0 } }
+		set_local_variable = { name = bp_idle_reason value = 2 }
+	}
+	else = {
+		# Both current and smoothed balance are negative. Decay one normal
+		# step, increasing continuously with structural deficit severity.
+		set_local_variable = { name = bp_idle_severity value = { value = local_var:bp_idle_ema multiply = -1 divide = { value = local_var:bp_idle_income min = 1 } min = 0 max = 1 } }
+		change_local_variable = { name = bp_idle_next subtract = { value = local_var:bp_idle_severity multiply = 2 add = 1 multiply = local_var:bp_idle_step floor = yes } }
+		if = { limit = { local_var:bp_idle_next < 0 } set_local_variable = { name = bp_idle_next value = 0 } }
+		set_local_variable = { name = bp_idle_reason value = 3 }
+	}
+}
+
+# Record exact stage inputs, not a later selection-time treasury snapshot.
+bp_idle_fiscal_log = {
+	set_variable = { name = bp_idle_log_old value = local_var:bp_idle_old }
+	set_variable = { name = bp_idle_log_prev value = local_var:bp_idle_prev }
+	set_variable = { name = bp_idle_log_had_prev value = local_var:bp_idle_had_prev }
+	set_variable = { name = bp_idle_log_reason value = local_var:bp_idle_reason }
+	set_variable = { name = bp_idle_log_year value = current_year }
+	set_variable = { name = bp_idle_log_gold value = gold }
+	set_variable = { name = bp_idle_log_income value = monthly_income_total }
+	set_variable = { name = bp_idle_log_balance value = monthly_balance }
+	set_variable = { name = bp_idle_log_loans value = num_loans }
+	set_variable = { name = bp_idle_log_reserve value = local_var:bp_ir }
+	set_variable = { name = bp_idle_log_typical value = var:bp_cost_typical }
+	set_variable = { name = bp_idle_log_step value = var:bp_idle_step }
+	set_variable = { name = bp_idle_log_max value = var:bp_idle_max }
+	set_variable = { name = bp_idle_log_weight value = var:bp_idle_weight }
+	debug_log = "BP|idle_state|[GetDateString]|old=[THIS.Var('bp_idle_log_old').GetValue]|prev=[THIS.Var('bp_idle_log_prev').GetValue]|had_prev=[THIS.Var('bp_idle_log_had_prev').GetValue]|reason=[THIS.Var('bp_idle_log_reason').GetValue]|year=[THIS.Var('bp_idle_log_year').GetValue]|gold=[THIS.Var('bp_idle_log_gold').GetValue]|income=[THIS.Var('bp_idle_log_income').GetValue]|balance=[THIS.Var('bp_idle_log_balance').GetValue]|loans=[THIS.Var('bp_idle_log_loans').GetValue]|reserve=[THIS.Var('bp_idle_log_reserve').GetValue]|typical=[THIS.Var('bp_idle_log_typical').GetValue]|step=[THIS.Var('bp_idle_log_step').GetValue]|max=[THIS.Var('bp_idle_log_max').GetValue]|weight=[THIS.Var('bp_idle_log_weight').GetValue]|ema=[THIS.Var('bp_idle_balance_ema').GetValue]|new=[THIS.Var('bp_idle_ext').GetValue]"
+	remove_variable = bp_idle_log_old
+	remove_variable = bp_idle_log_prev
+	remove_variable = bp_idle_log_had_prev
+	remove_variable = bp_idle_log_reason
+	remove_variable = bp_idle_log_year
+	remove_variable = bp_idle_log_gold
+	remove_variable = bp_idle_log_income
+	remove_variable = bp_idle_log_balance
+	remove_variable = bp_idle_log_loans
+	remove_variable = bp_idle_log_reserve
+	remove_variable = bp_idle_log_typical
+	remove_variable = bp_idle_log_step
+	remove_variable = bp_idle_log_max
+	remove_variable = bp_idle_log_weight
+}

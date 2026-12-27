@@ -1,0 +1,731 @@
+﻿# #56 stage 3 (docs/frames-plan.md): the base account. A share of the month's budget (bp_api_base_share,
+# the template's default and the player's setting; times the phase's long-term share, 0 in a crisis) is put
+# in an account each month. The account is part of the reserve, so the profit picks cannot spend it; the base
+# steps (roads, markets, towns, bailiffs and council halls) spend from it. It replaces the governor hold and the
+# market and focus saving: those held gold back only from the other base steps, never from the profit picks,
+# so they never filled (T87: a governor held for eight months, never built).
+
+# Root: the player country, at the start of every round (monthly and the daily extra rounds). The gold that
+# came in since the last round ended: the MOD's own count, because monthly_balance did not match the change of
+# the treasury in T91 (April to June: about 60 more came in than it showed).
+bp_pool_note_start = {
+	# #75: the round's own spending, for the month's accounting line (BP|acct).
+	set_variable = { name = bp_acct_g0 value = gold }
+	bp_inv_begin = yes
+	if = { limit = { NOT = { exists = var:bp_pool_acc } } set_variable = { name = bp_pool_acc value = 0 } }
+	if = {
+		limit = { exists = var:bp_pool_g_end }
+		change_variable = { name = bp_pool_acc add = { value = gold subtract = var:bp_pool_g_end } }
+	}
+	else = {
+		# The first round: the month's balance stands in.
+		if = { limit = { monthly_balance > 0 } change_variable = { name = bp_pool_acc add = monthly_balance } }
+	}
+}
+
+# Root: the player country, at the end of every round: the gold left after the round's spending.
+bp_pool_note_end = {
+	set_variable = { name = bp_pool_g_end value = gold }
+	if = { limit = { NOT = { exists = var:bp_acct_spent } } set_variable = { name = bp_acct_spent value = 0 } }
+	if = {
+		limit = { exists = var:bp_acct_g0 var:bp_acct_g0 > gold }
+		change_variable = { name = bp_acct_spent add = { value = var:bp_acct_g0 subtract = gold } }
+	}
+	remove_variable = bp_acct_g0
+	bp_inv_refresh = yes
+	if = {
+		limit = { NOT = { exists = var:bp_cadence_extra } exists = var:bp_acct_open }
+		remove_variable = bp_acct_open
+		if = { limit = { NOT = { exists = var:bp_pool } } set_variable = { name = bp_pool value = 0 } }
+		if = { limit = { NOT = { exists = var:bp_pool_flow } } set_variable = { name = bp_pool_flow value = 0 } }
+		if = { limit = { NOT = { exists = var:bp_bs_res } } set_variable = { name = bp_bs_res value = 0 } }
+		if = { limit = { NOT = { exists = var:bp_nd_res } } set_variable = { name = bp_nd_res value = 0 } }
+		if = { limit = { NOT = { exists = var:bp_month_allow } } set_variable = { name = bp_month_allow value = 0 } }
+		if = { limit = { NOT = { exists = var:bp_pf_carry_used } } set_variable = { name = bp_pf_carry_used value = 0 } }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|acct_in|[GetDateString]|pool=[THIS.Var('bp_pool').GetValue]|flow=[THIS.Var('bp_pool_flow').GetValue]|oneoff=[THIS.Var('bp_pool_oneoff').GetValue]|base_dep=[THIS.Var('bp_bs_res').GetValue]|supply_dep=[THIS.Var('bp_nd_res').GetValue]|allow=[THIS.Var('bp_month_allow').GetValue]|month_left=[THIS.Var('bp_month_left').GetValue]|carry=[THIS.Var('bp_pf_carry_used').GetValue]" }
+	}
+}
+
+# #75 (Codex roadmap consult 2026-12-12): one accounting line a month, at the start of the monthly round, for the
+# month that ended: what the MOD's rounds paid (bp_acct_spent, the treasury's fall inside each round) and the
+# accounts as they stand before this month's deposits. tests/observer/check_accounts.py checks that the month's
+# payments and the accounts' growth stay within the month's pool (BP|acct_in).
+bp_acct_month_line = {
+	bp_inv_begin = yes
+	if = { limit = { NOT = { exists = var:bp_acct_spent } } set_variable = { name = bp_acct_spent value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_bs_bank } } set_variable = { name = bp_bs_bank value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_nd_bank } } set_variable = { name = bp_nd_bank value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_fn_pot } } set_variable = { name = bp_fn_pot value = 0 } }
+	set_variable = { name = bp_acct_gold value = gold }
+	if = { limit = { exists = var:bp_debug } debug_log = "BP|acct|[GetDateString]|spent=[THIS.Var('bp_acct_spent').GetValue]|bank=[THIS.Var('bp_bs_bank').GetValue]|supply_bank=[THIS.Var('bp_nd_bank').GetValue]|gold=[THIS.Var('bp_acct_gold').GetValue]|first_pot=[THIS.Var('bp_fn_pot').GetValue]" }
+	# #124: the month that ended goes into the overview's last 12 months before the count starts again.
+	bp_inv_roll = yes
+	set_variable = { name = bp_acct_spent value = 0 }
+	bp_inv_refresh = yes
+	remove_variable = bp_acct_gold
+	set_variable = { name = bp_acct_open value = 1 }
+	set_variable = { name = bp_nd_res value = 0 }
+}
+
+# Root: the player country, in the monthly round with the bank out of the reserve. The month's pool, the 100 %
+# the shares split (#56, consult 2026-12-12, frames-plan): the gold that came in since the last monthly round
+# (bp_pool_flow) plus a part (bp_api_stock_draw) of the older free gold above the reserve and the accounts, never
+# more than the free gold. A month that lost gold has no flow.
+bp_pool_compute = {
+	set_variable = { name = bp_pool_flow value = 0 }
+	if = { limit = { var:bp_pool_acc > 0 } set_variable = { name = bp_pool_flow value = var:bp_pool_acc } }
+	set_variable = { name = bp_pool_acc value = 0 }
+	# #56: one-off gold (reparations, a sold bond, an event) is not the month's income. The flow above
+	# bp_pool_oneoff_k (2) times the smoothed flow of the months before (at least the reserve minimum) is left
+	# out of this month's flow; it stays as older free gold and comes back at bp_api_stock_draw a month.
+	# The screen's balance is no yardstick for it: in T99 the flow was about twice monthly_balance every month.
+	if = { limit = { NOT = { exists = var:bp_pool_oneoff_k } } set_variable = { name = bp_pool_oneoff_k value = 2 } }
+	set_variable = { name = bp_pool_oneoff value = 0 }
+	if = {
+		limit = { exists = var:bp_pool_avg }
+		set_local_variable = { name = bp_pl_cap value = { value = var:bp_pool_avg multiply = var:bp_pool_oneoff_k } }
+		set_local_variable = { name = bp_pl_min value = 50 }
+		if = { limit = { exists = var:bp_api_reserve_min } set_local_variable = { name = bp_pl_min value = var:bp_api_reserve_min } }
+		if = { limit = { local_var:bp_pl_cap < local_var:bp_pl_min } set_local_variable = { name = bp_pl_cap value = local_var:bp_pl_min } }
+		# Lean months pull the average down; the screen's balance holds the cap up (the flow was about twice it in T99).
+		if = {
+			limit = { exists = var:bp_ec_balance var:bp_ec_balance > 0 }
+			set_local_variable = { name = bp_pl_cb value = { value = var:bp_ec_balance multiply = var:bp_pool_oneoff_k } }
+			if = { limit = { local_var:bp_pl_cap < local_var:bp_pl_cb } set_local_variable = { name = bp_pl_cap value = local_var:bp_pl_cb } }
+		}
+		if = {
+			limit = { var:bp_pool_flow > local_var:bp_pl_cap }
+			set_variable = { name = bp_pool_oneoff value = { value = var:bp_pool_flow subtract = local_var:bp_pl_cap } }
+			set_variable = { name = bp_pool_flow value = local_var:bp_pl_cap }
+		}
+		set_variable = { name = bp_pool_avg value = { value = var:bp_pool_avg multiply = 2 add = var:bp_pool_flow divide = 3 } }
+	}
+	# The first round's flow is monthly_balance standing in (about half the real flow): it does not seed the average
+	# (replayed on T98, T99, T113: seeding from it cut 25 to 49 of an ordinary March).
+	else_if = {
+		limit = { exists = var:bp_pool_seen }
+		set_variable = { name = bp_pool_avg value = var:bp_pool_flow }
+	}
+	else = { set_variable = { name = bp_pool_seen value = 1 } }
+	set_local_variable = { name = bp_pl_free value = { value = gold subtract = var:bp_reserve subtract = var:bp_bs_bank } }
+	if = { limit = { local_var:bp_pl_free < 0 } set_local_variable = { name = bp_pl_free value = 0 } }
+	set_local_variable = { name = bp_pl_old value = { value = local_var:bp_pl_free subtract = var:bp_pool_flow } }
+	if = { limit = { local_var:bp_pl_old < 0 } set_local_variable = { name = bp_pl_old value = 0 } }
+	set_variable = { name = bp_pool value = { value = local_var:bp_pl_old multiply = var:bp_api_stock_draw add = var:bp_pool_flow } }
+	if = { limit = { var:bp_pool > local_var:bp_pl_free } set_variable = { name = bp_pool value = local_var:bp_pl_free } }
+}
+
+# Root: the player country, in the monthly cycle before the profit picks (after bp_compute_reserve).
+bp_base_deposit = {
+	if = { limit = { NOT = { exists = var:bp_cadence_extra } } bp_acct_month_line = yes }
+	# #107 (review 5, V-A-01): the urban account also saves for the place the player chose to grow, which is raised
+	# even while Also urbanize is off (bp_cycle_stage_urban). Before, only the switch opened it, so with the switch
+	# off (the default) the chosen rural settlement never got the gold and waited for ever. Remade each month.
+	if = {
+		limit = {
+			OR = {
+				exists = var:bp_api_urban_enabled
+				AND = {
+					exists = var:bp_api_focus
+					var:bp_api_focus = {
+						owner ?= root
+						OR = {
+							location_rank = location_rank:rural_settlement
+							location_rank = location_rank:town
+						}
+					}
+				}
+			}
+		}
+		set_variable = { name = bp_bs_urb_on value = 1 }
+	}
+	else_if = { limit = { exists = var:bp_bs_urb_on } remove_variable = bp_bs_urb_on }
+	# #363: new markets and moving them have a switch each and share the account. Remade each month too. A recommendation saves nothing.
+	if = {
+		limit = { OR = { bp_market_new_auto = yes bp_market_move_auto = yes } }
+		set_variable = { name = bp_bs_mkt_on value = 1 }
+	}
+	else_if = { limit = { exists = var:bp_bs_mkt_on } remove_variable = bp_bs_mkt_on }
+	# Set below when the urban account cannot reach what the urban step wants (bp_focus_waits). Kept through the
+	# extra daily cycles.
+	if = { limit = { NOT = { exists = var:bp_cadence_extra } exists = var:bp_urb_far } remove_variable = bp_urb_far }
+	if = { limit = { NOT = { exists = var:bp_bs_bank } } set_variable = { name = bp_bs_bank value = 0 } }
+	set_variable = { name = bp_bs_res value = 0 }
+	set_variable = { name = bp_bs_spent value = 0 }
+	if = {
+		limit = {
+			var:bp_api_base_share > 0
+			NOT = { exists = var:bp_cadence_extra }
+			# #125: none while only the marked buildings are built (the account is given back below).
+			bp_builds_unmarked = yes
+			# #73-11: an account only while one of the steps it pays for is on.
+			OR = {
+				exists = var:bp_api_road_enabled
+				exists = var:bp_bs_mkt_on
+				exists = var:bp_bs_urb_on
+				exists = var:bp_api_control_enabled
+			}
+		}
+		set_variable = { name = bp_bs_on value = 1 }
+		# The bank is already in the reserve (bp_compute_reserve); take it out while the bank changes.
+		change_variable = { name = bp_reserve subtract = var:bp_bs_bank }
+		bp_pool_compute = yes
+		# The share is of the month's pool (the 100 % of user 2026-12-12: the profit share is what the other
+		# shares leave; bp_pool_compute).
+		if = {
+			limit = { var:bp_pool > 0 exists = var:bp_phase_long }
+			set_variable = { name = bp_bs_res value = { value = var:bp_pool multiply = var:bp_api_base_share multiply = var:bp_phase_long multiply = var:bp_frame_scale } }
+		}
+		set_local_variable = { name = bp_bs_b0 value = var:bp_bs_bank }
+		if = {
+			limit = { exists = var:bp_api_base_split var:bp_api_base_split > 0 }
+			# #56 per-purpose accounts (frames-plan "one account per purpose, each saves up to its next item, what has
+			# no item or is too far goes back to the economy"; T94: one shared account went to a governor first and the
+			# road never reached its 237). The month's deposit is shared evenly by the purposes whose next item
+			# (bp_bs_w_*, set by last month's step) is within bp_bs_bank_months of the whole deposit; each saves up
+			# to that item. A purpose with no such item gets nothing new and keeps what it saved for 24 months
+			# (bp_bs_idle, #356); what nobody takes stays in the profit share. The rights are records inside bp_bs_bank
+			# (one wallet, as before).
+			set_local_variable = { name = bp_bs_reach value = { value = var:bp_bs_res multiply = var:bp_bs_bank_months } }
+			set_local_variable = { name = bp_bs_n value = 0 }
+			set_local_variable = { name = bp_bs_non value = 0 }
+			# #363 (review): what the deposits reach at all, for the market step (a new market out of reach does not hold the
+			# move back). One thin month does not put a new market out of reach: the last value less a tenth, or this month's,
+			# whichever is larger. An income that is really gone brings it down in a few months.
+			set_local_variable = { name = bp_bs_freach value = local_var:bp_bs_reach }
+			if = {
+				limit = { var:bp_api_base_order >= 1 var:bp_bs_far_months > var:bp_bs_bank_months }
+				set_local_variable = { name = bp_bs_freach value = { value = var:bp_bs_res multiply = var:bp_bs_far_months } }
+			}
+			if = {
+				limit = { exists = var:bp_bs_far_reach }
+				change_variable = { name = bp_bs_far_reach multiply = 0.9 }
+				if = { limit = { var:bp_bs_far_reach < local_var:bp_bs_freach } set_variable = { name = bp_bs_far_reach value = local_var:bp_bs_freach } }
+			}
+			else_if = {
+				limit = { local_var:bp_bs_freach > 0 }
+				set_variable = { name = bp_bs_far_reach value = local_var:bp_bs_freach }
+			}
+			bp_bs_count = { R = bp_bs_r_road W = bp_bs_w_road ON = bp_api_road_enabled }
+			bp_bs_count = { R = bp_bs_r_mkt W = bp_bs_w_mkt ON = bp_bs_mkt_on }
+			bp_bs_count = { R = bp_bs_r_urb W = bp_bs_w_urb ON = bp_bs_urb_on }
+			# #107 (review 5, V-A-01): what the urban step wants is out of reach of this month's deposit (none at all
+			# when the pool is empty): the place to grow does not hold its other buildings back for it.
+			if = {
+				limit = { exists = var:bp_bs_urb_on exists = var:bp_bs_w_urb var:bp_bs_w_urb > 0 }
+				set_local_variable = { name = bp_bs_um value = { value = var:bp_bs_w_urb multiply = { value = 1 add = var:bp_bs_margin } } }
+				if = { limit = { exists = var:bp_bs_r_urb } change_local_variable = { name = bp_bs_um subtract = var:bp_bs_r_urb } }
+				if = { limit = { local_var:bp_bs_um > local_var:bp_bs_reach } set_variable = { name = bp_urb_far value = 1 } }
+			}
+			bp_bs_count = { R = bp_bs_r_ctl W = bp_bs_w_ctl ON = bp_api_control_enabled }
+			set_local_variable = { name = bp_bs_per value = 0 }
+			if = { limit = { local_var:bp_bs_n > 0 } set_local_variable = { name = bp_bs_per value = { value = var:bp_bs_res divide = local_var:bp_bs_n } } }
+			# A save from the single account: what it held is shared once by the purposes switched on.
+			if = {
+				limit = { NOT = { exists = var:bp_bs_split_v } var:bp_bs_bank > 0 local_var:bp_bs_non > 0 }
+				set_local_variable = { name = bp_bs_old value = { value = var:bp_bs_bank divide = local_var:bp_bs_non } }
+				if = { limit = { exists = var:bp_api_road_enabled } set_variable = { name = bp_bs_r_road value = local_var:bp_bs_old } }
+				if = { limit = { exists = var:bp_bs_mkt_on } set_variable = { name = bp_bs_r_mkt value = local_var:bp_bs_old } }
+				if = { limit = { exists = var:bp_bs_urb_on } set_variable = { name = bp_bs_r_urb value = local_var:bp_bs_old } }
+				if = { limit = { exists = var:bp_api_control_enabled } set_variable = { name = bp_bs_r_ctl value = local_var:bp_bs_old } }
+			}
+			set_variable = { name = bp_bs_split_v value = 1 }
+			bp_bs_age = { R = bp_bs_r_road A = bp_bs_age_road P = bp_bs_prev_road }
+			bp_bs_age = { R = bp_bs_r_mkt A = bp_bs_age_mkt P = bp_bs_prev_mkt }
+			bp_bs_age = { R = bp_bs_r_urb A = bp_bs_age_urb P = bp_bs_prev_urb }
+			bp_bs_age = { R = bp_bs_r_ctl A = bp_bs_age_ctl P = bp_bs_prev_ctl }
+			if = {
+				limit = { var:bp_api_base_order >= 1 }
+				# #56 arm "nearest first" (T98: the even share made the governor wait 8 months where 4 would do, and
+				# the road reached its item no later): the deposit goes to the purpose closest to its next item first,
+				# up to the item and the margin, then to the next. A month waited counts as 15 % less still to save,
+				# so a dear item is not passed over for ever by cheap ones.
+				set_local_variable = { name = bp_bs_left value = var:bp_bs_res }
+				set_local_variable = { name = bp_bs_done_road value = 0 }
+				set_local_variable = { name = bp_bs_done_mkt value = 0 }
+				set_local_variable = { name = bp_bs_done_urb value = 0 }
+				set_local_variable = { name = bp_bs_done_ctl value = 0 }
+				# #83 test record: each purpose's next item and its return (-1 when not read).
+				if = {
+					limit = { exists = var:bp_debug }
+					bp_bs_log_r = { W = bp_bs_w_road RR = bp_bs_w_road_r I = 1 }
+					bp_bs_log_r = { W = bp_bs_w_mkt RR = bp_bs_w_mkt_r I = 2 }
+					bp_bs_log_r = { W = bp_bs_w_ctl RR = bp_bs_w_ctl_r I = 4 }
+					bp_bs_log_r = { W = bp_bs_w_urb RR = bp_bs_w_urb_r I = 3 }
+				}
+				# script docs: while takes a limit or a count; four rounds at most, each serves one purpose.
+				while = {
+					count = 4
+					# #83 arm 2 "best return first": the key is the next item's payback (cost / weighted monthly gain), not
+					# what is left to save; a purpose without a return read (towns) counts as just acceptable.
+					if = {
+						limit = { var:bp_api_base_order = 2 }
+						bp_bs_key_r = { R = bp_bs_r_road W = bp_bs_w_road ON = bp_api_road_enabled A = bp_bs_age_road D = bp_bs_done_road K = bp_bs_k_road RR = bp_bs_w_road_r }
+						bp_bs_key_r = { R = bp_bs_r_mkt W = bp_bs_w_mkt ON = bp_bs_mkt_on A = bp_bs_age_mkt D = bp_bs_done_mkt K = bp_bs_k_mkt RR = bp_bs_w_mkt_r }
+						bp_bs_key_r = { R = bp_bs_r_urb W = bp_bs_w_urb ON = bp_bs_urb_on A = bp_bs_age_urb D = bp_bs_done_urb K = bp_bs_k_urb RR = bp_bs_w_urb_r }
+						bp_bs_key_r = { R = bp_bs_r_ctl W = bp_bs_w_ctl ON = bp_api_control_enabled A = bp_bs_age_ctl D = bp_bs_done_ctl K = bp_bs_k_ctl RR = bp_bs_w_ctl_r }
+					}
+					else = {
+						bp_bs_key = { R = bp_bs_r_road W = bp_bs_w_road ON = bp_api_road_enabled A = bp_bs_age_road D = bp_bs_done_road K = bp_bs_k_road }
+						bp_bs_key = { R = bp_bs_r_mkt W = bp_bs_w_mkt ON = bp_bs_mkt_on A = bp_bs_age_mkt D = bp_bs_done_mkt K = bp_bs_k_mkt }
+						bp_bs_key = { R = bp_bs_r_urb W = bp_bs_w_urb ON = bp_bs_urb_on A = bp_bs_age_urb D = bp_bs_done_urb K = bp_bs_k_urb }
+						bp_bs_key = { R = bp_bs_r_ctl W = bp_bs_w_ctl ON = bp_api_control_enabled A = bp_bs_age_ctl D = bp_bs_done_ctl K = bp_bs_k_ctl }
+					}
+					set_local_variable = { name = bp_bs_pick value = 0 }
+					set_local_variable = { name = bp_bs_kmin value = -1 }
+					bp_bs_min = { K = bp_bs_k_road I = 1 }
+					bp_bs_min = { K = bp_bs_k_mkt I = 2 }
+					bp_bs_min = { K = bp_bs_k_urb I = 3 }
+					bp_bs_min = { K = bp_bs_k_ctl I = 4 }
+					if = { limit = { local_var:bp_bs_left <= 0 } set_local_variable = { name = bp_bs_pick value = 0 } }
+					# No purpose within reach: nothing is given; the rest is kept for arm B below (it was zeroed here before).
+					if = { limit = { local_var:bp_bs_pick = 1 } bp_bs_give = { R = bp_bs_r_road W = bp_bs_w_road D = bp_bs_done_road } }
+					if = { limit = { local_var:bp_bs_pick = 2 } bp_bs_give = { R = bp_bs_r_mkt W = bp_bs_w_mkt D = bp_bs_done_mkt } }
+					if = { limit = { local_var:bp_bs_pick = 3 } bp_bs_give = { R = bp_bs_r_urb W = bp_bs_w_urb D = bp_bs_done_urb } }
+					if = { limit = { local_var:bp_bs_pick = 4 } bp_bs_give = { R = bp_bs_r_ctl W = bp_bs_w_ctl D = bp_bs_done_ctl } }
+				}
+				# #56 arm B: the leftover (no purpose within the near reach took it) goes, nearest first, to the purposes
+				# whose next item is within bp_bs_far_months of the deposit (a market of 771 against 10-36 a month,
+				# T128 G). A purpose served above is not served again (bp_bs_done_*).
+				if = {
+					limit = { local_var:bp_bs_left > 0 var:bp_bs_far_months > var:bp_bs_bank_months }
+					set_local_variable = { name = bp_bs_reach value = { value = var:bp_bs_res multiply = var:bp_bs_far_months } }
+					while = {
+						count = 4
+						if = {
+							limit = { var:bp_api_base_order = 2 }
+							bp_bs_key_r = { R = bp_bs_r_road W = bp_bs_w_road ON = bp_api_road_enabled A = bp_bs_age_road D = bp_bs_done_road K = bp_bs_k_road RR = bp_bs_w_road_r }
+							bp_bs_key_r = { R = bp_bs_r_mkt W = bp_bs_w_mkt ON = bp_bs_mkt_on A = bp_bs_age_mkt D = bp_bs_done_mkt K = bp_bs_k_mkt RR = bp_bs_w_mkt_r }
+							bp_bs_key_r = { R = bp_bs_r_urb W = bp_bs_w_urb ON = bp_bs_urb_on A = bp_bs_age_urb D = bp_bs_done_urb K = bp_bs_k_urb RR = bp_bs_w_urb_r }
+							bp_bs_key_r = { R = bp_bs_r_ctl W = bp_bs_w_ctl ON = bp_api_control_enabled A = bp_bs_age_ctl D = bp_bs_done_ctl K = bp_bs_k_ctl RR = bp_bs_w_ctl_r }
+						}
+						else = {
+							bp_bs_key = { R = bp_bs_r_road W = bp_bs_w_road ON = bp_api_road_enabled A = bp_bs_age_road D = bp_bs_done_road K = bp_bs_k_road }
+							bp_bs_key = { R = bp_bs_r_mkt W = bp_bs_w_mkt ON = bp_bs_mkt_on A = bp_bs_age_mkt D = bp_bs_done_mkt K = bp_bs_k_mkt }
+							bp_bs_key = { R = bp_bs_r_urb W = bp_bs_w_urb ON = bp_bs_urb_on A = bp_bs_age_urb D = bp_bs_done_urb K = bp_bs_k_urb }
+							bp_bs_key = { R = bp_bs_r_ctl W = bp_bs_w_ctl ON = bp_api_control_enabled A = bp_bs_age_ctl D = bp_bs_done_ctl K = bp_bs_k_ctl }
+						}
+						set_local_variable = { name = bp_bs_pick value = 0 }
+						set_local_variable = { name = bp_bs_kmin value = -1 }
+						bp_bs_min = { K = bp_bs_k_road I = 1 }
+						bp_bs_min = { K = bp_bs_k_mkt I = 2 }
+						bp_bs_min = { K = bp_bs_k_urb I = 3 }
+						bp_bs_min = { K = bp_bs_k_ctl I = 4 }
+						if = { limit = { local_var:bp_bs_left <= 0 } set_local_variable = { name = bp_bs_pick value = 0 } }
+						if = { limit = { local_var:bp_bs_pick = 0 } set_local_variable = { name = bp_bs_left value = 0 } }
+						if = { limit = { local_var:bp_bs_pick = 1 } bp_bs_give = { R = bp_bs_r_road W = bp_bs_w_road D = bp_bs_done_road } }
+						if = { limit = { local_var:bp_bs_pick = 2 } bp_bs_give = { R = bp_bs_r_mkt W = bp_bs_w_mkt D = bp_bs_done_mkt } }
+						if = { limit = { local_var:bp_bs_pick = 3 } bp_bs_give = { R = bp_bs_r_urb W = bp_bs_w_urb D = bp_bs_done_urb } }
+						if = { limit = { local_var:bp_bs_pick = 4 } bp_bs_give = { R = bp_bs_r_ctl W = bp_bs_w_ctl D = bp_bs_done_ctl } }
+					}
+				}
+				bp_bs_off = { R = bp_bs_r_road ON = bp_api_road_enabled }
+				bp_bs_off = { R = bp_bs_r_mkt ON = bp_bs_mkt_on }
+				bp_bs_off = { R = bp_bs_r_urb ON = bp_bs_urb_on }
+				bp_bs_off = { R = bp_bs_r_ctl ON = bp_api_control_enabled }
+			}
+			else = {
+				bp_bs_part = { R = bp_bs_r_road W = bp_bs_w_road ON = bp_api_road_enabled }
+				bp_bs_part = { R = bp_bs_r_mkt W = bp_bs_w_mkt ON = bp_bs_mkt_on }
+				bp_bs_part = { R = bp_bs_r_urb W = bp_bs_w_urb ON = bp_bs_urb_on }
+				bp_bs_part = { R = bp_bs_r_ctl W = bp_bs_w_ctl ON = bp_api_control_enabled }
+			}
+			# #356 (review 2): the road and urban steps list no next item while their last one is being built (a city takes 730
+			# days, a megalopolis 1,825): those months are not counted.
+			if = { limit = { bp_road_under_way = yes } set_variable = { name = bp_bs_hold_road value = 1 } }
+			if = { limit = { bp_urban_under_way = yes } set_variable = { name = bp_bs_hold_urb value = 1 } }
+			bp_bs_idle_hold = { R = bp_bs_r_road W = bp_bs_w_road N = bp_bs_idle_road H = bp_bs_hold_road I = 1 }
+			bp_bs_idle = { R = bp_bs_r_mkt W = bp_bs_w_mkt N = bp_bs_idle_mkt I = 2 }
+			bp_bs_idle_hold = { R = bp_bs_r_urb W = bp_bs_w_urb N = bp_bs_idle_urb H = bp_bs_hold_urb I = 3 }
+			bp_bs_idle_hold = { R = bp_bs_r_ctl W = bp_bs_w_ctl N = bp_bs_idle_ctl H = bp_bs_hold_ctl I = 4 }
+			bp_bs_prev = { R = bp_bs_r_road P = bp_bs_prev_road }
+			bp_bs_prev = { R = bp_bs_r_mkt P = bp_bs_prev_mkt }
+			bp_bs_prev = { R = bp_bs_r_urb P = bp_bs_prev_urb }
+			bp_bs_prev = { R = bp_bs_r_ctl P = bp_bs_prev_ctl }
+			set_variable = { name = bp_bs_bank value = { value = var:bp_bs_r_road add = var:bp_bs_r_mkt add = var:bp_bs_r_urb add = var:bp_bs_r_ctl } }
+			set_variable = { name = bp_bs_cap value = -1 }
+		}
+		else = {
+			# The single account (bp_api_base_split 0, the arm to compare): saves up to the largest next item.
+			remove_variable = bp_bs_split_v
+			bp_drop_setting = { V = bp_bs_far_reach }
+			if = { limit = { exists = var:bp_bs_w_road OR = { NOT = { exists = var:bp_bs_want } var:bp_bs_want < var:bp_bs_w_road } } set_variable = { name = bp_bs_want value = var:bp_bs_w_road } }
+			if = { limit = { exists = var:bp_bs_w_mkt OR = { NOT = { exists = var:bp_bs_want } var:bp_bs_want < var:bp_bs_w_mkt } } set_variable = { name = bp_bs_want value = var:bp_bs_w_mkt } }
+			if = { limit = { exists = var:bp_bs_w_urb OR = { NOT = { exists = var:bp_bs_want } var:bp_bs_want < var:bp_bs_w_urb } } set_variable = { name = bp_bs_want value = var:bp_bs_w_urb } }
+			# #117 (review 5, V-A-14): and the control step's next item, as the split accounts.
+			if = { limit = { exists = var:bp_bs_w_ctl OR = { NOT = { exists = var:bp_bs_want } var:bp_bs_want < var:bp_bs_w_ctl } } set_variable = { name = bp_bs_want value = var:bp_bs_w_ctl } }
+			change_variable = { name = bp_bs_bank add = var:bp_bs_res }
+			# What the account saves up to (bp_bs_want) is set by last month's steps from the same sums they spend
+			# with: a market's cost / 0.9 (bp_long_effects), a rank's margin (bp_cycle_urban_pick, #73-10).
+			set_variable = { name = bp_bs_cap value = { value = var:bp_bs_res multiply = var:bp_bs_bank_months } }
+			if = { limit = { exists = var:bp_bs_want var:bp_bs_want > var:bp_bs_cap } set_variable = { name = bp_bs_cap value = var:bp_bs_want } }
+			# The cap stops new deposits only: a thin month (a small deposit, so a small cap) never takes away what
+			# was saved (the supply route's T64 lesson). The bank may exceed the gold above the reserve (at war the
+			# reserve can pass the treasury); bp_base_open limits what is spent to the gold actually there.
+			if = {
+				limit = { var:bp_bs_bank > var:bp_bs_cap var:bp_bs_bank > { value = var:bp_bs_bank subtract = var:bp_bs_res } }
+				set_variable = { name = bp_bs_bank value = { value = var:bp_bs_bank subtract = var:bp_bs_res } }
+				if = { limit = { var:bp_bs_bank < var:bp_bs_cap } set_variable = { name = bp_bs_bank value = var:bp_bs_cap } }
+			}
+		}
+		# What was really put in this month (the cap may have kept some of it out).
+		set_variable = { name = bp_bs_res value = { value = var:bp_bs_bank subtract = local_var:bp_bs_b0 } }
+		if = { limit = { var:bp_bs_res < 0 } set_variable = { name = bp_bs_res value = 0 } }
+		remove_variable = bp_bs_want
+		bp_bs_drop_wants = yes
+		change_variable = { name = bp_reserve add = var:bp_bs_bank }
+		change_variable = { name = bp_month_left subtract = var:bp_bs_res }
+		if = { limit = { var:bp_month_left < 0 } set_variable = { name = bp_month_left value = 0 } }
+	}
+	else_if = {
+		# The player set the share to 0 or turned every base step off: the account is given back (never spent).
+		limit = { NOT = { exists = var:bp_cadence_extra } }
+		remove_variable = bp_bs_on
+		# #117 (review 5, V-A-14): with the share above 0 the reserve already holds the account (bp_compute_reserve);
+		# given back, it leaves the reserve too (this round held it for nothing).
+		if = { limit = { exists = var:bp_bs_bank var:bp_bs_bank > 0 var:bp_api_base_share > 0 } change_variable = { name = bp_reserve subtract = var:bp_bs_bank } }
+		set_variable = { name = bp_bs_bank value = 0 }
+		bp_bs_zero_rights = yes
+		# #73-13: the pool is closed every month, whatever the settings, so a later switch does not take months
+		# of income as one month's.
+		bp_pool_compute = yes
+	}
+	# #56 (user 2026-12-12: the profit share is what the other shares leave; on by default after T92 B: 22 builds in
+	# eight months against 25 without it, the treasury flat instead of falling): with bp_api_econ_cap > 0 the
+	# month's budget of the profit picks (and the supply route inside it) is the pool less the accounts' deposits,
+	# and it binds every pick (bp_econ_strict), not only those beyond the parallel cap. What is not spent stays
+	# above the reserve and comes back as older free gold.
+	# #73-3: set in the monthly round and kept through the month's daily extra rounds, which spend what is left.
+	if = { limit = { NOT = { exists = var:bp_cadence_extra } } remove_variable = bp_econ_strict }
+	if = {
+		limit = { var:bp_api_econ_cap > 0 NOT = { exists = var:bp_cadence_extra } }
+		set_variable = { name = bp_month_allow value = { value = var:bp_pool subtract = var:bp_bs_res } }
+		# #56: last month's unspent share (bp_pf_carry, bp_update_idle), never beyond the gold above the reserve.
+		set_variable = { name = bp_pf_carry_used value = 0 }
+		if = {
+			limit = { exists = var:bp_pf_carry var:bp_pf_carry > 0 }
+			change_variable = { name = bp_month_allow add = var:bp_pf_carry }
+			set_local_variable = { name = bp_pfc_free value = { value = gold subtract = var:bp_reserve } }
+			if = { limit = { var:bp_month_allow > local_var:bp_pfc_free } set_variable = { name = bp_month_allow value = local_var:bp_pfc_free } }
+			set_variable = { name = bp_pf_carry_used value = var:bp_pf_carry }
+			set_variable = { name = bp_pf_carry value = 0 }
+		}
+		# #356: "spend early in deficit" (bp_deficit_mode, bp_compute_reserve): the treasury is draining and a month that
+		# lost gold has no flow, so the pool was a tenth of the free gold and the pace of half the treasury
+		# (bp_compute_pace, desk plan section 66) reached no start under this cap. Half of the gold above the reserve and the
+		# accounts is the month's then. Not with a debt that stops new starts: the reserve is above the treasury.
+		if = {
+			limit = { exists = var:bp_deficit_mode }
+			set_local_variable = { name = bp_dfc_half value = { value = gold subtract = var:bp_reserve multiply = 0.5 } }
+			if = { limit = { var:bp_month_allow < local_var:bp_dfc_half } set_variable = { name = bp_month_allow value = local_var:bp_dfc_half } }
+		}
+		if = { limit = { var:bp_month_allow < 0 } set_variable = { name = bp_month_allow value = 0 } }
+		set_variable = { name = bp_month_left value = var:bp_month_allow }
+		set_variable = { name = bp_econ_strict value = 1 }
+		set_variable = { name = bp_pf_open value = 1 }
+	}
+}
+
+# Root: the player country. Around one base step: inside, gold above the reserve is the account (at most the
+# gold above the reserve without it); after it, what the step paid leaves the account and the reserve.
+bp_base_open = {
+	if = {
+		limit = { exists = var:bp_bs_on NOT = { exists = var:bp_in_debt_light } }
+		set_variable = { name = bp_bs_rsv0 value = var:bp_reserve }
+		set_variable = { name = bp_bs_g0 value = gold }
+		# #56: with per-purpose accounts only this purpose's account ($R$) is open.
+		set_variable = { name = bp_bs_amt value = var:bp_bs_bank }
+		if = { limit = { exists = var:bp_api_base_split var:bp_api_base_split > 0 exists = var:$R$ } set_variable = { name = bp_bs_amt value = var:$R$ } }
+		set_variable = { name = bp_reserve value = { value = gold subtract = var:bp_bs_amt } }
+		# #73-12: in a crisis (no long-term share) the account is kept, not spent.
+		if = {
+			limit = { exists = var:bp_phase_long var:bp_phase_long <= 0 }
+			set_variable = { name = bp_reserve value = gold }
+		}
+		if = {
+			limit = { var:bp_reserve < { value = var:bp_bs_rsv0 subtract = var:bp_bs_amt } }
+			set_variable = { name = bp_reserve value = { value = var:bp_bs_rsv0 subtract = var:bp_bs_amt } }
+		}
+	}
+}
+bp_base_close = {
+	if = {
+		limit = { exists = var:bp_bs_rsv0 exists = var:bp_bs_g0 }
+		set_local_variable = { name = bp_bs_paid value = { value = var:bp_bs_g0 subtract = gold } }
+		if = { limit = { local_var:bp_bs_paid < 0 } set_local_variable = { name = bp_bs_paid value = 0 } }
+		# #78: a road may cost more than its account (the account gate uses the expected cost, the treasury gate the
+		# bound). The account pays up to what it held; the rest is this month's spending above the reserve.
+		set_local_variable = { name = bp_bs_used value = local_var:bp_bs_paid }
+		if = {
+			limit = { exists = var:bp_bs_amt local_var:bp_bs_used > var:bp_bs_amt }
+			set_local_variable = { name = bp_bs_used value = var:bp_bs_amt }
+		}
+		change_variable = { name = bp_bs_bank subtract = local_var:bp_bs_used }
+		if = { limit = { var:bp_bs_bank < 0 } set_variable = { name = bp_bs_bank value = 0 } }
+		if = {
+			limit = { exists = var:bp_api_base_split var:bp_api_base_split > 0 exists = var:$R$ }
+			change_variable = { name = $R$ subtract = local_var:bp_bs_used }
+			if = { limit = { var:$R$ < 0 } set_variable = { name = $R$ value = 0 } }
+		}
+		change_variable = { name = bp_bs_spent add = local_var:bp_bs_paid }
+		# #73-9: the account paid it, not this month's budget (the cycle takes bp_sel_spent off bp_month_left).
+		change_variable = { name = bp_month_left add = local_var:bp_bs_used }
+		set_variable = { name = bp_reserve value = { value = var:bp_bs_rsv0 subtract = local_var:bp_bs_used } }
+		if = { limit = { exists = var:bp_bs_amt } remove_variable = bp_bs_amt }
+		remove_variable = bp_bs_rsv0
+		remove_variable = bp_bs_g0
+	}
+}
+
+# Root: the player country, at the end of the cycle (debug only).
+bp_base_log = {
+	if = {
+		limit = { exists = var:bp_debug exists = var:bp_bs_on }
+		set_variable = { name = bp_bs_lg value = gold }
+		debug_log = "BP|base|[GetDateString]|flow=[THIS.Var('bp_pool_flow').GetValue]|pool=[THIS.Var('bp_pool').GetValue]|share=[THIS.Var('bp_api_base_share').GetValue]|long=[THIS.Var('bp_phase_long').GetValue]|deposit=[THIS.Var('bp_bs_res').GetValue]|spent=[THIS.Var('bp_bs_spent').GetValue]|bank=[THIS.Var('bp_bs_bank').GetValue]|cap=[THIS.Var('bp_bs_cap').GetValue]|reserve=[THIS.Var('bp_reserve').GetValue]|gold=[THIS.Var('bp_bs_lg').GetValue]"
+		remove_variable = bp_bs_lg
+		# #56 per-purpose accounts: each account and the next item its step saw this month (0 = none).
+		if = {
+			limit = { exists = var:bp_bs_split_v }
+			bp_bs_log_w = { W = bp_bs_w_road L = bp_bs_lw_road }
+			bp_bs_log_w = { W = bp_bs_w_mkt L = bp_bs_lw_mkt }
+			bp_bs_log_w = { W = bp_bs_w_urb L = bp_bs_lw_urb }
+			bp_bs_log_w = { W = bp_bs_w_ctl L = bp_bs_lw_ctl }
+			debug_log = "BP|base_acc|[GetDateString]|road=[THIS.Var('bp_bs_r_road').GetValue]|w_road=[THIS.Var('bp_bs_lw_road').GetValue]|mkt=[THIS.Var('bp_bs_r_mkt').GetValue]|w_mkt=[THIS.Var('bp_bs_lw_mkt').GetValue]|urb=[THIS.Var('bp_bs_r_urb').GetValue]|w_urb=[THIS.Var('bp_bs_lw_urb').GetValue]|ctl=[THIS.Var('bp_bs_r_ctl').GetValue]|w_ctl=[THIS.Var('bp_bs_lw_ctl').GetValue]"
+			remove_variable = bp_bs_lw_road
+			remove_variable = bp_bs_lw_mkt
+			remove_variable = bp_bs_lw_urb
+			remove_variable = bp_bs_lw_ctl
+		}
+	}
+}
+
+# Root: the player country. Test aid for BP|base_acc: $L$ = $W$, or 0 when the step saw no next item.
+bp_bs_log_w = {
+	set_variable = { name = $L$ value = 0 }
+	if = { limit = { exists = var:$W$ } set_variable = { name = $L$ value = var:$W$ } }
+}
+
+# Root: the player country, at the end of the cycle (debug only, account on or off): what held the base
+# steps this month (#56: T87 never showed why the control building of the time was not built).
+bp_base_state_log = {
+	if = {
+		limit = { exists = var:bp_debug }
+		set_variable = { name = bp_bsl_m value = 0 }
+		if = { limit = { exists = var:bp_mkt_saving } set_variable = { name = bp_bsl_m value = 1 } }
+		set_variable = { name = bp_bsl_f value = 0 }
+		if = { limit = { exists = var:bp_foc_saving } set_variable = { name = bp_bsl_f value = 1 } }
+		set_variable = { name = bp_bsl_l value = 0 }
+		if = { limit = { exists = var:bp_ctl_listed } set_variable = { name = bp_bsl_l value = var:bp_ctl_listed } }
+		set_variable = { name = bp_bsl_u value = 0 }
+		if = { limit = { has_variable_list = bp_urb_cands } set_variable = { name = bp_bsl_u value = 1 } }
+		debug_log = "BP|base_state|[GetDateString]|market_saving=[THIS.Var('bp_bsl_m').GetValue]|focus_saving=[THIS.Var('bp_bsl_f').GetValue]|control_listed=[THIS.Var('bp_bsl_l').GetValue]|control_built=[THIS.Var('bp_ctl_built').GetValue]|town_cands=[THIS.Var('bp_bsl_u').GetValue]|roads=[THIS.Var('bp_road_built').GetValue]|markets=[THIS.Var('bp_mkt_built').GetValue]|towns=[THIS.Var('bp_urb_built').GetValue]"
+		remove_variable = bp_bsl_m
+		remove_variable = bp_bsl_f
+		remove_variable = bp_bsl_l
+		remove_variable = bp_bsl_u
+	}
+}
+
+# Root: the player country. Counts one purpose of the #56 per-purpose accounts (bp_base_deposit): $R$ its account,
+# $W$ what its next item needs (set by its step last month), $ON$ its switch. It shares when what is missing is
+# within local_var:bp_bs_reach (the deposit x months).
+bp_bs_count = {
+	if = {
+		limit = { exists = var:$ON$ }
+		change_local_variable = { name = bp_bs_non add = 1 }
+		# #56 (T95): what is still missing counts, not the whole item (the road had 164 of 505 saved).
+		set_local_variable = { name = bp_bs_miss value = 0 }
+		if = { limit = { exists = var:$W$ } set_local_variable = { name = bp_bs_miss value = { value = var:$W$ multiply = { value = 1 add = var:bp_bs_margin } } } }
+		if = { limit = { exists = var:$R$ } change_local_variable = { name = bp_bs_miss subtract = var:$R$ } }
+		if = {
+			limit = { local_var:bp_bs_miss > 0 local_var:bp_bs_miss <= local_var:bp_bs_reach }
+			change_local_variable = { name = bp_bs_n add = 1 }
+		}
+	}
+}
+
+# Root: the player country. One purpose's account $R$ takes this month's share (local_var:bp_bs_per) up to its next
+# item $W$; it keeps what it saved while its switch $ON$ is on (a cheaper next item only stops new deposits).
+
+# #56 "nearest first" helpers (bp_api_base_order 1). Root: the player country.
+# Months a purpose has waited since its account last paid (its right fell) or since it got a new item.
+bp_bs_age = {
+	if = { limit = { NOT = { exists = var:$R$ } } set_variable = { name = $R$ value = 0 } }
+	if = { limit = { NOT = { exists = var:$A$ } } set_variable = { name = $A$ value = 0 } }
+	if = {
+		limit = { exists = var:$P$ var:$R$ < var:$P$ }
+		set_variable = { name = $A$ value = 0 }
+	}
+	else = { change_variable = { name = $A$ add = 1 } }
+}
+bp_bs_prev = {
+	set_variable = { name = $P$ value = var:$R$ }
+}
+# #356: a purpose whose step saw no next item ($W$) for 24 months running gives its account back to the economy, as the
+# accounts of education and the others do (#95; 24 for the same reason: a place tried lately is not listed). Only a missing item counts, not one out of reach: a crisis stops the deposits and would empty an account that
+# still has its item. The month's reserve is made from the accounts after this (bp_base_deposit); what goes back leaves
+# local_var:bp_bs_b0 too, or it would hide the month's deposit of the others (bp_bs_res).
+bp_bs_idle = {
+	if = {
+		limit = { exists = var:$R$ var:$R$ > 0 NAND = { exists = var:$W$ var:$W$ > 0 } }
+		if = { limit = { NOT = { exists = var:$N$ } } set_variable = { name = $N$ value = 0 } }
+		change_variable = { name = $N$ add = 1 }
+		if = {
+			limit = { var:$N$ >= 24 }
+			if = {
+				limit = { exists = var:bp_debug }
+				set_variable = { name = bp_bs_li value = $I$ }
+				set_variable = { name = bp_bs_lr value = var:$R$ }
+				debug_log = "BP|base_back|[GetDateString]|p=[THIS.Var('bp_bs_li').GetValue]|gold=[THIS.Var('bp_bs_lr').GetValue]"
+				remove_variable = bp_bs_li
+				remove_variable = bp_bs_lr
+			}
+			change_local_variable = { name = bp_bs_b0 subtract = var:$R$ }
+			set_variable = { name = $R$ value = 0 }
+			remove_variable = $N$
+		}
+	}
+	else_if = { limit = { exists = var:$N$ } remove_variable = $N$ }
+}
+# The same with $H$, a mark of the month: there is an item, but it cannot be saved for now (bp_bs_hold_ctl: a council hall or
+# a bailiff held back by the upkeep room alone), or the step waits for its last one to be built (bp_bs_hold_road,
+# bp_bs_hold_urb). Such a month without an item is not counted and what was counted stays. The market step has no such
+# mark.
+bp_bs_idle_hold = {
+	if = {
+		limit = { NAND = { exists = var:$H$ exists = var:$R$ var:$R$ > 0 NAND = { exists = var:$W$ var:$W$ > 0 } } }
+		bp_bs_idle = { R = $R$ W = $W$ N = $N$ I = $I$ }
+	}
+}
+# The key of one purpose: what it still has to save, less 15 % for each month waited; -1 when it has no item within
+# reach, is switched off or was served this month.
+bp_bs_key = {
+	set_local_variable = { name = $K$ value = -1 }
+	if = {
+		limit = { exists = var:$ON$ local_var:$D$ = 0 exists = var:$W$ var:$W$ > 0 }
+		set_local_variable = { name = bp_bs_kt value = { value = var:$W$ multiply = { value = 1 add = var:bp_bs_margin } subtract = var:$R$ } }
+		if = {
+			limit = { local_var:bp_bs_kt > 0 local_var:bp_bs_kt <= local_var:bp_bs_reach }
+			set_local_variable = { name = $K$ value = { value = local_var:bp_bs_kt divide = { value = var:$A$ multiply = 0.15 add = 1 } } }
+		}
+	}
+}
+# #83 test record: one purpose's ($I$) next item $W$ and return $RR$ (-1 when not there).
+bp_bs_log_r = {
+	set_variable = { name = bp_bs_lw value = -1 }
+	set_variable = { name = bp_bs_lr value = -1 }
+	if = { limit = { exists = var:$W$ } set_variable = { name = bp_bs_lw value = var:$W$ } }
+	if = { limit = { exists = var:$RR$ } set_variable = { name = bp_bs_lr value = var:$RR$ } }
+	# The purpose as a number (1 road, 2 market, 3 towns, 4 control): an argument inside quotes breaks (GS-141).
+	set_variable = { name = bp_bs_li value = $I$ }
+	debug_log = "BP|base_rate|[GetDateString]|p=[THIS.Var('bp_bs_li').GetValue]|want=[THIS.Var('bp_bs_lw').GetValue]|rate=[THIS.Var('bp_bs_lr').GetValue]|order=[THIS.Var('bp_api_base_order').GetValue]"
+	remove_variable = bp_bs_li
+	remove_variable = bp_bs_lw
+	remove_variable = bp_bs_lr
+}
+
+# #83 arm 2: the key of one purpose is the payback of its next item in months (1 / $RR$, the weighted monthly gain over
+# the cost its step recorded), less 15 % for each month waited; without a return read, the longest accepted payback
+# (bp_long_eff years). -1 as bp_bs_key.
+bp_bs_key_r = {
+	set_local_variable = { name = $K$ value = -1 }
+	if = {
+		limit = { exists = var:$ON$ local_var:$D$ = 0 exists = var:$W$ var:$W$ > 0 }
+		set_local_variable = { name = bp_bs_kt value = { value = var:$W$ multiply = { value = 1 add = var:bp_bs_margin } subtract = var:$R$ } }
+		if = {
+			limit = { local_var:bp_bs_kt > 0 local_var:bp_bs_kt <= local_var:bp_bs_reach }
+			set_local_variable = { name = bp_bs_pb value = { value = var:bp_long_eff multiply = 12 } }
+			if = { limit = { exists = var:$RR$ var:$RR$ > 0 } set_local_variable = { name = bp_bs_pb value = { value = 1 divide = var:$RR$ } } }
+			set_local_variable = { name = $K$ value = { value = local_var:bp_bs_pb divide = { value = var:$A$ multiply = 0.15 add = 1 } } }
+		}
+	}
+}
+bp_bs_min = {
+	if = {
+		limit = { local_var:$K$ >= 0 OR = { local_var:bp_bs_kmin < 0 local_var:$K$ < local_var:bp_bs_kmin } }
+		set_local_variable = { name = bp_bs_kmin value = local_var:$K$ }
+		set_local_variable = { name = bp_bs_pick value = $I$ }
+	}
+}
+# Gives the chosen purpose what it still needs (its item and the margin), at most what is left of the deposit.
+bp_bs_give = {
+	set_local_variable = { name = bp_bs_g value = { value = var:$W$ multiply = { value = 1 add = var:bp_bs_margin } subtract = var:$R$ } }
+	if = { limit = { local_var:bp_bs_g > local_var:bp_bs_left } set_local_variable = { name = bp_bs_g value = local_var:bp_bs_left } }
+	if = { limit = { local_var:bp_bs_g < 0 } set_local_variable = { name = bp_bs_g value = 0 } }
+	change_variable = { name = $R$ add = local_var:bp_bs_g }
+	change_local_variable = { name = bp_bs_left subtract = local_var:bp_bs_g }
+	set_local_variable = { name = $D$ value = 1 }
+}
+# A purpose switched off gives its account back (as bp_bs_part's else).
+bp_bs_off = {
+	if = { limit = { NOT = { exists = var:$ON$ } } set_variable = { name = $R$ value = 0 } }
+}
+
+bp_bs_part = {
+	if = { limit = { NOT = { exists = var:$R$ } } set_variable = { name = $R$ value = 0 } }
+	if = {
+		limit = { exists = var:$ON$ }
+		if = {
+			limit = { exists = var:$W$ var:$W$ > 0 var:$R$ < { value = var:$W$ multiply = { value = 1 add = var:bp_bs_margin } } var:$W$ <= { value = local_var:bp_bs_reach add = var:$R$ } }
+			change_variable = { name = $R$ add = local_var:bp_bs_per }
+			# T96: a governor's cost rose about 0.5 a month and the account, filled to exactly last month's cost,
+			# never reached it (111.2 against 110.7). It saves up to the item and bp_bs_margin (default 5 %) more.
+			if = {
+				limit = { var:$R$ > { value = var:$W$ multiply = { value = 1 add = var:bp_bs_margin } } }
+				set_variable = { name = $R$ value = { value = var:$W$ multiply = { value = 1 add = var:bp_bs_margin } } }
+			}
+		}
+	}
+	else = { set_variable = { name = $R$ value = 0 } }
+}
+
+bp_bs_drop_wants = {
+	if = { limit = { exists = var:bp_bs_w_road } remove_variable = bp_bs_w_road }
+	if = { limit = { exists = var:bp_bs_w_mkt } remove_variable = bp_bs_w_mkt }
+	if = { limit = { exists = var:bp_bs_w_urb } remove_variable = bp_bs_w_urb }
+	bp_drop_setting = { V = bp_bs_w_foc }
+	if = { limit = { exists = var:bp_bs_w_ctl } remove_variable = bp_bs_w_ctl }
+	if = { limit = { exists = var:bp_bs_w_ctl_r } remove_variable = bp_bs_w_ctl_r }
+	if = { limit = { exists = var:bp_bs_w_road_r } remove_variable = bp_bs_w_road_r }
+	if = { limit = { exists = var:bp_bs_w_mkt_r } remove_variable = bp_bs_w_mkt_r }
+	bp_drop_setting = { V = bp_bs_hold_ctl }
+	bp_drop_setting = { V = bp_bs_hold_road }
+	bp_drop_setting = { V = bp_bs_hold_urb }
+}
+
+bp_bs_zero_rights = {
+	set_variable = { name = bp_bs_r_road value = 0 }
+	set_variable = { name = bp_bs_r_mkt value = 0 }
+	set_variable = { name = bp_bs_r_urb value = 0 }
+	set_variable = { name = bp_bs_r_ctl value = 0 }
+	bp_drop_setting = { V = bp_bs_idle_road }
+	bp_drop_setting = { V = bp_bs_idle_mkt }
+	bp_drop_setting = { V = bp_bs_idle_urb }
+	bp_drop_setting = { V = bp_bs_idle_ctl }
+}
+
+# #125: root, the player country, before the reserve is made (bp_compute_reserve). While only the marked buildings are
+# built, the accounts save nothing and what they held goes back to the free gold at once: kept, they would stay in the
+# reserve, out of the marked buildings' budget, for steps that do not run.
+bp_marked_only_release = {
+	if = {
+		limit = { exists = var:bp_api_marked_only }
+		if = { limit = { exists = var:bp_bs_bank } set_variable = { name = bp_bs_bank value = 0 } }
+		bp_bs_zero_rights = yes
+		# #128 (review 6): the old items go too (saved for again after the switch, they may be done by then), and the
+		# last month's rights, or the fall to 0 counts as a purchase and the months waited are lost (bp_bs_age).
+		bp_bs_drop_wants = yes
+		if = { limit = { exists = var:bp_bs_want } remove_variable = bp_bs_want }
+		set_variable = { name = bp_bs_prev_road value = 0 }
+		set_variable = { name = bp_bs_prev_mkt value = 0 }
+		set_variable = { name = bp_bs_prev_urb value = 0 }
+		set_variable = { name = bp_bs_prev_ctl value = 0 }
+		if = { limit = { exists = var:bp_nd_bank } set_variable = { name = bp_nd_bank value = 0 } }
+		if = { limit = { exists = var:bp_fn_pot } set_variable = { name = bp_fn_pot value = 0 } }
+		if = { limit = { exists = var:bp_ed_bank } set_variable = { name = bp_ed_bank value = 0 } }
+		if = { limit = { exists = var:bp_fd_bank } set_variable = { name = bp_fd_bank value = 0 } }
+		if = { limit = { exists = var:bp_hl_bank } set_variable = { name = bp_hl_bank value = 0 } }
+		if = { limit = { exists = var:bp_fa_bank } set_variable = { name = bp_fa_bank value = 0 } }
+	}
+}

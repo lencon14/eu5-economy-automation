@@ -1,0 +1,40 @@
+﻿namespace = bp_ack
+
+# Watchdogs of the hidden readers (common/scripted_effects/bp_ack_effects.txt, #54). Each runs only
+# while its round is pending and ends with it. 2 construction, 3 urban rights.
+# The reader of the production methods is gone (2026-12-09: script reads them). A save from before may still have its
+# watchdog on the way: it comes once and does nothing.
+bp_ack.1 = {
+	type = country_event
+	outcome = neutral
+	title = empty_text
+	desc = empty_text
+	hidden = yes
+	immediate = {
+		bp_drop_setting = { V = bp_pm_wd_on }
+	}
+}
+
+bp_ack.2 = {
+	type = country_event
+	outcome = neutral
+	title = empty_text
+	desc = empty_text
+	hidden = yes
+	immediate = {
+		bp_ack_watch_cycle = yes
+		if = { limit = { exists = var:bp_cycle_wd_on } trigger_event_silently = { id = bp_ack.2 days = 15 } }
+	}
+}
+
+bp_ack.3 = {
+	type = country_event
+	outcome = neutral
+	title = empty_text
+	desc = empty_text
+	hidden = yes
+	immediate = {
+		bp_ack_watch_tr = yes
+		if = { limit = { exists = var:bp_tr_wd_on } trigger_event_silently = { id = bp_ack.3 days = 15 } }
+	}
+}

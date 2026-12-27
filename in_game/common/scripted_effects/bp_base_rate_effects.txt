@@ -1,0 +1,81 @@
+﻿# #83 (docs/road-plan.md): the base steps on one yardstick. grand-design §2: the base frame ranks by the potential tax
+# base its reach adds over the cost: the
+# proximity a road would give each place, 0.0075 of max_control per point (GN-12) up to 1, times the potential tax base;
+# and each base purpose records the return of its next item (bp_bs_w_*_r: weighted
+# monthly gain / cost, as bp_control_value weighs it) for the account's "best return first" order
+# (bp_api_base_order 2, bp_base_effects.txt).
+
+# Root: the player country; scope:bp_rd_gs = the end of the best road that gains, local_var:bp_rd_s = its proximity
+# with the road (the other end's less the edge). The places the gain reaches beyond it: prospective_proximity_calculation
+# from that place (script docs 1.4.10; strength is a literal, so 100, and every value is shifted by S - 100, the fill
+# being strength less the sum of edge costs, GS-94). A place counts where that beats its proximity now.
+# #352: bp_rd_gross is the gain with the plainest road; bp_rd_gross_<level> with each type (a better road makes the edge,
+# local_var:bp_rd_ec, cheaper still: bp_road_spread_types, generated).
+bp_road_spread_gain = {
+	set_local_variable = { name = bp_rd_gross value = 0 }
+	bp_road_spread_zero = yes
+	set_local_variable = { name = bp_rd_reach value = 0 }
+	clear_local_variable_map = map
+	prospective_proximity_calculation = { location = scope:bp_rd_gs strength = 100 proximity_cache = no avoid_sea = no rivers = yes frozen = yes distance = 0 }
+	if = {
+		limit = { has_local_variable_map = map }
+		every_key_in_local_variable_map = {
+			variable = map
+			limit = { owner ?= scope:bp_country max_control < 1 location_potential_tax_base > 0 }
+			save_scope_as = bp_rd_sl
+			set_local_variable = { name = bp_rd_pred value = { value = "local_variable_map(map|scope:bp_rd_sl)" subtract = 100 add = local_var:bp_rd_s } }
+			if = {
+				limit = { local_var:bp_rd_pred > proximity }
+				set_local_variable = { name = bp_rd_dc value = { value = local_var:bp_rd_pred subtract = proximity multiply = 0.0075 min = 0 max = { value = 1 subtract = max_control } } }
+				change_local_variable = { name = bp_rd_gross add = { value = local_var:bp_rd_dc multiply = location_potential_tax_base } }
+				change_local_variable = { name = bp_rd_reach add = 1 }
+			}
+			bp_road_spread_types = yes
+		}
+	}
+	clear_local_variable_map = map
+}
+
+# Scope: a place the proximity reaches, local_var:bp_rd_pred = its proximity with the plainest road. $G$ = the sum of a
+# road type (bp_rd_gross_<level>), $C$ = the part of the edge's cost it saves over the plainest one.
+bp_road_spread_level = {
+	set_local_variable = { name = bp_rd_predl value = { value = local_var:bp_rd_ec multiply = $C$ add = local_var:bp_rd_pred } }
+	if = {
+		limit = { local_var:bp_rd_predl > proximity }
+		change_local_variable = { name = $G$ add = { value = local_var:bp_rd_predl subtract = proximity multiply = 0.0075 min = 0 max = { value = 1 subtract = max_control } multiply = location_potential_tax_base } }
+	}
+}
+
+# Root: the player country, after bp_road_try (bp_bs_w_road = the expected cost of the best road, when the base account
+# is on). The road's weighted monthly gain as bp_control_value weighs a control building's (the state's share of the tax base
+# in full, the rest by bp_api_non_treasury_weight; a road has no upkeep), over that cost.
+bp_road_rate_set = {
+	if = { limit = { exists = var:bp_bs_w_road_r } remove_variable = bp_bs_w_road_r }
+	set_local_variable = { name = bp_rd_net value = local_var:bp_rd_gross }
+	if = {
+		limit = { exists = var:bp_tb_share exists = var:bp_api_non_treasury_weight }
+		set_local_variable = { name = bp_rd_st value = { value = local_var:bp_rd_gross multiply = var:bp_tb_share } }
+		set_local_variable = { name = bp_rd_net value = { value = local_var:bp_rd_gross subtract = local_var:bp_rd_st multiply = var:bp_api_non_treasury_weight add = local_var:bp_rd_st } }
+	}
+	if = {
+		limit = { exists = var:bp_bs_w_road var:bp_bs_w_road > 0 }
+		set_variable = { name = bp_bs_w_road_r value = { value = local_var:bp_rd_net divide = var:bp_bs_w_road } }
+	}
+	if = {
+		limit = { exists = var:bp_debug }
+		set_variable = { name = bp_log_rd_gross value = local_var:bp_rd_gross }
+		set_variable = { name = bp_log_rd_net value = local_var:bp_rd_net }
+		set_variable = { name = bp_log_rd_reach value = local_var:bp_rd_reach }
+		set_variable = { name = bp_log_rd_s value = local_var:bp_rd_s }
+		set_variable = { name = bp_log_rd_r value = -1 }
+		if = { limit = { exists = var:bp_bs_w_road_r } set_variable = { name = bp_log_rd_r value = var:bp_bs_w_road_r } }
+		set_global_variable = { name = bp_rd_gs_g value = scope:bp_rd_gs }
+		debug_log = "BP|road_rate|[GetDateString]|gain_at=[GetGlobalVariable('bp_rd_gs_g').GetLocation.GetNameWithNoTooltip]|s=[THIS.Var('bp_log_rd_s').GetValue]|reach=[THIS.Var('bp_log_rd_reach').GetValue]|gross=[THIS.Var('bp_log_rd_gross').GetValue]|net=[THIS.Var('bp_log_rd_net').GetValue]|rate=[THIS.Var('bp_log_rd_r').GetValue]"
+		remove_global_variable = bp_rd_gs_g
+		remove_variable = bp_log_rd_gross
+		remove_variable = bp_log_rd_net
+		remove_variable = bp_log_rd_reach
+		remove_variable = bp_log_rd_s
+		remove_variable = bp_log_rd_r
+	}
+}

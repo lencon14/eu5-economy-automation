@@ -1,0 +1,48 @@
+﻿# Country. A visit serves the patrols, the ships, or both.
+bp_nvi_allowed = {
+	bp_nv_peace = yes
+	OR = { exists = var:bp_nv_patrol exists = var:bp_nv_ships }
+}
+# Sea of the plan. Not yet tried in this visit, and still within reach.
+bp_nvi_sea_ok = {
+	exists = var:bp_nv_rank var:bp_nv_rank > 0
+	exists = var:bp_nv_best var:bp_nv_best = { bp_nv_water_ok = yes }
+	NOT = { exists = var:bp_nvi_tried }
+	NOT = { exists = var:bp_nvi_closed_sea }
+	bp_nvp_sea_taken = no
+	save_temporary_scope_as = bp_nvi_s
+	NOT = { scope:bp_nv_c = { has_variable_list = bp_api_nv_skip is_target_in_variable_list = { name = bp_api_nv_skip target = scope:bp_nvi_s } } }
+}
+# Sea of the plan without a patrol of the fleet meant for it.
+bp_nvi_sea_waits = {
+	bp_nvi_sea_ok = yes exists = var:bp_nv_choice
+	var:bp_nv_choice = { bp_nvp_free = yes bp_nvi_can_sail = yes }
+}
+# Country. The MOD may set up patrols with the game's editor.
+bp_nvi_may_create = {
+	exists = var:bp_nv_patrol bp_nv_patrol_enabled = yes NOT = { exists = var:bp_nvi_no_editor }
+}
+# Fleet, entrusted, with no other task.
+bp_nvi_can_sail = {
+	bp_nvi_fit = yes
+	NOT = { exists = var:bp_nvp_owner }
+	NOT = { exists = var:bp_nvp_recall }
+	# Laid up for repairs, also when the visit had chosen it before that.
+	NOT = { exists = var:bp_nv_dock }
+}
+# Fleet. On a patrol of the MOD, and free to go from there straight to a new one: the game moves it with the save (T380).
+bp_nvi_can_move = {
+	bp_nvi_fit = yes
+	var:bp_nvp_owner ?= scope:bp_nv_c exists = var:bp_nvp_group
+	NOT = { exists = var:bp_nvp_recall }
+	NOT = { exists = var:bp_nv_dock }
+}
+bp_nvi_fit = {
+	is_navy = yes
+	owner ?= scope:bp_nv_c
+	bp_nv_fleet_lent = yes
+	num_subunits > 0
+	is_unit_locked = no
+	is_exiled = no
+	in_combat = no
+}

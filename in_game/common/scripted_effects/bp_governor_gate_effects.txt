@@ -1,0 +1,193 @@
+﻿# The gate of the control buildings (#6): a bailiff or a council hall the GUI round read.
+# Root location, scope:bp_t type, scope:bp_country actor, local:bp_ce_cap.
+bp_control_evaluate = {
+	set_local_variable = { name = bp_ce_reason value = 0 }
+	set_local_variable = { name = bp_ce_cost value = 0 }
+	set_local_variable = { name = bp_ce_upkeep value = 0 }
+	set_local_variable = { name = bp_ce_net value = 0 }
+	set_local_variable = { name = bp_ce_net_gate value = 0 }
+	set_local_variable = { name = bp_ce_state value = 0 }
+	set_local_variable = { name = bp_ce_weighted value = 0 }
+	set_local_variable = { name = bp_ce_months value = 0 }
+	set_local_variable = { name = bp_ce_room value = 0 }
+	set_local_variable = { name = bp_ce_quote value = 0 }
+	set_local_variable = { name = bp_ce_market value = 0 }
+	set_local_variable = { name = bp_ctl_stock_ok value = 0 }
+	set_local_variable = { name = bp_ctl_short_goods value = 0 }
+	set_local_variable = { name = bp_ce_gross value = "variable_map(bp_ctl|scope:bp_t)" }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_cost KEY = scope:bp_t } }
+		set_local_variable = { name = bp_ce_cost value = "variable_map(bp_cost|scope:bp_t)" }
+	}
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_upkeep KEY = scope:bp_t } }
+		set_local_variable = { name = bp_ce_upkeep value = "variable_map(bp_upkeep|scope:bp_t)" }
+		if = { limit = { local_var:bp_ce_upkeep < 0 } change_local_variable = { name = bp_ce_upkeep multiply = -1 } }
+		set_local_variable = { name = bp_ce_quote value = local_var:bp_ce_upkeep }
+	}
+	# The level cap with every owner's levels and the levels under construction (#62, GC-54, GC-77).
+	bp_count_type_levels = { T = scope:bp_t C = scope:bp_country }
+	# #107 (review 5, V-A-05): the GUI also says no when the treasury is short of the cost (GC-02, GC-55), and a site
+	# that was not read this month has no values at all. Both were reason 1 (the game refuses) and rested 90 or 365
+	# days, and the control account never saved for them. Not read is reason 12 (no rest); read but short of gold
+	# goes on through the checks as the public step does (bp_cycle_record_public_x) and ends at reason 5 (money).
+	set_local_variable = { name = bp_ce_short value = 0 }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_gui_short KEY = scope:bp_t } }
+		set_local_variable = { name = bp_ce_short value = 1 }
+	}
+	if = {
+		limit = { OR = { NOT = { bp_map_has_key = { MAP = bp_cost KEY = scope:bp_t } } NOT = { bp_map_has_key = { MAP = bp_upkeep KEY = scope:bp_t } } } }
+		set_local_variable = { name = bp_ce_reason value = 12 }
+	}
+	else_if = {
+		limit = { OR = { AND = { NOT = { bp_map_has_key = { MAP = bp_gui_can KEY = scope:bp_t } } local_var:bp_ce_short = 0 } local_var:bp_ce_cost <= 0 NOT = { bp_type_has_level_room = { T = scope:bp_t C = scope:bp_country } } } }
+		set_local_variable = { name = bp_ce_reason value = 1 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				NOT = { owner ?= scope:bp_country }
+				scope:bp_t = { bp_type_is_off = yes }
+				AND = { has_variable_list = bp_api_loc_types_off is_target_in_variable_list = { name = bp_api_loc_types_off target = scope:bp_t } }
+				AND = {
+					scope:bp_t = { this = building_type:bailiff }
+					scope:bp_country = { total_building_levels_including_construction:bailiff >= modifier:num_bailiffs }
+				}
+				AND = {
+					scope:bp_t = { bp_public_type_council = yes }
+					OR = {
+						scope:bp_country = { OR = { NOT = { has_variable_list = bp_api_np_allowed } NOT = { is_target_in_variable_list = { name = bp_api_np_allowed target = scope:bp_t } } var:bp_np_built >= var:bp_api_np_max_builds building_type_is_obsolete = scope:bp_t } }
+						max_control >= 1
+						any_buildings_in_location = { building_type = { bp_public_type_council = yes } }
+					}
+				}
+			}
+		}
+		set_local_variable = { name = bp_ce_reason value = 2 }
+	}
+	# Also when the closing hand has opened a building for the same room since the candidates were chosen (bp_control_unstaffed).
+	else_if = { limit = { OR = { num_civil_constructions > 0 bp_control_unstaffed = yes } } set_local_variable = { name = bp_ce_reason value = 3 } }
+	else_if = { limit = { NOT = { bp_location_limit_allows = yes } } set_local_variable = { name = bp_ce_reason value = 4 } }
+	else_if = { limit = { bp_stock_runs_out = yes } set_local_variable = { name = bp_ce_reason value = 6 } }
+	else_if = {
+		limit = {
+			OR = {
+				NOT = { bp_map_has_key = { MAP = bp_need KEY = scope:bp_t } }
+				NOT = { bp_map_has_key = { MAP = bp_labor_net KEY = scope:bp_t } }
+				NOT = { bp_map_has_key = { MAP = bp_fill KEY = scope:bp_t } }
+				AND = {
+					bp_map_has_key = { MAP = bp_need KEY = scope:bp_t }
+					bp_map_has_key = { MAP = bp_labor_net KEY = scope:bp_t }
+					bp_map_has_key = { MAP = bp_fill KEY = scope:bp_t }
+					OR = {
+						"variable_map(bp_labor_net|scope:bp_t)" < { value = "variable_map(bp_need|scope:bp_t)" subtract = "variable_map(bp_fill|scope:bp_t)" }
+						"location_unemployed_population_for_building_type(scope:bp_t)" < { value = "variable_map(bp_need|scope:bp_t)" subtract = "variable_map(bp_fill|scope:bp_t)" }
+					}
+				}
+			}
+		}
+		set_local_variable = { name = bp_ce_reason value = 11 }
+	}
+	else = {
+		bp_control_parameters = yes
+		bp_control_maintenance_stock = yes
+		if = {
+			limit = { OR = { local_var:bp_ctl_param_ok = 0 local_var:bp_ctl_inputs_ok = 0 local_var:bp_ctl_stock_ok = 0 AND = { local_var:bp_ctl_input_cost <= 0 local_var:bp_ctl_free = 0 } } }
+			set_local_variable = { name = bp_ce_reason value = 6 }
+		}
+		else = {
+			set_local_variable = { name = bp_ce_market value = local_var:bp_ctl_input_cost }
+			# Native country upkeep multiplier with long-horizon margin; do not double
+			# count. The observed Riga actual cost was 1.71 x possible upkeep.
+			set_local_variable = { name = bp_ce_upkeep value = { value = local_var:bp_ce_quote multiply = 2 min = { value = local_var:bp_ce_market multiply = scope:bp_country.var:bp_ctl_upkeep_factor } } }
+			bp_control_value = yes
+			if = { limit = { scope:bp_country = { exists = var:bp_np_upkeep_sum } } change_local_variable = { name = bp_ce_room subtract = scope:bp_country.var:bp_np_upkeep_sum } }
+			if = { limit = { local_var:bp_ce_room < 0 } set_local_variable = { name = bp_ce_room value = 0 } }
+			if = { limit = { local_var:bp_ce_net_gate <= 0 } set_local_variable = { name = bp_ce_reason value = 7 } }
+			else_if = { limit = { local_var:bp_ce_cost > { value = local_var:bp_ce_net_gate multiply = local_var:bp_ce_months } } set_local_variable = { name = bp_ce_reason value = 8 } }
+			else_if = { limit = { local_var:bp_ce_upkeep > local_var:bp_ce_room } set_local_variable = { name = bp_ce_reason value = 10 } }
+			else = { set_local_variable = { name = bp_ce_reason value = 9 } }
+		}
+	}
+	# Money last (#56, Codex roadmap consult 2026-12-12: reason 5 came before labour, materials and payback, so the
+	# control account saved for a bailiff that labour would refuse). A building that passes everything but the
+	# gold is the control step's possible next item; the one with the best net per cost is saved for.
+	if = {
+		# A site the GUI refused for the gold is never built from here (construct_building does not stop on a short
+		# purse), whatever its price in a special currency.
+		limit = { local_var:bp_ce_reason = 9 OR = { local_var:bp_ce_cost > local_var:bp_ce_cap local_var:bp_ce_short = 1 } }
+		set_local_variable = { name = bp_ce_reason value = 5 }
+		set_local_variable = { name = bp_ce_wr value = 0 }
+		if = { limit = { local_var:bp_ce_cost > 0 } set_local_variable = { name = bp_ce_wr value = { value = local_var:bp_ce_net divide = local_var:bp_ce_cost } } }
+		scope:bp_country = {
+			if = {
+				limit = {
+					exists = var:bp_bs_on
+					OR = { NOT = { exists = var:bp_bs_w_ctl_r } var:bp_bs_w_ctl_r < local_var:bp_ce_wr }
+				}
+				set_variable = { name = bp_bs_w_ctl value = local_var:bp_ce_cost }
+				set_variable = { name = bp_bs_w_ctl_r value = local_var:bp_ce_wr }
+			}
+		}
+	}
+	# #356: worth building but for the upkeep room: its account waits instead of going back (bp_bs_idle).
+	else_if = {
+		limit = { local_var:bp_ce_reason = 10 scope:bp_country = { exists = var:bp_bs_on } }
+		scope:bp_country = { set_variable = { name = bp_bs_hold_ctl value = 1 } }
+	}
+	if = {
+		limit = { scope:bp_country = { exists = var:bp_debug_t6 } }
+		bp_control_gate_log = yes
+	}
+}
+# 12 not read this month (#107). 1 GUI refusal with the gold there, 2 native legality, 3 busy, 4 soft limit, 5 money,
+# 6 materials, 7 net, 8 payback, 9 viable, 10 upkeep affordability, 11 labour. A missing/invalid read cannot pass.
+bp_control_gate_log = {
+	set_variable = { name = bp_ce_log_type value = scope:bp_t }
+	set_variable = { name = bp_ce_log_reason value = local_var:bp_ce_reason }
+	set_variable = { name = bp_ce_log_cost value = local_var:bp_ce_cost }
+	set_variable = { name = bp_ce_log_upkeep value = local_var:bp_ce_upkeep }
+	set_variable = { name = bp_ce_log_net value = local_var:bp_ce_net }
+	set_variable = { name = bp_ce_log_cap value = local_var:bp_ce_cap }
+	set_variable = { name = bp_ce_log_gain value = "variable_map(bp_ctl|scope:bp_t)" }
+	set_variable = { name = bp_ce_log_quote value = local_var:bp_ce_quote }
+	set_variable = { name = bp_ce_log_market value = local_var:bp_ce_market }
+	set_variable = { name = bp_ce_log_state value = local_var:bp_ce_state }
+	set_variable = { name = bp_ce_log_weighted value = local_var:bp_ce_weighted }
+	set_variable = { name = bp_ce_log_months value = local_var:bp_ce_months }
+	set_variable = { name = bp_ce_log_room value = local_var:bp_ce_room }
+	set_variable = { name = bp_ce_log_need value = 0 }
+	if = { limit = { bp_map_has_key = { MAP = bp_need KEY = scope:bp_t } } set_variable = { name = bp_ce_log_need value = "variable_map(bp_need|scope:bp_t)" } }
+	set_variable = { name = bp_ce_log_labor_net value = 0 }
+	if = { limit = { bp_map_has_key = { MAP = bp_labor_net KEY = scope:bp_t } } set_variable = { name = bp_ce_log_labor_net value = "variable_map(bp_labor_net|scope:bp_t)" } }
+	set_variable = { name = bp_ce_log_labor_fill value = 0 }
+	if = { limit = { bp_map_has_key = { MAP = bp_fill KEY = scope:bp_t } } set_variable = { name = bp_ce_log_labor_fill value = "variable_map(bp_fill|scope:bp_t)" } }
+	set_variable = { name = bp_ce_log_labor_live value = "location_unemployed_population_for_building_type(scope:bp_t)" }
+	set_variable = { name = bp_ce_log_weight value = scope:bp_country.var:bp_api_non_treasury_weight }
+	set_variable = { name = bp_ce_log_stock value = local_var:bp_ctl_stock_ok }
+	set_variable = { name = bp_ce_log_factor value = scope:bp_country.var:bp_ctl_upkeep_factor }
+	set_variable = { name = bp_ce_log_short value = local_var:bp_ctl_short_goods }
+	debug_log = "BP|control_gate|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_ce_log_type').GetBuildingType.GetNameWithNoTooltip]|reason=[THIS.Var('bp_ce_log_reason').GetValue]|cost=[THIS.Var('bp_ce_log_cost').GetValue]|upkeep=[THIS.Var('bp_ce_log_upkeep').GetValue]|net=[THIS.Var('bp_ce_log_net').GetValue]|cap=[THIS.Var('bp_ce_log_cap').GetValue]|gain=[THIS.Var('bp_ce_log_gain').GetValue]|quote=[THIS.Var('bp_ce_log_quote').GetValue]|market=[THIS.Var('bp_ce_log_market').GetValue]|state=[THIS.Var('bp_ce_log_state').GetValue]|weighted=[THIS.Var('bp_ce_log_weighted').GetValue]|months=[THIS.Var('bp_ce_log_months').GetValue]|room=[THIS.Var('bp_ce_log_room').GetValue]|need=[THIS.Var('bp_ce_log_need').GetValue]|labor_net=[THIS.Var('bp_ce_log_labor_net').GetValue]|labor_fill=[THIS.Var('bp_ce_log_labor_fill').GetValue]|labor_live=[THIS.Var('bp_ce_log_labor_live').GetValue]|weight=[THIS.Var('bp_ce_log_weight').GetValue]|maint_stock=[THIS.Var('bp_ce_log_stock').GetValue]|maint_short=[THIS.Var('bp_ce_log_short').GetValue]|factor=[THIS.Var('bp_ce_log_factor').GetValue]"
+	remove_variable = bp_ce_log_type
+	remove_variable = bp_ce_log_reason
+	remove_variable = bp_ce_log_cost
+	remove_variable = bp_ce_log_upkeep
+	remove_variable = bp_ce_log_net
+	remove_variable = bp_ce_log_cap
+	remove_variable = bp_ce_log_gain
+	remove_variable = bp_ce_log_quote
+	remove_variable = bp_ce_log_market
+	remove_variable = bp_ce_log_state
+	remove_variable = bp_ce_log_weight
+	remove_variable = bp_ce_log_stock
+	remove_variable = bp_ce_log_factor
+	remove_variable = bp_ce_log_short
+	remove_variable = bp_ce_log_months
+	remove_variable = bp_ce_log_room
+	remove_variable = bp_ce_log_need
+	remove_variable = bp_ce_log_labor_net
+	remove_variable = bp_ce_log_labor_fill
+	remove_variable = bp_ce_log_labor_live
+	remove_variable = bp_ce_log_weighted
+}

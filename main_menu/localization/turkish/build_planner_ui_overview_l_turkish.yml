@@ -1,0 +1,28 @@
+﻿l_turkish:
+ # The new settings window (#364), the page "Overview". The names of the features and the long explanations are in
+ # build_planner_ui_l_*.yml and build_planner_l_*.yml.
+
+ # Construction now: debt
+ BP_UI_OV_NOW: "Şu anda inşaat"
+ BP_UI_OV_NOW_OK: "Borç yüzünden bekletilen inşaat yok."
+ BP_UI_OV_HEAVY: "Borç ağır olduğu için yeni inşaat başlatılmıyor."
+ BP_UI_OV_L_AGAIN: "#color_yellow Olağan inşaata dönüş:#!"
+ BP_UI_OV_L_RESTART: "#color_yellow İnşaat yeniden başlar:#!"
+ BP_UI_OV_HEAVY_WHEN: "$BP_UI_OV_L_RESTART$ Fazla verildiğinde ve borç fazlanın en fazla [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] ayı kadar olduğunda."
+ BP_UI_OV_LIGHT: "Borç var: tutarı Hazine'de tutulur ve yalnızca [GetPlayer.MakeScope.Var('bp_horizon').GetValue|0] ay içinde kendini ödeyen kârlı yapılar başlatılır."
+ BP_UI_OV_LIGHT_WHEN: "$BP_UI_OV_L_AGAIN$ Borç bittiğinde. Açık verilirse veya borç fazlanın [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] ayını aşarsa yeni inşaat başlatılmaz."
+ BP_UI_OV_NUMBERS: "Son değerlendirmede borç: [GetPlayer.MakeScope.Var('bp_debt_total').GetValue|0] Düka. Önceki ayın bakiyesi: [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_balance')|0] Düka (fazlanın [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] ayı: [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_debt_limit')|0])."
+ BP_UI_OV_NUMBERS_TT: "Yurt dışından ve zümrelerden alınan borç. Krediyi mod yönetirken (“$BP_UI_CREDIT$”) sattığı Hükûmet Tahvilleri burada sayılmaz: tutarları Hazine'de ayrıca saklanır."
+ BP_UI_OV_LAST_REVIEW: "Bu, son değerlendirmedeki durumdur. Sonraki değerlendirme yeniden bakar."
+ BP_UI_OV_LINK_DEBT: "$BP_DEBT$: $BP_RESP_OFF$ ($BP_UI_PG_BALANCE$)"
+
+ # Templates and slots
+ BP_UI_OV_TPL_HINT: "Paraya ne kadar temkinli yaklaşılacağı. Şablon dokuz değeri doldurur; sonra her biri değiştirilebilir."
+ BP_UI_OV_TPL_CUSTOM_TT: "Şablonun dokuz değerinden biri “$BP_UI_PG_BALANCE$” veya “$BP_UI_PG_BUILDINGS$” sayfasında değiştirildi. Değerlerine dönmek için bir şablon seçin."
+ BP_UI_OV_CUSTOM: "Özel"
+
+ # The state of every feature
+ BP_UI_OV_STATE: "Şu anki durum"
+ BP_UI_OV_STATE_TT: "Sayfasını açmak için bir satıra tıklayın."
+ BP_UI_OV_MONTH: "Bu ay"
+ BP_UI_OV_DEBT_NOTE: "Üretim yöntemlerini seçmek gibi inşaat dışı işler sürer."

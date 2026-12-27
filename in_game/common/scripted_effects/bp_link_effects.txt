@@ -1,0 +1,426 @@
+﻿# #63 market x goods table (docs/link-plan.md). Record only: nothing decides on it yet (#40, #56 and the
+# trade and tariff steps read it later). Built once a month for every market the country has a location in
+# (bp_lk_centers), and for the production methods those where only buildings of its own stand (bp_lk_abroad).
+# Markets cannot hold variables, so each market's table sits in variable maps on its centre location, keyed
+# by goods:
+#   bp_lk_d, bp_lk_s, bp_lk_stock  demand, supply and stockpile in the market
+#   bp_lk_short     (demand - supply) / demand while demand is above supply, else 0; also 0 while the stockpile
+#                   lasts bp_api_stock_months or more at that deficit (#77)
+#   bp_lk_months    stockpile / (demand - supply) while demand is above supply (months until it runs out)
+#   bp_lk_pr        price / the goods' default price
+#   bp_lk_use       who uses it, as a sum of flags: 1 constructions, 2 buildings, 4 pops, 8 units, 16 roads,
+#                   32 trades (is_demanded_in_market_by_*; the constructions one is only true while demand is
+#                   above supply, GM-34; the others are not yet read)
+#   bp_lk_unit      1 when the units use it (bp_goods_units_use), for the war demand (#79)
+#   bp_lk_own       levels of the country's own buildings in the market whose running methods take it
+#   bp_lk_feed1     the largest shortage among the goods those buildings make (one step down)
+#   bp_lk_feed2     the largest feed1 among the goods those buildings make (two steps down)
+#   bp_lk_pending   levels under construction of the country's buildings that make it (supply to come)
+# The game's own utility looks one step down and no stockpile (GB-46, GR-52, GR-53); this keeps two steps and
+# the stockpile. No weights are made up here.
+
+# Root: the player country, once a month.
+bp_link_build = {
+	save_scope_as = bp_lk_c
+	# #77 release pace: the table's number (bp_pm_rel_r in bp_methods_effects.txt counts in tables, not rounds).
+	if = { limit = { NOT = { exists = var:bp_lk_n } } set_variable = { name = bp_lk_n value = 0 } }
+	change_variable = { name = bp_lk_n add = 1 }
+	# #353: the table is of this month (bp_methods_kick makes a new one when the mark is gone).
+	set_variable = { name = bp_lk_fresh value = 1 days = 40 }
+	# #117 (review 5, V-C-16): last table's centers, to clear the tables of a market whose last own location is gone
+	# (the trade step would still read its old shortages).
+	clear_variable_list = bp_lk_old
+	if = {
+		limit = { has_variable_list = bp_lk_centers }
+		every_in_list = { variable = bp_lk_centers scope:bp_lk_c = { add_to_variable_list = { name = bp_lk_old target = prev } } }
+	}
+	if = {
+		limit = { has_variable_list = bp_lk_abroad }
+		every_in_list = { variable = bp_lk_abroad scope:bp_lk_c = { add_to_variable_list = { name = bp_lk_old target = prev } } }
+	}
+	clear_variable_list = bp_lk_centers
+	set_variable = { name = bp_lk_markets value = 0 }
+	every_owned_location = {
+		limit = { exists = market }
+		market.location = { save_scope_as = bp_lk_l }
+		# The list and the count are the country's (scope:bp_lk_c), not the location's.
+		scope:bp_lk_c = {
+			if = {
+				limit = {
+					OR = {
+						NOT = { has_variable_list = bp_lk_centers }
+						NOT = { is_target_in_variable_list = { name = bp_lk_centers target = scope:bp_lk_l } }
+					}
+				}
+				add_to_variable_list = { name = bp_lk_centers target = scope:bp_lk_l }
+				change_variable = { name = bp_lk_markets add = 1 }
+			}
+		}
+	}
+	bp_link_list_abroad = yes
+	# Whether that list was made with the methods on: turned on later, the next round makes the table again (bp_methods_kick).
+	if = { limit = { exists = var:bp_api_methods_enabled } set_variable = { name = bp_lk_abroad_read value = 1 days = 40 } }
+	else = { bp_drop_setting = { V = bp_lk_abroad_read } }
+	set_variable = { name = bp_lk_rows value = 0 }
+	if = {
+		limit = { has_variable_list = bp_lk_centers }
+		every_in_list = {
+			variable = bp_lk_centers
+			clear_variable_map = bp_lk_own
+			clear_variable_map = bp_lk_feed1
+			clear_variable_map = bp_lk_feed2
+			clear_variable_map = bp_lk_pending
+			bp_link_market = yes
+		}
+	}
+	# The market's own columns only: the four above are of the locations' buildings (below), and stay as they are for
+	# another player who has locations there. The holds are counted for the makers, which are not built abroad.
+	if = {
+		limit = { has_variable_list = bp_lk_abroad }
+		every_in_list = {
+			variable = bp_lk_abroad
+			clear_variable_map = bp_pm_hold_g
+			bp_link_market = yes
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_lk_old }
+		every_in_list = {
+			variable = bp_lk_old
+			limit = {
+				NOT = { scope:bp_lk_c = { has_variable_list = bp_lk_centers is_target_in_variable_list = { name = bp_lk_centers target = prev } } }
+				NOT = { scope:bp_lk_c = { has_variable_list = bp_lk_abroad is_target_in_variable_list = { name = bp_lk_abroad target = prev } } }
+			}
+			clear_variable_map = bp_lk_d
+			clear_variable_map = bp_lk_s
+			clear_variable_map = bp_lk_stock
+			clear_variable_map = bp_lk_short
+			clear_variable_map = bp_lk_months
+			clear_variable_map = bp_lk_pr
+			clear_variable_map = bp_lk_use
+			clear_variable_map = bp_lk_unit
+			clear_variable_map = bp_lk_own
+			clear_variable_map = bp_lk_feed1
+			clear_variable_map = bp_lk_feed2
+			clear_variable_map = bp_lk_pending
+		}
+		clear_variable_list = bp_lk_old
+	}
+	# One step down: own buildings' inputs, and the shortage of what they make.
+	every_owned_location = {
+		limit = { exists = market }
+		market.location = { save_scope_as = bp_lk_l }
+		every_buildings_in_location = {
+			limit = { owner ?= scope:bp_lk_c building_level > 0 }
+			set_local_variable = { name = bp_lk_lv value = building_level }
+			every_production_method_of_building = {
+				limit = { exists = produced_goods }
+				save_scope_as = bp_lk_pm
+				produced_goods = { save_scope_as = bp_lk_out }
+				set_local_variable = { name = bp_lk_so value = 0 }
+				scope:bp_lk_l = {
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_lk_out } }
+						set_local_variable = { name = bp_lk_so value = "variable_map(bp_lk_short|scope:bp_lk_out)" }
+					}
+				}
+				every_required_goods = {
+					save_scope_as = bp_lk_in
+					scope:bp_lk_l = {
+						bp_link_add_own = { ADD = local_var:bp_lk_lv }
+						bp_link_max_feed1 = { V = local_var:bp_lk_so }
+					}
+				}
+			}
+		}
+	}
+	# Two steps down, and the supply to come from the country's constructions.
+	every_owned_location = {
+		limit = { exists = market }
+		market.location = { save_scope_as = bp_lk_l }
+		every_buildings_in_location = {
+			limit = { owner ?= scope:bp_lk_c }
+			set_local_variable = { name = bp_lk_ul value = building_levels_under_construction }
+			set_local_variable = { name = bp_lk_lv value = building_level }
+			every_production_method_of_building = {
+				limit = { exists = produced_goods }
+				produced_goods = { save_scope_as = bp_lk_out }
+				if = {
+					limit = { local_var:bp_lk_ul > 0 }
+					scope:bp_lk_l = { bp_link_add_pending = { ADD = local_var:bp_lk_ul } }
+				}
+				if = {
+					limit = { local_var:bp_lk_lv > 0 }
+					set_local_variable = { name = bp_lk_f1 value = 0 }
+					scope:bp_lk_l = {
+						if = {
+							limit = { bp_map_has_key = { MAP = bp_lk_feed1 KEY = scope:bp_lk_out } }
+							set_local_variable = { name = bp_lk_f1 value = "variable_map(bp_lk_feed1|scope:bp_lk_out)" }
+						}
+					}
+					every_required_goods = {
+						save_scope_as = bp_lk_in
+						scope:bp_lk_l = { bp_link_max_feed2 = { V = local_var:bp_lk_f1 } }
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { exists = var:bp_debug has_variable_list = bp_lk_centers }
+		every_in_list = {
+			variable = bp_lk_centers
+			bp_link_log_market = yes
+		}
+	}
+	if = {
+		limit = { exists = var:bp_debug has_variable_list = bp_lk_abroad }
+		every_in_list = {
+			variable = bp_lk_abroad
+			bp_link_log_market = yes
+		}
+	}
+	debug_log = "BP|link_done|[GetDateString]|markets=[THIS.Var('bp_lk_markets').GetValue]|rows=[THIS.Var('bp_lk_rows').GetValue]"
+}
+
+# Root: the player country (scope:bp_lk_c), after bp_lk_centers. bp_lk_abroad = the centres of the other markets where a
+# building of its own stands on another country's land and its method may be switched (bp_methods_stage): the input gate
+# and the pace read the table there too. A country without land (the Japanese clans) has no other table. A list of its
+# own: the readers of bp_lk_centers (orders, tariffs, war demand, makers of held inputs) mean the markets with own land.
+bp_link_list_abroad = {
+	clear_variable_list = bp_lk_abroad
+	if = {
+		limit = { exists = var:bp_api_methods_enabled exists = var:bp_api_pm_inputs var:bp_api_pm_inputs = 1 }
+		every_owned_foreign_building = {
+			limit = {
+				exists = location
+				location = { exists = market NOT = { owner ?= root } }
+				bp_methods_may_list = yes
+			}
+			building_type = { save_scope_as = bp_pms_t }
+			location = { market.location = { save_scope_as = bp_lk_l } }
+			scope:bp_lk_c = {
+				bp_pm_type_look = yes
+				if = {
+					limit = {
+						bp_map_has_key = { MAP = bp_pm_type_read KEY = scope:bp_pms_t }
+						NAND = { has_variable_list = bp_lk_centers is_target_in_variable_list = { name = bp_lk_centers target = scope:bp_lk_l } }
+						NAND = { has_variable_list = bp_lk_abroad is_target_in_variable_list = { name = bp_lk_abroad target = scope:bp_lk_l } }
+					}
+					add_to_variable_list = { name = bp_lk_abroad target = scope:bp_lk_l }
+					change_variable = { name = bp_lk_markets add = 1 }
+				}
+			}
+		}
+		clear_variable_map = bp_pm_type_fixed
+		clear_variable_map = bp_pm_type_read
+	}
+}
+
+# Scope: a market's centre location; root the player country. Clears the maps and fills the market's own
+# columns for every goods with demand or supply there.
+bp_link_market = {
+	save_scope_as = bp_lk_l
+	market = { save_scope_as = bp_lk_m }
+	clear_variable_map = bp_lk_d
+	clear_variable_map = bp_lk_s
+	clear_variable_map = bp_lk_stock
+	clear_variable_map = bp_lk_short
+	clear_variable_map = bp_lk_months
+	clear_variable_map = bp_lk_pr
+	clear_variable_map = bp_lk_use
+	clear_variable_map = bp_lk_unit
+	# #66: the country's merchant capacity in this market, the free part as the difference itself, also in
+	# markets the trade automation still runs (GS-138; the screen's GetAvailableTradeCapacity gives 0 there,
+	# GG-76). Recorded only.
+	scope:bp_lk_m = {
+		set_local_variable = { name = bp_lk_tcf value = "available_merchant_capacity(scope:bp_lk_c)" }
+		set_local_variable = { name = bp_lk_tcu value = "used_merchant_capacity(scope:bp_lk_c)" }
+	}
+	set_variable = { name = bp_lk_tc_free value = local_var:bp_lk_tcf }
+	set_variable = { name = bp_lk_tc_used value = local_var:bp_lk_tcu }
+	every_goods = {
+		save_scope_as = bp_lk_g
+		scope:bp_lk_m = {
+			set_local_variable = { name = bp_lk_d value = "goods_demand_in_market(scope:bp_lk_g)" }
+			set_local_variable = { name = bp_lk_s value = "goods_supply_in_market(scope:bp_lk_g)" }
+			set_local_variable = { name = bp_lk_st value = "stockpile_in_market(scope:bp_lk_g)" }
+		}
+		if = {
+			limit = { OR = { local_var:bp_lk_d > 0 local_var:bp_lk_s > 0 } }
+			root = { change_variable = { name = bp_lk_rows add = 1 } }
+			set_local_variable = { name = bp_lk_p value = "price_in_market(scope:bp_lk_m)" }
+			bp_supply_good_params = yes
+			set_local_variable = { name = bp_lk_short value = 0 }
+			set_local_variable = { name = bp_lk_mo value = 0 }
+			if = {
+				limit = { local_var:bp_lk_d > local_var:bp_lk_s }
+				set_local_variable = { name = bp_lk_short value = { value = local_var:bp_lk_d subtract = local_var:bp_lk_s divide = local_var:bp_lk_d } }
+				set_local_variable = { name = bp_lk_mo value = { value = local_var:bp_lk_st divide = { value = local_var:bp_lk_d subtract = local_var:bp_lk_s } } }
+				# #77: a deficit the stockpile covers for bp_api_stock_months or more is no shortage for the supply
+				# steps (route, RGO, imports, operations); the row keeps its months, so short=0 with months > 0 shows it.
+				if = {
+					limit = {
+						root = { var:bp_api_stock_months > 0 }
+						local_var:bp_lk_mo >= root.var:bp_api_stock_months
+					}
+					set_local_variable = { name = bp_lk_short value = 0 }
+				}
+			}
+			set_local_variable = { name = bp_lk_pr value = 0 }
+			if = {
+				limit = { local_var:bp_s_default > 0 }
+				set_local_variable = { name = bp_lk_pr value = { value = local_var:bp_lk_p divide = local_var:bp_s_default } }
+			}
+			set_local_variable = { name = bp_lk_use value = 0 }
+			if = { limit = { is_demanded_in_market_by_constructions = scope:bp_lk_m } change_local_variable = { name = bp_lk_use add = 1 } }
+			if = { limit = { is_demanded_in_market_by_buildings = scope:bp_lk_m } change_local_variable = { name = bp_lk_use add = 2 } }
+			if = { limit = { is_demanded_in_market_by_pops = scope:bp_lk_m } change_local_variable = { name = bp_lk_use add = 4 } }
+			set_local_variable = { name = bp_lk_un value = 0 }
+			if = { limit = { is_demanded_in_market_by_units = scope:bp_lk_m } change_local_variable = { name = bp_lk_use add = 8 } }
+			# #79: the units' goods from the game's army and navy demands (the trigger above was never true, T141).
+			if = { limit = { bp_goods_units_use = yes } set_local_variable = { name = bp_lk_un value = 1 } }
+			if = { limit = { is_demanded_in_market_by_roads = scope:bp_lk_m } change_local_variable = { name = bp_lk_use add = 16 } }
+			if = { limit = { is_demanded_in_market_by_trades = scope:bp_lk_m } change_local_variable = { name = bp_lk_use add = 32 } }
+			scope:bp_lk_l = {
+				add_to_variable_map = { name = bp_lk_d key = scope:bp_lk_g value = local_var:bp_lk_d }
+				add_to_variable_map = { name = bp_lk_s key = scope:bp_lk_g value = local_var:bp_lk_s }
+				add_to_variable_map = { name = bp_lk_stock key = scope:bp_lk_g value = local_var:bp_lk_st }
+				add_to_variable_map = { name = bp_lk_short key = scope:bp_lk_g value = local_var:bp_lk_short }
+				add_to_variable_map = { name = bp_lk_months key = scope:bp_lk_g value = local_var:bp_lk_mo }
+				add_to_variable_map = { name = bp_lk_pr key = scope:bp_lk_g value = local_var:bp_lk_pr }
+				add_to_variable_map = { name = bp_lk_use key = scope:bp_lk_g value = local_var:bp_lk_use }
+				# #79: the units use it here (bp_goods_units_use), kept apart for the war demand (bp_war_want_build).
+				if = { limit = { local_var:bp_lk_un = 1 } add_to_variable_map = { name = bp_lk_unit key = scope:bp_lk_g value = 1 } }
+				# #77 release pace: the last table in which the goods was short here (above bp_pm_short_min, or short at
+				# all while it is remembered: T125 K, Kyoto tar stayed 3.7% short below the minimum, the memory ran out
+				# after six tables and 57 waiting buildings switched at once).
+				if = {
+					limit = {
+						exists = root.var:bp_pm_short_min
+						OR = {
+							local_var:bp_lk_short > root.var:bp_pm_short_min
+							AND = {
+								local_var:bp_lk_short > 0
+								bp_map_has_key = { MAP = bp_pm_wshort KEY = scope:bp_lk_g }
+							}
+						}
+					}
+					if = { limit = { bp_map_has_key = { MAP = bp_pm_wshort KEY = scope:bp_lk_g } } remove_from_variable_map = { name = bp_pm_wshort key = scope:bp_lk_g } }
+					add_to_variable_map = { name = bp_pm_wshort key = scope:bp_lk_g value = root.var:bp_lk_n }
+				}
+			}
+		}
+	}
+}
+
+# The map and key are written out in each helper: a parameter inside a quoted script value such as
+# "variable_map(...)" is not substituted in game (T62, 2026-12-11), so the read came back empty.
+
+# Scope: a location. Adds ADD to bp_lk_own[scope:bp_lk_in] (0 when absent).
+bp_link_add_own = {
+	set_local_variable = { name = bp_lk_tmp value = $ADD$ }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_lk_own KEY = scope:bp_lk_in } }
+		change_local_variable = { name = bp_lk_tmp add = "variable_map(bp_lk_own|scope:bp_lk_in)" }
+		remove_from_variable_map = { name = bp_lk_own key = scope:bp_lk_in }
+	}
+	add_to_variable_map = { name = bp_lk_own key = scope:bp_lk_in value = local_var:bp_lk_tmp }
+}
+
+# Scope: a location. Adds ADD to bp_lk_pending[scope:bp_lk_out] (0 when absent).
+bp_link_add_pending = {
+	set_local_variable = { name = bp_lk_tmp value = $ADD$ }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_lk_pending KEY = scope:bp_lk_out } }
+		change_local_variable = { name = bp_lk_tmp add = "variable_map(bp_lk_pending|scope:bp_lk_out)" }
+		remove_from_variable_map = { name = bp_lk_pending key = scope:bp_lk_out }
+	}
+	add_to_variable_map = { name = bp_lk_pending key = scope:bp_lk_out value = local_var:bp_lk_tmp }
+}
+
+# Scope: a location. Keeps the larger of bp_lk_feed1[scope:bp_lk_in] and V.
+bp_link_max_feed1 = {
+	set_local_variable = { name = bp_lk_tmp value = $V$ }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_lk_feed1 KEY = scope:bp_lk_in } }
+		if = {
+			limit = { "variable_map(bp_lk_feed1|scope:bp_lk_in)" > local_var:bp_lk_tmp }
+			set_local_variable = { name = bp_lk_tmp value = "variable_map(bp_lk_feed1|scope:bp_lk_in)" }
+		}
+		remove_from_variable_map = { name = bp_lk_feed1 key = scope:bp_lk_in }
+	}
+	add_to_variable_map = { name = bp_lk_feed1 key = scope:bp_lk_in value = local_var:bp_lk_tmp }
+}
+
+# Scope: a location. Keeps the larger of bp_lk_feed2[scope:bp_lk_in] and V.
+bp_link_max_feed2 = {
+	set_local_variable = { name = bp_lk_tmp value = $V$ }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_lk_feed2 KEY = scope:bp_lk_in } }
+		if = {
+			limit = { "variable_map(bp_lk_feed2|scope:bp_lk_in)" > local_var:bp_lk_tmp }
+			set_local_variable = { name = bp_lk_tmp value = "variable_map(bp_lk_feed2|scope:bp_lk_in)" }
+		}
+		remove_from_variable_map = { name = bp_lk_feed2 key = scope:bp_lk_in }
+	}
+	add_to_variable_map = { name = bp_lk_feed2 key = scope:bp_lk_in value = local_var:bp_lk_tmp }
+}
+
+# Scope: a market's centre location (bp_debug only). One BP|link line per goods that is short, used by the
+# country's buildings, or feeds a shortage downstream.
+bp_link_log_market = {
+	save_scope_as = bp_lk_l
+	debug_log = "BP|link_tc|[GetDateString]|[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|free=[THIS.Var('bp_lk_tc_free').GetValue]|used=[THIS.Var('bp_lk_tc_used').GetValue]"
+	every_goods = {
+		save_scope_as = bp_lk_g
+		scope:bp_lk_l = {
+			if = {
+				limit = {
+					bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_lk_g }
+					OR = {
+						"variable_map(bp_lk_short|scope:bp_lk_g)" > 0
+						bp_map_has_key = { MAP = bp_lk_own KEY = scope:bp_lk_g }
+						bp_map_has_key = { MAP = bp_lk_feed1 KEY = scope:bp_lk_g }
+					}
+				}
+				set_global_variable = { name = bp_lk_lg value = scope:bp_lk_g }
+				set_global_variable = { name = bp_lk_ld value = 0 }
+				if = { limit = { bp_map_has_key = { MAP = bp_lk_d KEY = scope:bp_lk_g } } set_global_variable = { name = bp_lk_ld value = "variable_map(bp_lk_d|scope:bp_lk_g)" } }
+				set_global_variable = { name = bp_lk_ls value = 0 }
+				if = { limit = { bp_map_has_key = { MAP = bp_lk_s KEY = scope:bp_lk_g } } set_global_variable = { name = bp_lk_ls value = "variable_map(bp_lk_s|scope:bp_lk_g)" } }
+				set_global_variable = { name = bp_lk_lst value = 0 }
+				if = { limit = { bp_map_has_key = { MAP = bp_lk_stock KEY = scope:bp_lk_g } } set_global_variable = { name = bp_lk_lst value = "variable_map(bp_lk_stock|scope:bp_lk_g)" } }
+				set_global_variable = { name = bp_lk_lsh value = 0 }
+				if = { limit = { bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_lk_g } } set_global_variable = { name = bp_lk_lsh value = "variable_map(bp_lk_short|scope:bp_lk_g)" } }
+				set_global_variable = { name = bp_lk_lmo value = 0 }
+				if = { limit = { bp_map_has_key = { MAP = bp_lk_months KEY = scope:bp_lk_g } } set_global_variable = { name = bp_lk_lmo value = "variable_map(bp_lk_months|scope:bp_lk_g)" } }
+				set_global_variable = { name = bp_lk_lpr value = 0 }
+				if = { limit = { bp_map_has_key = { MAP = bp_lk_pr KEY = scope:bp_lk_g } } set_global_variable = { name = bp_lk_lpr value = "variable_map(bp_lk_pr|scope:bp_lk_g)" } }
+				set_global_variable = { name = bp_lk_luse value = 0 }
+				if = { limit = { bp_map_has_key = { MAP = bp_lk_use KEY = scope:bp_lk_g } } set_global_variable = { name = bp_lk_luse value = "variable_map(bp_lk_use|scope:bp_lk_g)" } }
+				set_global_variable = { name = bp_lk_lown value = 0 }
+				if = { limit = { bp_map_has_key = { MAP = bp_lk_own KEY = scope:bp_lk_g } } set_global_variable = { name = bp_lk_lown value = "variable_map(bp_lk_own|scope:bp_lk_g)" } }
+				set_global_variable = { name = bp_lk_lf1 value = 0 }
+				if = { limit = { bp_map_has_key = { MAP = bp_lk_feed1 KEY = scope:bp_lk_g } } set_global_variable = { name = bp_lk_lf1 value = "variable_map(bp_lk_feed1|scope:bp_lk_g)" } }
+				set_global_variable = { name = bp_lk_lf2 value = 0 }
+				if = { limit = { bp_map_has_key = { MAP = bp_lk_feed2 KEY = scope:bp_lk_g } } set_global_variable = { name = bp_lk_lf2 value = "variable_map(bp_lk_feed2|scope:bp_lk_g)" } }
+				set_global_variable = { name = bp_lk_lpe value = 0 }
+				if = { limit = { bp_map_has_key = { MAP = bp_lk_pending KEY = scope:bp_lk_g } } set_global_variable = { name = bp_lk_lpe value = "variable_map(bp_lk_pending|scope:bp_lk_g)" } }
+				debug_log = "BP|link|[GetDateString]|[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|[GetGlobalVariable('bp_lk_lg').GetGoods.GetKey]|d=[GetGlobalVariable('bp_lk_ld').GetValue]|s=[GetGlobalVariable('bp_lk_ls').GetValue]|stock=[GetGlobalVariable('bp_lk_lst').GetValue]|short=[GetGlobalVariable('bp_lk_lsh').GetValue]|months=[GetGlobalVariable('bp_lk_lmo').GetValue]|pr=[GetGlobalVariable('bp_lk_lpr').GetValue]|use=[GetGlobalVariable('bp_lk_luse').GetValue]|own=[GetGlobalVariable('bp_lk_lown').GetValue]|feed1=[GetGlobalVariable('bp_lk_lf1').GetValue]|feed2=[GetGlobalVariable('bp_lk_lf2').GetValue]|pending=[GetGlobalVariable('bp_lk_lpe').GetValue]"
+			}
+		}
+	}
+	remove_global_variable = bp_lk_lg
+	remove_global_variable = bp_lk_ld
+	remove_global_variable = bp_lk_ls
+	remove_global_variable = bp_lk_lst
+	remove_global_variable = bp_lk_lsh
+	remove_global_variable = bp_lk_lmo
+	remove_global_variable = bp_lk_lpr
+	remove_global_variable = bp_lk_luse
+	remove_global_variable = bp_lk_lown
+	remove_global_variable = bp_lk_lf1
+	remove_global_variable = bp_lk_lf2
+	remove_global_variable = bp_lk_lpe
+}

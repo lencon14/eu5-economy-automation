@@ -1,0 +1,56 @@
+﻿# The page "Trade" of the new settings window (#364). What the settings do is in bp_ord_left_out, bp_ox_left_out and
+# bp_tariff_p_* (bp_triggers.txt, bp_tariff_triggers.txt).
+
+# Scope: goods of bp_api_trade_noimport. The MOD's import orders leave it out for this alone: it is one they are made for
+# (a construction goods), and it is not off the order list.
+bp_ui_trade_ord_noimp = {
+	save_temporary_scope_as = bp_ui_tg
+	root = {
+		has_variable_list = bp_ui_goods
+		is_target_in_variable_list = { name = bp_ui_goods target = scope:bp_ui_tg }
+		NAND = {
+			has_variable_list = bp_api_order_goods_off
+			is_target_in_variable_list = { name = bp_api_order_goods_off target = scope:bp_ui_tg }
+		}
+	}
+}
+# Scope: goods of bp_api_trade_noexport. The same for the export orders, which there are only with their own setting.
+bp_ui_trade_ord_noexp = {
+	save_temporary_scope_as = bp_ui_tg
+	root = {
+		exists = var:bp_api_order_export
+		var:bp_api_order_export = 1
+		NAND = {
+			has_variable_list = bp_api_order_goods_off
+			is_target_in_variable_list = { name = bp_api_order_goods_off target = scope:bp_ui_tg }
+		}
+	}
+}
+
+# Scope: country; scope:bp_g = goods. A column of "By Goods" is not as it starts.
+bp_ui_trade_g_changed = {
+	OR = {
+		bp_tar_g_in = { L = bp_api_order_goods_off }
+		bp_tar_g_in = { L = bp_api_trade_noexport }
+		bp_tar_g_in = { L = bp_api_trade_noimport }
+		bp_tariff_p_leave = yes
+		AND = {
+			bp_tariff_p_revenue = yes
+			OR = {
+				bp_tar_g_in = { L = bp_ui_goods }
+				scope:bp_g = { is_food = yes }
+			}
+		}
+		AND = {
+			bp_tariff_p_shortage = yes
+			OR = {
+				bp_tar_g_in = { L = bp_ui_goods }
+				scope:bp_g = { is_food = no }
+			}
+		}
+		AND = {
+			bp_tariff_p_construction = yes
+			NOT = { bp_tar_g_in = { L = bp_ui_goods } }
+		}
+	}
+}

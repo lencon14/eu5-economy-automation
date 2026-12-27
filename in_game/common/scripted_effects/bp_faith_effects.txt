@@ -1,0 +1,64 @@
+﻿# #89 faith frame (docs/faith-plan.md): the buildings that speed up pop conversion to the state religion (monastery,
+# madrasa, sufi lodge, incamisana; bp_public_type_faith, gold-priced only, so not the orthodox and miaphysite
+# monasteries, #42). The account is generated (bp_generated_frames.txt, tools/gen-frame-accounts.py); the gate (no
+# faith type where no pop can be converted) and the rank (more pops of other religions first) are in
+# bp_public_effects.txt. Here: the faith hooks and the share read.
+
+# Location, root the player country: bp_fa_rel = the share of the location's pops in the state religion, read in steps
+# (religion_percentage only compares, it is not a value): 1, 0.99, 0.9, 0.75, 0.5 or 0.25 = "under this", and
+# bp_fa_gap = the other-faith share at the middle of the step (T174: with one wide 0.75..0.99 step its gap was 0.26,
+# as much as a half-converted place, and 3 of 4 picks went to places 75..99 % in the state religion).
+bp_faith_rel_read = {
+	set_local_variable = { name = bp_fa_rel value = 1 }
+	set_local_variable = { name = bp_fa_gap value = 0 }
+	if = {
+		limit = { religion_percentage = { religion = root.religion value < 0.99 } }
+		set_local_variable = { name = bp_fa_rel value = 0.99 }
+		set_local_variable = { name = bp_fa_gap value = 0.05 }
+		if = {
+			limit = { religion_percentage = { religion = root.religion value < 0.9 } }
+			set_local_variable = { name = bp_fa_rel value = 0.9 }
+			set_local_variable = { name = bp_fa_gap value = 0.17 }
+			if = {
+				limit = { religion_percentage = { religion = root.religion value < 0.75 } }
+				set_local_variable = { name = bp_fa_rel value = 0.75 }
+				set_local_variable = { name = bp_fa_gap value = 0.375 }
+				if = {
+					limit = { religion_percentage = { religion = root.religion value < 0.5 } }
+					set_local_variable = { name = bp_fa_rel value = 0.5 }
+					set_local_variable = { name = bp_fa_gap value = 0.625 }
+					if = {
+						limit = { religion_percentage = { religion = root.religion value < 0.25 } }
+						set_local_variable = { name = bp_fa_rel value = 0.25 }
+						set_local_variable = { name = bp_fa_gap value = 0.875 }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Location: test record (#89 measure, var bp_debug_faith) when first a candidate: the state religion share step and
+# whether any pop can be converted then.
+bp_faith_seen_rec = {
+	bp_faith_rel_read = yes
+	set_variable = { name = bp_fa_seen_rel value = local_var:bp_fa_rel }
+	set_variable = { name = bp_fa_seen_conv value = 0 }
+	if = { limit = { has_any_convertable_pops = yes } set_variable = { name = bp_fa_seen_conv value = 1 } }
+}
+
+# Location of a faith pick (bp_fa_log_paid, bp_fa_log_t set): the log line and the test record.
+bp_faith_pick_rec = {
+	bp_faith_rel_read = yes
+	set_variable = { name = bp_fa_log_rel value = local_var:bp_fa_rel }
+	set_variable = { name = bp_fa_log_conv value = 0 }
+	if = { limit = { has_any_convertable_pops = yes } set_variable = { name = bp_fa_log_conv value = 1 } }
+	debug_log = "BP|faith_pick|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[THIS.Var('bp_fa_log_t').GetBuildingType.GetNameWithNoTooltip]|paid=[THIS.Var('bp_fa_log_paid').GetValue]|rel=[THIS.Var('bp_fa_log_rel').GetValue]|conv=[THIS.Var('bp_fa_log_conv').GetValue]"
+	if = {
+		limit = { root = { exists = var:bp_debug_faith } NOT = { exists = var:bp_fa_pick_m } }
+		set_variable = { name = bp_fa_pick_m value = root.var:bp_fa_mi }
+		set_variable = { name = bp_fa_pick_rel value = local_var:bp_fa_rel }
+	}
+	remove_variable = bp_fa_log_rel
+	remove_variable = bp_fa_log_conv
+}

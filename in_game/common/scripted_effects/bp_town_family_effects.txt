@@ -1,0 +1,199 @@
+﻿# Family-specific need signals. Only market access was calibrated for automatic grants.
+bp_tr_market_need = {
+	set_local_variable = { name = bp_tr_market_value value = 0 }
+	bp_tr_market_params = yes
+	set_local_variable = { name = bp_tr_access_gain value = { value = 1 subtract = market_access min = 0 max = local_var:bp_tr_access_bonus } }
+	if = {
+		limit = { local_var:bp_tr_access_gain >= 0.05 }
+		# Potential tax exposure, not immediate tax or an income forecast.
+		set_local_variable = { name = bp_tr_market_value value = { value = local_var:bp_tr_access_gain multiply = location_potential_tax_base } }
+	}
+}
+bp_tr_score_market = {
+	bp_tr_market_need = yes
+	if = {
+		limit = { local_var:bp_tr_market_value >= 0.5 }
+		scope:bp_country = {
+			if = {
+				limit = { local_var:bp_tr_market_value > var:bp_tr_market_best_score }
+				set_variable = { name = bp_tr_market_best_score value = local_var:bp_tr_market_value }
+				set_variable = { name = bp_tr_market_best_site value = scope:target }
+				set_variable = { name = bp_tr_market_best_type value = scope:bp_tr_type }
+			}
+		}
+	}
+	if = {
+		limit = { scope:bp_country = { exists = var:bp_debug_town } }
+		set_variable = { name = bp_tr_family_log_type value = scope:bp_tr_type }
+		set_variable = { name = bp_tr_family_log_score value = local_var:bp_tr_market_value }
+		set_variable = { name = bp_tr_family_log_gain value = local_var:bp_tr_access_gain }
+		debug_log = "BP|tr_family_rank|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_tr_family_log_type').GetTownRightsType.GetNameWithNoTooltip]|family=market|score=[THIS.Var('bp_tr_family_log_score').GetValue]|gain=[THIS.Var('bp_tr_family_log_gain').GetValue]"
+		remove_variable = bp_tr_family_log_type
+		remove_variable = bp_tr_family_log_score
+		remove_variable = bp_tr_family_log_gain
+	}
+}
+# RGO worker saturation is a need signal, not the value of additional
+# maximum cap. Output and penalties still require independent calibration.
+bp_tr_score_rgo_advice = {
+	set_local_variable = { name = bp_tr_advice_value value = 0 }
+	if = {
+		limit = { max_rgo_workers > 0 raw_material_output > 0 rgo_workers >= { value = max_rgo_workers multiply = 0.8 } }
+		set_local_variable = { name = bp_tr_advice_value value = raw_material_output }
+	}
+	bp_tr_rank_rgo_advice = yes
+}
+# A province's current low stock and negative monthly production balance,
+# with no existing granary right. Never treat storage as extra production.
+bp_tr_score_food_advice = {
+	set_local_variable = { name = bp_tr_advice_value value = 0 }
+	province = {
+		if = {
+			limit = {
+				province_food_percentage < 0.5
+				province_monthly_food_production < 0
+				NOT = { any_location_in_province = { OR = { has_town_rights = town_rights_type:granary_town has_town_rights = town_rights_type:imperial_breadbasket_rights } } }
+			}
+			set_local_variable = { name = bp_tr_advice_value value = { value = province_monthly_food_production multiply = -1 } }
+		}
+	}
+	bp_tr_rank_food_advice = yes
+}
+# Literacy gap is an impact/population signal, not a verified personal cap
+# or a substitute for the industrial penalty and institutional effects.
+bp_tr_score_education_advice = {
+	set_local_variable = { name = bp_tr_advice_value value = 0 }
+	if = {
+		limit = { average_location_literacy < 50 population >= 10 }
+		set_local_variable = { name = bp_tr_advice_value value = { value = 100 subtract = average_location_literacy divide = 100 multiply = population } }
+	}
+	bp_tr_rank_education_advice = yes
+}
+# Port candidate with measured constrained trades; no automatic political
+# estate changes. This does not assert a numeric harbor-capacity gain.
+bp_tr_score_port_advice = {
+	set_local_variable = { name = bp_tr_advice_value value = 0 }
+	if = {
+		limit = { is_port = yes exists = var:bp_tr_trade_total exists = var:bp_tr_trade_free var:bp_tr_trade_total > 0 var:bp_tr_trade_free <= { value = var:bp_tr_trade_total multiply = 0.2 } }
+		set_local_variable = { name = bp_tr_advice_value value = location_potential_tax_base }
+	}
+	bp_tr_rank_port_advice = yes
+}
+
+bp_tr_rank_rgo_advice = {
+	if = {
+		limit = { scope:bp_country = { exists = var:bp_debug_town } }
+		set_variable = { name = bp_tr_advice_log_type value = scope:bp_tr_type }
+		set_variable = { name = bp_tr_advice_log_value value = local_var:bp_tr_advice_value }
+		debug_log = "BP|tr_family_advice|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_tr_advice_log_type').GetTownRightsType.GetNameWithNoTooltip]|family=rgo|signal=[THIS.Var('bp_tr_advice_log_value').GetValue]"
+		remove_variable = bp_tr_advice_log_type
+		remove_variable = bp_tr_advice_log_value
+	}
+	if = {
+		limit = { local_var:bp_tr_advice_value > 0 }
+		scope:bp_country = {
+			if = {
+				limit = { local_var:bp_tr_advice_value > var:bp_tr_rgo_best_score }
+				set_variable = { name = bp_tr_rgo_best_score value = local_var:bp_tr_advice_value }
+				set_variable = { name = bp_tr_rgo_best_site value = scope:target }
+				set_variable = { name = bp_tr_rgo_best_type value = scope:bp_tr_type }
+			}
+		}
+	}
+}
+
+bp_tr_rank_food_advice = {
+	if = {
+		limit = { scope:bp_country = { exists = var:bp_debug_town } }
+		set_variable = { name = bp_tr_advice_log_type value = scope:bp_tr_type }
+		set_variable = { name = bp_tr_advice_log_value value = local_var:bp_tr_advice_value }
+		debug_log = "BP|tr_family_advice|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_tr_advice_log_type').GetTownRightsType.GetNameWithNoTooltip]|family=food|signal=[THIS.Var('bp_tr_advice_log_value').GetValue]"
+		remove_variable = bp_tr_advice_log_type
+		remove_variable = bp_tr_advice_log_value
+	}
+	if = {
+		limit = { local_var:bp_tr_advice_value > 0 }
+		scope:bp_country = {
+			if = {
+				limit = { local_var:bp_tr_advice_value > var:bp_tr_food_best_score }
+				set_variable = { name = bp_tr_food_best_score value = local_var:bp_tr_advice_value }
+				set_variable = { name = bp_tr_food_best_site value = scope:target }
+				set_variable = { name = bp_tr_food_best_type value = scope:bp_tr_type }
+			}
+		}
+	}
+}
+
+bp_tr_rank_education_advice = {
+	if = {
+		limit = { scope:bp_country = { exists = var:bp_debug_town } }
+		set_variable = { name = bp_tr_advice_log_type value = scope:bp_tr_type }
+		set_variable = { name = bp_tr_advice_log_value value = local_var:bp_tr_advice_value }
+		debug_log = "BP|tr_family_advice|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_tr_advice_log_type').GetTownRightsType.GetNameWithNoTooltip]|family=education|signal=[THIS.Var('bp_tr_advice_log_value').GetValue]"
+		remove_variable = bp_tr_advice_log_type
+		remove_variable = bp_tr_advice_log_value
+	}
+	if = {
+		limit = { local_var:bp_tr_advice_value > 0 }
+		scope:bp_country = {
+			if = {
+				limit = { local_var:bp_tr_advice_value > var:bp_tr_education_best_score }
+				set_variable = { name = bp_tr_education_best_score value = local_var:bp_tr_advice_value }
+				set_variable = { name = bp_tr_education_best_site value = scope:target }
+				set_variable = { name = bp_tr_education_best_type value = scope:bp_tr_type }
+			}
+		}
+	}
+}
+
+bp_tr_rank_port_advice = {
+	if = {
+		limit = { scope:bp_country = { exists = var:bp_debug_town } }
+		set_variable = { name = bp_tr_advice_log_type value = scope:bp_tr_type }
+		set_variable = { name = bp_tr_advice_log_value value = local_var:bp_tr_advice_value }
+		debug_log = "BP|tr_family_advice|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_tr_advice_log_type').GetTownRightsType.GetNameWithNoTooltip]|family=port|signal=[THIS.Var('bp_tr_advice_log_value').GetValue]"
+		remove_variable = bp_tr_advice_log_type
+		remove_variable = bp_tr_advice_log_value
+	}
+	if = {
+		limit = { local_var:bp_tr_advice_value > 0 }
+		scope:bp_country = {
+			if = {
+				limit = { local_var:bp_tr_advice_value > var:bp_tr_port_best_score }
+				set_variable = { name = bp_tr_port_best_score value = local_var:bp_tr_advice_value }
+				set_variable = { name = bp_tr_port_best_site value = scope:target }
+				set_variable = { name = bp_tr_port_best_type value = scope:bp_tr_type }
+			}
+		}
+	}
+}
+
+bp_tr_family_reset = {
+	clear_variable_list = bp_tr_market_recommend_sites
+	set_variable = { name = bp_tr_market_best_score value = 0 }
+	if = { limit = { exists = var:bp_tr_market_best_site } remove_variable = bp_tr_market_best_site }
+	if = { limit = { exists = var:bp_tr_market_best_type } remove_variable = bp_tr_market_best_type }
+	clear_variable_list = bp_tr_rgo_recommend_sites
+	set_variable = { name = bp_tr_rgo_best_score value = 0 }
+	if = { limit = { exists = var:bp_tr_rgo_best_site } remove_variable = bp_tr_rgo_best_site }
+	if = { limit = { exists = var:bp_tr_rgo_best_type } remove_variable = bp_tr_rgo_best_type }
+	clear_variable_list = bp_tr_food_recommend_sites
+	set_variable = { name = bp_tr_food_best_score value = 0 }
+	if = { limit = { exists = var:bp_tr_food_best_site } remove_variable = bp_tr_food_best_site }
+	if = { limit = { exists = var:bp_tr_food_best_type } remove_variable = bp_tr_food_best_type }
+	clear_variable_list = bp_tr_education_recommend_sites
+	set_variable = { name = bp_tr_education_best_score value = 0 }
+	if = { limit = { exists = var:bp_tr_education_best_site } remove_variable = bp_tr_education_best_site }
+	if = { limit = { exists = var:bp_tr_education_best_type } remove_variable = bp_tr_education_best_type }
+	clear_variable_list = bp_tr_port_recommend_sites
+	set_variable = { name = bp_tr_port_best_score value = 0 }
+	if = { limit = { exists = var:bp_tr_port_best_site } remove_variable = bp_tr_port_best_site }
+	if = { limit = { exists = var:bp_tr_port_best_type } remove_variable = bp_tr_port_best_type }
+}
+bp_tr_family_recommendations = {
+	if = { limit = { exists = var:bp_tr_market_best_site exists = var:bp_tr_market_best_type } add_to_variable_list = { name = bp_tr_market_recommend_sites target = var:bp_tr_market_best_site } }
+	if = { limit = { exists = var:bp_tr_rgo_best_site exists = var:bp_tr_rgo_best_type } add_to_variable_list = { name = bp_tr_rgo_recommend_sites target = var:bp_tr_rgo_best_site } }
+	if = { limit = { exists = var:bp_tr_food_best_site exists = var:bp_tr_food_best_type } add_to_variable_list = { name = bp_tr_food_recommend_sites target = var:bp_tr_food_best_site } }
+	if = { limit = { exists = var:bp_tr_education_best_site exists = var:bp_tr_education_best_type } add_to_variable_list = { name = bp_tr_education_recommend_sites target = var:bp_tr_education_best_site } }
+	if = { limit = { exists = var:bp_tr_port_best_site exists = var:bp_tr_port_best_type } add_to_variable_list = { name = bp_tr_port_recommend_sites target = var:bp_tr_port_best_site } }
+}

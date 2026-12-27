@@ -1,0 +1,90 @@
+﻿# Hidden opt-in/explicit recommendation urban-right reader.
+widget = {
+	name = "bp_town_driver"
+	position = { -10000 0 }
+	size = { 0 0 }
+	visible = "[GetPlayer.Exists]"
+	# Two drivers take turns, one wave of reads and one check each; the check turns to the other
+	# driver only when the reads are not complete (#54, common/scripted_effects/bp_ack_effects.txt).
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_tr_read_gate_a').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = { name = _show duration = 0.1 on_finish = "[PdxGuiTriggerAllAnimations('bp_tr_pm_read')]" next = bp_tr_count }
+		state = { name = bp_tr_count duration = 0.2 on_finish = "[PdxGuiTriggerAllAnimations('bp_tr_count_read')]" next = bp_tr_check }
+		state = { name = bp_tr_check duration = 0.3 on_finish = "[GetScriptedGui('bp_tr_check').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_tr_seq').GetValue)).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_tr_read_gate_b').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = { name = _show duration = 0.1 on_finish = "[PdxGuiTriggerAllAnimations('bp_tr_pm_read')]" next = bp_tr_count }
+		state = { name = bp_tr_count duration = 0.2 on_finish = "[PdxGuiTriggerAllAnimations('bp_tr_count_read')]" next = bp_tr_check }
+		state = { name = bp_tr_check duration = 0.3 on_finish = "[GetScriptedGui('bp_tr_check').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_tr_seq').GetValue)).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		datamodel = "[GetPlayer.MakeScope.GetList('bp_tr_sites')]"
+		item = {
+			widget = {
+				size = { 0 0 }
+				datacontext = "[Scope.GetLocation]"
+				state = { name = bp_tr_pm_read on_finish = "[GetScriptedGui('bp_tr_record_site').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_slot', MakeScopeBool(GreaterThan_int32(Location.GetPossibleTownRights, GetDataModelSize(Location.GetTownRights)))).AddScope('bp_spare', MakeScopeBool(GreaterThan_int32(Location.GetPossibleTownRights, Add_int32(GetDataModelSize(Location.GetTownRights), '(int32)1')))).AddScope('bp_can', MakeScopeBool(ShowGrantLocationTownRights(Location.Self))).AddScope('bp_trade_total', MakeScopeValue(Location.GetMarket.GetTotalMerchantCapacity(GetPlayer.Self))).AddScope('bp_trade_free', MakeScopeValue(Location.GetMarket.GetAvailableTradeCapacity(GetPlayer.Self))).End)]" }
+				widget = {
+					size = { 0 0 }
+					visible = "[GetScriptedGui('bp_tr_upgrade_read_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					datamodel = "[Location.GetTownRights]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							visible = "[TownRights.HasUpgradePath]"
+							state = { name = bp_tr_pm_read on_finish = "[GetScriptedGui('bp_tr_record_upgrade').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_old', TownRights.GetType.MakeScope).AddScope('bp_can_upgrade', MakeScopeBool(TownRights.CanUpgrade)).AddScope('bp_count_ok', MakeScopeBool(Not(GreaterThan_int32(GetDataModelSize(Location.GetTownRights), Location.GetPossibleTownRights)))).End)]" }
+						}
+					}
+				}
+			}
+		}
+	}
+	widget = {
+		size = { 0 0 }
+		datamodel = "[GetPlayer.MakeScope.GetList('bp_tr_buildings')]"
+		item = {
+			widget = {
+				size = { 0 0 }
+				datacontext = "[Scope.GetBuilding]"
+				state = { name = bp_tr_count_read on_finish = "[GetScriptedGui('bp_tr_record_complete').Execute(GuiScope.SetRoot(Building.GetLocation.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_b', Building.MakeScope).AddScope('bp_complete', MakeScopeBool(EqualTo_int32(GetDataModelSize(Building.GetProductionMethods), FixedPointToInt(Building.GetLocation.MakeScope.GetVariableFromVariableMap('bp_tr_seen_count', Building.MakeScope).GetValue)))).End)]" }
+				datamodel = "[Building.GetProductionMethods]"
+				item = {
+					widget = {
+						size = { 0 0 }
+						widget = {
+							size = { 0 0 }
+							visible = "[ActiveProductionMethod.GetMethod.IsProducing]"
+							state = { name = bp_tr_pm_read on_finish = "[GetScriptedGui('bp_tr_record_output').Execute(GuiScope.SetRoot(Building.GetLocation.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_b', Building.MakeScope).AddScope('bp_pm', ActiveProductionMethod.GetMethod.MakeScope).AddScope('bp_s0', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)0'))).AddScope('bp_s1', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)1'))).AddScope('bp_s2', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)2'))).AddScope('bp_s3', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)3'))).AddScope('bp_s4', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)4'))).AddScope('bp_s5', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)5'))).AddScope('bp_s6', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)6'))).AddScope('bp_s7', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)7'))).AddScope('bp_good', ActiveProductionMethod.GetMethod.GetProduced.MakeScope).AddScope('bp_qty', MakeScopeValue(Building.GetEffectiveOutput(ActiveProductionMethod.GetMethod))).AddScope('bp_eff', MakeScopeValue(Building.GetBuildingProductionEfficiency(ActiveProductionMethod.GetMethod))).AddScope('bp_price', MakeScopeValue(Building.GetLocation.GetMarket.GetPrice(ActiveProductionMethod.GetMethod.GetProduced))).End)]" }
+						}
+						widget = {
+							size = { 0 0 }
+							visible = "[Not(ActiveProductionMethod.GetMethod.IsProducing)]"
+							state = { name = bp_tr_pm_read on_finish = "[GetScriptedGui('bp_tr_record_no_output').Execute(GuiScope.SetRoot(Building.GetLocation.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_b', Building.MakeScope).AddScope('bp_pm', ActiveProductionMethod.GetMethod.MakeScope).AddScope('bp_s0', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)0'))).AddScope('bp_s1', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)1'))).AddScope('bp_s2', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)2'))).AddScope('bp_s3', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)3'))).AddScope('bp_s4', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)4'))).AddScope('bp_s5', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)5'))).AddScope('bp_s6', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)6'))).AddScope('bp_s7', MakeScopeBool(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)7'))).AddScope('bp_prod', MakeScopeBool(ActiveProductionMethod.GetMethod.IsProducing)).End)]" }
+						}
+					}
+				}
+			}
+		}
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_tr_commit_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		# The item's _show did not fire when the one-item list was inserted
+		# (§137). Drive its named animation after the list becomes visible.
+		state = { name = _show duration = 0.2 on_finish = "[PdxGuiTriggerAllAnimations('bp_tr_commit_read')]" next = bp_tr_commit_repeat }
+		state = { name = bp_tr_commit_repeat duration = 0.5 on_finish = "[PdxGuiTriggerAllAnimations('bp_tr_commit_read')]" next = bp_tr_commit_again }
+		state = { name = bp_tr_commit_again duration = 0.5 on_finish = "[PdxGuiTriggerAllAnimations('bp_tr_commit_read')]" next = bp_tr_commit_repeat }
+		datamodel = "[GetPlayer.MakeScope.GetList('bp_tr_commit_sites')]"
+		item = {
+			widget = {
+				size = { 0 0 }
+				datacontext = "[Scope.GetLocation]"
+				state = { name = bp_tr_commit_read on_finish = "[GetScriptedGui('bp_tr_commit').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_slot', MakeScopeBool(GreaterThan_int32(Location.GetPossibleTownRights, GetDataModelSize(Location.GetTownRights)))).AddScope('bp_spare', MakeScopeBool(GreaterThan_int32(Location.GetPossibleTownRights, Add_int32(GetDataModelSize(Location.GetTownRights), '(int32)1')))).AddScope('bp_can', MakeScopeBool(ShowGrantLocationTownRights(Location.Self))).End)]" }
+			}
+		}
+	}
+}

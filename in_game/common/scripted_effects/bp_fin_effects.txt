@@ -1,0 +1,1148 @@
+﻿# #67 (docs/budget-plan.md): the MOD sets the military maintenance (army, navy, fort) through the hidden
+# economy sliders (bp_cycle.gui, GN-134). Acts only with the setting bp_api_fin_enabled (settings window); the game's
+# finances automation is off while it does (bp_engine_take). The game's own normal branch sets army and navy
+# to 0 in peace unless it has spare gold (GN-75); the MOD never drops to 0 by itself, so the troops are ready
+# when war comes: at war bp_fin_war (default 1); in peace with a rival or hostile neighbour bp_fin_alert (default
+# 0.75); in peace otherwise bp_fin_peace (default 0.5). Forts follow the same steps; the navy has its own three
+# (bp_fin_navy_war, _alert, _peace; #133). The numbers are settings of the window, made by bp_settings_init. Court, estate taxes and minting
+# are set by bp_fin_taxes, bp_fin_mint and bp_fin_court with the same setting (checked in game: T73 minting,
+# T74 taxes, T75 court); the internal variables bp_fin_tax_off, bp_fin_mint_off and bp_fin_court_off leave one out.
+
+# #95 (review 3, C #4). Root: the player country, the day a war starts for it (on_join_war, on_war_declared). The
+# month's round set the levels on the 1st; a war declared after it waited for the next month at the peace level.
+# Only the military maintenance moves here (the taxes, the mint and the court take one step a month).
+bp_fin_war_now = {
+	if = {
+		# No at_war check: the two on_actions are the war starting, and whether at_war already reads yes inside them
+		# is not known (the month's round reads at_war on the 1st).
+		# T210: with no value yet (the hand turned on, or the military part given back, after the month's round) the
+		# war waited for the next round as well; so the values are set whatever they were. #133: to the war's shares.
+		limit = { NOT = { exists = var:bp_fin_mil_off } }
+		bp_settings_init = yes
+		set_variable = { name = bp_fin_army value = var:bp_fin_war }
+		set_variable = { name = bp_fin_navy value = var:bp_fin_navy_war }
+		set_variable = { name = bp_fin_fort value = var:bp_fin_war }
+		bp_fin_floor = { V = bp_fin_army }
+		bp_fin_floor = { V = bp_fin_navy }
+		bp_fin_floor = { V = bp_fin_fort }
+		bp_fin_unlike = { V = bp_fin_army S = bp_fin_s_army }
+		bp_fin_unlike = { V = bp_fin_navy S = bp_fin_s_navy }
+		bp_fin_unlike = { V = bp_fin_fort S = bp_fin_s_fort }
+		# An already active monthly update includes the other controls legitimately.
+		# Repeated war notifications must not turn an urgent military update into a monthly one.
+		if = {
+			limit = { OR = { NOT = { exists = var:bp_fin_show } exists = var:bp_fin_military_only } }
+			set_variable = { name = bp_fin_military_only value = 1 }
+		}
+		bp_fin_open = yes
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|fin_war_now|[GetDateString]" }
+	}
+}
+
+# Root: the player country. New values for the hidden sliders: their block opens at once, also where it rested.
+bp_fin_open = {
+	set_variable = { name = bp_fin_show value = 1 }
+	bp_drop_setting = { V = bp_fin_again }
+	bp_drop_setting = { V = bp_fin_rest }
+}
+
+# Root: the player country. What older versions kept and this one does not read: the turn of the 0.001, and the rates found when a
+# rate was last sent back (found again a month later, they made the MOD give up).
+bp_fin_drop_old = {
+	bp_drop_setting = { V = bp_fin_par }
+	bp_drop_setting = { V = bp_fin_mint_from }
+	bp_drop_setting = { V = bp_tax_f_nobles }
+	bp_drop_setting = { V = bp_tax_f_clergy }
+	bp_drop_setting = { V = bp_tax_f_burghers }
+	bp_drop_setting = { V = bp_tax_f_peasants }
+	bp_drop_setting = { V = bp_tax_f_dhimmi }
+	bp_drop_setting = { V = bp_tax_f_tribes }
+	bp_drop_setting = { V = bp_tax_f_cossacks }
+	# Never runs: it names them for the game's checker ("used but never set" in error.log).
+	if = {
+		limit = { always = no }
+		set_variable = { name = bp_fin_par value = 1 }
+		set_variable = { name = bp_fin_mint_from value = 1 }
+		set_variable = { name = bp_tax_f_nobles value = 1 }
+		set_variable = { name = bp_tax_f_clergy value = 1 }
+		set_variable = { name = bp_tax_f_burghers value = 1 }
+		set_variable = { name = bp_tax_f_peasants value = 1 }
+		set_variable = { name = bp_tax_f_dhimmi value = 1 }
+		set_variable = { name = bp_tax_f_tribes value = 1 }
+		set_variable = { name = bp_tax_f_cossacks value = 1 }
+	}
+}
+
+# Root: the player country.
+bp_fin_month = {
+	# #133: the numbers below are settings; a save from before has none until bp_settings_init (this runs before the
+	# month's other rounds that call it).
+	bp_settings_init = yes
+	set_local_variable = { name = bp_fin_lv value = var:bp_fin_peace }
+	set_local_variable = { name = bp_fin_nlv value = var:bp_fin_navy_peace }
+	set_local_variable = { name = bp_fin_why value = 0 }
+	if = {
+		limit = { at_war = yes }
+		set_local_variable = { name = bp_fin_lv value = var:bp_fin_war }
+		set_local_variable = { name = bp_fin_nlv value = var:bp_fin_navy_war }
+		set_local_variable = { name = bp_fin_why value = 2 }
+	}
+	# #95 (review 3, C #4): "Prepare for war" (bp_api_war_prep) holds the military maintenance at the war's shares before
+	# the war too: with the finances on, a value the player raised by hand went back to 0.5 within two months and there
+	# was no way to prepare short of switching the finances off (why = 3).
+	else_if = {
+		limit = { exists = var:bp_api_war_prep }
+		set_local_variable = { name = bp_fin_lv value = var:bp_fin_war }
+		set_local_variable = { name = bp_fin_nlv value = var:bp_fin_navy_war }
+		set_local_variable = { name = bp_fin_why value = 3 }
+	}
+	else_if = {
+		limit = {
+			any_neighbor_country = {
+				OR = {
+					is_rival_of = root
+					root = { is_rival_of = prev }
+				}
+			}
+		}
+		set_local_variable = { name = bp_fin_lv value = var:bp_fin_alert }
+		set_local_variable = { name = bp_fin_nlv value = var:bp_fin_navy_alert }
+		set_local_variable = { name = bp_fin_why value = 1 }
+	}
+	else_if = {
+		limit = { any_hostile_country = { is_neighbor_of_country_or_across_one_seazone = root } }
+		set_local_variable = { name = bp_fin_lv value = var:bp_fin_alert }
+		set_local_variable = { name = bp_fin_nlv value = var:bp_fin_navy_alert }
+		# #116: why = 4 tells this branch from the rival neighbour (1) in the log; the level is the same. Only the hostile
+		# countries next door or over one sea zone: the game's list also holds countries on the other side of the continent.
+		set_local_variable = { name = bp_fin_why value = 4 }
+		if = {
+			limit = { exists = var:bp_debug }
+			every_hostile_country = {
+				limit = { is_neighbor_of_country_or_across_one_seazone = root }
+				debug_log = "BP|fin_hostile|[GetDateString]|[THIS.GetCountry.GetTag]"
+			}
+		}
+	}
+	if = { limit = { NOT = { exists = var:bp_fin_tax_off } } bp_fin_taxes = yes set_variable = { name = bp_tax_auto_off value = 1 } bp_tax_check_open = yes }
+	else = { bp_fin_tax_release = yes }
+	# Review 2026-12-15 (Fable #1): a part the player turns off loses the MOD's value, so the hidden slider stops
+	# sending it and the player's own slider holds (as the other maintenance below).
+	if = { limit = { NOT = { exists = var:bp_fin_mint_off } } bp_fin_mint = yes }
+	else = { if = { limit = { exists = var:bp_mint_v } remove_variable = bp_mint_v } }
+	if = { limit = { NOT = { exists = var:bp_fin_court_off } } bp_fin_court = yes }
+	else = { if = { limit = { exists = var:bp_fin_court } remove_variable = bp_fin_court } }
+	# #93: the other maintenance sliders the game's finances automation sets (GN-43). As the game's normal branch
+	# (GN-75: cultural 0, diplomatic its own value (0.5 at load in T182), upkeep 1.0) and its saving values while
+	# tight (GN-46: cultural 0.25, diplomatic 0): bp_fin_cultural_v / _tight (defaults 0 / 0), bp_fin_diplomatic_v /
+	# _tight (0 / 0; #45 T197-T198: the game's own finances held cultural and diplomatic at 0 in Ottoman 1500, and the
+	# MOD's 0.5 diplomatic cost 1,055 a month), bp_fin_upkeep_v (1). Tight: at war is not tight here (the game's saving
+	# state is debt), so: in debt (bp_in_debt) or the treasury below the MOD's reserve. Food, colonial and
+	# exploration (the GUI finds them by their place in the list, T190): the game's normal 1.0, and while tight its
+	# saving 0.5 for colonial and exploration (GN-46; food has no saving value): bp_fin_food_v, bp_fin_colonial_v /
+	# _tight, bp_fin_exploration_v / _tight.
+	if = { limit = { NOT = { exists = var:bp_fin_cultural_v } } set_variable = { name = bp_fin_cultural_v value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_fin_cultural_tight } } set_variable = { name = bp_fin_cultural_tight value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_fin_diplomatic_v } } set_variable = { name = bp_fin_diplomatic_v value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_fin_diplomatic_tight } } set_variable = { name = bp_fin_diplomatic_tight value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_fin_upkeep_v } } set_variable = { name = bp_fin_upkeep_v value = 1 } }
+	if = { limit = { NOT = { exists = var:bp_fin_food_v } } set_variable = { name = bp_fin_food_v value = 1 } }
+	if = { limit = { NOT = { exists = var:bp_fin_colonial_v } } set_variable = { name = bp_fin_colonial_v value = 1 } }
+	if = { limit = { NOT = { exists = var:bp_fin_colonial_tight } } set_variable = { name = bp_fin_colonial_tight value = 0.5 } }
+	if = { limit = { NOT = { exists = var:bp_fin_exploration_v } } set_variable = { name = bp_fin_exploration_v value = 1 } }
+	if = { limit = { NOT = { exists = var:bp_fin_exploration_tight } } set_variable = { name = bp_fin_exploration_tight value = 0.5 } }
+	if = {
+		limit = { NOT = { exists = var:bp_fin_other_off } }
+		if = {
+			limit = {
+				OR = {
+					exists = var:bp_in_debt
+					bp_gold_below_core_reserve = yes
+				}
+			}
+			set_variable = { name = bp_fin_cultural value = var:bp_fin_cultural_tight }
+			set_variable = { name = bp_fin_diplomatic value = var:bp_fin_diplomatic_tight }
+			set_variable = { name = bp_fin_colonial value = var:bp_fin_colonial_tight }
+			set_variable = { name = bp_fin_exploration value = var:bp_fin_exploration_tight }
+		}
+		else = {
+			set_variable = { name = bp_fin_cultural value = var:bp_fin_cultural_v }
+			set_variable = { name = bp_fin_diplomatic value = var:bp_fin_diplomatic_v }
+			set_variable = { name = bp_fin_colonial value = var:bp_fin_colonial_v }
+			set_variable = { name = bp_fin_exploration value = var:bp_fin_exploration_v }
+		}
+		set_variable = { name = bp_fin_upkeep value = var:bp_fin_upkeep_v }
+		set_variable = { name = bp_fin_food value = var:bp_fin_food_v }
+	}
+	else = {
+		if = { limit = { exists = var:bp_fin_cultural } remove_variable = bp_fin_cultural }
+		if = { limit = { exists = var:bp_fin_diplomatic } remove_variable = bp_fin_diplomatic }
+		if = { limit = { exists = var:bp_fin_upkeep } remove_variable = bp_fin_upkeep }
+		if = { limit = { exists = var:bp_fin_food } remove_variable = bp_fin_food }
+		if = { limit = { exists = var:bp_fin_colonial } remove_variable = bp_fin_colonial }
+		if = { limit = { exists = var:bp_fin_exploration } remove_variable = bp_fin_exploration }
+	}
+	# #94-9, #97: food, colonial and exploration have no Is test in the GUI and are found by their place in the
+	# maintenance list (items 6, 7 and 8 of 10, T190). T206-I: a bureaucracy adds an 11th item at the end (index 10,
+	# code 1792) and items 0 to 9 stay as they were; the leader of two international organizations (France 1500) has the
+	# same 10. So the place is trusted with 10 items or more; with fewer (bp_ec_n_full, bp_econ_commit) the items before
+	# 6 may have moved and the three are left as they are. Before the first read the count is not known and the three go out, as before
+	# the guard. The guard was a test of the list's size in each item's visible (ae7ee2fb): 30 reads of the
+	# EconomyView a frame and was the source of the error.log lines of T205 to T213d (1.19 million in 14 minutes of
+	# T213d; 0.10 million in 11 minutes of T213e with this change, the finance values the same).
+	if = {
+		limit = { exists = var:bp_ec_n_full var:bp_ec_n_full < 10 }
+		if = { limit = { exists = var:bp_fin_food } remove_variable = bp_fin_food }
+		if = { limit = { exists = var:bp_fin_colonial } remove_variable = bp_fin_colonial }
+		if = { limit = { exists = var:bp_fin_exploration } remove_variable = bp_fin_exploration }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|fin_list|[GetDateString]|n=[THIS.Var('bp_ec_n_full').GetValue]|food, colonial and exploration left as they are" }
+	}
+	# #95 (review 3, C #4): the military part can be left to the player (bp_fin_mil_off), as the other parts: without
+	# the MOD's values the hidden sliders send nothing and the player's own hold.
+	if = {
+		limit = { NOT = { exists = var:bp_fin_mil_off } }
+		set_variable = { name = bp_fin_army value = local_var:bp_fin_lv }
+		set_variable = { name = bp_fin_navy value = local_var:bp_fin_nlv }
+		set_variable = { name = bp_fin_fort value = local_var:bp_fin_lv }
+	}
+	else = {
+		if = { limit = { exists = var:bp_fin_army } remove_variable = bp_fin_army }
+		if = { limit = { exists = var:bp_fin_navy } remove_variable = bp_fin_navy }
+		if = { limit = { exists = var:bp_fin_fort } remove_variable = bp_fin_fort }
+	}
+	# A slider made at 0 sends nothing (its value does not change from the start): in T198a2 court 0 reached the game
+	# only two months later, when the nudge made it 0.001. So a value of 0 is sent as 0.001.
+	if = { limit = { exists = var:bp_fin_army } bp_fin_floor = { V = bp_fin_army } }
+	if = { limit = { exists = var:bp_fin_navy } bp_fin_floor = { V = bp_fin_navy } }
+	if = { limit = { exists = var:bp_fin_fort } bp_fin_floor = { V = bp_fin_fort } }
+	if = { limit = { exists = var:bp_fin_court } bp_fin_floor = { V = bp_fin_court } }
+	if = { limit = { exists = var:bp_fin_cultural } bp_fin_floor = { V = bp_fin_cultural } }
+	if = { limit = { exists = var:bp_fin_diplomatic } bp_fin_floor = { V = bp_fin_diplomatic } }
+	if = { limit = { exists = var:bp_fin_upkeep } bp_fin_floor = { V = bp_fin_upkeep } }
+	if = { limit = { exists = var:bp_fin_food } bp_fin_floor = { V = bp_fin_food } }
+	if = { limit = { exists = var:bp_fin_colonial } bp_fin_floor = { V = bp_fin_colonial } }
+	if = { limit = { exists = var:bp_fin_exploration } bp_fin_floor = { V = bp_fin_exploration } }
+	# A slider sends its command only when its value changes, so a setting that something else moved (the AI economy path
+	# while `ai` is on, an event, the player) stayed moved while the MOD's value did not change (T76, T79: court
+	# 0.25 -> 0.3 -> 0.35 after an event_watch clear, the MOD logging 0.25 for months). So a value that is the last one
+	# the slider sent goes out 0.001 away from it (bp_fin_unlike): a value that stays is sent anew every month.
+	# After the naval floor, which sets the navy's value once more. Without the floor the navy's own value is the base.
+	bp_fin_drop_old = yes
+	bp_fin_record_naval_floor = yes
+	if = { limit = { exists = var:bp_fin_navy } set_local_variable = { name = bp_fin_nv value = var:bp_fin_navy } }
+	bp_fin_unlike = { V = bp_fin_army S = bp_fin_s_army }
+	bp_fin_unlike = { V = bp_fin_navy S = bp_fin_s_navy }
+	bp_fin_unlike = { V = bp_fin_fort S = bp_fin_s_fort }
+	bp_fin_unlike = { V = bp_fin_court S = bp_fin_s_court }
+	bp_fin_unlike = { V = bp_fin_cultural S = bp_fin_s_cultural }
+	bp_fin_unlike = { V = bp_fin_diplomatic S = bp_fin_s_diplomatic }
+	bp_fin_unlike = { V = bp_fin_upkeep S = bp_fin_s_upkeep }
+	bp_fin_unlike = { V = bp_fin_food S = bp_fin_s_food }
+	bp_fin_unlike = { V = bp_fin_colonial S = bp_fin_s_colonial }
+	bp_fin_unlike = { V = bp_fin_exploration S = bp_fin_s_exploration }
+	if = {
+		limit = { exists = var:bp_fin_navy exists = var:bp_nv_base_pay var:bp_nv_base_pay = local_var:bp_fin_nv }
+		set_variable = { name = bp_nv_base_pay value = var:bp_fin_navy days = 40 }
+	}
+	# Shown until the game has the values (bp_fin_done): a slider calls onvaluechanged when its value changes, and
+	# OnChanged sends a command only when it differs from the setting.
+	bp_drop_setting = { V = bp_fin_military_only }
+	bp_fin_open = yes
+	if = {
+		limit = { exists = var:bp_debug exists = var:bp_fin_army }
+		set_variable = { name = bp_fin_lwhy value = local_var:bp_fin_why }
+		debug_log = "BP|fin|[GetDateString]|why=[THIS.Var('bp_fin_lwhy').GetValue]|army=[THIS.Var('bp_fin_army').GetValue]|navy=[THIS.Var('bp_fin_navy').GetValue]|fort=[THIS.Var('bp_fin_fort').GetValue]"
+		remove_variable = bp_fin_lwhy
+	}
+	# Outside the block above: the military part may be off (bp_fin_mil_off) while the other maintenance is set.
+	if = { limit = { exists = var:bp_debug exists = var:bp_fin_upkeep } debug_log = "BP|fin_other|[GetDateString]|cultural=[THIS.Var('bp_fin_cultural').GetValue]|diplomatic=[THIS.Var('bp_fin_diplomatic').GetValue]|upkeep=[THIS.Var('bp_fin_upkeep').GetValue]|food=[THIS.Var('bp_fin_food').GetValue]|colonial=[THIS.Var('bp_fin_colonial').GetValue]|exploration=[THIS.Var('bp_fin_exploration').GetValue]" }
+}
+
+# Root: the player country. Estate taxes (#93: all seven taxed estates; the crown has no tax per pop) (only estates whose max tax is above 0: the rate cannot move otherwise;
+# has_estate is a character trigger, T68b), as the game's own rule (GN-39, GN-40) moves each estate's
+# satisfaction to a target: the MOD's target is bp_fin_tax_target (default 0.5, the game's normal), and
+# bp_fin_tax_tight (default 0.4, the game's saving) while the treasury is below the MOD's reserve (#101: at war only
+# with the test switch bp_fin_tax_war_on), and
+# bp_fin_tax_debt (default 0, the game's heavy debt) while in debt.
+# The game sets the rate whose settling point is the target. The estate's target_satisfaction (estate scope)
+# is that settling point at the current rate (T69: estate_satisfaction(<type>) as a value fails), so the MOD
+# steps the rate by bp_fin_tax_step (default 0.05) each month toward the game's wanted settling point (see
+# bp_fin_tax_step, #100), within 0 and the full max tax (rates as shares of the max; see bp_fin_tax_step). A rate
+# that does not move hides its slider.
+# bp_fin_tax_seat. Scope: estate. local_var:bp_tx_seat 1: a seat of the cabinet lifts it over the line of the levies (bp_rule_levy_line), so
+# its tax does not go up before it is there and take back what the seat adds (#326). Not while the target is below the line.
+bp_fin_tax_seat = {
+	set_local_variable = { name = bp_tx_seat value = 0 }
+	if = {
+		limit = { satisfaction < bp_rule_levy_line local_var:bp_tx_t >= bp_rule_levy_line }
+		save_scope_as = bp_tx_estate
+		owner = {
+			if = {
+				limit = {
+					any_cabinet = {
+						has_cabinet_action = yes
+						OR = { cabinet_action = cabinet_action:appease_estate cabinet_action = cabinet_action:tyranny_of_the_capital_action }
+						interaction_target:target ?= { this = scope:bp_tx_estate }
+					}
+				}
+				set_local_variable = { name = bp_tx_seat value = 1 }
+			}
+		}
+	}
+}
+bp_fin_taxes = {
+	if = { limit = { NOT = { exists = var:bp_fin_tax_step } } set_variable = { name = bp_fin_tax_step value = 0.05 } }
+	set_local_variable = { name = bp_tx_t value = var:bp_fin_tax_target }
+	# #101 (T247-T252, 2026-12-17): at war the target was 0.4 too; the game saves (0.4) only on a falling balance (GN-41)
+	# and kept 0.5 through the Ottoman war (T248). Off: with it the nobles, the clergy and the tribes ended 0.01-0.09
+	# less satisfied (T247 against T249, T251 against T252) for about 2.6% more estate tax. The test switch
+	# bp_fin_tax_war_on (tests/run/bp_x101_war_on.txt) turns it back on.
+	if = {
+		limit = {
+			OR = {
+				AND = { exists = var:bp_fin_tax_war_on at_war = yes }
+				bp_gold_below_core_reserve = yes
+			}
+		}
+		set_local_variable = { name = bp_tx_t value = var:bp_fin_tax_tight }
+	}
+	# Heavy debt, as the game's heavy-debt state (GN-40): target bp_fin_tax_debt (default 0, the full max tax).
+	# Review 2026-12-15 (3 C #2): bp_in_debt (any loan and a deficit month) is the building rule's mark and changed
+	# with the debt-build setting; it put every estate at its max tax for a light war loan. The game's heavy-debt
+	# state is the debt above 10 x the tax base (GN-41); the MOD uses the same line, and a lighter debt saves (0.4).
+	set_local_variable = { name = bp_tx_debt value = { value = foreign_debt add = debt_to_estates add = current_bonds } }
+	if = {
+		limit = { local_var:bp_tx_debt > 0 local_var:bp_tx_debt < { value = country_tax_base multiply = 10 } }
+		set_local_variable = { name = bp_tx_t value = var:bp_fin_tax_tight }
+	}
+	if = {
+		limit = { local_var:bp_tx_debt >= { value = country_tax_base multiply = 10 } local_var:bp_tx_debt > 0 }
+		if = { limit = { NOT = { exists = var:bp_fin_tax_debt } } set_variable = { name = bp_fin_tax_debt value = 0 } }
+		set_local_variable = { name = bp_tx_t value = var:bp_fin_tax_debt }
+	}
+	set_variable = { name = bp_tx_lt value = local_var:bp_tx_t }
+	# The cabinet asks for it (bp_cab_taxes_mend).
+	set_variable = { name = bp_cab_tax_goal value = local_var:bp_tx_t }
+	# #93: an estate shows a max tax in a country without it (T184), so also some taxable income.
+	if = {
+		limit = {
+			"estate_max_tax(estate_type:nobles_estate)" > 0
+			"estate(estate_type:nobles_estate)" = { estate_taxable_income > 0 }
+		}
+		set_local_variable = { name = bp_tx_max value = "estate_max_tax(estate_type:nobles_estate)" }
+		"estate(estate_type:nobles_estate)" = {
+			set_local_variable = { name = bp_tx_r value = estate_tax_rate }
+			set_local_variable = { name = bp_tx_s value = target_satisfaction }
+			set_local_variable = { name = bp_tx_c value = satisfaction }
+			bp_fin_tax_seat = yes
+		}
+		bp_fin_tax_recall = { L = bp_tax_l_nobles MIN = nobles_estate_min_tax }
+		bp_fin_tax_step = yes
+		bp_fin_tax_keep = { L = bp_tax_l_nobles }
+		bp_fin_tax_put = { V = bp_tax_nobles S = bp_tax_s_nobles }
+		if = {
+			limit = { exists = var:bp_debug }
+			set_variable = { name = bp_tx_ls value = local_var:bp_tx_s }
+			set_variable = { name = bp_tx_lr value = local_var:bp_tx_r }
+			set_variable = { name = bp_tx_ln value = local_var:bp_tx_new }
+			debug_log = "BP|fin_tax|[GetDateString]|nobles|settle=[THIS.Var('bp_tx_ls').GetValue]|target=[THIS.Var('bp_tx_lt').GetValue]|rate=[THIS.Var('bp_tx_lr').GetValue]|new=[THIS.Var('bp_tx_ln').GetValue]"
+			remove_variable = bp_tx_ls
+			remove_variable = bp_tx_lr
+			remove_variable = bp_tx_ln
+		}
+	}
+	else = { bp_fin_tax_forget = { V = bp_tax_nobles L = bp_tax_l_nobles } }
+	if = {
+		limit = {
+			"estate_max_tax(estate_type:clergy_estate)" > 0
+			"estate(estate_type:clergy_estate)" = { estate_taxable_income > 0 }
+		}
+		set_local_variable = { name = bp_tx_max value = "estate_max_tax(estate_type:clergy_estate)" }
+		"estate(estate_type:clergy_estate)" = {
+			set_local_variable = { name = bp_tx_r value = estate_tax_rate }
+			set_local_variable = { name = bp_tx_s value = target_satisfaction }
+			set_local_variable = { name = bp_tx_c value = satisfaction }
+			bp_fin_tax_seat = yes
+		}
+		bp_fin_tax_recall = { L = bp_tax_l_clergy MIN = clergy_estate_min_tax }
+		bp_fin_tax_step = yes
+		bp_fin_tax_keep = { L = bp_tax_l_clergy }
+		bp_fin_tax_put = { V = bp_tax_clergy S = bp_tax_s_clergy }
+		if = {
+			limit = { exists = var:bp_debug }
+			set_variable = { name = bp_tx_ls value = local_var:bp_tx_s }
+			set_variable = { name = bp_tx_lr value = local_var:bp_tx_r }
+			set_variable = { name = bp_tx_ln value = local_var:bp_tx_new }
+			debug_log = "BP|fin_tax|[GetDateString]|clergy|settle=[THIS.Var('bp_tx_ls').GetValue]|target=[THIS.Var('bp_tx_lt').GetValue]|rate=[THIS.Var('bp_tx_lr').GetValue]|new=[THIS.Var('bp_tx_ln').GetValue]"
+			remove_variable = bp_tx_ls
+			remove_variable = bp_tx_lr
+			remove_variable = bp_tx_ln
+		}
+	}
+	else = { bp_fin_tax_forget = { V = bp_tax_clergy L = bp_tax_l_clergy } }
+	if = {
+		limit = {
+			"estate_max_tax(estate_type:burghers_estate)" > 0
+			"estate(estate_type:burghers_estate)" = { estate_taxable_income > 0 }
+		}
+		set_local_variable = { name = bp_tx_max value = "estate_max_tax(estate_type:burghers_estate)" }
+		"estate(estate_type:burghers_estate)" = {
+			set_local_variable = { name = bp_tx_r value = estate_tax_rate }
+			set_local_variable = { name = bp_tx_s value = target_satisfaction }
+			set_local_variable = { name = bp_tx_c value = satisfaction }
+			bp_fin_tax_seat = yes
+		}
+		bp_fin_tax_recall = { L = bp_tax_l_burghers MIN = burghers_estate_min_tax }
+		bp_fin_tax_step = yes
+		bp_fin_tax_keep = { L = bp_tax_l_burghers }
+		bp_fin_tax_put = { V = bp_tax_burghers S = bp_tax_s_burghers }
+		if = {
+			limit = { exists = var:bp_debug }
+			set_variable = { name = bp_tx_ls value = local_var:bp_tx_s }
+			set_variable = { name = bp_tx_lr value = local_var:bp_tx_r }
+			set_variable = { name = bp_tx_ln value = local_var:bp_tx_new }
+			debug_log = "BP|fin_tax|[GetDateString]|burghers|settle=[THIS.Var('bp_tx_ls').GetValue]|target=[THIS.Var('bp_tx_lt').GetValue]|rate=[THIS.Var('bp_tx_lr').GetValue]|new=[THIS.Var('bp_tx_ln').GetValue]"
+			remove_variable = bp_tx_ls
+			remove_variable = bp_tx_lr
+			remove_variable = bp_tx_ln
+		}
+	}
+	else = { bp_fin_tax_forget = { V = bp_tax_burghers L = bp_tax_l_burghers } }
+	if = {
+		limit = {
+			"estate_max_tax(estate_type:peasants_estate)" > 0
+			"estate(estate_type:peasants_estate)" = { estate_taxable_income > 0 }
+		}
+		set_local_variable = { name = bp_tx_max value = "estate_max_tax(estate_type:peasants_estate)" }
+		"estate(estate_type:peasants_estate)" = {
+			set_local_variable = { name = bp_tx_r value = estate_tax_rate }
+			set_local_variable = { name = bp_tx_s value = target_satisfaction }
+			set_local_variable = { name = bp_tx_c value = satisfaction }
+			bp_fin_tax_seat = yes
+		}
+		bp_fin_tax_recall = { L = bp_tax_l_peasants MIN = peasants_estate_min_tax }
+		bp_fin_tax_step = yes
+		bp_fin_tax_keep = { L = bp_tax_l_peasants }
+		bp_fin_tax_put = { V = bp_tax_peasants S = bp_tax_s_peasants }
+		if = {
+			limit = { exists = var:bp_debug }
+			set_variable = { name = bp_tx_ls value = local_var:bp_tx_s }
+			set_variable = { name = bp_tx_lr value = local_var:bp_tx_r }
+			set_variable = { name = bp_tx_ln value = local_var:bp_tx_new }
+			debug_log = "BP|fin_tax|[GetDateString]|peasants|settle=[THIS.Var('bp_tx_ls').GetValue]|target=[THIS.Var('bp_tx_lt').GetValue]|rate=[THIS.Var('bp_tx_lr').GetValue]|new=[THIS.Var('bp_tx_ln').GetValue]"
+			remove_variable = bp_tx_ls
+			remove_variable = bp_tx_lr
+			remove_variable = bp_tx_ln
+		}
+	}
+	else = { bp_fin_tax_forget = { V = bp_tax_peasants L = bp_tax_l_peasants } }
+	if = {
+		limit = {
+			"estate_max_tax(estate_type:dhimmi_estate)" > 0
+			"estate(estate_type:dhimmi_estate)" = { estate_taxable_income > 0 }
+		}
+		set_local_variable = { name = bp_tx_max value = "estate_max_tax(estate_type:dhimmi_estate)" }
+		"estate(estate_type:dhimmi_estate)" = {
+			set_local_variable = { name = bp_tx_r value = estate_tax_rate }
+			set_local_variable = { name = bp_tx_s value = target_satisfaction }
+			set_local_variable = { name = bp_tx_c value = satisfaction }
+			bp_fin_tax_seat = yes
+		}
+		bp_fin_tax_recall = { L = bp_tax_l_dhimmi MIN = dhimmi_estate_min_tax }
+		bp_fin_tax_step = yes
+		bp_fin_tax_keep = { L = bp_tax_l_dhimmi }
+		bp_fin_tax_put = { V = bp_tax_dhimmi S = bp_tax_s_dhimmi }
+		if = {
+			limit = { exists = var:bp_debug }
+			set_variable = { name = bp_tx_ls value = local_var:bp_tx_s }
+			set_variable = { name = bp_tx_lr value = local_var:bp_tx_r }
+			set_variable = { name = bp_tx_ln value = local_var:bp_tx_new }
+			debug_log = "BP|fin_tax|[GetDateString]|dhimmi|settle=[THIS.Var('bp_tx_ls').GetValue]|target=[THIS.Var('bp_tx_lt').GetValue]|rate=[THIS.Var('bp_tx_lr').GetValue]|new=[THIS.Var('bp_tx_ln').GetValue]"
+			remove_variable = bp_tx_ls
+			remove_variable = bp_tx_lr
+			remove_variable = bp_tx_ln
+		}
+	}
+	else = { bp_fin_tax_forget = { V = bp_tax_dhimmi L = bp_tax_l_dhimmi } }
+	if = {
+		limit = {
+			"estate_max_tax(estate_type:tribes_estate)" > 0
+			"estate(estate_type:tribes_estate)" = { estate_taxable_income > 0 }
+		}
+		set_local_variable = { name = bp_tx_max value = "estate_max_tax(estate_type:tribes_estate)" }
+		"estate(estate_type:tribes_estate)" = {
+			set_local_variable = { name = bp_tx_r value = estate_tax_rate }
+			set_local_variable = { name = bp_tx_s value = target_satisfaction }
+			set_local_variable = { name = bp_tx_c value = satisfaction }
+			bp_fin_tax_seat = yes
+		}
+		bp_fin_tax_recall = { L = bp_tax_l_tribes MIN = tribes_estate_min_tax }
+		bp_fin_tax_step = yes
+		bp_fin_tax_keep = { L = bp_tax_l_tribes }
+		bp_fin_tax_put = { V = bp_tax_tribes S = bp_tax_s_tribes }
+		if = {
+			limit = { exists = var:bp_debug }
+			set_variable = { name = bp_tx_ls value = local_var:bp_tx_s }
+			set_variable = { name = bp_tx_lr value = local_var:bp_tx_r }
+			set_variable = { name = bp_tx_ln value = local_var:bp_tx_new }
+			debug_log = "BP|fin_tax|[GetDateString]|tribes|settle=[THIS.Var('bp_tx_ls').GetValue]|target=[THIS.Var('bp_tx_lt').GetValue]|rate=[THIS.Var('bp_tx_lr').GetValue]|new=[THIS.Var('bp_tx_ln').GetValue]"
+			remove_variable = bp_tx_ls
+			remove_variable = bp_tx_lr
+			remove_variable = bp_tx_ln
+		}
+	}
+	else = { bp_fin_tax_forget = { V = bp_tax_tribes L = bp_tax_l_tribes } }
+	if = {
+		limit = {
+			"estate_max_tax(estate_type:cossacks_estate)" > 0
+			"estate(estate_type:cossacks_estate)" = { estate_taxable_income > 0 }
+		}
+		set_local_variable = { name = bp_tx_max value = "estate_max_tax(estate_type:cossacks_estate)" }
+		"estate(estate_type:cossacks_estate)" = {
+			set_local_variable = { name = bp_tx_r value = estate_tax_rate }
+			set_local_variable = { name = bp_tx_s value = target_satisfaction }
+			set_local_variable = { name = bp_tx_c value = satisfaction }
+			bp_fin_tax_seat = yes
+		}
+		bp_fin_tax_recall = { L = bp_tax_l_cossacks MIN = cossacks_estate_min_tax }
+		bp_fin_tax_step = yes
+		bp_fin_tax_keep = { L = bp_tax_l_cossacks }
+		bp_fin_tax_put = { V = bp_tax_cossacks S = bp_tax_s_cossacks }
+		if = {
+			limit = { exists = var:bp_debug }
+			set_variable = { name = bp_tx_ls value = local_var:bp_tx_s }
+			set_variable = { name = bp_tx_lr value = local_var:bp_tx_r }
+			set_variable = { name = bp_tx_ln value = local_var:bp_tx_new }
+			debug_log = "BP|fin_tax|[GetDateString]|cossacks|settle=[THIS.Var('bp_tx_ls').GetValue]|target=[THIS.Var('bp_tx_lt').GetValue]|rate=[THIS.Var('bp_tx_lr').GetValue]|new=[THIS.Var('bp_tx_ln').GetValue]"
+			remove_variable = bp_tx_ls
+			remove_variable = bp_tx_lr
+			remove_variable = bp_tx_ln
+		}
+	}
+	else = { bp_fin_tax_forget = { V = bp_tax_cossacks L = bp_tax_l_cossacks } }
+	remove_variable = bp_tx_lt
+}
+
+# Root: the player country. The rate the MOD last set ($L$), as a tax like bp_tax_<estate>: one that is another now goes back there at
+# once instead of a step a month (bp_fin_tax_step), whether somebody moved it or the game did not take it, every month until it is there.
+# Before bp_fin_tax_step: as a share of the max tax (at most 1), -1 without one. bp_tx_lo and bp_tx_fl: the least the game takes
+# (its minimum tax, modifier $MIN$; bp_cab_tax_lowest reads it the same way), as a tax and as a share. Never below 0.001: a slider made at 0
+# sends nothing. An estate whose max tax is 0.001 or less is never stepped down (floor 1).
+bp_fin_tax_recall = {
+	set_local_variable = { name = bp_tx_lo value = { value = modifier:global_estate_min_tax add = modifier:$MIN$ min = 0.001 max = local_var:bp_tx_max } }
+	set_local_variable = { name = bp_tx_fl value = 1 }
+	if = {
+		limit = { local_var:bp_tx_max > 0.001 }
+		set_local_variable = { name = bp_tx_fl value = { value = local_var:bp_tx_lo divide = local_var:bp_tx_max } }
+	}
+	set_local_variable = { name = bp_tx_l value = -1 }
+	if = {
+		limit = { exists = var:$L$ }
+		set_local_variable = { name = bp_tx_l value = { value = var:$L$ divide = local_var:bp_tx_max min = local_var:bp_tx_fl max = 1 } }
+	}
+}
+# After it.
+bp_fin_tax_keep = {
+	if = {
+		limit = {
+			local_var:bp_tx_back = 0
+			OR = {
+				local_var:bp_tx_move = 1
+				local_var:bp_tx_new > { value = local_var:bp_tx_l add = 0.02 }
+				local_var:bp_tx_new < { value = local_var:bp_tx_l subtract = 0.02 }
+			}
+		}
+		set_variable = { name = $L$ value = { value = local_var:bp_tx_new multiply = local_var:bp_tx_max } }
+	}
+}
+# The tax for the hidden slider ($V$), 0.001 away from the last one it sent ($S$, bp_fin_look_at): down, because the maximum
+# caps it from above; up near the lowest one. bp_tax_l_<estate> keeps the rate itself. Not at the full maximum already
+# there: a rate can read a little below 1 for ever.
+bp_fin_tax_put = {
+	if = {
+		limit = { local_var:bp_tx_move = 1 }
+		set_variable = { name = $V$ value = { value = local_var:bp_tx_new multiply = local_var:bp_tx_max } }
+		if = {
+			limit = { NAND = { local_var:bp_tx_new = 1 local_var:bp_tx_r > 0.995 } }
+			bp_fin_unlike_down = { V = $V$ S = $S$ LO = local_var:bp_tx_lo }
+		}
+	}
+	else = { bp_drop_setting = { V = $V$ } }
+}
+# $S$ stays: the slider keeps its value for as long as the game runs, also while the MOD sets no taxes.
+bp_fin_tax_forget = {
+	bp_drop_setting = { V = $V$ }
+	bp_drop_setting = { V = $L$ }
+}
+
+# Inside bp_fin_taxes: local bp_tx_s (settling satisfaction at the current rate), bp_tx_r (rate), bp_tx_t (target) -> bp_tx_new,
+# bp_tx_move 1 when the rate should change. bp_tx_r and bp_tx_new are shares of the estate's max tax: estate_tax_rate
+# is 1 when the estate pays the full max tax, even when that max is below 100% (script docs; T73: nobles 23.48% of a
+# 27.33% max read 0.8589). The economy screen's slider takes the tax itself, so the caller passes
+# bp_tx_new x estate_max_tax (bp_tx_max) to bp_tax_<estate> (T73: 0.95 passed as is was capped at the max).
+bp_fin_tax_step = {
+	set_local_variable = { name = bp_tx_new value = local_var:bp_tx_r }
+	set_local_variable = { name = bp_tx_move value = 0 }
+	# #100, #101 (T247-T249, 2026-12-17): the game's rule (GN-39, checked on T248's 78 estate rows): it looks at the
+	# estate's current satisfaction s (bp_tx_c), not at the settling point. s at the target T or above by 0.02: the full
+	# max tax. s within 0.02 of T: the rate whose settling point is T. s below T by 0.02 or more: the rate whose
+	# settling point is s + 0.02 (T248: the nobles at s 0.445-0.477 settled at s + 0.017-0.018 with 0.95-0.98 of the
+	# max, the clergy and tribes at s 0.50 settled at 0.502). The MOD cannot set the settling point itself, so it steps
+	# the rate toward the wanted point bp_tx_d: up while the settling point is above it by 0.005, down while below it
+	# by 0.01 (a step of 0.05 moves the settling point by about 0.011, T247). The older rule (settling point against T
+	# with a band of 0.03, then 0.02 in e1ae7f2d) kept the nobles at 0.77-0.90 of the max (T247, T249).
+	set_local_variable = { name = bp_tx_d value = local_var:bp_tx_t }
+	if = {
+		limit = { local_var:bp_tx_c < { value = local_var:bp_tx_t subtract = 0.02 } }
+		set_local_variable = { name = bp_tx_d value = { value = local_var:bp_tx_c add = 0.02 } }
+	}
+	# T250: with 0.05 the clergy and the tribes moved their settling point by 0.023-0.025 and went up and down around
+	# the wanted point (the nobles by 0.011-0.017). Within 0.015 of it the step is 0.01 (a replay of T250's rows: no
+	# swing for the three, and the nobles reach 0.95 as fast as with 0.05; within 0.03 they climbed 0.01 a month).
+	set_local_variable = { name = bp_tx_st value = var:bp_fin_tax_step }
+	if = {
+		limit = {
+			local_var:bp_tx_s < { value = local_var:bp_tx_d add = 0.015 }
+			local_var:bp_tx_s > { value = local_var:bp_tx_d subtract = 0.015 }
+			local_var:bp_tx_st > 0.01
+		}
+		set_local_variable = { name = bp_tx_st value = 0.01 }
+	}
+	set_local_variable = { name = bp_tx_back value = 0 }
+	if = {
+		limit = { local_var:bp_tx_seat = 0 local_var:bp_tx_c >= { value = local_var:bp_tx_t add = 0.02 } local_var:bp_tx_r < 1 }
+		set_local_variable = { name = bp_tx_new value = 1 }
+		set_local_variable = { name = bp_tx_move value = 1 }
+	}
+	# Not the rate the MOD last set (by more than the smallest step): back there first, the step comes the next month, as bp_tx_s
+	# belongs to the rate of now. But never against the rule below: where that goes up from the rate of now, not down to the last one, and
+	# the other way round; the rule then goes on from the rate as it is. Not where the full max tax is wanted and there.
+	else_if = {
+		limit = {
+			local_var:bp_tx_l >= 0
+			OR = { local_var:bp_tx_seat = 1 local_var:bp_tx_c < { value = local_var:bp_tx_t add = 0.02 } }
+			OR = {
+				AND = {
+					local_var:bp_tx_r > { value = local_var:bp_tx_l add = 0.02 }
+					OR = { local_var:bp_tx_seat = 1 local_var:bp_tx_s <= { value = local_var:bp_tx_d add = 0.005 } }
+				}
+				AND = {
+					local_var:bp_tx_r < { value = local_var:bp_tx_l subtract = 0.02 }
+					local_var:bp_tx_s >= { value = local_var:bp_tx_d subtract = 0.01 }
+				}
+			}
+		}
+		set_local_variable = { name = bp_tx_new value = local_var:bp_tx_l }
+		set_local_variable = { name = bp_tx_move value = 1 }
+		set_local_variable = { name = bp_tx_back value = 1 }
+	}
+	else_if = {
+		limit = {
+			local_var:bp_tx_c < { value = local_var:bp_tx_t add = 0.02 }
+			local_var:bp_tx_s > { value = local_var:bp_tx_d add = 0.005 }
+			local_var:bp_tx_r < 1
+			local_var:bp_tx_seat = 0
+		}
+		set_local_variable = { name = bp_tx_new value = { value = local_var:bp_tx_r add = local_var:bp_tx_st } }
+		if = { limit = { local_var:bp_tx_new > 1 } set_local_variable = { name = bp_tx_new value = 1 } }
+		set_local_variable = { name = bp_tx_move value = 1 }
+	}
+	else_if = {
+		# #95 (review 3, C #11): down to the least the game takes (bp_tx_fl), not to 0: a slider made at 0
+		# sends nothing (as bp_fin_floor, which floors the value sent), so the last step down never reached the game.
+		limit = {
+			local_var:bp_tx_c < { value = local_var:bp_tx_t add = 0.02 }
+			local_var:bp_tx_s < { value = local_var:bp_tx_d subtract = 0.01 }
+			local_var:bp_tx_r > { value = local_var:bp_tx_fl multiply = 0.5 max = 0.005 add = local_var:bp_tx_fl }
+		}
+		set_local_variable = { name = bp_tx_new value = { value = local_var:bp_tx_r subtract = local_var:bp_tx_st } }
+		if = { limit = { local_var:bp_tx_new < local_var:bp_tx_fl } set_local_variable = { name = bp_tx_new value = local_var:bp_tx_fl } }
+		set_local_variable = { name = bp_tx_move value = 1 }
+	}
+}
+
+# Root: the player country. Coin minting, as the game's own rule (GN-88): the highest rate whose monthly
+# minting inflation stays within bp_fin_mint_room (a setting of the window, in % a month; default 0, the game's). Steps of 0.01 a month:
+# down while monthly_minting_inflation is above the room, up while it is not. From a rate far too high down at once by what the inflation above
+# the room takes: 0.005 a month for a rate of 1 (GN-88, bp_rule_mint_inflation; in game 0.98: 0.0035, 0.28: 0.00001), less where the coin
+# goods run short, so that never goes below the rate looked for; by steps it was 70 months. Not below bp_fin_mint_ok, which is one step under
+# the rate of now when inflation comes from elsewhere: then it stays a step a month.
+# bp_fin_mint_last is the rate the MOD last set. Another one now by more than a step, whether somebody moved it or the game did not take
+# the last one, goes back there at once, every month until it is there: down while minting brings too much inflation, up while
+# it does not. Never against the rule: where the rate of now has to go down, not up to the last one, and the other way round.
+# bp_fin_mint_ok is the highest rate found within the room. Up goes at most a step above it: on the way down from a rate far too high the
+# last one set is still too high, and a rate put lower meanwhile would go all the way up again. Found with another room (bp_fin_mint_ok_room), it says nothing.
+bp_fin_mint = {
+	# The game's auto minting (country variable auto_coin_minting 1, its own scripted GUI's toggle) writes the
+	# rate itself each month (GN-87; T68b: the hidden slider left France's 0.471 as it was). The MOD turns it
+	# off while it mints and remembers that it did (bp_fin_mint_release gives it back).
+	if = {
+		limit = { exists = var:auto_coin_minting var:auto_coin_minting > 0 }
+		set_variable = { name = auto_coin_minting value = 0 }
+		set_variable = { name = bp_eng_was_mint value = 1 }
+		debug_log = "BP|engine_off|[GetDateString]| system auto_coin_minting "
+	}
+	set_local_variable = { name = bp_mi_v value = slider_minting_value }
+	set_local_variable = { name = bp_mi_new value = local_var:bp_mi_v }
+	set_local_variable = { name = bp_mi_back value = 0 }
+	set_local_variable = { name = bp_mi_room value = { value = var:bp_fin_mint_room divide = 100 } }
+	if = {
+		limit = { NAND = { exists = var:bp_fin_mint_ok_room var:bp_fin_mint_ok_room = var:bp_fin_mint_room } }
+		bp_drop_setting = { V = bp_fin_mint_ok }
+		set_variable = { name = bp_fin_mint_ok_room value = var:bp_fin_mint_room }
+	}
+	if = {
+		limit = { monthly_minting_inflation <= local_var:bp_mi_room }
+		if = {
+			limit = { NAND = { exists = var:bp_fin_mint_ok var:bp_fin_mint_ok >= local_var:bp_mi_v } }
+			set_variable = { name = bp_fin_mint_ok value = local_var:bp_mi_v }
+		}
+	}
+	else_if = {
+		limit = { exists = var:bp_fin_mint_ok var:bp_fin_mint_ok > { value = local_var:bp_mi_v subtract = 0.01 } }
+		set_variable = { name = bp_fin_mint_ok value = { value = local_var:bp_mi_v subtract = 0.01 min = 0 } }
+	}
+	# Up by 0.01 a month while minting adds no more inflation than bp_fin_mint_room (T69: France at 0.471 had
+	# 0 minting inflation, so a rule that only rose below room - 0.0005 never rose with room 0). A step down
+	# holds the rate for a year so the rate does not swing around the edge every month, unless the room is another one
+	# since (the hold's value).
+	if = {
+		limit = {
+			exists = var:bp_fin_mint_last
+			OR = {
+				AND = {
+					local_var:bp_mi_v > { value = var:bp_fin_mint_last add = 0.015 }
+					monthly_minting_inflation > local_var:bp_mi_room
+				}
+				AND = {
+					local_var:bp_mi_v < { value = var:bp_fin_mint_last subtract = 0.015 }
+					monthly_minting_inflation <= local_var:bp_mi_room
+				}
+			}
+		}
+		set_local_variable = { name = bp_mi_back value = 1 }
+		set_local_variable = { name = bp_mi_new value = var:bp_fin_mint_last }
+		if = {
+			limit = { local_var:bp_mi_new > local_var:bp_mi_v local_var:bp_mi_new > { value = var:bp_fin_mint_ok add = 0.01 } }
+			set_local_variable = { name = bp_mi_new value = { value = var:bp_fin_mint_ok add = 0.01 } }
+		}
+	}
+	else_if = {
+		# #95 (review 3, C #11): down to 0.001, not 0 (a slider made at 0 sends nothing).
+		limit = { monthly_minting_inflation > local_var:bp_mi_room local_var:bp_mi_v > 0.0015 }
+		set_local_variable = { name = bp_mi_dn value = { value = monthly_minting_inflation subtract = local_var:bp_mi_room divide = bp_rule_mint_inflation min = 0.01 } }
+		set_local_variable = { name = bp_mi_new value = { value = local_var:bp_mi_v subtract = local_var:bp_mi_dn } }
+		if = {
+			limit = { exists = var:bp_fin_mint_ok local_var:bp_mi_new < var:bp_fin_mint_ok }
+			set_local_variable = { name = bp_mi_new value = var:bp_fin_mint_ok }
+		}
+		if = { limit = { local_var:bp_mi_new < 0.001 } set_local_variable = { name = bp_mi_new value = 0.001 } }
+		set_variable = { name = bp_fin_mint_hold value = var:bp_fin_mint_room days = 365 }
+	}
+	else_if = {
+		limit = {
+			NAND = { exists = var:bp_fin_mint_hold var:bp_fin_mint_hold = var:bp_fin_mint_room }
+			monthly_minting_inflation <= local_var:bp_mi_room
+			local_var:bp_mi_v < 1
+		}
+		set_local_variable = { name = bp_mi_new value = { value = local_var:bp_mi_v add = 0.01 } }
+		if = { limit = { local_var:bp_mi_new > 1 } set_local_variable = { name = bp_mi_new value = 1 } }
+	}
+	if = {
+		limit = { NOT = { local_var:bp_mi_new = local_var:bp_mi_v } }
+		set_variable = { name = bp_mint_v value = local_var:bp_mi_new }
+		# bp_fin_mint_last below keeps the rate itself; 0.001 is far inside its 0.015.
+		bp_fin_unlike_down = { V = bp_mint_v S = bp_mint_sent LO = 0.001 }
+	}
+	else_if = { limit = { exists = var:bp_mint_v } remove_variable = bp_mint_v }
+	if = {
+		limit = { local_var:bp_mi_back = 0 }
+		set_variable = { name = bp_fin_mint_last value = local_var:bp_mi_new }
+	}
+	if = {
+		limit = { exists = var:bp_debug }
+		set_variable = { name = bp_mi_lv value = local_var:bp_mi_v }
+		set_variable = { name = bp_mi_ln value = local_var:bp_mi_new }
+		set_variable = { name = bp_mi_li value = monthly_minting_inflation }
+		debug_log = "BP|fin_mint|[GetDateString]|rate=[THIS.Var('bp_mi_lv').GetValue]|new=[THIS.Var('bp_mi_ln').GetValue]|minting_inflation=[THIS.Var('bp_mi_li').GetValue]"
+		remove_variable = bp_mi_lv
+		remove_variable = bp_mi_ln
+		remove_variable = bp_mi_li
+	}
+}
+
+# Root: the player country. #73-36: the MOD stops setting taxes; the hidden window gives each estate's auto tax rate
+# back where it turned it off (bp_eng_was_tax_*).
+bp_fin_tax_release = {
+	if = { limit = { exists = var:bp_tax_auto_off } remove_variable = bp_tax_auto_off }
+	bp_fin_tax_forget = { V = bp_tax_nobles L = bp_tax_l_nobles }
+	bp_fin_tax_forget = { V = bp_tax_clergy L = bp_tax_l_clergy }
+	bp_fin_tax_forget = { V = bp_tax_burghers L = bp_tax_l_burghers }
+	bp_fin_tax_forget = { V = bp_tax_peasants L = bp_tax_l_peasants }
+	bp_fin_tax_forget = { V = bp_tax_dhimmi L = bp_tax_l_dhimmi }
+	bp_fin_tax_forget = { V = bp_tax_tribes L = bp_tax_l_tribes }
+	bp_fin_tax_forget = { V = bp_tax_cossacks L = bp_tax_l_cossacks }
+	# #97: an estate whose auto tax rate the MOD turned off gets it back through the give-back block of bp_cycle.gui,
+	# shown for this check only. Called every month while the taxes are handed back, so a rate the player has
+	# already turned on is looked at again each month (one short check, not every frame).
+	if = {
+		limit = { bp_tax_auto_owed = yes }
+		bp_tax_check_open = yes
+	}
+}
+
+# Root: the player country. #97: opens one short check of the estates' own auto tax rates (the two tax blocks of
+# bp_cycle.gui read the EconomyView, which writes error.log lines every frame they are present). The block's _show sets
+# bp_tax_off_go a tenth of a second later; the items act only after that, and the block closes the check
+# (bp_tax_check_done) half a second later in its next state: the T226 version closed it on a timer of the
+# finance sliders, and on the busy 1 February round the items never acted (T227: acted). 5 days is the upper limit.
+bp_tax_check_open = {
+	set_variable = { name = bp_tax_check value = 1 days = 5 }
+	if = { limit = { exists = var:bp_tax_off_go } remove_variable = bp_tax_off_go }
+	if = { limit = { exists = var:bp_tax_look } remove_variable = bp_tax_look }
+}
+
+# Root: the player country. An estate the country no longer has: its mark ($M$) goes. country_has_estate is no for an
+# estate ($T$) that is not there or has no people (read in the executable).
+bp_tax_back_gone = {
+	if = {
+		limit = { exists = var:$M$ NOT = { country_has_estate = $T$ } }
+		remove_variable = $M$
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|tax_back_gone|[GetDateString]" }
+	}
+}
+
+# The same for the estates of other mods (bp_tax_added, #373).
+bp_tax_added_gone = {
+	if = {
+		limit = { has_variable_list = bp_tax_added }
+		every_in_list = {
+			variable = bp_tax_added
+			save_scope_as = bp_tax_e
+			if = {
+				limit = { root = { NOT = { country_has_estate = scope:bp_tax_e } } }
+				root = { add_to_variable_list = { name = bp_tax_added_out target = scope:bp_tax_e } }
+			}
+		}
+		if = {
+			limit = { has_variable_list = bp_tax_added_out }
+			every_in_list = {
+				variable = bp_tax_added_out
+				save_scope_as = bp_tax_e
+				root = { remove_list_variable = { name = bp_tax_added target = scope:bp_tax_e } }
+			}
+			clear_variable_list = bp_tax_added_out
+		}
+	}
+}
+
+# Root: the player country. Gives the game's auto minting back if the MOD turned it off.
+bp_fin_mint_release = {
+	if = {
+		limit = { exists = var:bp_eng_was_mint }
+		set_variable = { name = auto_coin_minting value = 1 }
+		remove_variable = bp_eng_was_mint
+		debug_log = "BP|engine_on|[GetDateString]| system auto_coin_minting "
+	}
+	bp_drop_setting = { V = bp_fin_mint_hold }
+	bp_drop_setting = { V = bp_fin_mint_last }
+	bp_drop_setting = { V = bp_fin_mint_ok }
+	bp_drop_setting = { V = bp_fin_mint_ok_room }
+}
+
+# Root: the player country. The court is no longer the MOD's: what it remembers from month to month goes.
+bp_fin_court_forget = {
+	if = { limit = { exists = var:bp_ct_up } remove_variable = bp_ct_up }
+	if = { limit = { exists = var:bp_ct_p0 } remove_variable = bp_ct_p0 }
+	if = { limit = { exists = var:bp_ct_d } remove_variable = bp_ct_d }
+}
+
+# Root: the player country. Court maintenance (#71, docs/budget-plan.md "court"). The game's saving branch picks the
+# lowest court setting whose government power growth beats a target that depends on the power itself (GN-76). The MOD
+# pays in stretches: bp_fin_court_mid (default 0; #45 T198: the game's finances paid no court at power 100 and let it
+# fall to 93 in a year, 0.25 cost about 610 a month; T200a: 0.5 below 85 went 0, 0.5, 0, ... around the line at about
+# 1,150 a month) while the power is fine, and bp_fin_court_low (default 1) once it is below bp_fin_court_start, until
+# it is 10 above that line. bp_ct_up marks the stretch (#133: not the share itself, which the player can set to any
+# number). Over time the cost does not depend on the line: the share of paid months is the fall without the court over
+# what the court gives (2.0 a month, GN-139). In debt (the cycle's bp_in_debt) the stretch ends at the line already.
+# #133 T298. Optional proportional control: estimate the change without the court, smoothing the last two
+# observations. Use no drift until there is a full month to measure. The band remains the default.
+bp_fin_court = {
+	if = {
+		limit = { exists = var:bp_fin_court_smooth }
+		set_local_variable = { name = bp_ct_drift value = 0 }
+		if = {
+			limit = { exists = var:bp_ct_p0 }
+			set_local_variable = { name = bp_ct_n value = { value = government_power subtract = var:bp_ct_p0 subtract = { value = court_maintenance multiply = 2 } min = -2 max = 2 } }
+			if = {
+				limit = { exists = var:bp_ct_d }
+				set_variable = { name = bp_ct_d value = { value = var:bp_ct_d add = local_var:bp_ct_n divide = 2 } }
+			}
+			else = { set_variable = { name = bp_ct_d value = local_var:bp_ct_n } }
+			set_local_variable = { name = bp_ct_drift value = var:bp_ct_d }
+		}
+		set_local_variable = {
+			name = bp_ct_v
+			value = {
+				value = var:bp_fin_court_goal
+				subtract = government_power
+				multiply = var:bp_fin_court_pace
+				subtract = local_var:bp_ct_drift
+				divide = 2
+				min = 0
+				max = 1
+			}
+		}
+		set_variable = { name = bp_ct_p0 value = government_power }
+	}
+	else = {
+		set_local_variable = { name = bp_ct_v value = var:bp_fin_court_mid }
+		if = {
+			limit = { government_power < var:bp_fin_court_start }
+			set_variable = { name = bp_ct_up value = 1 }
+		}
+		else_if = {
+			limit = {
+				exists = var:bp_ct_up
+				OR = {
+					exists = var:bp_in_debt
+					government_power >= { value = var:bp_fin_court_start add = 10 }
+				}
+			}
+			remove_variable = bp_ct_up
+		}
+		if = { limit = { exists = var:bp_ct_up } set_local_variable = { name = bp_ct_v value = var:bp_fin_court_low } }
+	}
+	set_variable = { name = bp_fin_court value = local_var:bp_ct_v }
+	if = {
+		limit = { exists = var:bp_debug }
+		set_variable = { name = bp_ct_lp value = government_power }
+		set_variable = { name = bp_ct_lc value = court_maintenance }
+		debug_log = "BP|fin_court|[GetDateString]|power=[THIS.Var('bp_ct_lp').GetValue]|court=[THIS.Var('bp_ct_lc').GetValue]|new=[THIS.Var('bp_fin_court').GetValue]"
+		remove_variable = bp_ct_lp
+		remove_variable = bp_ct_lc
+	}
+}
+
+# Root: the player country. A maintenance value below 0.001 becomes 0.001 (see bp_fin_month).
+bp_fin_floor = {
+	if = { limit = { var:$V$ < 0.001 } set_variable = { name = $V$ value = 0.001 } }
+}
+
+# Root: the player country. A hidden slider sends nothing when it is given the value it has, and it has the last one it sent
+# ($S$), whatever became of the game's setting since. So a value $V$ equal to that one moves by 0.001: for the maintenance
+# towards the middle (the military goes from 0.5 to 1), for the taxes and the mint down, at the least the game takes ($LO$) up.
+bp_fin_unlike = {
+	if = {
+		limit = { exists = var:$V$ exists = var:$S$ var:$V$ = var:$S$ }
+		if = { limit = { var:$V$ > 0.5 } change_variable = { name = $V$ subtract = 0.001 } }
+		else = { change_variable = { name = $V$ add = 0.001 } }
+	}
+}
+bp_fin_unlike_down = {
+	if = {
+		limit = { exists = var:$V$ exists = var:$S$ var:$V$ = var:$S$ }
+		if = { limit = { var:$V$ >= { value = $LO$ add = 0.001 } } change_variable = { name = $V$ subtract = 0.001 } }
+		else = { change_variable = { name = $V$ add = 0.001 } }
+	}
+}
+
+# Root: the player country. A look of the hidden sliders' block (bp_fin_done): the game's own settings against the values the sliders were given.
+# local_var:bp_lk_miss: how many the game has not (yet). The block closed after half a second whatever had become of the values: in a month
+# whose first frame took longer than that, none was sent, and the next month took them for refused (T387).
+# bp_fin_again: the values have been given anew since they were set (how many looks found one missing).
+bp_fin_look = {
+	set_local_variable = { name = bp_lk_miss value = 0 }
+	set_local_variable = { name = bp_lk_hi value = 1 }
+	# The game keeps the military at 0.5 to 1 (GN-172).
+	set_local_variable = { name = bp_lk_lo value = 0.5 }
+	set_local_variable = { name = bp_lk_now value = army_maintenance }
+	bp_fin_look_at = { V = bp_fin_army S = bp_fin_s_army AGAIN = bp_fin_again }
+	set_local_variable = { name = bp_lk_now value = navy_maintenance }
+	bp_fin_look_at = { V = bp_fin_navy S = bp_fin_s_navy AGAIN = bp_fin_again }
+	set_local_variable = { name = bp_lk_now value = fort_maintenance }
+	bp_fin_look_at = { V = bp_fin_fort S = bp_fin_s_fort AGAIN = bp_fin_again }
+	# The others are not shown on the day a war starts.
+	if = {
+		limit = { NOT = { exists = var:bp_fin_military_only } }
+		set_local_variable = { name = bp_lk_lo value = 0.001 }
+		set_local_variable = { name = bp_lk_now value = court_maintenance }
+		bp_fin_look_at = { V = bp_fin_court S = bp_fin_s_court AGAIN = bp_fin_again }
+		set_local_variable = { name = bp_lk_now value = cultural_maintenance }
+		bp_fin_look_at = { V = bp_fin_cultural S = bp_fin_s_cultural AGAIN = bp_fin_again }
+		set_local_variable = { name = bp_lk_now value = diplomatic_maintenance }
+		bp_fin_look_at = { V = bp_fin_diplomatic S = bp_fin_s_diplomatic AGAIN = bp_fin_again }
+		# The game keeps the buildings' at 1 whatever it is sent (GN-43): nothing to wait for.
+		set_local_variable = { name = bp_lk_lo value = 1 }
+		set_local_variable = { name = bp_lk_now value = upkeep_maintenance }
+		bp_fin_look_at = { V = bp_fin_upkeep S = bp_fin_s_upkeep AGAIN = bp_fin_again }
+		set_local_variable = { name = bp_lk_lo value = 0.001 }
+		set_local_variable = { name = bp_lk_now value = food_maintenance }
+		bp_fin_look_at = { V = bp_fin_food S = bp_fin_s_food AGAIN = bp_fin_again }
+		set_local_variable = { name = bp_lk_now value = colonial_maintenance }
+		bp_fin_look_at = { V = bp_fin_colonial S = bp_fin_s_colonial AGAIN = bp_fin_again }
+		set_local_variable = { name = bp_lk_now value = exploration_maintenance }
+		bp_fin_look_at = { V = bp_fin_exploration S = bp_fin_s_exploration AGAIN = bp_fin_again }
+		# A country that cannot tax: the game takes no order for the taxes and the mint (GN-39).
+		if = {
+			limit = { modifier:enable_taxation = yes }
+			set_local_variable = { name = bp_lk_now value = slider_minting_value }
+			bp_fin_look_at = { V = bp_mint_v S = bp_mint_sent AGAIN = bp_fin_again }
+			if = {
+				limit = { exists = var:bp_tax_nobles }
+				set_local_variable = { name = bp_lk_hi value = "estate_max_tax(estate_type:nobles_estate)" }
+				"estate(estate_type:nobles_estate)" = { set_local_variable = { name = bp_lk_now value = estate_tax_rate } }
+				bp_fin_look_tax = { V = bp_tax_nobles S = bp_tax_s_nobles MIN = nobles_estate_min_tax }
+			}
+			if = {
+				limit = { exists = var:bp_tax_clergy }
+				set_local_variable = { name = bp_lk_hi value = "estate_max_tax(estate_type:clergy_estate)" }
+				"estate(estate_type:clergy_estate)" = { set_local_variable = { name = bp_lk_now value = estate_tax_rate } }
+				bp_fin_look_tax = { V = bp_tax_clergy S = bp_tax_s_clergy MIN = clergy_estate_min_tax }
+			}
+			if = {
+				limit = { exists = var:bp_tax_burghers }
+				set_local_variable = { name = bp_lk_hi value = "estate_max_tax(estate_type:burghers_estate)" }
+				"estate(estate_type:burghers_estate)" = { set_local_variable = { name = bp_lk_now value = estate_tax_rate } }
+				bp_fin_look_tax = { V = bp_tax_burghers S = bp_tax_s_burghers MIN = burghers_estate_min_tax }
+			}
+			if = {
+				limit = { exists = var:bp_tax_peasants }
+				set_local_variable = { name = bp_lk_hi value = "estate_max_tax(estate_type:peasants_estate)" }
+				"estate(estate_type:peasants_estate)" = { set_local_variable = { name = bp_lk_now value = estate_tax_rate } }
+				bp_fin_look_tax = { V = bp_tax_peasants S = bp_tax_s_peasants MIN = peasants_estate_min_tax }
+			}
+			if = {
+				limit = { exists = var:bp_tax_dhimmi }
+				set_local_variable = { name = bp_lk_hi value = "estate_max_tax(estate_type:dhimmi_estate)" }
+				"estate(estate_type:dhimmi_estate)" = { set_local_variable = { name = bp_lk_now value = estate_tax_rate } }
+				bp_fin_look_tax = { V = bp_tax_dhimmi S = bp_tax_s_dhimmi MIN = dhimmi_estate_min_tax }
+			}
+			if = {
+				limit = { exists = var:bp_tax_tribes }
+				set_local_variable = { name = bp_lk_hi value = "estate_max_tax(estate_type:tribes_estate)" }
+				"estate(estate_type:tribes_estate)" = { set_local_variable = { name = bp_lk_now value = estate_tax_rate } }
+				bp_fin_look_tax = { V = bp_tax_tribes S = bp_tax_s_tribes MIN = tribes_estate_min_tax }
+			}
+			if = {
+				limit = { exists = var:bp_tax_cossacks }
+				set_local_variable = { name = bp_lk_hi value = "estate_max_tax(estate_type:cossacks_estate)" }
+				"estate(estate_type:cossacks_estate)" = { set_local_variable = { name = bp_lk_now value = estate_tax_rate } }
+				bp_fin_look_tax = { V = bp_tax_cossacks S = bp_tax_s_cossacks MIN = cossacks_estate_min_tax }
+			}
+		}
+	}
+}
+# The rate is a share of the max tax (bp_lk_hi), the slider takes the tax itself (bp_fin_tax_step). The game cuts it to its own limits.
+bp_fin_look_tax = {
+	change_local_variable = { name = bp_lk_now multiply = local_var:bp_lk_hi }
+	set_local_variable = { name = bp_lk_lo value = { value = modifier:global_estate_min_tax add = modifier:$MIN$ min = 0.001 max = local_var:bp_lk_hi } }
+	bp_fin_look_at = { V = $V$ S = $S$ AGAIN = bp_fin_again }
+}
+# One slider: its value ($V$) against the game's setting (local bp_lk_now), both within what the game takes (bp_lk_lo to bp_lk_hi). There: noted as
+# the last one sent ($S$, bp_fin_unlike). Not there: the slider sends only when it is given another value, so it gets one 0.001 away, and from
+# then on the two take turns; $S$ holds the other one. Either of them is the value: an order can reach the game after the look.
+bp_fin_look_at = {
+	if = {
+		limit = { exists = var:$V$ }
+		set_local_variable = { name = bp_lk_v value = { value = var:$V$ min = local_var:bp_lk_lo max = local_var:bp_lk_hi } }
+		set_local_variable = { name = bp_lk_turn value = 0 }
+		if = {
+			limit = {
+				exists = var:$AGAIN$
+				exists = var:$S$
+				NOT = { var:$S$ = var:$V$ }
+				var:$S$ < { value = var:$V$ add = 0.0025 }
+				var:$S$ > { value = var:$V$ subtract = 0.0025 }
+			}
+			set_local_variable = { name = bp_lk_turn value = 1 }
+		}
+		if = {
+			limit = {
+				OR = {
+					# No room for another value: nothing to send.
+					local_var:bp_lk_hi < { value = local_var:bp_lk_lo add = 0.002 }
+					AND = {
+						local_var:bp_lk_now < { value = local_var:bp_lk_v add = 0.0005 }
+						local_var:bp_lk_now > { value = local_var:bp_lk_v subtract = 0.0005 }
+					}
+					AND = {
+						local_var:bp_lk_turn = 1
+						local_var:bp_lk_now < { value = var:$S$ add = 0.0005 }
+						local_var:bp_lk_now > { value = var:$S$ subtract = 0.0005 }
+					}
+				}
+			}
+			set_variable = { name = $S$ value = var:$V$ }
+		}
+		else = {
+			change_local_variable = { name = bp_lk_miss add = 1 }
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|fin_miss|[GetDateString]| $V$ " }
+			if = {
+				limit = { local_var:bp_lk_turn = 1 }
+				set_local_variable = { name = bp_lk_w value = var:$S$ }
+			}
+			else = {
+				# Down, at the lowest end up. Not to the last one sent: the slider may still have that one.
+				set_local_variable = { name = bp_lk_d value = -0.001 }
+				if = {
+					limit = { local_var:bp_lk_v < { value = local_var:bp_lk_lo add = 0.002 } }
+					set_local_variable = { name = bp_lk_d value = 0.001 }
+				}
+				set_local_variable = { name = bp_lk_w value = { value = local_var:bp_lk_v add = local_var:bp_lk_d } }
+				if = {
+					limit = {
+						exists = var:$S$
+						local_var:bp_lk_w < { value = var:$S$ add = 0.0002 }
+						local_var:bp_lk_w > { value = var:$S$ subtract = 0.0002 }
+					}
+					change_local_variable = { name = bp_lk_w add = local_var:bp_lk_d }
+				}
+			}
+			set_variable = { name = $S$ value = local_var:bp_lk_v }
+			set_variable = { name = $V$ value = local_var:bp_lk_w }
+		}
+	}
+}
+
+# #134 (settings window). Root: the player country. Who runs the finances. The MOD: what the game ran is taken and
+# remembered (bp_engine_take). The game: given back, and turned on if it was off.
+bp_ui_fin_to_mod = {
+	if = {
+		limit = { NOT = { exists = var:bp_api_fin_enabled } }
+		set_variable = { name = bp_api_fin_enabled value = 1 }
+		bp_settings_init = yes
+		bp_engine_handover = yes
+	}
+}
+bp_ui_fin_to_game = {
+	if = { limit = { exists = var:bp_api_fin_enabled } remove_variable = bp_api_fin_enabled }
+	# #73-16: what the mod switched off for finances (and the mint) goes back now, not only with the mod off.
+	bp_engine_handover = yes
+	if = {
+		limit = { NOT = { is_system_automated = finances } }
+		set_automated_system = { system = finances }
+	}
+}
+# The player: the record goes first, so the hand-over does not turn the game's on.
+bp_ui_fin_to_hand = {
+	if = { limit = { exists = var:bp_eng_was_finances } remove_variable = bp_eng_was_finances }
+	if = { limit = { exists = var:bp_api_fin_enabled } remove_variable = bp_api_fin_enabled }
+	bp_engine_handover = yes
+	if = {
+		limit = { is_system_automated = finances }
+		set_automated_system = { system = finances activate = no }
+	}
+}
+
+# #146. Applies to ordinary countries only. Do not impose this floor on court or civil maintenance.
+bp_fin_military_range = {
+	if = { limit = { exists = var:$V$ var:$V$ < 0.5 } set_variable = { name = $V$ value = 0.5 } }
+	else_if = { limit = { exists = var:$V$ var:$V$ > 1 } set_variable = { name = $V$ value = 1 } }
+}
+
+# Called once on entry, from the direct switch or a saved configuration.
+bp_enter_war_preparation = {
+	if = { limit = { exists = var:bp_api_navy_enabled } bp_nv_clear_orders = yes }
+	if = { limit = { bp_api_is_active = yes exists = var:bp_api_fin_enabled } bp_fin_war_now = yes }
+}

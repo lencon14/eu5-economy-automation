@@ -1,0 +1,445 @@
+﻿# docs/tariff-plan.md (#43, user 2026-12-10): export tariffs set once a month for every goods by the purpose the
+# player chose for it (revenue, shortage, construction, leave). Values are only 0 or the cap M (the country's
+# modifier max_tariff). Zero is read in script (has_goods_export_trade_policy); "at the cap" is read by
+# gui/bp_tariff.gui from the slider (slider = 0.5 + tariff / 2). #347 (user 2026-12-23): only the settings say which
+# goods are the MOD's (the switch, and "leave" in the goods list). A goods left to the MOD is set to its purpose's
+# value every month, whoever moved it since and whatever it had before.
+# Turning the tariff off (or the mod off, or the recommended settings) puts back what each goods had before
+# the mod first set it: 0 or the cap. Script cannot read any other value, so one of those goes back to 0.
+
+# Root: the player country. Monthly from the construction stage. Starts a reading round when the tariff
+# switch is on (the game's own tariff automation is off then, bp_suppress_engine_construction); with the switch
+# off it takes back what the mod set.
+bp_tariff_stage = {
+	if = {
+		limit = { exists = var:bp_tar_pending }
+		# A round still running (the window was not drawn, e.g. a menu was open): drop it and start again.
+		remove_variable = bp_tar_pending
+	}
+	# A second read of last month's round still waiting: this month's round takes its place.
+	if = { limit = { exists = var:bp_tar_again } remove_variable = bp_tar_again }
+	# A save from before #43: take back the old tariffs once (they were not 0 or the cap).
+	if = { limit = { exists = var:bp_tariff_set } bp_tariff_restore_old = yes }
+	set_variable = { name = bp_tar_m value = modifier:max_tariff }
+	if = { limit = { var:bp_tar_m > 1 } set_variable = { name = bp_tar_m value = 1 } }
+	if = {
+		limit = {
+			exists = var:bp_api_tariff_enabled
+			var:bp_tar_m > 0.025
+		}
+		# The cap moved (a law or reform) since the last round: what the mod set at the old cap still counts
+		# as the mod's this round.
+		if = {
+			limit = { exists = var:bp_tar_m_prev NOT = { var:bp_tar_m = var:bp_tar_m_prev } }
+			set_variable = { name = bp_tar_m_moved value = 1 }
+		}
+		else_if = { limit = { exists = var:bp_tar_m_moved } remove_variable = bp_tar_m_moved }
+		set_variable = { name = bp_tar_m_prev value = var:bp_tar_m }
+		# Slider band of "at the cap" for the reader (half of 0.025 either side).
+		set_variable = { name = bp_tar_lo value = { value = var:bp_tar_m divide = 2 add = 0.4875 } }
+		set_variable = { name = bp_tar_hi value = { value = var:bp_tar_m divide = 2 add = 0.5125 } }
+		clear_variable_list = bp_tar_mk
+		save_scope_as = bp_tar_c
+		every_market_center_in_country = {
+			every_location_in_market = {
+				limit = { is_market_center = yes }
+				scope:bp_tar_c = { add_to_variable_list = { name = bp_tar_mk target = prev } }
+			}
+		}
+		if = {
+			limit = { has_variable_list = bp_tar_mk }
+			clear_variable_list = bp_tar_gl
+			every_goods = {
+				save_scope_as = bp_tg
+				scope:bp_tar_c = {
+					bp_tariff_purpose = yes
+					if = {
+						limit = { OR = { var:bp_tar_p > 0 bp_tariff_mod_touched = yes } }
+						add_to_variable_list = { name = bp_tar_gl target = scope:bp_tg }
+					}
+				}
+			}
+			clear_variable_list = bp_tar_read
+			clear_variable_list = bp_tar_now_max
+			clear_variable_list = bp_tar_short
+			clear_variable_list = bp_tar_low3
+			clear_variable_list = bp_tar_exp
+			set_variable = { name = bp_tar_read_n value = 0 }
+			set_variable = { name = bp_tar_pending value = 1 }
+			bp_drop_setting = { V = bp_tar_begun }
+		}
+	}
+	# Switch off: take back what the mod set. No tariff allowed (cap about 0): there is nothing to set, and only the
+	# mod's records are dropped.
+	else_if = {
+		limit = { NOT = { exists = var:bp_api_tariff_enabled } }
+		bp_tariff_restore_all = yes
+	}
+	else = { bp_tariff_drop_records = yes }
+}
+
+# Root: the player country, scope:bp_tg = a goods. Sets var:bp_tar_p: 0 leave, 1 revenue, 2 shortage,
+# 3 construction. The player's choice (one of the four lists) wins; otherwise construction goods (some
+# building needs them to be built) are 3, food 2, the rest 1 (user 2026-12-10).
+bp_tariff_purpose = {
+	set_variable = { name = bp_tar_p value = 1 }
+	if = {
+		limit = { has_variable_list = bp_api_tariff_leave is_target_in_variable_list = { name = bp_api_tariff_leave target = scope:bp_tg } }
+		set_variable = { name = bp_tar_p value = 0 }
+	}
+	else_if = {
+		limit = { has_variable_list = bp_api_tariff_revenue is_target_in_variable_list = { name = bp_api_tariff_revenue target = scope:bp_tg } }
+		set_variable = { name = bp_tar_p value = 1 }
+	}
+	else_if = {
+		limit = { has_variable_list = bp_api_tariff_shortage is_target_in_variable_list = { name = bp_api_tariff_shortage target = scope:bp_tg } }
+		set_variable = { name = bp_tar_p value = 2 }
+	}
+	else_if = {
+		limit = { has_variable_list = bp_api_tariff_construction is_target_in_variable_list = { name = bp_api_tariff_construction target = scope:bp_tg } }
+		set_variable = { name = bp_tar_p value = 3 }
+	}
+	else_if = {
+		limit = { has_variable_list = bp_ui_goods is_target_in_variable_list = { name = bp_ui_goods target = scope:bp_tg } }
+		set_variable = { name = bp_tar_p value = 3 }
+	}
+	else_if = {
+		limit = { scope:bp_tg = { is_food = yes } }
+		set_variable = { name = bp_tar_p value = 2 }
+	}
+}
+
+# Root: the player country, after the read (bp_tar_decide). Every goods of bp_tar_gl.
+bp_tariff_decide = {
+	bp_drop_setting = { V = bp_tar_begun }
+	save_scope_as = bp_tar_c
+	set_variable = { name = bp_tar_gl_n value = 0 }
+	if = { limit = { has_variable_list = bp_tar_gl } every_in_list = { variable = bp_tar_gl scope:bp_tar_c = { change_variable = { name = bp_tar_gl_n add = 1 } } } }
+	# Every market sends one record per goods (bp_tar_want_n in all). T213g, T213h and T208 (the orders had the
+	# same in T83, T84): at full speed the lists are sometimes not built into widgets yet when the read fires;
+	# the round read 0 and set nothing that month. A round that read less is read again (gui bp_tar_again_gate),
+	# at most 3 times in 20 days; after that it decides with what it has (a goods not read is left as it is).
+	set_variable = { name = bp_tar_want_n value = 0 }
+	if = { limit = { has_variable_list = bp_tar_mk } every_in_list = { variable = bp_tar_mk scope:bp_tar_c = { change_variable = { name = bp_tar_want_n add = var:bp_tar_gl_n } } } }
+	if = {
+		limit = {
+			var:bp_tar_read_n < var:bp_tar_want_n
+			OR = { NOT = { exists = var:bp_tar_retry } var:bp_tar_retry < 3 }
+		}
+		if = { limit = { NOT = { exists = var:bp_tar_retry } } set_variable = { name = bp_tar_retry value = 0 days = 20 } }
+		change_variable = { name = bp_tar_retry add = 1 }
+		debug_log = "BP|tariff_reread|[GetDateString]|read=[THIS.Var('bp_tar_read_n').GetValue]|want=[THIS.Var('bp_tar_want_n').GetValue]|try=[THIS.Var('bp_tar_retry').GetValue]"
+		clear_variable_list = bp_tar_read
+		clear_variable_list = bp_tar_now_max
+		clear_variable_list = bp_tar_short
+		clear_variable_list = bp_tar_low3
+		clear_variable_list = bp_tar_exp
+		set_variable = { name = bp_tar_read_n value = 0 }
+		remove_variable = bp_tar_pending
+		set_variable = { name = bp_tar_again value = 1 days = 30 }
+	}
+	else = { bp_tariff_decide_read = yes }
+	remove_variable = bp_tar_want_n
+}
+
+# Root: the player country, the round's read is in (or was tried 3 times).
+bp_tariff_decide_read = {
+	if = { limit = { exists = var:bp_tar_retry } remove_variable = bp_tar_retry }
+	set_variable = { name = bp_tar_set_n value = 0 }
+	set_variable = { name = bp_tar_back_n value = 0 }
+	set_variable = { name = bp_tar_tbl_n value = 0 }
+	set_variable = { name = bp_tar_old_n value = 0 }
+	if = {
+		limit = { has_variable_list = bp_tar_gl }
+		every_in_list = {
+			variable = bp_tar_gl
+			save_scope_as = bp_tg
+			scope:bp_tar_c = { bp_tariff_decide_goods = yes }
+		}
+	}
+	debug_log = "BP|tariff|[GetDateString]|goods=[THIS.Var('bp_tar_gl_n').GetValue]|read=[THIS.Var('bp_tar_read_n').GetValue]|set=[THIS.Var('bp_tar_set_n').GetValue]|moved=[THIS.Var('bp_tar_back_n').GetValue]|short_table=[THIS.Var('bp_tar_tbl_n').GetValue]|short_own=[THIS.Var('bp_tar_old_n').GetValue]"
+	remove_variable = bp_tar_tbl_n
+	remove_variable = bp_tar_old_n
+	remove_variable = bp_tar_back_n
+	remove_variable = bp_tar_pending
+}
+
+# Root: the player country, scope:bp_tg = a goods of bp_tar_gl.
+bp_tariff_decide_goods = {
+	bp_tariff_purpose = yes
+	# now: 0 no tariff, 1 at the cap, 2 another value, 3 not read this round.
+	set_local_variable = { name = now value = 3 }
+	if = { limit = { NOT = { has_goods_export_trade_policy = { goods = scope:bp_tg } } } set_local_variable = { name = now value = 0 } }
+	else_if = { limit = { has_variable_list = bp_tar_now_max is_target_in_variable_list = { name = bp_tar_now_max target = scope:bp_tg } } set_local_variable = { name = now value = 1 } }
+	else_if = {
+		limit = { exists = var:bp_tar_m_moved has_variable_list = bp_tar_mod_max is_target_in_variable_list = { name = bp_tar_mod_max target = scope:bp_tg } }
+		set_local_variable = { name = now value = 1 }
+	}
+	else_if = { limit = { has_variable_list = bp_tar_read is_target_in_variable_list = { name = bp_tar_read target = scope:bp_tg } } set_local_variable = { name = now value = 2 } }
+	# Not read this round (no market showed it): nothing to compare with, leave it for now.
+	if = { limit = { local_var:now = 3 } }
+	else_if = {
+		limit = { var:bp_tar_p = 0 }
+		# Leave. A value moved since the MOD last set it is the player's and stays; otherwise what it had before comes back.
+		if = {
+			limit = { bp_tariff_mod_touched = yes }
+			if = { limit = { bp_tariff_moved = yes } bp_tariff_drop_goods = yes }
+			else = { bp_tariff_restore = yes }
+		}
+	}
+	else = {
+		if = {
+			limit = { bp_tariff_mod_touched = no }
+			if = { limit = { local_var:now = 1 } add_to_variable_list = { name = bp_tar_orig_max target = scope:bp_tg } }
+			else = { add_to_variable_list = { name = bp_tar_orig_zero target = scope:bp_tg } }
+		}
+		# Counted for the round's line only: moved by someone since the MOD last set it.
+		else_if = { limit = { bp_tariff_moved = yes } change_variable = { name = bp_tar_back_n add = 1 } }
+		set_local_variable = { name = want value = 0 }
+		if = {
+			limit = { var:bp_tar_p = 1 }
+			if = { limit = { has_variable_list = bp_tar_exp is_target_in_variable_list = { name = bp_tar_exp target = scope:bp_tg } } set_local_variable = { name = want value = 1 } }
+		}
+		else = {
+			# #70: the shortage is the #63 table's (bp_lk_short > 0 in one of the markets the country owns: demand above supply
+			# and the stockpile does not last bp_api_stock_months, #77), the measure the other steps use. The tariff's
+			# own read (demand above local supply, or under a month of stock) is kept for goods the table has no row
+			# for. bp_tar_tbl_n / bp_tar_old_n count how often each said short (BP|tariff).
+			if = {
+				limit = { bp_tar_tg_in_table = yes }
+				if = {
+					limit = { bp_tar_tg_short = yes }
+					set_local_variable = { name = want value = 1 }
+					change_variable = { name = bp_tar_tbl_n add = 1 }
+				}
+			}
+			else_if = {
+				limit = { has_variable_list = bp_tar_short is_target_in_variable_list = { name = bp_tar_short target = scope:bp_tg } }
+				set_local_variable = { name = want value = 1 }
+				change_variable = { name = bp_tar_old_n add = 1 }
+			}
+			# Construction keeps goods at home sooner: under three months of stock where constructions use it.
+			if = {
+				limit = { var:bp_tar_p = 3 has_variable_list = bp_tar_low3 is_target_in_variable_list = { name = bp_tar_low3 target = scope:bp_tg } }
+				set_local_variable = { name = want value = 1 }
+			}
+		}
+		if = {
+			limit = { local_var:want = 1 }
+			# Also in the month the cap moved: what the mod set at the old cap is set again at the new one.
+			if = {
+				limit = { OR = { NOT = { local_var:now = 1 } exists = var:bp_tar_m_moved } }
+				set_goods_export_trade_policy = { goods = scope:bp_tg modifier = var:bp_tar_m }
+				change_variable = { name = bp_tar_set_n add = 1 }
+				bp_tariff_log_set = { TO = cap }
+			}
+			bp_tariff_forget = yes
+			add_to_variable_list = { name = bp_tar_mod_max target = scope:bp_tg }
+		}
+		else = {
+			if = {
+				limit = { NOT = { local_var:now = 0 } }
+				set_goods_export_trade_policy = { goods = scope:bp_tg modifier = 0 }
+				change_variable = { name = bp_tar_set_n add = 1 }
+				bp_tariff_log_set = { TO = zero }
+			}
+			bp_tariff_forget = yes
+			add_to_variable_list = { name = bp_tar_mod_zero target = scope:bp_tg }
+		}
+	}
+}
+
+# Root: the player country, scope:bp_tg. Drops the record of what the mod set (not the original).
+bp_tariff_forget = {
+	if = { limit = { has_variable_list = bp_tar_mod_max is_target_in_variable_list = { name = bp_tar_mod_max target = scope:bp_tg } } remove_list_variable = { name = bp_tar_mod_max target = scope:bp_tg } }
+	if = { limit = { has_variable_list = bp_tar_mod_zero is_target_in_variable_list = { name = bp_tar_mod_zero target = scope:bp_tg } } remove_list_variable = { name = bp_tar_mod_zero target = scope:bp_tg } }
+}
+
+# Root: the player country, scope:bp_tg. Drops every record of the goods; the value it has stays.
+bp_tariff_drop_goods = {
+	bp_tariff_forget = yes
+	if = { limit = { has_variable_list = bp_tar_orig_max is_target_in_variable_list = { name = bp_tar_orig_max target = scope:bp_tg } } remove_list_variable = { name = bp_tar_orig_max target = scope:bp_tg } }
+	if = { limit = { has_variable_list = bp_tar_orig_zero is_target_in_variable_list = { name = bp_tar_orig_zero target = scope:bp_tg } } remove_list_variable = { name = bp_tar_orig_zero target = scope:bp_tg } }
+}
+
+# Root: the player country, scope:bp_tg. Removes the goods from the four purpose lists.
+bp_tariff_drop_purpose = {
+	if = { limit = { has_variable_list = bp_api_tariff_leave is_target_in_variable_list = { name = bp_api_tariff_leave target = scope:bp_tg } } remove_list_variable = { name = bp_api_tariff_leave target = scope:bp_tg } }
+	if = { limit = { has_variable_list = bp_api_tariff_revenue is_target_in_variable_list = { name = bp_api_tariff_revenue target = scope:bp_tg } } remove_list_variable = { name = bp_api_tariff_revenue target = scope:bp_tg } }
+	if = { limit = { has_variable_list = bp_api_tariff_shortage is_target_in_variable_list = { name = bp_api_tariff_shortage target = scope:bp_tg } } remove_list_variable = { name = bp_api_tariff_shortage target = scope:bp_tg } }
+	if = { limit = { has_variable_list = bp_api_tariff_construction is_target_in_variable_list = { name = bp_api_tariff_construction target = scope:bp_tg } } remove_list_variable = { name = bp_api_tariff_construction target = scope:bp_tg } }
+}
+
+# Root: the player country, scope:bp_tg. Puts back what the goods had before the mod first set it.
+bp_tariff_restore = {
+	if = {
+		limit = { has_variable_list = bp_tar_orig_max is_target_in_variable_list = { name = bp_tar_orig_max target = scope:bp_tg } }
+		set_goods_export_trade_policy = { goods = scope:bp_tg modifier = var:bp_tar_m }
+		remove_list_variable = { name = bp_tar_orig_max target = scope:bp_tg }
+	}
+	else = {
+		set_goods_export_trade_policy = { goods = scope:bp_tg modifier = 0 }
+		if = { limit = { has_variable_list = bp_tar_orig_zero is_target_in_variable_list = { name = bp_tar_orig_zero target = scope:bp_tg } } remove_list_variable = { name = bp_tar_orig_zero target = scope:bp_tg } }
+	}
+	bp_tariff_forget = yes
+}
+
+# Root: the player country. A save from before #43 kept only the flag bp_tariff_set and the list
+# bp_api_tariff_goods (the mod had set those goods to its level, lumber, masonry and glass by default):
+# those go back to 0.
+bp_tariff_restore_old = {
+	save_scope_as = bp_tar_c
+	if = {
+		limit = { has_variable_list = bp_api_tariff_goods }
+		every_in_list = {
+			variable = bp_api_tariff_goods
+			save_scope_as = bp_tar_og
+			scope:bp_tar_c = { set_goods_export_trade_policy = { goods = scope:bp_tar_og modifier = 0 } }
+		}
+	}
+	else = {
+		set_goods_export_trade_policy = { goods = goods:lumber modifier = 0 }
+		set_goods_export_trade_policy = { goods = goods:masonry modifier = 0 }
+		set_goods_export_trade_policy = { goods = goods:glass modifier = 0 }
+	}
+	remove_variable = bp_tariff_set
+}
+
+# #116 (review 5, V-C-09). Root: the player country, scope:bp_tg. Puts the goods back only when the value is still the
+# MOD's as far as script can tell; one the player changed since is the player's (bp_tariff_restore_all and the
+# purpose switch, bp_tariff_cycle, which before put back even the player's own value).
+bp_tariff_restore_checked = {
+	# #73-18: a goods the player changed after the MOD's last setting (the MOD set none and one is there,
+	# or the MOD set the cap and none is there) is the player's: the record is dropped, the value kept.
+	# A cap the player only lowered is still a tariff, which script cannot tell from the cap (only the
+	# hidden window reads the value); that case is put back as before.
+	if = {
+		limit = {
+			OR = {
+				AND = {
+					has_variable_list = bp_tar_mod_zero
+					is_target_in_variable_list = { name = bp_tar_mod_zero target = scope:bp_tg }
+					has_goods_export_trade_policy = { goods = scope:bp_tg }
+				}
+				AND = {
+					has_variable_list = bp_tar_mod_max
+					is_target_in_variable_list = { name = bp_tar_mod_max target = scope:bp_tg }
+					NOT = { has_goods_export_trade_policy = { goods = scope:bp_tg } }
+				}
+			}
+		}
+		bp_tariff_drop_goods = yes
+	}
+	else = { bp_tariff_restore = yes }
+}
+
+# Root: the player country. Takes back every tariff the mod set (switch off, mod off, recommended settings).
+bp_tariff_restore_all = {
+	save_scope_as = bp_tar_c
+	if = { limit = { exists = var:bp_tariff_set } bp_tariff_restore_old = yes }
+	if = { limit = { NOT = { exists = var:bp_tar_m } } set_variable = { name = bp_tar_m value = modifier:max_tariff } }
+	clear_variable_list = bp_tar_undo
+	if = { limit = { has_variable_list = bp_tar_mod_max } every_in_list = { variable = bp_tar_mod_max scope:bp_tar_c = { add_to_variable_list = { name = bp_tar_undo target = prev } } } }
+	if = { limit = { has_variable_list = bp_tar_mod_zero } every_in_list = { variable = bp_tar_mod_zero scope:bp_tar_c = { add_to_variable_list = { name = bp_tar_undo target = prev } } } }
+	if = {
+		limit = { has_variable_list = bp_tar_undo }
+		every_in_list = {
+			variable = bp_tar_undo
+			save_scope_as = bp_tg
+			scope:bp_tar_c = {
+				bp_tariff_restore_checked = yes
+			}
+		}
+		clear_variable_list = bp_tar_undo
+	}
+}
+
+# Root: a market center location of the player's (bp_tar_mk), from gui/bp_tariff.gui for one goods.
+# scope:bp_country, scope:bp_tg, scope:bp_d / bp_s / bp_imp / bp_stock / bp_exp (that market's demand,
+# supply, imported supply, stockpile, export demand), scope:bp_cap (the slider is at the cap).
+bp_tariff_record = {
+	save_scope_as = bp_tar_loc
+	scope:bp_country = {
+		change_variable = { name = bp_tar_read_n add = 1 }
+		if = {
+			limit = { NAND = { has_variable_list = bp_tar_read is_target_in_variable_list = { name = bp_tar_read target = scope:bp_tg } } }
+			add_to_variable_list = { name = bp_tar_read target = scope:bp_tg }
+			if = { limit = { scope:bp_cap = yes } add_to_variable_list = { name = bp_tar_now_max target = scope:bp_tg } }
+		}
+		# Goods leaving this market (at least 1 a month): revenue.
+		if = {
+			limit = { scope:bp_exp >= 1 NAND = { has_variable_list = bp_tar_exp is_target_in_variable_list = { name = bp_tar_exp target = scope:bp_tg } } }
+			add_to_variable_list = { name = bp_tar_exp target = scope:bp_tg }
+		}
+		# Short: home production below demand, or stock under one month of demand.
+		set_local_variable = { name = gap value = scope:bp_d }
+		change_local_variable = { name = gap subtract = scope:bp_s }
+		change_local_variable = { name = gap add = scope:bp_imp }
+		if = {
+			limit = {
+				scope:bp_d > 0
+				OR = { local_var:gap > 0 scope:bp_stock < scope:bp_d }
+				NAND = { has_variable_list = bp_tar_short is_target_in_variable_list = { name = bp_tar_short target = scope:bp_tg } }
+			}
+			add_to_variable_list = { name = bp_tar_short target = scope:bp_tg }
+		}
+		# Constructions here use it and the stock is under three months of demand. The trigger is also
+		# false while supply covers demand (GM-34, #62 mismatch 1).
+		set_local_variable = { name = d3 value = scope:bp_d }
+		change_local_variable = { name = d3 multiply = 3 }
+		if = {
+			limit = {
+				scope:bp_d > 0
+				scope:bp_stock < local_var:d3
+				scope:bp_tg = { is_demanded_in_market_by_constructions = scope:bp_tar_loc.market }
+				NAND = { has_variable_list = bp_tar_low3 is_target_in_variable_list = { name = bp_tar_low3 target = scope:bp_tg } }
+			}
+			add_to_variable_list = { name = bp_tar_low3 target = scope:bp_tg }
+		}
+	}
+}
+
+# Root: the player country, scope:bp_g = a goods. Moves the goods' purpose to the next one (settings list):
+# revenue -> shortage -> construction -> leave -> revenue.
+bp_tariff_cycle = {
+	save_scope_as = bp_tar_c
+	scope:bp_g = { save_scope_as = bp_tg }
+	bp_tariff_purpose = yes
+	bp_tariff_drop_purpose = yes
+	if = { limit = { var:bp_tar_p = 1 } add_to_variable_list = { name = bp_api_tariff_shortage target = scope:bp_tg } }
+	else_if = { limit = { var:bp_tar_p = 2 } add_to_variable_list = { name = bp_api_tariff_construction target = scope:bp_tg } }
+	else_if = { limit = { var:bp_tar_p = 3 } add_to_variable_list = { name = bp_api_tariff_leave target = scope:bp_tg } }
+	else = { add_to_variable_list = { name = bp_api_tariff_revenue target = scope:bp_tg } }
+	# Set to leave: put back what it had before the mod set it, now (the monthly round may not run).
+	if = { limit = { var:bp_tar_p = 3 bp_tariff_mod_touched = yes } bp_tariff_restore_checked = yes }
+}
+
+# Root: the player country, when the tariffs are no longer the MOD's (bp_engine_handover). First what each goods had
+# before goes back, then the game's own automation: it sets every goods once, at the moment it is turned on (GA-15), so
+# its values must come last. A round still being read is dropped, or it would set tariffs again.
+bp_tariff_hand_back = {
+	bp_drop_setting = { V = bp_tar_pending }
+	bp_drop_setting = { V = bp_tar_begun }
+	bp_drop_setting = { V = bp_tar_again }
+	bp_tariff_restore_all = yes
+	bp_engine_release = { SYSTEM = tradepolicies VAR = bp_eng_was_tradepolicies }
+}
+
+# Root: the player country. Forgets what the mod set and the originals, without setting any value.
+bp_tariff_drop_records = {
+	clear_variable_list = bp_tar_mod_max
+	clear_variable_list = bp_tar_mod_zero
+	clear_variable_list = bp_tar_orig_max
+	clear_variable_list = bp_tar_orig_zero
+}
+
+# Root: the player country, scope:bp_tg. Debug only (var:bp_debug): one line per tariff the mod changes, so a
+# goods set and taken back month after month can be seen (T43 T2: 3 to 7 changes a month in France).
+bp_tariff_log_set = {
+	if = {
+		limit = { exists = var:bp_debug }
+		set_global_variable = { name = bp_tar_lg value = scope:bp_tg }
+		debug_log = "BP|tariff_set|[GetDateString]|[GetGlobalVariable('bp_tar_lg').GetGoods.GetKey]|to= $TO$|purpose=[THIS.Var('bp_tar_p').GetValue]"
+		remove_global_variable = bp_tar_lg
+	}
+}

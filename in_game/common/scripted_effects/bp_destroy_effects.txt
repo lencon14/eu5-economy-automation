@@ -1,0 +1,258 @@
+﻿# #68 one-level demolition through the hidden window (in_game/gui/bp_cycle.gui, bp_ds_gate / bp_ds_confirm).
+# The effect destroy_building removes the whole building; the game's DestroyBuilding removes one level
+# (GS-36, T62 and T63). The hand itself uses change_building_level_in_location value = -1 (one level, T141,
+# bp_ds_take); bp_ds_queue and the hidden window are kept, unused.
+
+# Scope: an own building. Puts it on the hidden window's list and keeps its level (the location's map
+# bp_ds_lv keyed by building type: buildings hold no variables, GS-56).
+bp_ds_queue = {
+	save_scope_as = bp_ds_b
+	building_type = { save_scope_as = bp_ds_t }
+	set_local_variable = { name = bp_ds_l0 value = building_level }
+	location = {
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_ds_lv KEY = scope:bp_ds_t } }
+			remove_from_variable_map = { name = bp_ds_lv key = scope:bp_ds_t }
+		}
+		add_to_variable_map = { name = bp_ds_lv key = scope:bp_ds_t value = local_var:bp_ds_l0 }
+	}
+	owner = {
+		add_to_variable_list = { name = bp_ds_list target = scope:bp_ds_b }
+		set_variable = { name = bp_ds_wait value = 1 days = 2 }
+	}
+}
+
+# Root: the player country, after the hidden window. One BP|ds line per building: level before and after.
+bp_ds_settle = {
+	if = {
+		limit = { has_variable_list = bp_ds_list }
+		every_in_list = {
+			variable = bp_ds_list
+			building_type = { save_scope_as = bp_ds_t }
+			set_local_variable = { name = bp_ds_l1 value = building_level }
+			set_local_variable = { name = bp_ds_l0 value = -1 }
+			location = {
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_ds_lv KEY = scope:bp_ds_t } }
+					set_local_variable = { name = bp_ds_l0 value = "variable_map(bp_ds_lv|scope:bp_ds_t)" }
+					remove_from_variable_map = { name = bp_ds_lv key = scope:bp_ds_t }
+				}
+			}
+			set_global_variable = { name = bp_ds_g0 value = local_var:bp_ds_l0 }
+			set_global_variable = { name = bp_ds_g1 value = local_var:bp_ds_l1 }
+			debug_log = "BP|ds|[GetDateString]|[THIS.GetBuilding.GetLocation.GetNameWithNoTooltip]|[THIS.GetBuilding.GetNameWithNoTooltip]|before=[GetGlobalVariable('bp_ds_g0').GetValue]|after=[GetGlobalVariable('bp_ds_g1').GetValue]"
+		}
+		clear_variable_list = bp_ds_list
+	}
+	remove_global_variable = bp_ds_g0
+	remove_global_variable = bp_ds_g1
+	remove_variable = bp_ds_wait
+}
+
+# Building scope, inside bp_op_consider (an open building in deficit or lacking input) and bp_ds_shut_pass (a closed one,
+# whose months closed stand in for the months in deficit) (#68, docs/demolish-plan.md). Never a profitable building, one the subsidy rule keeps this month (bp_op_keep) or
+# one whose output is short in its market or one step down (#63, the closing arm F's yardstick), or that makes goods and does something its place needs
+# besides, or did so not long ago, or, closed, only waits for its turn to open for that (#382, bp_op_use_read, bp_op_held, bp_op_use_later). Reasons:
+# 1 an obsolete type for the country (D1);
+# 2 (removed 2026-12-13): no workers and in deficit. A building with no one employed makes and spends nothing
+#   (GI-06), so it reads profit 0, not a loss: T123 counted 0 such buildings among 75,064 in 829 countries
+#   (Ottoman 1500, July; tests/run/bp_t68_scout.txt), T77 none in 12 months. The number stays unused;
+# 3 the max level in the location is 0 now (polders with development under 10, GS-102). Not a rural-only type in a place
+#   that became a town: the game takes that away itself (GU-14, T275);
+# 4 more levels than the location allows now (the levels above the max).
+# Whether the game lets it go is building_can_be_destroyed_by (estate buildings need control 0.75, GE-09).
+bp_ds_consider = {
+	set_local_variable = { name = bp_ds_why value = 0 }
+	set_local_variable = { name = bp_ds_lv value = building_level }
+	# The location's max level for the type, as 0 (none), 1 (below this level) or 2 (this level or more).
+	set_local_variable = { name = bp_ds_mx value = 2 }
+	scope:bp_op_l = {
+		if = {
+			limit = { building_type_max_level = { building_type = scope:bp_op_t value <= 0 } }
+			set_local_variable = { name = bp_ds_mx value = 0 }
+		}
+		else_if = {
+			limit = { building_type_max_level = { building_type = scope:bp_op_t value < local_var:bp_ds_lv } }
+			set_local_variable = { name = bp_ds_mx value = 1 }
+		}
+	}
+	if = {
+		limit = { local_var:bp_op_keep = 0 local_var:bp_op_so <= 0 local_var:bp_op_f1 <= 0 local_var:bp_op_wt = 0 local_var:bp_op_use = 0 local_var:bp_op_use_later = 0 NOT = { bp_op_held = yes } }
+		if = {
+			limit = { root = { building_type_is_obsolete = scope:bp_op_t } }
+			set_local_variable = { name = bp_ds_why value = 1 }
+		}
+		else_if = {
+			limit = { local_var:bp_ds_mx = 0 }
+			set_local_variable = { name = bp_ds_why value = 3 }
+		}
+		else_if = {
+			limit = { local_var:bp_ds_mx = 1 }
+			set_local_variable = { name = bp_ds_why value = 4 }
+		}
+	}
+	if = {
+		limit = { local_var:bp_ds_why > 0 building_can_be_destroyed_by = root }
+		set_global_variable = { name = bp_ds_lt value = scope:bp_op_t }
+		set_global_variable = { name = bp_ds_lw value = local_var:bp_ds_why }
+		set_global_variable = { name = bp_ds_lp value = local_var:bp_op_p }
+		set_global_variable = { name = bp_ds_llv value = building_level }
+		set_global_variable = { name = bp_ds_ln value = local_var:bp_op_neg }
+		set_global_variable = { name = bp_ds_lmx value = local_var:bp_ds_mx }
+		set_global_variable = { name = bp_ds_lem value = building_employed_amount }
+		scope:bp_op_l = {
+			debug_log = "BP|ds_cand|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[GetGlobalVariable('bp_ds_lt').GetBuildingType.GetNameWithNoTooltip]|why=[GetGlobalVariable('bp_ds_lw').GetValue]|lvl=[GetGlobalVariable('bp_ds_llv').GetValue]|profit=[GetGlobalVariable('bp_ds_lp').GetValue]|neg_months=[GetGlobalVariable('bp_ds_ln').GetValue]|max_here_flag=[GetGlobalVariable('bp_ds_lmx').GetValue]|employed=[GetGlobalVariable('bp_ds_lem').GetValue]"
+		}
+		remove_global_variable = bp_ds_lt
+		remove_global_variable = bp_ds_lw
+		remove_global_variable = bp_ds_lp
+		remove_global_variable = bp_ds_llv
+		remove_global_variable = bp_ds_ln
+		remove_global_variable = bp_ds_lmx
+		remove_global_variable = bp_ds_lem
+	}
+	# The demolition hand (bp_api_ds_enabled, off by default): one level a month in the whole country, for a level
+	# the location can no longer hold (reasons 3 and 4). Obsolete types (1) stay a record: the upgrade hand comes
+	# first. Never a building the player left out (#82); the game's auto-expand mark spares none. The level
+	# itself is taken after the walk over the buildings (bp_ds_take): it may be the building's last.
+	# bp_type_excluded_here reads scope:bp_country (bp_type_is_off), not set in the closing scan (T146: three errors).
+	root = { save_scope_as = bp_country }
+	if = {
+		limit = {
+			# #95 (review 3, B #2), #358 (a max of 0 as well): only after three months in deficit and not at war. The max is
+			# read once, here, and a level taken is not given back: a max that dipped for a month (people lost in a war, a
+			# modifier that ran out) took a level for good.
+			OR = { local_var:bp_ds_why = 3 local_var:bp_ds_why = 4 }
+			local_var:bp_op_neg >= 3
+			root = { bp_war_active = no }
+			building_can_be_destroyed_by = root
+			local_var:bp_ds_go = 0
+			root = { exists = var:bp_api_ds_enabled NOT = { exists = var:bp_ds_done_m } bp_builds_unmarked = yes }
+			# The game did not take the level in the last 90 days (bp_ds_take): another building gets its turn.
+			scope:bp_op_l = { NAND = { has_variable_list = bp_ds_refused is_target_in_variable_list = { name = bp_ds_refused target = scope:bp_op_t } } }
+			# Not a type the player left out of the MOD's hands here or everywhere (never build, the candidate
+			# window's per-building off, a location left out).
+			scope:bp_op_l = { NOT = { bp_type_excluded_here = { T = scope:bp_op_t } } }
+		}
+		save_scope_as = bp_ds_pb
+		scope:bp_op_t = { save_scope_as = bp_ds_pt }
+		scope:bp_op_l = { save_scope_as = bp_ds_pl }
+		set_local_variable = { name = bp_ds_go value = 1 }
+		set_local_variable = { name = bp_ds_go_why value = local_var:bp_ds_why }
+		set_local_variable = { name = bp_ds_go_lv value = building_level }
+		set_local_variable = { name = bp_ds_go_shut value = 0 }
+		if = { limit = { is_opened = no } set_local_variable = { name = bp_ds_go_shut value = 1 } }
+	}
+}
+
+# Root: the player country, in bp_ops_scan after the walk over the open buildings, while demolition is on. The closed
+# buildings in the MOD's hands (bp_op_shut), whoever closed them: the walk does not see them, so what closing took off its
+# hands would stand above the limit for good. The same reasons and the same one level a month; closed 3 months or more
+# instead of in deficit 3 months. Open and closed ones take turns (bp_ds_last_shut: the last level taken was a closed
+# one's), so that neither waits for all of the other.
+bp_ds_shut_pass = {
+	set_local_variable = { name = bp_ds_go_open value = local_var:bp_ds_go }
+	if = { limit = { NOT = { exists = var:bp_ds_last_shut } } set_local_variable = { name = bp_ds_go value = 0 } }
+	if = {
+		limit = { has_variable_list = bp_op_shut }
+		every_in_list = {
+			variable = bp_op_shut
+			save_scope_as = bp_op_b
+			bp_op_shut_read = yes
+			if = {
+				limit = {
+					building_levels_under_construction = 0
+					# The hidden window is asked to open it, the first time: it is judged as an open one then. Still closed a
+					# month later, the game did not let it open.
+					OR = {
+						local_var:bp_op_age > 3
+						root = { NAND = { has_variable_list = bp_op_open_list is_target_in_variable_list = { name = bp_op_open_list target = scope:bp_op_b } } }
+					}
+				}
+				set_local_variable = { name = bp_op_p value = building_profit }
+				set_local_variable = { name = bp_op_neg value = local_var:bp_op_age }
+				set_local_variable = { name = bp_op_keep value = 0 }
+				bp_ds_consider = yes
+			}
+		}
+	}
+	# No closed one was chosen: the open one of the walk, if any, stands.
+	if = { limit = { local_var:bp_ds_go = 0 } set_local_variable = { name = bp_ds_go value = local_var:bp_ds_go_open } }
+}
+
+# Root: the player country, inside bp_ds_take. Takes scope:bp_ds_pb off the list L.
+bp_ds_unlist = {
+	if = {
+		limit = { has_variable_list = $L$ is_target_in_variable_list = { name = $L$ target = scope:bp_ds_pb } }
+		remove_list_variable = { name = $L$ target = scope:bp_ds_pb }
+	}
+}
+
+# Location scope, inside bp_ds_take: the last level of scope:bp_ds_pt is gone. A map entry would be read as that of a
+# building of the type built here later.
+bp_ds_unmap = {
+	if = {
+		limit = { bp_map_has_key = { MAP = $M$ KEY = scope:bp_ds_pt } }
+		remove_from_variable_map = { name = $M$ key = scope:bp_ds_pt }
+	}
+}
+
+# Root: the player country, at the end of bp_ops_scan, after bp_ds_consider chose scope:bp_ds_pb (of type scope:bp_ds_pt
+# in scope:bp_ds_pl). change_building_level_in_location takes one level at once (T141). A building losing its last level
+# leaves the lists first (the month's two for the hidden window, and what the MOD closed): afterwards it is gone. A level
+# still there is a refusal: the type rests 90 days here, so that the others get their turn.
+bp_ds_take = {
+	set_variable = { name = bp_ds_done_m value = 1 days = 28 }
+	bp_drop_setting = { V = bp_ds_last_shut }
+	if = { limit = { local_var:bp_ds_go_shut = 1 } set_variable = { name = bp_ds_last_shut value = 1 } }
+	set_local_variable = { name = bp_ds_ours value = 0 }
+	if = {
+		limit = { local_var:bp_ds_go_lv <= 1 }
+		if = {
+			limit = { has_variable_list = bp_op_closed is_target_in_variable_list = { name = bp_op_closed target = scope:bp_ds_pb } }
+			set_local_variable = { name = bp_ds_ours value = 1 }
+		}
+		bp_ds_unlist = { L = bp_op_close_list }
+		bp_ds_unlist = { L = bp_op_open_list }
+		bp_ds_unlist = { L = bp_op_closed }
+	}
+	set_local_variable = { name = bp_ds_stays value = 0 }
+	scope:bp_ds_pl = {
+		change_building_level_in_location = { building = scope:bp_ds_pt value = -1 owner = root }
+		every_buildings_in_location = {
+			limit = { owner ?= root building_type = scope:bp_ds_pt building_level >= local_var:bp_ds_go_lv }
+			set_local_variable = { name = bp_ds_stays value = 1 }
+		}
+	}
+	if = {
+		limit = { local_var:bp_ds_stays = 1 }
+		scope:bp_ds_pl = { add_to_variable_list = { name = bp_ds_refused target = scope:bp_ds_pt days = 90 } }
+		if = { limit = { local_var:bp_ds_ours = 1 } add_to_variable_list = { name = bp_op_closed target = scope:bp_ds_pb } }
+	}
+	else = {
+		if = { limit = { exists = var:bp_ds_done_n } change_variable = { name = bp_ds_done_n add = 1 } }
+		else = { set_variable = { name = bp_ds_done_n value = 1 } }
+		if = {
+			limit = { local_var:bp_ds_go_lv <= 1 }
+			scope:bp_ds_pl = {
+				bp_ds_unmap = { M = bp_op_cmon }
+				bp_ds_unmap = { M = bp_op_loss }
+				bp_ds_unmap = { M = bp_op_stay }
+				bp_ds_unmap = { M = bp_op_no }
+				bp_ds_unmap = { M = bp_op_neg }
+				bp_ds_unmap = { M = bp_op_negm }
+			}
+		}
+	}
+	set_global_variable = { name = bp_ds_lt value = scope:bp_ds_pt }
+	set_global_variable = { name = bp_ds_lw value = local_var:bp_ds_go_why }
+	set_global_variable = { name = bp_ds_llv value = local_var:bp_ds_go_lv }
+	set_global_variable = { name = bp_ds_lst value = local_var:bp_ds_stays }
+	scope:bp_ds_pl = {
+		debug_log = "BP|ds_done|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[GetGlobalVariable('bp_ds_lt').GetBuildingType.GetNameWithNoTooltip]|why=[GetGlobalVariable('bp_ds_lw').GetValue]|lvl_before=[GetGlobalVariable('bp_ds_llv').GetValue]|refused=[GetGlobalVariable('bp_ds_lst').GetValue]"
+	}
+	remove_global_variable = bp_ds_lt
+	remove_global_variable = bp_ds_lw
+	remove_global_variable = bp_ds_llv
+	remove_global_variable = bp_ds_lst
+}

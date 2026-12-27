@@ -1,0 +1,2406 @@
+﻿# Build Planner: called from the settings window (gui/bp_ui_*.gui). Root: the player country. Internal; the values
+# they change are the public settings in docs/api.md.
+
+bp_ui_enabled = {
+	is_shown = { exists = var:bp_api_enabled }
+}
+
+# The result line shows once a cycle has run.
+bp_ui_has_result = {
+	is_shown = {
+		exists = var:bp_month_report_built
+		exists = var:bp_month_report_spent
+	}
+}
+
+# #124: the last 12 months' construction spending, once a round has counted it.
+bp_ui_has_invest = {
+	is_shown = {
+		exists = var:bp_inv_show_s
+		var:bp_inv_show_s > 0
+	}
+}
+
+bp_ui_has_invest_gain = {
+	is_shown = {
+		exists = var:bp_inv_show_b
+		var:bp_inv_show_b > 0
+	}
+}
+
+bp_ui_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_enabled }
+			# #363: while the MOD still counts as on (bp_used_before).
+			bp_setup_once = yes
+			remove_variable = bp_api_enabled
+			bp_cadence_stop = yes
+			# #73-13: the gold that comes in while the mod is off is not next month's pool.
+			if = { limit = { exists = var:bp_pool_g_end } remove_variable = bp_pool_g_end }
+			if = { limit = { exists = var:bp_pool_acc } remove_variable = bp_pool_acc }
+			# #124: the overview's last 12 months count only months the mod was on.
+			bp_inv_clear = yes
+			# With the MOD off every part is off: what each leaves behind goes now (bp_off_effects.txt).
+			bp_settings_after_change = yes
+			# #73-8: the monthly step that gives the markets back does not run while the mod is off.
+			bp_mt_release = yes
+			# A reading round in progress must not start or switch anything after the mod is off.
+			if = {
+				limit = { exists = var:bp_cycle_pending }
+				remove_variable = bp_cycle_pending
+			}
+			if = { limit = { exists = var:bp_cycle_read_open } remove_variable = bp_cycle_read_open }
+			if = { limit = { exists = var:bp_cycle_read_window } remove_variable = bp_cycle_read_window }
+		}
+		else = {
+			# #363: first, while the MOD still counts as off (bp_used_before).
+			bp_settings_init = yes
+			set_variable = { name = bp_api_enabled value = 1 }
+			bp_methods_kick = yes
+			# The fleets were kept: the patrols start again as when the page is switched on (review 13, Antigravity B-3).
+			if = {
+				limit = { exists = var:bp_api_navy_enabled }
+				bp_nvr_schedule = yes
+				if = { limit = { bp_api_is_active = yes } bp_nv_plan = yes }
+				bp_nvi_ask = yes
+			}
+		}
+		bp_engine_handover = yes
+		# #52: an order round starts at once.
+		if = {
+			limit = { bp_ord_idle = yes bp_order_running = yes }
+			bp_order_stage = yes
+		}
+	}
+}
+
+# docs/handover-plan.md (#38): settings hand systems back automatically (bp_engine_handover). This
+# button is for records left from before that: it shows while a system the mod no longer runs still has
+# a record, and switches back on only those.
+bp_ui_engine_restore = {
+	is_shown = { bp_engine_has_released_record = yes }
+	effect = { bp_engine_handover = yes }
+}
+
+# Frequency is applied at the next monthly pulse; history and limits remain monthly.
+bp_ui_cadence_monthly = {
+	is_shown = { NOT = { OR = { var:bp_api_cadence_mode = 1 var:bp_api_cadence_mode = 2 } } }
+}
+bp_ui_cadence_daily = {
+	is_shown = { var:bp_api_cadence_mode = 1 }
+}
+bp_ui_cadence_completion = {
+	is_shown = { var:bp_api_cadence_mode = 2 }
+}
+bp_ui_cadence_next = {
+	effect = {
+		bp_settings_init = yes
+		if = { limit = { var:bp_api_cadence_mode = 0 } set_variable = { name = bp_api_cadence_mode value = 2 } }
+		else_if = { limit = { var:bp_api_cadence_mode = 2 } set_variable = { name = bp_api_cadence_mode value = 1 } }
+		else = { set_variable = { name = bp_api_cadence_mode value = 0 } }
+	}
+}
+
+# Direct choice of each frequency (the settings page shows all three); same values as bp_ui_cadence_next.
+bp_ui_cadence_set_monthly = {
+	effect = { bp_settings_init = yes set_variable = { name = bp_api_cadence_mode value = 0 } }
+}
+bp_ui_cadence_set_completion = {
+	effect = { bp_settings_init = yes set_variable = { name = bp_api_cadence_mode value = 2 } }
+}
+bp_ui_cadence_set_daily = {
+	effect = { bp_settings_init = yes set_variable = { name = bp_api_cadence_mode value = 1 } }
+}
+
+# Optional longer-term material/stock rank adjustment; never changes payback or safety gates.
+bp_ui_supply_enabled = { is_shown = { exists = var:bp_api_supply_balance } }
+bp_ui_supply_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_api_supply_balance } remove_variable = bp_api_supply_balance }
+		else = { set_variable = { name = bp_api_supply_balance value = 1 } }
+	}
+}
+
+# Optional soft building-level cap; default off (the vanilla cost penalty remains).
+bp_ui_limit_enabled = {
+	is_shown = { exists = var:bp_api_respect_building_limit }
+}
+bp_ui_limit_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_respect_building_limit }
+			remove_variable = bp_api_respect_building_limit
+		}
+		else = { set_variable = { name = bp_api_respect_building_limit value = 1 } }
+	}
+}
+
+# First build of a type in a market (docs/first-plan.md, #39), off by default.
+bp_ui_first_enabled = {
+	is_shown = { exists = var:bp_api_first_enabled }
+}
+bp_ui_first_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_first_enabled }
+			remove_variable = bp_api_first_enabled
+		}
+		else = {
+			set_variable = { name = bp_api_first_enabled value = 1 }
+			bp_settings_init = yes
+		}
+	}
+}
+
+# New construction (docs/new-plan.md), off unless the player turns it on.
+bp_ui_new_enabled = {
+	is_shown = { exists = var:bp_api_new_enabled }
+}
+# #125: build only what the player marked for auto-expand.
+bp_ui_marked_only = { is_shown = { exists = var:bp_api_marked_only } }
+# #128 (review 6): the status line under the title while the switch is on: with the marks of the last read, or none.
+bp_ui_status_all = { is_shown = { exists = var:bp_api_enabled bp_builds_unmarked = yes } }
+bp_ui_status_marked = {
+	is_shown = {
+		exists = var:bp_api_enabled
+		exists = var:bp_api_marked_only
+		exists = var:bp_ax_n
+		exists = var:bp_ax_rgo_n
+		OR = { var:bp_ax_n > 0 var:bp_ax_rgo_n > 0 }
+	}
+}
+bp_ui_status_marked_none = {
+	is_shown = {
+		exists = var:bp_api_enabled
+		exists = var:bp_api_marked_only
+		NAND = {
+			exists = var:bp_ax_n
+			exists = var:bp_ax_rgo_n
+			OR = { var:bp_ax_n > 0 var:bp_ax_rgo_n > 0 }
+		}
+	}
+}
+bp_ui_marked_only_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_marked_only }
+			remove_variable = bp_api_marked_only
+			bp_off_marks = yes
+		}
+		else = {
+			set_variable = { name = bp_api_marked_only value = 1 }
+			bp_off_market_new = yes
+			bp_off_market_move = yes
+			# #128 (review 6): a special-price build still waiting for the GUI (#42) is not a marked one.
+			bp_off_special = yes
+		}
+		# #128: who runs the R.G.O.s changes with it (bp_rgo_left_to_game).
+		bp_engine_handover = yes
+	}
+}
+
+bp_ui_new_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_new_enabled }
+			remove_variable = bp_api_new_enabled
+		}
+		else = {
+			set_variable = { name = bp_api_new_enabled value = 1 }
+			bp_settings_init = yes
+		}
+	}
+}
+
+# Upgrades (docs/upgrade-plan.md), off unless the player turns it on.
+bp_ui_upgrade_enabled = {
+	is_shown = { exists = var:bp_api_upgrade_enabled }
+}
+bp_ui_upgrade_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_upgrade_enabled }
+			remove_variable = bp_api_upgrade_enabled
+		}
+		else = {
+			set_variable = { name = bp_api_upgrade_enabled value = 1 }
+			bp_settings_init = yes
+		}
+	}
+}
+
+# Special-price buildings (#42, the monasteries paid with religious influence), off unless the player
+# turns it on; the amount of religious influence to keep is the player's.
+bp_ui_sp_enabled = {
+	is_shown = { exists = var:bp_api_sp_enabled }
+}
+bp_ui_sp_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_sp_enabled }
+			remove_variable = bp_api_sp_enabled
+			bp_off_special = yes
+		}
+		else = {
+			set_variable = { name = bp_api_sp_enabled value = 1 }
+			bp_settings_init = yes
+		}
+	}
+}
+bp_ui_sp_keep_dec = {
+	is_valid = { exists = var:bp_api_sp_keep_influence var:bp_api_sp_keep_influence >= 10 }
+	effect = { change_variable = { name = bp_api_sp_keep_influence add = -10 } }
+}
+bp_ui_sp_keep_inc = {
+	is_valid = { exists = var:bp_api_sp_keep_influence var:bp_api_sp_keep_influence < 1000 }
+	effect = { change_variable = { name = bp_api_sp_keep_influence add = 10 } }
+}
+
+# Urbanisation (docs/urban-plan.md), off unless the player turns it on.
+bp_ui_urban_enabled = {
+	is_shown = { exists = var:bp_api_urban_enabled }
+}
+bp_ui_urban_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_urban_enabled }
+			remove_variable = bp_api_urban_enabled
+		}
+		else = {
+			set_variable = { name = bp_api_urban_enabled value = 1 }
+			bp_settings_init = yes
+		}
+	}
+}
+
+# Infrastructure: bridges, pound lock canals and wharfs (docs/urban-plan.md).
+bp_ui_infra_enabled = {
+	is_shown = { exists = var:bp_api_infra_enabled }
+}
+bp_ui_infra_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_infra_enabled }
+			remove_variable = bp_api_infra_enabled
+		}
+		else = {
+			set_variable = { name = bp_api_infra_enabled value = 1 }
+			bp_settings_init = yes
+		}
+	}
+}
+
+# Build also while the country has loans (desk plan §86), off unless the player turns it on.
+bp_ui_debt_enabled = {
+	is_shown = { exists = var:bp_api_debt_build }
+}
+bp_ui_debt_toggle = {
+	effect = {
+		bp_nv_budget_changed = yes
+		if = {
+			limit = { exists = var:bp_api_debt_build }
+			remove_variable = bp_api_debt_build
+		}
+		else = {
+			set_variable = { name = bp_api_debt_build value = 1 }
+		}
+	}
+}
+
+# Production methods (docs/methods-plan.md).
+bp_ui_methods_enabled = {
+	is_shown = { exists = var:bp_api_methods_enabled }
+}
+# #44 (GA-10): the game's R.G.O. automation (0x13) switches production methods on its own path, which does not
+# look at the game's production-methods switch. With the mod's methods on and the mod's R.G.O.s off, both change them.
+bp_ui_methods_shared = {
+	is_shown = {
+		exists = var:bp_api_methods_enabled
+		bp_rgo_mod_enabled = no
+		is_system_automated = rgo
+	}
+}
+bp_ui_methods_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_methods_enabled }
+			remove_variable = bp_api_methods_enabled
+		}
+		else = {
+			set_variable = { name = bp_api_methods_enabled value = 1 }
+			bp_settings_init = yes
+			bp_methods_kick = yes
+		}
+		bp_engine_handover = yes
+	}
+}
+
+# Export tariffs by purpose (docs/tariff-plan.md, #43).
+bp_ui_tariff_enabled = {
+	is_shown = { exists = var:bp_api_tariff_enabled }
+}
+bp_ui_tariff_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_tariff_enabled }
+			remove_variable = bp_api_tariff_enabled
+		}
+		else = {
+			set_variable = { name = bp_api_tariff_enabled value = 1 }
+			bp_settings_init = yes
+		}
+		# Turned off, it puts back what each goods had, then the game's own automation (bp_tariff_hand_back).
+		bp_engine_handover = yes
+	}
+}
+
+# Import orders for construction goods (docs/order-plan.md, #52), off by default. Turning it off
+# cancels the mod's orders in the next window round (started here).
+bp_ui_order_enabled = {
+	is_shown = { exists = var:bp_api_order_enabled }
+}
+
+bp_ui_order_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_order_enabled }
+			remove_variable = bp_api_order_enabled
+			bp_off_orders = yes
+		}
+		else = {
+			set_variable = { name = bp_api_order_enabled value = 1 }
+			bp_settings_init = yes
+			if = {
+				limit = { bp_ord_idle = yes }
+				bp_order_stage = yes
+			}
+		}
+	}
+}
+
+# Roads (docs/road-plan.md), off unless the player turns it on.
+bp_ui_road_enabled = {
+	is_shown = { exists = var:bp_api_road_enabled }
+}
+bp_ui_road_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_road_enabled }
+			remove_variable = bp_api_road_enabled
+		}
+		else = {
+			set_variable = { name = bp_api_road_enabled value = 1 }
+			bp_settings_init = yes
+		}
+	}
+}
+
+# #64 closing, reopening and subsidies (docs/operations-plan.md)
+bp_ui_ops_enabled = {
+	is_shown = { exists = var:bp_api_ops_enabled }
+}
+bp_ui_ops_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_ops_enabled }
+			remove_variable = bp_api_ops_enabled
+			bp_off_ops = yes
+		}
+		else = {
+			set_variable = { name = bp_api_ops_enabled value = 1 }
+			bp_settings_init = yes
+		}
+		# #73-16: the game's closing and subsidies go back now if the mod had switched them off.
+		bp_engine_handover = yes
+	}
+}
+
+# #66 the MOD's own trade in the markets it takes from the game (docs/trade-replace-plan.md)
+bp_ui_trade_enabled = {
+	is_shown = { exists = var:bp_api_trade_enabled }
+}
+bp_ui_trade_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_trade_enabled }
+			remove_variable = bp_api_trade_enabled
+		}
+		else = {
+			set_variable = { name = bp_api_trade_enabled value = 1 }
+			bp_settings_init = yes
+		}
+	}
+}
+
+# #67 army, navy and fort maintenance sliders (docs/budget-plan.md)
+bp_ui_fin_enabled = {
+	is_shown = { exists = var:bp_api_fin_enabled }
+}
+# #134: who runs the finances, one of three (the MOD, the game, the player).
+bp_ui_fin_is_game = { is_shown = { NOT = { exists = var:bp_api_fin_enabled } is_system_automated = finances } }
+bp_ui_fin_is_hand = { is_shown = { NOT = { exists = var:bp_api_fin_enabled } NOT = { is_system_automated = finances } } }
+bp_ui_fin_set_mod = { effect = { bp_ui_fin_to_mod = yes } }
+bp_ui_fin_set_game = { effect = { bp_ui_fin_to_game = yes } }
+bp_ui_fin_set_hand = { effect = { bp_ui_fin_to_hand = yes } }
+
+# #134: the MOD borrows and repays (docs/credit-plan.md).
+bp_ui_credit_on = { is_shown = { exists = var:bp_credit_enabled } }
+bp_ui_credit_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_credit_enabled } remove_variable = bp_credit_enabled }
+		else = { set_variable = { name = bp_credit_enabled value = 1 } bp_settings_init = yes }
+		bp_engine_handover = yes
+	}
+}
+
+# RGO modes: old API flag remains the upstream-only opt-in. Vanilla wins
+# over conflicting external API flags. With "off" and "vanilla" alike the game's two R.G.O. systems are the game's, as they were.
+bp_ui_rgo_enabled = { is_shown = { bp_rgo_mod_enabled = yes } }
+# #128: with "build only the marked ones" on, marked R.G.O.s are built with the MOD's own R.G.O. mode off too, so the row
+# also shows when there was one.
+bp_ui_rgo_result = {
+	is_shown = {
+		OR = {
+			bp_rgo_mod_enabled = yes
+			AND = { exists = var:bp_month_report_rgo var:bp_month_report_rgo > 0 }
+		}
+	}
+}
+bp_ui_rgo_upstream = {
+	is_shown = { bp_rgo_mod_enabled = yes NOT = { exists = var:bp_api_rgo_growth } }
+}
+bp_ui_rgo_growth = {
+	is_shown = { bp_rgo_mod_enabled = yes exists = var:bp_api_rgo_growth }
+}
+bp_ui_rgo_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_rgo_vanilla }
+			# #117 (review 5, V-D-21): the other two may be absent here.
+			bp_drop_setting = { V = bp_api_rgo_vanilla }
+			bp_drop_setting = { V = bp_api_rgo_growth }
+			bp_drop_setting = { V = bp_api_rgo_enabled }
+		}
+		else_if = {
+			limit = { exists = var:bp_api_rgo_growth }
+			remove_variable = bp_api_rgo_growth
+			remove_variable = bp_api_rgo_enabled
+			set_variable = { name = bp_api_rgo_vanilla value = 1 }
+		}
+		else_if = {
+			limit = { exists = var:bp_api_rgo_enabled }
+			set_variable = { name = bp_api_rgo_growth value = 1 }
+		}
+		else = { set_variable = { name = bp_api_rgo_enabled value = 1 } }
+		bp_settings_init = yes
+		bp_engine_handover = yes
+	}
+}
+
+# Direct choice of each RGO mode, with the same flags as the steps of bp_ui_rgo_toggle.
+bp_ui_rgo_set_off = {
+	effect = {
+		if = { limit = { exists = var:bp_api_rgo_vanilla } remove_variable = bp_api_rgo_vanilla }
+		if = { limit = { exists = var:bp_api_rgo_growth } remove_variable = bp_api_rgo_growth }
+		if = { limit = { exists = var:bp_api_rgo_enabled } remove_variable = bp_api_rgo_enabled }
+		bp_settings_init = yes
+		bp_engine_handover = yes
+	}
+}
+bp_ui_rgo_set_upstream = {
+	effect = {
+		if = { limit = { exists = var:bp_api_rgo_vanilla } remove_variable = bp_api_rgo_vanilla }
+		if = { limit = { exists = var:bp_api_rgo_growth } remove_variable = bp_api_rgo_growth }
+		set_variable = { name = bp_api_rgo_enabled value = 1 }
+		bp_settings_init = yes
+		bp_engine_handover = yes
+	}
+}
+bp_ui_rgo_set_growth = {
+	effect = {
+		if = { limit = { exists = var:bp_api_rgo_vanilla } remove_variable = bp_api_rgo_vanilla }
+		set_variable = { name = bp_api_rgo_enabled value = 1 }
+		set_variable = { name = bp_api_rgo_growth value = 1 }
+		bp_settings_init = yes
+		bp_engine_handover = yes
+	}
+}
+
+# Gold to keep: months of expenses, 0..24.
+bp_ui_reserve_dec = {
+	is_valid = { var:bp_api_reserve_months > 0 }
+	effect = { set_variable = { name = bp_nv_reserve_dirty value = 1 } change_variable = { name = bp_api_reserve_months add = -1 } }
+}
+bp_ui_reserve_inc = {
+	is_valid = { var:bp_api_reserve_months < 24 }
+	effect = { set_variable = { name = bp_nv_reserve_dirty value = 1 } change_variable = { name = bp_api_reserve_months add = 1 } }
+}
+
+# #104 (ahead of the minimum treasury of the 1.5 building orders): the least gold the MOD leaves in the treasury,
+# whatever the months of income give. 50..1000 in steps of 50, then up to 10000 in steps of 500. Not below 50:
+# the pool's one-off cap (bp_pl_min) also starts from it, and 50 was its fixed value before.
+bp_ui_reserve_min_dec = {
+	is_valid = { exists = var:bp_api_reserve_min var:bp_api_reserve_min > 50 }
+	effect = {
+		if = { limit = { var:bp_api_reserve_min > 1000 } set_variable = { name = bp_nv_reserve_dirty value = 1 } change_variable = { name = bp_api_reserve_min add = -500 } }
+		else = { set_variable = { name = bp_nv_reserve_dirty value = 1 } change_variable = { name = bp_api_reserve_min add = -50 } }
+		if = { limit = { var:bp_api_reserve_min < 50 } set_variable = { name = bp_nv_reserve_dirty value = 1 } set_variable = { name = bp_api_reserve_min value = 50 } }
+	}
+}
+bp_ui_reserve_min_inc = {
+	is_valid = { exists = var:bp_api_reserve_min var:bp_api_reserve_min < 10000 }
+	effect = {
+		if = { limit = { var:bp_api_reserve_min >= 1000 } set_variable = { name = bp_nv_reserve_dirty value = 1 } change_variable = { name = bp_api_reserve_min add = 500 } }
+		else = { set_variable = { name = bp_nv_reserve_dirty value = 1 } change_variable = { name = bp_api_reserve_min add = 50 } }
+	}
+}
+
+# Longest payback accepted, 12..240 months in steps of 12.
+bp_ui_payback_dec = {
+	is_valid = { var:bp_api_max_payback_months > 12 }
+	effect = { change_variable = { name = bp_api_max_payback_months add = -12 } }
+}
+bp_ui_payback_inc = {
+	is_valid = { var:bp_api_max_payback_months < 240 }
+	effect = { change_variable = { name = bp_api_max_payback_months add = 12 } }
+}
+
+# #56 base account: share of the monthly surplus saved for roads, markets, towns and control, 0..0.5.
+bp_ui_base_share_dec = {
+	is_valid = { var:bp_api_base_share > 0.001 }
+	effect = {
+		change_variable = { name = bp_api_base_share add = -0.05 }
+		if = { limit = { var:bp_api_base_share < 0.001 } set_variable = { name = bp_api_base_share value = 0 } }
+	}
+}
+bp_ui_base_share_inc = {
+	is_valid = { var:bp_api_base_share < 0.5 }
+	effect = { change_variable = { name = bp_api_base_share add = 0.05 } }
+}
+
+# #80 education account: share of the month's budget saved for the education buildings, 0..0.3.
+bp_ui_edu_share_dec = {
+	is_valid = { var:bp_api_edu_share > 0.001 }
+	effect = {
+		change_variable = { name = bp_api_edu_share add = -0.05 }
+		if = { limit = { var:bp_api_edu_share < 0.001 } set_variable = { name = bp_api_edu_share value = 0 } }
+	}
+}
+bp_ui_edu_share_inc = {
+	is_valid = { var:bp_api_edu_share < 0.3 }
+	effect = { change_variable = { name = bp_api_edu_share add = 0.05 } }
+}
+
+# #84 food account: the same for the food buildings, 0..0.3.
+bp_ui_food_share_dec = {
+	is_valid = { var:bp_api_food_share > 0.001 }
+	effect = {
+		change_variable = { name = bp_api_food_share add = -0.05 }
+		if = { limit = { var:bp_api_food_share < 0.001 } set_variable = { name = bp_api_food_share value = 0 } }
+	}
+}
+bp_ui_food_share_inc = {
+	is_valid = { var:bp_api_food_share < 0.3 }
+	effect = { change_variable = { name = bp_api_food_share add = 0.05 } }
+}
+
+# #86 health account: the same for the health buildings, 0..0.3.
+bp_ui_health_share_dec = {
+	is_valid = { var:bp_api_health_share > 0.001 }
+	effect = {
+		change_variable = { name = bp_api_health_share add = -0.05 }
+		if = { limit = { var:bp_api_health_share < 0.001 } set_variable = { name = bp_api_health_share value = 0 } }
+	}
+}
+bp_ui_health_share_inc = {
+	is_valid = { var:bp_api_health_share < 0.3 }
+	effect = { change_variable = { name = bp_api_health_share add = 0.05 } }
+}
+
+# #89 faith account: the same for the conversion buildings, 0..0.3.
+bp_ui_faith_share_dec = {
+	is_valid = { var:bp_api_faith_share > 0.001 }
+	effect = {
+		change_variable = { name = bp_api_faith_share add = -0.05 }
+		if = { limit = { var:bp_api_faith_share < 0.001 } set_variable = { name = bp_api_faith_share value = 0 } }
+	}
+}
+bp_ui_faith_share_inc = {
+	is_valid = { var:bp_api_faith_share < 0.3 }
+	effect = { change_variable = { name = bp_api_faith_share add = 0.05 } }
+}
+
+# The account of the court (docs/court-plan.md): the same for Court Automation, 0..0.3. The row is there only with that MOD.
+bp_ui_court_share_dec = {
+	is_valid = { var:bp_api_court_share > 0.001 }
+	effect = {
+		change_variable = { name = bp_api_court_share add = -0.05 }
+		if = {
+			limit = { var:bp_api_court_share < 0.001 }
+			set_variable = { name = bp_api_court_share value = 0 }
+			bp_off_court = yes
+		}
+	}
+}
+bp_ui_court_share_inc = {
+	is_valid = { var:bp_api_court_share < 0.299 }
+	effect = { change_variable = { name = bp_api_court_share add = 0.05 } }
+}
+
+# #86 cap on the sum of the frames' shares, 0.3..0.9 (bp_frame_scale_set).
+bp_ui_frame_cap_dec = {
+	is_valid = { var:bp_api_frame_cap > 0.301 }
+	effect = { change_variable = { name = bp_api_frame_cap add = -0.05 } }
+}
+bp_ui_frame_cap_inc = {
+	is_valid = { var:bp_api_frame_cap < 0.899 }
+	effect = { change_variable = { name = bp_api_frame_cap add = 0.05 } }
+}
+
+# Share of the treasury that sets how many constructions may run at once, 0.05..0.5.
+bp_ui_share_dec = {
+	is_valid = { var:bp_api_build_share > 0.05 }
+	effect = { change_variable = { name = bp_api_build_share add = -0.05 } }
+}
+bp_ui_share_inc = {
+	is_valid = { var:bp_api_build_share < 0.5 }
+	effect = { change_variable = { name = bp_api_build_share add = 0.05 } }
+}
+
+# Weight of the profit that does not reach the treasury, 0..1 in steps of 0.1 (desk plan §40).
+bp_ui_weight_dec = {
+	is_valid = { var:bp_api_non_treasury_weight > 0 }
+	effect = { change_variable = { name = bp_api_non_treasury_weight add = -0.1 } }
+}
+bp_ui_weight_inc = {
+	is_valid = { var:bp_api_non_treasury_weight < 1 }
+	effect = { change_variable = { name = bp_api_non_treasury_weight add = 0.1 } }
+}
+
+# Long-term investments in control (docs/long-plan.md): bailiffs and council halls.
+bp_ui_control_enabled = {
+	is_shown = { exists = var:bp_api_control_enabled }
+}
+bp_ui_control_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_control_enabled }
+			remove_variable = bp_api_control_enabled
+		}
+		else = {
+			set_variable = { name = bp_api_control_enabled value = 1 }
+			bp_settings_init = yes
+		}
+	}
+}
+# New markets (docs/market-plan.md): off, "show recommendations" or "automatic" (bp_market_new_* in bp_triggers.txt). *_enabled: "automatic".
+bp_ui_market_enabled = { is_shown = { bp_market_new_auto = yes } }
+bp_ui_market_is_advice = { is_shown = { bp_market_new_advises = yes } }
+bp_ui_market_is_off = { is_shown = { NOT = { exists = var:bp_api_market_enabled } } }
+bp_ui_market_set_off = {
+	effect = {
+		if = { limit = { exists = var:bp_api_market_enabled } remove_variable = bp_api_market_enabled }
+		bp_off_market_new = yes
+	}
+}
+bp_ui_market_set_advice = {
+	effect = {
+		bp_settings_init = yes
+		set_variable = { name = bp_api_market_enabled value = 2 }
+		# What was saved for becomes a recommendation.
+		bp_off_market_new = yes
+		if = { limit = { exists = var:bp_api_enabled exists = var:bp_mn_state bp_market_new_looks = yes } bp_mn_codes = yes }
+	}
+}
+bp_ui_market_set_auto = {
+	effect = {
+		bp_settings_init = yes
+		set_variable = { name = bp_api_market_enabled value = 1 }
+		if = { limit = { exists = var:bp_api_enabled exists = var:bp_mn_state bp_market_new_looks = yes } bp_mn_codes = yes }
+	}
+}
+# The gear: "automatic" or off.
+bp_ui_market_toggle = {
+	effect = {
+		if = {
+			limit = { bp_market_new_auto = yes }
+			remove_variable = bp_api_market_enabled
+			bp_off_market_new = yes
+		}
+		else = {
+			bp_settings_init = yes
+			set_variable = { name = bp_api_market_enabled value = 1 }
+			if = { limit = { exists = var:bp_api_enabled exists = var:bp_mn_state bp_market_new_looks = yes } bp_mn_codes = yes }
+		}
+	}
+}
+# #363: moving the centres of the own markets to where the whole country gains most (bp_cycle_market_move), with the same three positions.
+bp_ui_market_move_enabled = { is_shown = { bp_market_move_auto = yes } }
+bp_ui_market_move_is_advice = { is_shown = { bp_market_move_advises = yes } }
+bp_ui_market_move_is_off = { is_shown = { NOT = { exists = var:bp_api_market_move_enabled } } }
+bp_ui_market_move_set_off = {
+	effect = {
+		if = { limit = { exists = var:bp_api_market_move_enabled } remove_variable = bp_api_market_move_enabled }
+		bp_off_market_move = yes
+	}
+}
+bp_ui_market_move_set_advice = {
+	effect = {
+		bp_settings_init = yes
+		set_variable = { name = bp_api_market_move_enabled value = 2 }
+		# What was saved for becomes a recommendation.
+		bp_off_market_move = yes
+		if = { limit = { exists = var:bp_api_enabled bp_market_move_looks = yes } bp_mv_codes = yes }
+	}
+}
+bp_ui_market_move_set_auto = {
+	effect = {
+		bp_settings_init = yes
+		set_variable = { name = bp_api_market_move_enabled value = 1 }
+		if = { limit = { exists = var:bp_api_enabled bp_market_move_looks = yes } bp_mv_codes = yes }
+	}
+}
+# The gear: "automatic" or off.
+bp_ui_market_move_toggle = {
+	effect = {
+		if = {
+			limit = { bp_market_move_auto = yes }
+			remove_variable = bp_api_market_move_enabled
+			bp_off_market_move = yes
+		}
+		else = {
+			bp_settings_init = yes
+			set_variable = { name = bp_api_market_move_enabled value = 1 }
+			if = { limit = { exists = var:bp_api_enabled bp_market_move_looks = yes } bp_mv_codes = yes }
+		}
+	}
+}
+# Years within which such an investment must come back.
+bp_ui_long_dec = {
+	is_valid = { var:bp_long_years > 5 }
+	effect = { change_variable = { name = bp_long_years add = -5 } }
+}
+bp_ui_long_inc = {
+	is_valid = { var:bp_long_years < 100 }
+	effect = { change_variable = { name = bp_long_years add = 5 } }
+}
+
+# Months within which peasants may be promoted into new jobs (0 = only people out of work today).
+bp_ui_fill_dec = {
+	is_valid = { var:bp_fill_months > 0 }
+	effect = { change_variable = { name = bp_fill_months add = -6 } }
+}
+bp_ui_fill_inc = {
+	is_valid = { var:bp_fill_months < 120 }
+	effect = { change_variable = { name = bp_fill_months add = 6 } }
+}
+
+# Builds per market and month (desk plan §80), months of deficit the treasury must outlast (§78) and the
+# weight of control in the ranking (§79).
+bp_ui_permarket_dec = {
+	is_valid = { var:bp_max_per_market > 1 }
+	effect = { change_variable = { name = bp_max_per_market add = -1 } }
+}
+bp_ui_permarket_inc = {
+	is_valid = { var:bp_max_per_market < 20 }
+	effect = { change_variable = { name = bp_max_per_market add = 1 } }
+}
+bp_ui_deficit_dec = {
+	is_valid = { var:bp_deficit_months > 0 }
+	effect = { change_variable = { name = bp_deficit_months add = -12 } }
+}
+bp_ui_deficit_inc = {
+	is_valid = { var:bp_deficit_months < 240 }
+	effect = { change_variable = { name = bp_deficit_months add = 12 } }
+}
+bp_ui_ctrlw_dec = {
+	is_valid = { var:bp_control_weight > 0 }
+	effect = { change_variable = { name = bp_control_weight add = -0.1 } }
+}
+bp_ui_ctrlw_inc = {
+	is_valid = { var:bp_control_weight < 1 }
+	effect = { change_variable = { name = bp_control_weight add = 0.1 } }
+}
+
+# Everything back to the recommended settings. The player's choices for single building types and
+# single buildings stay.
+bp_ui_recommended = {
+	effect = { bp_settings_recommended = yes }
+}
+
+# Stage-2 weights (rank only): shortage relief and employment, 0..100% in steps of 10.
+bp_ui_short_dec = {
+	is_valid = { var:bp_api_shortage_weight > 0 }
+	effect = { change_variable = { name = bp_api_shortage_weight add = -0.1 } }
+}
+bp_ui_short_inc = {
+	is_valid = { var:bp_api_shortage_weight < 1 }
+	effect = { change_variable = { name = bp_api_shortage_weight add = 0.1 } }
+}
+bp_ui_emp_dec = {
+	is_valid = { var:bp_api_employment_weight > 0 }
+	effect = { change_variable = { name = bp_api_employment_weight add = -0.1 } }
+}
+bp_ui_emp_inc = {
+	is_valid = { var:bp_api_employment_weight < 1 }
+	effect = { change_variable = { name = bp_api_employment_weight add = 0.1 } }
+}
+
+# Templates: a button writes a set of the settings above; the player can then change any of them.
+# They are levels of caution with money (payback months, months kept, share per month, base share:
+# provisional 0.2 / 0.15 / 0.1 until the arms compare, #56) and differ in what they rank first: the weight for
+# Profit outside the Treasury is 1 / 0.7 / 0.3 (Growth ranks by the building's profit, Treasury by what reaches
+# the treasury). Since 2026-12-12 the weight orders only and never moves the payback line (#56, decided
+# 2026-12-10); before, it scaled the payback value too and at 0.3 almost nothing passed in France (desk plan
+# §47-§48), so all three had kept 1. Provisional until the arms compare.
+# bp_ui_template_is_* marks the template whose numbers are all in place (kept apart from the
+# effect. The mark showed after this split and a colour change went in together, 2026-11-30;
+# which of the two mattered was not isolated).
+bp_ui_template_is_growth = {
+	is_shown = {
+		var:bp_api_non_treasury_weight = 1
+		var:bp_api_max_payback_months = 60
+		var:bp_api_reserve_months = 1
+		var:bp_api_build_share = 0.1
+		var:bp_api_base_share = 0.2
+		var:bp_api_edu_share = 0.05
+		var:bp_api_food_share = 0.05
+		var:bp_api_health_share = 0.05
+		var:bp_api_faith_share = 0.05
+	}
+}
+bp_ui_template_growth = {
+	effect = {
+		set_variable = { name = bp_api_non_treasury_weight value = 1 }
+		set_variable = { name = bp_api_max_payback_months value = 60 }
+		set_variable = { name = bp_nv_reserve_dirty value = 1 } set_variable = { name = bp_api_reserve_months value = 1 }
+		set_variable = { name = bp_api_build_share value = 0.1 }
+		set_variable = { name = bp_api_base_share value = 0.2 }
+		set_variable = { name = bp_api_edu_share value = 0.05 }
+		set_variable = { name = bp_api_food_share value = 0.05 }
+		set_variable = { name = bp_api_health_share value = 0.05 }
+		set_variable = { name = bp_api_faith_share value = 0.05 }
+	}
+}
+bp_ui_template_is_balanced = {
+	is_shown = {
+		var:bp_api_non_treasury_weight = 0.7
+		var:bp_api_max_payback_months = 48
+		var:bp_api_reserve_months = 2
+		var:bp_api_build_share = 0.1
+		var:bp_api_base_share = 0.15
+		var:bp_api_edu_share = 0.1
+		var:bp_api_food_share = 0.05
+		var:bp_api_health_share = 0.05
+		var:bp_api_faith_share = 0.05
+	}
+}
+bp_ui_template_balanced = {
+	effect = {
+		set_variable = { name = bp_api_non_treasury_weight value = 0.7 }
+		set_variable = { name = bp_api_max_payback_months value = 48 }
+		set_variable = { name = bp_nv_reserve_dirty value = 1 } set_variable = { name = bp_api_reserve_months value = 2 }
+		set_variable = { name = bp_api_build_share value = 0.1 }
+		set_variable = { name = bp_api_base_share value = 0.15 }
+		set_variable = { name = bp_api_edu_share value = 0.1 }
+		set_variable = { name = bp_api_food_share value = 0.05 }
+		set_variable = { name = bp_api_health_share value = 0.05 }
+		set_variable = { name = bp_api_faith_share value = 0.05 }
+	}
+}
+bp_ui_template_is_treasury = {
+	is_shown = {
+		var:bp_api_non_treasury_weight = 0.3
+		var:bp_api_max_payback_months = 36
+		var:bp_api_reserve_months = 3
+		var:bp_api_build_share = 0.05
+		var:bp_api_base_share = 0.1
+		var:bp_api_edu_share = 0.05
+		var:bp_api_food_share = 0.05
+		var:bp_api_health_share = 0.05
+		var:bp_api_faith_share = 0.05
+	}
+}
+bp_ui_template_treasury = {
+	effect = {
+		set_variable = { name = bp_api_non_treasury_weight value = 0.3 }
+		set_variable = { name = bp_api_max_payback_months value = 36 }
+		set_variable = { name = bp_nv_reserve_dirty value = 1 } set_variable = { name = bp_api_reserve_months value = 3 }
+		set_variable = { name = bp_api_build_share value = 0.05 }
+		set_variable = { name = bp_api_base_share value = 0.1 }
+		set_variable = { name = bp_api_edu_share value = 0.05 }
+		set_variable = { name = bp_api_food_share value = 0.05 }
+		set_variable = { name = bp_api_health_share value = 0.05 }
+		set_variable = { name = bp_api_faith_share value = 0.05 }
+	}
+}
+
+# Per building type (scope:bp_type): build first / automatic / never. Root: the player country.
+bp_ui_type_first = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		has_variable_list = bp_api_types_first
+		is_target_in_variable_list = { name = bp_api_types_first target = scope:bp_type }
+	}
+}
+bp_ui_type_off = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		has_variable_list = bp_api_types_off
+		is_target_in_variable_list = { name = bp_api_types_off target = scope:bp_type }
+	}
+}
+bp_ui_type_auto = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		NAND = {
+			has_variable_list = bp_api_types_first
+			is_target_in_variable_list = { name = bp_api_types_first target = scope:bp_type }
+		}
+		NAND = {
+			has_variable_list = bp_api_types_off
+			is_target_in_variable_list = { name = bp_api_types_off target = scope:bp_type }
+		}
+	}
+}
+# Types whose setting differs from the default (the "changed only" filter).
+bp_ui_type_changed = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		OR = {
+			AND = {
+				has_variable_list = bp_api_types_first
+				is_target_in_variable_list = { name = bp_api_types_first target = scope:bp_type }
+			}
+			AND = {
+				has_variable_list = bp_api_types_off
+				is_target_in_variable_list = { name = bp_api_types_off target = scope:bp_type }
+			}
+			AND = {
+				has_variable_list = bp_api_np_allowed
+				is_target_in_variable_list = { name = bp_api_np_allowed target = scope:bp_type }
+			}
+			AND = {
+				has_variable_list = bp_api_pm_types_off
+				is_target_in_variable_list = { name = bp_api_pm_types_off target = scope:bp_type }
+			}
+			AND = {
+				has_variable_list = bp_api_close_types_off
+				is_target_in_variable_list = { name = bp_api_close_types_off target = scope:bp_type }
+			}
+			AND = {
+				has_variable_list = bp_api_expand_types_off
+				is_target_in_variable_list = { name = bp_api_expand_types_off target = scope:bp_type }
+			}
+			AND = {
+				has_variable_list = bp_api_new_types_off
+				is_target_in_variable_list = { name = bp_api_new_types_off target = scope:bp_type }
+			}
+			AND = {
+				has_variable_list = bp_api_upgrade_types_off
+				is_target_in_variable_list = { name = bp_api_upgrade_types_off target = scope:bp_type }
+			}
+		}
+	}
+}
+
+# #363: a type the player alone builds (bp_type_by_hand): its row says so where the others have their button.
+bp_ui_type_by_hand = {
+	saved_scopes = { bp_type }
+	is_shown = { scope:bp_type = { bp_type_by_hand = { C = root } } }
+}
+# One click moves a type: automatic -> first -> never -> automatic.
+bp_ui_type_cycle = {
+	saved_scopes = { bp_type }
+	is_valid = { scope:bp_type = { NOT = { bp_type_by_hand = { C = root } } } }
+	effect = {
+		if = {
+			limit = {
+				has_variable_list = bp_api_types_first
+				is_target_in_variable_list = { name = bp_api_types_first target = scope:bp_type }
+			}
+			remove_list_variable = { name = bp_api_types_first target = scope:bp_type }
+			add_to_variable_list = { name = bp_api_types_off target = scope:bp_type }
+		}
+		else_if = {
+			limit = {
+				has_variable_list = bp_api_types_off
+				is_target_in_variable_list = { name = bp_api_types_off target = scope:bp_type }
+			}
+			remove_list_variable = { name = bp_api_types_off target = scope:bp_type }
+		}
+		# #82: a control or infrastructure building has no "first" (their steps rank them by their own value):
+		# automatic <-> never.
+		else_if = {
+			limit = { scope:bp_type = { OR = { bp_dedicated_control_type = { C = root } bp_role_infra = { C = root } } } }
+			add_to_variable_list = { name = bp_api_types_off target = scope:bp_type }
+		}
+		else = {
+			add_to_variable_list = { name = bp_api_types_first target = scope:bp_type }
+		}
+	}
+}
+
+# Copies the setting of scope:bp_type (automatic / first / never) to every listed type of the same
+# building category (grand-design §6, stage 2: category bulk toggle). Root: the player country.
+bp_ui_type_category = {
+	saved_scopes = { bp_type }
+	is_valid = { scope:bp_type = { NOT = { bp_type_by_hand = { C = root } } } }
+	effect = {
+		set_local_variable = { name = bp_tc_state value = 0 }
+		if = {
+			limit = {
+				has_variable_list = bp_api_types_first
+				is_target_in_variable_list = { name = bp_api_types_first target = scope:bp_type }
+			}
+			set_local_variable = { name = bp_tc_state value = 1 }
+		}
+		else_if = {
+			limit = {
+				has_variable_list = bp_api_types_off
+				is_target_in_variable_list = { name = bp_api_types_off target = scope:bp_type }
+			}
+			set_local_variable = { name = bp_tc_state value = 2 }
+		}
+		every_in_list = {
+			variable = bp_ui_types
+			limit = {
+				NOT = { this = scope:bp_type }
+				save_temporary_scope_as = bp_tc_t
+				bp_same_building_category = { A = scope:bp_type B = scope:bp_tc_t }
+				# #95 (review 3, D #10): a type whose row is the public button (bp_ui_type_is_np) keeps its own state.
+				# Copying automatic or first took its "never" away without a word and the accounts built it again;
+				# copying never onto a permitted one showed both words.
+				NAND = {
+					root = { has_variable_list = bp_ui_np_types is_target_in_variable_list = { name = bp_ui_np_types target = scope:bp_tc_t } }
+					NAND = { root = { exists = var:bp_api_infra_enabled } bp_role_infra = { C = root } }
+				}
+				NOT = { bp_type_by_hand = { C = root } }
+				# Its row has no such button (bp_ui_type_abroad).
+				NAND = { root = { has_variable_list = bp_ui_abroad_types is_target_in_variable_list = { name = bp_ui_abroad_types target = scope:bp_tc_t } } }
+			}
+			save_scope_as = bp_tc_o
+			root = {
+				if = {
+					limit = {
+						has_variable_list = bp_api_types_first
+						is_target_in_variable_list = { name = bp_api_types_first target = scope:bp_tc_o }
+					}
+					remove_list_variable = { name = bp_api_types_first target = scope:bp_tc_o }
+				}
+				if = {
+					limit = {
+						has_variable_list = bp_api_types_off
+						is_target_in_variable_list = { name = bp_api_types_off target = scope:bp_tc_o }
+					}
+					remove_list_variable = { name = bp_api_types_off target = scope:bp_tc_o }
+				}
+				if = {
+					# A control or infrastructure type has no "first" (#82): it stays automatic.
+					limit = {
+						local_var:bp_tc_state = 1
+						NOT = { scope:bp_tc_o = { OR = { bp_dedicated_control_type = { C = root } bp_role_infra = { C = root } } } }
+					}
+					add_to_variable_list = { name = bp_api_types_first target = scope:bp_tc_o }
+				}
+				else_if = {
+					limit = { local_var:bp_tc_state = 2 }
+					add_to_variable_list = { name = bp_api_types_off target = scope:bp_tc_o }
+				}
+			}
+		}
+	}
+}
+
+# Buildings without profit (docs/nonprofit-plan.md): the type list shows them with a permit button.
+bp_ui_type_is_np = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		has_variable_list = bp_ui_np_types
+		is_target_in_variable_list = { name = bp_ui_np_types target = scope:bp_type }
+		# #82 (inventory: the permit button was shown but ignored while 「橋と埠頭も建てる」 is on): then the
+		# infrastructure step builds them and reads automatic / never (bp_type_excluded_here), so the row shows that.
+		NAND = {
+			exists = var:bp_api_infra_enabled
+			scope:bp_type = { bp_role_infra = { C = root } }
+		}
+	}
+}
+bp_ui_type_np_allowed = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		has_variable_list = bp_api_np_allowed
+		is_target_in_variable_list = { name = bp_api_np_allowed target = scope:bp_type }
+	}
+}
+# Four states: not handled -> allowed -> priority -> never -> not handled. Review 2026-12-15 (3 D #1): the four
+# accounts build their types while not handled, and never (bp_api_types_off) was the only way to stop one type.
+bp_ui_type_np_regular = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		has_variable_list = bp_api_np_allowed
+		is_target_in_variable_list = { name = bp_api_np_allowed target = scope:bp_type }
+		NAND = { has_variable_list = bp_api_np_first is_target_in_variable_list = { name = bp_api_np_first target = scope:bp_type } }
+	}
+}
+bp_ui_type_np_first = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		has_variable_list = bp_api_np_allowed
+		is_target_in_variable_list = { name = bp_api_np_allowed target = scope:bp_type }
+		has_variable_list = bp_api_np_first
+		is_target_in_variable_list = { name = bp_api_np_first target = scope:bp_type }
+	}
+}
+# #382: permitted, but not built now: worth nothing here by the game's yardstick, worth less than it costs, not read yet, no price in gold.
+bp_ui_type_np_idle = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		scope:bp_type = { bp_worth_type = { C = root } }
+		has_variable_list = bp_wt_idle
+		is_target_in_variable_list = { name = bp_wt_idle target = scope:bp_type }
+	}
+}
+bp_ui_type_np_dear = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		scope:bp_type = { bp_worth_type = { C = root } }
+		has_variable_list = bp_wt_dear
+		is_target_in_variable_list = { name = bp_wt_dear target = scope:bp_type }
+	}
+}
+bp_ui_type_np_waits = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		scope:bp_type = { bp_worth_waits = { C = root } }
+		NAND = { has_variable_list = bp_no_gold_types is_target_in_variable_list = { name = bp_no_gold_types target = scope:bp_type } }
+	}
+}
+bp_ui_type_np_no_gold = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		scope:bp_type = { bp_role_permitted = { C = root } }
+		has_variable_list = bp_no_gold_types
+		is_target_in_variable_list = { name = bp_no_gold_types target = scope:bp_type }
+	}
+}
+bp_ui_type_np_toggle = {
+	saved_scopes = { bp_type }
+	effect = {
+		if = {
+			limit = { has_variable_list = bp_api_types_off is_target_in_variable_list = { name = bp_api_types_off target = scope:bp_type } }
+			remove_list_variable = { name = bp_api_types_off target = scope:bp_type }
+		}
+		else_if = {
+			limit = {
+				has_variable_list = bp_api_np_allowed
+				is_target_in_variable_list = { name = bp_api_np_allowed target = scope:bp_type }
+			}
+			if = {
+				limit = { has_variable_list = bp_api_np_first is_target_in_variable_list = { name = bp_api_np_first target = scope:bp_type } }
+				remove_list_variable = { name = bp_api_np_first target = scope:bp_type }
+				remove_list_variable = { name = bp_api_np_allowed target = scope:bp_type }
+				add_to_variable_list = { name = bp_api_types_off target = scope:bp_type }
+			}
+			else = { add_to_variable_list = { name = bp_api_np_first target = scope:bp_type } }
+		}
+		else = {
+			if = { limit = { has_variable_list = bp_api_np_first is_target_in_variable_list = { name = bp_api_np_first target = scope:bp_type } } remove_list_variable = { name = bp_api_np_first target = scope:bp_type } }
+			add_to_variable_list = { name = bp_api_np_allowed target = scope:bp_type }
+			# #382: the window reads what it does, also while the game is paused.
+			bp_worth_begin = yes
+		}
+	}
+}
+
+bp_ui_np_max_dec = {
+	is_valid = { var:bp_api_np_max_builds > 0 }
+	effect = { change_variable = { name = bp_api_np_max_builds add = -1 } }
+}
+bp_ui_np_max_inc = {
+	is_valid = { var:bp_api_np_max_builds < 10 }
+	effect = { change_variable = { name = bp_api_np_max_builds add = 1 } }
+}
+
+# Candidate window. Root: the player country; scope:bp_bld = a building in bp_ui_cands or bp_ui_off.
+bp_ui_cands_open = {
+	effect = { bp_ui_collect_buildings = yes }
+}
+# One building off / back on (list of types on its location), then the display lists are rebuilt.
+bp_ui_bld_toggle = {
+	saved_scopes = { bp_bld }
+	effect = {
+		scope:bp_bld = {
+			building_type = { save_scope_as = bp_tg_t }
+			location = {
+				if = {
+					limit = {
+						has_variable_list = bp_api_loc_types_off
+						is_target_in_variable_list = { name = bp_api_loc_types_off target = scope:bp_tg_t }
+					}
+					remove_list_variable = { name = bp_api_loc_types_off target = scope:bp_tg_t }
+				}
+				else = {
+					add_to_variable_list = { name = bp_api_loc_types_off target = scope:bp_tg_t }
+				}
+			}
+		}
+		bp_ui_collect_buildings = yes
+	}
+}
+# #114 (review 5, V-D-16): put back a type left out at a location where its building is gone.
+bp_ui_gone_restore = {
+	saved_scopes = { bp_l bp_t }
+	effect = {
+		scope:bp_l = {
+			if = {
+				limit = { has_variable_list = bp_api_loc_types_off is_target_in_variable_list = { name = bp_api_loc_types_off target = scope:bp_t } }
+				remove_list_variable = { name = bp_api_loc_types_off target = scope:bp_t }
+			}
+		}
+		bp_ui_collect_buildings = yes
+	}
+}
+# The closing section of "By building"; scope:bp_bld = a building in bp_ui_opsb (bp_ui_collect_ops). The rows stay
+# where they are when one is switched.
+bp_ui_opsb_toggle = {
+	saved_scopes = { bp_bld }
+	effect = {
+		scope:bp_bld = {
+			building_type = { save_scope_as = bp_tg_t }
+			location = {
+				if = {
+					limit = {
+						has_variable_list = bp_api_loc_close_types_off
+						is_target_in_variable_list = { name = bp_api_loc_close_types_off target = scope:bp_tg_t }
+					}
+					remove_list_variable = { name = bp_api_loc_close_types_off target = scope:bp_tg_t }
+				}
+				else = { add_to_variable_list = { name = bp_api_loc_close_types_off target = scope:bp_tg_t } }
+			}
+		}
+	}
+}
+bp_ui_opsb_is_off = {
+	saved_scopes = { bp_bld }
+	is_shown = { scope:bp_bld = { bp_bld_close_here_off = yes } }
+}
+bp_ui_opsb_closed = {
+	saved_scopes = { bp_bld }
+	is_shown = { scope:bp_bld = { is_opened = no } }
+}
+bp_ui_opsb_subs = {
+	saved_scopes = { bp_bld }
+	is_shown = { scope:bp_bld = { is_opened = yes is_subsidized = yes } }
+}
+bp_ui_opsb_loss = {
+	saved_scopes = { bp_bld }
+	is_shown = { scope:bp_bld = { is_opened = yes is_subsidized = no building_profit < 0 NOT = { bp_op_kept = { C = root } } } }
+}
+# At a loss, and left standing for what it does for its place: one for each reason (bp_op_use_read).
+bp_ui_opsb_kept_1 = {
+	saved_scopes = { bp_bld }
+	is_shown = { scope:bp_bld = { bp_op_kept_for = { C = root IN = bp_op_used_1 } } }
+}
+bp_ui_opsb_kept_2 = {
+	saved_scopes = { bp_bld }
+	is_shown = { scope:bp_bld = { bp_op_kept_for = { C = root IN = bp_op_used_2 } } }
+}
+bp_ui_opsb_kept_3 = {
+	saved_scopes = { bp_bld }
+	is_shown = { scope:bp_bld = { bp_op_kept_for = { C = root IN = bp_op_used_3 } } }
+}
+bp_ui_opsb_kept_4 = {
+	saved_scopes = { bp_bld }
+	is_shown = { scope:bp_bld = { bp_op_kept_for = { C = root IN = bp_op_used_4 } } }
+}
+bp_ui_opsb_kept_5 = {
+	saved_scopes = { bp_bld }
+	is_shown = { scope:bp_bld = { bp_op_kept_for = { C = root IN = bp_op_used_5 } } }
+}
+bp_ui_opsb_kept_6 = {
+	saved_scopes = { bp_bld }
+	is_shown = { scope:bp_bld = { bp_op_kept_for = { C = root IN = bp_op_used_6 } } }
+}
+bp_ui_opsb_kept_7 = {
+	saved_scopes = { bp_bld }
+	is_shown = { scope:bp_bld = { bp_op_kept_for = { C = root IN = bp_op_used_7 } } }
+}
+bp_ui_opsb_kept_8 = {
+	saved_scopes = { bp_bld }
+	is_shown = { scope:bp_bld = { bp_op_kept_for = { C = root IN = bp_op_used_8 } } }
+}
+# It did until not long ago (bp_op_held).
+bp_ui_opsb_kept_9 = {
+	saved_scopes = { bp_bld }
+	is_shown = { scope:bp_bld = { bp_op_kept_for = { C = root IN = bp_op_used_9 } } }
+}
+bp_ui_bld_is_off = {
+	saved_scopes = { bp_bld }
+	is_shown = { scope:bp_bld = { bp_building_is_off_here = yes } }
+}
+bp_ui_bld_is_on = {
+	saved_scopes = { bp_bld }
+	is_shown = { scope:bp_bld = { NOT = { bp_building_is_off_here = yes } } }
+}
+bp_ui_why_1 = {
+	saved_scopes = { bp_bld }
+	is_shown = {
+		scope:bp_bld = {
+			building_type = { save_temporary_scope_as = bp_wy_t }
+			location = {
+				bp_map_has_key = { MAP = bp_why KEY = scope:bp_wy_t }
+				"variable_map(bp_why|scope:bp_wy_t)" = 1
+			}
+		}
+	}
+}
+bp_ui_why_2 = {
+	saved_scopes = { bp_bld }
+	is_shown = {
+		scope:bp_bld = {
+			building_type = { save_temporary_scope_as = bp_wy_t }
+			location = {
+				bp_map_has_key = { MAP = bp_why KEY = scope:bp_wy_t }
+				"variable_map(bp_why|scope:bp_wy_t)" = 2
+			}
+		}
+	}
+}
+bp_ui_why_3 = {
+	saved_scopes = { bp_bld }
+	is_shown = {
+		scope:bp_bld = {
+			building_type = { save_temporary_scope_as = bp_wy_t }
+			location = {
+				bp_map_has_key = { MAP = bp_why KEY = scope:bp_wy_t }
+				"variable_map(bp_why|scope:bp_wy_t)" = 3
+			}
+		}
+	}
+}
+bp_ui_why_4 = {
+	saved_scopes = { bp_bld }
+	is_shown = {
+		scope:bp_bld = {
+			building_type = { save_temporary_scope_as = bp_wy_t }
+			location = {
+				bp_map_has_key = { MAP = bp_why KEY = scope:bp_wy_t }
+				"variable_map(bp_why|scope:bp_wy_t)" = 4
+			}
+		}
+	}
+}
+bp_ui_why_5 = {
+	saved_scopes = { bp_bld }
+	is_shown = {
+		scope:bp_bld = {
+			building_type = { save_temporary_scope_as = bp_wy_t }
+			location = {
+				bp_map_has_key = { MAP = bp_why KEY = scope:bp_wy_t }
+				"variable_map(bp_why|scope:bp_wy_t)" = 5
+			}
+		}
+	}
+}
+bp_ui_why_6 = {
+	saved_scopes = { bp_bld }
+	is_shown = {
+		scope:bp_bld = {
+			building_type = { save_temporary_scope_as = bp_wy_t }
+			location = {
+				bp_map_has_key = { MAP = bp_why KEY = scope:bp_wy_t }
+				"variable_map(bp_why|scope:bp_wy_t)" = 6
+			}
+		}
+	}
+}
+bp_ui_why_7 = {
+	saved_scopes = { bp_bld }
+	is_shown = {
+		scope:bp_bld = {
+			building_type = { save_temporary_scope_as = bp_wy_t }
+			location = {
+				bp_map_has_key = { MAP = bp_why KEY = scope:bp_wy_t }
+				"variable_map(bp_why|scope:bp_wy_t)" = 7
+			}
+		}
+	}
+}
+bp_ui_why_8 = {
+	saved_scopes = { bp_bld }
+	is_shown = {
+		scope:bp_bld = {
+			building_type = { save_temporary_scope_as = bp_wy_t }
+			location = {
+				bp_map_has_key = { MAP = bp_why KEY = scope:bp_wy_t }
+				"variable_map(bp_why|scope:bp_wy_t)" = 8
+			}
+		}
+	}
+}
+bp_ui_why_9 = {
+	saved_scopes = { bp_bld }
+	is_shown = {
+		scope:bp_bld = {
+			building_type = { save_temporary_scope_as = bp_wy_t }
+			location = {
+				bp_map_has_key = { MAP = bp_why KEY = scope:bp_wy_t }
+				"variable_map(bp_why|scope:bp_wy_t)" = 9
+			}
+		}
+	}
+}
+# Under construction and not a candidate this cycle (its location is busy).
+bp_ui_why_building = {
+	saved_scopes = { bp_bld }
+	is_shown = {
+		scope:bp_bld = {
+			building_levels_under_construction > 0
+			building_type = { save_temporary_scope_as = bp_wy_t }
+			location = { NOT = { bp_map_has_key = { MAP = bp_why KEY = scope:bp_wy_t } } }
+		}
+	}
+}
+
+# Urbanisation fine-tuning (docs/urban-plan.md, 2026-12-03): threshold and weight rows, and a button
+# that puts back the recommended values (user: fine settings per item plus a one-button preset).
+bp_ui_urb_pop_dec = {
+	is_valid = { var:bp_urb_min_pop > 5 }
+	effect = { change_variable = { name = bp_urb_min_pop add = -5 } }
+}
+bp_ui_urb_pop_inc = {
+	is_valid = { var:bp_urb_min_pop < 50 }
+	effect = { change_variable = { name = bp_urb_min_pop add = 5 } }
+}
+bp_ui_urb_ctrl_dec = {
+	is_valid = { var:bp_urb_min_control > 0 }
+	effect = { change_variable = { name = bp_urb_min_control add = -0.1 } }
+}
+bp_ui_urb_ctrl_inc = {
+	is_valid = { var:bp_urb_min_control < 1 }
+	effect = { change_variable = { name = bp_urb_min_control add = 0.1 } }
+}
+bp_ui_urb_river_dec = {
+	is_valid = { var:bp_urb_w_river > 0 }
+	effect = { change_variable = { name = bp_urb_w_river add = -0.5 } }
+}
+bp_ui_urb_river_inc = {
+	is_valid = { var:bp_urb_w_river < 3 }
+	effect = { change_variable = { name = bp_urb_w_river add = 0.5 } }
+}
+bp_ui_urb_harbor_dec = {
+	is_valid = { var:bp_urb_w_harbor > 0 }
+	effect = { change_variable = { name = bp_urb_w_harbor add = -0.5 } }
+}
+bp_ui_urb_harbor_inc = {
+	is_valid = { var:bp_urb_w_harbor < 4 }
+	effect = { change_variable = { name = bp_urb_w_harbor add = 0.5 } }
+}
+bp_ui_urb_rgo_dec = {
+	is_valid = { var:bp_urb_w_rgo > 0 }
+	effect = { change_variable = { name = bp_urb_w_rgo add = -0.5 } }
+}
+bp_ui_urb_rgo_inc = {
+	is_valid = { var:bp_urb_w_rgo < 3 }
+	effect = { change_variable = { name = bp_urb_w_rgo add = 0.5 } }
+}
+bp_ui_urb_reset = {
+	effect = {
+		set_variable = { name = bp_urb_min_pop value = 10 }
+		set_variable = { name = bp_urb_min_control value = 0.4 }
+		set_variable = { name = bp_urb_w_ma value = 3 }
+		set_variable = { name = bp_urb_w_prox value = 2 }
+		set_variable = { name = bp_urb_w_river value = 1 }
+		set_variable = { name = bp_urb_w_harbor value = 2 }
+		set_variable = { name = bp_urb_w_flat value = 0.5 }
+		set_variable = { name = bp_urb_w_rgo value = 1 }
+		set_variable = { name = bp_urb_w_city value = 2 }
+		set_variable = { name = bp_urb_w_prov_food value = 1.5 }
+		set_variable = { name = bp_urb_min_score value = 2 }
+	}
+}
+
+# The game's own automations that go well with this mod (README). Only switched by the player here; the
+# reset button leaves them alone.
+# #44: who does a job of a game automation system now, for the badges of the window (the others: bp_ui_scripted_guis.txt and
+# the file of each page). bp_ui_resp_*: the MOD. The conditions follow bp_suppress_engine_construction (the mod switches a
+# system off only while it does the same job) and the trade handover (bp_api_trade_enabled, per market).
+# bp_ui_sys_* (T194): whether the game runs this system now, so the badge tells "game" from "off" (nobody). Not for trade:
+# the game trades in every market not excluded on the market screen, and is_system_automated = trade stays false
+# (GA-16), so the trade row shows "game" whenever the mod does not trade.
+bp_ui_sys_credit = {
+	is_shown = { is_system_automated = credit }
+}
+bp_ui_sys_finances = {
+	is_shown = { is_system_automated = finances }
+}
+bp_ui_resp_credit = {
+	is_shown = { exists = var:bp_api_enabled exists = var:bp_credit_enabled }
+}
+bp_ui_resp_fin = {
+	is_shown = { exists = var:bp_api_enabled exists = var:bp_api_fin_enabled }
+}
+bp_ui_resp_trade = {
+	is_shown = { exists = var:bp_api_enabled exists = var:bp_api_trade_enabled }
+}
+bp_ui_resp_navy = {
+	is_shown = { exists = var:bp_api_enabled bp_nv_builds_ships = yes }
+}
+bp_ui_resp_tariff = {
+	is_shown = { exists = var:bp_api_enabled exists = var:bp_api_tariff_enabled }
+}
+bp_ui_sys_tradepolicies = {
+	is_shown = { is_system_automated = tradepolicies }
+}
+bp_ui_sys_navybuilder = {
+	is_shown = { is_system_automated = navybuilder }
+}
+bp_ui_sys_cabinet = {
+	is_shown = { is_system_automated = cabinet }
+}
+
+# The place to grow first: chosen on the map with the action bp_focus_location, cleared here.
+bp_ui_has_focus = {
+	is_shown = { exists = var:bp_api_focus }
+}
+bp_ui_focus_clear = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_focus }
+			remove_variable = bp_api_focus
+		}
+	}
+}
+
+# Automatic grants are independent from the read-only recommendation.
+bp_ui_tr_enabled = { is_shown = { exists = var:bp_api_tr_enabled } }
+bp_ui_tr_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_api_tr_enabled } remove_variable = bp_api_tr_enabled bp_off_rights = yes }
+		else = { set_variable = { name = bp_api_tr_enabled value = 1 } }
+	}
+}
+bp_ui_tr_can_recommend = { is_valid = { is_human = yes NOT = { exists = var:bp_tr_pending } NOT = { exists = var:bp_tr_commit_pending } } }
+bp_ui_tr_recommend = {
+	effect = {
+		if = {
+			limit = { is_human = yes NOT = { exists = var:bp_tr_pending } NOT = { exists = var:bp_tr_commit_pending } }
+			# Manual readout must never count towards automatic confirmation.
+			if = { limit = { exists = var:bp_tr_auto_scan } remove_variable = bp_tr_auto_scan }
+			bp_tr_stage = yes
+		}
+	}
+}
+
+bp_ui_tr_market_enabled = { is_shown = { exists = var:bp_api_tr_market_enabled } }
+bp_ui_tr_market_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_api_tr_market_enabled } remove_variable = bp_api_tr_market_enabled bp_off_rights = yes }
+		else = { set_variable = { name = bp_api_tr_market_enabled value = 1 } }
+	}
+}
+
+bp_ui_re_enabled = { is_shown = { exists = var:bp_api_rgo_enhance } }
+bp_ui_re_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_api_rgo_enhance } remove_variable = bp_api_rgo_enhance }
+		else = { set_variable = { name = bp_api_rgo_enhance value = 1 } }
+	}
+}
+
+# Per-goods lists of the trade role (user 2026-12-10, form B; #43 tariffs, #52 orders). scope:bp_g: a goods of
+# bp_ui_goods. Orders skip the goods of bp_api_order_goods_off. Tariff purposes: bp_tariff_scripted_guis.txt.
+# #104 (ahead of 1.5's banned goods of a trade order): the goods the MOD does not export, in its own trade
+# (bp_mt_general: the export goes in the next review and is not made again) and in its export orders.
+bp_ui_goods_exp_on = {
+	saved_scopes = { bp_g }
+	is_shown = {
+		NAND = {
+			has_variable_list = bp_api_trade_noexport
+			is_target_in_variable_list = { name = bp_api_trade_noexport target = scope:bp_g }
+		}
+	}
+}
+bp_ui_goods_exp_toggle = {
+	saved_scopes = { bp_g }
+	effect = {
+		if = {
+			limit = {
+				has_variable_list = bp_api_trade_noexport
+				is_target_in_variable_list = { name = bp_api_trade_noexport target = scope:bp_g }
+			}
+			remove_list_variable = { name = bp_api_trade_noexport target = scope:bp_g }
+		}
+		else = {
+			add_to_variable_list = { name = bp_api_trade_noexport target = scope:bp_g }
+			# #355: a player's order the MOD took is given back as it is, also by a round under way.
+			bp_order_halt_adopted = yes
+		}
+	}
+}
+# The same for what comes in from outside.
+bp_ui_goods_imp_on = {
+	saved_scopes = { bp_g }
+	is_shown = {
+		NAND = {
+			has_variable_list = bp_api_trade_noimport
+			is_target_in_variable_list = { name = bp_api_trade_noimport target = scope:bp_g }
+		}
+	}
+}
+bp_ui_goods_imp_toggle = {
+	saved_scopes = { bp_g }
+	effect = {
+		if = {
+			limit = {
+				has_variable_list = bp_api_trade_noimport
+				is_target_in_variable_list = { name = bp_api_trade_noimport target = scope:bp_g }
+			}
+			remove_list_variable = { name = bp_api_trade_noimport target = scope:bp_g }
+		}
+		else = {
+			add_to_variable_list = { name = bp_api_trade_noimport target = scope:bp_g }
+			bp_order_halt_adopted = yes
+		}
+	}
+}
+bp_ui_goods_ord_on = {
+	saved_scopes = { bp_g }
+	is_shown = {
+		NAND = {
+			has_variable_list = bp_api_order_goods_off
+			is_target_in_variable_list = { name = bp_api_order_goods_off target = scope:bp_g }
+		}
+	}
+}
+bp_ui_goods_ord_toggle = {
+	saved_scopes = { bp_g }
+	effect = {
+		if = {
+			limit = {
+				has_variable_list = bp_api_order_goods_off
+				is_target_in_variable_list = { name = bp_api_order_goods_off target = scope:bp_g }
+			}
+			remove_list_variable = { name = bp_api_order_goods_off target = scope:bp_g }
+		}
+		else = {
+			# The mod's order of the goods, if any, is cancelled in the next round (bp_order_decide_goods).
+			add_to_variable_list = { name = bp_api_order_goods_off target = scope:bp_g }
+			# #355: a player's order it took is given back as it is, also by a round under way.
+			bp_order_halt_adopted = yes
+		}
+	}
+}
+
+# #82 (docs/settings-inventory.md): settings that were internal variables only, now in the window under their hand.
+bp_ui_inf_bridges_on = { is_shown = { exists = var:bp_inf_bridges } }
+bp_ui_inf_bridges_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_inf_bridges } remove_variable = bp_inf_bridges }
+		else = { set_variable = { name = bp_inf_bridges value = 1 } }
+	}
+}
+# #81: per market, whether the MOD's trade may hold it (off = in bp_api_trade_markets_off) and whether it holds it now.
+bp_ui_mkt_on = {
+	saved_scopes = { bp_m }
+	is_shown = { NAND = { has_variable_list = bp_api_trade_markets_off is_target_in_variable_list = { name = bp_api_trade_markets_off target = scope:bp_m } } }
+}
+bp_ui_mkt_held = {
+	saved_scopes = { bp_m }
+	is_shown = { has_variable_list = bp_mt_markets is_target_in_variable_list = { name = bp_mt_markets target = scope:bp_m } }
+}
+bp_ui_mkt_toggle = {
+	saved_scopes = { bp_m }
+	effect = {
+		if = {
+			limit = { has_variable_list = bp_api_trade_markets_off is_target_in_variable_list = { name = bp_api_trade_markets_off target = scope:bp_m } }
+			remove_list_variable = { name = bp_api_trade_markets_off target = scope:bp_m }
+		}
+		else = { add_to_variable_list = { name = bp_api_trade_markets_off target = scope:bp_m } }
+	}
+}
+# #363: per market, whether the MOD may move its centre (off = in bp_api_move_markets_off). One left out is not counted either
+# way. Which markets have the mark: bp_ui_trade_mkt_movable.
+bp_ui_mkt_move_on = {
+	saved_scopes = { bp_m }
+	is_shown = { NAND = { has_variable_list = bp_api_move_markets_off is_target_in_variable_list = { name = bp_api_move_markets_off target = scope:bp_m } } }
+}
+bp_ui_mkt_move_toggle = {
+	saved_scopes = { bp_m }
+	effect = {
+		if = {
+			limit = { has_variable_list = bp_api_move_markets_off is_target_in_variable_list = { name = bp_api_move_markets_off target = scope:bp_m } }
+			remove_list_variable = { name = bp_api_move_markets_off target = scope:bp_m }
+			# The next one to be looked at.
+			scope:bp_m = { location = { bp_mv_look_again = yes } }
+		}
+		else = { add_to_variable_list = { name = bp_api_move_markets_off target = scope:bp_m } }
+		if = { limit = { exists = var:bp_api_enabled bp_market_move_looks = yes } bp_mv_codes = yes }
+	}
+}
+# #81: the MOD makes export orders too (bp_order_effects.txt).
+bp_ui_order_export_on = { is_shown = { exists = var:bp_api_order_export var:bp_api_order_export = 1 } }
+bp_ui_order_export_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_order_export var:bp_api_order_export = 1 }
+			set_variable = { name = bp_api_order_export value = 0 }
+			# As with bp_ui_order_adopt_toggle, for the player's export orders it took.
+			bp_order_halt_adopted = yes
+		}
+		else = { set_variable = { name = bp_api_order_export value = 1 } }
+	}
+}
+# #81 floor of the MOD's export orders, -0.5..1 in steps of 0.05.
+bp_ui_order_xfloor_dec = {
+	is_valid = { var:bp_api_order_xfloor > -0.499 }
+	effect = { change_variable = { name = bp_api_order_xfloor add = -0.05 } }
+}
+bp_ui_order_xfloor_inc = {
+	is_valid = { var:bp_api_order_xfloor < 0.999 }
+	effect = { change_variable = { name = bp_api_order_xfloor add = 0.05 } }
+}
+# #81 market food share for food export orders, 0..1 in steps of 0.05.
+# #85 months of stock a war goods needs before the MOD exports it at war (0 = no war hold).
+bp_ui_order_xwar_dec = {
+	is_valid = { var:bp_api_order_xwar > 0 }
+	effect = { change_variable = { name = bp_api_order_xwar add = -1 } }
+}
+bp_ui_order_xwar_inc = {
+	is_valid = { var:bp_api_order_xwar < 24 }
+	effect = { change_variable = { name = bp_api_order_xwar add = 1 } }
+}
+bp_ui_order_xfood_dec = {
+	is_valid = { var:bp_api_order_xfood > 0.001 }
+	effect = {
+		change_variable = { name = bp_api_order_xfood add = -0.05 }
+		if = { limit = { var:bp_api_order_xfood < 0.001 } set_variable = { name = bp_api_order_xfood value = 0 } }
+	}
+}
+bp_ui_order_xfood_inc = {
+	is_valid = { var:bp_api_order_xfood < 0.999 }
+	effect = { change_variable = { name = bp_api_order_xfood add = 0.05 } }
+}
+# #85 imports ahead of the MOD's constructions: on unless bp_api_order_pre_off.
+# #85 lock the imports a market is short of for constructions while it lasts: on only with bp_api_order_protect.
+bp_ui_order_protect_on = { is_shown = { exists = var:bp_api_order_protect } }
+bp_ui_order_protect_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_api_order_protect } remove_variable = bp_api_order_protect }
+		else = { set_variable = { name = bp_api_order_protect value = 1 } }
+	}
+}
+bp_ui_order_pre_on = { is_shown = { NOT = { exists = var:bp_api_order_pre_off } } }
+bp_ui_order_pre_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_api_order_pre_off } remove_variable = bp_api_order_pre_off }
+		else = { set_variable = { name = bp_api_order_pre_off value = 1 } }
+	}
+}
+# #81: the player's own trade orders are the MOD's to work on too; on unless switched off (0).
+bp_ui_order_adopt_on = { is_shown = { bp_ord_adopts = yes } }
+bp_ui_order_adopt_toggle = {
+	effect = {
+		if = {
+			limit = { bp_ord_adopts = yes }
+			set_variable = { name = bp_api_order_adopt value = 0 }
+			# #110 (review 5, V-C-07): a round under way must not act on the player's orders it took (bp_ord_pl) with the
+			# decision it made while taking was on; the next round gives them back as they are (BP_ORDER_ADOPT_TT).
+			bp_order_halt_adopted = yes
+		}
+		else = { set_variable = { name = bp_api_order_adopt value = 1 } }
+	}
+}
+bp_ui_ops_sub_on = { is_shown = { exists = var:bp_api_ops_subsidy var:bp_api_ops_subsidy = 1 } }
+bp_ui_ops_sub_toggle = {
+	effect = {
+		# Off: the monthly review takes the MOD's subsidies back (bp_op_sub_review, "the setting is off").
+		if = { limit = { exists = var:bp_api_ops_subsidy var:bp_api_ops_subsidy = 1 } set_variable = { name = bp_api_ops_subsidy value = 0 } }
+		else = { set_variable = { name = bp_api_ops_subsidy value = 1 } }
+	}
+}
+bp_ui_fin_tax_on = { is_shown = { NOT = { exists = var:bp_fin_tax_off } } }
+bp_ui_fin_tax_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fin_tax_off } remove_variable = bp_fin_tax_off }
+		else = { set_variable = { name = bp_fin_tax_off value = 1 } }
+		# The game's own tax and minting automation comes back for what the MOD no longer sets.
+		bp_engine_handover = yes
+	}
+}
+bp_ui_fin_mint_on = { is_shown = { NOT = { exists = var:bp_fin_mint_off } } }
+bp_ui_fin_mint_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fin_mint_off } remove_variable = bp_fin_mint_off }
+		else = {
+			set_variable = { name = bp_fin_mint_off value = 1 }
+			bp_off_finance = yes
+		}
+		bp_engine_handover = yes
+	}
+}
+bp_ui_fin_court_smooth = { is_shown = { exists = var:bp_fin_court_smooth } }
+bp_ui_fin_court_smooth_toggle = {
+	effect = {
+		bp_fin_court_forget = yes
+		if = { limit = { exists = var:bp_fin_court_smooth } remove_variable = bp_fin_court_smooth }
+		else = { set_variable = { name = bp_fin_court_smooth value = 1 } }
+	}
+}
+bp_ui_fin_court_goal_inc = { is_valid = { exists = var:bp_fin_court_goal var:bp_fin_court_goal < 100 } effect = { set_variable = { name = bp_fin_court_goal value = { value = var:bp_fin_court_goal add = 5 min = 50 max = 100 } } } }
+bp_ui_fin_court_goal_dec = { is_valid = { exists = var:bp_fin_court_goal var:bp_fin_court_goal > 50 } effect = { set_variable = { name = bp_fin_court_goal value = { value = var:bp_fin_court_goal add = -5 min = 50 max = 100 } } } }
+bp_ui_fin_court_pace_inc = { is_valid = { exists = var:bp_fin_court_pace var:bp_fin_court_pace < 1 } effect = { set_variable = { name = bp_fin_court_pace value = { value = var:bp_fin_court_pace add = 0.1 min = 0.1 max = 1 } } } }
+bp_ui_fin_court_pace_dec = { is_valid = { exists = var:bp_fin_court_pace var:bp_fin_court_pace > 0.1 } effect = { set_variable = { name = bp_fin_court_pace value = { value = var:bp_fin_court_pace add = -0.1 min = 0.1 max = 1 } } } }
+bp_ui_fin_court_on = { is_shown = { NOT = { exists = var:bp_fin_court_off } } }
+bp_ui_fin_court_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fin_court_off } remove_variable = bp_fin_court_off }
+		else = {
+			set_variable = { name = bp_fin_court_off value = 1 }
+			bp_off_finance = yes
+		}
+	}
+}
+# #93: the other maintenance sliders (cultural, diplomatic, food, colonial, exploration, building upkeep).
+bp_ui_fin_other_on = { is_shown = { NOT = { exists = var:bp_fin_other_off } } }
+bp_ui_fin_other_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fin_other_off } remove_variable = bp_fin_other_off }
+		else = {
+			set_variable = { name = bp_fin_other_off value = 1 }
+			bp_off_finance = yes
+		}
+	}
+}
+# #95 (review 3, C #4): the army, navy and fort maintenance.
+bp_ui_fin_mil_on = { is_shown = { NOT = { exists = var:bp_fin_mil_off } } }
+bp_ui_fin_mil_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fin_mil_off } remove_variable = bp_fin_mil_off }
+		else = {
+			set_variable = { name = bp_fin_mil_off value = 1 }
+			bp_off_finance = yes
+		}
+	}
+}
+
+# #133: the shares of the finances hand, 0 to 1 in steps of 0.05, and the government power below which the court is paid,
+# 0 to 90 in steps of 5 (it is paid until 10 above the line).
+bp_ui_fin_peace_dec = { is_valid = { exists = var:bp_fin_peace var:bp_fin_peace > 0.5 } effect = { set_variable = { name = bp_fin_peace value = { value = var:bp_fin_peace subtract = 0.05 min = 0.5 max = 1 } } } }
+bp_ui_fin_peace_inc = { is_valid = { exists = var:bp_fin_peace var:bp_fin_peace < 0.999 } effect = { change_variable = { name = bp_fin_peace add = 0.05 } if = { limit = { var:bp_fin_peace > 0.999 } set_variable = { name = bp_fin_peace value = 1 } } } }
+bp_ui_fin_alert_dec = { is_valid = { exists = var:bp_fin_alert var:bp_fin_alert > 0.5 } effect = { set_variable = { name = bp_fin_alert value = { value = var:bp_fin_alert subtract = 0.05 min = 0.5 max = 1 } } } }
+bp_ui_fin_alert_inc = { is_valid = { exists = var:bp_fin_alert var:bp_fin_alert < 0.999 } effect = { change_variable = { name = bp_fin_alert add = 0.05 } if = { limit = { var:bp_fin_alert > 0.999 } set_variable = { name = bp_fin_alert value = 1 } } } }
+bp_ui_fin_war_dec = { is_valid = { exists = var:bp_fin_war var:bp_fin_war > 0.5 } effect = { set_variable = { name = bp_fin_war value = { value = var:bp_fin_war subtract = 0.05 min = 0.5 max = 1 } } } }
+bp_ui_fin_war_inc = { is_valid = { exists = var:bp_fin_war var:bp_fin_war < 0.999 } effect = { change_variable = { name = bp_fin_war add = 0.05 } if = { limit = { var:bp_fin_war > 0.999 } set_variable = { name = bp_fin_war value = 1 } } } }
+bp_ui_fin_navy_peace_dec = { is_valid = { exists = var:bp_fin_navy_peace var:bp_fin_navy_peace > 0.5 } effect = { set_variable = { name = bp_fin_navy_peace value = { value = var:bp_fin_navy_peace subtract = 0.05 min = 0.5 max = 1 } } } }
+bp_ui_fin_navy_peace_inc = { is_valid = { exists = var:bp_fin_navy_peace var:bp_fin_navy_peace < 0.999 } effect = { change_variable = { name = bp_fin_navy_peace add = 0.05 } if = { limit = { var:bp_fin_navy_peace > 0.999 } set_variable = { name = bp_fin_navy_peace value = 1 } } } }
+bp_ui_fin_navy_alert_dec = { is_valid = { exists = var:bp_fin_navy_alert var:bp_fin_navy_alert > 0.5 } effect = { set_variable = { name = bp_fin_navy_alert value = { value = var:bp_fin_navy_alert subtract = 0.05 min = 0.5 max = 1 } } } }
+bp_ui_fin_navy_alert_inc = { is_valid = { exists = var:bp_fin_navy_alert var:bp_fin_navy_alert < 0.999 } effect = { change_variable = { name = bp_fin_navy_alert add = 0.05 } if = { limit = { var:bp_fin_navy_alert > 0.999 } set_variable = { name = bp_fin_navy_alert value = 1 } } } }
+bp_ui_fin_navy_war_dec = { is_valid = { exists = var:bp_fin_navy_war var:bp_fin_navy_war > 0.5 } effect = { set_variable = { name = bp_fin_navy_war value = { value = var:bp_fin_navy_war subtract = 0.05 min = 0.5 max = 1 } } } }
+bp_ui_fin_navy_war_inc = { is_valid = { exists = var:bp_fin_navy_war var:bp_fin_navy_war < 0.999 } effect = { change_variable = { name = bp_fin_navy_war add = 0.05 } if = { limit = { var:bp_fin_navy_war > 0.999 } set_variable = { name = bp_fin_navy_war value = 1 } } } }
+bp_ui_fin_court_low_dec = { is_valid = { exists = var:bp_fin_court_low var:bp_fin_court_low > 0.001 } effect = { change_variable = { name = bp_fin_court_low add = -0.05 } if = { limit = { var:bp_fin_court_low < 0.001 } set_variable = { name = bp_fin_court_low value = 0 } } } }
+bp_ui_fin_court_low_inc = { is_valid = { exists = var:bp_fin_court_low var:bp_fin_court_low < 0.999 } effect = { change_variable = { name = bp_fin_court_low add = 0.05 } if = { limit = { var:bp_fin_court_low > 0.999 } set_variable = { name = bp_fin_court_low value = 1 } } } }
+bp_ui_fin_court_mid_dec = { is_valid = { exists = var:bp_fin_court_mid var:bp_fin_court_mid > 0.001 } effect = { change_variable = { name = bp_fin_court_mid add = -0.05 } if = { limit = { var:bp_fin_court_mid < 0.001 } set_variable = { name = bp_fin_court_mid value = 0 } } } }
+bp_ui_fin_court_mid_inc = { is_valid = { exists = var:bp_fin_court_mid var:bp_fin_court_mid < 0.999 } effect = { change_variable = { name = bp_fin_court_mid add = 0.05 } if = { limit = { var:bp_fin_court_mid > 0.999 } set_variable = { name = bp_fin_court_mid value = 1 } } } }
+bp_ui_fin_tax_target_dec = { is_valid = { exists = var:bp_fin_tax_target var:bp_fin_tax_target > 0.001 } effect = { change_variable = { name = bp_fin_tax_target add = -0.05 } if = { limit = { var:bp_fin_tax_target < 0.001 } set_variable = { name = bp_fin_tax_target value = 0 } } } }
+bp_ui_fin_tax_target_inc = { is_valid = { exists = var:bp_fin_tax_target var:bp_fin_tax_target < 0.999 } effect = { change_variable = { name = bp_fin_tax_target add = 0.05 } if = { limit = { var:bp_fin_tax_target > 0.999 } set_variable = { name = bp_fin_tax_target value = 1 } } } }
+bp_ui_fin_tax_tight_dec = { is_valid = { exists = var:bp_fin_tax_tight var:bp_fin_tax_tight > 0.001 } effect = { change_variable = { name = bp_fin_tax_tight add = -0.05 } if = { limit = { var:bp_fin_tax_tight < 0.001 } set_variable = { name = bp_fin_tax_tight value = 0 } } } }
+bp_ui_fin_tax_tight_inc = { is_valid = { exists = var:bp_fin_tax_tight var:bp_fin_tax_tight < 0.999 } effect = { change_variable = { name = bp_fin_tax_tight add = 0.05 } if = { limit = { var:bp_fin_tax_tight > 0.999 } set_variable = { name = bp_fin_tax_tight value = 1 } } } }
+# The inflation in % a month that the minting may add: 0 to 0.5 in steps of 0.05 (each about 10 points of the rate, GN-88).
+bp_ui_fin_mint_room_dec = { is_valid = { exists = var:bp_fin_mint_room var:bp_fin_mint_room > 0.001 } effect = { set_variable = { name = bp_fin_mint_room value = { value = var:bp_fin_mint_room add = -0.05 min = 0 max = 0.5 } } } }
+bp_ui_fin_mint_room_inc = { is_valid = { exists = var:bp_fin_mint_room var:bp_fin_mint_room < 0.499 } effect = { set_variable = { name = bp_fin_mint_room value = { value = var:bp_fin_mint_room add = 0.05 min = 0 max = 0.5 } } } }
+bp_ui_fin_court_start_dec = { is_valid = { exists = var:bp_fin_court_start var:bp_fin_court_start > 0 } effect = { change_variable = { name = bp_fin_court_start add = -5 } } }
+bp_ui_fin_court_start_inc = { is_valid = { exists = var:bp_fin_court_start var:bp_fin_court_start < 90 } effect = { change_variable = { name = bp_fin_court_start add = 5 } } }
+# #134: the gold below which the credit hand borrows: Automatic (no value), 0..1000 in steps of 50, then up to 10000 in
+# steps of 500.
+bp_ui_credit_margin_set = { is_shown = { exists = var:bp_credit_margin } }
+bp_ui_credit_margin_dec = {
+	is_valid = { exists = var:bp_credit_margin }
+	effect = {
+		if = { limit = { var:bp_credit_margin > 1000 } change_variable = { name = bp_credit_margin add = -500 } }
+		else_if = { limit = { var:bp_credit_margin > 0 } set_variable = { name = bp_credit_margin value = { value = var:bp_credit_margin add = -50 min = 0 } } }
+		else = { remove_variable = bp_credit_margin }
+	}
+}
+bp_ui_credit_margin_inc = {
+	is_valid = { NOT = { AND = { exists = var:bp_credit_margin var:bp_credit_margin >= 10000 } } }
+	effect = {
+		if = { limit = { NOT = { exists = var:bp_credit_margin } } set_variable = { name = bp_credit_margin value = 0 } }
+		else_if = { limit = { var:bp_credit_margin >= 1000 } change_variable = { name = bp_credit_margin add = 500 } }
+		else = { change_variable = { name = bp_credit_margin add = 50 } }
+	}
+}
+
+# #82: locations the player left out of the MOD's hands (bp_exclude_location adds or removes one).
+bp_ui_locs_off_clear = {
+	effect = {
+		if = {
+			limit = { has_variable_list = bp_api_locs_off any_in_list = { variable = bp_api_locs_off is_port = yes } }
+			set_local_variable = { name = bp_lo_port value = 1 }
+		}
+		clear_variable_list = bp_api_locs_off
+		set_variable = { name = bp_ui_locs_off_n value = 0 }
+		# As with the pick on the map (bp_exclude_location): a port comes back to the fleets' plan.
+		if = {
+			limit = { exists = local_var:bp_lo_port exists = var:bp_api_navy_enabled }
+			bp_nv_change_demand = yes
+		}
+	}
+}
+# One row of the list: also a location the country lost, which the map no longer offers.
+bp_ui_locs_off_remove = {
+	saved_scopes = { bp_l }
+	effect = {
+		if = {
+			limit = {
+				has_variable_list = bp_api_locs_off
+				is_target_in_variable_list = { name = bp_api_locs_off target = scope:bp_l }
+			}
+			remove_list_variable = { name = bp_api_locs_off target = scope:bp_l }
+			if = {
+				limit = { exists = var:bp_api_navy_enabled scope:bp_l = { is_port = yes } }
+				bp_nv_change_demand = yes
+			}
+		}
+		set_variable = { name = bp_ui_locs_off_n value = 0 }
+		if = {
+			limit = { has_variable_list = bp_api_locs_off }
+			every_in_list = { variable = bp_api_locs_off root = { change_variable = { name = bp_ui_locs_off_n add = 1 } } }
+		}
+	}
+}
+
+# #102: locations the player chose to grow (bp_grow_location adds or removes one). The marks on the locations
+# go at the next monthly copy (bp_grow_refresh cleans up when the list is gone).
+bp_ui_grow_locs_clear = {
+	effect = {
+		clear_variable_list = bp_api_grow_locs
+		set_variable = { name = bp_ui_grow_locs_n value = 0 }
+	}
+}
+
+# #105: one row per chosen place (scope:bp_l) under the row of places to grow: its state this month (one of five, in
+# this order) and a button to take it off. A place another country holds stays in the list (it is marked again when
+# it comes back) but gets no mark.
+bp_ui_gl_notown = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { NOT = { owner ?= root } } } }
+bp_ui_gl_front = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root has_variable = bp_front } } }
+bp_ui_gl_hold = {
+	saved_scopes = { bp_l }
+	is_shown = { scope:bp_l = { owner ?= root NOT = { has_variable = bp_front } has_variable = bp_grow_hold num_civil_constructions = 0 } }
+}
+bp_ui_gl_work = {
+	saved_scopes = { bp_l }
+	is_shown = {
+		scope:bp_l = {
+			owner ?= root
+			NOT = { has_variable = bp_front }
+			num_civil_constructions > 0
+		}
+	}
+}
+bp_ui_gl_wait = {
+	saved_scopes = { bp_l }
+	is_shown = {
+		scope:bp_l = {
+			owner ?= root
+			NOT = { has_variable = bp_front }
+			NOT = { has_variable = bp_grow_hold }
+			num_civil_constructions = 0
+		}
+	}
+}
+bp_ui_gl_remove = {
+	saved_scopes = { bp_l }
+	effect = {
+		if = {
+			limit = {
+				has_variable_list = bp_api_grow_locs
+				is_target_in_variable_list = { name = bp_api_grow_locs target = scope:bp_l }
+			}
+			remove_list_variable = { name = bp_api_grow_locs target = scope:bp_l }
+		}
+		scope:bp_l = { if = { limit = { has_variable = bp_gl_n } remove_variable = bp_gl_n } if = { limit = { has_variable = bp_gl_paid } remove_variable = bp_gl_paid } if = { limit = { has_variable = bp_gl_why } remove_variable = bp_gl_why } }
+		set_variable = { name = bp_ui_grow_locs_n value = 0 }
+		if = {
+			limit = { has_variable_list = bp_api_grow_locs }
+			every_in_list = { variable = bp_api_grow_locs root = { change_variable = { name = bp_ui_grow_locs_n add = 1 } } }
+		}
+	}
+}
+
+# #105: the furthest step of the chosen place's building candidates this round (bp_grow_why_note; codes as BP_WHY_<n>).
+bp_ui_gl_why_0 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root OR = { NOT = { has_variable = bp_gl_why } var:bp_gl_why = 0 } } } }
+bp_ui_gl_why_1 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root has_variable = bp_gl_why var:bp_gl_why = 1 } } }
+bp_ui_gl_why_2 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root has_variable = bp_gl_why var:bp_gl_why = 2 } } }
+bp_ui_gl_why_3 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root has_variable = bp_gl_why var:bp_gl_why = 3 } } }
+bp_ui_gl_why_4 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root has_variable = bp_gl_why var:bp_gl_why = 4 } } }
+bp_ui_gl_why_5 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root has_variable = bp_gl_why var:bp_gl_why = 5 } } }
+bp_ui_gl_why_6 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root has_variable = bp_gl_why var:bp_gl_why = 6 } } }
+bp_ui_gl_why_7 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root has_variable = bp_gl_why var:bp_gl_why = 7 } } }
+bp_ui_gl_why_8 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root has_variable = bp_gl_why var:bp_gl_why = 8 } } }
+bp_ui_gl_why_9 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { owner ?= root has_variable = bp_gl_why var:bp_gl_why = 9 } } }
+
+# #102 stage 3b: the conditions for places to grow (all off by default; the player sets them, the MOD never does).
+# bp_grow_refresh applies them at the start of the next month.
+bp_ui_gc_any = { is_shown = { bp_gc_any = yes } }
+bp_ui_gc_conquered_on = { is_shown = { exists = var:bp_api_grow_c_conquered } }
+bp_ui_gc_conquered_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_api_grow_c_conquered } remove_variable = bp_api_grow_c_conquered }
+		else = { set_variable = { name = bp_api_grow_c_conquered value = 1 } }
+	}
+}
+bp_ui_gc_colonized_on = { is_shown = { exists = var:bp_api_grow_c_colonized } }
+bp_ui_gc_colonized_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_api_grow_c_colonized } remove_variable = bp_api_grow_c_colonized }
+		else = { set_variable = { name = bp_api_grow_c_colonized value = 1 } }
+	}
+}
+bp_ui_gc_integrated_on = { is_shown = { exists = var:bp_api_grow_c_integrated } }
+bp_ui_gc_integrated_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_api_grow_c_integrated } remove_variable = bp_api_grow_c_integrated }
+		else = { set_variable = { name = bp_api_grow_c_integrated value = 1 } }
+	}
+}
+bp_ui_gc_core_on = { is_shown = { exists = var:bp_api_grow_c_core } }
+bp_ui_gc_core_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_api_grow_c_core } remove_variable = bp_api_grow_c_core }
+		else = { set_variable = { name = bp_api_grow_c_core value = 1 } }
+	}
+}
+# Settlement: none (no variable), 1 rural settlement, 2 town or city.
+bp_ui_gc_rank_none = { is_shown = { NOT = { exists = var:bp_api_grow_c_rank } } }
+bp_ui_gc_rank_rural = { is_shown = { exists = var:bp_api_grow_c_rank var:bp_api_grow_c_rank = 1 } }
+bp_ui_gc_rank_urban = { is_shown = { exists = var:bp_api_grow_c_rank var:bp_api_grow_c_rank = 2 } }
+bp_ui_gc_rank_dec = {
+	is_valid = { exists = var:bp_api_grow_c_rank }
+	effect = {
+		if = { limit = { var:bp_api_grow_c_rank = 2 } set_variable = { name = bp_api_grow_c_rank value = 1 } }
+		else = { remove_variable = bp_api_grow_c_rank }
+	}
+}
+bp_ui_gc_rank_inc = {
+	is_valid = { NOT = { AND = { exists = var:bp_api_grow_c_rank var:bp_api_grow_c_rank = 2 } } }
+	effect = {
+		if = { limit = { exists = var:bp_api_grow_c_rank } set_variable = { name = bp_api_grow_c_rank value = 2 } }
+		else = { set_variable = { name = bp_api_grow_c_rank value = 1 } }
+	}
+}
+# Control below N % (10 to 90); none when the variable is not there.
+bp_ui_gc_ctl_none = { is_shown = { NOT = { exists = var:bp_api_grow_c_ctl } } }
+bp_ui_gc_ctl_dec = {
+	is_valid = { exists = var:bp_api_grow_c_ctl }
+	effect = {
+		if = { limit = { var:bp_api_grow_c_ctl > 10 } change_variable = { name = bp_api_grow_c_ctl add = -10 } }
+		else = { remove_variable = bp_api_grow_c_ctl }
+	}
+}
+bp_ui_gc_ctl_inc = {
+	is_valid = { NOT = { AND = { exists = var:bp_api_grow_c_ctl var:bp_api_grow_c_ctl >= 90 } } }
+	effect = {
+		if = { limit = { exists = var:bp_api_grow_c_ctl } change_variable = { name = bp_api_grow_c_ctl add = 10 } }
+		else = { set_variable = { name = bp_api_grow_c_ctl value = 10 } }
+	}
+}
+# #105: market access below N % (10..90), as control above.
+bp_ui_gc_ma_none = { is_shown = { NOT = { exists = var:bp_api_grow_c_ma } } }
+bp_ui_gc_ma_dec = {
+	is_valid = { exists = var:bp_api_grow_c_ma }
+	effect = {
+		if = { limit = { var:bp_api_grow_c_ma > 10 } change_variable = { name = bp_api_grow_c_ma add = -10 } }
+		else = { remove_variable = bp_api_grow_c_ma }
+	}
+}
+bp_ui_gc_ma_inc = {
+	is_valid = { NOT = { AND = { exists = var:bp_api_grow_c_ma var:bp_api_grow_c_ma >= 90 } } }
+	effect = {
+		if = { limit = { exists = var:bp_api_grow_c_ma } change_variable = { name = bp_api_grow_c_ma add = 10 } }
+		else = { set_variable = { name = bp_api_grow_c_ma value = 10 } }
+	}
+}
+# #105: population below (or at least, bp_api_grow_c_pop_ge) N thousand: 5..50 in steps of 5, then up to 200 in 10.
+bp_ui_gc_pop_none = { is_shown = { NOT = { exists = var:bp_api_grow_c_pop } } }
+bp_ui_gc_pop_below = { is_shown = { exists = var:bp_api_grow_c_pop NOT = { exists = var:bp_api_grow_c_pop_ge } } }
+bp_ui_gc_pop_atleast = { is_shown = { exists = var:bp_api_grow_c_pop exists = var:bp_api_grow_c_pop_ge } }
+bp_ui_gc_pop_dec = {
+	is_valid = { exists = var:bp_api_grow_c_pop }
+	effect = {
+		if = { limit = { var:bp_api_grow_c_pop > 50 } change_variable = { name = bp_api_grow_c_pop add = -10 } }
+		else_if = { limit = { var:bp_api_grow_c_pop > 5 } change_variable = { name = bp_api_grow_c_pop add = -5 } }
+		else = { remove_variable = bp_api_grow_c_pop }
+	}
+}
+bp_ui_gc_pop_inc = {
+	is_valid = { NOT = { AND = { exists = var:bp_api_grow_c_pop var:bp_api_grow_c_pop >= 200 } } }
+	effect = {
+		if = { limit = { NOT = { exists = var:bp_api_grow_c_pop } } set_variable = { name = bp_api_grow_c_pop value = 5 } }
+		else_if = { limit = { var:bp_api_grow_c_pop >= 50 } change_variable = { name = bp_api_grow_c_pop add = 10 } }
+		else = { change_variable = { name = bp_api_grow_c_pop add = 5 } }
+	}
+}
+bp_ui_gc_pop_dir = {
+	is_valid = { exists = var:bp_api_grow_c_pop }
+	effect = {
+		if = { limit = { exists = var:bp_api_grow_c_pop_ge } remove_variable = bp_api_grow_c_pop_ge }
+		else = { set_variable = { name = bp_api_grow_c_pop_ge value = 1 } }
+	}
+}
+# The area: a chosen location (bp_grow_geo_location) and the kind, 1 province, 2 area (also when not set), 3 region, 4 the market (#105).
+bp_ui_gc_geo_has = { is_shown = { exists = var:bp_api_grow_c_geo } }
+bp_ui_gc_geo_clear = {
+	effect = {
+		if = { limit = { exists = var:bp_api_grow_c_geo } remove_variable = bp_api_grow_c_geo }
+	}
+}
+bp_ui_gc_kind_1 = { is_shown = { exists = var:bp_api_grow_c_geo_kind var:bp_api_grow_c_geo_kind = 1 } }
+bp_ui_gc_kind_2 = { is_shown = { OR = { NOT = { exists = var:bp_api_grow_c_geo_kind } var:bp_api_grow_c_geo_kind = 2 } } }
+bp_ui_gc_kind_3 = { is_shown = { exists = var:bp_api_grow_c_geo_kind var:bp_api_grow_c_geo_kind = 3 } }
+bp_ui_gc_kind_4 = { is_shown = { exists = var:bp_api_grow_c_geo_kind var:bp_api_grow_c_geo_kind = 4 } }
+bp_ui_gc_kind_dec = {
+	is_valid = { NOT = { AND = { exists = var:bp_api_grow_c_geo_kind var:bp_api_grow_c_geo_kind = 1 } } }
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_grow_c_geo_kind var:bp_api_grow_c_geo_kind = 4 }
+			set_variable = { name = bp_api_grow_c_geo_kind value = 3 }
+		}
+		else_if = {
+			limit = { exists = var:bp_api_grow_c_geo_kind var:bp_api_grow_c_geo_kind = 3 }
+			remove_variable = bp_api_grow_c_geo_kind
+		}
+		else = { set_variable = { name = bp_api_grow_c_geo_kind value = 1 } }
+	}
+}
+bp_ui_gc_kind_inc = {
+	is_valid = { NOT = { AND = { exists = var:bp_api_grow_c_geo_kind var:bp_api_grow_c_geo_kind = 4 } } }
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_grow_c_geo_kind var:bp_api_grow_c_geo_kind = 1 }
+			remove_variable = bp_api_grow_c_geo_kind
+		}
+		else_if = {
+			limit = { exists = var:bp_api_grow_c_geo_kind var:bp_api_grow_c_geo_kind = 3 }
+			set_variable = { name = bp_api_grow_c_geo_kind value = 4 }
+		}
+		else = { set_variable = { name = bp_api_grow_c_geo_kind value = 3 } }
+	}
+}
+
+# #82: per building type, the production-method hand (on by default; off adds the type to bp_api_pm_types_off).
+bp_ui_type_pm_on = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		NAND = {
+			has_variable_list = bp_api_pm_types_off
+			is_target_in_variable_list = { name = bp_api_pm_types_off target = scope:bp_type }
+		}
+	}
+}
+bp_ui_type_pm_toggle = {
+	saved_scopes = { bp_type }
+	effect = {
+		if = {
+			limit = {
+				has_variable_list = bp_api_pm_types_off
+				is_target_in_variable_list = { name = bp_api_pm_types_off target = scope:bp_type }
+			}
+			remove_list_variable = { name = bp_api_pm_types_off target = scope:bp_type }
+			# Its markets abroad may have no table yet: the next round makes them (bp_methods_kick).
+			bp_drop_setting = { V = bp_lk_abroad_read }
+		}
+		else = { add_to_variable_list = { name = bp_api_pm_types_off target = scope:bp_type } }
+	}
+}
+
+# #82: per building type, the closing hand (on by default; off adds the type to bp_api_close_types_off).
+bp_ui_type_close_on = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		NAND = {
+			has_variable_list = bp_api_close_types_off
+			is_target_in_variable_list = { name = bp_api_close_types_off target = scope:bp_type }
+		}
+	}
+}
+bp_ui_type_close_toggle = {
+	saved_scopes = { bp_type }
+	effect = {
+		if = {
+			limit = {
+				has_variable_list = bp_api_close_types_off
+				is_target_in_variable_list = { name = bp_api_close_types_off target = scope:bp_type }
+			}
+			remove_list_variable = { name = bp_api_close_types_off target = scope:bp_type }
+		}
+		else = { add_to_variable_list = { name = bp_api_close_types_off target = scope:bp_type } }
+	}
+}
+
+# #82: the build hands per type are shown for ordinary types only (public, control and infrastructure types have their
+# own button).
+bp_ui_type_hands_shown = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		NAND = {
+			has_variable_list = bp_ui_np_types
+			is_target_in_variable_list = { name = bp_ui_np_types target = scope:bp_type }
+		}
+		NOT = { scope:bp_type = { bp_dedicated_control_type = { C = root } } }
+		NAND = {
+			has_variable_list = bp_ui_abroad_types
+			is_target_in_variable_list = { name = bp_ui_abroad_types target = scope:bp_type }
+		}
+	}
+}
+# A type the country has on other countries' land alone (bp_ui_collect_types): the MOD switches its methods and does nothing
+# else with it, so only that switch is shown.
+bp_ui_type_abroad = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		has_variable_list = bp_ui_abroad_types
+		is_target_in_variable_list = { name = bp_ui_abroad_types target = scope:bp_type }
+	}
+}
+
+# #82: per building type, expand (on by default; off adds the type to bp_api_expand_types_off).
+bp_ui_type_expand_on = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		NAND = {
+			has_variable_list = bp_api_expand_types_off
+			is_target_in_variable_list = { name = bp_api_expand_types_off target = scope:bp_type }
+		}
+	}
+}
+bp_ui_type_expand_toggle = {
+	saved_scopes = { bp_type }
+	effect = {
+		if = {
+			limit = {
+				has_variable_list = bp_api_expand_types_off
+				is_target_in_variable_list = { name = bp_api_expand_types_off target = scope:bp_type }
+			}
+			remove_list_variable = { name = bp_api_expand_types_off target = scope:bp_type }
+		}
+		else = { add_to_variable_list = { name = bp_api_expand_types_off target = scope:bp_type } }
+	}
+}
+
+# #82: per building type, new (on by default; off adds the type to bp_api_new_types_off).
+bp_ui_type_new_on = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		NAND = {
+			has_variable_list = bp_api_new_types_off
+			is_target_in_variable_list = { name = bp_api_new_types_off target = scope:bp_type }
+		}
+	}
+}
+bp_ui_type_new_toggle = {
+	saved_scopes = { bp_type }
+	effect = {
+		if = {
+			limit = {
+				has_variable_list = bp_api_new_types_off
+				is_target_in_variable_list = { name = bp_api_new_types_off target = scope:bp_type }
+			}
+			remove_list_variable = { name = bp_api_new_types_off target = scope:bp_type }
+		}
+		else = { add_to_variable_list = { name = bp_api_new_types_off target = scope:bp_type } }
+	}
+}
+
+# #82: per building type, upgrade (on by default; off adds the type to bp_api_upgrade_types_off).
+bp_ui_type_upgrade_on = {
+	saved_scopes = { bp_type }
+	is_shown = {
+		NAND = {
+			has_variable_list = bp_api_upgrade_types_off
+			is_target_in_variable_list = { name = bp_api_upgrade_types_off target = scope:bp_type }
+		}
+	}
+}
+bp_ui_type_upgrade_toggle = {
+	saved_scopes = { bp_type }
+	effect = {
+		if = {
+			limit = {
+				has_variable_list = bp_api_upgrade_types_off
+				is_target_in_variable_list = { name = bp_api_upgrade_types_off target = scope:bp_type }
+			}
+			remove_list_variable = { name = bp_api_upgrade_types_off target = scope:bp_type }
+		}
+		else = { add_to_variable_list = { name = bp_api_upgrade_types_off target = scope:bp_type } }
+	}
+}
+
+# #79: war preparation (bp_api_war_prep). The war demand first also before a war; the war itself turns it on by
+# itself and off when it ends, this one stays until the player turns it off.
+bp_ui_war_prep_on = {
+	is_shown = { exists = var:bp_api_war_prep }
+}
+bp_ui_war_prep_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_api_war_prep } remove_variable = bp_api_war_prep }
+		else = {
+			set_variable = { name = bp_api_war_prep value = 1 }
+			bp_enter_war_preparation = yes
+		}
+	}
+}
+
+# #68: the demolition hand (bp_api_ds_enabled), off by default.
+bp_ui_ds_on = {
+	is_shown = { exists = var:bp_api_ds_enabled }
+}
+bp_ui_ds_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_api_ds_enabled } remove_variable = bp_api_ds_enabled }
+		else = { set_variable = { name = bp_api_ds_enabled value = 1 } }
+	}
+}
+
+# #135: the cabinet (docs/cabinet-plan.md). Who gives the work, and the numbers of the works. The slots, the
+# seats and the list are generated (bp_generated_cabinet_guis.txt).
+bp_ui_cab_on = { is_shown = { exists = var:bp_api_cab_enabled } }
+bp_ui_cab_is_game = { is_shown = { NOT = { exists = var:bp_api_cab_enabled } is_system_automated = cabinet } }
+bp_ui_cab_is_hand = { is_shown = { NOT = { exists = var:bp_api_cab_enabled } NOT = { is_system_automated = cabinet } } }
+bp_ui_cab_set_mod = { effect = { bp_ui_cab_to_mod = yes } }
+bp_ui_cab_set_game = { effect = { bp_ui_cab_to_game = yes } }
+bp_ui_cab_set_hand = { effect = { bp_ui_cab_to_hand = yes } }
+# #150. Changing this preference never replaces an incumbent or enables recruitment.
+bp_ui_cab_crown_on = { is_shown = { exists = var:bp_cab_crown_first } }
+bp_ui_cab_crown_toggle = {
+	is_valid = { NOT = { exists = var:bp_cab_hire_off } }
+	effect = {
+		if = { limit = { exists = var:bp_cab_crown_first } remove_variable = bp_cab_crown_first }
+		else = { set_variable = { name = bp_cab_crown_first value = 1 } }
+	}
+}
+bp_ui_cab_hire_on = { is_shown = { NOT = { exists = var:bp_cab_hire_off } } }
+bp_ui_cab_hire_toggle = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_cab_hire_off }
+			remove_variable = bp_cab_hire_off
+			# At once, or the game would fill the next empty seat before the MOD's month.
+			if = {
+				limit = { bp_api_is_active = yes exists = var:bp_api_cab_enabled }
+				bp_engine_take = { SYSTEM = cabinetmembers VAR = bp_eng_was_cabinetmembers }
+			}
+		}
+		else = {
+			set_variable = { name = bp_cab_hire_off value = 1 }
+			# The game's own appointments, if the player had them on (#300).
+			bp_engine_release = { SYSTEM = cabinetmembers VAR = bp_eng_was_cabinetmembers }
+		}
+	}
+}
+# The page of the cabinet came up (bp_ui_window_lists): what it shows is worked out at that moment.
+bp_ui_cab_open = { effect = { bp_cab_close_list = yes bp_settings_init = yes bp_cab_status = yes } }
+bp_ui_cab_recommend = { effect = { bp_cab_close_list = yes bp_cab_drop_settings = yes bp_settings_init = yes bp_cab_status = yes } }
+# The buttons of the numbers are generated (bp_generated_cabinet_guis.txt).

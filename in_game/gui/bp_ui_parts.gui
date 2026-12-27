@@ -1,0 +1,541 @@
+﻿# Economy Automation: the parts of the new settings window (#364, docs/ui-plan.md "The new window"). Every page is made of
+# these and of nothing else, so the same thing looks the same on all nine pages. What a use changes is in the named blocks.
+#
+# Rules the parts keep:
+# - a gear is for work handed to the MOD (gold: the MOD does it); a square mark is for a detail inside one row;
+# - the state badge says who does the work now: the MOD, the game, or nobody;
+# - leaving something out is always the red mark with the same word;
+# - every button has a tooltip (the game logs an error for each one without).
+
+types BpUiParts {
+	### Gears and marks
+
+	# The gear that hands work to the MOD. bp_gear: down, onclick, tooltip.
+	type bp_ui_gear = button_checkbox_auto {
+		size = { 28 28 }
+		block "bp_gear" {}
+	}
+
+	# A gear that cannot be switched: this work has no switch.
+	type bp_ui_gear_fixed = icon {
+		size = { 28 28 }
+		texture = "gfx/interface/buttons/checkbox_auto.dds"
+		texture_density = 2
+		frame_grid = { 2 1 }
+		frame = 2
+		tooltip = "BP_UI_FIXED_TT"
+		modify_texture = {
+			using = color_grey_texture
+			blend_mode = multiply
+		}
+	}
+
+	# A small gear that only shows a state. bp_mark_on: visible (gold).
+	type bp_ui_gear_mark = widget {
+		size = { 22 22 }
+		alwaystransparent = yes
+		icon = {
+			size = { 100% 100% }
+			texture = "gfx/interface/buttons/checkbox_auto.dds"
+			texture_density = 2
+			frame_grid = { 2 1 }
+			frame = 1
+			alwaystransparent = yes
+		}
+		icon = {
+			block "bp_mark_on" { visible = no }
+			size = { 100% 100% }
+			texture = "gfx/interface/buttons/checkbox_auto.dds"
+			texture_density = 2
+			frame_grid = { 2 1 }
+			frame = 2
+			alwaystransparent = yes
+		}
+	}
+
+	### State badges
+
+	type bp_ui_badge = widget {
+		size = { 72 24 }
+		text_single = {
+			parentanchor = center
+			size = { 66 22 }
+			autoresize = no
+			fontsize_min = 10
+			align = center|nobaseline
+			block "bp_badge_text" {}
+		}
+	}
+	type bp_ui_badge_mod = bp_ui_badge {
+		using = bg_text_mask_container_dark_green
+		blockoverride "bp_badge_text" { default_format = "#G" text = "BP_RESP_MOD" }
+	}
+	# The whole MOD's own badge. A type of its own: a block that bp_ui_badge_mod has filled is not filled again from outside.
+	type bp_ui_badge_on = bp_ui_badge {
+		using = bg_text_mask_container_dark_green
+		blockoverride "bp_badge_text" { default_format = "#G" text = "BP_UI_ON" }
+	}
+	type bp_ui_badge_game = bp_ui_badge {
+		using = bg_text_mask_container_dark_blue
+		blockoverride "bp_badge_text" { default_format = "#color_very_light_blue" text = "BP_RESP_GAME" }
+	}
+	type bp_ui_badge_off = bp_ui_badge {
+		using = bg_text_mask_container_grey
+		blockoverride "bp_badge_text" { default_format = "#color_gray" text = "BP_RESP_OFF" }
+	}
+	# The MOD only says what it would do.
+	type bp_ui_badge_advice = bp_ui_badge {
+		using = bg_text_mask_container_grey
+		blockoverride "bp_badge_text" { default_format = "#color_yellow" text = "BP_RESP_ADVICE" }
+	}
+
+	# The badge of one feature. Exactly one of bp_is_mod, bp_is_game, bp_is_advice and bp_is_off (visible) is true.
+	type bp_ui_status = widget {
+		size = { 72 24 }
+		bp_ui_badge_mod = { block "bp_is_mod" { visible = no } }
+		bp_ui_badge_game = { block "bp_is_game" { visible = no } }
+		bp_ui_badge_advice = { block "bp_is_advice" { visible = no } }
+		bp_ui_badge_off = { block "bp_is_off" { visible = no } }
+	}
+
+	# The red mark with the number of things left out. bp_ex_on: visible. bp_ex_count: raw_text.
+	type bp_ui_ex_mark = hbox {
+		block "bp_ex_on" { visible = no }
+		ignoreinvisible = yes
+		size = { -1 24 }
+		margin = { 7 0 }
+		spacing = 4
+		using = bg_text_mask_container_dark_red
+		bp_ui_ex_icon = {}
+		text_single = { align = center|nobaseline default_format = "#R" text = "BP_UI_EX_MARK" }
+		text_single = { align = center|nobaseline default_format = "#R" block "bp_ex_count" {} }
+	}
+	type bp_ui_ex_icon = icon {
+		size = { 15 15 }
+		texture = "gfx/interface/icons/flat_icons/disable_icon.dds"
+		using = color_red
+		alwaystransparent = yes
+	}
+
+	### The left column: groups and features
+
+	# The head of a group. header_color: the colour of the page's field. bp_head_text: text.
+	type bp_ui_group = widget {
+		layoutpolicy_horizontal = expanding
+		size = { -1 32 }
+		background = {
+			using = color_black_texture
+			margin = { 1 1 }
+			margin_bottom = 2
+			alpha = 0.5
+		}
+		background = {
+			using = bg_card_header_01_default
+			alpha = 0.9
+		}
+		text_single = {
+			size = { 100% 100% }
+			autoresize = no
+			margin_left = 14
+			margin_right = 8
+			fontsize_min = 10
+			align = left|nobaseline
+			using = Font_Type_Headers
+			default_format = "#header_titles"
+			block "bp_head_text" {}
+		}
+	}
+
+	# One feature: gear, picture, name, short value, what is left out, state, arrow. Pressing it opens the feature.
+	# bp_row_click: onclick. bp_row_sel: visible while open. bp_row_gear, bp_row_icon, bp_row_name, bp_row_value,
+	# bp_row_ex, bp_row_status: the parts.
+	type bp_ui_row = button {
+		layoutpolicy_horizontal = expanding
+		size = { -1 38 }
+		tooltip = "BP_UI_ROW_TT"
+		using = bg_paper_card
+		block "bp_row_click" {}
+		widget = {
+			block "bp_row_sel" { visible = no }
+			size = { 100% 100% }
+			alwaystransparent = yes
+			background = {
+				using = color_gold_texture
+				alpha = 0.45
+			}
+		}
+		hbox = {
+			ignoreinvisible = yes
+			block "bp_row_margin" { margin_left = 6 }
+			margin_right = 6
+			spacing = 7
+			block "bp_row_gear" {}
+			icon = {
+				size = { 26 26 }
+				alwaystransparent = yes
+				block "bp_row_icon" {}
+			}
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				size = { -1 24 }
+				autoresize = no
+				fontsize_min = 10
+				align = left|nobaseline
+				using = Font_Type_Headers
+				default_format = "#color_white"
+				block "bp_row_name" {}
+			}
+			block "bp_row_value" {}
+			block "bp_row_ex" {}
+			block "bp_row_status" {}
+			widget = {
+				size = { 12 12 }
+				alwaystransparent = yes
+				icon = {
+					block "bp_row_sel" { visible = no }
+					size = { 100% 100% }
+					alwaystransparent = yes
+					texture = "gfx/interface/icons/flat_icons/arrow_h.dds"
+					modify_texture = { using = color_new_gold_texture }
+				}
+			}
+		}
+	}
+	# A feature that belongs to the one above.
+	type bp_ui_row_sub = bp_ui_row {
+		blockoverride "bp_row_margin" { margin_left = 36 }
+	}
+	# The short value in a row. bp_value: text or raw_text.
+	type bp_ui_row_value = text_single {
+		align = right|nobaseline
+		default_format = "#color_gray"
+		block "bp_value" {}
+	}
+
+	### The middle column: one feature explained
+
+	# The head of an explanation. header_color. bp_desc_icon: texture. bp_desc_name: text. bp_desc_status: the badge.
+	type bp_ui_desc_head = widget {
+		layoutpolicy_horizontal = expanding
+		size = { -1 38 }
+		background = {
+			using = color_black_texture
+			margin = { 1 1 }
+			margin_bottom = 2
+			alpha = 0.5
+		}
+		background = {
+			using = bg_card_header_01_default
+			alpha = 0.9
+		}
+		hbox = {
+			margin = { 8 0 }
+			spacing = 8
+			icon = {
+				size = { 28 28 }
+				alwaystransparent = yes
+				block "bp_desc_icon" {}
+			}
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				size = { -1 28 }
+				autoresize = no
+				fontsize_min = 10
+				align = left|nobaseline
+				using = Font_Type_Headers
+				default_format = "#header_titles"
+				block "bp_desc_name" {}
+			}
+			block "bp_desc_status" {}
+		}
+	}
+
+	# The whole explanation of one feature. bp_desc_on: visible. bp_desc_head: the head. bp_desc_body: texts and settings.
+	type bp_ui_desc = vbox {
+		block "bp_desc_on" { visible = no }
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
+		spacing = 6
+		using = bg_dark_paper_card
+		margin_bottom = 12
+		block "bp_desc_head" {}
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			ignoreinvisible = yes
+			margin = { 14 4 }
+			spacing = 8
+			block "bp_desc_body" {}
+		}
+	}
+
+	# A text that wraps. bp_text_width is overridden once, on the page, for the narrow window. bp_text: text.
+	type bp_ui_text = text_multi {
+		layoutpolicy_horizontal = expanding
+		autoresize = yes
+		align = left
+		block "bp_text_width" { max_width = 424 }
+		block "bp_text" {}
+	}
+	# The small line under a setting.
+	type bp_ui_hint = bp_ui_text {
+		default_format = "#color_gray"
+	}
+
+	# A hint over a wide list: it starts at the left edge. A lone text narrower than its column is put in the middle.
+	type bp_ui_note = hbox {
+		layoutpolicy_horizontal = expanding
+		margin_left = 8
+		bp_ui_hint = {}
+		expand = {}
+	}
+
+	# The head of a part of an explanation or of a list. bp_section_text: text.
+	type bp_ui_section = hbox {
+		layoutpolicy_horizontal = expanding
+		margin_top = 6
+		spacing = 10
+		text_single = {
+			align = left|nobaseline
+			using = Font_Type_Headers
+			default_format = "#yellow_titles"
+			block "bp_section_text" {}
+		}
+		divider_solid_gold = { alpha = 0.5 }
+	}
+
+	# A number. bp_num_label: text and tooltip. bp_num_value: raw_text. bp_num_dec, bp_num_inc: enabled and onclick. bp_num_box: the
+	# size of its field, wider where it may show a word.
+	type bp_ui_number = hbox {
+		layoutpolicy_horizontal = expanding
+		spacing = 5
+		text_single = {
+			layoutpolicy_horizontal = expanding
+			size = { -1 24 }
+			autoresize = no
+			fontsize_min = 10
+			align = left|nobaseline
+			block "bp_num_label" {}
+		}
+		button_square_minus = {
+			size = { 24 24 }
+			tooltip = "BP_DEC_TT"
+			block "bp_num_dec" {}
+		}
+		widget = {
+			block "bp_num_box" { size = { 62 24 } }
+			background = {
+				using = color_black_texture
+				alpha = 0.5
+			}
+			text_single = {
+				parentanchor = center
+				align = center|nobaseline
+				block "bp_num_value" {}
+			}
+		}
+		button_square_plus = {
+			size = { 24 24 }
+			tooltip = "BP_INC_TT"
+			block "bp_num_inc" {}
+		}
+	}
+
+	# Yes or no inside a feature. bp_check: down, onclick, tooltip. bp_check_label: text.
+	type bp_ui_check = hbox {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		checkbox_square_alt = {
+			size = { 26 26 }
+			block "bp_check" {}
+		}
+		text_single = {
+			layoutpolicy_horizontal = expanding
+			size = { -1 26 }
+			autoresize = no
+			fontsize_min = 10
+			align = left|nobaseline
+			block "bp_check_label" {}
+		}
+	}
+
+	# One of two to four choices; put them side by side in bp_ui_choices. The chosen one is blue and does nothing.
+	# bp_choice_on, bp_choice_open: visible (chosen, not chosen). bp_choice_click: onclick. bp_choice_tt: tooltip.
+	# bp_choice_text: text.
+	type bp_ui_choices = hbox {
+		layoutpolicy_horizontal = expanding
+		spacing = 0
+	}
+	type bp_ui_choice_label = text_single {
+		parentanchor = center
+		size = { 96% 24 }
+		autoresize = no
+		fontsize_min = 10
+		align = center|nobaseline
+	}
+	type bp_ui_choice = widget {
+		layoutpolicy_horizontal = expanding
+		size = { -1 30 }
+		button_regular = {
+			block "bp_choice_open" { visible = no }
+			size = { 100% 100% }
+			block "bp_choice_click" {}
+			block "bp_choice_tt" {}
+			bp_ui_choice_label = { default_format = "#color_gray" block "bp_choice_text" {} }
+		}
+		button_regular = {
+			block "bp_choice_on" { visible = no }
+			size = { 100% 100% }
+			blockoverride "button_push_properties" { using = button_tab_toggle_properties_template }
+			down = yes
+			block "bp_choice_tt" {}
+			bp_ui_choice_label = { default_format = "#color_white" block "bp_choice_text" {} }
+		}
+	}
+	# The choice "Excluded": red once chosen.
+	type bp_ui_choice_ex = widget {
+		layoutpolicy_horizontal = expanding
+		size = { -1 30 }
+		button_regular = {
+			block "bp_choice_open" { visible = no }
+			size = { 100% 100% }
+			block "bp_choice_click" {}
+			block "bp_choice_tt" {}
+			bp_ui_choice_label = { default_format = "#color_gray" text = "BP_UI_EXCLUDED" }
+		}
+		button_regular_red = {
+			block "bp_choice_on" { visible = no }
+			size = { 100% 100% }
+			block "bp_choice_tt" {}
+			bp_ui_choice_label = { default_format = "#color_white" text = "BP_UI_EXCLUDED" }
+		}
+	}
+
+	# A line that leads to a setting on another page. bp_link_click: onclick. bp_link_text: text.
+	type bp_ui_link = button {
+		layoutpolicy_horizontal = expanding
+		size = { -1 24 }
+		tooltip = "BP_UI_LINK_TT"
+		block "bp_link_click" {}
+		hbox = {
+			spacing = 6
+			icon = {
+				size = { 12 12 }
+				alwaystransparent = yes
+				texture = "gfx/interface/icons/flat_icons/arrow_h.dds"
+				using = color_light_blue
+			}
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				size = { -1 24 }
+				autoresize = no
+				fontsize_min = 10
+				align = left|nobaseline
+				default_format = "#color_very_light_blue"
+				block "bp_link_text" {}
+			}
+		}
+	}
+
+	# One thing left out, with the button that takes it off the list. bp_out_on: visible. bp_out_icon: texture.
+	# bp_out_name: text and tooltip. bp_out_click: onclick. bp_out_tt: tooltip of the button. The parent gives the datacontext.
+	type bp_ui_left_out = widget {
+		block "bp_out_on" {}
+		layoutpolicy_horizontal = expanding
+		size = { -1 30 }
+		using = bg_text_mask_container_dark_red
+		hbox = {
+			margin = { 6 0 }
+			spacing = 6
+			icon = {
+				size = { 24 24 }
+				alwaystransparent = yes
+				block "bp_out_icon" {}
+			}
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				size = { -1 24 }
+				autoresize = no
+				fontsize_min = 10
+				align = left|nobaseline
+				block "bp_out_name" {}
+			}
+			bp_ui_small_button = {
+				size = { 96 24 }
+				block "bp_out_tt" { tooltip = "BP_UI_REMOVE_TT" }
+				block "bp_out_click" {}
+				blockoverride "bp_small_text" { text = "BP_UI_REMOVE" }
+			}
+		}
+	}
+
+	### The right column: tabs, lists
+
+	# A tab of the right column. bp_tab: down, onclick, tooltip. bp_tab_text: text.
+	type bp_ui_tab = button_secondary_tab_alt {
+		layoutpolicy_horizontal = expanding
+		block "bp_tab" {}
+		blockoverride "tab_text" {
+			fontsize_min = 10
+			block "bp_tab_text" {}
+		}
+	}
+	# A tab of a page, with the gear. bp_page_tab: down, onclick, tooltip. bp_page_text: text. bp_page_gear: the gear.
+	type bp_ui_page_tab = button_main_tab_alt {
+		layoutpolicy_horizontal = expanding
+		block "bp_page_tab" {}
+		blockoverride "tab_text" {
+			# Nine tabs share the bar; the narrow window has them at 134, on a larger UI scale. With Court Automation there are ten:
+			# 8 is for the two longest names there (tools/check-ui-widths.py).
+			fontsize_min = 8
+			block "bp_page_text" {}
+		}
+		block "bp_page_gear" {}
+	}
+	type bp_ui_page_gear = bp_ui_gear_mark {
+		parentanchor = right|vcenter
+		# The text ends 25 from the edge (margin_right 20 and its own 5) and the gear is 22 wide: this leaves 2 between them.
+		position = { -1 2 }
+	}
+
+	# A button in a list row. bp_small_text: text (more texts may follow in the use itself).
+	type bp_ui_small_button = button_regular {
+		text_single = {
+			parentanchor = center
+			size = { 94% 22 }
+			autoresize = no
+			fontsize_min = 10
+			align = center|nobaseline
+			block "bp_small_text" { visible = no }
+		}
+	}
+	# One of the texts of a button that changes its word with the state. Give visible, text, default_format.
+	type bp_ui_state_text = text_single {
+		parentanchor = center
+		size = { 94% 22 }
+		autoresize = no
+		fontsize_min = 10
+		align = center|nobaseline
+	}
+
+	# A column that scrolls by itself. bp_scroll_size: the width policy. bp_scroll_content: what is inside.
+	type bp_ui_scroll = scrollarea {
+		size = { 0 0 }
+		layoutpolicy_vertical = expanding
+		block "bp_scroll_size" { layoutpolicy_horizontal = expanding }
+		scrollbarpolicy_horizontal = always_off
+		scrollbarpolicy_vertical = as_needed
+		scrollbar_vertical = { using = Scrollbar_Vertical }
+		scrollwidget = {
+			vbox = {
+				size = { 100% -1 }
+				layoutpolicy_horizontal = expanding
+				ignoreinvisible = yes
+				margin_right = 14
+				block "bp_scroll_spacing" { spacing = 2 }
+				block "bp_scroll_content" {}
+				# As the game's scrollbox: a short column stays at the top (T385: it stood in the middle).
+				expand = { layoutpolicy_vertical = growing }
+			}
+		}
+	}
+}

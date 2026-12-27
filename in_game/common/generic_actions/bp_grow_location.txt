@@ -1,0 +1,57 @@
+﻿# Economy Automation #102: the player picks an own location to grow, or picks it again to take the mark off. Changes
+# nothing but the list bp_api_grow_locs (copied to the locations next month by bp_grow_refresh); the AI never uses it.
+bp_grow_location = {
+	type = owncountry
+	ai_tick = never
+	automation_tick = never
+	show_message = no
+	show_message_to_target = no
+	show_in_gui_list = no
+
+	potential = {
+		scope:actor = { is_human = yes }
+	}
+
+	allow = {
+	}
+
+	select_trigger = {
+		looking_for_a = location
+		source = actor
+		target_flag = target
+		name = "bp_grow_location"
+		column = {
+			data = name
+		}
+		column = {
+			data = population
+		}
+		visible = {
+			owner ?= scope:actor
+		}
+	}
+
+	effect = {
+		hidden_effect = {
+			# #105: the row's counts of this month and its step start empty when the place comes in (or goes).
+			scope:target = { if = { limit = { has_variable = bp_gl_n } remove_variable = bp_gl_n } if = { limit = { has_variable = bp_gl_paid } remove_variable = bp_gl_paid } if = { limit = { has_variable = bp_gl_why } remove_variable = bp_gl_why } }
+			scope:actor = {
+				if = {
+					limit = {
+						has_variable_list = bp_api_grow_locs
+						is_target_in_variable_list = { name = bp_api_grow_locs target = scope:target }
+					}
+					remove_list_variable = { name = bp_api_grow_locs target = scope:target }
+				}
+				else = {
+					add_to_variable_list = { name = bp_api_grow_locs target = scope:target }
+				}
+				set_variable = { name = bp_ui_grow_locs_n value = 0 }
+				if = {
+					limit = { has_variable_list = bp_api_grow_locs }
+					every_in_list = { variable = bp_api_grow_locs scope:actor = { change_variable = { name = bp_ui_grow_locs_n add = 1 } } }
+				}
+			}
+		}
+	}
+}

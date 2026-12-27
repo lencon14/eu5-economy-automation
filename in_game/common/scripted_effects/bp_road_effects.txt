@@ -1,0 +1,449 @@
+﻿# Road construction action and cost bound (#14). Country, scope:bp_rd_from/to.
+# The native actual charge remains authoritative. No price or save modification.
+bp_road_try = {
+	set_local_variable = { name = bp_road_started_ok value = 0 }
+	set_local_variable = { name = bp_rd_paid value = 0 }
+	set_local_variable = { name = bp_rd_cooldown value = 0 }
+	set_local_variable = { name = bp_rd_actual_room value = { value = gold subtract = var:bp_reserve } }
+	# Test aid (#56): which entry condition holds (T92 C stopped here with no reason).
+	if = {
+		limit = { exists = var:bp_debug }
+		set_variable = { name = bp_rtl_a value = 0 }
+		if = { limit = { scope:bp_rd_from = { owner ?= scope:bp_country } } set_variable = { name = bp_rtl_a value = 1 } }
+		set_variable = { name = bp_rtl_b value = 0 }
+		if = { limit = { scope:bp_rd_from = { has_road_constructions = no } } set_variable = { name = bp_rtl_b value = 1 } }
+		set_variable = { name = bp_rtl_c value = 0 }
+		if = { limit = { scope:bp_rd_from = { NOT = { has_road_to = scope:bp_rd_to } } } set_variable = { name = bp_rtl_c value = 1 } }
+		set_variable = { name = bp_rtl_d value = 0 }
+		if = { limit = { scope:bp_rd_to = { owner ?= scope:bp_country has_road_constructions = no } } set_variable = { name = bp_rtl_d value = 1 } }
+		set_variable = { name = bp_rtl_e value = 0 }
+		if = { limit = { scope:bp_rd_to = { NOT = { exists = var:bp_road_started } } } set_variable = { name = bp_rtl_e value = 1 } }
+		set_variable = { name = bp_rtl_f value = local_var:bp_rd_budget }
+		debug_log = "BP|road_try_in|[GetDateString]|from_owned=[THIS.Var('bp_rtl_a').GetValue]|from_free=[THIS.Var('bp_rtl_b').GetValue]|no_road_yet=[THIS.Var('bp_rtl_c').GetValue]|to_owned_free=[THIS.Var('bp_rtl_d').GetValue]|to_unmarked=[THIS.Var('bp_rtl_e').GetValue]|budget=[THIS.Var('bp_rtl_f').GetValue]"
+		remove_variable = bp_rtl_a
+		remove_variable = bp_rtl_b
+		remove_variable = bp_rtl_c
+		remove_variable = bp_rtl_d
+		remove_variable = bp_rtl_e
+		remove_variable = bp_rtl_f
+	}
+	if = { limit = { local_var:bp_rd_actual_room < local_var:bp_rd_budget } set_local_variable = { name = bp_rd_budget value = local_var:bp_rd_actual_room } }
+	# #78 treasury gate: with a base account open (bp_base_open) the reserve holds everything but this account, so
+	# the room is the gold above the reserve as it was before the account opened, plus this account. The safety
+	# bound must fit it; only the expected cost has to fit the account (bp_road_native_choose).
+	set_local_variable = { name = bp_rd_room value = local_var:bp_rd_actual_room }
+	if = {
+		limit = { exists = var:bp_bs_rsv0 exists = var:bp_bs_amt }
+		set_local_variable = { name = bp_rd_room value = { value = gold subtract = var:bp_bs_rsv0 add = var:bp_bs_amt } }
+	}
+	# #83 goods gate: a road whose market (either end) lacks lumber, masonry or sand waits (T176).
+	set_local_variable = { name = bp_rd_goods_hold value = 0 }
+	if = {
+		limit = {
+			var:bp_api_road_goods_months >= 0
+			OR = {
+				scope:bp_rd_from = { bp_road_goods_hold = yes }
+				scope:bp_rd_to = { bp_road_goods_hold = yes }
+			}
+		}
+		set_local_variable = { name = bp_rd_goods_hold value = 1 }
+		if = {
+			limit = { exists = var:bp_debug }
+			set_global_variable = { name = bp_rd_gh_g value = scope:bp_rd_to }
+			# T193: which goods held the road (short at either end).
+			set_variable = { name = bp_rgh_l value = 0 }
+			if = {
+				limit = { OR = { scope:bp_rd_from = { market ?= { bp_road_goods_short = { G = lumber } } } scope:bp_rd_to = { market ?= { bp_road_goods_short = { G = lumber } } } } }
+				set_variable = { name = bp_rgh_l value = 1 }
+			}
+			set_variable = { name = bp_rgh_m value = 0 }
+			if = {
+				limit = { OR = { scope:bp_rd_from = { market ?= { bp_road_goods_short = { G = masonry } } } scope:bp_rd_to = { market ?= { bp_road_goods_short = { G = masonry } } } } }
+				set_variable = { name = bp_rgh_m value = 1 }
+			}
+			set_variable = { name = bp_rgh_s value = 0 }
+			if = {
+				limit = { OR = { scope:bp_rd_from = { market ?= { bp_road_goods_short = { G = sand } } } scope:bp_rd_to = { market ?= { bp_road_goods_short = { G = sand } } } } }
+				set_variable = { name = bp_rgh_s value = 1 }
+			}
+			debug_log = "BP|road_goods_hold|[GetDateString]|to=[GetGlobalVariable('bp_rd_gh_g').GetLocation.GetNameWithNoTooltip]|lumber=[THIS.Var('bp_rgh_l').GetValue]|masonry=[THIS.Var('bp_rgh_m').GetValue]|sand=[THIS.Var('bp_rgh_s').GetValue]|months=[THIS.Var('bp_api_road_goods_months').GetValue]"
+			remove_global_variable = bp_rd_gh_g
+			remove_variable = bp_rgh_l
+			remove_variable = bp_rgh_m
+			remove_variable = bp_rgh_s
+		}
+	}
+	if = {
+		limit = {
+			NOT = { exists = var:bp_road_failed }
+			# #357: from the road pick (bp_rd_price_held) a road that waits for its goods is still priced, so the account
+			# saves for it; it does not start below.
+			OR = { local_var:bp_rd_goods_hold = 0 exists = local_var:bp_rd_price_held }
+			scope:bp_rd_from = { NOT = { bp_loc_off = yes } NOT = { has_variable = bp_front } }
+			scope:bp_rd_to = { NOT = { bp_loc_off = yes } NOT = { has_variable = bp_front } }
+			# #56 (T97): priced with no budget as well when the base account is on; the type is chosen only when its
+			# bound fits the budget (bp_road_native_choose), so nothing is built from an empty account.
+			OR = { local_var:bp_rd_budget > 0 exists = var:bp_bs_on }
+			scope:bp_rd_from = {
+				owner ?= scope:bp_country
+				has_road_constructions = no
+				NOT = { has_road_to = scope:bp_rd_to }
+				any_neighbor_location = { this = scope:bp_rd_to }
+			}
+			scope:bp_rd_to = { owner ?= scope:bp_country has_road_constructions = no NOT = { exists = var:bp_road_started } }
+		}
+		set_local_variable = { name = bp_rd_bound_try value = 0 }
+		set_local_variable = { name = bp_rd_expect_try value = 0 }
+		bp_road_native_choose = yes
+		# T93 (2026-12-12, Ottomans 1500): the best road's cheapest bound was above the 100-135 the month had, so
+		# no road in eight months. With the base account, it saves up to what the start needs from the account:
+		# the expected cost of the last type tried (the cheapest one available). #78: not the safety bound, which
+		# only the treasury has to cover (T121 R saved to 178 of a 237 bound in 12 months).
+		# #352: from the road pick: no type of it brings back its cost within the long years. Nothing is saved for it, and the
+		# pair rests for 360 days, so the next one is judged next month.
+		if = {
+			limit = { exists = local_var:bp_rd_pay local_var:bp_rd_unpaid = 1 local_var:bp_rd_expect_try = 0 }
+			scope:bp_rd_to = { add_to_variable_list = { name = bp_road_refused target = scope:bp_rd_from days = 360 } }
+			if = {
+				limit = { exists = var:bp_debug }
+				set_global_variable = { name = bp_rd_up_g value = scope:bp_rd_to }
+				set_variable = { name = bp_rup_c value = local_var:bp_rd_pay_cost }
+				set_variable = { name = bp_rup_g value = local_var:bp_rd_gross }
+				set_variable = { name = bp_rup_m value = local_var:bp_rd_pay }
+				debug_log = "BP|road_unpaid|[GetDateString]|to=[GetGlobalVariable('bp_rd_up_g').GetLocation.GetNameWithNoTooltip]|cost=[THIS.Var('bp_rup_c').GetValue]|gain=[THIS.Var('bp_rup_g').GetValue]|months=[THIS.Var('bp_rup_m').GetValue]"
+				remove_global_variable = bp_rd_up_g
+				remove_variable = bp_rup_c
+				remove_variable = bp_rup_g
+				remove_variable = bp_rup_m
+			}
+		}
+		if = {
+			limit = { OR = { local_var:bp_rd_level = 0 local_var:bp_rd_goods_hold = 1 } local_var:bp_rd_expect_try > 0 exists = var:bp_bs_on }
+			if = {
+				limit = { OR = { NOT = { exists = var:bp_bs_want } var:bp_bs_want < local_var:bp_rd_expect_try } }
+				set_variable = { name = bp_bs_want value = local_var:bp_rd_expect_try }
+			}
+			# #56 per-purpose accounts: the road's own next item.
+			set_variable = { name = bp_bs_w_road value = local_var:bp_rd_expect_try }
+		}
+		if = {
+			limit = { exists = var:bp_debug }
+			set_variable = { name = bp_rdl_bound value = local_var:bp_rd_bound_try }
+			set_variable = { name = bp_rdl_expect value = local_var:bp_rd_expect_try }
+			set_variable = { name = bp_rdl_room value = local_var:bp_rd_room }
+		}
+		if = {
+			limit = { local_var:bp_rd_level > 0 local_var:bp_rd_wait <= 10000 local_var:bp_rd_goods_hold = 0 }
+			set_local_variable = { name = bp_rd_gold_before value = gold }
+			bp_road_build_selected = yes
+			set_local_variable = { name = bp_rd_paid value = { value = local_var:bp_rd_gold_before subtract = gold } }
+			if = {
+				limit = {
+					OR = {
+						local_var:bp_rd_paid > 0
+						scope:bp_rd_from = { OR = { has_road_to = scope:bp_rd_to has_road_constructions = yes } }
+						scope:bp_rd_to = { has_road_constructions = yes }
+					}
+				}
+				set_local_variable = { name = bp_road_started_ok value = 1 }
+				scope:bp_rd_to = {
+					bp_road_mark_drop = yes
+					bp_road_mark_started = yes
+					# The other end: the engine may keep the work there (GS-17).
+					set_variable = { name = bp_road_from value = scope:bp_rd_from }
+				}
+				change_variable = { name = bp_sel_spent add = local_var:bp_rd_paid }
+				# #78: what the road cost over the straight-line estimate (the path is not straight and each edge has its
+				# own distance, GU-91). T95: 73.5 paid for 189.7 estimated. From the first payment the ratio moves the
+				# expected cost (bp_rd_kexp, 0.65 at first): up at once, down a third of the way. The safety bound
+				# never learns: a high ratio seen so far does not bound the next road (consult 2026-12-12, Codex). The payback
+				# has a ratio of its own (bp_rd_kpay, bp_road_native_choose): the same steps from 0.45, and 0.65 at most, or one
+				# dear road would close the gate, and only a payment brings the ratio down.
+				if = {
+					limit = { local_var:bp_rd_paid > 0 local_var:bp_rd_estimate > 0 }
+					set_local_variable = { name = bp_rd_r value = { value = local_var:bp_rd_paid divide = local_var:bp_rd_estimate } }
+					if = { limit = { NOT = { exists = var:bp_rd_kexp } } set_variable = { name = bp_rd_kexp value = 0.65 } }
+					if = {
+						limit = { local_var:bp_rd_r > var:bp_rd_kexp }
+						set_variable = { name = bp_rd_kexp value = local_var:bp_rd_r }
+					}
+					else = {
+						change_variable = { name = bp_rd_kexp subtract = { value = var:bp_rd_kexp subtract = local_var:bp_rd_r divide = 3 } }
+					}
+					if = { limit = { var:bp_rd_kexp < 0.1 } set_variable = { name = bp_rd_kexp value = 0.1 } }
+					if = { limit = { NOT = { exists = var:bp_rd_kpay } } set_variable = { name = bp_rd_kpay value = 0.45 } }
+					if = {
+						limit = { local_var:bp_rd_r > var:bp_rd_kpay }
+						set_variable = { name = bp_rd_kpay value = local_var:bp_rd_r }
+					}
+					else = {
+						change_variable = { name = bp_rd_kpay subtract = { value = var:bp_rd_kpay subtract = local_var:bp_rd_r divide = 3 } }
+					}
+					if = { limit = { var:bp_rd_kpay < 0.1 } set_variable = { name = bp_rd_kpay value = 0.1 } }
+					if = { limit = { var:bp_rd_kpay > 0.65 } set_variable = { name = bp_rd_kpay value = 0.65 } }
+					if = { limit = { exists = var:bp_rd_cal_n } change_variable = { name = bp_rd_cal_n add = 1 } }
+					else = { set_variable = { name = bp_rd_cal_n value = 1 } }
+				}
+			}
+			else = {
+				# No visible start and no charge: do not repeatedly ask the
+				# same engine action during the same path/cycle. #357: nor the same pair next month; another gets its turn.
+				set_variable = { name = bp_road_failed value = 1 }
+				scope:bp_rd_to = { add_to_variable_list = { name = bp_road_refused target = scope:bp_rd_from days = 90 } }
+			}
+			if = {
+				limit = { OR = { local_var:bp_rd_paid > { value = local_var:bp_rd_bound add = 0.01 } local_var:bp_rd_paid > { value = local_var:bp_rd_room add = 0.01 } } }
+				set_variable = { name = bp_road_failed value = 1 }
+				debug_log = "BP|road_payment_anomaly|[GetDateString]"
+			}
+			bp_road_payment_log = yes
+		}
+	}
+}
+# Any scope. One strait: each end keeps the other in its list bp_road_strait, read by bp_road_is_anchor. Called for every
+# strait by bp_road_straits_set (bp_generated_naval_straits.txt), once in a game and again when the map has changed.
+bp_road_strait_pair = {
+	location:$A$ = { add_to_variable_list = { name = bp_road_strait target = location:$B$ } }
+	location:$B$ = { add_to_variable_list = { name = bp_road_strait target = location:$A$ } }
+}
+
+# Scope: a location. The mark of a road started to here, and what is kept with it.
+bp_road_mark_drop = {
+	bp_drop_setting = { V = bp_road_started }
+	bp_drop_setting = { V = bp_road_from }
+	bp_drop_setting = { V = bp_road_seen }
+	bp_drop_setting = { V = bp_road_gone }
+}
+
+# Root: the player country, once a month. The mark of a road the MOD started (on its destination) goes when the road is
+# built, or when its work was seen once and has been missing for two months running (cancelled); the place is then a
+# candidate again. Work the MOD never saw keeps the mark until it runs out, so that the same road is not paid twice.
+# The road that stands is looked at first (has_road_to is false while it is being built, GS-116): other road work at an
+# end would keep the mark, and with it the next road (bp_road_under_way), waiting.
+bp_road_marks_refresh = {
+	every_owned_location = {
+		limit = { OR = { has_variable = bp_road_started has_variable = bp_road_from } }
+		if = { limit = { exists = scope:bp_rmk_f } clear_saved_scope = bp_rmk_f }
+		if = { limit = { exists = var:bp_road_from } var:bp_road_from = { save_scope_as = bp_rmk_f } }
+		if = { limit = { NOT = { has_variable = bp_road_started } } bp_road_mark_drop = yes }
+		else_if = { limit = { exists = scope:bp_rmk_f has_road_to = scope:bp_rmk_f } bp_road_mark_drop = yes }
+		else_if = {
+			limit = { bp_road_mark_active = yes }
+			set_variable = { name = bp_road_seen value = 1 }
+			bp_drop_setting = { V = bp_road_gone }
+		}
+		else_if = {
+			limit = { has_variable = bp_road_seen }
+			if = { limit = { has_variable = bp_road_gone } bp_road_mark_drop = yes }
+			else = { set_variable = { name = bp_road_gone value = 1 } }
+		}
+	}
+}
+
+# Variable expiry takes a literal duration in the native parser. Round up
+# to the next bounded bucket; never shorten the estimated construction wait.
+# Root: the destination location.
+bp_road_mark_started = {
+	if = {
+		limit = { local_var:bp_rd_wait <= 400 }
+		set_variable = { name = bp_road_started value = 1 days = 400 }
+		set_local_variable = { name = bp_rd_cooldown value = 400 }
+	}
+	else_if = {
+		limit = { local_var:bp_rd_wait <= 600 }
+		set_variable = { name = bp_road_started value = 1 days = 600 }
+		set_local_variable = { name = bp_rd_cooldown value = 600 }
+	}
+	else_if = {
+		limit = { local_var:bp_rd_wait <= 800 }
+		set_variable = { name = bp_road_started value = 1 days = 800 }
+		set_local_variable = { name = bp_rd_cooldown value = 800 }
+	}
+	else_if = {
+		limit = { local_var:bp_rd_wait <= 1000 }
+		set_variable = { name = bp_road_started value = 1 days = 1000 }
+		set_local_variable = { name = bp_rd_cooldown value = 1000 }
+	}
+	else_if = {
+		limit = { local_var:bp_rd_wait <= 1500 }
+		set_variable = { name = bp_road_started value = 1 days = 1500 }
+		set_local_variable = { name = bp_rd_cooldown value = 1500 }
+	}
+	else_if = {
+		limit = { local_var:bp_rd_wait <= 2000 }
+		set_variable = { name = bp_road_started value = 1 days = 2000 }
+		set_local_variable = { name = bp_rd_cooldown value = 2000 }
+	}
+	else_if = {
+		limit = { local_var:bp_rd_wait <= 3000 }
+		set_variable = { name = bp_road_started value = 1 days = 3000 }
+		set_local_variable = { name = bp_rd_cooldown value = 3000 }
+	}
+	else_if = {
+		limit = { local_var:bp_rd_wait <= 5000 }
+		set_variable = { name = bp_road_started value = 1 days = 5000 }
+		set_local_variable = { name = bp_rd_cooldown value = 5000 }
+	}
+	else_if = {
+		limit = { local_var:bp_rd_wait <= 10000 }
+		set_variable = { name = bp_road_started value = 1 days = 10000 }
+		set_local_variable = { name = bp_rd_cooldown value = 10000 }
+	}
+}
+bp_road_payment_log = {
+	set_variable = { name = bp_rd_log_from value = scope:bp_rd_from }
+	set_variable = { name = bp_rd_log_to value = scope:bp_rd_to }
+	set_variable = { name = bp_rd_log_level value = local_var:bp_rd_level }
+	set_variable = { name = bp_rd_log_dist value = local_var:bp_rd_distance }
+	set_variable = { name = bp_rd_log_mod value = local_var:bp_rd_price_mod }
+	set_variable = { name = bp_rd_log_est value = local_var:bp_rd_estimate }
+	set_variable = { name = bp_rd_log_expect value = local_var:bp_rd_expect }
+	set_variable = { name = bp_rd_log_room value = local_var:bp_rd_room }
+	set_variable = { name = bp_rd_log_bound value = local_var:bp_rd_bound }
+	set_variable = { name = bp_rd_log_budget value = local_var:bp_rd_budget }
+	set_variable = { name = bp_rd_log_paid value = local_var:bp_rd_paid }
+	set_variable = { name = bp_rd_log_before value = local_var:bp_rd_gold_before }
+	set_variable = { name = bp_rd_log_after value = gold }
+	set_variable = { name = bp_rd_log_wait value = local_var:bp_rd_wait }
+	set_variable = { name = bp_rd_log_ok value = local_var:bp_road_started_ok }
+	set_variable = { name = bp_rd_log_cooldown value = local_var:bp_rd_cooldown }
+	debug_log = "BP|road_payment|[GetDateString]|from=[THIS.Var('bp_rd_log_from').GetLocation.GetKey]|to=[THIS.Var('bp_rd_log_to').GetLocation.GetKey]|level=[THIS.Var('bp_rd_log_level').GetValue]|distance=[THIS.Var('bp_rd_log_dist').GetValue]|modifier=[THIS.Var('bp_rd_log_mod').GetValue]|estimate=[THIS.Var('bp_rd_log_est').GetValue]|expect=[THIS.Var('bp_rd_log_expect').GetValue]|room=[THIS.Var('bp_rd_log_room').GetValue]|bound=[THIS.Var('bp_rd_log_bound').GetValue]|budget=[THIS.Var('bp_rd_log_budget').GetValue]|paid=[THIS.Var('bp_rd_log_paid').GetValue]|before=[THIS.Var('bp_rd_log_before').GetValue]|after=[THIS.Var('bp_rd_log_after').GetValue]|reserve=[THIS.Var('bp_reserve').GetValue]|wait=[THIS.Var('bp_rd_log_wait').GetValue]|started=[THIS.Var('bp_rd_log_ok').GetValue]|kexp=[THIS.Var('bp_rd_kexp').GetValue]|n=[THIS.Var('bp_rd_cal_n').GetValue]|cooldown=[THIS.Var('bp_rd_log_cooldown').GetValue]|kpay=[THIS.Var('bp_rd_kpay').GetValue]"
+	remove_variable = bp_rd_log_from
+	remove_variable = bp_rd_log_to
+	remove_variable = bp_rd_log_level
+	remove_variable = bp_rd_log_dist
+	remove_variable = bp_rd_log_mod
+	remove_variable = bp_rd_log_est
+	remove_variable = bp_rd_log_expect
+	remove_variable = bp_rd_log_room
+	remove_variable = bp_rd_log_bound
+	remove_variable = bp_rd_log_budget
+	remove_variable = bp_rd_log_paid
+	remove_variable = bp_rd_log_before
+	remove_variable = bp_rd_log_after
+	remove_variable = bp_rd_log_wait
+	remove_variable = bp_rd_log_ok
+	remove_variable = bp_rd_log_cooldown
+}
+
+# #78 section record (test aid, with bp_debug): what a road changed at its two ends (issue #78: "a road raises the
+# proximity and control of the locations it was expected to"). Location scope, root = the player country, at the
+# start: remembers proximity, local control, market access and tax base, and lists the location. $P$ = the other end. A location already
+# listed (a second road through it) keeps its first values.
+bp_road_rec_start = {
+	if = {
+		limit = { NOT = { has_variable = bp_rr_age } }
+		set_variable = { name = bp_rr_age value = 0 }
+		set_variable = { name = bp_rr_px value = proximity }
+		set_variable = { name = bp_rr_c value = local_control }
+		set_variable = { name = bp_rr_ma value = market_access }
+		set_variable = { name = bp_rr_tb value = location_tax_base }
+		# The other end: the road's work may sit at either end, so it is done when neither has road work.
+		set_variable = { name = bp_rr_pt value = $P$ }
+		save_scope_as = bp_rr_l
+		root = { add_to_variable_list = { name = bp_rr_list target = scope:bp_rr_l } }
+	}
+}
+# Root: the player country, monthly from the road step (with bp_debug). Each listed end ages a month. The values
+# then and at the start are logged (BP|road_effect) in the month no road work is left there (done=1; T132: a gravel
+# road of distance 19 waited 465 days, so 6 and 12 months came before it was finished) and 6 months after that
+# (done=2), then the end leaves the list; an end still under work after 36 months leaves it too (done=0).
+bp_road_rec_month = {
+	if = {
+		limit = { has_variable_list = bp_rr_list }
+		every_in_list = {
+			variable = bp_rr_list
+			change_variable = { name = bp_rr_age add = 1 }
+			# #83: every 6 months while road work is still here, the road goods of its market.
+			if = {
+				limit = { has_road_constructions = yes NOT = { has_variable = bp_rr_done } }
+				set_local_variable = { name = bp_rr_m6 value = { value = var:bp_rr_age divide = 6 floor = yes multiply = 6 } }
+				if = { limit = { local_var:bp_rr_m6 = var:bp_rr_age } bp_road_goods_log = yes }
+			}
+			set_local_variable = { name = bp_rr_log value = -1 }
+			if = {
+				limit = {
+					NOT = { has_variable = bp_rr_done }
+					has_road_constructions = no
+					var:bp_rr_pt = { has_road_constructions = no }
+				}
+				set_variable = { name = bp_rr_done value = var:bp_rr_age }
+				set_local_variable = { name = bp_rr_log value = 1 }
+			}
+			else_if = {
+				limit = {
+					has_variable = bp_rr_done
+					# Not "var:x = { ... }": that switches scope to the variable and passed at once (T133: done=2 one
+					# month after done=1). The age is compared with the done month + 6.
+					var:bp_rr_age >= { value = var:bp_rr_done add = 6 }
+				}
+				set_local_variable = { name = bp_rr_log value = 2 }
+			}
+			else_if = {
+				limit = { NOT = { has_variable = bp_rr_done } var:bp_rr_age >= 36 }
+				set_local_variable = { name = bp_rr_log value = 0 }
+			}
+			if = {
+				limit = { local_var:bp_rr_log >= 0 }
+				set_variable = { name = bp_rr_dl value = local_var:bp_rr_log }
+				set_variable = { name = bp_rr_px1 value = proximity }
+				set_variable = { name = bp_rr_c1 value = local_control }
+				set_variable = { name = bp_rr_ma1 value = market_access }
+				set_variable = { name = bp_rr_tb1 value = location_tax_base }
+				debug_log = "BP|road_effect|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.GetLocation.GetNameWithNoTooltip]|months=[THIS.Var('bp_rr_age').GetValue]|done=[THIS.Var('bp_rr_dl').GetValue]|proximity=[THIS.Var('bp_rr_px').GetValue]->[THIS.Var('bp_rr_px1').GetValue]|control=[THIS.Var('bp_rr_c').GetValue]->[THIS.Var('bp_rr_c1').GetValue]|market_access=[THIS.Var('bp_rr_ma').GetValue]->[THIS.Var('bp_rr_ma1').GetValue]|tax_base=[THIS.Var('bp_rr_tb').GetValue]->[THIS.Var('bp_rr_tb1').GetValue]"
+				remove_variable = bp_rr_px1
+				remove_variable = bp_rr_c1
+				remove_variable = bp_rr_ma1
+				remove_variable = bp_rr_tb1
+				if = { limit = { local_var:bp_rr_log != 1 } set_variable = { name = bp_rr_fin value = 1 } }
+				remove_variable = bp_rr_dl
+			}
+		}
+		# Not taken out of the list while walking it: the ones done go to a second list first.
+		every_in_list = {
+			variable = bp_rr_list
+			limit = { has_variable = bp_rr_fin }
+			save_scope_as = bp_rr_l
+			root = { add_to_variable_list = { name = bp_rr_drop target = scope:bp_rr_l } }
+		}
+		if = {
+			limit = { has_variable_list = bp_rr_drop }
+			every_in_list = {
+				variable = bp_rr_drop
+				remove_variable = bp_rr_age
+				remove_variable = bp_rr_px
+				remove_variable = bp_rr_c
+				remove_variable = bp_rr_ma
+				remove_variable = bp_rr_tb
+				remove_variable = bp_rr_fin
+				remove_variable = bp_rr_pt
+				if = { limit = { has_variable = bp_rr_done } remove_variable = bp_rr_done }
+				save_scope_as = bp_rr_l
+				root = { remove_list_variable = { name = bp_rr_list target = scope:bp_rr_l } }
+			}
+			clear_variable_list = bp_rr_drop
+		}
+	}
+}
+
+# #83 test record (with bp_debug): the road goods in this location's market (demand, supply, stock), to tell whether a
+# road that stays under work waits for its goods (T176). Location scope.
+bp_road_goods_log = {
+	if = {
+		limit = { exists = market }
+		market = { save_scope_as = bp_rgl_m }
+		bp_road_goods_log_one = { G = lumber }
+		bp_road_goods_log_one = { G = masonry }
+		bp_road_goods_log_one = { G = sand }
+	}
+}
+bp_road_goods_log_one = {
+	goods:$G$ = { save_scope_as = bp_rgl_g }
+	set_variable = { name = bp_rgl_d value = "scope:bp_rgl_m.goods_demand_in_market(scope:bp_rgl_g)" }
+	set_variable = { name = bp_rgl_s value = "scope:bp_rgl_m.goods_supply_in_market(scope:bp_rgl_g)" }
+	set_variable = { name = bp_rgl_k value = "scope:bp_rgl_m.stockpile_in_market(scope:bp_rgl_g)" }
+	debug_log = "BP|road_goods|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|$G$|demand=[THIS.Var('bp_rgl_d').GetValue]|supply=[THIS.Var('bp_rgl_s').GetValue]|stock=[THIS.Var('bp_rgl_k').GetValue]"
+	remove_variable = bp_rgl_d
+	remove_variable = bp_rgl_s
+	remove_variable = bp_rgl_k
+}

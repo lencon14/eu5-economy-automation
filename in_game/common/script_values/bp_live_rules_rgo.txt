@@ -1,0 +1,11 @@
+﻿# The game's own rules for the price of an R.G.O. and of goods (#373), read as they are now: another mod may have changed
+# them. The limits only keep a changed rule from breaking a sum.
+
+# An R.G.O. costs its gold times (base + scale x the normal price of its goods).
+bp_rgo_cost_base = { value = "define:NEconomy|GOODS_RGO_BASE_COST" min = 0 }
+bp_rgo_cost_scale = { value = "define:NEconomy|GOODS_RGO_PRICE_SCALE" min = 0 }
+# How far the market price of the construction goods can go from the normal one, as a share of it.
+bp_rgo_ratio_min = { value = 1 add = "define:NMarket|MIN_PRICE_IMPACT" min = 0.01 }
+bp_rgo_ratio_max = { value = 1 add = "define:NMarket|MAX_PRICE_IMPACT" min = 0.01 }
+# The normal price of scope:bp_gp_good. Read it by bp_good_price_read, which says when there is nothing to read.
+bp_gp_normal = { value = "default_price(scope:bp_gp_good)" min = 0 }

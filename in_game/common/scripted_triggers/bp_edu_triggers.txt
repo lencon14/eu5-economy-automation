@@ -1,0 +1,50 @@
+﻿# #80 education frame (docs/education-plan.md).
+
+# Scope: the player country, scope:bp_t = a public type. The player permitted it, or the education or food frame did.
+bp_np_type_permitted = {
+	OR = {
+		AND = {
+			has_variable_list = bp_api_np_allowed
+			is_target_in_variable_list = { name = bp_api_np_allowed target = scope:bp_t }
+		}
+		bp_np_type_edu = yes
+		bp_np_type_food = yes
+		bp_np_type_health = yes
+		bp_np_type_faith = yes
+	}
+}
+
+# Scope: the player country, scope:bp_t = a public type staged by the education frame (paid from its account).
+bp_np_type_edu = {
+	has_variable_list = bp_ed_types
+	is_target_in_variable_list = { name = bp_ed_types target = scope:bp_t }
+}
+
+# #84: scope:bp_t is staged by the food frame (paid from its account, bp_food_effects.txt).
+bp_np_type_food = {
+	has_variable_list = bp_fd_types
+	is_target_in_variable_list = { name = bp_fd_types target = scope:bp_t }
+}
+
+# #86: scope:bp_t is staged by the health frame (paid from its account, bp_generated_frames.txt).
+bp_np_type_health = {
+	has_variable_list = bp_hl_types
+	is_target_in_variable_list = { name = bp_hl_types target = scope:bp_t }
+}
+
+# #89: scope:bp_t is staged by the faith frame (paid from its account, bp_generated_frames.txt).
+bp_np_type_faith = {
+	has_variable_list = bp_fa_types
+	is_target_in_variable_list = { name = bp_fa_types target = scope:bp_t }
+}
+
+# A type paid from a frame's account (education, food, health or faith): picked in the first pass, not bound by the month's
+# share.
+bp_np_type_frame = {
+	OR = {
+		bp_np_type_edu = yes
+		bp_np_type_food = yes
+		bp_np_type_health = yes
+		bp_np_type_faith = yes
+	}
+}

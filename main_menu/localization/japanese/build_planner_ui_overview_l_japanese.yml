@@ -1,0 +1,28 @@
+﻿l_japanese:
+ # The new settings window (#364), the page "Overview". The names of the features and the long explanations are in
+ # build_planner_ui_l_*.yml and build_planner_l_*.yml.
+
+ # Construction now: debt
+ BP_UI_OV_NOW: "今の建設"
+ BP_UI_OV_NOW_OK: "借金のために止めている建設はありません。"
+ BP_UI_OV_HEAVY: "借金が重いので、新しい建設を止めています。"
+ BP_UI_OV_L_AGAIN: "#color_yellow いつもの建設に戻る時：#!"
+ BP_UI_OV_L_RESTART: "#color_yellow また建て始める条件：#!"
+ BP_UI_OV_HEAVY_WHEN: "$BP_UI_OV_L_RESTART$収支が黒字で、借金が黒字の[GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0]か月分以内になった時。"
+ BP_UI_OV_LIGHT: "借金があるので、その額を国庫に残し、[GetPlayer.MakeScope.Var('bp_horizon').GetValue|0]か月以内に回収できる利益の建造物だけを建てています。"
+ BP_UI_OV_LIGHT_WHEN: "$BP_UI_OV_L_AGAIN$借金が無くなった時。赤字になるか、借金が黒字の[GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0]か月分を超えると、新しい建設を止めます。"
+ BP_UI_OV_NUMBERS: "前回の判断の時の借金：[GetPlayer.MakeScope.Var('bp_debt_total').GetValue|0]ダカット。前の月の収支：[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_balance')|0]ダカット（黒字の[GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0]か月分は[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_debt_limit')|0]）。"
+ BP_UI_OV_NUMBERS_TT: "外国と階級から借りた額です。「$BP_UI_CREDIT$」をMODが行っている間は、国債はここに含めません（その分は、別に国庫に残します）。"
+ BP_UI_OV_LAST_REVIEW: "これは前回の判断の時の状態です。次の判断で見直します。"
+ BP_UI_OV_LINK_DEBT: "$BP_DEBT$：$BP_RESP_OFF$（$BP_UI_PG_BALANCE$）"
+
+ # Templates and slots
+ BP_UI_OV_TPL_HINT: "お金の使い方の慎重さです。選ぶと9つの数値が入り、後から個別に変えられます。"
+ BP_UI_OV_TPL_CUSTOM_TT: "「$BP_UI_PG_BALANCE$」か「$BP_UI_PG_BUILDINGS$」のページで、テンプレートの9つの数値のどれかを変えています。テンプレートを選ぶと、その数値に戻ります。"
+ BP_UI_OV_CUSTOM: "カスタム"
+
+ # The state of every feature
+ BP_UI_OV_STATE: "今の状態"
+ BP_UI_OV_STATE_TT: "行を押すと、そのページが開きます。"
+ BP_UI_OV_MONTH: "今月"
+ BP_UI_OV_DEBT_NOTE: "生産方法を選ぶなど、建設でない仕事は続けています。"

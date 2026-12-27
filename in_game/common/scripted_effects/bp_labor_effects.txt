@@ -1,0 +1,39 @@
+﻿# Employment read for an ordinary candidate (§125).
+# Source: the same signed unemployment that the engine exposes as expected available
+# workers, already net of vacancies and queued buildings. Do not subtract those twice.
+# Scope: location; bp_type, bp_ptype and bp_promo are the normal GUI record scopes.
+bp_labor_prepare = {
+	set_local_variable = { name = bp_labor_raw value = "location_unemployed_population_for_building_type(scope:bp_type)" }
+	bp_labor_signed_pop = yes
+	set_local_variable = { name = bp_labor_net value = local_var:bp_labor_raw }
+	if = { limit = { local_var:bp_labor_signed < local_var:bp_labor_net } set_local_variable = { name = bp_labor_net value = local_var:bp_labor_signed } }
+	set_local_variable = { name = bp_labor_months value = scope:bp_country.var:bp_fill_months }
+	# An enhancement has no output until completion. Do not credit promotions
+	# beyond its nominal construction time even if the user permits a longer lookahead.
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_re_labor_months KEY = scope:bp_type } local_var:bp_labor_months > "variable_map(bp_re_labor_months|scope:bp_type)" }
+		set_local_variable = { name = bp_labor_months value = "variable_map(bp_re_labor_months|scope:bp_type)" }
+	}
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_ctl_labor_months KEY = scope:bp_type } local_var:bp_labor_months > "variable_map(bp_ctl_labor_months|scope:bp_type)" }
+		set_local_variable = { name = bp_labor_months value = "variable_map(bp_ctl_labor_months|scope:bp_type)" }
+	}
+	set_local_variable = { name = bp_labor_horizon value = { value = scope:bp_promo multiply = local_var:bp_labor_months } }
+	if = { limit = { local_var:bp_labor_horizon < 0 } set_local_variable = { name = bp_labor_horizon value = 0 } }
+	set_local_variable = { name = bp_labor_peasants value = "unemployed_pops_of_pop_type_in_location(pop_type:peasants)" }
+	bp_labor_other_claims = yes
+	set_local_variable = { name = bp_labor_pool value = { value = local_var:bp_labor_peasants subtract = local_var:bp_labor_claims } }
+	if = { limit = { local_var:bp_labor_pool < 0 } set_local_variable = { name = bp_labor_pool value = 0 } }
+	# Peasant jobs themselves compete with promotions into other professions.
+	if = {
+		limit = { scope:bp_ptype = pop_type:peasants local_var:bp_labor_pool < local_var:bp_labor_net }
+		set_local_variable = { name = bp_labor_net value = local_var:bp_labor_pool }
+	}
+	bp_promotion_factor = yes
+	set_local_variable = { name = bp_fl value = { value = local_var:bp_labor_horizon multiply = local_var:bp_pfac } }
+	if = { limit = { local_var:bp_fl > local_var:bp_labor_pool } set_local_variable = { name = bp_fl value = local_var:bp_labor_pool } }
+	# If the signed target balance is negative, these promotions fill existing
+	# vacancies before any new level; the sign is carried into the labour gate.
+	add_to_variable_map = { name = bp_labor_net key = scope:bp_type value = local_var:bp_labor_net }
+	add_to_variable_map = { name = bp_fill key = scope:bp_type value = local_var:bp_fl }
+}

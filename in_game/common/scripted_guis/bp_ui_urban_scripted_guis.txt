@@ -1,0 +1,14 @@
+﻿# The page "Urbanization" of the new settings window (#364): only what it shows, the state badges. Its buttons call
+# bp_settings_scripted_guis.txt.
+
+# Ranks and roads stop with "Marked only"; town rights cost political influence, not building money, and go on.
+bp_ui_urban_st_ranks_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_urban_enabled } }
+bp_ui_urban_st_roads_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_road_enabled } }
+bp_ui_urban_st_rights_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_tr_enabled } }
+bp_ui_urban_st_market_mod = {
+	is_shown = {
+		exists = var:bp_api_enabled
+		exists = var:bp_api_tr_enabled
+		exists = var:bp_api_tr_market_enabled
+	}
+}

@@ -1,0 +1,185 @@
+﻿# A method another mod ties to a place (location_allow) looks like any other to script (#373): is_visible_for and is_allowed_for ask the country only, and
+# bp_pm_place_ok knows the five of the unchanged game. The window can ask (CanChangeToProductionMethod, GG-68), for one building at a time. So the
+# script switches as before, and the hidden window bp_methods_list.gui then asks about the buildings just switched. On a no the building
+# goes back to the method it had, and the place does not take that method again for a year. A window that never answers changes nothing.
+# Location maps by building type (a place has one building of a type): bp_pmq_new the method taken, bp_pmq_old the one before; bp_pmq_new2 and bp_pmq_old2 for a
+# second slot switched in the same round. Country: bp_pmq_b the buildings to ask about, bp_pmq_said those the window spoke for, bp_pmq_ask while it does.
+
+# Location scope, root the player country, right after a switch. B the building, T its type, NEW and OLD the methods (all of them scopes).
+bp_pmq_note = {
+	# The window has spoken for this building and only has to close: that question is settled, this switch is a new one.
+	if = {
+		limit = { root = { has_variable_list = bp_pmq_said is_target_in_variable_list = { name = bp_pmq_said target = $B$ } } }
+		bp_pmq_forget = { T = $T$ }
+		root = { remove_list_variable = { name = bp_pmq_said target = $B$ } }
+	}
+	# No question about this building is open: marks that are here all the same are those of one that stood here before.
+	else_if = {
+		limit = { root = { NAND = { has_variable_list = bp_pmq_b is_target_in_variable_list = { name = bp_pmq_b target = $B$ } } } }
+		bp_pmq_forget = { T = $T$ }
+	}
+	# The same slot again before the answer: the method in between runs no more, and on a no the building goes back to the first one.
+	$T$ = { save_scope_as = bp_pmq_kt }
+	$OLD$ = { save_scope_as = bp_pmq_ko }
+	set_local_variable = { name = bp_pmq_again value = 0 }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_pmq_new KEY = $T$ } }
+		"variable_map(bp_pmq_new|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
+		if = { limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } } set_local_variable = { name = bp_pmq_again value = 1 } }
+	}
+	if = {
+		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new2 KEY = $T$ } }
+		"variable_map(bp_pmq_new2|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
+		if = { limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } } set_local_variable = { name = bp_pmq_again value = 2 } }
+	}
+	if = {
+		limit = { local_var:bp_pmq_again = 1 }
+		remove_from_variable_map = { name = bp_pmq_new key = $T$ }
+		add_to_variable_map = { name = bp_pmq_new key = $T$ value = $NEW$ days = 365 }
+	}
+	else_if = {
+		limit = { local_var:bp_pmq_again = 2 }
+		remove_from_variable_map = { name = bp_pmq_new2 key = $T$ }
+		add_to_variable_map = { name = bp_pmq_new2 key = $T$ value = $NEW$ days = 365 }
+	}
+	else_if = {
+		limit = { bp_map_has_key = { MAP = bp_pmq_new KEY = $T$ } }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_pmq_new2 KEY = $T$ } }
+			remove_from_variable_map = { name = bp_pmq_new2 key = $T$ }
+			remove_from_variable_map = { name = bp_pmq_old2 key = $T$ }
+		}
+		add_to_variable_map = { name = bp_pmq_new2 key = $T$ value = $NEW$ days = 365 }
+		add_to_variable_map = { name = bp_pmq_old2 key = $T$ value = $OLD$ days = 365 }
+	}
+	else = {
+		add_to_variable_map = { name = bp_pmq_new key = $T$ value = $NEW$ days = 365 }
+		add_to_variable_map = { name = bp_pmq_old key = $T$ value = $OLD$ days = 365 }
+	}
+	root = {
+		if = {
+			limit = { NAND = { has_variable_list = bp_pmq_b is_target_in_variable_list = { name = bp_pmq_b target = $B$ } } }
+			add_to_variable_list = { name = bp_pmq_b target = $B$ }
+		}
+	}
+}
+
+# Location scope: the marks of the building of type T go.
+bp_pmq_forget = {
+	if = { limit = { bp_map_has_key = { MAP = bp_pmq_new KEY = $T$ } } remove_from_variable_map = { name = bp_pmq_new key = $T$ } }
+	if = { limit = { bp_map_has_key = { MAP = bp_pmq_old KEY = $T$ } } remove_from_variable_map = { name = bp_pmq_old key = $T$ } }
+	if = { limit = { bp_map_has_key = { MAP = bp_pmq_new2 KEY = $T$ } } remove_from_variable_map = { name = bp_pmq_new2 key = $T$ } }
+	if = { limit = { bp_map_has_key = { MAP = bp_pmq_old2 KEY = $T$ } } remove_from_variable_map = { name = bp_pmq_old2 key = $T$ } }
+}
+
+# Root: the player country, at the end of a round. Not right after the last question: the window has to be seen closed once before it opens again (GG-111).
+# Buildings noted while the window speaks are asked about after the next round.
+bp_pmq_begin = {
+	if = {
+		limit = { is_human = yes has_variable_list = bp_pmq_b variable_list_size = { name = bp_pmq_b value > 0 } NOT = { exists = var:bp_pmq_ask } NOT = { exists = var:bp_pmq_rest } }
+		set_variable = { name = bp_pmq_rows value = 0 }
+		set_variable = { name = bp_pmq_no_n value = 0 }
+		clear_variable_list = bp_pmq_said
+		# As for the list of methods (bp_pmr_begin): at top speed the window takes more than a month.
+		set_variable = { name = bp_pmq_ask value = 1 days = 180 }
+	}
+}
+
+# Root: the player country, from the window: scope:bp_pmq_x a building of the list, scope:bp_pmq_m a method of its type, scope:bp_pmq_ok whether the game
+# lets the building use it.
+bp_pmq_row = {
+	if = {
+		limit = {
+			exists = var:bp_pmq_ask
+			exists = scope:bp_pmq_x
+			exists = scope:bp_pmq_m
+			has_variable_list = bp_pmq_b
+			is_target_in_variable_list = { name = bp_pmq_b target = scope:bp_pmq_x }
+		}
+		change_variable = { name = bp_pmq_rows add = 1 }
+		if = {
+			limit = { NAND = { has_variable_list = bp_pmq_said is_target_in_variable_list = { name = bp_pmq_said target = scope:bp_pmq_x } } }
+			add_to_variable_list = { name = bp_pmq_said target = scope:bp_pmq_x }
+		}
+		if = {
+			# A building that went to another country in between is refused for its owner, not for the place.
+			limit = { scope:bp_pmq_ok = no scope:bp_pmq_x = { owner ?= root } }
+			scope:bp_pmq_x = {
+				building_type = { save_scope_as = bp_pmq_t }
+				location = {
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_pmq_new KEY = scope:bp_pmq_t } }
+						"variable_map(bp_pmq_new|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
+						"variable_map(bp_pmq_old|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+						bp_pmq_refused = yes
+					}
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_pmq_new2 KEY = scope:bp_pmq_t } }
+						"variable_map(bp_pmq_new2|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
+						"variable_map(bp_pmq_old2|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+						bp_pmq_refused = yes
+					}
+				}
+			}
+		}
+	}
+}
+
+# Location scope. The game says no to scope:bp_pmq_m in the building scope:bp_pmq_x. Only when it is the method the MOD took (scope:bp_pmq_n): the window
+# tells every method of the type. Undone only while the building still runs it.
+bp_pmq_refused = {
+	if = {
+		limit = { scope:bp_pmq_n = { this = scope:bp_pmq_m } }
+		if = {
+			limit = { NAND = { has_variable_list = bp_pmq_no is_target_in_variable_list = { name = bp_pmq_no target = scope:bp_pmq_m } } }
+			add_to_variable_list = { name = bp_pmq_no target = scope:bp_pmq_m days = 365 }
+		}
+		scope:bp_pmq_x = {
+			if = {
+				limit = { any_production_method_of_building = { this = scope:bp_pmq_m } }
+				set_production_method = scope:bp_pmq_o
+			}
+		}
+		root = { change_variable = { name = bp_pmq_no_n add = 1 } }
+		if = {
+			limit = { root = { exists = var:bp_debug } }
+			set_variable = { name = bp_pmq_log_t value = scope:bp_pmq_t }
+			set_variable = { name = bp_pmq_log_n value = scope:bp_pmq_m }
+			set_variable = { name = bp_pmq_log_o value = scope:bp_pmq_o }
+			debug_log = "BP|pm_refused|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.GetLocation.GetNameWithNoTooltip]|[THIS.Var('bp_pmq_log_t').GetBuildingType.GetNameWithNoTooltip]|new=[THIS.Var('bp_pmq_log_n').GetProductionMethod.GetNameWithNoTooltip]|back=[THIS.Var('bp_pmq_log_o').GetProductionMethod.GetNameWithNoTooltip]"
+			remove_variable = bp_pmq_log_t
+			remove_variable = bp_pmq_log_n
+			remove_variable = bp_pmq_log_o
+		}
+	}
+}
+
+# Root: the player country, from the window when its rows have spoken. What was asked about is settled; the rest waits for the next round.
+bp_pmq_done = {
+	if = {
+		limit = { exists = var:bp_pmq_ask }
+		remove_variable = bp_pmq_ask
+		set_variable = { name = bp_pmq_rest value = 1 days = 2 }
+		if = {
+			limit = { has_variable_list = bp_pmq_said }
+			every_in_list = {
+				variable = bp_pmq_said
+				save_scope_as = bp_pmq_x
+				building_type = { save_scope_as = bp_pmq_t }
+				location = { bp_pmq_forget = { T = scope:bp_pmq_t } }
+				root = {
+					if = {
+						limit = { has_variable_list = bp_pmq_b is_target_in_variable_list = { name = bp_pmq_b target = scope:bp_pmq_x } }
+						remove_list_variable = { name = bp_pmq_b target = scope:bp_pmq_x }
+					}
+				}
+			}
+			clear_variable_list = bp_pmq_said
+		}
+		# Not one of them spoke: they are gone, or the window does not work.
+		if = { limit = { var:bp_pmq_rows = 0 } clear_variable_list = bp_pmq_b }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|pm_asked|[GetDateString]|rows=[THIS.Var('bp_pmq_rows').GetValue]|refused=[THIS.Var('bp_pmq_no_n').GetValue]" }
+		remove_variable = bp_pmq_rows
+		remove_variable = bp_pmq_no_n
+	}
+}

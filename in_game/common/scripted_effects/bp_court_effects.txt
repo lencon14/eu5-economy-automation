@@ -1,0 +1,112 @@
+﻿# The account of the court (docs/court-plan.md): the sixth account of docs/frames-plan.md. Not from tools/gen-frame-accounts.py,
+# because what it pays for is no building: Court Automation asks for a price (cau_api_court_want), is told each month what it
+# may pay (bp_api_court_budget) and says what it paid (cau_api_court_paid). Root: the player country.
+# Without that MOD every effect here does nothing, and no other account changes by a ducat (tests/tools/test_court.py).
+
+# What was paid leaves the account, and an account with nothing to save for goes back to the economy at once: the court asks
+# only while someone waits, so there are no 24 months as for a building that may be a candidate again. Called wherever the
+# reserve is made, before the account is added to it; calling it twice changes nothing.
+bp_court_settle = {
+	if = {
+		limit = { exists = var:bp_court_here exists = var:cau_api_court_paid }
+		if = {
+			limit = { exists = var:bp_court_bank var:cau_api_court_paid > 0 }
+			set_variable = { name = bp_court_paid value = var:cau_api_court_paid }
+			if = { limit = { var:bp_court_paid > var:bp_court_bank } set_variable = { name = bp_court_paid value = var:bp_court_bank } }
+			change_variable = { name = bp_court_bank subtract = var:bp_court_paid }
+			# Paid between two rounds: without this the month's income (bp_pool_note_start) would be that much smaller, and the
+			# other accounts would pay for it a second time.
+			if = { limit = { exists = var:bp_pool_g_end } change_variable = { name = bp_pool_g_end subtract = var:bp_court_paid } }
+			debug_log = "BP|court_paid|[GetDateString]|paid=[THIS.Var('bp_court_paid').GetValue]|bank=[THIS.Var('bp_court_bank').GetValue]"
+			remove_variable = bp_court_paid
+		}
+		remove_variable = cau_api_court_paid
+	}
+	if = {
+		limit = { exists = var:bp_court_bank }
+		if = {
+			limit = { bp_court_saves = yes }
+			# A lower price than last month: what is above it goes back.
+			if = {
+				limit = { var:bp_court_bank > { value = var:cau_api_court_want multiply = 1.05 add = 1 } }
+				set_variable = { name = bp_court_bank value = { value = var:cau_api_court_want multiply = 1.05 add = 1 } }
+			}
+		}
+		else = { remove_variable = bp_court_bank }
+	}
+	# What the court may read never promises more than the account holds.
+	if = {
+		limit = { bp_court_account = yes }
+		if = {
+			limit = { exists = var:bp_api_court_bank }
+			set_variable = { name = bp_api_court_bank value = 0 }
+			if = { limit = { exists = var:bp_court_bank } set_variable = { name = bp_api_court_bank value = var:bp_court_bank } }
+			if = {
+				limit = { exists = var:bp_api_court_budget var:bp_api_court_budget > var:bp_api_court_bank }
+				set_variable = { name = bp_api_court_budget value = var:bp_api_court_bank }
+			}
+		}
+	}
+	else = {
+		bp_drop_setting = { V = bp_api_court_on }
+		bp_drop_setting = { V = bp_api_court_bank }
+		bp_drop_setting = { V = bp_api_court_budget }
+	}
+}
+
+# Monthly, after the other accounts (bp_faith_deposit): the share of the month's pool, up to the price with the same margin as
+# the other accounts. Goes on while only the marked buildings are built: this is no building.
+bp_court_deposit = {
+	if = {
+		limit = { NOT = { exists = var:bp_cadence_extra } bp_court_saves = yes exists = var:bp_pool exists = var:bp_phase_long exists = var:bp_frame_scale }
+		if = { limit = { NOT = { exists = var:bp_court_bank } } set_variable = { name = bp_court_bank value = 0 } }
+		if = {
+			limit = {
+				var:bp_pool > 0
+				var:bp_court_bank < { value = var:cau_api_court_want multiply = 1.05 add = 1 }
+			}
+			set_local_variable = { name = bp_court_b0 value = var:bp_court_bank }
+			change_variable = { name = bp_court_bank add = { value = var:bp_pool multiply = var:bp_api_court_share multiply = var:bp_phase_long multiply = var:bp_frame_scale } }
+			if = {
+				limit = { var:bp_court_bank > { value = var:cau_api_court_want multiply = 1.05 add = 1 } }
+				set_variable = { name = bp_court_bank value = { value = var:cau_api_court_want multiply = 1.05 add = 1 } }
+			}
+			set_local_variable = { name = bp_court_res value = { value = var:bp_court_bank subtract = local_var:bp_court_b0 } }
+			# The old part of the account is in the reserve already (bp_apply_month_end_floor).
+			change_variable = { name = bp_reserve add = local_var:bp_court_res }
+			change_variable = { name = bp_month_left subtract = local_var:bp_court_res }
+			if = { limit = { var:bp_month_left < 0 } set_variable = { name = bp_month_left value = 0 } }
+			if = {
+				limit = { exists = var:bp_month_allow }
+				change_variable = { name = bp_month_allow subtract = local_var:bp_court_res }
+				if = { limit = { var:bp_month_allow < 0 } set_variable = { name = bp_month_allow value = 0 } }
+			}
+		}
+	}
+}
+
+# At the end of the monthly round, once the MOD has paid for its own constructions: what the court may pay until the next one.
+# The account, at most the gold above the reserve without it; nothing with a debt this MOD counts (bp_compute_reserve) or in
+# bankruptcy.
+bp_court_publish = {
+	if = {
+		limit = { NOT = { exists = var:bp_cadence_extra } bp_court_account = yes }
+		set_variable = { name = bp_api_court_on value = 1 }
+		set_variable = { name = bp_api_court_bank value = 0 }
+		set_variable = { name = bp_api_court_budget value = 0 }
+		if = {
+			limit = { exists = var:bp_court_bank }
+			set_variable = { name = bp_api_court_bank value = var:bp_court_bank }
+			if = {
+				limit = {
+					exists = var:bp_reserve
+					NOT = { OR = { exists = var:bp_in_debt exists = var:bp_in_debt_light is_during_bankruptcy = yes } }
+				}
+				set_variable = { name = bp_api_court_budget value = { value = gold subtract = var:bp_reserve add = var:bp_court_bank } }
+				if = { limit = { var:bp_api_court_budget > var:bp_court_bank } set_variable = { name = bp_api_court_budget value = var:bp_court_bank } }
+				if = { limit = { var:bp_api_court_budget < 0 } set_variable = { name = bp_api_court_budget value = 0 } }
+			}
+		}
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|court|[GetDateString]|bank=[THIS.Var('bp_api_court_bank').GetValue]|budget=[THIS.Var('bp_api_court_budget').GetValue]" }
+	}
+}

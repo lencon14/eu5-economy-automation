@@ -1,0 +1,352 @@
+﻿# #56 supply route (docs/frames-plan.md 1). Buildings that fail the value or payback check but make goods the
+# market lacks, in their own share of the month's budget. Added upkeep (a monthly loss) shares the cap of the
+# non-profit buildings (bp_np_upkeep_sum, half the monthly balance). Off while bp_nd_share = 0.
+
+# Root: the player country; scope: the candidate location (scope:bp_t, scope:bp_country, local_var:bp_value
+# from bp_get_value). Into local_var:bp_nd_ok (1 = may go on), bp_nd_rank (shortage share per 1000 gold) and
+# bp_nd_l (monthly loss per level, 0 when the value is not negative). The shortage share is the largest
+# (demand - supply) / demand in this market among the goods the proof building's methods make; demand and
+# supply are read for these few goods only, not for every goods (#54).
+# Root: the player country, at the start of the monthly round, before any candidate is judged (#73-25: the
+# marks were cleared only in the route's phase, so the candidates judged earlier saw last month's).
+bp_need_took_clear = {
+	if = {
+		limit = { has_variable_list = bp_lk_centers NOT = { exists = var:bp_cadence_extra } }
+		every_in_list = {
+			variable = bp_lk_centers
+			limit = { has_variable_map = bp_nd_took }
+			clear_variable_map = bp_nd_took
+		}
+	}
+}
+
+bp_need_check = {
+	set_local_variable = { name = bp_nd_ok value = 0 }
+	set_local_variable = { name = bp_nd_sr value = 0 }
+	market = { save_scope_as = bp_nd_m }
+	market.location = { save_scope_as = bp_nd_mc }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_supply_proof KEY = scope:bp_t } }
+		"variable_map(bp_supply_proof|scope:bp_t)" = {
+			every_production_method_of_building = {
+				# #56: a shortage is counted once. Goods that this country's buildings are already being built
+				# to make in this market (#63 table, bp_lk_pending, last month's table) or that the route has
+				# answered this month (bp_nd_took) do not count again.
+				limit = {
+					exists = produced_goods
+					produced_goods = { save_temporary_scope_as = bp_nd_tg }
+					scope:bp_nd_mc = {
+						NOT = { bp_map_has_key = { MAP = bp_nd_took KEY = scope:bp_nd_tg } }
+						OR = {
+							NOT = { bp_map_has_key = { MAP = bp_lk_pending KEY = scope:bp_nd_tg } }
+							"variable_map(bp_lk_pending|scope:bp_nd_tg)" <= 0
+						}
+					}
+				}
+				produced_goods = { save_scope_as = bp_nd_g }
+				scope:bp_nd_m = {
+					set_local_variable = { name = bp_nd_d value = "goods_demand_in_market(scope:bp_nd_g)" }
+					set_local_variable = { name = bp_nd_s value = "goods_supply_in_market(scope:bp_nd_g)" }
+				}
+				if = {
+					limit = {
+						local_var:bp_nd_d > 0
+						local_var:bp_nd_d > local_var:bp_nd_s
+					}
+					set_local_variable = { name = bp_nd_r value = { value = local_var:bp_nd_d subtract = local_var:bp_nd_s divide = local_var:bp_nd_d } }
+					if = {
+						limit = { local_var:bp_nd_r > local_var:bp_nd_sr }
+						set_local_variable = { name = bp_nd_sr value = local_var:bp_nd_r }
+					}
+				}
+			}
+		}
+	}
+	# #77: a maker of a held input (bp_stage_held_here): the shortage of that goods, at least the route's least, as
+	# the input gate held buildings for it.
+	else_if = {
+		limit = { bp_map_has_key = { MAP = bp_hm_goods KEY = scope:bp_t } }
+		"variable_map(bp_hm_goods|scope:bp_t)" = { save_scope_as = bp_nd_g }
+		scope:bp_nd_m = {
+			set_local_variable = { name = bp_nd_d value = "goods_demand_in_market(scope:bp_nd_g)" }
+			set_local_variable = { name = bp_nd_s value = "goods_supply_in_market(scope:bp_nd_g)" }
+		}
+		if = {
+			limit = { local_var:bp_nd_d > 0 local_var:bp_nd_d > local_var:bp_nd_s }
+			set_local_variable = { name = bp_nd_sr value = { value = local_var:bp_nd_d subtract = local_var:bp_nd_s divide = local_var:bp_nd_d } }
+		}
+		if = {
+			limit = { local_var:bp_nd_sr < scope:bp_country.var:bp_nd_min_short }
+			set_local_variable = { name = bp_nd_sr value = scope:bp_country.var:bp_nd_min_short }
+		}
+	}
+	set_local_variable = { name = bp_nd_l value = 0 }
+	if = {
+		limit = { local_var:bp_value < 0 }
+		set_local_variable = { name = bp_nd_l value = { value = 0 subtract = local_var:bp_value } }
+	}
+	scope:bp_country = { set_local_variable = { name = bp_nd_bal value = { value = monthly_balance multiply = 0.5 } } }
+	if = {
+		limit = {
+			local_var:bp_nd_sr >= scope:bp_country.var:bp_nd_min_short
+			local_var:bp_nd_l <= local_var:bp_nd_bal
+			"variable_map(bp_cost|scope:bp_t)" > 0
+		}
+		set_local_variable = { name = bp_nd_ok value = 1 }
+		set_local_variable = { name = bp_nd_rank value = { value = local_var:bp_nd_sr multiply = 1000 divide = "variable_map(bp_cost|scope:bp_t)" } }
+		# The cheapest route candidate of the month, so the account may save up to it (bp_need_phase). The cost is
+		# read here: the cost map is not the country's (T65: "Invalid right side" when read inside the country).
+		set_local_variable = { name = bp_nd_cost value = "variable_map(bp_cost|scope:bp_t)" }
+		scope:bp_country = {
+			if = {
+				limit = { OR = { NOT = { exists = var:bp_nd_want } var:bp_nd_want > local_var:bp_nd_cost } }
+				set_variable = { name = bp_nd_want value = local_var:bp_nd_cost }
+			}
+		}
+	}
+}
+
+# Root: the player country, after the ordinary picks (bp_cycle_select). Monthly round only.
+bp_need_phase = {
+	set_variable = { name = bp_nd_built value = 0 }
+	set_variable = { name = bp_nd_left value = 0 }
+	set_variable = { name = bp_nd_room value = 0 }
+	if = { limit = { NOT = { exists = var:bp_nd_listed } } set_variable = { name = bp_nd_listed value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_nd_bank } } set_variable = { name = bp_nd_bank value = 0 } }
+	if = {
+		limit = {
+			var:bp_nd_share > 0
+			NOT = { exists = var:bp_cadence_extra }
+			# #125: no supply route while only the marked buildings are built.
+			bp_builds_unmarked = yes
+		}
+		# The route's share accrues month by month (one building often costs more than one month's share, as
+		# in Japan 1337: share 17-24, typical cost 37-40, nothing ever affordable), up to bp_nd_bank_months
+		# shares. It spends from that account, but never beyond what is left of this month's budget.
+		# T64 (2026-12-11, Japan 1337): with a cap of bp_nd_bank_months shares (100-200) the account never
+		# reached an R.G.O. (550), and a month with no share (a deficit) set the cap to 0 and emptied it.
+		# Now a month with no share keeps the account, and the cap is at least the cheapest short candidate
+		# the route could not pay for last month (bp_nd_want), so it saves up to one.
+		# #73-14: the account is in the reserve (bp_apply_month_end_floor); take it out while the route spends it.
+		change_variable = { name = bp_reserve subtract = var:bp_nd_bank }
+		change_variable = { name = bp_nd_bank add = var:bp_nd_res }
+		set_variable = { name = bp_nd_cap value = { value = var:bp_nd_res multiply = var:bp_nd_bank_months } }
+		if = { limit = { exists = var:bp_nd_want var:bp_nd_want > var:bp_nd_cap } set_variable = { name = bp_nd_cap value = var:bp_nd_want } }
+		if = {
+			limit = { var:bp_nd_res > 0 var:bp_nd_bank > var:bp_nd_cap }
+			# #75: what the cap keeps out of the account goes back to the month's budget (at most this month's share).
+			set_local_variable = { name = bp_nd_trim value = { value = var:bp_nd_bank subtract = var:bp_nd_cap } }
+			if = { limit = { local_var:bp_nd_trim > var:bp_nd_res } set_local_variable = { name = bp_nd_trim value = var:bp_nd_res } }
+			change_variable = { name = bp_month_left add = local_var:bp_nd_trim }
+			set_variable = { name = bp_nd_bank value = var:bp_nd_cap }
+		}
+		# The account is gold held back from the ordinary picks in earlier months, so it is spent as it is,
+		# within gold above the reserve (not within what this month's ordinary budget left).
+		set_variable = { name = bp_nd_left value = { value = gold subtract = var:bp_reserve } }
+		if = { limit = { var:bp_nd_left > var:bp_nd_bank } set_variable = { name = bp_nd_left value = var:bp_nd_bank } }
+		if = { limit = { var:bp_nd_left < 0 } set_variable = { name = bp_nd_left value = 0 } }
+		remove_variable = bp_nd_want
+		set_variable = { name = bp_nd_room value = { value = monthly_balance multiply = 0.5 subtract = var:bp_np_upkeep_sum } }
+		# #73-26: the upkeep still to come from the control buildings under way, as the public picks see it.
+		if = { limit = { exists = var:bp_ctl_pending_upkeep } change_variable = { name = bp_nd_room subtract = var:bp_ctl_pending_upkeep } }
+		set_variable = { name = bp_nd_phase value = 1 }
+		set_variable = { name = bp_nd_rgo_built value = 0 }
+		# #40: the R.G.O.s the MOD may grow are candidates of this route too (bp_rgo_consider's route branch).
+		set_variable = { name = bp_nd_rgo_cand value = 0 }
+		set_variable = { name = bp_nd_rgo_short value = 0 }
+		if = {
+			limit = { bp_rgo_mod_enabled = yes has_variable_list = bp_rg_cands }
+			change_variable = { name = bp_nd_listed add = 1 }
+			# Why the route picked no R.G.O. (read with rgo_built): sites that failed only the payback check, and
+			# of those the ones whose goods are short in their market.
+			every_in_list = {
+				variable = bp_rg_cands
+				limit = { exists = var:bp_rg_nd_cand NOT = { exists = var:bp_rg_picked } }
+				root = { change_variable = { name = bp_nd_rgo_cand add = 1 } }
+				bp_rgo_need_rank = yes
+				if = { limit = { local_var:bp_rg_nd > 0 } root = { change_variable = { name = bp_nd_rgo_short add = 1 } } }
+				# The account's target (bp_nd_want) from every short site, not only from those the pick loop reaches:
+				# the loop runs only while the account has gold to spend, and a month without a target holds
+				# nothing back for it (T76-T77, Ottomans 1500: rgo_short 1-4, want 0 every month).
+				if = {
+					limit = { local_var:bp_rg_nd >= root.var:bp_nd_min_short }
+					bp_rgo_cost_estimate = yes
+					if = {
+						limit = {
+							local_var:bp_rg_cost_valid = 1
+							root = { OR = { NOT = { exists = var:bp_nd_want } var:bp_nd_want > local_var:bp_rg_bound } }
+						}
+						root = { set_variable = { name = bp_nd_want value = local_var:bp_rg_bound } }
+					}
+				}
+			}
+		}
+		remove_variable = bp_sel_stop
+		while = {
+			count = 20
+			if = {
+				limit = {
+					var:bp_nd_listed > 0
+					NOT = { exists = var:bp_sel_stop }
+					var:bp_nd_built < var:bp_nd_max
+					var:bp_nd_left > 0
+					var:bp_nd_room >= 0
+				}
+				bp_cycle_pick_one = yes
+			}
+		}
+		remove_variable = bp_nd_phase
+		remove_variable = bp_sel_stop
+		set_variable = { name = bp_nd_want_log value = 0 }
+		if = { limit = { exists = var:bp_nd_want } set_variable = { name = bp_nd_want_log value = var:bp_nd_want } }
+		debug_log = "BP|need_round|[GetDateString]|listed=[THIS.Var('bp_nd_listed').GetValue]|built=[THIS.Var('bp_nd_built').GetValue]|rgo_built=[THIS.Var('bp_nd_rgo_built').GetValue]|rgo_cand=[THIS.Var('bp_nd_rgo_cand').GetValue]|rgo_short=[THIS.Var('bp_nd_rgo_short').GetValue]|gold_left=[THIS.Var('bp_nd_left').GetValue]|want=[THIS.Var('bp_nd_want_log').GetValue]|bank=[THIS.Var('bp_nd_bank').GetValue]|upkeep_room=[THIS.Var('bp_nd_room').GetValue]|held=[THIS.Var('bp_nd_res').GetValue]"
+		# #73-14: what the route did not spend goes back into the reserve.
+		if = { limit = { var:bp_nd_bank > 0 } change_variable = { name = bp_reserve add = var:bp_nd_bank } }
+	}
+	set_variable = { name = bp_nd_listed value = 0 }
+}
+
+# Root: the player country; scope: the location just started (scope:bp_pick_type). Books the gold and the loss.
+bp_need_after_pick = {
+	set_local_variable = { name = bp_nd_pl value = "variable_map(bp_nd_loss|scope:bp_pick_type)" }
+	set_local_variable = { name = bp_nd_pc value = "variable_map(bp_cost|scope:bp_pick_type)" }
+	root = {
+		change_variable = { name = bp_np_upkeep_sum add = local_var:bp_nd_pl }
+		change_variable = { name = bp_nd_room subtract = local_var:bp_nd_pl }
+		change_variable = { name = bp_nd_left subtract = local_var:bp_nd_pc }
+		change_variable = { name = bp_nd_bank subtract = local_var:bp_nd_pc }
+		# #75: the supply account paid it, not the month's budget (the cycle takes bp_sel_spent off bp_month_left; as #73-9).
+		change_variable = { name = bp_month_left add = local_var:bp_nd_pc }
+		change_variable = { name = bp_nd_built add = 1 }
+	}
+	# #73-26: counted again each month until it is built (bp_np_pending_upkeep).
+	if = {
+		limit = { local_var:bp_nd_pl > 0 }
+		set_variable = { name = bp_np_pend_u value = local_var:bp_nd_pl }
+		set_variable = { name = bp_np_pend_t value = scope:bp_pick_type }
+	}
+	bp_need_mark_took = yes
+	# #56 (improvement plan, downstream into the judgment, arm F records first): the #63 table's columns for
+	# what this building makes in this market, the largest of each over its goods. Recorded only.
+	set_local_variable = { name = bp_nd_ks value = -1 }
+	set_local_variable = { name = bp_nd_k1 value = -1 }
+	set_local_variable = { name = bp_nd_k2 value = -1 }
+	set_local_variable = { name = bp_nd_kp value = -1 }
+	if = {
+		limit = { exists = market }
+		market.location = { save_scope_as = bp_nd_mc }
+		if = { limit = { bp_map_has_key = { MAP = bp_supply_proof KEY = scope:bp_pick_type } } "variable_map(bp_supply_proof|scope:bp_pick_type)" = {
+			every_production_method_of_building = {
+				limit = { exists = produced_goods }
+				produced_goods = { save_scope_as = bp_nd_kg }
+				scope:bp_nd_mc = {
+					if = { limit = { bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_nd_kg } "variable_map(bp_lk_short|scope:bp_nd_kg)" > local_var:bp_nd_ks } set_local_variable = { name = bp_nd_ks value = "variable_map(bp_lk_short|scope:bp_nd_kg)" } }
+					if = { limit = { bp_map_has_key = { MAP = bp_lk_feed1 KEY = scope:bp_nd_kg } "variable_map(bp_lk_feed1|scope:bp_nd_kg)" > local_var:bp_nd_k1 } set_local_variable = { name = bp_nd_k1 value = "variable_map(bp_lk_feed1|scope:bp_nd_kg)" } }
+					if = { limit = { bp_map_has_key = { MAP = bp_lk_feed2 KEY = scope:bp_nd_kg } "variable_map(bp_lk_feed2|scope:bp_nd_kg)" > local_var:bp_nd_k2 } set_local_variable = { name = bp_nd_k2 value = "variable_map(bp_lk_feed2|scope:bp_nd_kg)" } }
+					if = { limit = { bp_map_has_key = { MAP = bp_lk_pending KEY = scope:bp_nd_kg } "variable_map(bp_lk_pending|scope:bp_nd_kg)" > local_var:bp_nd_kp } set_local_variable = { name = bp_nd_kp value = "variable_map(bp_lk_pending|scope:bp_nd_kg)" } }
+				}
+			}
+		} }
+	}
+	set_variable = { name = bp_nd_log_ks value = local_var:bp_nd_ks }
+	set_variable = { name = bp_nd_log_k1 value = local_var:bp_nd_k1 }
+	set_variable = { name = bp_nd_log_k2 value = local_var:bp_nd_k2 }
+	set_variable = { name = bp_nd_log_kp value = local_var:bp_nd_kp }
+	set_variable = { name = bp_nd_log_t value = scope:bp_pick_type }
+	set_variable = { name = bp_nd_log_r value = "variable_map(bp_nd_c|scope:bp_pick_type)" }
+	set_variable = { name = bp_nd_log_l value = local_var:bp_nd_pl }
+	set_variable = { name = bp_nd_log_c value = local_var:bp_nd_pc }
+	debug_log = "BP|need|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_nd_log_t').GetBuildingType.GetNameWithNoTooltip]|rank=[THIS.Var('bp_nd_log_r').GetValue]|loss=[THIS.Var('bp_nd_log_l').GetValue]|cost=[THIS.Var('bp_nd_log_c').GetValue]|lk_short=[THIS.Var('bp_nd_log_ks').GetValue]|lk_feed1=[THIS.Var('bp_nd_log_k1').GetValue]|lk_feed2=[THIS.Var('bp_nd_log_k2').GetValue]|lk_pending=[THIS.Var('bp_nd_log_kp').GetValue]"
+	remove_variable = bp_nd_log_ks
+	remove_variable = bp_nd_log_k1
+	remove_variable = bp_nd_log_k2
+	remove_variable = bp_nd_log_kp
+	remove_variable = bp_nd_log_t
+	remove_variable = bp_nd_log_r
+	remove_variable = bp_nd_log_l
+	remove_variable = bp_nd_log_c
+}
+
+# Root: the player country; scope: the location just started (scope:bp_pick_type a type of bp_supply_proof).
+# #56/#73-25: the goods this building makes are answered for this month in its market (bp_nd_took, cleared at
+# the start of the monthly round), whichever pick started it, so the route does not pick a second maker of the
+# same shortage.
+bp_need_mark_took = {
+	if = {
+		limit = { exists = market }
+		market.location = { save_scope_as = bp_nd_tc }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_hm_goods KEY = scope:bp_pick_type } }
+			"variable_map(bp_hm_goods|scope:bp_pick_type)" = { save_scope_as = bp_nd_tg2 }
+			scope:bp_nd_tc = {
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_nd_took KEY = scope:bp_nd_tg2 } } }
+					add_to_variable_map = { name = bp_nd_took key = scope:bp_nd_tg2 value = 1 }
+				}
+			}
+		}
+		if = { limit = { bp_map_has_key = { MAP = bp_supply_proof KEY = scope:bp_pick_type } } "variable_map(bp_supply_proof|scope:bp_pick_type)" = {
+			every_production_method_of_building = {
+				limit = { exists = produced_goods }
+				produced_goods = { save_scope_as = bp_nd_tg2 }
+				scope:bp_nd_tc = {
+					if = {
+						limit = { NOT = { bp_map_has_key = { MAP = bp_nd_took KEY = scope:bp_nd_tg2 } } }
+						add_to_variable_map = { name = bp_nd_took key = scope:bp_nd_tg2 value = 1 }
+					}
+				}
+			}
+		} }
+	}
+}
+
+# #56 economic phase (grand-design §3, frames-plan 2). Root: the player country, after bp_compute_reserve.
+# bp_phase: 1 crisis (deficit, bankruptcy, a heavy debt that stops new starts, or at war with gold below the
+# reserve), 2 start-up (surplus below bp_phase_thin of the income), 3 stable, 4 abundant (surplus at
+# least bp_phase_rich_share of the income and gold above bp_phase_rich_months of income). bp_phase_long is
+# the share of the long-term frames' budget the phase keeps: 0 in a crisis, bp_phase_long_startup in start-up,
+# 1 when stable or abundant. The borders are first guesses, to be set from the state log (BP|phase).
+bp_compute_phase = {
+	# Income, not expenses, is the scale (#58: expenses cannot be read; income minus the balance went negative).
+	if = {
+		limit = {
+			OR = {
+				monthly_balance < 0
+				is_during_bankruptcy = yes
+				exists = var:bp_in_debt
+				# At war only when nothing is left above the reserve: the war reserve (#59, six months of military
+				# expense) is already in it, and twice it kept the Ottomans of 1500 in crisis 11 months of 12 (T76).
+				AND = { at_war = yes bp_gold_below_core_reserve = yes }
+			}
+		}
+		set_variable = { name = bp_phase value = 1 }
+		set_variable = { name = bp_phase_long value = 0 }
+	}
+	else_if = {
+		limit = { monthly_balance < { value = monthly_income_total multiply = var:bp_phase_thin } }
+		set_variable = { name = bp_phase value = 2 }
+		set_variable = { name = bp_phase_long value = var:bp_phase_long_startup }
+	}
+	else_if = {
+		limit = {
+			monthly_balance >= { value = monthly_income_total multiply = var:bp_phase_rich_share }
+			gold > { value = monthly_income_total multiply = var:bp_phase_rich_months }
+		}
+		set_variable = { name = bp_phase value = 4 }
+		set_variable = { name = bp_phase_long value = 1 }
+	}
+	else = {
+		set_variable = { name = bp_phase value = 3 }
+		set_variable = { name = bp_phase_long value = 1 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_cadence_extra } }
+		set_variable = { name = bp_phase_log_bal value = monthly_balance }
+		set_variable = { name = bp_phase_log_gold value = gold }
+		set_variable = { name = bp_phase_log_inc value = monthly_income_total }
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|phase|[GetDateString]|phase=[THIS.Var('bp_phase').GetValue]|long=[THIS.Var('bp_phase_long').GetValue]|balance=[THIS.Var('bp_phase_log_bal').GetValue]|gold=[THIS.Var('bp_phase_log_gold').GetValue]|income=[THIS.Var('bp_phase_log_inc').GetValue]" }
+		remove_variable = bp_phase_log_bal
+		remove_variable = bp_phase_log_gold
+		remove_variable = bp_phase_log_inc
+	}
+}

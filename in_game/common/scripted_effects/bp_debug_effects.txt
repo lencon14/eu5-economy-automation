@@ -1,0 +1,577 @@
+﻿# Build Planner: test aids. Run only with the internal bp_debug_observe flag; not part of the public API.
+
+# Root: the player country. One log line per owned building, to see how realized profit,
+# staffing and goods access evolve month by month (expanded and untouched buildings alike).
+# flags: 1 = is_profitable, 2 = is_opened, 4 = is_full_capacity, 8 = is_subsidized.
+bp_debug_observe_all = {
+	save_scope_as = bp_o_country
+	every_owned_location = {
+		save_scope_as = bp_o_loc
+		every_buildings_in_location = {
+			limit = {
+				# #97: was "exists = owner" and a plain "owner = scope:...". This did not stop the "country is not valid"
+				# script errors of the test runs (T217: 537,294, reported at the caller, bp_on_actions.txt:117).
+				owner ?= scope:bp_o_country
+			}
+			set_local_variable = { name = bp_o_flags value = 0 }
+			if = { limit = { is_profitable = yes } change_local_variable = { name = bp_o_flags add = 1 } }
+			if = { limit = { is_opened = yes } change_local_variable = { name = bp_o_flags add = 2 } }
+			if = { limit = { is_full_capacity = yes } change_local_variable = { name = bp_o_flags add = 4 } }
+			if = { limit = { is_subsidized = yes } change_local_variable = { name = bp_o_flags add = 8 } }
+			building_type = { set_local_variable = { name = bp_o_typesize value = employment_size } }
+			set_local_variable = { name = bp_o_profit value = { value = building_profit divide = building_level } }
+			set_local_variable = { name = bp_o_pot value = { value = building_potential_profit divide = building_level } }
+			set_local_variable = { name = bp_o_emp value = building_employed_amount }
+			set_local_variable = { name = bp_o_size value = building_employment_size_amount }
+			scope:bp_o_loc = {
+				set_variable = { name = bp_o_flags value = local_var:bp_o_flags }
+				set_variable = { name = bp_o_typesize value = local_var:bp_o_typesize }
+				set_variable = { name = bp_o_profit value = local_var:bp_o_profit }
+				set_variable = { name = bp_o_pot value = local_var:bp_o_pot }
+				set_variable = { name = bp_o_emp value = local_var:bp_o_emp }
+				set_variable = { name = bp_o_size value = local_var:bp_o_size }
+				# Through local variables of the same name: the script checker then counts them as used.
+				set_local_variable = { name = bp_o_ctrl value = local_control }
+				set_local_variable = { name = bp_o_ltax value = location_tax_base }
+				set_local_variable = { name = bp_o_lptax value = location_potential_tax_base }
+				set_variable = { name = bp_o_ctrl value = local_var:bp_o_ctrl }
+				set_variable = { name = bp_o_ltax value = local_var:bp_o_ltax }
+				set_variable = { name = bp_o_lptax value = local_var:bp_o_lptax }
+			}
+			# #97: the log line no longer reads GetBuildingTypeProfitInLocation and GetBuildingTypeTaxBaseInLocation. Both
+			# read the player's country (docs/game-spec/INCOME.md, METHODS.md), which a monthly on_action cannot have
+			# ("Getting player in synchronous state"): T224 wrote 3 "country is not valid" errors per BP|obs line
+			# (585,732 for 197,497 lines) and the two fields read 0 in 171,397 of 171,407 lines. T226 and T229: 0 errors for 49,340 lines.
+			debug_log = "BP|obs|[GetDateString]|[THIS.GetBuilding.GetLocation.GetNameWithNoTooltip]|[THIS.GetBuilding.GetNameWithNoTooltip]|m=[THIS.GetBuilding.GetLocation.GetMarket.GetNameWithNoTooltip]|l=[THIS.GetBuilding.GetLevel]|p=[THIS.GetBuilding.GetLocation.MakeScope.Var('bp_o_profit').GetValue]|pot=[THIS.GetBuilding.GetLocation.MakeScope.Var('bp_o_pot').GetValue]|emp=[THIS.GetBuilding.GetLocation.MakeScope.Var('bp_o_emp').GetValue]/[THIS.GetBuilding.GetLocation.MakeScope.Var('bp_o_size').GetValue]|tsz=[THIS.GetBuilding.GetLocation.MakeScope.Var('bp_o_typesize').GetValue]|f=[THIS.GetBuilding.GetLocation.MakeScope.Var('bp_o_flags').GetValue]|inc=[THIS.GetBuilding.GetIncomeToOwner]|inc_l=[THIS.GetBuilding.GetIncomeToOwnerPerLevel]|ctrl=[THIS.GetBuilding.GetLocation.MakeScope.Var('bp_o_ctrl').GetValue]|ltax=[THIS.GetBuilding.GetLocation.MakeScope.Var('bp_o_ltax').GetValue]|lptax=[THIS.GetBuilding.GetLocation.MakeScope.Var('bp_o_lptax').GetValue]|open=[THIS.GetBuilding.IsOpen]|prod=[THIS.GetBuilding.IsProducing]|miss=[THIS.GetBuilding.HasMissingGoods]|acc=[THIS.GetBuilding.GetInputGoodsAccess]|laid=[THIS.GetBuilding.GetLaidOffPercentForPiechart]|ma=[THIS.GetBuilding.GetLocation.GetMarketAccess]|ctl=[THIS.GetBuilding.GetLocation.GetControl]"
+		}
+	}
+}
+
+# Root: the player country. Test aid for the desk plan (docs/v1-model-draft.md, T1/T2/T5, §22).
+# For every market with player locations and every goods traded there: script values
+# (price, supply, demand), the trade part of supply and demand (GUI), and building levels under
+# construction in the market (all owners and ours). Values reach debug_log through temporary
+# global variables: the older GetPlayer.MakeScope.Var reads logged 0 in every monthly run (GUI
+# functions through GetPlayer did not; cause unknown).
+bp_debug_observe_markets = {
+	save_scope_as = bp_om_country
+	set_global_variable = { name = bp_om_c value = scope:bp_om_country }
+	set_local_variable = { name = bp_om_auto value = 0 }
+	if = { limit = { is_system_automated = expandbuildings } change_local_variable = { name = bp_om_auto add = 1 } }
+	if = { limit = { is_system_automated = expandrgo } change_local_variable = { name = bp_om_auto add = 2 } }
+	if = { limit = { is_system_automated = trade } change_local_variable = { name = bp_om_auto add = 4 } }
+	set_global_variable = { name = bp_om_auto value = local_var:bp_om_auto }
+	# flags: 1 = vanilla building expansion automated, 2 = RGO expansion, 4 = trade on all markets.
+	debug_log = "BP|auto|[GetDateString]|[GetGlobalVariable('bp_om_c').GetCountry.GetTag]|flags=[GetGlobalVariable('bp_om_auto').GetValue]"
+	every_market_present_in_country = {
+		save_scope_as = bp_om_m
+		set_global_variable = { name = bp_om_m value = scope:bp_om_m }
+		# Constructions in this market: all owners, and ours.
+		set_local_variable = { name = bp_om_con_all value = 0 }
+		set_local_variable = { name = bp_om_con_ours value = 0 }
+		every_location_in_market = {
+			every_buildings_in_location = {
+				limit = { building_levels_under_construction > 0 }
+				set_local_variable = { name = bp_om_l value = building_levels_under_construction }
+				change_local_variable = { name = bp_om_con_all add = local_var:bp_om_l }
+				if = {
+					limit = {
+						owner ?= scope:bp_om_country
+					}
+					change_local_variable = { name = bp_om_con_ours add = local_var:bp_om_l }
+				}
+			}
+		}
+		set_global_variable = { name = bp_om_con_all value = local_var:bp_om_con_all }
+		set_global_variable = { name = bp_om_con_ours value = local_var:bp_om_con_ours }
+		debug_log = "BP|mkt|[GetDateString]|[GetGlobalVariable('bp_om_m').GetMarket.GetNameWithNoTooltip]|constructions_all=[GetGlobalVariable('bp_om_con_all').GetValue]|ours=[GetGlobalVariable('bp_om_con_ours').GetValue]|tc=[GetGlobalVariable('bp_om_m').GetMarket.GetMerchantTotalCapacity(GetGlobalVariable('bp_om_c').GetCountry.Self)]|tc_free=[GetGlobalVariable('bp_om_m').GetMarket.GetAvailableTradeCapacity(GetGlobalVariable('bp_om_c').GetCountry.Self)]|tc_auto=[GetGlobalVariable('bp_om_m').GetMarket.GetAutomatedTradeCapacity(GetGlobalVariable('bp_om_c').GetCountry.Self)]"
+		every_goods = {
+			save_scope_as = bp_om_g
+			scope:bp_om_m = {
+				set_local_variable = { name = bp_om_s value = "goods_supply_in_market(scope:bp_om_g)" }
+				set_local_variable = { name = bp_om_d value = "goods_demand_in_market(scope:bp_om_g)" }
+			}
+			if = {
+				limit = { OR = { local_var:bp_om_s > 0 local_var:bp_om_d > 0 } }
+				set_local_variable = { name = bp_om_p value = "price_in_market(scope:bp_om_m)" }
+				set_global_variable = { name = bp_om_s value = local_var:bp_om_s }
+				set_global_variable = { name = bp_om_d value = local_var:bp_om_d }
+				set_global_variable = { name = bp_om_p value = local_var:bp_om_p }
+				debug_log = "BP|good|[GetDateString]|[GetGlobalVariable('bp_om_m').GetMarket.GetNameWithNoTooltip]|[THIS.GetGoods.GetKey]|p=[GetGlobalVariable('bp_om_p').GetValue]|s=[GetGlobalVariable('bp_om_s').GetValue]|d=[GetGlobalVariable('bp_om_d').GetValue]|imp=[GetGlobalVariable('bp_om_m').GetMarket.GetSupplyImportOnly(THIS.GetGoods.Self)]|exp=[GetGlobalVariable('bp_om_m').GetMarket.GetDemandExportOnly(THIS.GetGoods.Self)]|d_notrade=[GetGlobalVariable('bp_om_m').GetMarket.GetDemandNoTrades(THIS.GetGoods.Self)]|stock=[GetGlobalVariable('bp_om_m').GetMarket.GetMarketEntry(THIS.GetGoods.Self).GetStockpile]|gui_s=[GetGlobalVariable('bp_om_m').GetMarket.GetSupply(THIS.GetGoods.Self)]|gui_d=[GetGlobalVariable('bp_om_m').GetMarket.GetDemand(THIS.GetGoods.Self)]|base=[THIS.GetGoods.GetDefaultMarketPrice]"
+				if = {
+					limit = { scope:bp_om_country = { capital = { market = scope:bp_om_m } } }
+					# Desk plan §17: engine target price and the price change from added supply.
+					debug_log = "BP|good2|[GetDateString]|[THIS.GetGoods.GetKey]|tgt=[GetGlobalVariable('bp_om_m').GetMarket.GetMarketEntry(THIS.GetGoods.Self).GetTargetPrice]|d_price=[GetGlobalVariable('bp_om_m').GetMarket.GetMarketEntry(THIS.GetGoods.Self).GetDemandForPriceCalculations]|minp=[GetGlobalVariable('bp_om_m').GetMarket.GetMarketEntry(THIS.GetGoods.Self).GetMinPrice]|maxp=[GetGlobalVariable('bp_om_m').GetMarket.GetMarketEntry(THIS.GetGoods.Self).GetMaxPrice]|c1=[GetGlobalVariable('bp_om_m').GetMarket.GetMarketEntry(THIS.GetGoods.Self).CalcPricePercentageChangeFromAdditionalSupply('(CFixedPoint)1')]"
+				}
+			}
+		}
+	}
+	remove_global_variable = bp_om_c
+	remove_global_variable = bp_om_auto
+	remove_global_variable = bp_om_m
+	remove_global_variable = bp_om_con_all
+	remove_global_variable = bp_om_con_ours
+	remove_global_variable = bp_om_s
+	remove_global_variable = bp_om_d
+	remove_global_variable = bp_om_p
+}
+
+# Root: the player country. Test aid for desk plan §22: every construction of a building level in
+# an owned location (all owners), with progress, stall state and missing goods from the GUI, to
+# measure how much a construction goods shortage delays building, and which builds are estates'.
+bp_debug_observe_constructions = {
+	save_scope_as = bp_oc_country
+	set_global_variable = { name = bp_oc_c value = scope:bp_oc_country }
+	every_owned_location = {
+		every_buildings_in_location = {
+			limit = { building_levels_under_construction > 0 }
+			set_global_variable = { name = bp_oc_l value = building_levels_under_construction }
+			set_global_variable = { name = bp_oc_own value = 0 }
+			if = { limit = { owner ?= scope:bp_oc_country } set_global_variable = { name = bp_oc_own value = 1 } }
+			debug_log = "BP|con|[GetDateString]|[THIS.GetBuilding.GetLocation.GetNameWithNoTooltip]|[THIS.GetBuilding.GetNameWithNoTooltip]|m=[THIS.GetBuilding.GetLocation.GetMarket.GetNameWithNoTooltip]|levels=[GetGlobalVariable('bp_oc_l').GetValue]|ours=[GetGlobalVariable('bp_oc_own').GetValue]|estate=[THIS.GetBuilding.GetUnderConstructionForPlayer.IsBuiltByEstate]|progress=[THIS.GetBuilding.GetUnderConstructionForPlayer.GetProgress]|stalled=[THIS.GetBuilding.GetUnderConstructionForPlayer.IsStalled]|why=[THIS.GetBuilding.GetUnderConstructionForPlayer.GetStalledReason]|missing=[THIS.GetBuilding.GetUnderConstructionForPlayer.GetMissingGoodsInfo]|days=[THIS.GetBuilding.GetUnderConstructionForPlayer.GetDurationInDays]|finish=[THIS.GetBuilding.GetUnderConstructionForPlayer.GetFinishedDateIncludingQueue]|build_days=[THIS.GetBuilding.GetUnderConstructionForPlayer.GetBuildDurationInDays]|demand=[THIS.GetBuilding.GetUnderConstructionForPlayer.GetGoodsDemand.GetInfo]|type_demand=[THIS.GetBuilding.GetType.GetConstructionDemand.GetInfo]"
+		}
+	}
+	remove_global_variable = bp_oc_c
+	remove_global_variable = bp_oc_l
+	remove_global_variable = bp_oc_own
+}
+
+# Root: the player country. Test aid for RGO expansion as a candidate (desk plan §6): one line per
+# owned location with a raw material, with script and GUI values side by side.
+bp_debug_observe_rgo = {
+	save_scope_as = bp_or_country
+	every_owned_location = {
+		limit = { exists = raw_material }
+		set_local_variable = { name = bp_or_lvl value = rgo_level }
+		set_local_variable = { name = bp_or_profit value = rgo_profit }
+		set_local_variable = { name = bp_or_out value = raw_material_output }
+		set_local_variable = { name = bp_or_w value = rgo_workers }
+		set_local_variable = { name = bp_or_maxw value = max_rgo_workers }
+		set_local_variable = { name = bp_or_full value = 0 }
+		if = { limit = { is_full_expanded_rgo = yes } set_local_variable = { name = bp_or_full value = 1 } }
+		set_variable = { name = bp_or_lvl value = local_var:bp_or_lvl }
+		set_variable = { name = bp_or_profit value = local_var:bp_or_profit }
+		set_variable = { name = bp_or_out value = local_var:bp_or_out }
+		set_variable = { name = bp_or_w value = local_var:bp_or_w }
+		set_variable = { name = bp_or_maxw value = local_var:bp_or_maxw }
+		set_variable = { name = bp_or_full value = local_var:bp_or_full }
+		debug_log = "BP|rgo|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[THIS.GetLocation.GetRawMaterial.GetKey]|m=[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|lvl=[THIS.GetLocation.MakeScope.Var('bp_or_lvl').GetValue]|profit=[THIS.GetLocation.MakeScope.Var('bp_or_profit').GetValue]|out=[THIS.GetLocation.MakeScope.Var('bp_or_out').GetValue]|w=[THIS.GetLocation.MakeScope.Var('bp_or_w').GetValue]|maxw=[THIS.GetLocation.MakeScope.Var('bp_or_maxw').GetValue]|full=[THIS.GetLocation.MakeScope.Var('bp_or_full').GetValue]|gui_can=[THIS.GetLocation.CanUpgradeRGO]|gui_profit_lvl=[THIS.GetLocation.GetRGOProfitPerLevel]|gui_income_lvl=[THIS.GetLocation.GetRGOIncomePerLevel]|gui_cost=[THIS.GetLocation.GetRGOCost]|gui_maxw_lvl=[THIS.GetLocation.GetMaxRGOWorkersLevel]|gui_effw=[THIS.GetLocation.GetEffectiveRGOWorkers]"
+		remove_variable = bp_or_lvl
+		remove_variable = bp_or_profit
+		remove_variable = bp_or_out
+		remove_variable = bp_or_w
+		remove_variable = bp_or_maxw
+		remove_variable = bp_or_full
+	}
+}
+
+# Root: the player country. Test aid for the engine-only / mod-only comparison of production methods
+# and R.G.O.s (#51): monthly, the automation flags that decide who switches methods and expands
+# R.G.O.s, the running method of every slot of every own building, and the civil constructions of
+# every owned location with a raw material. every_production_method_of_building lists only the running
+# methods (bp_building_output_short), so a change between two months is a switch.
+# flags: 1 = buildings, 2 = productionmethods, 4 = rgo, 8 = expandbuildings, 16 = expandrgo.
+bp_debug_observe_methods = {
+	save_scope_as = bp_opm_c
+	set_local_variable = { name = bp_opm_f value = 0 }
+	if = { limit = { is_system_automated = buildings } change_local_variable = { name = bp_opm_f add = 1 } }
+	if = { limit = { is_system_automated = productionmethods } change_local_variable = { name = bp_opm_f add = 2 } }
+	if = { limit = { is_system_automated = rgo } change_local_variable = { name = bp_opm_f add = 4 } }
+	if = { limit = { is_system_automated = expandbuildings } change_local_variable = { name = bp_opm_f add = 8 } }
+	if = { limit = { is_system_automated = expandrgo } change_local_variable = { name = bp_opm_f add = 16 } }
+	set_global_variable = { name = bp_opm_f value = local_var:bp_opm_f }
+	debug_log = "BP|pmflags|[GetDateString]|flags=[GetGlobalVariable('bp_opm_f').GetValue]"
+	remove_global_variable = bp_opm_f
+	every_owned_location = {
+		if = {
+			limit = { exists = raw_material }
+			debug_log = "BP|pmloc|[GetDateString]|[THIS.GetLocation.GetKey]|civil=[GetDataModelSize(THIS.GetLocation.GetCivilConstructions)]"
+		}
+		every_buildings_in_location = {
+			limit = {
+				owner ?= scope:bp_opm_c
+			}
+			set_global_variable = { name = bp_opm_b value = this }
+			every_production_method_of_building = {
+				debug_log = "BP|pmobs|[GetDateString]|[GetGlobalVariable('bp_opm_b').GetBuilding.GetLocation.GetKey]|id=[GetGlobalVariable('bp_opm_b').GetBuilding.GetID]|[GetGlobalVariable('bp_opm_b').GetBuilding.GetType.GetNameWithNoTooltip]|l=[GetGlobalVariable('bp_opm_b').GetBuilding.GetLevel]|lock=[GetGlobalVariable('bp_opm_b').GetBuilding.IsProductionMethodsLocked]|open=[GetGlobalVariable('bp_opm_b').GetBuilding.IsOpen]|pm=[THIS.GetProductionMethod.GetNameWithNoTooltip]|a0=[BuildingHasProductionMethodActive(GetGlobalVariable('bp_opm_b').GetBuilding.Self, THIS.GetProductionMethod.Self, '(int32)0')]|a1=[BuildingHasProductionMethodActive(GetGlobalVariable('bp_opm_b').GetBuilding.Self, THIS.GetProductionMethod.Self, '(int32)1')]"
+			}
+			remove_global_variable = bp_opm_b
+		}
+	}
+}
+
+# Root: the player country. Test aid for the trade question (desk plan §24): every trade the
+# country owns, monthly, to see whether the game's trade automation changes them while the
+# country-wide trade automation switch is off.
+bp_debug_observe_trades = {
+	every_trade = {
+		debug_log = "BP|trade|[GetDateString]|id=[THIS.GetTrade.GetID]|[THIS.GetTrade.GetGoods.GetKey]|from=[THIS.GetTrade.GetFromMarket.GetNameWithNoTooltip]|to=[THIS.GetTrade.GetToMarket.GetNameWithNoTooltip]|cap_m=[THIS.GetTrade.GetCapacityMarket.GetNameWithNoTooltip]|export=[THIS.GetTrade.IsExport]|locked=[THIS.GetTrade.IsLocked]|order=[THIS.GetTrade.IsFromTradeOrder]|assigned=[THIS.GetTrade.GetAssignedMerchantCapacity]|used=[THIS.GetTrade.GetActuallyUsedOrAssignedMerchantCapacity]|moved=[THIS.GetTrade.GetQuantityOfGoodsActuallyMoved]|profit=[THIS.GetTrade.GetProfit]|happened=[THIS.GetTrade.HasTradeHappened]"
+	}
+}
+
+# Root: a market, $TAG$ = a label. Test aid for desk plan §27: stockpile, supply and demand of one
+# goods ($GOODS$, a goods key) in this market, before and after a test change.
+bp_debug_market_goods = {
+	save_scope_as = bp_mg_m
+	set_global_variable = { name = bp_mg_m value = scope:bp_mg_m }
+	# Supply and demand through the GUI market entry, as the stockpile: the quoted script value with $GOODS$
+	# did not substitute when called from a run file ("goods expected", T4 2026-12-10).
+	every_goods = {
+		limit = { this = goods:$GOODS$ }
+		debug_log = "BP|mgoods| $TAG$|[GetDateString]|[GetGlobalVariable('bp_mg_m').GetMarket.GetNameWithNoTooltip]|[THIS.GetGoods.GetKey]|stock=[GetGlobalVariable('bp_mg_m').GetMarket.GetMarketEntry(THIS.GetGoods.Self).GetStockpile]|s=[GetGlobalVariable('bp_mg_m').GetMarket.GetMarketEntry(THIS.GetGoods.Self).GetSupply]|d=[GetGlobalVariable('bp_mg_m').GetMarket.GetMarketEntry(THIS.GetGoods.Self).GetDemand]|p=[GetGlobalVariable('bp_mg_m').GetMarket.GetPrice(THIS.GetGoods.Self)]"
+	}
+	remove_global_variable = bp_mg_m
+}
+
+# Root: the player country. Test aid for the with/without comparison (desk plan §31-§32): one line a
+# month with the treasury, income, balance, own building levels and their total profit.
+bp_debug_t6_log = {
+	save_scope_as = bp_t6_c
+	set_global_variable = { name = bp_t6_gold value = gold }
+	set_global_variable = { name = bp_t6_income value = monthly_income_total }
+	set_global_variable = { name = bp_t6_balance value = monthly_balance }
+	set_global_variable = { name = bp_t6_tax value = country_tax_base }
+	set_global_variable = { name = bp_t6_ptax value = country_potential_tax_base }
+	set_global_variable = { name = bp_t6_ctrl value = average_control }
+	set_global_variable = { name = bp_t6_debt value = total_debt }
+	set_global_variable = { name = bp_t6_loans value = num_loans }
+	set_global_variable = { name = bp_t6_levels value = 0 }
+	set_global_variable = { name = bp_t6_profit value = 0 }
+	every_owned_location = {
+		every_buildings_in_location = {
+			limit = {
+				owner ?= scope:bp_t6_c
+			}
+			set_local_variable = { name = bp_t6_l value = building_level }
+			set_local_variable = { name = bp_t6_p value = building_profit }
+			change_global_variable = { name = bp_t6_levels add = local_var:bp_t6_l }
+			change_global_variable = { name = bp_t6_profit add = local_var:bp_t6_p }
+		}
+	}
+	debug_log = "BPT6|[GetDateString]|[GetGlobalVariable('bp_t6_gold').GetValue]|income=[GetGlobalVariable('bp_t6_income').GetValue]|balance=[GetGlobalVariable('bp_t6_balance').GetValue]|own_levels=[GetGlobalVariable('bp_t6_levels').GetValue]|own_profit=[GetGlobalVariable('bp_t6_profit').GetValue]|tax_base=[GetGlobalVariable('bp_t6_tax').GetValue]|potential_tax_base=[GetGlobalVariable('bp_t6_ptax').GetValue]|avg_control=[GetGlobalVariable('bp_t6_ctrl').GetValue]|debt=[GetGlobalVariable('bp_t6_debt').GetValue]|loans=[GetGlobalVariable('bp_t6_loans').GetValue]"
+	# Rebels (docs/v1-model-draft.md §107): who threatens to break away, and how many locations there are.
+	set_global_variable = { name = bp_t6_locs value = num_locations }
+	debug_log = "BPRB|[GetDateString]|locations=[GetGlobalVariable('bp_t6_locs').GetValue]"
+	every_rebel = {
+		limit = { rebel_progress > 0.2 }
+		set_global_variable = { name = bp_t6_rp value = rebel_progress }
+		set_global_variable = { name = bp_t6_rl value = rebel_locations }
+		set_global_variable = { name = bp_t6_rs value = rebel_size }
+		set_global_variable = { name = bp_t6_rm value = rebel_last_months_progress }
+		debug_log = "BPRB|rebel|[THIS.GetRebel.GetNameWithNoTooltip]|progress=[GetGlobalVariable('bp_t6_rp').GetValue]|locations=[GetGlobalVariable('bp_t6_rl').GetValue]|size=[GetGlobalVariable('bp_t6_rs').GetValue]|month=[GetGlobalVariable('bp_t6_rm').GetValue]"
+	}
+	remove_global_variable = bp_t6_locs
+	remove_global_variable = bp_t6_rp
+	remove_global_variable = bp_t6_rl
+	remove_global_variable = bp_t6_rs
+	remove_global_variable = bp_t6_rm
+	remove_global_variable = bp_t6_gold
+	remove_global_variable = bp_t6_income
+	remove_global_variable = bp_t6_balance
+	remove_global_variable = bp_t6_levels
+	remove_global_variable = bp_t6_profit
+	remove_global_variable = bp_t6_tax
+	remove_global_variable = bp_t6_ptax
+	remove_global_variable = bp_t6_ctrl
+	remove_global_variable = bp_t6_debt
+	remove_global_variable = bp_t6_loans
+}
+
+# Test aid (#56): monthly state of the country, the yardstick candidates for "did the country grow"
+# (docs/research/effect-chain-2026-12-10.md). With bp_debug_state_loc also one line per owned location.
+# Root: an estate of the player country. One estate's line for bp_debug_state_log (#100, #101). The caller sets
+# bp_st_e_id (1 nobles, 2 clergy, 3 burghers, 4 peasants, 5 dhimmi, 6 tribes, 7 cossacks) and bp_st_e_max.
+bp_debug_state_estate = {
+	set_global_variable = { name = bp_st_e_tax value = estate_tax }
+	set_global_variable = { name = bp_st_e_rate value = estate_tax_rate }
+	set_global_variable = { name = bp_st_e_inc value = estate_taxable_income }
+	set_global_variable = { name = bp_st_e_sat value = satisfaction }
+	set_global_variable = { name = bp_st_e_tsat value = target_satisfaction }
+	debug_log = "BP|state_estate|[GetDateString]|id=[GetGlobalVariable('bp_st_e_id').GetValue]|tax=[GetGlobalVariable('bp_st_e_tax').GetValue]|rate=[GetGlobalVariable('bp_st_e_rate').GetValue]|max=[GetGlobalVariable('bp_st_e_max').GetValue]|taxable=[GetGlobalVariable('bp_st_e_inc').GetValue]|sat=[GetGlobalVariable('bp_st_e_sat').GetValue]|target_sat=[GetGlobalVariable('bp_st_e_tsat').GetValue]"
+	remove_global_variable = bp_st_e_id
+	remove_global_variable = bp_st_e_max
+	remove_global_variable = bp_st_e_tax
+	remove_global_variable = bp_st_e_rate
+	remove_global_variable = bp_st_e_inc
+	remove_global_variable = bp_st_e_sat
+	remove_global_variable = bp_st_e_tsat
+}
+
+bp_debug_state_log = {
+	set_global_variable = { name = bp_st_tax value = country_tax_base }
+	set_global_variable = { name = bp_st_ptax value = country_potential_tax_base }
+	set_global_variable = { name = bp_st_ctrl value = average_control }
+	set_global_variable = { name = bp_st_lit value = average_country_literacy }
+	set_global_variable = { name = bp_st_adv value = num_of_advances_researched }
+	set_global_variable = { name = bp_st_res value = research_progress }
+	set_global_variable = { name = bp_st_pros value = average_prosperity }
+	set_global_variable = { name = bp_st_dev value = total_development }
+	set_global_variable = { name = bp_st_pop value = total_population }
+	set_global_variable = { name = bp_st_mp value = monthly_manpower }
+	set_global_variable = { name = bp_st_est value = average_estate_satisfaction }
+	set_global_variable = { name = bp_st_gold value = gold }
+	set_global_variable = { name = bp_st_bal value = monthly_balance }
+	set_global_variable = { name = bp_st_inc value = monthly_income_total }
+	set_global_variable = { name = bp_st_loans value = num_loans }
+	set_global_variable = { name = bp_st_fdebt value = foreign_debt }
+	set_global_variable = { name = bp_st_edebt value = debt_to_estates }
+	set_global_variable = { name = bp_st_infl value = inflation }
+	# #76 (Codex roadmap consult 2026-12-12): the bonds outstanding (current_bonds, the principal, GN-102, GN-133)
+	# and the net treasury with them (T82 December: gold 1644.6, bonds 1765.6, net -121.0; the yardstick without
+	# the bonds read +1644.6). income above is the economic base x 0.1 (GN-07), not the month's income: the trade
+	# and tax income and the trade income are written as well.
+	set_global_variable = { name = bp_st_bonds value = current_bonds }
+	set_global_variable = { name = bp_st_net value = { value = gold subtract = current_bonds subtract = foreign_debt subtract = debt_to_estates } }
+	set_global_variable = { name = bp_st_tt value = monthly_income_trade_and_tax }
+	set_global_variable = { name = bp_st_tr value = monthly_trade_income }
+	debug_log = "BP|state|[GetDateString]|tax_base=[GetGlobalVariable('bp_st_tax').GetValue]|potential_tax_base=[GetGlobalVariable('bp_st_ptax').GetValue]|avg_control=[GetGlobalVariable('bp_st_ctrl').GetValue]|literacy=[GetGlobalVariable('bp_st_lit').GetValue]|advances=[GetGlobalVariable('bp_st_adv').GetValue]|research=[GetGlobalVariable('bp_st_res').GetValue]|prosperity=[GetGlobalVariable('bp_st_pros').GetValue]|development=[GetGlobalVariable('bp_st_dev').GetValue]|population=[GetGlobalVariable('bp_st_pop').GetValue]|manpower=[GetGlobalVariable('bp_st_mp').GetValue]|estate_sat=[GetGlobalVariable('bp_st_est').GetValue]|gold=[GetGlobalVariable('bp_st_gold').GetValue]|balance=[GetGlobalVariable('bp_st_bal').GetValue]|income=[GetGlobalVariable('bp_st_inc').GetValue]|loans=[GetGlobalVariable('bp_st_loans').GetValue]|foreign_debt=[GetGlobalVariable('bp_st_fdebt').GetValue]|estate_debt=[GetGlobalVariable('bp_st_edebt').GetValue]|inflation=[GetGlobalVariable('bp_st_infl').GetValue]|bonds=[GetGlobalVariable('bp_st_bonds').GetValue]|net_treasury=[GetGlobalVariable('bp_st_net').GetValue]|income_trade_tax=[GetGlobalVariable('bp_st_tt').GetValue]|income_trade=[GetGlobalVariable('bp_st_tr').GetValue]"
+	remove_global_variable = bp_st_tax
+	remove_global_variable = bp_st_ptax
+	remove_global_variable = bp_st_ctrl
+	remove_global_variable = bp_st_lit
+	remove_global_variable = bp_st_adv
+	remove_global_variable = bp_st_res
+	remove_global_variable = bp_st_pros
+	remove_global_variable = bp_st_dev
+	remove_global_variable = bp_st_pop
+	remove_global_variable = bp_st_mp
+	remove_global_variable = bp_st_est
+	remove_global_variable = bp_st_gold
+	remove_global_variable = bp_st_bal
+	remove_global_variable = bp_st_inc
+	remove_global_variable = bp_st_loans
+	remove_global_variable = bp_st_fdebt
+	remove_global_variable = bp_st_edebt
+	remove_global_variable = bp_st_infl
+	remove_global_variable = bp_st_bonds
+	remove_global_variable = bp_st_net
+	remove_global_variable = bp_st_tt
+	remove_global_variable = bp_st_tr
+	# #100, #101 (the #45 long comparison): the actual tax of each estate (estate_tax, GI-50; monthly_income_total is
+	# the economic base x 0.1, GN-07, and monthly_income_trade_and_tax the tax at the max rate, GI-51), its rate as a
+	# share of its max tax and its satisfaction, and the minting rate with its inflation. Read in both arms.
+	set_global_variable = { name = bp_st_mint value = slider_minting_value }
+	set_global_variable = { name = bp_st_minf value = monthly_minting_inflation }
+	debug_log = "BP|state_mint|[GetDateString]|rate=[GetGlobalVariable('bp_st_mint').GetValue]|inflation=[GetGlobalVariable('bp_st_minf').GetValue]"
+	remove_global_variable = bp_st_mint
+	remove_global_variable = bp_st_minf
+	# The estates that show a max tax in a country without them (#93, T184) are left out by their taxable income.
+	if = {
+		limit = {
+			"estate_max_tax(estate_type:nobles_estate)" > 0
+			"estate(estate_type:nobles_estate)" = { estate_taxable_income > 0 }
+		}
+		set_global_variable = { name = bp_st_e_id value = 1 }
+		set_global_variable = { name = bp_st_e_max value = "estate_max_tax(estate_type:nobles_estate)" }
+		"estate(estate_type:nobles_estate)" = { bp_debug_state_estate = yes }
+	}
+	if = {
+		limit = {
+			"estate_max_tax(estate_type:clergy_estate)" > 0
+			"estate(estate_type:clergy_estate)" = { estate_taxable_income > 0 }
+		}
+		set_global_variable = { name = bp_st_e_id value = 2 }
+		set_global_variable = { name = bp_st_e_max value = "estate_max_tax(estate_type:clergy_estate)" }
+		"estate(estate_type:clergy_estate)" = { bp_debug_state_estate = yes }
+	}
+	if = {
+		limit = {
+			"estate_max_tax(estate_type:burghers_estate)" > 0
+			"estate(estate_type:burghers_estate)" = { estate_taxable_income > 0 }
+		}
+		set_global_variable = { name = bp_st_e_id value = 3 }
+		set_global_variable = { name = bp_st_e_max value = "estate_max_tax(estate_type:burghers_estate)" }
+		"estate(estate_type:burghers_estate)" = { bp_debug_state_estate = yes }
+	}
+	if = {
+		limit = {
+			"estate_max_tax(estate_type:peasants_estate)" > 0
+			"estate(estate_type:peasants_estate)" = { estate_taxable_income > 0 }
+		}
+		set_global_variable = { name = bp_st_e_id value = 4 }
+		set_global_variable = { name = bp_st_e_max value = "estate_max_tax(estate_type:peasants_estate)" }
+		"estate(estate_type:peasants_estate)" = { bp_debug_state_estate = yes }
+	}
+	if = {
+		limit = {
+			"estate_max_tax(estate_type:dhimmi_estate)" > 0
+			"estate(estate_type:dhimmi_estate)" = { estate_taxable_income > 0 }
+		}
+		set_global_variable = { name = bp_st_e_id value = 5 }
+		set_global_variable = { name = bp_st_e_max value = "estate_max_tax(estate_type:dhimmi_estate)" }
+		"estate(estate_type:dhimmi_estate)" = { bp_debug_state_estate = yes }
+	}
+	if = {
+		limit = {
+			"estate_max_tax(estate_type:tribes_estate)" > 0
+			"estate(estate_type:tribes_estate)" = { estate_taxable_income > 0 }
+		}
+		set_global_variable = { name = bp_st_e_id value = 6 }
+		set_global_variable = { name = bp_st_e_max value = "estate_max_tax(estate_type:tribes_estate)" }
+		"estate(estate_type:tribes_estate)" = { bp_debug_state_estate = yes }
+	}
+	if = {
+		limit = {
+			"estate_max_tax(estate_type:cossacks_estate)" > 0
+			"estate(estate_type:cossacks_estate)" = { estate_taxable_income > 0 }
+		}
+		set_global_variable = { name = bp_st_e_id value = 7 }
+		set_global_variable = { name = bp_st_e_max value = "estate_max_tax(estate_type:cossacks_estate)" }
+		"estate(estate_type:cossacks_estate)" = { bp_debug_state_estate = yes }
+	}
+	# Test measurement (#56 stage 3): each infrastructure site the mod started, and its neighbours, by name,
+	# with whether the bridge stands, so a finished bridge's proximity gain can be read month by month.
+	if = {
+		limit = { exists = var:bp_debug_state_loc has_variable_list = bp_inf_watch }
+		every_in_list = {
+			variable = bp_inf_watch
+			save_scope_as = bp_bw_site
+			bp_bwatch_line = { ROLE = site }
+			every_neighbor_location = {
+				bp_bwatch_line = { ROLE = next }
+			}
+		}
+	}
+	if = {
+		limit = { exists = var:bp_debug_state_loc }
+		every_owned_location = {
+			set_variable = { name = bp_st_c value = local_control }
+			set_variable = { name = bp_st_mc value = max_control }
+			set_variable = { name = bp_st_px value = proximity }
+			set_variable = { name = bp_st_ma value = market_access }
+			set_variable = { name = bp_st_li value = average_location_literacy }
+			set_variable = { name = bp_st_pr value = prosperity }
+			set_variable = { name = bp_st_dv value = development }
+			set_variable = { name = bp_st_tb value = location_tax_base }
+			set_variable = { name = bp_st_pt value = location_potential_tax_base }
+			set_variable = { name = bp_st_sa value = average_satisfaction }
+			set_variable = { name = bp_st_po value = population }
+			# #102 stage 0: the integration level (0 none, 1 conquered, 2 colonized, 3 integrated, 4 core) and the
+			# name, so the places a "grow" rule would mark can be followed through the other lines of the month.
+			set_variable = { name = bp_st_ig value = 0 }
+			if = { limit = { integration_level = conquered } set_variable = { name = bp_st_ig value = 1 } }
+			else_if = { limit = { integration_level = colonized } set_variable = { name = bp_st_ig value = 2 } }
+			else_if = { limit = { integration_level = integrated } set_variable = { name = bp_st_ig value = 3 } }
+			else_if = { limit = { integration_level = core } set_variable = { name = bp_st_ig value = 4 } }
+			# #102 stage 1: the month's grow mark (bp_grow_refresh).
+			set_variable = { name = bp_st_gw value = 0 }
+			if = { limit = { has_variable = bp_grow } set_variable = { name = bp_st_gw value = 1 } }
+			# #102 (T265): whether the war front mark (bp_front) holds the place, so a stop at the front is read, not guessed.
+			set_variable = { name = bp_st_fr value = 0 }
+			if = { limit = { has_variable = bp_front } set_variable = { name = bp_st_fr value = 1 } }
+			debug_log = "BP|lstate|[GetDateString]|[THIS.GetLocation.GetKey]|control=[THIS.Var('bp_st_c').GetValue]|max_control=[THIS.Var('bp_st_mc').GetValue]|proximity=[THIS.Var('bp_st_px').GetValue]|market_access=[THIS.Var('bp_st_ma').GetValue]|literacy=[THIS.Var('bp_st_li').GetValue]|prosperity=[THIS.Var('bp_st_pr').GetValue]|development=[THIS.Var('bp_st_dv').GetValue]|tax_base=[THIS.Var('bp_st_tb').GetValue]|potential_tax_base=[THIS.Var('bp_st_pt').GetValue]|satisfaction=[THIS.Var('bp_st_sa').GetValue]|population=[THIS.Var('bp_st_po').GetValue]|integration=[THIS.Var('bp_st_ig').GetValue]|grow=[THIS.Var('bp_st_gw').GetValue]|front=[THIS.Var('bp_st_fr').GetValue]|name=[THIS.GetLocation.GetNameWithNoTooltip]"
+			remove_variable = bp_st_c
+			remove_variable = bp_st_mc
+			remove_variable = bp_st_px
+			remove_variable = bp_st_ma
+			remove_variable = bp_st_li
+			remove_variable = bp_st_pr
+			remove_variable = bp_st_dv
+			remove_variable = bp_st_tb
+			remove_variable = bp_st_pt
+			remove_variable = bp_st_sa
+			remove_variable = bp_st_po
+			remove_variable = bp_st_ig
+			remove_variable = bp_st_gw
+			remove_variable = bp_st_fr
+		}
+	}
+}
+
+# Location: one BP|bwatch line (test measurement, #56 stage 3). scope:bp_bw_site = the watched site.
+bp_bwatch_line = {
+	set_variable = { name = bp_bw_px value = proximity }
+	set_variable = { name = bp_bw_mc value = max_control }
+	set_variable = { name = bp_bw_c value = local_control }
+	set_variable = { name = bp_bw_pt value = location_potential_tax_base }
+	set_variable = { name = bp_bw_br value = 0 }
+	if = { limit = { has_building = building_type:bridge_infrastructure } set_variable = { name = bp_bw_br value = 1 } }
+	set_variable = { name = bp_bw_cc value = num_civil_constructions }
+	set_global_variable = { name = bp_bw_site_g value = scope:bp_bw_site }
+	debug_log = "BP|bwatch|[GetDateString]|site=[GetGlobalVariable('bp_bw_site_g').GetLocation.GetNameWithNoTooltip]|$ROLE$|[THIS.GetLocation.GetNameWithNoTooltip]|owner=[THIS.GetLocation.GetOwner.GetTag]|bridge=[THIS.Var('bp_bw_br').GetValue]|building=[THIS.Var('bp_bw_cc').GetValue]|proximity=[THIS.Var('bp_bw_px').GetValue]|max_control=[THIS.Var('bp_bw_mc').GetValue]|control=[THIS.Var('bp_bw_c').GetValue]|potential_tax_base=[THIS.Var('bp_bw_pt').GetValue]"
+	remove_global_variable = bp_bw_site_g
+	remove_variable = bp_bw_px
+	remove_variable = bp_bw_mc
+	remove_variable = bp_bw_c
+	remove_variable = bp_bw_pt
+	remove_variable = bp_bw_br
+	remove_variable = bp_bw_cc
+}
+
+# #76 test aid (Codex roadmap consult 2026-12-12, 11.4): a building the MOD started, 1, 6 and 12 months after its
+# construction ended: level (and the level before), employed and size, profit and potential profit, the location's
+# tax base. Root: the player country, monthly with bp_debug_state. Not a return on every investment: a building
+# built again or lost meanwhile shows in the level.
+bp_debug_track_log = {
+	every_owned_building = {
+		building_type = { save_scope_as = bp_trk_t }
+		location = { save_scope_as = bp_trk_loc }
+		if = {
+			limit = { scope:bp_trk_loc = { bp_map_has_key = { MAP = bp_trk_m KEY = scope:bp_trk_t } } }
+			scope:bp_trk_loc = {
+				set_local_variable = { name = bp_trk_m value = "variable_map(bp_trk_m|scope:bp_trk_t)" }
+				set_local_variable = { name = bp_trk_l0 value = "variable_map(bp_trk_l0|scope:bp_trk_t)" }
+				set_local_variable = { name = bp_trk_tx value = location_tax_base }
+			}
+			change_local_variable = { name = bp_trk_m add = 1 }
+			scope:bp_trk_loc = { add_to_variable_map = { name = bp_trk_m key = scope:bp_trk_t value = local_var:bp_trk_m } }
+			if = {
+				limit = { OR = { local_var:bp_trk_m = 1 local_var:bp_trk_m = 6 local_var:bp_trk_m = 12 } }
+				set_global_variable = { name = bp_trk_mg value = local_var:bp_trk_m }
+				set_global_variable = { name = bp_trk_l0g value = local_var:bp_trk_l0 }
+				set_global_variable = { name = bp_trk_lv value = building_level }
+				set_global_variable = { name = bp_trk_emp value = building_employed_amount }
+				set_global_variable = { name = bp_trk_size value = building_employment_size_amount }
+				set_global_variable = { name = bp_trk_p value = building_profit }
+				set_global_variable = { name = bp_trk_pot value = building_potential_profit }
+				set_global_variable = { name = bp_trk_tax value = local_var:bp_trk_tx }
+				debug_log = "BP|track|[GetDateString]|[THIS.GetBuilding.GetLocation.GetNameWithNoTooltip]|[THIS.GetBuilding.GetNameWithNoTooltip]|months=[GetGlobalVariable('bp_trk_mg').GetValue]|level=[GetGlobalVariable('bp_trk_lv').GetValue]|level_before=[GetGlobalVariable('bp_trk_l0g').GetValue]|employed=[GetGlobalVariable('bp_trk_emp').GetValue]|size=[GetGlobalVariable('bp_trk_size').GetValue]|profit=[GetGlobalVariable('bp_trk_p').GetValue]|potential=[GetGlobalVariable('bp_trk_pot').GetValue]|tax_base=[GetGlobalVariable('bp_trk_tax').GetValue]"
+				remove_global_variable = bp_trk_mg
+				remove_global_variable = bp_trk_l0g
+				remove_global_variable = bp_trk_lv
+				remove_global_variable = bp_trk_emp
+				remove_global_variable = bp_trk_size
+				remove_global_variable = bp_trk_p
+				remove_global_variable = bp_trk_pot
+				remove_global_variable = bp_trk_tax
+			}
+			if = {
+				limit = { local_var:bp_trk_m >= 12 }
+				scope:bp_trk_loc = {
+					remove_from_variable_map = { name = bp_trk_m key = scope:bp_trk_t }
+					remove_from_variable_map = { name = bp_trk_l0 key = scope:bp_trk_t }
+				}
+			}
+		}
+	}
+}
+
+# #70 test aid (bp_debug_state only): every trade of the country whose merchant is in the capital's market, made by
+# the game's automation, the player or the MOD: goods, the two markets, capacity, goods moved and profit. Shows what
+# the game does with the capacity the MOD would take over (T107: the game used 99.9 of it and earned about 20 more
+# trade income a month).
+bp_debug_trade_seen = {
+	if = {
+		limit = { exists = capital }
+		capital = { market = { save_scope_as = bp_ts_m } }
+		every_trade = {
+			limit = { capacity_market = { this = scope:bp_ts_m } }
+			traded_goods = { save_scope_as = bp_ts_g }
+			from_market = { location = { save_scope_as = bp_ts_fl } }
+			to_market = { location = { save_scope_as = bp_ts_tl } }
+			set_global_variable = { name = bp_ts_g value = scope:bp_ts_g }
+			set_global_variable = { name = bp_ts_f value = scope:bp_ts_fl }
+			set_global_variable = { name = bp_ts_t value = scope:bp_ts_tl }
+			set_global_variable = { name = bp_ts_c value = trade_capacity }
+			set_global_variable = { name = bp_ts_v value = trade_volume }
+			set_global_variable = { name = bp_ts_p value = trade_profit }
+			debug_log = "BP|trade_seen|[GetDateString]|[GetGlobalVariable('bp_ts_g').GetGoods.GetKey]|from=[GetGlobalVariable('bp_ts_f').GetLocation.GetMarket.GetNameWithNoTooltip]|to=[GetGlobalVariable('bp_ts_t').GetLocation.GetMarket.GetNameWithNoTooltip]|cap=[GetGlobalVariable('bp_ts_c').GetValue]|vol=[GetGlobalVariable('bp_ts_v').GetValue]|profit=[GetGlobalVariable('bp_ts_p').GetValue]"
+		}
+		remove_global_variable = bp_ts_g
+		remove_global_variable = bp_ts_f
+		remove_global_variable = bp_ts_t
+		remove_global_variable = bp_ts_c
+		remove_global_variable = bp_ts_v
+		remove_global_variable = bp_ts_p
+	}
+}

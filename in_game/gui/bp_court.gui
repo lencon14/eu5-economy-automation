@@ -1,0 +1,34 @@
+﻿# Court Automation, the sister MOD (docs/court-plan.md): is it in the game? That MOD sets the GUI variable cau_ui_here when a
+# game is entered; this one sets bp_ui_here (bp_ui_window.gui). The country keeps what was seen in bp_court_here, for the scripts.
+# Each widget is there only while the two differ, so a loaded save, another country or a wrong answer puts itself right.
+# Both are roots and hold their whole condition: a part inside a part that comes up does not start its _show (GG-111).
+
+widget = {
+	name = "bp_court_seen"
+	position = { -10000 0 }
+	size = { 0 0 }
+	alwaystransparent = yes
+	filter_mouse = none
+	visible = "[And3(GetPlayer.IsValid, GetVariableSystem.Exists('cau_ui_here'), Not(GetPlayer.MakeScope.Var('bp_court_here').IsSet))]"
+	state = {
+		name = _show
+		duration = 0.05
+		on_finish = "[GetScriptedGui('bp_court_note').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_here', MakeScopeBool(GetVariableSystem.Exists('cau_ui_here'))).End)]"
+	}
+}
+
+# A save from a game with that MOD. Waits a second: which of the two MODs is ready first is not known, and the question is asked
+# again at the end of it.
+widget = {
+	name = "bp_court_gone"
+	position = { -10000 0 }
+	size = { 0 0 }
+	alwaystransparent = yes
+	filter_mouse = none
+	visible = "[And3(GetPlayer.IsValid, Not(GetVariableSystem.Exists('cau_ui_here')), GetPlayer.MakeScope.Var('bp_court_here').IsSet)]"
+	state = {
+		name = _show
+		duration = 1
+		on_finish = "[GetScriptedGui('bp_court_note').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_here', MakeScopeBool(GetVariableSystem.Exists('cau_ui_here'))).End)]"
+	}
+}

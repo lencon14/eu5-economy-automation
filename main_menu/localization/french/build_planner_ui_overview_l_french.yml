@@ -1,0 +1,28 @@
+﻿l_french:
+ # The new settings window (#364), the page "Overview". The names of the features and the long explanations are in
+ # build_planner_ui_l_*.yml and build_planner_l_*.yml.
+
+ # Construction now: debt
+ BP_UI_OV_NOW: "Construction en ce moment"
+ BP_UI_OV_NOW_OK: "Aucun chantier n'est retenu par la dette."
+ BP_UI_OV_HEAVY: "La dette est lourde : aucun nouveau chantier n'est lancé."
+ BP_UI_OV_L_AGAIN: "#color_yellow Retour à la normale :#!"
+ BP_UI_OV_L_RESTART: "#color_yellow Reprise des chantiers :#!"
+ BP_UI_OV_HEAVY_WHEN: "$BP_UI_OV_L_RESTART$ quand le solde est excédentaire et que la dette ne dépasse pas [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] mois de l'excédent."
+ BP_UI_OV_LIGHT: "Dette en cours : son montant reste dans la Trésorerie, et seuls les bâtiments rentables amortis en [GetPlayer.MakeScope.Var('bp_horizon').GetValue|0] mois sont lancés."
+ BP_UI_OV_LIGHT_WHEN: "$BP_UI_OV_L_AGAIN$ quand la dette est remboursée. En déficit, ou si la dette dépasse [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] mois de l'excédent, aucun nouveau chantier n'est lancé."
+ BP_UI_OV_NUMBERS: "Dette au dernier examen : [GetPlayer.MakeScope.Var('bp_debt_total').GetValue|0] Ducats. Solde du mois précédent : [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_balance')|0] Ducats ([GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] mois de son excédent : [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_debt_limit')|0])."
+ BP_UI_OV_NUMBERS_TT: "L'argent emprunté à l'étranger et auprès des ordres. Tant que le mod gère le crédit (« $BP_UI_CREDIT$ »), ses obligations d'État ne sont pas comptées ici : leur montant est gardé à part dans la Trésorerie."
+ BP_UI_OV_LAST_REVIEW: "C'est l'état du dernier examen. Le prochain examen le vérifiera."
+ BP_UI_OV_LINK_DEBT: "$BP_DEBT$ : $BP_RESP_OFF$ ($BP_UI_PG_BALANCE$)"
+
+ # Templates and slots
+ BP_UI_OV_TPL_HINT: "Le degré de prudence avec l'argent. Un modèle remplit neuf valeurs ; chacune peut être modifiée ensuite."
+ BP_UI_OV_TPL_CUSTOM_TT: "L'une des neuf valeurs du modèle a été modifiée sur la page « $BP_UI_PG_BALANCE$ » ou « $BP_UI_PG_BUILDINGS$ ». Choisissez un modèle pour revenir à ses valeurs."
+ BP_UI_OV_CUSTOM: "Personnalisé"
+
+ # The state of every feature
+ BP_UI_OV_STATE: "État actuel"
+ BP_UI_OV_STATE_TT: "Cliquez sur une ligne pour ouvrir sa page."
+ BP_UI_OV_MONTH: "Ce mois-ci"
+ BP_UI_OV_DEBT_NOTE: "Le travail hors construction, comme le choix des techniques de production, continue."

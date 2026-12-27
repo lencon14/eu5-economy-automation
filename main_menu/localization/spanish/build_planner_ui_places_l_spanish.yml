@@ -1,0 +1,54 @@
+﻿l_spanish:
+ # The page "Places" of the new settings window (#364). Words the two older files have are used from there.
+
+ # Groups and short values
+ BP_UI_PL_G_GROW: "Desarrollo"
+ BP_UI_PL_G_OFF: "Excluidas (de todas las funciones)"
+ BP_UI_PL_UNSET: "Ninguna elegida"
+ BP_UI_PL_N_PLACES: "[GetDataModelSize(GetPlayer.MakeScope.GetList('bp_api_grow_locs'))] elegida(s)"
+ BP_UI_PL_COND_NONE: "Sin condiciones"
+ BP_UI_PL_COND_NEXT: "Desde el mes siguiente"
+ BP_UI_PL_COND_N: "$BP_GC_COUNT$ [GetPlayer.MakeScope.Var('bp_grow_cond_n').GetValue|0]"
+
+ # The explanations
+ BP_UI_PL_L_PICK: "#color_yellow Cómo elegir:#!"
+ BP_UI_PL_FOCUS_DESC: "$BP_UI_L_DOES$ La ubicación elegida se desarrolla antes que las demás: asciende primero a pueblo y ciudad, recibe embarcadero y canal, y va delante en los edificios nuevos. Pensado para una futura capital o centro mercantil.\n$BP_UI_PL_L_PICK$ Elige en el mapa una de tus ubicaciones que no sea la capital.\n$BP_L_NOTE$ Mover la capital sigue siendo decisión tuya. El resto del país crece algo más despacio los primeros años. Al ascender a pueblo se pierden los edificios que solo puede tener un asentamiento rural."
+ BP_UI_PL_GROW_DESC: "$BP_UI_L_DOES$ Desde el mes siguiente, los edificios nuevos, el Alguacil y los edificios públicos reservan cada uno un hueco al mes para estas ubicaciones, que además van antes en el orden.\n$BP_UI_PL_L_PICK$ Elige en el mapa una de tus ubicaciones. Elígela de nuevo para quitarla.\n$BP_L_NOTE$ Un edificio debe seguir amortizándose en el mismo plazo. Se omiten las ubicaciones en el frente y las excluidas. El mod nunca las elige por su cuenta."
+ BP_UI_PL_COND_DESC: "$BP_UI_L_DOES$ Tus ubicaciones que cumplen todas las condiciones que fijes abajo también se desarrollan, junto con las que elegiste.\n$BP_L_WHEN$ Las condiciones se aplican al inicio de cada mes, así que las tierras tomadas después entran solas cuando las cumplen.\n$BP_L_NOTE$ Al principio todo está desactivado, y el mod nunca fija una condición. Se omiten las ubicaciones excluidas."
+ BP_UI_PL_OFF_DESC: "$BP_UI_L_DOES$ El mod no actúa en las ubicaciones elegidas.\n$BP_L_STOPS$ Construcción, ORR, carretera, mercado, pueblo, derechos urbanos, método de producción, cierre y trabajo del gabinete allí.\n$BP_UI_PL_L_PICK$ Elige en el mapa una de tus ubicaciones. Elígela de nuevo para devolvérsela al mod.\n$BP_L_NOTE$ En la próxima revisión mensual, el mod reabre los edificios que cerró allí y retira sus subvenciones. El trabajo del gabinete en una provincia o zona solo continúa mientras otras ubicaciones tuyas lo necesiten; un trabajo de duración fija sigue hasta el final. La asimilación, la conversión y el envío de población se detienen si una sola de esas ubicaciones está excluida."
+
+ # Buttons, links and values
+ BP_UI_PL_PICK: "Elegir en el mapa"
+ BP_UI_PL_MAP: "Ver en el mapa"
+ BP_UI_PL_MAP_TT: "Cierra esta ventana y muestra en el mapa las ubicaciones a desarrollar (modo de mapa)."
+ BP_UI_PL_CLEAR_TT: "Quita esta elección."
+ BP_UI_PL_CLEAR_ALL_TT: "Quita todas las ubicaciones de esta lista."
+ BP_UI_PL_MONTH: "Iniciado este mes en esas ubicaciones"
+ BP_UI_PL_MONTH_N: "[GetPlayer.MakeScope.Var('bp_grow_starts_m').GetValue|0] iniciadas, [GetPlayer.MakeScope.Var('bp_grow_paid_m').GetValue|0] Ducados"
+ BP_UI_PL_CTL_V: "[GetPlayer.MakeScope.Var('bp_api_grow_c_ctl').GetValue|0]%"
+ BP_UI_PL_MA_V: "[GetPlayer.MakeScope.Var('bp_api_grow_c_ma').GetValue|0]%"
+
+ # The line under each condition: the first sentence of its tooltip in build_planner_l_*.yml
+ BP_UI_PL_RANK_HINT: "Desarrolla solo Asentamientos rurales, o solo Pueblos y Ciudades."
+ BP_UI_PL_CTL_HINT: "Desarrolla solo ubicaciones cuyo Control está por debajo de este valor."
+ BP_UI_PL_MA_HINT: "Desarrolla solo ubicaciones con un Acceso mercantil inferior a este valor."
+ BP_UI_PL_POP_HINT: "Desarrolla solo ubicaciones con una población inferior a (o de al menos) estos miles. El botón cambia entre inferior y al menos."
+ BP_UI_PL_GEO_HINT: "Elige en el mapa una de tus ubicaciones: solo se desarrollan las ubicaciones de la misma Provincia, Zona, Región o Mercado (los botones cambian cuál). Elígela de nuevo o pulsa «$BP_UI_REMOVE$» para retirar la condición."
+
+ # The lists on the right
+ BP_UI_PL_T_GROW_TT: "Las ubicaciones que elegiste, con lo iniciado allí este mes y hasta dónde llegaron sus candidatos de construcción."
+ BP_UI_PL_T_OFF_TT: "Las ubicaciones excluidas. El mod no actúa en ellas."
+ BP_UI_PL_COL_PLACE: "$game_concept_location$"
+ BP_UI_PL_COL_MONTH: "Este mes"
+ BP_UI_PL_PAID: "[Location.MakeScope.Var('bp_gl_n').GetValue|0] iniciadas, [Location.MakeScope.Var('bp_gl_paid').GetValue|0] Ducados"
+ BP_UI_PL_PAID_NONE: "Nada iniciado"
+ BP_UI_PL_WHY_0: "$BP_GL_WHY$ $BP_GL_NOCAND$"
+ BP_UI_PL_WHY_1: "$BP_GL_WHY$ $BP_WHY_1$"
+ BP_UI_PL_WHY_2: "$BP_GL_WHY$ $BP_WHY_2$"
+ BP_UI_PL_WHY_3: "$BP_GL_WHY$ $BP_WHY_3$"
+ BP_UI_PL_WHY_4: "$BP_GL_WHY$ $BP_WHY_4$"
+ BP_UI_PL_WHY_5: "$BP_GL_WHY$ $BP_WHY_5$"
+ BP_UI_PL_WHY_6: "$BP_GL_WHY$ $BP_WHY_6$"
+ BP_UI_PL_WHY_7: "$BP_GL_WHY$ $BP_WHY_7$"
+ BP_UI_PL_WHY_8: "$BP_GL_WHY$ $BP_WHY_8$"
+ BP_UI_PL_WHY_9: "$BP_GL_WHY$ $BP_WHY_9$"

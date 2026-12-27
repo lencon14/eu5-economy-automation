@@ -1,0 +1,351 @@
+﻿# Urban-right recommendations and optional industrial grants. Quarterly
+# observations, separate from construction/PM rounds. Never revoke or upgrade.
+# All mutable records live at the location. Buildings cannot store variables.
+# Eight slots exceed the observed 1–2; any unsupported extra slot leaves
+# the building incomplete and that location cannot win.
+bp_tr_clear_site_maps = {
+	clear_variable_map = bp_tr_upgrade_can
+	clear_variable_map = bp_tr_seen_count
+	clear_variable_map = bp_tr_done_b
+	clear_variable_map = bp_tr_seen_0
+	clear_variable_map = bp_tr_good_0
+	clear_variable_map = bp_tr_ref_0
+	clear_variable_map = bp_tr_refadj_0
+	clear_variable_map = bp_tr_mktadj_0
+	clear_variable_map = bp_tr_seen_1
+	clear_variable_map = bp_tr_good_1
+	clear_variable_map = bp_tr_ref_1
+	clear_variable_map = bp_tr_refadj_1
+	clear_variable_map = bp_tr_mktadj_1
+	clear_variable_map = bp_tr_seen_2
+	clear_variable_map = bp_tr_good_2
+	clear_variable_map = bp_tr_ref_2
+	clear_variable_map = bp_tr_refadj_2
+	clear_variable_map = bp_tr_mktadj_2
+	clear_variable_map = bp_tr_seen_3
+	clear_variable_map = bp_tr_good_3
+	clear_variable_map = bp_tr_ref_3
+	clear_variable_map = bp_tr_refadj_3
+	clear_variable_map = bp_tr_mktadj_3
+	clear_variable_map = bp_tr_seen_4
+	clear_variable_map = bp_tr_good_4
+	clear_variable_map = bp_tr_ref_4
+	clear_variable_map = bp_tr_refadj_4
+	clear_variable_map = bp_tr_mktadj_4
+	clear_variable_map = bp_tr_seen_5
+	clear_variable_map = bp_tr_good_5
+	clear_variable_map = bp_tr_ref_5
+	clear_variable_map = bp_tr_refadj_5
+	clear_variable_map = bp_tr_mktadj_5
+	clear_variable_map = bp_tr_seen_6
+	clear_variable_map = bp_tr_good_6
+	clear_variable_map = bp_tr_ref_6
+	clear_variable_map = bp_tr_refadj_6
+	clear_variable_map = bp_tr_mktadj_6
+	clear_variable_map = bp_tr_seen_7
+	clear_variable_map = bp_tr_good_7
+	clear_variable_map = bp_tr_ref_7
+	clear_variable_map = bp_tr_refadj_7
+	clear_variable_map = bp_tr_mktadj_7
+}
+bp_tr_clear = {
+	if = { limit = { has_variable_list = bp_tr_buildings } clear_variable_list = bp_tr_buildings }
+	if = {
+		limit = { has_variable_list = bp_tr_sites }
+		every_in_list = {
+			variable = bp_tr_sites
+			bp_tr_clear_site_maps = yes
+			clear_variable_list = bp_tr_site_buildings
+			if = { limit = { exists = var:bp_tr_site_ok } remove_variable = bp_tr_site_ok }
+			if = { limit = { exists = var:bp_tr_site_market } remove_variable = bp_tr_site_market }
+			if = { limit = { exists = var:bp_tr_site_n } remove_variable = bp_tr_site_n }
+			if = { limit = { exists = var:bp_tr_site_done_n } remove_variable = bp_tr_site_done_n }
+			if = { limit = { exists = var:bp_tr_bad_site } remove_variable = bp_tr_bad_site }
+			if = { limit = { exists = var:bp_tr_trade_total } remove_variable = bp_tr_trade_total }
+			if = { limit = { exists = var:bp_tr_trade_free } remove_variable = bp_tr_trade_free }
+			if = { limit = { exists = var:bp_tr_industry_safe } remove_variable = bp_tr_industry_safe }
+			if = { limit = { exists = var:bp_tr_upgrade_safe } remove_variable = bp_tr_upgrade_safe }
+		}
+		clear_variable_list = bp_tr_sites
+	}
+}
+
+# Root: country. Read only, even when an automatic scan is requested.
+bp_tr_stage = {
+	bp_tr_clear = yes
+	set_variable = { name = bp_tr_count value = 0 }
+	set_variable = { name = bp_tr_finished value = 0 }
+	set_variable = { name = bp_tr_nsites value = 0 }
+	set_variable = { name = bp_tr_attempts value = 0 }
+	if = { limit = { exists = var:bp_tr_pending } remove_variable = bp_tr_pending }
+	if = { limit = { exists = var:bp_tr_commit_pending } remove_variable = bp_tr_commit_pending }
+	if = { limit = { exists = var:bp_tr_best_site } remove_variable = bp_tr_best_site }
+	if = { limit = { exists = var:bp_tr_best_type } remove_variable = bp_tr_best_type }
+	clear_variable_list = bp_tr_commit_sites
+	clear_variable_list = bp_tr_recommend_sites
+	set_variable = { name = bp_tr_best_score value = 0 }
+	set_variable = { name = bp_tr_best_family value = 0 }
+	bp_tr_family_reset = yes
+	bp_tr_upgrade_reset = yes
+	every_owned_location = {
+		limit = {
+			NOT = { location_rank = location_rank:rural_settlement }
+			NOT = { bp_loc_off = yes }
+			is_core_of = root
+			local_control >= 0.5
+			market_access >= 0.5
+			OR = {
+				has_max_town_rights = no
+				AND = { root = { NOT = { exists = var:bp_tr_auto_scan } } bp_tr_has_reviewed_upgrade = yes }
+			}
+			exists = market
+			OR = {
+				root = { OR = { NOT = { exists = var:bp_tr_auto_scan } exists = var:bp_api_tr_market_enabled } }
+				AND = {
+					NOT = { any_buildings_in_location = { is_opened = yes NOT = { owner ?= root } } }
+					any_buildings_in_location = { owner ?= root is_opened = yes }
+				}
+			}
+		}
+		save_scope_as = bp_tr_stage_site
+		market = { save_scope_as = bp_tr_stage_market }
+		set_variable = { name = bp_tr_site_market value = scope:bp_tr_stage_market }
+		clear_variable_list = bp_tr_site_buildings
+		set_variable = { name = bp_tr_site_ok value = 0 }
+		set_variable = { name = bp_tr_site_n value = 0 }
+		set_variable = { name = bp_tr_site_done_n value = 0 }
+		set_variable = { name = bp_tr_bad_site value = 0 }
+		bp_tr_clear_site_maps = yes
+		root = {
+			add_to_variable_list = { name = bp_tr_sites target = scope:bp_tr_stage_site }
+			change_variable = { name = bp_tr_nsites add = 1 }
+		}
+		set_variable = { name = bp_tr_industry_safe value = 0 }
+		set_variable = { name = bp_tr_upgrade_safe value = 0 }
+		if = {
+			limit = {
+				NOT = { any_buildings_in_location = { is_opened = yes NOT = { owner ?= root } } }
+				any_buildings_in_location = { owner ?= root is_opened = yes }
+			}
+			set_variable = { name = bp_tr_industry_safe value = 1 }
+		}
+		# Manual upgrade advice can account for foreign/estate production;
+		# never relax the automatic grant guard or act on these buildings.
+		if = {
+			limit = { root = { NOT = { exists = var:bp_tr_auto_scan } } bp_tr_has_reviewed_upgrade = yes any_buildings_in_location = { is_opened = yes } }
+			set_variable = { name = bp_tr_upgrade_safe value = 1 }
+		}
+		if = {
+			limit = { OR = { var:bp_tr_industry_safe = 1 var:bp_tr_upgrade_safe = 1 } }
+			every_buildings_in_location = {
+				limit = { is_opened = yes OR = { owner ?= root scope:bp_tr_stage_site = { var:bp_tr_upgrade_safe = 1 } } }
+				save_scope_as = bp_tr_stage_b
+				scope:bp_tr_stage_site = {
+					add_to_variable_list = { name = bp_tr_site_buildings target = scope:bp_tr_stage_b }
+					add_to_variable_map = { name = bp_tr_seen_count key = scope:bp_tr_stage_b value = 0 }
+					change_variable = { name = bp_tr_site_n add = 1 }
+				}
+				root = {
+					add_to_variable_list = { name = bp_tr_buildings target = scope:bp_tr_stage_b }
+					change_variable = { name = bp_tr_count add = 1 }
+				}
+			}
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_tr_sites }
+		set_variable = { name = bp_tr_pending value = 1 days = 60 }
+		bp_ack_start_tr = yes
+		if = {
+			limit = { NOT = { exists = var:bp_tr_wd_on } }
+			set_variable = { name = bp_tr_wd_on value = 1 }
+			trigger_event_silently = { id = bp_ack.3 days = 15 }
+		}
+	}
+	else = { bp_tr_finish = yes }
+	if = { limit = { exists = var:bp_debug_town } debug_log = "BP|tr_stage|[GetDateString]|sites=[THIS.Var('bp_tr_nsites').GetValue]|buildings=[THIS.Var('bp_tr_count').GetValue]" }
+}
+
+# Root: location, saved target and candidate type. The generated family
+# supplies bonus, penalty and specialization floor; preserve different PMs
+# within each building for the non-target margin check.
+bp_tr_score_industry = {
+	set_local_variable = { name = bp_tr_total value = 0 }
+	set_local_variable = { name = bp_tr_target value = 0 }
+	set_local_variable = { name = bp_tr_delta value = 0 }
+	set_local_variable = { name = bp_tr_market_delta value = 0 }
+	set_local_variable = { name = bp_tr_risk value = 0 }
+	every_in_list = {
+		variable = bp_tr_site_buildings
+		save_scope_as = bp_tr_score_b
+		set_local_variable = { name = bp_tr_b_delta value = 0 }
+		set_local_variable = { name = bp_tr_b_market_delta value = 0 }
+		scope:target = {
+			bp_tr_score_slot_0 = yes
+			bp_tr_score_slot_1 = yes
+			bp_tr_score_slot_2 = yes
+			bp_tr_score_slot_3 = yes
+			bp_tr_score_slot_4 = yes
+			bp_tr_score_slot_5 = yes
+			bp_tr_score_slot_6 = yes
+			bp_tr_score_slot_7 = yes
+		}
+		change_local_variable = { name = bp_tr_delta add = local_var:bp_tr_b_delta }
+		change_local_variable = { name = bp_tr_market_delta add = local_var:bp_tr_b_market_delta }
+		if = {
+			limit = { local_var:bp_tr_b_market_delta < 0 building_profit >= 0 }
+			set_local_variable = { name = bp_tr_after_profit value = { value = building_profit add = local_var:bp_tr_b_market_delta } }
+			if = { limit = { local_var:bp_tr_after_profit < 0 } set_local_variable = { name = bp_tr_risk value = 1 } }
+		}
+	}
+	if = {
+		limit = { local_var:bp_tr_total > 0 local_var:bp_tr_target >= 5 local_var:bp_tr_delta >= 0.25 local_var:bp_tr_market_delta > 0 local_var:bp_tr_risk = 0 }
+		set_local_variable = { name = bp_tr_share value = { value = local_var:bp_tr_target divide = local_var:bp_tr_total } }
+		if = {
+			limit = { local_var:bp_tr_share >= local_var:bp_tr_share_floor }
+			set_local_variable = { name = bp_tr_score value = { value = local_var:bp_tr_delta multiply = local_control multiply = market_access } }
+			scope:bp_country = {
+				if = {
+					limit = { local_var:bp_tr_upgrade_mode = 1 }
+					if = {
+						limit = { local_var:bp_tr_score > var:bp_tr_upgrade_ind_best_score }
+						set_variable = { name = bp_tr_upgrade_ind_best_site value = scope:target }
+						set_variable = { name = bp_tr_upgrade_ind_best_type value = scope:bp_tr_type }
+						set_variable = { name = bp_tr_upgrade_ind_best_old value = scope:bp_tr_old_type }
+						set_variable = { name = bp_tr_upgrade_ind_best_score value = local_var:bp_tr_score }
+					}
+				}
+				else = {
+					if = {
+						limit = { local_var:bp_tr_score > var:bp_tr_best_score }
+						set_variable = { name = bp_tr_best_site value = scope:target }
+						set_variable = { name = bp_tr_best_type value = scope:bp_tr_type }
+						set_variable = { name = bp_tr_best_score value = local_var:bp_tr_score }
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { scope:bp_country = { exists = var:bp_debug_town } }
+		set_variable = { name = bp_tr_log_type value = scope:bp_tr_type }
+		set_variable = { name = bp_tr_log_total value = local_var:bp_tr_total }
+		set_variable = { name = bp_tr_log_target value = local_var:bp_tr_target }
+		set_variable = { name = bp_tr_log_delta value = local_var:bp_tr_delta }
+		set_variable = { name = bp_tr_log_market value = local_var:bp_tr_market_delta }
+		set_variable = { name = bp_tr_log_risk value = local_var:bp_tr_risk }
+		set_variable = { name = bp_tr_log_upgrade value = local_var:bp_tr_upgrade_mode }
+		debug_log = "BP|tr_rank|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_tr_log_type').GetTownRightsType.GetNameWithNoTooltip]|gross=[THIS.Var('bp_tr_log_total').GetValue]|target=[THIS.Var('bp_tr_log_target').GetValue]|delta=[THIS.Var('bp_tr_log_delta').GetValue]|market=[THIS.Var('bp_tr_log_market').GetValue]|risk=[THIS.Var('bp_tr_log_risk').GetValue]|upgrade=[THIS.Var('bp_tr_log_upgrade').GetValue]"
+		remove_variable = bp_tr_log_type
+		remove_variable = bp_tr_log_total
+		remove_variable = bp_tr_log_target
+		remove_variable = bp_tr_log_delta
+		remove_variable = bp_tr_log_market
+		remove_variable = bp_tr_log_risk
+		remove_variable = bp_tr_log_upgrade
+	}
+}
+
+# Root country. An incomplete site does not win. Consecutive scans confirm
+# the same candidate before a single grant can be considered.
+bp_tr_finish = {
+	save_scope_as = bp_country
+	set_local_variable = { name = bp_tr_upgrade_mode value = 0 }
+	if = { limit = { exists = var:bp_tr_pending } remove_variable = bp_tr_pending }
+	if = {
+		limit = { has_variable_list = bp_tr_sites }
+		if = {
+			limit = { exists = var:bp_debug_town }
+			every_in_list = {
+				variable = bp_tr_sites
+				debug_log = "BP|tr_site_read|[GetDateString]|[THIS.GetLocation.GetKey]|ok=[THIS.Var('bp_tr_site_ok').GetValue]|bad=[THIS.Var('bp_tr_bad_site').GetValue]|done=[THIS.Var('bp_tr_site_done_n').GetValue]|listed=[THIS.Var('bp_tr_site_n').GetValue]"
+			}
+		}
+		every_in_list = {
+			variable = bp_tr_sites
+			limit = {
+				var:bp_tr_site_ok = 1
+				NOT = { bp_loc_off = yes }
+				owner ?= root
+				is_core_of = root
+				local_control >= 0.5
+				market_access >= 0.5
+				has_max_town_rights = no
+				market = var:bp_tr_site_market
+			}
+			save_scope_as = target
+			if = {
+				limit = { var:bp_tr_industry_safe = 1 var:bp_tr_bad_site = 0 var:bp_tr_site_done_n = var:bp_tr_site_n has_variable_list = bp_tr_site_buildings }
+				bp_tr_count_industry_rights = yes
+				if = { limit = { local_var:bp_tr_existing < 2 } bp_tr_industry_evaluate = yes }
+			}
+			bp_tr_family_evaluate = yes
+		}
+	}
+	# Native CanUpgrade read is separate from free-slot grant eligibility.
+	if = {
+		limit = { NOT = { exists = var:bp_tr_auto_scan } has_variable_list = bp_tr_sites }
+		every_in_list = {
+			variable = bp_tr_sites
+			limit = {
+				owner ?= root is_core_of = root local_control >= 0.5 market_access >= 0.5
+				market = var:bp_tr_site_market
+				has_variable_map = bp_tr_upgrade_can
+			}
+			save_scope_as = target
+			bp_tr_upgrade_evaluate = yes
+		}
+		bp_tr_upgrade_recommendations = yes
+	}
+	if = {
+		limit = { exists = var:bp_tr_best_site exists = var:bp_tr_best_type }
+		add_to_variable_list = { name = bp_tr_recommend_sites target = var:bp_tr_best_site }
+		set_variable = { name = bp_tr_industry_recommend_type value = var:bp_tr_best_type }
+	}
+	bp_tr_family_recommendations = yes
+	if = {
+		limit = {
+			exists = var:bp_api_tr_market_enabled
+			exists = var:bp_tr_market_best_site
+			exists = var:bp_tr_market_best_type
+			OR = { NOT = { exists = var:bp_tr_best_site } AND = { exists = var:bp_tr_last_family var:bp_tr_last_family = 0 } }
+		}
+		set_variable = { name = bp_tr_best_site value = var:bp_tr_market_best_site }
+		set_variable = { name = bp_tr_best_type value = var:bp_tr_market_best_type }
+		set_variable = { name = bp_tr_best_score value = var:bp_tr_market_best_score }
+		set_variable = { name = bp_tr_best_family value = 1 }
+	}
+	if = {
+		limit = { exists = var:bp_tr_best_site exists = var:bp_tr_best_type }
+		if = {
+			limit = { exists = var:bp_tr_auto_scan exists = var:bp_api_tr_enabled bp_api_is_active = yes }
+			if = {
+				limit = {
+					exists = var:bp_tr_prev_site exists = var:bp_tr_prev_type exists = var:bp_tr_streak
+					var:bp_tr_prev_site = { this = root.var:bp_tr_best_site }
+					var:bp_tr_prev_type = { this = root.var:bp_tr_best_type }
+				}
+				change_variable = { name = bp_tr_streak add = 1 }
+			}
+			else = {
+				set_variable = { name = bp_tr_prev_site value = var:bp_tr_best_site }
+				set_variable = { name = bp_tr_prev_type value = var:bp_tr_best_type }
+				set_variable = { name = bp_tr_streak value = 1 }
+			}
+			if = { limit = { var:bp_tr_streak >= 2 bp_tr_can_spend = yes } set_variable = { name = bp_tr_commit_pending value = 1 days = 30 } add_to_variable_list = { name = bp_tr_commit_sites target = var:bp_tr_best_site } }
+		}
+		if = { limit = { exists = var:bp_debug_town } debug_log = "BP|tr_best|[GetDateString]|[THIS.Var('bp_tr_best_site').GetLocation.GetKey]|[THIS.Var('bp_tr_best_type').GetTownRightsType.GetNameWithNoTooltip]|score=[THIS.Var('bp_tr_best_score').GetValue]" }
+	}
+	else = { if = { limit = { exists = var:bp_tr_auto_scan } set_variable = { name = bp_tr_streak value = 0 } } }
+	if = { limit = { exists = var:bp_tr_auto_scan } remove_variable = bp_tr_auto_scan }
+	if = { limit = { exists = var:bp_debug_town } debug_log = "BP|tr_end|[GetDateString]|sites=[THIS.Var('bp_tr_nsites').GetValue]|buildings=[THIS.Var('bp_tr_count').GetValue]|complete=[THIS.Var('bp_tr_finished').GetValue]" }
+	bp_tr_clear = yes
+}
+
+# Stop spending immediately, also when the master switch is disabled.
+bp_tr_cancel_auto = {
+	if = { limit = { exists = var:bp_tr_commit_pending } remove_variable = bp_tr_commit_pending }
+	if = { limit = { exists = var:bp_tr_auto_scan } remove_variable = bp_tr_auto_scan }
+	clear_variable_list = bp_tr_commit_sites
+	set_variable = { name = bp_tr_streak value = 0 }
+}

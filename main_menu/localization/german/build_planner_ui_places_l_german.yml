@@ -1,0 +1,54 @@
+﻿l_german:
+ # The page "Places" of the new settings window (#364). Words the two older files have are used from there.
+
+ # Groups and short values
+ BP_UI_PL_G_GROW: "Ausbau"
+ BP_UI_PL_G_OFF: "Ausgenommen (von allen Funktionen)"
+ BP_UI_PL_UNSET: "Nicht gewählt"
+ BP_UI_PL_N_PLACES: "[GetDataModelSize(GetPlayer.MakeScope.GetList('bp_api_grow_locs'))] gewählt"
+ BP_UI_PL_COND_NONE: "Keine Bedingungen"
+ BP_UI_PL_COND_NEXT: "Ab nächstem Monat"
+ BP_UI_PL_COND_N: "$BP_GC_COUNT$ [GetPlayer.MakeScope.Var('bp_grow_cond_n').GetValue|0]"
+
+ # The explanations
+ BP_UI_PL_L_PICK: "#color_yellow Auswahl:#!"
+ BP_UI_PL_FOCUS_DESC: "$BP_UI_L_DOES$ Der gewählte Ort wächst vor den anderen: Er wird zuerst zur Stadt und Großstadt, erhält Kai und Kanal und kommt bei neuen Gebäuden zuerst. Gedacht für einen künftigen Hauptsitz oder ein Marktzentrum.\n$BP_UI_PL_L_PICK$ Wählt auf der Karte einen Eurer Orte, nicht den Hauptsitz.\n$BP_L_NOTE$ Die Verlegung des Hauptsitzes bleibt Eure Entscheidung. Der Rest des Landes wächst in den ersten Jahren etwas langsamer. Wird der Ort zur Stadt, verschwinden die Gebäude, die nur eine Landsiedlung haben kann."
+ BP_UI_PL_GROW_DESC: "$BP_UI_L_DOES$ Ab dem nächsten Monat halten neue Gebäude, der Büttel und öffentliche Gebäude jeweils einen Platz im Monat für diese Orte frei, und sie kommen in der Reihenfolge früher.\n$BP_UI_PL_L_PICK$ Wählt auf der Karte einen Eurer Orte. Wählt ihn erneut, um ihn zu entfernen.\n$BP_L_NOTE$ Ein Gebäude muss sich weiterhin in derselben Zeit bezahlt machen. Orte an der Front und ausgenommene Orte werden übersprungen. Der Mod wählt sie nie selbst."
+ BP_UI_PL_COND_DESC: "$BP_UI_L_DOES$ Eure Orte, die alle unten gesetzten Bedingungen erfüllen, werden zusammen mit den von Euch gewählten ebenfalls ausgebaut.\n$BP_L_WHEN$ Die Bedingungen werden zu Beginn jedes Monats angewendet; später eingenommenes Land kommt also von selbst hinzu, wenn es sie erfüllt.\n$BP_L_NOTE$ Anfangs ist alles aus, und der Mod setzt nie selbst eine Bedingung. Ausgenommene Orte werden übersprungen."
+ BP_UI_PL_OFF_DESC: "$BP_UI_L_DOES$ Der Mod hält sich aus den gewählten Orten heraus.\n$BP_L_STOPS$ Bau, RG, Straße, Markt, Stadt, Stadtrechte, Produktionsmethode, Schließung und Kabinettsarbeit dort.\n$BP_UI_PL_L_PICK$ Wählt auf der Karte einen Eurer Orte. Wählt ihn erneut, um ihn zurückzugeben.\n$BP_L_NOTE$ Bei der nächsten monatlichen Prüfung öffnet der Mod die dort von ihm geschlossenen Gebäude wieder und nimmt seine Subventionen zurück. Kabinettsarbeit an einer Provinz oder einem Gebiet läuft nur weiter, solange andere Eurer Orte dort sie brauchen; Arbeit mit fester Dauer läuft bis zum Ende. Angleichung, Bekehrung und das Fortschicken von Menschen enden, sobald dort auch nur ein Ort ausgenommen ist."
+
+ # Buttons, links and values
+ BP_UI_PL_PICK: "Auf Karte wählen"
+ BP_UI_PL_MAP: "Auf Karte zeigen"
+ BP_UI_PL_MAP_TT: "Schließt dieses Fenster und zeigt die Orte zum Ausbauen auf der Karte (Kartenmodus)."
+ BP_UI_PL_CLEAR_TT: "Hebt diese Auswahl auf."
+ BP_UI_PL_CLEAR_ALL_TT: "Nimmt alle Orte von dieser Liste."
+ BP_UI_PL_MONTH: "Diesen Monat an diesen Orten begonnen"
+ BP_UI_PL_MONTH_N: "[GetPlayer.MakeScope.Var('bp_grow_starts_m').GetValue|0] begonnen, [GetPlayer.MakeScope.Var('bp_grow_paid_m').GetValue|0] Geld"
+ BP_UI_PL_CTL_V: "[GetPlayer.MakeScope.Var('bp_api_grow_c_ctl').GetValue|0]%"
+ BP_UI_PL_MA_V: "[GetPlayer.MakeScope.Var('bp_api_grow_c_ma').GetValue|0]%"
+
+ # The line under each condition: the first sentence of its tooltip in build_planner_l_*.yml
+ BP_UI_PL_RANK_HINT: "Baut nur Landsiedlungen oder nur Städte und Großstädte aus."
+ BP_UI_PL_CTL_HINT: "Baut nur Orte aus, deren Kontrolle unter diesem Wert liegt."
+ BP_UI_PL_MA_HINT: "Baut nur Orte mit einem Marktzugriff unter diesem Wert aus."
+ BP_UI_PL_POP_HINT: "Baut nur Orte mit einer Bevölkerung unter (oder mindestens) so vielen Tausend aus. Der Knopf schaltet zwischen unter und mindestens um."
+ BP_UI_PL_GEO_HINT: "Wählt auf der Karte einen Eurer Orte: Nur Orte in derselben Provinz, demselben Gebiet, derselben Region oder demselben Markt (die Knöpfe schalten um) werden ausgebaut. Wählt ihn erneut oder drückt „$BP_UI_REMOVE$“, um die Bedingung zu entfernen."
+
+ # The lists on the right
+ BP_UI_PL_T_GROW_TT: "Die von Euch gewählten Orte, mit dem, was dort diesen Monat begonnen wurde, und wie weit ihre Baukandidaten gekommen sind."
+ BP_UI_PL_T_OFF_TT: "Die ausgenommenen Orte. Der Mod hält sich aus ihnen heraus."
+ BP_UI_PL_COL_PLACE: "$game_concept_location$"
+ BP_UI_PL_COL_MONTH: "Diesen Monat"
+ BP_UI_PL_PAID: "[Location.MakeScope.Var('bp_gl_n').GetValue|0] begonnen, [Location.MakeScope.Var('bp_gl_paid').GetValue|0] Geld"
+ BP_UI_PL_PAID_NONE: "Nichts begonnen"
+ BP_UI_PL_WHY_0: "$BP_GL_WHY$ $BP_GL_NOCAND$"
+ BP_UI_PL_WHY_1: "$BP_GL_WHY$ $BP_WHY_1$"
+ BP_UI_PL_WHY_2: "$BP_GL_WHY$ $BP_WHY_2$"
+ BP_UI_PL_WHY_3: "$BP_GL_WHY$ $BP_WHY_3$"
+ BP_UI_PL_WHY_4: "$BP_GL_WHY$ $BP_WHY_4$"
+ BP_UI_PL_WHY_5: "$BP_GL_WHY$ $BP_WHY_5$"
+ BP_UI_PL_WHY_6: "$BP_GL_WHY$ $BP_WHY_6$"
+ BP_UI_PL_WHY_7: "$BP_GL_WHY$ $BP_WHY_7$"
+ BP_UI_PL_WHY_8: "$BP_GL_WHY$ $BP_WHY_8$"
+ BP_UI_PL_WHY_9: "$BP_GL_WHY$ $BP_WHY_9$"

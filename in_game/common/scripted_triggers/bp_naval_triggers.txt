@@ -1,0 +1,591 @@
+﻿# Naval planning (#137). The saved country is used across location and fleet scopes.
+# Scope: port of the country. Upgrades and repairs go on in one that the player took out of the building plans (#359).
+bp_nv_own_port = {
+	owner ?= scope:bp_nv_c
+	controller ?= scope:bp_nv_c
+	is_port = yes
+	exists = sea_zone.province_definition
+}
+# Scope: port that may be built in.
+bp_nv_port_ok = {
+	bp_nv_own_port = yes
+	NOT = { bp_loc_off = yes }
+}
+
+# Scope: sea zone. No orders into ice, inland lakes, unknown seas or seas beyond range.
+bp_nv_water_ok = {
+	is_land = no
+	is_frozen = no
+	exists = province_definition
+	area ?= { is_area_coastal_sea = yes }
+	within_naval_range_of = scope:bp_nv_c
+	save_temporary_scope_as = bp_nv_check_zone
+	scope:bp_nv_c = { has_discovered = scope:bp_nv_check_zone }
+}
+
+# Scope: fleet. A whole fleet is indivisible for planning. Only the player can lend a fleet.
+bp_nv_fleet_available = {
+	is_navy = yes
+	owner ?= scope:bp_nv_c
+	is_moving = no
+	is_unit_locked = no
+	is_exiled = no
+	in_combat = no
+	is_carrying_troops = no
+	num_subunits > 0
+	# Damaged ships do not hold a fleet back. On a patrol the game takes it to a port for repairs once its average is below
+	# 90% (FLEET_REPAIR_THRESHOLD); without one it can lie for years in a port that cannot repair it (T344, #278).
+	# Levies and mercenaries that join an entrusted fleet sail with it (#344).
+	OR = { bp_nv_fleet_lent = yes NOT = { any_sub_unit = { OR = { is_levy = yes is_mercenary = yes } } } }
+}
+bp_nv_transport_free = {
+	NOT = { any_sub_unit = { unit_category = sub_unit_category:navy_transport } }
+}
+# Only the switch in the window of the MOD ends it (#344): a transport that joins the fleet does not.
+bp_nv_fleet_lent = {
+	exists = var:bp_nv_lent
+	owner ?= var:bp_nv_lent
+	# A new detachment cannot inherit the identity of its parent fleet.
+	exists = var:bp_nv_delegated_unit
+	this = var:bp_nv_delegated_unit
+}
+
+# Country. Require peace and respect the existing treasury reserve.
+bp_nv_peace = {
+	bp_api_is_active = yes
+	exists = var:bp_api_navy_enabled
+	at_war = no
+	NOT = { exists = var:bp_api_war_prep }
+}
+# Country. While a fleet is on duty or laid up the MOD pays the navy bp_nv_maint at least (bp_fin_record_naval_floor).
+bp_nv_pays_duty = {
+	bp_nv_peace = yes
+	exists = var:bp_api_fin_enabled exists = var:bp_fin_navy
+	NOT = { exists = var:bp_fin_mil_off }
+}
+# Country. The MOD builds the ships: both switches, in war too. The game's own ship building is off meanwhile.
+bp_nv_builds_ships = { exists = var:bp_api_navy_enabled exists = var:bp_nv_ships }
+bp_nv_can_pay = {
+	NOT = { exists = var:bp_cycle_pending }
+	bp_nv_pay_reserve = yes
+}
+bp_nv_pay_reserve = {
+	bp_nv_peace = yes
+	is_during_bankruptcy = no
+	exists = var:bp_reserve
+	OR = {
+		gold > var:bp_reserve
+		AND = { exists = var:bp_nv_refit_hold gold > { value = var:bp_reserve subtract = var:bp_nv_refit_hold } }
+	}
+	exists = var:bp_api_reserve_min
+	gold > var:bp_api_reserve_min
+	exists = var:bp_nv_sailors
+	sailors >= { value = max_sailors multiply = var:bp_nv_sailors }
+	NOT = { exists = var:bp_nv_reserve_dirty }
+}
+# Country. $PRICE$ for an upgrade is there above the reserve. What is set aside for just that is part of the reserve (#359).
+bp_nv_refit_gold = {
+	exists = var:bp_reserve
+	OR = {
+		gold >= { value = var:bp_reserve add = $PRICE$ }
+		AND = { exists = var:bp_nv_refit_hold gold >= { value = var:bp_reserve subtract = var:bp_nv_refit_hold add = $PRICE$ } }
+	}
+}
+# Country. An upgrade is under way that has not been paid: its price is set aside (bp_compute_reserve).
+bp_nv_refit_wanted = {
+	bp_nv_peace = yes
+	exists = var:bp_nv_upgrade
+	NOT = { exists = var:bp_nv_recovering }
+	OR = {
+		exists = var:bp_nv_refit_ship
+		AND = {
+			exists = var:bp_nv_patrol
+			NOT = { exists = var:bp_nv_upgrade_sent }
+			any_navy = { exists = var:bp_nv_refit_call }
+		}
+	}
+}
+
+# Scope: fleet. Recheck the exact ship and port on the UI request as well as in the monthly scan.
+bp_nv_refit_port = {
+	bp_nv_fleet_lent = yes
+	bp_nv_fleet_available = yes
+	# An upgraded ship starts from nothing: the port must repair it.
+	unit_location ?= { bp_nv_own_port = yes has_siege = no modifier:local_repair_speed > 0 }
+}
+bp_nv_idle_ready = {
+	bp_nv_fleet_lent = yes
+	bp_nv_fleet_available = yes
+	NOT = { exists = var:bp_nv_busy }
+	NOT = { exists = var:bp_nvp_owner }
+	NOT = { exists = var:bp_nv_dock }
+	# The upgraded ship waits for its split from the whole ones (bp_nvs_split_weak). Among damaged ones it can go: the game
+	# repairs a patrol in port first.
+	NAND = {
+		exists = scope:bp_nv_c.var:bp_nv_recovering
+		any_sub_unit = { this = scope:bp_nv_c.var:bp_nv_recovering }
+		NOT = { exists = var:bp_nv_f_mending }
+		# Only where that split will come: it must not lie in port for the one ship.
+		scope:bp_nv_c = { exists = var:bp_nv_weak var:bp_nv_weak > 0 }
+		bp_nvs_weak_worth = yes
+	}
+	NOT = { scope:bp_nv_c = { var:bp_nv_refit_fleet ?= prev } }
+	NOT = { scope:bp_nv_c = { var:bp_nvs_parent ?= prev } }
+	var:bp_nv_f_ready ?= 1
+	exists = var:bp_nv_f_size num_subunits = var:bp_nv_f_size
+}
+# Scope: fleet, while the seas are matched. It has no task and no proposal yet, and fits what is left to plan.
+bp_nv_match_free = {
+	bp_nv_idle_ready = yes
+	NOT = { exists = var:bp_nv_proposed }
+	exists = var:bp_nv_f_plan var:bp_nv_f_plan > 0
+	var:bp_nv_f_size <= { value = scope:bp_nv_c.var:bp_nv_cap subtract = scope:bp_nv_c.var:bp_nv_planned }
+}
+# Scope: fleet, while the seas are matched (bp_nv_match). Free, and in the first round not more than twice the rest of
+# the sea, so that a sea further down the plan gets it first. The first fleet of a sea goes whatever its size: a large
+# fleet was kept out of an empty sea and given to the small rest of a higher one (#271, both consultations).
+# One on its way to another sea is left to that sea; the second round takes it if that sea did not.
+bp_nv_match_fits = {
+	bp_nv_match_free = yes
+	OR = {
+		local_var:bp_nv_pass = 2
+		NOT = { exists = var:bp_nv_move_target }
+		var:bp_nv_move_target ?= scope:bp_nv_goal_sea
+	}
+	OR = {
+		local_var:bp_nv_pass = 2
+		scope:bp_nv_goal_sea = { NOT = { exists = var:bp_nv_choice } }
+		var:bp_nv_f_plan <= { value = local_var:bp_nv_missing multiply = 2 }
+	}
+}
+bp_nv_refit_spare = {
+	NOT = { exists = var:bp_nv_busy }
+	# Laid up for repairs, unless it was called in for the upgrade.
+	OR = { NOT = { exists = var:bp_nv_dock } exists = var:bp_nv_refit_call }
+	NOT = { exists = var:bp_nvp_owner }
+	NAND = { exists = scope:bp_nv_c.var:bp_nv_recovering any_sub_unit = { this = scope:bp_nv_c.var:bp_nv_recovering } }
+	NOT = { scope:bp_nv_c = { var:bp_nvs_parent ?= prev } }
+	var:bp_nv_f_ready ?= 1
+}
+# Ship, scope:bp_nv_c. The country can build its successor. The game answers only in a port of ours (can_upgrade_subunit is
+# always no at sea), so out there the generated list of designs has to do.
+bp_nv_refit_hull = {
+	is_levy = no is_mercenary = no
+	NOT = { unit_category = sub_unit_category:navy_transport }
+	OR = { can_upgrade_subunit = yes bp_nv_ship_outdated = yes }
+}
+# Country, on the local variables of bp_nv_ship_stats: the same limits as in bp_nv_refit_plan.
+bp_nv_refit_crew_ok = {
+	sailors >= { value = max_sailors multiply = var:bp_nv_sailors add = local_var:bp_nv_crew_delta }
+	OR = {
+		local_var:bp_nv_extra_drain <= 0
+		AND = {
+			NOT = { exists = var:bp_nv_unknown_drain }
+			exists = var:bp_nv_reserved_drain
+			local_var:bp_nv_extra_drain <= { value = var:bp_nv_supply multiply = var:bp_nv_crew_budget subtract = var:bp_nv_mod_drain subtract = var:bp_nv_reserved_drain }
+		}
+	}
+}
+# Ship, scope:bp_nv_c. The price of its class as last seen is there (or none is known yet), also above the least Ducats kept.
+bp_nv_refit_price_ok = {
+	OR = {
+		AND = { unit_category = sub_unit_category:navy_light_ship scope:bp_nv_c = { bp_nv_refit_price_fits = { V = bp_nv_refit_price_light } } }
+		AND = { unit_category = sub_unit_category:navy_galley scope:bp_nv_c = { bp_nv_refit_price_fits = { V = bp_nv_refit_price_galley } } }
+		AND = {
+			NOR = { unit_category = sub_unit_category:navy_light_ship unit_category = sub_unit_category:navy_galley }
+			scope:bp_nv_c = { bp_nv_refit_price_fits = { V = bp_nv_refit_price_heavy } }
+		}
+	}
+}
+bp_nv_refit_price_fits = {
+	OR = {
+		NOT = { exists = var:$V$ }
+		AND = { bp_nv_refit_gold = { PRICE = var:$V$ } gold >= { value = var:bp_api_reserve_min add = var:$V$ } }
+	}
+}
+# Country, scope:bp_nv_c, once bp_nv_refit_plan found no ship. A patrol may be called in for an upgrade (bp_nv_refit_call_next).
+bp_nv_refit_call_open = {
+	bp_nv_patrol_enabled = yes
+	NOT = { exists = var:bp_nv_refit_ship }
+	NOT = { any_navy = { exists = var:bp_nv_refit_call } }
+	# As in bp_nv_dock_open: nothing else is just giving orders to the fleets.
+	NOT = { exists = var:bp_nvp_scan } NOT = { exists = var:bp_nvi_open } NOT = { exists = var:bp_nvs_parent }
+	NOT = { exists = var:bp_nvp_cycle }
+	bp_nv_home_visit_due = no
+}
+# Fleet, scope:bp_nv_c. On a patrol of the MOD, with no other order on it.
+bp_nv_refit_callable = {
+	is_navy = yes
+	var:bp_nvp_owner ?= scope:bp_nv_c bp_nv_fleet_lent = yes
+	exists = var:bp_nv_post exists = var:bp_nvp_group
+	NOT = { exists = var:bp_nvp_recall }
+	NOT = { exists = var:bp_nvp_failed }
+	NOT = { exists = var:bp_nvp_next_post }
+	NOT = { exists = var:bp_nv_dock }
+	NOT = { exists = var:bp_nvs_go_on }
+	NOT = { exists = var:bp_nvs_go_kind }
+	NOT = { exists = var:bp_nv_f_mending }
+	NOT = { exists = var:bp_nv_refit_rest }
+	# No port took it the last time. That is asked again every month (bp_nv_home_month).
+	NOT = { exists = var:bp_nv_home_refused }
+	in_combat = no
+	is_unit_locked = no
+	is_carrying_troops = no
+	# From a port that does not fit nothing could take it to another one: "Repair ship" refuses a fleet in port.
+	OR = { unit_location ?= { is_land = no } bp_nv_refit_port = yes }
+	# The new hull starts at 1%, and takes years in a poor port. The rest must be able to go back without it: it is split
+	# off, or too small a part to keep a patrol in port (bp_nv_line), or other fleets hold the sea.
+	OR = {
+		AND = { num_subunits >= 2 scope:bp_nv_c = { exists = var:bp_nv_weak var:bp_nv_weak > 0 } }
+		# The average once one ship less counts, with a hundredth to spare: an earlier hull still at 1% counts too (#359).
+		AND = {
+			exists = var:bp_nv_f_average
+			var:bp_nv_f_average >= { value = num_subunits multiply = { value = bp_nv_line add = 0.01 } add = 1 divide = num_subunits }
+		}
+		bp_nvp_leaves_enough = yes
+	}
+}
+# Fleet, called in. An upgrade is still wanted. The money counts once it lies in port: a trip that has begun is cheap.
+bp_nv_refit_call_holds = {
+	exists = var:bp_nv_dock
+	bp_nv_fleet_lent = yes
+	is_carrying_troops = no
+	any_sub_unit = { bp_nv_refit_hull = yes }
+	scope:bp_nv_c = { exists = var:bp_nv_upgrade exists = var:bp_nv_patrol NOT = { exists = var:bp_nv_recovering } }
+	OR = { bp_nv_dock_lies = no scope:bp_nv_c = { bp_nv_pay_reserve = yes } }
+}
+# Fleet, called in. The way things are, no upgrade will come of it. How long it has been out there says nothing: the order may
+# not have gone out yet (T387).
+bp_nv_refit_call_vain = {
+	OR = {
+		# The game did not let it off its patrol.
+		exists = var:bp_nvp_failed
+		bp_nv_refit_call_shut = yes
+		bp_nv_refit_port_wrong = yes
+	}
+}
+# Fleet, called in. It lies at sea, and the game finds no port for it.
+bp_nv_refit_call_shut = { bp_nv_adrift = yes bp_nv_home_shut = yes }
+# Fleet. The game took it to a port that is not ours, or that repairs nothing.
+bp_nv_refit_port_wrong = { is_moving = no unit_location ?= { bp_nv_refit_port_unfit = yes } }
+# Location.
+bp_nv_refit_port_unfit = {
+	is_land = yes
+	OR = { bp_nv_own_port = no NOT = { modifier:local_repair_speed > 0 } }
+}
+# Fleet, called in, off its patrol and still at sea, whether it lies there or is on its way.
+bp_nv_refit_on_way = {
+	exists = var:bp_nv_refit_call
+	NOT = { exists = var:bp_nvp_owner }
+	unit_location ?= { is_land = no }
+}
+# Fleet with bp_nv_refit_rest. What spoke against an upgrade still does, as far as it can be seen from here.
+bp_nv_refit_rest_holds = {
+	OR = {
+		# From the same sea the game would take it to the same port.
+		AND = {
+			exists = var:bp_nv_refit_rest_port exists = var:bp_nv_refit_rest_sea
+			OR = { NOT = { exists = var:bp_nv_post } var:bp_nv_post = var:bp_nv_refit_rest_sea }
+			var:bp_nv_refit_rest_port = { bp_nv_refit_port_unfit = yes }
+		}
+		# In a port of ours the game saw nothing to upgrade.
+		AND = {
+			exists = var:bp_nv_refit_rest_none
+			NAND = { bp_nv_refit_port = yes any_sub_unit = { bp_nv_refit_hull = yes can_upgrade_subunit = yes } }
+		}
+		# The button for the upgrade said no. Only the screen can tell, and only in port: the year is waited for.
+		exists = var:bp_nv_refit_rest_said
+	}
+}
+# Country, scope:bp_nv_c. The fleet called in lies in port with a ship ready for the upgrade.
+bp_nv_refit_waits = {
+	any_navy = {
+		exists = var:bp_nv_refit_call
+		bp_nv_refit_port = yes bp_nv_refit_spare = yes
+		any_sub_unit = { bp_nv_refit_hull = yes can_upgrade_subunit = yes subunit_strength >= 0.99 }
+	}
+}
+# Country. The fleet and the ship chosen for an upgrade are still what they were.
+bp_nv_refit_alive = {
+	save_temporary_scope_as = bp_nv_c
+	exists = var:bp_nv_refit_ship
+	var:bp_nv_refit_fleet ?= {
+		bp_nv_refit_port = yes
+		NOT = { exists = var:bp_nvp_owner }
+		any_sub_unit = { this = scope:bp_nv_c.var:bp_nv_refit_ship }
+	}
+}
+# Country. A sample is open and its clock has asked the fleets since it was set (bp_nv_ask_duty_sample).
+bp_nv_sample_asked = {
+	exists = var:bp_nv_sample_duty
+	NOT = { exists = var:bp_nv_sample_new }
+}
+bp_nv_refit_valid = {
+	exists = var:bp_nv_crew_current
+	NOT = { exists = var:bp_nv_sample_duty }
+	save_temporary_scope_as = bp_nv_c
+	bp_nv_can_pay = yes
+	exists = var:bp_nv_upgrade
+	exists = var:bp_nv_refit_fleet
+	exists = var:bp_nv_refit_ship
+	exists = var:bp_nv_refit_crew
+	exists = var:bp_nv_refit_drain exists = var:bp_nv_supply exists = var:bp_nv_mod_drain
+	NOT = { exists = var:bp_nvo_due }
+	NOT = { exists = var:bp_nvo_wait }
+	OR = {
+		var:bp_nv_refit_drain <= 0
+		AND = {
+			var:bp_nv_refit_fleet = { bp_nv_fleet_lent = yes }
+			NOT = { exists = var:bp_nv_unknown_drain }
+			exists = var:bp_nv_reserved_drain
+			var:bp_nv_refit_drain <= { value = var:bp_nv_supply multiply = var:bp_nv_crew_budget subtract = var:bp_nv_mod_drain subtract = var:bp_nv_reserved_drain }
+		}
+	}
+	sailors >= { value = max_sailors multiply = var:bp_nv_sailors add = var:bp_nv_refit_crew }
+	var:bp_nv_refit_fleet = {
+		bp_nv_refit_port = yes
+		NOT = { exists = var:bp_nvp_owner }
+		NOT = { exists = var:bp_nv_busy }
+		any_sub_unit = {
+			this = scope:bp_nv_c.var:bp_nv_refit_ship
+			can_upgrade_subunit = yes
+			subunit_strength >= 0.99
+		}
+	}
+}
+
+# Country. This is deliberately checked again at the point where the expense is authorised.
+bp_nv_price_fits = {
+	bp_nv_can_pay = yes
+	exists = var:bp_nv_price
+	var:bp_nv_price >= 0
+	bp_nv_refit_gold = { PRICE = var:bp_nv_price }
+	gold >= { value = var:bp_api_reserve_min add = var:bp_nv_price }
+}
+# Country. The price just read is more than there is.
+bp_nv_price_short = {
+	exists = var:bp_nv_price exists = var:bp_reserve exists = var:bp_api_reserve_min
+	OR = {
+		NOT = { bp_nv_refit_gold = { PRICE = var:bp_nv_price } }
+		gold < { value = var:bp_api_reserve_min add = var:bp_nv_price }
+	}
+}
+
+# Naval public works use all the ordinary public gates as well as a local presence shortfall.
+bp_nv_invest_ports = {
+	bp_nv_peace = yes
+	exists = var:bp_nv_improve_ports
+	bp_builds_unmarked = yes
+	var:bp_api_np_max_builds > 0
+	monthly_balance > 0
+	num_loans = 0
+}
+bp_nv_shipyard_type = {
+	OR = {
+		this = building_type:dock
+		this = building_type:dry_dock
+		this = building_type:shipyard
+		this = building_type:grand_shipyard
+		this = building_type:naval_base
+	}
+}
+bp_nv_shore_type = {
+	OR = {
+		bp_nv_shipyard_type = yes
+		this = building_type:coastal_fort
+		this = building_type:naval_battery
+	}
+}
+# Scope: port, scope:bp_t the proposed building. Keep existing lines for the upgrade system.
+bp_nv_public_site = {
+	owner ?= scope:bp_country
+	controller ?= scope:bp_country
+	is_port = yes
+	has_siege = no
+	local_control >= 0.3
+	OR = {
+		AND = { exists = var:bp_nv_port_weight var:bp_nv_port_weight > 0 }
+		# Sailors serve the whole country. Let a controlled port outside the gap compete too.
+		AND = { scope:bp_t = { bp_nv_shipyard_type = yes } scope:bp_country = { bp_nv_possible_shortage = yes } }
+	}
+	NOT = { bp_loc_off = yes }
+	OR = {
+		AND = {
+			scope:bp_t = { bp_nv_shipyard_type = yes }
+			NOR = {
+				has_building = building_type:dock
+				has_building = building_type:dry_dock
+				has_building = building_type:shipyard
+				has_building = building_type:grand_shipyard
+				has_building = building_type:naval_base
+			}
+		}
+		AND = {
+			scope:bp_t = { NOR = { bp_nv_shipyard_type = yes bp_role_shore = { C = scope:bp_country } } }
+			NOT = { has_building = building_type:coastal_fort }
+			NOT = { has_building = building_type:naval_battery }
+		}
+		# A type of another mod (#382) stands beside the forts of the game, unless it is a fort itself: it may be meant to replace them.
+		AND = {
+			scope:bp_t = { bp_role_shore = { C = scope:bp_country } }
+			NOT = { has_building = scope:bp_t }
+			OR = {
+				scope:bp_t = { NOT = { bp_role_fort = { C = scope:bp_country } } }
+				NOR = { has_building = building_type:coastal_fort has_building = building_type:naval_battery }
+			}
+		}
+	}
+}
+# Scope: country. The extra permit is local to a port, not an entry in the player's national list.
+bp_nv_public_permit = {
+	has_variable_list = bp_nv_works
+	is_target_in_variable_list = { name = bp_nv_works target = scope:bp_t }
+	bp_nv_invest_ports = yes
+	NOT = { exists = var:bp_nv_port_started }
+	scope:bp_np_loc = {
+		bp_nv_public_site = yes
+		OR = {
+			AND = { exists = var:bp_nv_port_weight var:bp_nv_port_weight > 0 }
+			scope:bp_country = { bp_nv_sailor_priority = yes }
+		}
+	}
+}
+
+# Scope: port. A planning candidate only. The recruiting screen must approve the same hull and port.
+bp_nv_yard_location = {
+	bp_nv_port_ok = yes
+	has_siege = no
+	modifier:can_build_ships_in_this_location = yes
+	# A free slot. The player's own ships fill slots as well.
+	modifier:max_ships_built_at_same_time >= { value = num_navy_constructions add = 1 }
+}
+# The percentage applies to gross supply. Charge only explicitly delegated fleets.
+bp_nv_crew_fits = {
+	exists = var:bp_nv_crew_budget var:bp_nv_crew_budget > 0
+	exists = var:bp_nv_supply exists = var:bp_nv_mod_drain exists = var:bp_nv_reserved_drain
+	NOT = { exists = var:bp_nv_unknown_drain }
+	exists = var:bp_nv_new_drain var:bp_nv_new_drain > 0
+	var:bp_nv_supply > 0
+	# Ships under construction draw nothing yet, but will.
+	var:bp_nv_new_drain <= { value = var:bp_nv_supply multiply = var:bp_nv_crew_budget subtract = var:bp_nv_mod_drain subtract = var:bp_nv_reserved_drain }
+}
+bp_nv_yard_affordable = {
+	NOT = { exists = var:bp_cycle_pending }
+	bp_nv_yard_funded = yes
+}
+# Choose between orders and refits once crews are known, even during a building scan.
+bp_nv_yard_funded = {
+	bp_nv_crew_fits = yes
+	bp_nv_pay_reserve = yes
+	bp_nv_yard_valid = yes
+	bp_nv_ship_money = yes
+	sailors >= { value = max_sailors multiply = var:bp_nv_sailors add = var:bp_nv_new_crew }
+}
+bp_nv_ship_money = {
+	NOT = { exists = var:bp_nv_reserve_dirty }
+	bp_nv_peace = yes
+	is_during_bankruptcy = no
+	exists = var:bp_reserve exists = var:bp_api_reserve_min
+	exists = var:bp_nv_new_type
+	exists = var:bp_nv_new_base var:bp_nv_new_base > 0
+	gold >= { value = var:bp_reserve add = var:bp_nv_new_base }
+	gold >= { value = var:bp_api_reserve_min add = var:bp_nv_new_base }
+	exists = var:bp_nv_new_kind var:bp_nv_new_kind > 0 var:bp_nv_new_kind < 4
+	NOT = { exists = var:bp_nv_refit_ship }
+}
+
+# Reject a stale read if a recalculation changed the plan.
+bp_nv_yard_valid = {
+	save_temporary_scope_as = bp_nv_c
+	OR = { exists = var:bp_nv_ships bp_nv_invest_ports = yes }
+	bp_nv_peace = yes
+	exists = var:bp_nv_ticket
+	exists = var:bp_nv_ticket_port
+	exists = var:bp_nv_yard
+	exists = var:bp_nv_new_type
+	var:bp_nv_ticket = var:bp_nv_new_type
+	var:bp_nv_ticket_port = var:bp_nv_yard
+	var:bp_nv_ticket_port = { bp_nv_yard_location = yes }
+	can_build_unit_type = var:bp_nv_ticket
+	NOT = { exists = var:bp_nv_refit_ship }
+}
+
+# Stage early, but confirm cash, demand, the monthly limit and current stock again at selection.
+bp_nv_possible_shortage = {
+	bp_nv_invest_ports = yes
+	# Without "build ships" the MOD orders none, and lacks no sailors for them (#359).
+	exists = var:bp_nv_ships
+	exists = var:bp_nv_wanted exists = var:bp_nvo_have
+	var:bp_nv_wanted > var:bp_nvo_have
+	# The ships under way count, and less than half a ship is not ordered (bp_nvo_wants_ship): no sailors are needed
+	# for it (review 11, Codex 14, #262).
+	exists = var:bp_nv_new_power var:bp_nv_new_power > 0 exists = var:bp_nv_reserved_power
+	var:bp_nv_wanted >= { value = var:bp_nv_new_power multiply = 0.5 add = var:bp_nvo_have add = var:bp_nv_reserved_power }
+	exists = var:bp_nv_crew_budget var:bp_nv_crew_budget > 0
+	NOT = { exists = var:bp_nv_unknown_drain }
+	exists = var:bp_nv_new_drain var:bp_nv_new_drain > 0
+	exists = var:bp_nv_new_crew exists = var:bp_nv_sailors
+	exists = var:bp_nv_new_kind var:bp_nv_new_kind > 0
+	OR = {
+		bp_nv_crew_fits = no
+		# If the stock recovers in a few months, wait for people instead of erecting another dock.
+		AND = {
+			sailors < { value = max_sailors multiply = var:bp_nv_sailors add = var:bp_nv_new_crew }
+			sailors < { value = max_sailors multiply = var:bp_nv_sailors add = var:bp_nv_new_crew subtract = { value = monthly_sailors multiply = 6 } }
+		}
+	}
+}
+bp_nv_sailor_priority = {
+	bp_nv_possible_shortage = yes
+	bp_nv_ship_money = yes
+	NOT = { exists = var:bp_nv_port_started }
+	NOT = { exists = var:bp_nv_pending_dock }
+}
+
+# Fleet, scope:bp_nv_group a sea of the plan. A fleet of the MOD holds it, on patrol or laid up for repairs before it goes
+# back: a sea must not drop out of the reckoning because its fleet is in port.
+bp_nv_holds_sea = {
+	OR = {
+		AND = { var:bp_nvp_owner ?= scope:bp_nv_c var:bp_nv_post ?= scope:bp_nv_group }
+		AND = { bp_nv_fleet_lent = yes var:bp_nv_dock ?= scope:bp_nv_group }
+	}
+}
+# Sea, scope:bp_nv_c. A damaged fleet of the MOD without a patrol is on its way back to it.
+bp_nv_sea_awaited = {
+	save_temporary_scope_as = bp_nv_awaiting
+	scope:bp_nv_c = {
+		any_navy = {
+			var:bp_nv_move_target ?= scope:bp_nv_awaiting
+			OR = { exists = var:bp_nv_weak_crew exists = var:bp_nv_f_mending }
+			bp_nv_fleet_lent = yes
+		}
+	}
+}
+# Fleet, scope:bp_nv_c. The sea it is on its way to is still one of the plan that a patrol can go to.
+bp_nv_way_open = {
+	exists = var:bp_nv_move_target
+	var:bp_nv_move_target = {
+		save_temporary_scope_as = bp_nv_way
+		NOT = { exists = var:bp_nvi_closed_sea }
+		# Several patrols of the player and none of the MOD: no fleet can be told to join there.
+		NOT = { exists = var:bp_nvp_crowded }
+		scope:bp_nv_c = {
+			has_variable_list = bp_nv_ranked
+			is_target_in_variable_list = { name = bp_nv_ranked target = scope:bp_nv_way }
+			NOT = { AND = { has_variable_list = bp_api_nv_skip is_target_in_variable_list = { name = bp_api_nv_skip target = scope:bp_nv_way } } }
+		}
+	}
+}
+# Sea in the list of the settings window: in the plan and below the target. In a war no fleet is on patrol at all, and
+# the lack of ships is not the reason.
+bp_nv_row_short = {
+	root = { bp_nv_peace = yes }
+	exists = var:bp_nv_reason var:bp_nv_reason > 0
+	exists = var:bp_nv_low exists = var:bp_nvo_here_power exists = var:bp_nv_hold var:bp_nv_hold > 0
+	exists = root.var:bp_nv_goal
+	var:bp_nv_low < { value = root.var:bp_nv_goal max = bp_nv_top }
+	NOT = { exists = var:bp_nvi_closed_sea }
+	NOT = { exists = var:bp_nvp_crowded }
+	save_temporary_scope_as = bp_nv_row
+	NOT = { root = { has_variable_list = bp_api_nv_skip is_target_in_variable_list = { name = bp_api_nv_skip target = scope:bp_nv_row } } }
+}

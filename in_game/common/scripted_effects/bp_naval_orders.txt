@@ -1,0 +1,582 @@
+﻿# Ships for the fleets on patrol. One permission for the country (bp_nv_ships) that nothing but the player takes back.
+# The rows of the recruitment view are bound to one design and one destination, and live as long as the session.
+# A visit to the view prepares them (bp_patrol_intro.gui); orders then go out one at a time with every panel closed.
+
+# Country. Stop the request under way. The prepared rows and the permission stay.
+bp_nvo_hold = {
+	bp_drop_setting = { V = bp_nvo_fallback }
+	bp_drop_setting = { V = bp_nv_cost_checked }
+	bp_drop_setting = { V = bp_nvo_due }
+	bp_drop_setting = { V = bp_nvo_send }
+}
+# Country. The rows are gone or show something else. Wait for the next visit to prepare them again.
+bp_nvo_disarm = {
+	bp_nvo_hold = yes
+	bp_drop_setting = { V = bp_nvo_ready }
+	bp_drop_setting = { V = bp_nvo_host }
+	bp_drop_setting = { V = bp_nvo_ship }
+	bp_drop_setting = { V = bp_nvo_type }
+}
+
+# Country. The delegated strength sea by sea, with the ships on order at the sea of the fleet they join (bp_nv_f_full).
+# Every order and every move reads this one count, so none of them has to add the ships on order by itself (#283).
+# bp_nvo_due_here is the part still to come, bp_nvo_built_here the ships on order in it.
+# What a sea has beyond its aim counts only as far as another sea that is
+# meant to be held still waits for ships: that part moves on (bp_nvp_move_on). The rest would be no reason to leave a
+# short sea short, and neither is a fleet on a sea that pays for no ships. Leaves bp_nvo_here_power and bp_nvo_gap_here
+# on every sea of the plan, and bp_nvo_have and bp_nvo_open on the country.
+bp_nvo_count_seas = {
+	save_scope_as = bp_nv_c
+	set_variable = { name = bp_nvo_open value = 0 }
+	set_local_variable = { name = bp_nvo_spare value = 0 }
+	set_local_variable = { name = bp_nvo_off value = 0 }
+	if = {
+		limit = { has_variable_list = bp_nv_ranked }
+		every_in_list = {
+			variable = bp_nv_ranked
+			set_variable = { name = bp_nvo_here_power value = 0 days = 62 }
+			set_variable = { name = bp_nvo_due_here value = 0 days = 62 }
+			set_variable = { name = bp_nvo_built_here value = 0 days = 62 }
+			set_variable = { name = bp_nvo_gap_here value = 0 days = 62 }
+		}
+		every_navy = {
+			limit = {
+				var:bp_nvp_owner ?= scope:bp_nv_c bp_nv_fleet_lent = yes NOT = { exists = var:bp_nvp_recall } NOT = { exists = var:bp_nv_dock }
+				exists = var:bp_nv_f_plan exists = var:bp_nv_post exists = var:bp_nv_post.var:bp_nvo_here_power
+			}
+			save_scope_as = bp_nvo_unit_here
+			# A fleet not counted with its orders yet (new this month, or from an older version) stands for what it is.
+			if = { limit = { NOT = { exists = var:bp_nv_f_full } } set_variable = { name = bp_nv_f_full value = var:bp_nv_f_plan } }
+			var:bp_nv_post = {
+				change_variable = { name = bp_nvo_here_power add = scope:bp_nvo_unit_here.var:bp_nv_f_full }
+				change_variable = { name = bp_nvo_due_here add = { value = scope:bp_nvo_unit_here.var:bp_nv_f_full subtract = scope:bp_nvo_unit_here.var:bp_nv_f_plan } }
+				change_variable = { name = bp_nvo_built_here add = { value = scope:bp_nvo_unit_here.var:bp_nv_f_full subtract = scope:bp_nvo_unit_here.var:bp_nv_f_plan } }
+				# A fleet under repair belongs to the sea but adds nothing yet: like ships on order (#330).
+				if = {
+					limit = { scope:bp_nvo_unit_here = { exists = var:bp_nv_f_mending } }
+					change_variable = { name = bp_nvo_due_here add = scope:bp_nvo_unit_here.var:bp_nv_f_plan }
+				}
+			}
+		}
+		# Laid up for repairs, off its patrol: the same (bp_nv_dock_month).
+		every_navy = {
+			limit = {
+				bp_nv_fleet_lent = yes exists = var:bp_nv_f_plan
+				exists = var:bp_nv_dock exists = var:bp_nv_dock.var:bp_nvo_here_power
+			}
+			save_scope_as = bp_nvo_unit_here
+			# With the ships on order for it, as at sea.
+			if = { limit = { NOT = { exists = var:bp_nv_f_full } } set_variable = { name = bp_nv_f_full value = var:bp_nv_f_plan } }
+			var:bp_nv_dock = {
+				change_variable = { name = bp_nvo_here_power add = scope:bp_nvo_unit_here.var:bp_nv_f_full }
+				change_variable = { name = bp_nvo_due_here add = scope:bp_nvo_unit_here.var:bp_nv_f_full }
+				change_variable = { name = bp_nvo_built_here add = { value = scope:bp_nvo_unit_here.var:bp_nv_f_full subtract = scope:bp_nvo_unit_here.var:bp_nv_f_plan } }
+			}
+		}
+		every_in_list = {
+			variable = bp_nv_ranked
+			limit = { exists = var:bp_nv_aim }
+			save_scope_as = bp_nvo_sea
+			if = {
+				limit = { NOT = { exists = var:bp_nv_counted } }
+				change_local_variable = { name = bp_nvo_off add = var:bp_nvo_here_power }
+			}
+			else_if = {
+				limit = { var:bp_nvo_here_power > var:bp_nv_aim }
+				change_local_variable = { name = bp_nvo_spare add = { value = var:bp_nvo_here_power subtract = var:bp_nv_aim } }
+			}
+			else_if = {
+				limit = { bp_nvo_sea_open = yes }
+				set_variable = { name = bp_nvo_gap_here value = { value = var:bp_nv_hold subtract = var:bp_nvo_here_power } days = 62 }
+				scope:bp_nv_c = { change_variable = { name = bp_nvo_open add = scope:bp_nvo_sea.var:bp_nvo_gap_here } }
+			}
+		}
+	}
+	# Below zero when ships on order are part of the surplus: every reader adds bp_nv_reserved_power to it.
+	set_variable = { name = bp_nvo_have value = 0 }
+	if = {
+		limit = { exists = var:bp_nv_max_sustained }
+		set_local_variable = { name = bp_nvo_idle_spare value = { value = local_var:bp_nvo_spare subtract = var:bp_nvo_open min = 0 } }
+		set_variable = { name = bp_nvo_have value = { value = var:bp_nv_max_sustained subtract = local_var:bp_nvo_idle_spare subtract = local_var:bp_nvo_off } }
+	}
+}
+
+# Country. The fleet on patrol whose sea lacks the most. A patrol the player set up has no sea of the MOD's own, so it
+# comes after those that have one.
+bp_nvo_choose_host = {
+	save_scope_as = bp_nv_c
+	bp_drop_setting = { V = bp_nvo_next_host }
+	bp_nvo_count_seas = yes
+	set_local_variable = { name = bp_nvo_worst value = 0 }
+	every_navy = {
+		limit = { bp_nvo_on_patrol = yes }
+		save_scope_as = bp_nvo_fleet
+		set_local_variable = { name = bp_nvo_lack value = 0.01 }
+		if = {
+			limit = { exists = var:bp_nvp_owner exists = var:bp_nv_post exists = var:bp_nv_post.var:bp_nvo_here_power exists = var:bp_nv_post.var:bp_nv_aim }
+			bp_nvo_room_at = { SEA = var:bp_nv_post }
+			set_local_variable = { name = bp_nvo_lack value = local_var:bp_nvo_room }
+		}
+		if = {
+			limit = { local_var:bp_nvo_lack > local_var:bp_nvo_worst }
+			set_local_variable = { name = bp_nvo_worst value = local_var:bp_nvo_lack }
+			scope:bp_nv_c = { set_variable = { name = bp_nvo_next_host value = scope:bp_nvo_fleet days = 40 } }
+		}
+	}
+	# With none on patrol, a fleet the visit has just matched to a patrol: it joins after the visit,
+	# and the rows prepared for it serve from then on (review 12, Codex 3). No order goes out before it joins
+	# (bp_nvo_has_use).
+	if = {
+		limit = { NOT = { exists = var:bp_nvo_next_host } }
+		every_navy = {
+			limit = {
+				num_subunits > 0 bp_nv_fleet_lent = yes
+				NOT = { exists = var:bp_nvp_recall } NOT = { exists = var:bp_nvp_owner }
+				exists = var:bp_nv_proposed
+				# Only when the MOD sends fleets to patrols: a proposal alone is not a patrol (review 13, Codex 3).
+				scope:bp_nv_c = { bp_nv_patrol_enabled = yes }
+				# Once only: rows of the type wanted are already prepared for it and it never joined, so no visit prepares
+				# them again for it. A new type does (review 13, Antigravity A-3).
+				save_temporary_scope_as = bp_nvo_cand
+				NOT = {
+					AND = {
+						scope:bp_nv_c.var:bp_nvo_host ?= scope:bp_nvo_cand
+						scope:bp_nv_c = { exists = var:bp_nvo_ready var:bp_nvo_type ?= var:bp_nv_new_type }
+					}
+				}
+			}
+			save_scope_as = bp_nvo_fleet
+			set_local_variable = { name = bp_nvo_lack value = 0.01 }
+			if = {
+				limit = { exists = var:bp_nv_proposed.var:bp_nvo_here_power exists = var:bp_nv_proposed.var:bp_nv_aim }
+				bp_nvo_room_at = { SEA = var:bp_nv_proposed }
+				set_local_variable = { name = bp_nvo_lack value = local_var:bp_nvo_room }
+			}
+			if = {
+				limit = { local_var:bp_nvo_lack > local_var:bp_nvo_worst }
+				set_local_variable = { name = bp_nvo_worst value = local_var:bp_nvo_lack }
+				scope:bp_nv_c = { set_variable = { name = bp_nvo_next_host value = scope:bp_nvo_fleet days = 40 } }
+			}
+		}
+	}
+}
+
+# Scope: any, with scope:bp_nv_c. How much more the fleets of a sea can take: what the sea lacks, and what they can carry
+# on to the seas that still wait for ships.
+bp_nvo_room_at = {
+	set_local_variable = { name = bp_nvo_room value = { value = $SEA$.var:bp_nv_aim subtract = $SEA$.var:bp_nvo_here_power } }
+	# A sea that asks for no new ships (bp_nv_counted) takes none of its own (review 13, Codex 14).
+	if = { limit = { NOT = { exists = $SEA$.var:bp_nv_counted } } set_local_variable = { name = bp_nvo_room value = { value = 0 subtract = $SEA$.var:bp_nvo_built_here } } }
+	# Ships for the other seas reach them only when the fleet is halved, on the dates the player chose. Without them,
+	# a fleet would wait with ships for seas it never sails to.
+	# All of them, also yearly: a split needs four ships and enough for both halves (bp_nvs_halves_enough), and one sea's
+	# share may not reach that (review 12, Fable 4: not adopted).
+	if = {
+		limit = { exists = scope:bp_nv_c.var:bp_nv_periodic }
+		change_local_variable = { name = bp_nvo_room add = { value = scope:bp_nv_c.var:bp_nvo_open subtract = $SEA$.var:bp_nvo_gap_here } }
+	}
+}
+
+# Country. What is still to be ordered, in presence a month. A need that appeared only this month waits for the next
+# one; what was already missing a month ago goes out at once.
+bp_nvo_count_left = {
+	save_scope_as = bp_nv_c
+	set_variable = { name = bp_nvo_left value = 0 }
+	if = {
+		limit = { exists = var:bp_nv_wanted exists = var:bp_nv_max_sustained }
+		bp_nvo_count_seas = yes
+		set_local_variable = { name = bp_nvo_target value = var:bp_nv_wanted }
+		# The month's cap, set once at its start: a second round in the same month keeps it.
+		if = {
+			limit = { exists = var:bp_nvo_month_cap var:bp_nvo_month_cap < local_var:bp_nvo_target }
+			set_local_variable = { name = bp_nvo_target value = var:bp_nvo_month_cap }
+		}
+		set_variable = { name = bp_nvo_left value = { value = local_var:bp_nvo_target subtract = var:bp_nvo_have subtract = var:bp_nv_reserved_power min = 0 } }
+		# Every ship joins the one prepared fleet, so its sea sets the limit too, with the seas it can be halved for (#249).
+		# A fleet matched but not yet joined is limited by the sea it goes to (review 13, T7). An earlier count in the same
+		# run leaves its sea behind.
+		clear_saved_scope = bp_nvo_host_sea
+		set_local_variable = { name = bp_nvo_unjoined value = 0 }
+		if = {
+			limit = {
+				exists = var:bp_nvo_host
+				var:bp_nvo_host = { exists = var:bp_nvp_owner exists = var:bp_nv_post exists = var:bp_nv_post.var:bp_nvo_here_power exists = var:bp_nv_post.var:bp_nv_aim }
+			}
+			var:bp_nvo_host.var:bp_nv_post = { save_scope_as = bp_nvo_host_sea }
+		}
+		else_if = {
+			limit = {
+				exists = var:bp_nvo_host
+				var:bp_nvo_host = { NOT = { exists = var:bp_nvp_owner } exists = var:bp_nv_proposed exists = var:bp_nv_proposed.var:bp_nvo_here_power exists = var:bp_nv_proposed.var:bp_nv_aim }
+			}
+			var:bp_nvo_host.var:bp_nv_proposed = { save_scope_as = bp_nvo_host_sea }
+			# Not joined yet, so its sea does not count the ships on order for it.
+			if = {
+				limit = { var:bp_nvo_host = { exists = var:bp_nv_f_full exists = var:bp_nv_f_plan } }
+				set_local_variable = { name = bp_nvo_unjoined value = { value = var:bp_nvo_host.var:bp_nv_f_full subtract = var:bp_nvo_host.var:bp_nv_f_plan } }
+			}
+		}
+		if = {
+			limit = { exists = scope:bp_nvo_host_sea }
+			bp_nvo_room_at = { SEA = scope:bp_nvo_host_sea }
+			change_local_variable = { name = bp_nvo_room subtract = local_var:bp_nvo_unjoined }
+			if = {
+				limit = { local_var:bp_nvo_room < var:bp_nvo_left }
+				set_variable = { name = bp_nvo_left value = { value = local_var:bp_nvo_room min = 0 } }
+			}
+		}
+	}
+}
+
+# Country. A round of orders: after the monthly review, and as soon as a visit has prepared the rows.
+bp_nvo_start_round = {
+	bp_nvo_hold = yes
+	if = {
+		limit = { bp_nvo_authorized = yes }
+		bp_nvo_count_left = yes
+		if = {
+			# 24 a month in all, however often a round starts again (review 13, Codex 2).
+			limit = { bp_nvo_wants_ship = yes OR = { NOT = { exists = var:bp_nvo_round } var:bp_nvo_round < 24 } }
+			if = { limit = { OR = { NOT = { exists = var:bp_nvo_pending } var:bp_nvo_pending <= 0 } } bp_nvo_know_fleets = yes }
+			# An upgrade that was only planned gives way: the two would wait for each other.
+			if = { limit = { exists = var:bp_nv_refit_ship NOT = { exists = var:bp_nv_do_upgrade } } bp_nv_refit_clear = yes }
+			bp_nv_pick_yard = yes
+			# The count of ships ordered this month starts again at the month only, not at each visit (review 12,
+			# Antigravity B-2): 24 a month in all.
+			if = { limit = { NOT = { exists = var:bp_nvo_round } } set_variable = { name = bp_nvo_round value = 0 } }
+			set_variable = { name = bp_nvo_due value = 1 days = 32 }
+			if = {
+				limit = { exists = var:bp_debug }
+				debug_log = "BP|yard_due|[GetDateString]|left=[THIS.Var('bp_nvo_left').GetValue]|pending=[THIS.Var('bp_nvo_pending').GetValue]|port=[THIS.Var('bp_nv_yard').IsSet]"
+			}
+		}
+	}
+}
+bp_nvo_month = {
+	every_port_in_country = { limit = { exists = var:bp_nvo_refused } remove_variable = bp_nvo_refused }
+	bp_drop_setting = { V = bp_nvo_month_cap }
+	if = {
+		limit = { exists = var:bp_nvo_last_wanted exists = var:bp_nv_wanted }
+		set_variable = { name = bp_nvo_month_cap value = { value = var:bp_nvo_last_wanted min = 0 } days = 40 }
+	}
+	set_variable = { name = bp_nvo_round value = 0 }
+	# A split under way closes the yard: this month's round starts when it is over (bp_nvs_resume).
+	if = { limit = { exists = var:bp_nvs_parent } set_variable = { name = bp_nvo_missed_round value = 1 days = 31 } }
+	bp_nvo_start_round = yes
+	if = { limit = { exists = var:bp_nv_wanted } set_variable = { name = bp_nvo_last_wanted value = var:bp_nv_wanted days = 40 } }
+	bp_nv_ships_status = yes
+}
+
+# Country. The next ship of the same round, or the end of it.
+bp_nvo_next = {
+	if = {
+		limit = { exists = var:bp_nvo_due }
+		bp_nv_pick_yard = yes
+		if = {
+			limit = {
+				OR = {
+					bp_nvo_wants_ship = no
+					var:bp_nvo_round >= 24
+					NOT = { exists = var:bp_nv_yard }
+					bp_nv_yard_funded = no
+				}
+			}
+			# A round without a single order still leaves the month to a waiting upgrade.
+			bp_nvo_skip = yes
+		}
+	}
+	bp_nv_ships_status = yes
+}
+
+# Country. One order went out at the port bp_nvo_port. It took the first crew; the monthly draw starts when the ship
+# arrives, so keep room for it. The port carries its own count, so any number of ports can build at once.
+bp_nvo_book = {
+	# The last order can arrive between the review and this one. The ships that are there now are not this order.
+	if = { limit = { OR = { NOT = { exists = var:bp_nvo_pending } var:bp_nvo_pending <= 0 } } bp_nvo_know_fleets = yes }
+	save_scope_as = bp_nvo_c
+	var:bp_nvo_port = {
+		if = { limit = { NOT = { exists = var:bp_nvo_here } } set_variable = { name = bp_nvo_here value = 0 } }
+		# The port keeps the sum of its orders. A second type of ship at the same port does not reprice the first ones;
+		# each arrival takes the average away.
+		# An order booked by an older version has no sum yet.
+		if = {
+			limit = { NOT = { exists = var:bp_nvo_sum_power } }
+			set_variable = { name = bp_nvo_sum_power value = 0 }
+			set_variable = { name = bp_nvo_sum_drain value = 0 }
+			if = {
+				limit = { exists = var:bp_nvo_each_power exists = var:bp_nvo_each_drain }
+				set_variable = { name = bp_nvo_sum_power value = { value = var:bp_nvo_here multiply = var:bp_nvo_each_power } }
+				set_variable = { name = bp_nvo_sum_drain value = { value = var:bp_nvo_here multiply = var:bp_nvo_each_drain } }
+			}
+		}
+		change_variable = { name = bp_nvo_here add = 1 }
+		# The fleet they join. A later visit may prepare the rows for another one.
+		if = {
+			limit = { exists = scope:bp_nvo_c.var:bp_nvo_host }
+			if = {
+				limit = { exists = var:bp_nvo_to NOT = { var:bp_nvo_to ?= scope:bp_nvo_c.var:bp_nvo_host } }
+				set_variable = { name = bp_nvo_to_before value = var:bp_nvo_to }
+				set_variable = { name = bp_nvo_to_n value = 0 }
+			}
+			if = { limit = { NOT = { exists = var:bp_nvo_to_n } } set_variable = { name = bp_nvo_to_n value = 0 } }
+			set_variable = { name = bp_nvo_to value = scope:bp_nvo_c.var:bp_nvo_host }
+			change_variable = { name = bp_nvo_to_n add = 1 }
+		}
+		# One type per port while its orders are open (bp_nv_pick_yard): an average of two types would misprice the one
+		# left when the other has come (review 12, Codex 6).
+		if = { limit = { exists = scope:bp_nvo_c.var:bp_nvo_quote_type } set_variable = { name = bp_nvo_type_here value = scope:bp_nvo_c.var:bp_nvo_quote_type } }
+		else_if = { limit = { exists = scope:bp_nvo_c.var:bp_nvo_type } set_variable = { name = bp_nvo_type_here value = scope:bp_nvo_c.var:bp_nvo_type } }
+		change_variable = { name = bp_nvo_sum_power add = scope:bp_nvo_c.var:bp_nvo_quote_power }
+		change_variable = { name = bp_nvo_sum_drain add = scope:bp_nvo_c.var:bp_nvo_quote_drain }
+		set_variable = { name = bp_nvo_each_power value = { value = var:bp_nvo_sum_power divide = var:bp_nvo_here } }
+		set_variable = { name = bp_nvo_each_drain value = { value = var:bp_nvo_sum_drain divide = var:bp_nvo_here } }
+	}
+	change_variable = { name = bp_nvo_pending add = 1 }
+	change_variable = { name = bp_nv_reserved_power add = var:bp_nvo_quote_power }
+	if = {
+		limit = { exists = var:bp_nvo_host var:bp_nvo_host = { exists = var:bp_nv_f_full } }
+		var:bp_nvo_host = { change_variable = { name = bp_nv_f_full add = scope:bp_nvo_c.var:bp_nvo_quote_power } }
+	}
+	change_variable = { name = bp_nv_reserved_drain add = var:bp_nvo_quote_drain }
+	change_variable = { name = bp_nvo_left subtract = var:bp_nvo_quote_power }
+	change_variable = { name = bp_nvo_round add = 1 }
+}
+
+# Country. The ships that are already there, in any fleet, so that the next ones from a port of ours can be recognised.
+bp_nvo_know_fleets = {
+	clear_variable_list = bp_nvo_known
+	save_scope_as = bp_nvo_c
+	every_navy = {
+		every_sub_unit = {
+			save_scope_as = bp_nvo_hull
+			scope:bp_nvo_c = { add_to_variable_list = { name = bp_nvo_known target = scope:bp_nvo_hull } }
+		}
+	}
+}
+
+# Country. Add the ships not known yet, except those of a port that still has orders open.
+bp_nvo_know_more = {
+	save_scope_as = bp_nvo_c
+	every_navy = {
+		every_sub_unit = {
+			limit = {
+				save_temporary_scope_as = bp_nvo_test
+				NOT = { scope:bp_nvo_c = { has_variable_list = bp_nvo_known is_target_in_variable_list = { name = bp_nvo_known target = scope:bp_nvo_test } } }
+				OR = { NOT = { exists = subunit_home } subunit_home = { OR = { NOT = { exists = var:bp_nvo_here } var:bp_nvo_here <= 0 } } }
+			}
+			# A temporary scope lives only inside the trigger (triggers.log): save the ship again here.
+			save_scope_as = bp_nvo_hull
+			scope:bp_nvo_c = { add_to_variable_list = { name = bp_nvo_known target = scope:bp_nvo_hull } }
+		}
+	}
+}
+
+# Country. Compare the recorded orders with the ports and the fleets. A ship leaves the queue some days before it joins
+# its fleet, so a missing one stays on the books for three months, then counts as cancelled.
+# A ship that arrived after the fleets were last counted moves from the books to the strength of its fleet. With the
+# local variable bp_nv_fleets_fresh the fleets have just been counted, with that ship in them.
+bp_nvo_reconcile_order = {
+	save_scope_as = bp_nvo_c
+	set_variable = { name = bp_nv_reserved_drain value = 0 }
+	set_variable = { name = bp_nv_reserved_power value = 0 }
+	if = {
+		limit = { exists = var:bp_nvo_pending var:bp_nvo_pending > 0 }
+		every_navy = {
+			limit = { bp_nv_fleet_lent = yes }
+			save_scope_as = bp_nvo_unit
+			every_sub_unit = {
+				limit = {
+					exists = subunit_home
+					subunit_home = { exists = var:bp_nvo_here var:bp_nvo_here > 0 save_temporary_scope_as = bp_nvo_home_test }
+					# Of the type ordered there: a ship of another type from the same port is the player's (review 12,
+					# Codex 6 and Fable 5).
+					OR = {
+						NOT = { exists = scope:bp_nvo_home_test.var:bp_nvo_type_here }
+						AND = {
+							scope:bp_nvo_home_test.var:bp_nvo_type_here = { save_temporary_scope_as = bp_nvo_type_test }
+							sub_unit_type = scope:bp_nvo_type_test
+						}
+					}
+					save_temporary_scope_as = bp_nvo_test
+					NOT = { scope:bp_nvo_c = { has_variable_list = bp_nvo_known is_target_in_variable_list = { name = bp_nvo_known target = scope:bp_nvo_test } } }
+				}
+				save_scope_as = bp_nvo_hull
+				subunit_home = {
+					change_variable = { name = bp_nvo_here subtract = 1 }
+					if = { limit = { exists = var:bp_nvo_sum_power exists = var:bp_nvo_each_power } change_variable = { name = bp_nvo_sum_power subtract = var:bp_nvo_each_power } }
+					if = { limit = { exists = var:bp_nvo_sum_drain exists = var:bp_nvo_each_drain } change_variable = { name = bp_nvo_sum_drain subtract = var:bp_nvo_each_drain } }
+					save_scope_as = bp_nvo_from
+				}
+				# Known from now on: the next count does not take it for a second arrival.
+				scope:bp_nvo_c = { add_to_variable_list = { name = bp_nvo_known target = scope:bp_nvo_hull } }
+				if = {
+					limit = { NOT = { exists = local_var:bp_nv_fleets_fresh } exists = scope:bp_nvo_from.var:bp_nvo_each_power }
+					scope:bp_nvo_unit = {
+						if = { limit = { exists = var:bp_nv_f_plan } change_variable = { name = bp_nv_f_plan add = scope:bp_nvo_from.var:bp_nvo_each_power } }
+					}
+					scope:bp_nvo_c = {
+						if = { limit = { exists = var:bp_nv_mod_power } change_variable = { name = bp_nv_mod_power add = scope:bp_nvo_from.var:bp_nvo_each_power } }
+						if = { limit = { exists = var:bp_nv_max_sustained } change_variable = { name = bp_nv_max_sustained add = scope:bp_nvo_from.var:bp_nvo_each_power } }
+					}
+				}
+			}
+		}
+		set_variable = { name = bp_nvo_pending value = 0 }
+		every_port_in_country = {
+			limit = { exists = var:bp_nvo_here }
+			set_local_variable = { name = bp_nvo_gone value = { value = var:bp_nvo_here subtract = num_navy_constructions } }
+			if = {
+				limit = { local_var:bp_nvo_gone > 0 }
+				if = {
+					limit = { NOT = { exists = var:bp_nvo_missed } }
+					set_variable = { name = bp_nvo_missed value = 1 }
+					set_variable = { name = bp_nvo_under_way value = 1 days = 90 }
+				}
+				else_if = {
+					limit = { NOT = { exists = var:bp_nvo_under_way } }
+					set_variable = { name = bp_nvo_here value = num_navy_constructions }
+					if = { limit = { exists = var:bp_nvo_each_power } set_variable = { name = bp_nvo_sum_power value = { value = var:bp_nvo_here multiply = var:bp_nvo_each_power } } }
+					if = { limit = { exists = var:bp_nvo_each_drain } set_variable = { name = bp_nvo_sum_drain value = { value = var:bp_nvo_here multiply = var:bp_nvo_each_drain } } }
+					remove_variable = bp_nvo_missed
+				}
+			}
+			else = {
+				bp_drop_setting = { V = bp_nvo_missed }
+				bp_drop_setting = { V = bp_nvo_under_way }
+			}
+			if = {
+				limit = { var:bp_nvo_here > 0 }
+				save_scope_as = bp_nvo_yard_ref
+				scope:bp_nvo_c = {
+					change_variable = { name = bp_nvo_pending add = scope:bp_nvo_yard_ref.var:bp_nvo_here }
+					change_variable = { name = bp_nv_reserved_power add = { value = scope:bp_nvo_yard_ref.var:bp_nvo_here multiply = scope:bp_nvo_yard_ref.var:bp_nvo_each_power } }
+					change_variable = { name = bp_nv_reserved_drain add = { value = scope:bp_nvo_yard_ref.var:bp_nvo_here multiply = scope:bp_nvo_yard_ref.var:bp_nvo_each_drain } }
+				}
+			}
+			else = {
+				remove_variable = bp_nvo_here
+				bp_drop_setting = { V = bp_nvo_type_here }
+				bp_drop_setting = { V = bp_nvo_to }
+				bp_drop_setting = { V = bp_nvo_to_n }
+				bp_drop_setting = { V = bp_nvo_to_before }
+				bp_drop_setting = { V = bp_nvo_each_power }
+				bp_drop_setting = { V = bp_nvo_each_drain }
+				bp_drop_setting = { V = bp_nvo_sum_power }
+				bp_drop_setting = { V = bp_nvo_sum_drain }
+				bp_drop_setting = { V = bp_nvo_missed }
+				bp_drop_setting = { V = bp_nvo_under_way }
+			}
+		}
+		# A finished ship can sail in a fleet of its own for some days before it joins (GN-190). Learning every ship
+		# again here would take it for an old one, and its order would stay booked for three months. Only ships from a
+		# port with no open order become known; those of a port that still builds are the ones awaited.
+		if = { limit = { var:bp_nvo_pending > 0 } bp_nvo_know_more = yes }
+		else = { clear_variable_list = bp_nvo_known }
+	}
+	else = { set_variable = { name = bp_nvo_pending value = 0 } }
+	bp_nv_count_full = yes
+	bp_nvo_count_seas = yes
+}
+
+# Fleet, scope:bp_nvo_c, scope:bp_nvo_yard_ref. That many ships of the port join it.
+bp_nv_add_due = {
+	if = {
+		limit = { owner ?= scope:bp_nvo_c exists = var:bp_nv_f_full }
+		change_variable = { name = bp_nv_f_full add = { value = local_var:$N$ multiply = scope:bp_nvo_yard_ref.var:bp_nvo_each_power } }
+	}
+}
+# Country, from bp_nvo_reconcile_order. The strength of every fleet once the ships on order for it are there. The one
+# number that orders and moves compare (#283).
+bp_nv_count_full = {
+	save_scope_as = bp_nvo_c
+	every_navy = {
+		limit = { exists = var:bp_nv_f_plan }
+		set_variable = { name = bp_nv_f_full value = var:bp_nv_f_plan }
+	}
+	if = {
+		limit = { exists = var:bp_nvo_pending var:bp_nvo_pending > 0 }
+		every_port_in_country = {
+			limit = { exists = var:bp_nvo_here var:bp_nvo_here > 0 exists = var:bp_nvo_each_power }
+			save_scope_as = bp_nvo_yard_ref
+			# The port builds in turn: the ships for the fleet before the last one come first.
+			set_local_variable = { name = bp_nvo_last_n value = var:bp_nvo_here }
+			if = { limit = { exists = var:bp_nvo_to_n } set_local_variable = { name = bp_nvo_last_n value = { value = var:bp_nvo_to_n max = var:bp_nvo_here } } }
+			set_local_variable = { name = bp_nvo_first_n value = { value = var:bp_nvo_here subtract = local_var:bp_nvo_last_n } }
+			if = {
+				limit = { exists = var:bp_nvo_to_before local_var:bp_nvo_first_n > 0 }
+				var:bp_nvo_to_before = { bp_nv_add_due = { N = bp_nvo_first_n } }
+			}
+			if = { limit = { exists = var:bp_nvo_to } var:bp_nvo_to = { bp_nv_add_due = { N = bp_nvo_last_n } } }
+			# An order booked by an older version names no fleet.
+			else_if = { limit = { exists = scope:bp_nvo_c.var:bp_nvo_host } scope:bp_nvo_c.var:bp_nvo_host = { bp_nv_add_due = { N = bp_nvo_last_n } } }
+		}
+	}
+}
+
+# A skipped quote is not an order. Use the pending upgrade opportunity once.
+bp_nvo_skip = {
+	bp_drop_setting = { V = bp_nvo_send }
+	bp_drop_setting = { V = bp_nvo_due }
+	if = {
+		limit = { exists = var:bp_nvo_fallback NOT = { exists = var:bp_nvo_wait } }
+		remove_variable = bp_nvo_fallback
+		if = {
+			limit = { bp_nv_peace = yes exists = var:bp_nv_upgrade exists = var:bp_nv_crew_current }
+			save_scope_as = bp_nv_c
+			bp_nv_reserve_fleets = yes
+			bp_nv_refit_plan = yes
+		}
+	}
+	bp_nv_ships_status = yes
+}
+
+# Country. Why nothing is being built right now, for the settings page. The permission itself never changes here.
+# 1 building, 2 enough, 3 no fleet on patrol, 4 war, 5 no port or slot, 6 money, 7 sailors, 8 the rows are not prepared,
+# 9 no design, 10 no sea pays, 11 the share of sailors is used up, 12 ready for the next review.
+bp_nv_ships_status = {
+	bp_drop_setting = { V = bp_nv_state }
+	if = {
+		limit = { exists = var:bp_nv_ships exists = var:bp_api_navy_enabled }
+		set_variable = { name = bp_nv_state value = 12 }
+		if = { limit = { bp_nv_peace = no } set_variable = { name = bp_nv_state value = 4 } }
+		else_if = {
+			limit = { OR = { exists = var:bp_nvo_wait AND = { exists = var:bp_nvo_pending var:bp_nvo_pending > 0 } } }
+			set_variable = { name = bp_nv_state value = 1 }
+		}
+		else_if = { limit = { OR = { NOT = { exists = var:bp_nv_n_ports } var:bp_nv_n_ports = 0 } } set_variable = { name = bp_nv_state value = 5 } }
+		else_if = { limit = { OR = { NOT = { exists = var:bp_nv_wanted } var:bp_nv_wanted <= 0 } } set_variable = { name = bp_nv_state value = 10 } }
+		# Less than half a ship short is enough, too. Half a ship or more is ordered (bp_nvo_wants_ship), so it is not (#267).
+		else_if = {
+			limit = { NOT = { exists = var:bp_nvo_have } var:bp_nv_wanted <= var:bp_nv_max_sustained }
+			set_variable = { name = bp_nv_state value = 2 }
+		}
+		# Nothing short at all: no type is chosen then, so the half-ship test below cannot tell (review 12).
+		else_if = {
+			limit = { exists = var:bp_nvo_have var:bp_nv_wanted <= var:bp_nvo_have }
+			set_variable = { name = bp_nv_state value = 2 }
+		}
+		else_if = {
+			limit = { exists = var:bp_nvo_have var:bp_nv_wanted < { value = var:bp_nv_new_power multiply = 0.5 add = var:bp_nvo_have } }
+			set_variable = { name = bp_nv_state value = 2 }
+		}
+		else_if = { limit = { NOT = { exists = var:bp_nv_new_type } } set_variable = { name = bp_nv_state value = 9 } }
+		else_if = { limit = { NOT = { any_navy = { bp_nvo_on_patrol = yes } } } set_variable = { name = bp_nv_state value = 3 } }
+		else_if = { limit = { NOT = { exists = var:bp_nv_yard } } set_variable = { name = bp_nv_state value = 5 } }
+		else_if = { limit = { bp_nv_crew_fits = no } set_variable = { name = bp_nv_state value = 11 } }
+		else_if = {
+			limit = { sailors < { value = max_sailors multiply = var:bp_nv_sailors add = var:bp_nv_new_crew } }
+			set_variable = { name = bp_nv_state value = 7 }
+		}
+		else_if = {
+			limit = {
+				exists = var:bp_reserve exists = var:bp_api_reserve_min NOT = { exists = var:bp_nv_reserve_dirty }
+				OR = {
+					gold < { value = var:bp_reserve add = var:bp_nv_new_base }
+					gold < { value = var:bp_api_reserve_min add = var:bp_nv_new_base }
+				}
+			}
+			set_variable = { name = bp_nv_state value = 6 }
+		}
+		else_if = { limit = { NOT = { exists = var:bp_nvo_ready } } set_variable = { name = bp_nv_state value = 8 } }
+	}
+}

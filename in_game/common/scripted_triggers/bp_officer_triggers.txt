@@ -1,0 +1,63 @@
+﻿# #151. Scope: a candidate in the fleet owner's character list. The command itself does not check all of this.
+# A protected ruler/heir cannot get in through the general Crown preference or through the other office.
+bp_admiral_candidate = {
+	is_alive = yes
+	is_adult = yes
+	is_eligible_military_leader = scope:bp_nv_c
+	in_cabinet = no
+	is_general = no
+	is_admiral = no
+	is_explorer = no
+	NOT = { exists = unit }
+	NOT = { has_trait = unsuited_for_naval_command }
+	OR = {
+		is_ruler = no
+		AND = {
+			is_ruler_of = scope:bp_nv_c
+			scope:bp_nv_c = { exists = var:bp_nv_ruler var:bp_nv_ruler > 0 }
+		}
+	}
+	OR = {
+		is_heir = no
+		AND = {
+			is_heir_of = scope:bp_nv_c
+			scope:bp_nv_c = { exists = var:bp_nv_heir var:bp_nv_heir > 0 }
+		}
+	}
+}
+bp_admiral_personal_priority = {
+	OR = {
+		AND = { is_ruler_of = scope:bp_nv_c scope:bp_nv_c = { exists = var:bp_nv_ruler var:bp_nv_ruler = 2 } }
+		AND = { is_heir_of = scope:bp_nv_c scope:bp_nv_c = { exists = var:bp_nv_heir var:bp_nv_heir = 2 } }
+	}
+}
+# Scope: fleet. One the MOD may give an admiral. Never a levy, a transport under way or a fleet in battle.
+bp_admiral_fleet_open = {
+	is_navy = yes
+	bp_nv_fleet_lent = yes
+	owner ?= scope:bp_nv_c
+	# Under repair in port it adds nothing: the best man took the larger, damaged half while the other sailed (T378).
+	NOT = { exists = var:bp_nv_dock }
+	NOT = { exists = var:bp_nv_f_mending }
+	is_unit_locked = no
+	is_exiled = no
+	in_combat = no
+	is_carrying_troops = no
+	num_subunits > 0
+	NOT = { any_sub_unit = { OR = { is_levy = yes is_mercenary = yes } } }
+}
+
+# Scope: fleet. Filled every month.
+bp_admiral_vacancy = {
+	bp_admiral_fleet_open = yes
+	has_commander = no
+}
+
+# Scope: fleet. Due its review of the year (#332), whoever appointed the admiral.
+bp_admiral_replaceable = {
+	bp_admiral_fleet_open = yes
+	has_commander = yes
+	exists = leader
+	NOT = { exists = var:bp_ad_seen }
+	NOT = { exists = var:bp_ad_tried }
+}

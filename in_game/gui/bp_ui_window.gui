@@ -1,0 +1,462 @@
+﻿# Economy Automation: the settings window (#364, docs/ui-plan.md). The parts are in bp_ui_parts.gui, each page in its own bp_ui_page_<name>.gui.
+#
+# A page and a feature that are not open have visible = no, so the game does not work out what is inside them; with the
+# window closed only the conditions of the roots below are left. The width is compared in visible on every frame (tried in
+# T384): a value read once when the window opens does not follow a change of the screen or the UI scale.
+#
+# GUI variables (never in the save): bp_ui_win set while the window is open, bp_ui_tab the open page; those of a page are named
+# in its file. The bridge below sets the first row of each page and clears its filters: they outlive the window.
+
+# Opens the window when asked (scripted_gui bp_ui_window_request), then clears the request.
+widget = {
+	name = "bp_ui_window_bridge"
+	position = { -10000 0 }
+	size = { 0 0 }
+	filter_mouse = none
+	visible = "[And(GetPlayer.IsValid, GetScriptedGui('bp_ui_window_request').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+	state = {
+		name = _show
+		duration = 0.05
+		on_start = "[GetVariableSystem.Set('bp_ui_tab', 'overview')]"
+		on_start = "[GetVariableSystem.Set('bp_ui_b_sel', 'expand')]"
+		on_start = "[GetVariableSystem.Set('bp_ui_b_head', 'types')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_b_list')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_b_search')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_b_cat')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_b_changed')]"
+		on_start = "[GetVariableSystem.Set('bp_ui_bal_sel', 'fin')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_bal_list')]"
+		on_start = "[GetVariableSystem.Set('bp_ui_cab_sel', 'work')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_cab_job')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_cab_tab')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_nv_sel')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_nv_head')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_nv_list')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_rgo_sel')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_rgo_list')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_rgo_search')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_rgo_changed')]"
+		on_start = "[GetVariableSystem.Set('bp_ui_trade_sel', 'new')]"
+		on_start = "[GetVariableSystem.Set('bp_ui_trade_head', 'goods')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_trade_list')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_trade_search')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_trade_changed')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_urban_sel')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_urban_list')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_pl_sel')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_pl_head')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_pl_list')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_pl_back')]"
+		on_finish = "[GetVariableSystem.Set('bp_ui_win', 'yes')]"
+		next = bp_ui_window_bridge_clear
+	}
+	state = {
+		name = bp_ui_window_bridge_clear
+		duration = 0.05
+		on_finish = "[GetScriptedGui('bp_ui_window_request').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+	}
+}
+
+# A game entered from the menu or loaded starts with the window closed: the GUI variables outlive the game they were set in.
+widget = {
+	name = "bp_ui_window_entry"
+	position = { -10000 0 }
+	size = { 0 0 }
+	alwaystransparent = yes
+	filter_mouse = none
+	visible = "[IsInGame]"
+	state = {
+		name = _show
+		duration = 0.01
+		# For Court Automation (docs/court-plan.md): this MOD is in the game, and this window has a page for it.
+		on_start = "[GetVariableSystem.Set('bp_ui_here', 'yes')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_win')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_b_search')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_b_cat')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_b_changed')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_rgo_search')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_rgo_changed')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_trade_search')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_trade_changed')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_pl_back')]"
+	}
+}
+
+# The lists of single buildings ("By building" and "Latest candidates", made together) are made when one of the two is opened,
+# and again when a switch changes what is in them: demolition on, demolition off with closing on, both off. Exactly one of the
+# three orders is visible at a time. Only here: the order walks over all buildings of the country, so the tabs do not give it a
+# second time. Not inside the page: a window that opens again does not
+# start the _show of what is in it, and each condition stands on the widget with the order (docs/game-spec: GG-111).
+widget = {
+	name = "bp_ui_window_lists"
+	position = { -10000 0 }
+	size = { 0 0 }
+	filter_mouse = none
+	visible = "[GetPlayer.Exists]"
+	widget = {
+		size = { 0 0 }
+		visible = "[And5(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'buildings'), Not(GetVariableSystem.HasValue('bp_ui_b_head', 'types')), GetScriptedGui('bp_ui_ds_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_ui_cands_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And5(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'buildings'), Not(GetVariableSystem.HasValue('bp_ui_b_head', 'types')), And(Not(GetScriptedGui('bp_ui_ds_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), GetScriptedGui('bp_ui_ops_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]"
+		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_ui_cands_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And5(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'buildings'), Not(GetVariableSystem.HasValue('bp_ui_b_head', 'types')), Not(Or(GetScriptedGui('bp_ui_ops_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_ds_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))))]"
+		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_ui_cands_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	# Back from choosing a place on the map (bp_ui_page_places.gui): the window is closed then, so this stands outside it.
+	bp_ui_places_return = {}
+	# The page "Cabinet": the works that can be chosen and the state of each one are read when it comes up; the list to choose
+	# from is closed when it goes.
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'cabinet'))]"
+		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_ui_cab_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+		state = { name = _hide on_start = "[GetScriptedGui('bp_ui_cab_list_close').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	# The fleets and seas of the page "Maritime Presence" (bp_ui_page_navy.gui).
+	bp_ui_nv_open = {}
+}
+
+widget = {
+	name = "bp_ui_window"
+	size = { 100% 100% }
+	layer = windows_layer
+	alwaystransparent = yes
+	allow_outside = yes
+	# The game's own menu lies on a lower layer, so this window would cover all of its buttons: hidden while the menu is up, like
+	# the game's decision window, and back when it closes. A load from the menu clears bp_ui_win (bp_ui_window_entry).
+	visible = "[And3(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), Not(IsPauseMenuShown))]"
+	# The words in the search boxes go, and the filters with them: back from the map the bridge has not run.
+	state = {
+		name = _show
+		duration = 0
+		on_start = "[GetVariableSystem.Clear('bp_ui_b_search')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_rgo_search')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_trade_search')]"
+		on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_wide').FindChild('bp_ui_b_search_box'))]"
+		on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_wide').FindChild('bp_ui_rgo_search_box'))]"
+		on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_wide').FindChild('bp_ui_trade_search_box'))]"
+		on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_narrow').FindChild('bp_ui_b_search_box'))]"
+		on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_narrow').FindChild('bp_ui_rgo_search_box'))]"
+		on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_narrow').FindChild('bp_ui_trade_search_box'))]"
+	}
+	vbox = {
+		# Below the top bar (40) and the buttons of the panels (90).
+		margin_top = 130
+		widget = {
+			using = layoutpolicy_expanding
+			maximumsize = { 1920 1240 }
+			alwaystransparent = no
+			# The game's own ground lets the map and the outliner through (T384), and black under it left the window all black
+			# (T385): its blue, opaque.
+			background = { using = color_dark_blue_texture }
+			background = {
+				using = bg_gradient_mask_texture
+				modify_texture = { using = color_intense_bg_blue_texture }
+				modify_texture = {
+					using = overlay_leather_texture
+					blend_mode = overlay
+					alpha = 0.2
+				}
+			}
+			vbox = {
+				widget = {
+					layoutpolicy_horizontal = expanding
+					size = { -1 40 }
+					window_header_alt = {
+						size = { 100% 40 }
+						blockoverride "header_text" { text = "[SelectLocalization(GetVariableSystem.Exists('cau_ui_here'), 'BP_BOTH_TITLE', 'BP_TITLE')]" }
+					}
+					# This MOD's own switch: not over the page of the other one.
+					hbox = {
+						visible = "[Not(GetVariableSystem.HasValue('bp_ui_tab', 'court'))]"
+						margin = { 16 0 }
+						spacing = 8
+						ignoreinvisible = yes
+						bp_ui_gear = {
+							blockoverride "bp_gear" {
+								down = "[GetScriptedGui('bp_ui_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								onclick = "[GetScriptedGui('bp_ui_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+								tooltip = "BP_UI_ENABLED_TT"
+							}
+						}
+						text_single = {
+							size = { 280 26 }
+							autoresize = no
+							fontsize_min = 10
+							align = left|nobaseline
+							text = "BP_ENABLED"
+							tooltip = "BP_UI_ENABLED_TT"
+						}
+						widget = {
+							size = { 72 24 }
+							bp_ui_badge_on = { visible = "[GetScriptedGui('bp_ui_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+							bp_ui_badge_off = { visible = "[Not(GetScriptedGui('bp_ui_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+						}
+						expand = {}
+					}
+				}
+				header_main_tabs = {
+					blockoverride "content" {
+						# The tab of a MOD that is not there takes no place.
+						ignoreinvisible = yes
+						bp_ui_page_tab = {
+							blockoverride "bp_page_tab" {
+								down = "[GetVariableSystem.HasValue('bp_ui_tab', 'overview')]"
+								onclick = "[GetVariableSystem.Set('bp_ui_tab', 'overview')]"
+								tooltip = "BP_UI_PAGE_TT"
+							}
+							blockoverride "bp_page_text" { text = "BP_UI_PG_OVERVIEW" }
+						}
+						bp_ui_page_tab = {
+							blockoverride "bp_page_tab" {
+								down = "[GetVariableSystem.HasValue('bp_ui_tab', 'buildings')]"
+								onclick = "[GetVariableSystem.Set('bp_ui_tab', 'buildings')]"
+								tooltip = "BP_UI_PAGE_TT"
+							}
+							blockoverride "bp_page_text" { margin_right = 20 text = "BP_UI_PG_BUILDINGS" }
+							blockoverride "bp_page_gear" { bp_ui_page_gear = { blockoverride "bp_mark_on" { visible = "[GetScriptedGui('bp_ui_pg_buildings').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" } } }
+						}
+						bp_ui_page_tab = {
+							blockoverride "bp_page_tab" {
+								down = "[GetVariableSystem.HasValue('bp_ui_tab', 'rgo')]"
+								onclick = "[GetVariableSystem.Set('bp_ui_tab', 'rgo')]"
+								tooltip = "BP_UI_PAGE_TT"
+							}
+							blockoverride "bp_page_text" { margin_right = 20 text = "BP_UI_PG_RGO" }
+							blockoverride "bp_page_gear" { bp_ui_page_gear = { blockoverride "bp_mark_on" { visible = "[GetScriptedGui('bp_ui_pg_rgo').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" } } }
+						}
+						bp_ui_page_tab = {
+							blockoverride "bp_page_tab" {
+								down = "[GetVariableSystem.HasValue('bp_ui_tab', 'urban')]"
+								onclick = "[GetVariableSystem.Set('bp_ui_tab', 'urban')]"
+								tooltip = "BP_UI_PAGE_TT"
+							}
+							blockoverride "bp_page_text" { margin_right = 20 text = "BP_UI_PG_URBAN" }
+							blockoverride "bp_page_gear" { bp_ui_page_gear = { blockoverride "bp_mark_on" { visible = "[GetScriptedGui('bp_ui_pg_urban').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" } } }
+						}
+						bp_ui_page_tab = {
+							blockoverride "bp_page_tab" {
+								down = "[GetVariableSystem.HasValue('bp_ui_tab', 'balance')]"
+								onclick = "[GetVariableSystem.Set('bp_ui_tab', 'balance')]"
+								tooltip = "BP_UI_PAGE_TT"
+							}
+							blockoverride "bp_page_text" { margin_right = 20 text = "BP_UI_PG_BALANCE" }
+							blockoverride "bp_page_gear" { bp_ui_page_gear = { blockoverride "bp_mark_on" { visible = "[GetScriptedGui('bp_ui_pg_balance').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" } } }
+						}
+						bp_ui_page_tab = {
+							blockoverride "bp_page_tab" {
+								down = "[GetVariableSystem.HasValue('bp_ui_tab', 'trade')]"
+								onclick = "[GetVariableSystem.Set('bp_ui_tab', 'trade')]"
+								tooltip = "BP_UI_PAGE_TT"
+							}
+							blockoverride "bp_page_text" { margin_right = 20 text = "BP_UI_PG_TRADE" }
+							blockoverride "bp_page_gear" { bp_ui_page_gear = { blockoverride "bp_mark_on" { visible = "[GetScriptedGui('bp_ui_pg_trade').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" } } }
+						}
+						bp_ui_page_tab = {
+							blockoverride "bp_page_tab" {
+								down = "[GetVariableSystem.HasValue('bp_ui_tab', 'cabinet')]"
+								onclick = "[GetVariableSystem.Set('bp_ui_tab', 'cabinet')]"
+								tooltip = "BP_UI_PAGE_TT"
+							}
+							blockoverride "bp_page_text" { margin_right = 20 text = "BP_UI_PG_CABINET" }
+							blockoverride "bp_page_gear" { bp_ui_page_gear = { blockoverride "bp_mark_on" { visible = "[GetScriptedGui('bp_ui_pg_cabinet').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" } } }
+						}
+						bp_ui_page_tab = {
+							blockoverride "bp_page_tab" {
+								down = "[GetVariableSystem.HasValue('bp_ui_tab', 'navy')]"
+								onclick = "[GetVariableSystem.Set('bp_ui_tab', 'navy')]"
+								tooltip = "BP_UI_PAGE_TT"
+							}
+							blockoverride "bp_page_text" { margin_right = 20 text = "BP_UI_PG_NAVY" }
+							blockoverride "bp_page_gear" { bp_ui_page_gear = { blockoverride "bp_mark_on" { visible = "[GetScriptedGui('bp_ui_pg_navy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" } } }
+						}
+						bp_ui_page_tab = {
+							blockoverride "bp_page_tab" {
+								down = "[GetVariableSystem.HasValue('bp_ui_tab', 'places')]"
+								onclick = "[GetVariableSystem.Set('bp_ui_tab', 'places')]"
+								tooltip = "BP_UI_PAGE_TT"
+							}
+							blockoverride "bp_page_text" { text = "BP_UI_PG_PLACES" }
+						}
+						# Court Automation (docs/court-plan.md), only while that MOD is in the game.
+						bp_ui_page_tab = {
+							visible = "[GetVariableSystem.Exists('cau_ui_here')]"
+							blockoverride "bp_page_tab" {
+								down = "[GetVariableSystem.HasValue('bp_ui_tab', 'court')]"
+								onclick = "[GetVariableSystem.Set('bp_ui_tab', 'court')]"
+								tooltip = "BP_UI_PAGE_COURT_TT"
+							}
+							blockoverride "bp_page_text" { margin_right = 20 text = "BP_UI_PG_COURT" }
+							blockoverride "bp_page_gear" { bp_ui_page_gear = { blockoverride "bp_mark_on" { visible = "[GetScriptedGui('bp_ui_pg_court').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" } } }
+						}
+					}
+				}
+				widget = {
+					using = layoutpolicy_expanding
+					# Wide: three columns. The list of the types needs 600, so the third column starts to fit at 1680.
+					widget = {
+						name = "bp_ui_wide"
+						size = { 100% 100% }
+						visible = "[GreaterThanOrEqualTo_float(PdxGuiWidget.GetSizeX, '(float)1680')]"
+						# Each shape has its own search box: the words typed in the other one would go on filtering unseen.
+						state = {
+							name = _show
+							duration = 0
+							on_start = "[GetVariableSystem.Clear('bp_ui_b_search')]"
+							on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_b_search_box'))]"
+							on_start = "[GetVariableSystem.Clear('bp_ui_rgo_search')]"
+							on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_rgo_search_box'))]"
+							on_start = "[GetVariableSystem.Clear('bp_ui_trade_search')]"
+							on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_trade_search_box'))]"
+						}
+						vbox = {
+							ignoreinvisible = yes
+							bp_ui_page_overview_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'overview')]" }
+							bp_ui_page_buildings_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'buildings')]" }
+							bp_ui_page_rgo_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'rgo')]" }
+							bp_ui_page_urban_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'urban')]" }
+							bp_ui_page_balance_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'balance')]" }
+							bp_ui_page_trade_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'trade')]" }
+							bp_ui_page_cabinet_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'cabinet')]" }
+							bp_ui_page_navy_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'navy')]" }
+							bp_ui_page_places_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'places')]" }
+							bp_ui_page_court_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'court')]" }
+							# The page "Court" has a line of its own here.
+							hbox = {
+								visible = "[Not(GetVariableSystem.HasValue('bp_ui_tab', 'court'))]"
+								layoutpolicy_horizontal = expanding
+								size = { -1 44 }
+								margin = { 16 0 }
+								spacing = 8
+								ignoreinvisible = yes
+								background = {
+									using = color_black_texture
+									alpha = 0.35
+								}
+								widget = {
+									layoutpolicy_horizontal = expanding
+									size = { -1 44 }
+									text_single = { visible = "[And(GetScriptedGui('bp_ui_status_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#G" text = "BP_UI_STATUS_ON" tooltip = "BP_UI_STATUS_ON" }
+									text_single = { visible = "[And(GetScriptedGui('bp_ui_status_marked').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#G" text = "BP_STATUS_MARKED" tooltip = "BP_STATUS_MARKED" }
+									text_single = { visible = "[And(GetScriptedGui('bp_ui_status_marked_none').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#yellow_titles" text = "BP_UI_STATUS_MARKED_NONE" tooltip = "BP_UI_STATUS_MARKED_NONE" }
+									text_single = { visible = "[GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#R" text = "BP_UI_STATUS_DEBT" tooltip = "BP_UI_STATUS_DEBT_TT" }
+									text_single = { visible = "[Not(GetScriptedGui('bp_ui_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#color_gray" text = "BP_UI_STOPPED" tooltip = "BP_UI_STATUS_OFF" }
+								}
+								# The meanings give way to a longer state and to the second button; the badges keep them as tooltips.
+								bp_ui_gear_mark = { blockoverride "bp_mark_on" { visible = yes } }
+								bp_ui_badge_mod = { tooltip = "BP_UI_MEANS_MOD" }
+								text_single = { visible = "[Not(Or(GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_marked_only').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" align = left|nobaseline default_format = "#color_gray" text = "BP_UI_MEANS_MOD" }
+								bp_ui_gear_mark = { blockoverride "bp_mark_on" { visible = no } }
+								bp_ui_badge_game = { tooltip = "BP_UI_MEANS_GAME" }
+								text_single = { visible = "[Not(Or(GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_marked_only').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" align = left|nobaseline default_format = "#color_gray" text = "BP_UI_MEANS_GAME" }
+								bp_ui_gear_mark = { blockoverride "bp_mark_on" { visible = no } }
+								bp_ui_badge_off = { tooltip = "BP_UI_MEANS_OFF" }
+								text_single = { visible = "[Not(Or(GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_marked_only').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" align = left|nobaseline default_format = "#color_gray" text = "BP_UI_MEANS_OFF" }
+								bp_ui_ex_mark = { tooltip = "BP_UI_MEANS_EX" blockoverride "bp_ex_on" { visible = yes } blockoverride "bp_ex_count" { visible = no } }
+								text_single = { visible = "[Not(Or(GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_marked_only').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" align = left|nobaseline default_format = "#color_gray" text = "BP_UI_MEANS_EX" }
+								bp_ui_small_button = {
+									visible = "[GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+									size = { 200 30 }
+									onclick = "[GetScriptedGui('bp_ui_engine_restore').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+									tooltip = "BP_ENGINE_RESTORE_TT"
+									blockoverride "bp_small_text" { text = "BP_ENGINE_RESTORE" }
+								}
+								bp_ui_small_button = {
+									size = { 210 30 }
+									onclick = "[GetScriptedGui('bp_ui_recommended').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+									tooltip = "BP_UI_RECOMMENDED_TT"
+									blockoverride "bp_small_text" { text = "BP_RECOMMENDED" }
+								}
+							}
+						}
+					}
+					# Narrow: two columns; the explanation is the first tab on the right.
+					widget = {
+						name = "bp_ui_narrow"
+						size = { 100% 100% }
+						visible = "[LessThan_float(PdxGuiWidget.GetSizeX, '(float)1680')]"
+						# Each shape has its own search box: the words typed in the other one would go on filtering unseen.
+						state = {
+							name = _show
+							duration = 0
+							on_start = "[GetVariableSystem.Clear('bp_ui_b_search')]"
+							on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_b_search_box'))]"
+							on_start = "[GetVariableSystem.Clear('bp_ui_rgo_search')]"
+							on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_rgo_search_box'))]"
+							on_start = "[GetVariableSystem.Clear('bp_ui_trade_search')]"
+							on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_trade_search_box'))]"
+						}
+						vbox = {
+							ignoreinvisible = yes
+							bp_ui_page_overview_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'overview')]" }
+							bp_ui_page_buildings_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'buildings')]" }
+							bp_ui_page_rgo_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'rgo')]" }
+							bp_ui_page_urban_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'urban')]" }
+							bp_ui_page_balance_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'balance')]" }
+							bp_ui_page_trade_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'trade')]" }
+							bp_ui_page_cabinet_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'cabinet')]" }
+							bp_ui_page_navy_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'navy')]" }
+							bp_ui_page_places_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'places')]" }
+							bp_ui_page_court_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'court')]" }
+							# The page "Court" has a line of its own here.
+							hbox = {
+								visible = "[Not(GetVariableSystem.HasValue('bp_ui_tab', 'court'))]"
+								layoutpolicy_horizontal = expanding
+								size = { -1 44 }
+								margin = { 16 0 }
+								spacing = 8
+								ignoreinvisible = yes
+								background = {
+									using = color_black_texture
+									alpha = 0.35
+								}
+								widget = {
+									layoutpolicy_horizontal = expanding
+									size = { -1 44 }
+									text_single = { visible = "[And(GetScriptedGui('bp_ui_status_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#G" text = "BP_UI_STATUS_ON" tooltip = "BP_UI_STATUS_ON" }
+									text_single = { visible = "[And(GetScriptedGui('bp_ui_status_marked').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#G" text = "BP_STATUS_MARKED" tooltip = "BP_STATUS_MARKED" }
+									text_single = { visible = "[And(GetScriptedGui('bp_ui_status_marked_none').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#yellow_titles" text = "BP_UI_STATUS_MARKED_NONE" tooltip = "BP_UI_STATUS_MARKED_NONE" }
+									text_single = { visible = "[GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#R" text = "BP_UI_STATUS_DEBT" tooltip = "BP_UI_STATUS_DEBT_TT" }
+									text_single = { visible = "[Not(GetScriptedGui('bp_ui_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#color_gray" text = "BP_UI_STOPPED" tooltip = "BP_UI_STATUS_OFF" }
+								}
+								bp_ui_gear_mark = { blockoverride "bp_mark_on" { visible = yes } }
+								bp_ui_badge_mod = { tooltip = "BP_UI_MEANS_MOD" }
+								bp_ui_gear_mark = { blockoverride "bp_mark_on" { visible = no } }
+								bp_ui_badge_game = { tooltip = "BP_UI_MEANS_GAME" }
+								bp_ui_gear_mark = { blockoverride "bp_mark_on" { visible = no } }
+								bp_ui_badge_off = { tooltip = "BP_UI_MEANS_OFF" }
+								bp_ui_ex_mark = { tooltip = "BP_UI_MEANS_EX" blockoverride "bp_ex_on" { visible = yes } blockoverride "bp_ex_count" { visible = no } }
+								bp_ui_small_button = {
+									visible = "[GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+									size = { 200 30 }
+									onclick = "[GetScriptedGui('bp_ui_engine_restore').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+									tooltip = "BP_ENGINE_RESTORE_TT"
+									blockoverride "bp_small_text" { text = "BP_ENGINE_RESTORE" }
+								}
+								bp_ui_small_button = {
+									size = { 210 30 }
+									onclick = "[GetScriptedGui('bp_ui_recommended').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+									tooltip = "BP_UI_RECOMMENDED_TT"
+									blockoverride "bp_small_text" { text = "BP_RECOMMENDED" }
+								}
+							}
+						}
+					}
+				}
+			}
+			button_close_alt = {
+				blockoverride "close_properties" { parentanchor = top|right position = { -8 6 } }
+				# Esc runs the action of the tooltip, not onclick.
+				blockoverride "close_on_action" { on_action = "[GetVariableSystem.Clear('bp_ui_win')]" }
+				onclick = "[GetVariableSystem.Clear('bp_ui_win')]"
+			}
+		}
+		expand = {}
+	}
+}

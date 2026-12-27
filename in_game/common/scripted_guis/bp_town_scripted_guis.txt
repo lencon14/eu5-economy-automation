@@ -1,0 +1,217 @@
+﻿# Hidden town-right read driver. No grant until a complete, confirmed score
+# and a fresh positive slot/legality/payment check, with the user's toggle on.
+bp_tr_read_gate = { is_shown = { exists = var:bp_tr_pending } }
+
+# The two drivers of one reader take turns, one wave each (common/scripted_effects/bp_ack_effects.txt).
+bp_tr_read_gate_a = {
+	is_shown = { exists = var:bp_tr_pending NOT = { exists = var:bp_tr_phase_b } }
+}
+
+bp_tr_read_gate_b = {
+	is_shown = { exists = var:bp_tr_pending exists = var:bp_tr_phase_b }
+}
+bp_tr_commit_gate = { is_shown = { exists = var:bp_tr_commit_pending exists = var:bp_api_tr_enabled } }
+bp_tr_record_site = {
+	saved_scopes = { bp_country bp_slot bp_spare bp_can bp_trade_total bp_trade_free }
+	effect = {
+		if = {
+			limit = {
+				scope:bp_country = { exists = var:bp_tr_pending is_target_in_variable_list = { name = bp_tr_sites target = prev } }
+				owner ?= scope:bp_country
+				scope:bp_slot = yes
+				scope:bp_can = yes
+				OR = { is_capital = no scope:bp_spare = yes }
+			}
+			set_variable = { name = bp_tr_site_ok value = 1 }
+			set_variable = { name = bp_tr_trade_total value = scope:bp_trade_total }
+			set_variable = { name = bp_tr_trade_free value = scope:bp_trade_free }
+		}
+	}
+}
+bp_tr_record_output = {
+	saved_scopes = { bp_country bp_b bp_pm bp_good bp_qty bp_eff bp_price bp_s0 bp_s1 bp_s2 bp_s3 bp_s4 bp_s5 bp_s6 bp_s7 }
+	effect = {
+		if = {
+			limit = {
+				scope:bp_country = { exists = var:bp_tr_pending is_target_in_variable_list = { name = bp_tr_buildings target = scope:bp_b } }
+				OR = {
+					scope:bp_b = { owner ?= scope:bp_country }
+					AND = { owner ?= scope:bp_country var:bp_tr_upgrade_safe = 1 scope:bp_country = { NOT = { exists = var:bp_tr_auto_scan } } }
+				}
+				bp_map_has_key = { MAP = bp_tr_seen_count KEY = scope:bp_b }
+				NOT = { bp_map_has_key = { MAP = bp_tr_done_b KEY = scope:bp_b } }
+			}
+			if = { limit = { scope:bp_s0 = yes } bp_tr_accumulate_0 = yes }
+			else_if = { limit = { scope:bp_s1 = yes } bp_tr_accumulate_1 = yes }
+			else_if = { limit = { scope:bp_s2 = yes } bp_tr_accumulate_2 = yes }
+			else_if = { limit = { scope:bp_s3 = yes } bp_tr_accumulate_3 = yes }
+			else_if = { limit = { scope:bp_s4 = yes } bp_tr_accumulate_4 = yes }
+			else_if = { limit = { scope:bp_s5 = yes } bp_tr_accumulate_5 = yes }
+			else_if = { limit = { scope:bp_s6 = yes } bp_tr_accumulate_6 = yes }
+			else_if = { limit = { scope:bp_s7 = yes } bp_tr_accumulate_7 = yes }
+		}
+	}
+}
+bp_tr_record_no_output = {
+	saved_scopes = { bp_country bp_b bp_pm bp_prod bp_s0 bp_s1 bp_s2 bp_s3 bp_s4 bp_s5 bp_s6 bp_s7 }
+	effect = {
+		if = {
+			limit = {
+				scope:bp_prod = no
+				scope:bp_country = { exists = var:bp_tr_pending is_target_in_variable_list = { name = bp_tr_buildings target = scope:bp_b } }
+				OR = {
+					scope:bp_b = { owner ?= scope:bp_country }
+					AND = { owner ?= scope:bp_country var:bp_tr_upgrade_safe = 1 scope:bp_country = { NOT = { exists = var:bp_tr_auto_scan } } }
+				}
+				bp_map_has_key = { MAP = bp_tr_seen_count KEY = scope:bp_b }
+				NOT = { bp_map_has_key = { MAP = bp_tr_done_b KEY = scope:bp_b } }
+			}
+			if = { limit = { scope:bp_s0 = yes } bp_tr_mark_slot_0 = yes }
+			else_if = { limit = { scope:bp_s1 = yes } bp_tr_mark_slot_1 = yes }
+			else_if = { limit = { scope:bp_s2 = yes } bp_tr_mark_slot_2 = yes }
+			else_if = { limit = { scope:bp_s3 = yes } bp_tr_mark_slot_3 = yes }
+			else_if = { limit = { scope:bp_s4 = yes } bp_tr_mark_slot_4 = yes }
+			else_if = { limit = { scope:bp_s5 = yes } bp_tr_mark_slot_5 = yes }
+			else_if = { limit = { scope:bp_s6 = yes } bp_tr_mark_slot_6 = yes }
+			else_if = { limit = { scope:bp_s7 = yes } bp_tr_mark_slot_7 = yes }
+		}
+	}
+}
+# Count comparison in the GUI avoids forwarding unsupported int32 values.
+bp_tr_record_complete = {
+	saved_scopes = { bp_country bp_b bp_complete }
+	effect = {
+		if = {
+			limit = {
+				scope:bp_complete = yes
+				scope:bp_country = { exists = var:bp_tr_pending is_target_in_variable_list = { name = bp_tr_buildings target = scope:bp_b } }
+				OR = {
+					scope:bp_b = { owner ?= scope:bp_country }
+					AND = { owner ?= scope:bp_country var:bp_tr_upgrade_safe = 1 scope:bp_country = { NOT = { exists = var:bp_tr_auto_scan } } }
+				}
+				bp_map_has_key = { MAP = bp_tr_seen_count KEY = scope:bp_b }
+				NOT = { bp_map_has_key = { MAP = bp_tr_done_b KEY = scope:bp_b } }
+			}
+			add_to_variable_map = { name = bp_tr_done_b key = scope:bp_b value = 1 }
+			change_variable = { name = bp_tr_site_done_n add = 1 }
+			scope:bp_country = { change_variable = { name = bp_tr_finished add = 1 } }
+		}
+	}
+}
+bp_tr_check = {
+	saved_scopes = { bp_seq }
+	effect = {
+		if = {
+			limit = { exists = var:bp_tr_pending OR = { NOT = { exists = var:bp_tr_seq } AND = { exists = scope:bp_seq var:bp_tr_seq = scope:bp_seq } } }
+			change_variable = { name = bp_tr_attempts add = 1 }
+			if = {
+				limit = { OR = { var:bp_tr_finished >= var:bp_tr_count var:bp_tr_attempts >= 12 } }
+				debug_log = "BP|ack|[GetDateString]|reader=3|waves=[THIS.Var('bp_tr_waves').GetValue]|stale=[THIS.Var('bp_tr_stale').GetValue]"
+				bp_tr_finish = yes
+			}
+			else = { bp_ack_next_tr = yes }
+		}
+		# A check of an older wave (only after a reload or a watchdog wave): counted, nothing else.
+		else_if = {
+			limit = { exists = var:bp_tr_pending }
+			if = { limit = { NOT = { exists = var:bp_tr_stale } } set_variable = { name = bp_tr_stale value = 0 } }
+			change_variable = { name = bp_tr_stale add = 1 }
+		}
+	}
+}
+
+# Root: proposed location. A stale or disabled request never spends PI.
+bp_tr_commit = {
+	saved_scopes = { bp_country bp_slot bp_spare bp_can }
+	effect = {
+		save_scope_as = target
+		if = {
+			limit = {
+				scope:bp_country = {
+					exists = var:bp_tr_commit_pending
+					exists = var:bp_tr_best_site
+					exists = var:bp_tr_best_type
+					exists = var:bp_tr_best_family
+					var:bp_tr_best_site = { this = scope:target }
+					bp_tr_can_spend = yes
+				}
+				NOT = { bp_loc_off = yes }
+				owner ?= scope:bp_country
+				is_core_of = scope:bp_country
+				local_control >= 0.5
+				market_access >= 0.5
+				has_max_town_rights = no
+				scope:bp_slot = yes
+				scope:bp_can = yes
+				OR = { is_capital = no scope:bp_spare = yes }
+			}
+			scope:bp_country = {
+				var:bp_tr_best_type = { save_scope_as = bp_tr_type }
+				set_local_variable = { name = bp_tr_market_value value = 0 }
+				scope:target = { bp_tr_count_industry_rights = yes }
+				if = { limit = { var:bp_tr_best_family = 1 } scope:target = { bp_tr_market_need = yes } }
+				if = {
+					limit = {
+						OR = {
+							AND = { var:bp_tr_best_family = 0 bp_tr_industry_legal = yes local_var:bp_tr_existing < 2 }
+							AND = { var:bp_tr_best_family = 1 exists = var:bp_api_tr_market_enabled bp_tr_family_legal = yes local_var:bp_tr_market_value >= 0.5 }
+						}
+					}
+					set_local_variable = { name = bp_tr_pi_before value = political_influence }
+					if = { limit = { var:bp_tr_best_family = 1 } scope:target = { bp_tr_market_grant = yes } }
+					else = { scope:target = { bp_tr_industry_grant = yes } }
+					if = {
+						limit = { scope:target = { has_town_rights = scope:bp_tr_type } }
+						# Native grant was free in §135/136. Only pay a still
+						# affordable price when the effect left PI unchanged.
+						if = {
+							limit = { political_influence = local_var:bp_tr_pi_before can_pay_price = price:grant_town_rights }
+							pay_price = price:grant_town_rights
+						}
+						set_variable = { name = bp_tr_cooldown value = 1 days = 365 }
+						set_variable = { name = bp_tr_last_family value = var:bp_tr_best_family }
+						set_variable = { name = bp_tr_streak value = 0 }
+						if = {
+							limit = { exists = var:bp_debug_town }
+							set_variable = { name = bp_tr_log_pi_before value = local_var:bp_tr_pi_before }
+							set_variable = { name = bp_tr_log_pi_after value = political_influence }
+							debug_log = "BP|tr_grant|[GetDateString]|[THIS.Var('bp_tr_best_site').GetLocation.GetKey]|[THIS.Var('bp_tr_best_type').GetTownRightsType.GetNameWithNoTooltip]|before=[THIS.Var('bp_tr_log_pi_before').GetValue]|after=[THIS.Var('bp_tr_log_pi_after').GetValue]"
+							remove_variable = bp_tr_log_pi_before
+							remove_variable = bp_tr_log_pi_after
+						}
+					}
+				}
+			}
+		}
+		if = {
+			limit = { bp_loc_off = yes }
+			scope:bp_country = { bp_tr_cancel_auto = yes }
+		}
+		scope:bp_country = { if = { limit = { exists = var:bp_tr_commit_pending } remove_variable = bp_tr_commit_pending } clear_variable_list = bp_tr_commit_sites }
+	}
+}
+
+# Read native CanUpgrade from a real TownRights datamodel, not a script effect.
+bp_tr_upgrade_read_gate = { is_shown = { exists = var:bp_tr_pending NOT = { exists = var:bp_tr_auto_scan } } }
+bp_tr_record_upgrade = {
+	saved_scopes = { bp_country bp_old bp_can_upgrade bp_count_ok }
+	effect = {
+		if = {
+			limit = {
+				scope:bp_country = { exists = var:bp_tr_pending NOT = { exists = var:bp_tr_auto_scan } is_target_in_variable_list = { name = bp_tr_sites target = prev } }
+				owner ?= scope:bp_country
+				scope:bp_can_upgrade = yes
+				scope:bp_count_ok = yes
+				has_town_rights = scope:bp_old
+				NOT = { bp_map_has_key = { MAP = bp_tr_upgrade_can KEY = scope:bp_old } }
+			}
+			add_to_variable_map = { name = bp_tr_upgrade_can key = scope:bp_old value = 1 }
+			if = {
+				limit = { scope:bp_country = { exists = var:bp_debug_town } }
+				set_variable = { name = bp_tr_upgrade_log_old value = scope:bp_old }
+				debug_log = "BP|tr_upgrade_can|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_tr_upgrade_log_old').GetTownRightsType.GetNameWithNoTooltip]"
+				remove_variable = bp_tr_upgrade_log_old
+			}
+		}
+	}
+}

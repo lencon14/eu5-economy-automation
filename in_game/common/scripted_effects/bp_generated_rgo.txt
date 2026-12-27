@@ -1,0 +1,214 @@
+﻿# Generated from vanilla goods, construction demand and prices. Do not edit.
+# The written prices and methods serve only when the game gives none (#373).
+# Root: location. Outputs bp_rg_cost_valid, bp_rg_estimate and bp_rg_bound.
+# The extra one ducat is a calibrated safety margin, not revenue or benefit.
+bp_rgo_cost_estimate = {
+	set_local_variable = { name = bp_rg_cost_valid value = 0 }
+	set_local_variable = { name = bp_rg_estimate value = 0 }
+	set_local_variable = { name = bp_rg_bound value = 0 }
+	set_local_variable = { name = bp_rg_raw_factor value = 0 }
+	set_local_variable = { name = bp_rg_good_price value = 0 }
+	set_local_variable = { name = bp_rg_method value = 0 }
+	set_local_variable = { name = bp_rg_market_price value = 0 }
+	set_local_variable = { name = bp_rg_base value = 0 }
+	set_local_variable = { name = bp_rg_default value = 0 }
+	set_local_variable = { name = bp_rg_modifier value = 0 }
+	if = {
+		limit = { exists = owner exists = raw_material exists = market }
+		raw_material = {
+			if = {
+				limit = { OR = { this = goods:stone } }
+				set_local_variable = { name = bp_rg_method value = 1 }
+				set_local_variable = { name = bp_rg_good_price value = 1 }
+			}
+			if = {
+				limit = { OR = { this = goods:coal this = goods:lead this = goods:saltpeter this = goods:tin } }
+				set_local_variable = { name = bp_rg_method value = 1 }
+				set_local_variable = { name = bp_rg_good_price value = 2 }
+			}
+			if = {
+				limit = { OR = { this = goods:alum this = goods:copper this = goods:iron this = goods:mercury } }
+				set_local_variable = { name = bp_rg_method value = 1 }
+				set_local_variable = { name = bp_rg_good_price value = 3 }
+			}
+			if = {
+				limit = { OR = { this = goods:gems } }
+				set_local_variable = { name = bp_rg_method value = 1 }
+				set_local_variable = { name = bp_rg_good_price value = 4 }
+			}
+			if = {
+				limit = { OR = { this = goods:marble } }
+				set_local_variable = { name = bp_rg_method value = 1 }
+				set_local_variable = { name = bp_rg_good_price value = 5 }
+			}
+			if = {
+				limit = { OR = { this = goods:silver } }
+				set_local_variable = { name = bp_rg_method value = 1 }
+				set_local_variable = { name = bp_rg_good_price value = 6 }
+			}
+			if = {
+				limit = { OR = { this = goods:goods_gold } }
+				set_local_variable = { name = bp_rg_method value = 1 }
+				set_local_variable = { name = bp_rg_good_price value = 8 }
+			}
+			if = {
+				limit = { OR = { this = goods:fruit this = goods:legumes this = goods:maize this = goods:millet this = goods:olives this = goods:potato this = goods:rice this = goods:wheat } }
+				set_local_variable = { name = bp_rg_method value = 2 }
+				set_local_variable = { name = bp_rg_good_price value = 1 }
+			}
+			if = {
+				limit = { OR = { this = goods:livestock } }
+				set_local_variable = { name = bp_rg_method value = 2 }
+				set_local_variable = { name = bp_rg_good_price value = 1.5 }
+			}
+			if = {
+				limit = { OR = { this = goods:beeswax this = goods:fiber_crops this = goods:wine } }
+				set_local_variable = { name = bp_rg_method value = 2 }
+				set_local_variable = { name = bp_rg_good_price value = 2 }
+			}
+			if = {
+				limit = { OR = { this = goods:incense this = goods:wool } }
+				set_local_variable = { name = bp_rg_method value = 2 }
+				set_local_variable = { name = bp_rg_good_price value = 2.5 }
+			}
+			if = {
+				limit = { OR = { this = goods:camels this = goods:coffee this = goods:cotton this = goods:horses this = goods:sugar this = goods:tea this = goods:tobacco } }
+				set_local_variable = { name = bp_rg_method value = 2 }
+				set_local_variable = { name = bp_rg_good_price value = 3 }
+			}
+			if = {
+				limit = { OR = { this = goods:cocoa this = goods:dyes this = goods:silk } }
+				set_local_variable = { name = bp_rg_method value = 2 }
+				set_local_variable = { name = bp_rg_good_price value = 4 }
+			}
+			if = {
+				limit = { OR = { this = goods:chili this = goods:cloves this = goods:elephants this = goods:pepper this = goods:saffron } }
+				set_local_variable = { name = bp_rg_method value = 2 }
+				set_local_variable = { name = bp_rg_good_price value = 5 }
+			}
+			if = {
+				limit = { OR = { this = goods:wild_game } }
+				set_local_variable = { name = bp_rg_method value = 3 }
+				set_local_variable = { name = bp_rg_good_price value = 1 }
+			}
+			if = {
+				limit = { OR = { this = goods:fur } }
+				set_local_variable = { name = bp_rg_method value = 3 }
+				set_local_variable = { name = bp_rg_good_price value = 2 }
+			}
+			if = {
+				limit = { OR = { this = goods:ivory } }
+				set_local_variable = { name = bp_rg_method value = 3 }
+				set_local_variable = { name = bp_rg_good_price value = 4 }
+			}
+			if = {
+				limit = { OR = { this = goods:clay this = goods:sand } }
+				set_local_variable = { name = bp_rg_method value = 4 }
+				set_local_variable = { name = bp_rg_good_price value = 0.5 }
+			}
+			if = {
+				limit = { OR = { this = goods:fish this = goods:medicaments } }
+				set_local_variable = { name = bp_rg_method value = 4 }
+				set_local_variable = { name = bp_rg_good_price value = 1 }
+			}
+			if = {
+				limit = { OR = { this = goods:amber this = goods:pearls this = goods:salt } }
+				set_local_variable = { name = bp_rg_method value = 4 }
+				set_local_variable = { name = bp_rg_good_price value = 4 }
+			}
+			if = {
+				limit = { OR = { this = goods:lumber } }
+				set_local_variable = { name = bp_rg_method value = 5 }
+				set_local_variable = { name = bp_rg_good_price value = 1.5 }
+			}
+			if = { limit = { goods_method = mining } set_local_variable = { name = bp_rg_method value = 1 } }
+			else_if = { limit = { goods_method = farming } set_local_variable = { name = bp_rg_method value = 2 } }
+			else_if = { limit = { goods_method = hunting } set_local_variable = { name = bp_rg_method value = 3 } }
+			else_if = { limit = { goods_method = gathering } set_local_variable = { name = bp_rg_method value = 4 } }
+			else_if = { limit = { goods_method = forestry } set_local_variable = { name = bp_rg_method value = 5 } }
+			bp_good_price_read = yes
+			if = { limit = { local_var:bp_gp_price > 0 } set_local_variable = { name = bp_rg_good_price value = local_var:bp_gp_price } }
+		}
+		market = { save_scope_as = bp_rg_cost_market }
+		if = {
+			limit = { local_var:bp_rg_method = 1 }
+			set_local_variable = { name = bp_rg_base value = 100 }
+			set_local_variable = { name = bp_rg_default value = 1.5 }
+			set_local_variable = { name = bp_rg_modifier value = owner.modifier:expand_rgo_mining_cost_modifier }
+			goods:lumber = {
+				set_local_variable = { name = bp_rg_market_price value = "price_in_market(scope:bp_rg_cost_market)" }
+				bp_good_price_read = yes
+				if = { limit = { local_var:bp_gp_price > 0 } set_local_variable = { name = bp_rg_default value = local_var:bp_gp_price } }
+			}
+		}
+		if = {
+			limit = { local_var:bp_rg_method = 2 }
+			set_local_variable = { name = bp_rg_base value = 100 }
+			set_local_variable = { name = bp_rg_default value = 1.5 }
+			set_local_variable = { name = bp_rg_modifier value = owner.modifier:expand_rgo_farming_cost_modifier }
+			goods:lumber = {
+				set_local_variable = { name = bp_rg_market_price value = "price_in_market(scope:bp_rg_cost_market)" }
+				bp_good_price_read = yes
+				if = { limit = { local_var:bp_gp_price > 0 } set_local_variable = { name = bp_rg_default value = local_var:bp_gp_price } }
+			}
+		}
+		if = {
+			limit = { local_var:bp_rg_method = 3 }
+			set_local_variable = { name = bp_rg_base value = 100 }
+			set_local_variable = { name = bp_rg_default value = 1.5 }
+			set_local_variable = { name = bp_rg_modifier value = owner.modifier:expand_rgo_hunting_cost_modifier }
+			goods:lumber = {
+				set_local_variable = { name = bp_rg_market_price value = "price_in_market(scope:bp_rg_cost_market)" }
+				bp_good_price_read = yes
+				if = { limit = { local_var:bp_gp_price > 0 } set_local_variable = { name = bp_rg_default value = local_var:bp_gp_price } }
+			}
+		}
+		if = {
+			limit = { local_var:bp_rg_method = 4 }
+			set_local_variable = { name = bp_rg_base value = 100 }
+			set_local_variable = { name = bp_rg_default value = 1.5 }
+			set_local_variable = { name = bp_rg_modifier value = owner.modifier:expand_rgo_gathering_cost_modifier }
+			goods:lumber = {
+				set_local_variable = { name = bp_rg_market_price value = "price_in_market(scope:bp_rg_cost_market)" }
+				bp_good_price_read = yes
+				if = { limit = { local_var:bp_gp_price > 0 } set_local_variable = { name = bp_rg_default value = local_var:bp_gp_price } }
+			}
+		}
+		if = {
+			limit = { local_var:bp_rg_method = 5 }
+			set_local_variable = { name = bp_rg_base value = 100 }
+			set_local_variable = { name = bp_rg_default value = 1 }
+			set_local_variable = { name = bp_rg_modifier value = owner.modifier:expand_rgo_forestry_cost_modifier }
+			goods:masonry = {
+				set_local_variable = { name = bp_rg_market_price value = "price_in_market(scope:bp_rg_cost_market)" }
+				bp_good_price_read = yes
+				if = { limit = { local_var:bp_gp_price > 0 } set_local_variable = { name = bp_rg_default value = local_var:bp_gp_price } }
+			}
+		}
+		if = {
+			limit = { local_var:bp_rg_method > 0 local_var:bp_rg_good_price > 0 local_var:bp_rg_market_price > 0 local_var:bp_rg_default > 0 }
+			set_local_variable = { name = bp_rg_price_ratio value = { value = local_var:bp_rg_market_price divide = local_var:bp_rg_default } }
+			set_local_variable = { name = bp_rg_raw_factor value = { value = local_var:bp_rg_good_price multiply = bp_rgo_cost_scale add = bp_rgo_cost_base } }
+			if = { limit = { local_var:bp_rg_price_ratio < bp_rgo_ratio_min } set_local_variable = { name = bp_rg_price_ratio value = bp_rgo_ratio_min } }
+			if = { limit = { local_var:bp_rg_price_ratio > bp_rgo_ratio_max } set_local_variable = { name = bp_rg_price_ratio value = bp_rgo_ratio_max } }
+			set_local_variable = { name = bp_rg_estimate value = { value = local_var:bp_rg_base multiply = local_var:bp_rg_raw_factor multiply = { value = local_var:bp_rg_modifier add = 1 } multiply = local_var:bp_rg_price_ratio multiply = { value = owner.inflation add = 1 } } }
+			# How many times that the last payment was, if another mod changed the price of this way of extraction (bp_rgo_price_learn).
+			if = { limit = { local_var:bp_rg_method = 1 } if = { limit = { owner = { exists = var:bp_rgo_times_mining } } change_local_variable = { name = bp_rg_estimate multiply = owner.var:bp_rgo_times_mining } } }
+			else_if = { limit = { local_var:bp_rg_method = 2 } if = { limit = { owner = { exists = var:bp_rgo_times_farming } } change_local_variable = { name = bp_rg_estimate multiply = owner.var:bp_rgo_times_farming } } }
+			else_if = { limit = { local_var:bp_rg_method = 3 } if = { limit = { owner = { exists = var:bp_rgo_times_hunting } } change_local_variable = { name = bp_rg_estimate multiply = owner.var:bp_rgo_times_hunting } } }
+			else_if = { limit = { local_var:bp_rg_method = 4 } if = { limit = { owner = { exists = var:bp_rgo_times_gathering } } change_local_variable = { name = bp_rg_estimate multiply = owner.var:bp_rgo_times_gathering } } }
+			else_if = { limit = { local_var:bp_rg_method = 5 } if = { limit = { owner = { exists = var:bp_rgo_times_forestry } } change_local_variable = { name = bp_rg_estimate multiply = owner.var:bp_rgo_times_forestry } } }
+			if = { limit = { local_var:bp_rg_estimate > 0 } set_local_variable = { name = bp_rg_bound value = { value = local_var:bp_rg_estimate multiply = 1.02 add = 1 } } set_local_variable = { name = bp_rg_cost_valid value = 1 } }
+		}
+	}
+}
+
+# Scope: country, after a payment; local bp_mk_paid, bp_mk_guess and bp_rg_method. Each way of extraction has a price of its own. The bound allows 4%
+# more than the estimate; the game's own prices stay within 1%.
+bp_rgo_price_learn = {
+	if = { limit = { local_var:bp_rg_method = 1 } bp_price_learn = { V = bp_rgo_times_mining LOW = 0.97 HIGH = 1.03 DAYS = 3650 } }
+	else_if = { limit = { local_var:bp_rg_method = 2 } bp_price_learn = { V = bp_rgo_times_farming LOW = 0.97 HIGH = 1.03 DAYS = 3650 } }
+	else_if = { limit = { local_var:bp_rg_method = 3 } bp_price_learn = { V = bp_rgo_times_hunting LOW = 0.97 HIGH = 1.03 DAYS = 3650 } }
+	else_if = { limit = { local_var:bp_rg_method = 4 } bp_price_learn = { V = bp_rgo_times_gathering LOW = 0.97 HIGH = 1.03 DAYS = 3650 } }
+	else_if = { limit = { local_var:bp_rg_method = 5 } bp_price_learn = { V = bp_rgo_times_forestry LOW = 0.97 HIGH = 1.03 DAYS = 3650 } }
+}

@@ -1,0 +1,534 @@
+﻿# What the panels show during a visit, and what to do next (scripted_effects/bp_patrol_intro.txt).
+# Every patrol row in the list, also while the list is closed. When one of ours already sails the sea, the ordinary
+# pass adds the fleet to it and no new patrol is needed. An entry without a fleet counts only when it is the MOD's own
+# patrol of that sea, left empty when a war or the switch called its fleets back (bp_nvp_own_key, #259).
+bp_nvi_index = {
+	saved_scopes = { bp_owner bp_key bp_contains }
+	effect = {
+		if = {
+			limit = { exists = var:bp_nvi_open }
+			bp_nvp_note_id = yes
+			# A row that reports is a live one: the list is there (bp_nvi_drop_idle).
+			set_variable = { name = bp_nvp_read_ok value = 1 }
+			bp_drop_setting = { V = bp_nvp_half_read }
+			if = {
+				limit = {
+					exists = scope:bp_key scope:bp_owner ?= root exists = var:bp_nvi_new exists = var:bp_nvi_area
+					OR = {
+						AND = {
+							OR = { scope:bp_contains = yes bp_nvp_known_mission = { AREA = bp_nvi_area } }
+							has_variable_list = bp_nvp_active
+							any_in_list = { variable = bp_nvp_active owner ?= root var:bp_nvp_live ?= scope:bp_key }
+						}
+						# The row itself is in the list. Its zones may be hidden by the fog of war (T329).
+						var:bp_nvi_area.var:bp_nvp_own_key ?= scope:bp_key
+					}
+				}
+				set_variable = { name = bp_nvi_covered value = 1 }
+				if = {
+					limit = { OR = { bp_nvp_known_mission = { AREA = bp_nvi_area } var:bp_nvi_area.var:bp_nvp_own_key ?= scope:bp_key } }
+					set_variable = { name = bp_nvi_cover_own value = 1 }
+				}
+				else_if = {
+					limit = { exists = var:bp_nvi_cover_key }
+					if = { limit = { NOT = { var:bp_nvi_cover_key ?= scope:bp_key } } set_variable = { name = bp_nvi_cover_many value = 1 } }
+				}
+				else = { set_variable = { name = bp_nvi_cover_key value = scope:bp_key } }
+			}
+		}
+	}
+}
+# Start, or keep waiting at the gate in the GUI while the player is busy. Only a country that may no longer act gives the
+# visit up; a scheduled one is then tried again in the next month, not a year later.
+bp_nvi_start = {
+	saved_scopes = { bp_clear }
+	effect = {
+		if = {
+			limit = { exists = var:bp_nvi_check NOT = { AND = { scope:bp_clear = no bp_nvi_allowed = yes } } }
+			remove_variable = bp_nvi_check
+			if = { limit = { exists = var:bp_nvi_asked } set_variable = { name = bp_nvi_was_asked value = 1 } }
+			bp_drop_setting = { V = bp_nvi_asked }
+			if = {
+				limit = { scope:bp_clear = yes bp_nvi_allowed = yes }
+				save_scope_as = bp_nv_c
+				bp_nvi_clear_tried = yes
+				set_variable = { name = bp_nvi_made value = 0 }
+				set_variable = { name = bp_nvi_ticks value = 0 }
+				# In the plan's order alone, as in bp_nvi_drop_idle (#275).
+				if = { limit = { exists = var:bp_nv_count } bp_nv_match = yes }
+				bp_nvi_pick = yes
+				bp_nvi_go = { TO = 0 }
+				set_variable = { name = bp_nvi_open value = 1 }
+				if = { limit = { exists = var:bp_debug } debug_log = "BP|visit_start|[GetDateString]|map=[GetActiveMapMode.GetKey]" }
+			}
+			else = {
+				if = { limit = { exists = var:bp_debug } debug_log = "BP|visit_busy|[GetDateString]" }
+				bp_nvi_forget = yes
+				if = {
+					limit = { exists = var:bp_nvr_next }
+					bp_nvr_soon = yes
+				}
+				if = { limit = { bp_nv_patrol_enabled = yes } bp_nvp_month = yes }
+			}
+		}
+	}
+}
+bp_nvi_clear = {
+	effect = {
+		# Test only: a test run sets this mark to keep the request of one save up for a beat longer (#281).
+		if = { limit = { exists = var:bp_t_lag_save exists = var:bp_nvi_do_save } remove_variable = bp_t_lag_save }
+		else = {
+			bp_nvi_clear_tick = yes
+			# A new month reads the fleets again. Until it has, this look cannot tell which patrols exist.
+			if = { limit = { exists = var:bp_nv_sample_duty } set_variable = { name = bp_nvi_s_blind value = 1 } }
+		}
+	}
+}
+bp_nvi_row = { effect = { set_variable = { name = bp_nvi_s_row value = 1 } } }
+# The list shows the very fleet of this visit, not one the player just asked for.
+bp_nvi_match_filter = {
+	saved_scopes = { bp_unit bp_owned }
+	effect = {
+		if = {
+			limit = { exists = var:bp_nvi_open scope:bp_owned = yes exists = scope:bp_unit var:bp_nvi_fleet ?= scope:bp_unit }
+			set_variable = { name = bp_nvi_s_unit value = 1 }
+		}
+	}
+}
+# 1 closed, 2 open.
+bp_nvi_saw_area = {
+	saved_scopes = { bp_yes }
+	effect = {
+		set_variable = { name = bp_nvi_s_area value = 1 }
+		if = { limit = { scope:bp_yes = yes } set_variable = { name = bp_nvi_s_area value = 2 } }
+	}
+}
+# 1 nothing chosen, 2 a part, 3 all of it.
+bp_nvi_saw_province = {
+	saved_scopes = { bp_yes bp_part }
+	effect = {
+		set_variable = { name = bp_nvi_s_prov value = 1 }
+		if = { limit = { scope:bp_part = yes } set_variable = { name = bp_nvi_s_prov value = 2 } }
+		if = { limit = { scope:bp_yes = yes } set_variable = { name = bp_nvi_s_prov value = 3 } }
+	}
+}
+# A request of the last beat is still up at the next one: without the mark in the GUI it would have gone out again.
+bp_nvi_late = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_debug }
+			debug_log = "BP|visit_late|[GetDateString]|phase=[THIS.Var('bp_nvi_phase').GetValue]|step=[THIS.Var('bp_nvi_step').GetValue]|save=[THIS.Var('bp_nvi_do_save').IsSet]"
+		}
+	}
+}
+# Written with every save that goes out: two lines for one patrol_created are a second save (GG-110, #336).
+bp_nvi_save_out = {
+	effect = {
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|visit_save|[GetDateString]|phase=[THIS.Var('bp_nvi_phase').GetValue]" }
+	}
+}
+bp_nvi_saw_stray = { effect = { set_variable = { name = bp_nvi_s_stray value = 1 } } }
+bp_nvi_saw_draft = {
+	saved_scopes = { bp_can bp_exact }
+	effect = {
+		set_variable = { name = bp_nvi_s_hook value = 1 }
+		# The editor is the one the MOD can use. Both marks go together: with the first alone gone, fleets were called off
+		# the patrols of the player while the MOD could make none.
+		bp_drop_setting = { V = bp_nvi_lost_editor }
+		bp_drop_setting = { V = bp_nvi_no_editor }
+		if = { limit = { scope:bp_can = yes } set_variable = { name = bp_nvi_s_can value = 1 } }
+		if = { limit = { scope:bp_exact = yes } set_variable = { name = bp_nvi_s_exact value = 1 } }
+	}
+}
+bp_nvi_editor_back = { effect = { bp_drop_setting = { V = bp_nvi_lost_editor } bp_drop_setting = { V = bp_nvi_no_editor } } }
+bp_nvi_saw_shop = {
+	saved_scopes = { bp_type bp_yes }
+	effect = {
+		if = {
+			limit = { scope:bp_yes = yes exists = scope:bp_type var:bp_nvi_type ?= scope:bp_type }
+			set_variable = { name = bp_nvi_s_shop value = 1 }
+		}
+	}
+}
+# The new patrol exists and holds the fleet. From now on the MOD may take this fleet off it again. The fleet had no
+# task before, the draft held the wanted province and nothing else, and nobody else sails this mission, so it is the one
+# just saved. Its zones cannot be read back: the fog of war hides them until the ships arrive (T329).
+bp_nvi_adopt = {
+	saved_scopes = { bp_unit bp_key bp_joined }
+	effect = {
+		if = {
+			limit = {
+				exists = var:bp_nvi_open exists = var:bp_nvi_saved scope:bp_joined = yes
+				exists = scope:bp_key exists = scope:bp_unit var:bp_nvi_fleet ?= scope:bp_unit exists = var:bp_nvi_area
+				scope:bp_unit = {
+					is_navy = yes owner ?= root
+					OR = {
+						NOT = { exists = var:bp_nvp_owner }
+						# It comes straight from another patrol of the MOD: the save has gone through once the number is a new one.
+						AND = { var:bp_nvp_owner ?= root exists = var:bp_nvp_group NOT = { var:bp_nvp_group ?= scope:bp_key } }
+					}
+				}
+				NOT = {
+					AND = {
+						has_variable_list = bp_nvp_active
+						any_in_list = { variable = bp_nvp_active owner ?= root NOT = { this = scope:bp_unit } var:bp_nvp_live ?= scope:bp_key }
+					}
+				}
+			}
+			save_scope_as = bp_nv_c
+			scope:bp_unit = {
+				set_variable = { name = bp_nvp_owner value = scope:bp_nv_c }
+				set_variable = { name = bp_nvp_group value = scope:bp_key }
+				set_variable = { name = bp_nv_post value = scope:bp_nv_c.var:bp_nvi_area }
+				bp_nvp_look_for = { SEA = var:bp_nv_post }
+				set_variable = { name = bp_nvp_from_port value = unit_location days = 30 }
+				bp_drop_setting = { V = bp_nv_move_target }
+				set_variable = { name = bp_nvp_live value = scope:bp_key days = 40 }
+				# Until a reading of the fleets has found it under this number (bp_nv_report_patrol).
+				set_variable = { name = bp_nvp_fresh value = 1 }
+				bp_drop_setting = { V = bp_nvp_next_post }
+				bp_nvs_there = yes
+				bp_drop_setting = { V = bp_nvp_listed }
+				# The sea remembers its patrol. Emptied by a war, it takes the fleets back instead of a new one (#259).
+				var:bp_nv_post = { bp_drop_setting = { V = bp_nvp_attempt } bp_drop_setting = { V = bp_nvp_sea_rest } bp_drop_setting = { V = bp_nv_sea_fails } set_variable = { name = bp_nvp_own_key value = scope:bp_key } }
+			}
+			if = {
+				limit = { NOT = { AND = { has_variable_list = bp_nvp_posted is_target_in_variable_list = { name = bp_nvp_posted target = scope:bp_unit } } } }
+				add_to_variable_list = { name = bp_nvp_posted target = scope:bp_unit }
+			}
+			if = {
+				limit = { NOT = { AND = { has_variable_list = bp_nvp_active is_target_in_variable_list = { name = bp_nvp_active target = scope:bp_unit } } } }
+				add_to_variable_list = { name = bp_nvp_active target = scope:bp_unit }
+			}
+			remove_variable = bp_nvi_saved
+			bp_drop_setting = { V = bp_nvi_lost_editor }
+			change_variable = { name = bp_nvi_made add = 1 }
+			bp_nvr_save_works = yes
+			# War or the switch came in between, after the fleets had been called back.
+			if = {
+				limit = { OR = { NOT = { bp_nv_patrol_enabled = yes } scope:bp_unit = { NOT = { bp_nv_fleet_lent = yes } } } }
+				scope:bp_unit = { save_scope_as = bp_u }
+				bp_nvp_return_one = yes
+			}
+			if = {
+				limit = { exists = var:bp_debug }
+				scope:bp_unit = { debug_log = "BP|patrol_created|[GetDateString]|fleet=[THIS.GetUnit.GetID]|key=[THIS.Var('bp_nvp_group').GetFlagName]|area=[THIS.Var('bp_nv_post').GetLocation.GetKey]" }
+			}
+		}
+	}
+}
+bp_nvi_rule = {
+	saved_scopes = { bp_list bp_edit bp_rows bp_busy bp_side bp_halt bp_taken }
+	effect = {
+		if = {
+			# An event window came up during the visit: the panels take no command and do not close. Hold everything, the
+			# count of steps too, and go on where it was once the window is gone (T346, #278).
+			limit = { exists = var:bp_nvi_open scope:bp_halt = no }
+			save_scope_as = bp_nv_c
+			# #260 (review 11, Antigravity C-3): the right panel or a full screen view during a visit. Recorded until a
+			# game shows whether the visit's own panels count as one; only then may it close the visit.
+			if = {
+				limit = { exists = var:bp_debug scope:bp_side = yes NOT = { exists = var:bp_nvi_side_seen } }
+				set_variable = { name = bp_nvi_side_seen value = 1 }
+				debug_log = "BP|visit_side|[GetDateString]|phase=[THIS.Var('bp_nvi_phase').GetValue]|step=[THIS.Var('bp_nvi_step').GetValue]"
+			}
+			change_variable = { name = bp_nvi_ticks add = 1 }
+			change_variable = { name = bp_nvi_step add = 1 }
+			# The MOD's own recruitment view is closed again: from here on one that opens is the player's (bp_naval_yard.gui).
+			if = { limit = { exists = var:bp_nvi_own_rows var:bp_nvi_phase >= 6 scope:bp_rows = no } remove_variable = bp_nvi_own_rows }
+			if = { limit = { var:bp_nvi_hold > 0 } change_variable = { name = bp_nvi_hold subtract = 1 } }
+			# The player is doing something, or the country may no longer act. Close without saving.
+			else_if = {
+				limit = {
+					var:bp_nvi_phase < 6
+					OR = { scope:bp_busy = yes bp_nvi_allowed = no var:bp_nvi_ticks > 300 }
+					# A patrol just saved must first be recognised, or nobody would call its fleet back.
+					NOT = { AND = { var:bp_nvi_phase = 4 exists = var:bp_nvi_saved var:bp_nvi_step < 12 } }
+				}
+				bp_nvi_give_up = { TO = 6 }
+				if = { limit = { exists = var:bp_nvr_next } bp_nvr_soon = yes }
+				else = { bp_nvr_ask_again = yes }
+			}
+			# A new month is reading the fleets. Wait for it instead of taking a patrol for missing.
+			else_if = {
+				limit = {
+					OR = { exists = var:bp_nv_sample_duty exists = var:bp_nvi_s_blind }
+					OR = { var:bp_nvi_phase <= 1 var:bp_nvi_phase = 4 var:bp_nvi_phase >= 6 }
+				}
+				change_variable = { name = bp_nvi_step subtract = 1 }
+				# The editor need not stay open for it: after a save at the end of a month it stood there for three months (T379).
+				if = {
+					limit = {
+						OR = {
+							AND = { var:bp_nvi_phase = 4 OR = { scope:bp_list = yes scope:bp_edit = yes } }
+							AND = { var:bp_nvi_phase >= 6 OR = { scope:bp_list = yes scope:bp_edit = yes scope:bp_rows = yes } }
+						}
+					}
+					set_variable = { name = bp_nvi_do_shut value = 1 }
+					set_variable = { name = bp_nvi_hold value = 1 }
+				}
+			}
+			# The player took the patrols back in the settings window.
+			else_if = {
+				limit = { var:bp_nvi_phase >= 1 var:bp_nvi_phase <= 3 NOT = { exists = var:bp_nv_patrol } }
+				bp_nvi_give_up = { TO = 4 }
+			}
+			else_if = {
+				limit = { var:bp_nvi_phase = 0 }
+				if = {
+					limit = { exists = var:bp_nvi_new exists = var:bp_nvi_covered }
+					bp_nvi_note_covered = yes
+					bp_nvi_pick = yes
+				}
+				else_if = {
+					limit = {
+						OR = {
+							exists = var:bp_nvi_new
+							AND = { bp_nvp_missing_row = yes exists = var:bp_nv_patrol NOT = { exists = var:bp_nvi_reread } }
+						}
+					}
+					bp_nvp_reset_seen = yes
+					set_variable = { name = bp_nvi_do_list value = 1 }
+					bp_nvi_go = { TO = 1 }
+				}
+				# The player opened the recruitment view meanwhile. It could pass for the one the MOD is about to ask for, with the
+				# ships bound for another fleet: closed first.
+				else_if = {
+					limit = { scope:bp_rows = yes var:bp_nvi_step < 20 }
+					set_variable = { name = bp_nvi_do_shut value = 1 }
+					set_variable = { name = bp_nvi_hold value = 1 }
+				}
+				else = {
+					bp_nvi_plan_shop = yes
+					if = {
+						limit = { exists = var:bp_nvi_shop }
+						bp_nvo_disarm = yes
+						set_variable = { name = bp_nvi_own_rows value = 1 }
+						set_variable = { name = bp_nvi_do_shop value = 1 }
+						bp_nvi_go = { TO = 5 }
+					}
+					else = { bp_nvi_go = { TO = 6 } }
+				}
+			}
+			else_if = {
+				limit = { var:bp_nvi_phase = 1 }
+				if = {
+					limit = { scope:bp_list = yes exists = var:bp_nvi_s_unit var:bp_nvi_step > 2 OR = { exists = var:bp_nvi_s_row NOT = { exists = var:bp_nvi_new } } }
+					if = {
+						limit = { exists = var:bp_nvi_new NOT = { exists = var:bp_nvi_covered } }
+						set_variable = { name = bp_nvi_do_new value = 1 }
+						bp_drop_setting = { V = bp_nvi_picked }
+						bp_nvi_go = { TO = 2 }
+					}
+					else = {
+						bp_nvi_note_covered = yes
+						if = { limit = { NOT = { exists = var:bp_nvi_new } } set_variable = { name = bp_nvi_reread value = 1 } }
+						set_variable = { name = bp_nvi_do_shut value = 1 }
+						bp_nvi_go = { TO = 4 }
+					}
+				}
+				# Never open at all: next month again, however often. Open but not readable: the panel may have changed for good.
+				else_if = {
+					limit = { var:bp_nvi_step > 16 }
+					bp_nvi_give_up = { TO = 6 }
+					if = { limit = { scope:bp_list = no } bp_nvr_unopened = yes }
+					else = { bp_nvr_retry_once = yes }
+				}
+				# The order to open the list can be lost: again while the list is not there (#340).
+				else_if = {
+					limit = { scope:bp_list = no var:bp_nvi_step > 2 }
+					set_variable = { name = bp_nvi_do_list value = 1 }
+					set_variable = { name = bp_nvi_hold value = 2 }
+				}
+			}
+			# The player gave the fleet a task after the visit had chosen it. It is no longer free, and the sea is not to blame.
+			else_if = {
+				limit = { var:bp_nvi_phase >= 2 var:bp_nvi_phase <= 3 scope:bp_taken = yes exists = var:bp_nvi_fleet NOT = { var:bp_nvi_fleet = { bp_nvi_can_move = yes } } }
+				var:bp_nvi_fleet = { if = { limit = { NOT = { exists = var:bp_nvp_owner } } set_variable = { name = bp_nv_busy value = 1 days = 40 } } }
+				bp_nvi_give_up = { TO = 4 }
+				# Another fleet may take that sea next month, not next year.
+				bp_nvr_retry_once = yes
+			}
+			# A patrol is saved only when the draft holds the wanted province and nothing else. The game offers the waters up
+			# to two steps from the own coast (GN-193), so of a large sea it may take only a part: then the part that this
+			# visit's own press selected is all there is.
+			else_if = {
+				limit = { var:bp_nvi_phase >= 2 var:bp_nvi_phase <= 3 OR = { exists = var:bp_nvi_s_stray var:bp_nvi_step > 14 } }
+				# Another mod can own the editor's list. Then new patrols stay with the player until the next loading.
+				if = {
+					limit = { scope:bp_edit = yes NOT = { exists = var:bp_nvi_s_hook } }
+					set_variable = { name = bp_nvi_no_editor value = 1 }
+					# Kept over a loading, until a visit has made a patrol after all (bp_nvi_adopt): meanwhile the patrols of the
+					# player are all there is, and no fleet is called off them. What is marked is read anew.
+					if = {
+						limit = { NOT = { exists = var:bp_nvi_lost_editor } }
+						set_variable = { name = bp_nvi_lost_editor value = 1 }
+						every_navy = { limit = { exists = var:bp_nv_astray } remove_variable = bp_nv_astray }
+						set_variable = { name = bp_nvp_recount value = 1 days = 30 }
+					}
+				}
+				# The game offers no patrol there. Do not ask for the same sea again in the next visits. Only when its area
+				# stands open in this very look: a list that is still unfolding shows no province either.
+				else_if = {
+					limit = { exists = var:bp_nvi_s_area var:bp_nvi_s_area = 2 scope:bp_edit = yes NOT = { exists = var:bp_nvi_s_stray } NOT = { exists = var:bp_nvi_s_prov } exists = var:bp_nvi_area }
+					var:bp_nvi_area = { set_variable = { name = bp_nvi_closed_sea value = 1 days = 1800 } }
+					# The fleet needs a patrol in another sea, next month and not next year (#359).
+					bp_nvr_call = yes
+				}
+				# It is listed, but could not be picked or saved, or the list was not ready.
+				else_if = {
+					limit = { scope:bp_edit = yes NOT = { exists = var:bp_nvi_s_stray } exists = var:bp_nvi_area }
+					var:bp_nvi_area = { bp_nv_sea_failed = yes }
+					bp_nvr_after_failure = yes
+				}
+				# The editor had come up and is gone: the player opened another panel. The sea is not to blame, and must not wait for
+				# the next yearly date, however often that happens.
+				else_if = { limit = { var:bp_nvi_phase = 3 scope:bp_edit = no } bp_nvr_unopened = yes }
+				# It never came up, or something else was picked in it. That could be so for good: once more, counted apart from the
+				# other failures.
+				else = { bp_nvr_retry = { MARK = bp_nvr_left } }
+				bp_nvi_give_up = { TO = 4 }
+			}
+			else_if = {
+				limit = { var:bp_nvi_phase = 2 scope:bp_edit = yes exists = var:bp_nvi_s_area }
+				if = {
+					limit = { var:bp_nvi_s_area = 1 }
+					set_variable = { name = bp_nvi_do_open value = 1 }
+					set_variable = { name = bp_nvi_hold value = 1 }
+				}
+				else = { bp_nvi_go = { TO = 3 } }
+			}
+			else_if = {
+				limit = { var:bp_nvi_phase = 3 scope:bp_edit = yes exists = var:bp_nvi_s_prov }
+				if = {
+					limit = { var:bp_nvi_s_prov = 1 }
+					set_variable = { name = bp_nvi_do_pick value = 1 }
+					set_variable = { name = bp_nvi_picked value = var:bp_nvi_zone }
+					set_variable = { name = bp_nvi_hold value = 1 }
+				}
+				else_if = {
+					limit = {
+						var:bp_nvi_s_prov >= 2 exists = var:bp_nvi_s_can
+						OR = {
+							AND = { var:bp_nvi_s_prov = 3 exists = var:bp_nvi_s_exact }
+							AND = { exists = var:bp_nvi_picked var:bp_nvi_picked ?= var:bp_nvi_zone }
+						}
+						exists = var:bp_nvi_fleet var:bp_nvi_fleet = { OR = { bp_nvi_can_sail = yes bp_nvi_can_move = yes } }
+					}
+					# Straight from one patrol to the next, the fleet keeps the old number until the new one shows (bp_nvi_adopt).
+					# The save may go through after the visit has stopped waiting: then bp_nvp_detached or bp_nvp_save_late takes it in.
+					# No term of days: a visit can go on for more than two months after it (T380), and nothing is taken in before its end.
+					# A reading that finds the fleet still on its old patrol, two months on and with the visit over, drops it.
+					var:bp_nvi_fleet = {
+						set_variable = { name = bp_nvp_next_post value = scope:bp_nv_c.var:bp_nvi_area }
+						set_variable = { name = bp_nvp_next_new value = 1 days = 60 }
+						bp_nvp_look_for = { SEA = var:bp_nvp_next_post }
+					}
+					set_variable = { name = bp_nvi_do_save value = 1 }
+					set_variable = { name = bp_nvi_saved value = 1 }
+					bp_nvi_go = { TO = 4 }
+				}
+			}
+			else_if = {
+				limit = { var:bp_nvi_phase = 4 }
+				if = {
+					limit = { OR = { scope:bp_list = yes scope:bp_edit = yes } var:bp_nvi_step < 30 }
+					set_variable = { name = bp_nvi_do_shut value = 1 }
+					set_variable = { name = bp_nvi_hold value = 1 }
+				}
+				# Wait for the new patrol to show up on the fleet (bp_nvi_adopt).
+				else_if = {
+					limit = { NOT = { AND = { exists = var:bp_nvi_saved var:bp_nvi_step < 12 } } }
+					if = {
+						limit = { exists = var:bp_nvi_saved }
+						remove_variable = bp_nvi_saved
+						if = { limit = { exists = var:bp_nvi_area bp_nvi_allowed = yes } var:bp_nvi_area = { bp_nv_sea_failed = yes } }
+						# The save may never have gone out (#285). Once more next month, not next year.
+						if = { limit = { bp_nvi_allowed = yes } bp_nvr_after_failure = yes }
+						if = { limit = { exists = var:bp_debug } debug_log = "BP|visit_not_created|[GetDateString]|zone=[THIS.Var('bp_nvi_zone').GetLocation.GetKey]" }
+					}
+					bp_nvi_pick = yes
+					bp_nvi_go = { TO = 0 }
+				}
+			}
+			else_if = {
+				limit = { var:bp_nvi_phase = 5 }
+				if = {
+					limit = { scope:bp_rows = yes exists = var:bp_nvi_s_shop exists = var:bp_nvi_host exists = var:bp_nvi_ship exists = var:bp_nvi_type }
+					set_variable = { name = bp_nvo_host value = var:bp_nvi_host }
+					set_variable = { name = bp_nvo_ship value = var:bp_nvi_ship }
+					set_variable = { name = bp_nvo_type value = var:bp_nvi_type }
+					set_variable = { name = bp_nvo_ready value = 1 }
+					set_variable = { name = bp_nvi_do_shut value = 1 }
+					bp_nvi_go = { TO = 6 }
+				}
+				else_if = {
+					limit = { var:bp_nvi_step > 16 }
+					bp_nvi_give_up = { TO = 6 }
+					if = { limit = { scope:bp_rows = no } bp_nvr_unopened = yes }
+					else = { bp_nvr_retry_once = yes }
+				}
+				else_if = {
+					limit = { scope:bp_rows = no var:bp_nvi_step > 2 }
+					set_variable = { name = bp_nvi_do_shop value = 1 }
+					set_variable = { name = bp_nvi_hold value = 2 }
+				}
+			}
+			else_if = {
+				limit = { var:bp_nvi_phase >= 6 }
+				if = {
+					limit = { OR = { scope:bp_list = yes scope:bp_edit = yes scope:bp_rows = yes } var:bp_nvi_step < 20 }
+					set_variable = { name = bp_nvi_do_shut value = 1 }
+					set_variable = { name = bp_nvi_hold value = 1 }
+				}
+				else = { bp_nvi_end = yes }
+			}
+		}
+	}
+}
+# Never carry half a visit over a loading, whatever the settings are.
+bp_nvi_on_entry = {
+	saved_scopes = { bp_ready }
+	effect = {
+		bp_nvi_forget = yes
+		# A save made during a visit keeps the seas it tried: they are tried again (review 13, Codex 10).
+		bp_nvi_clear_tried = yes
+		bp_drop_setting = { V = bp_nvi_no_editor }
+		# Nothing is selected after a loading.
+		bp_drop_setting = { V = bp_nvs_sel_a }
+		bp_drop_setting = { V = bp_nvs_sel_b }
+		bp_drop_setting = { V = bp_nvs_sel_seen }
+		# The lists of the panels are empty after a loading.
+		bp_drop_setting = { V = bp_nvp_lists }
+		bp_drop_setting = { V = bp_nvp_read_ok }
+		bp_drop_setting = { V = bp_nvp_half_read }
+		bp_drop_setting = { V = bp_nvp_skipped }
+		# Nor does a reading go on that the save cut in two. An order that is out has its marks on the fleet.
+		bp_nvp_end_read = yes
+		bp_drop_setting = { V = bp_nvp_next }
+		bp_drop_setting = { V = bp_nvp_cycle }
+		# Saved between a special-price build and its check: settle it now, so that the row is not built again (#264).
+		if = { limit = { exists = var:bp_sp_submitted exists = var:bp_sp_wait } bp_sp_settle = yes }
+		# The game was saved between an order and its confirmation.
+		if = { limit = { exists = var:bp_nvo_wait bp_nvo_went_out = yes } bp_nvo_book = yes }
+		bp_nvo_disarm = yes
+		bp_drop_setting = { V = bp_nvo_wait }
+		bp_drop_setting = { V = bp_nvo_submitted }
+		bp_drop_setting = { V = bp_nvo_open_quote }
+		bp_drop_setting = { V = bp_nvo_gap }
+		# No order lasts over a loading either: a split is in the save or will never come.
+		bp_nvs_adopt = yes
+		every_navy = { limit = { bp_nvs_pending = yes } bp_nvs_unmark = yes }
+		bp_drop_setting = { V = bp_nvs_seek }
+		if = { limit = { OR = { exists = var:bp_nvs_clicked exists = var:bp_nvs_sent } } bp_nvs_clear = yes }
+		if = {
+			limit = { exists = var:bp_debug }
+			debug_log = "BP|patrol_entry|[GetDateString]|[THIS.GetCountry.GetTag]|valid=[IsPlayerValid]|lobby=[IsLobbyOpen]|observer=[IsPlayerObserver]|paused=[IsGamePaused]|armed=[GetVariableSystem.Exists('bp_nvi_armed')]|option=[THIS.Var('bp_nv_patrol').IsSet]"
+		}
+		if = {
+			limit = { scope:bp_ready = yes bp_nvi_allowed = yes is_human = yes }
+			bp_nv_plan = yes
+			bp_nvi_ask = yes
+		}
+	}
+}

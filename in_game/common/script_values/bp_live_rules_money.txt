@@ -1,0 +1,58 @@
+﻿# The game's own rules for trade, estates, coin, health and the cabinet (#373), read as they are now: another mod may have changed
+# them. The limits only keep a changed rule from breaking a sum. In brackets the value of the unchanged game.
+
+# The upkeep of a trade, in gold a month for each trade capacity (0.25).
+bp_rule_trade_upkeep = { value = "define:NCountry|MERCHANT_MAINTENANCE_COST" min = 0 }
+# An estate less satisfied than this gives no levies (0.25).
+bp_rule_levy_line = { value = "define:NCountry|ESTATE_LEVY_SATISFACTION_THRESHOLD" min = 0 max = 1 }
+# The highest disease resistance a place can have of its own (0.6). Where something is divided by it, with its own least value.
+bp_rule_health_top = { value = "define:NDisease|MAX_INTRINSIC_DISEASE_RESISTANCE" min = 0 max = 1 }
+# The inflation a month from minting at the full rate (0.005). Only divided by, so never 0.
+bp_rule_mint_inflation = { value = "define:NEconomy|INFLATION_MINTING_IMPACT_FACTOR" min = 0.0001 }
+# The game offers the work on the control of a province while one is below this on average (0.95).
+bp_rule_control_line = { value = "define:NCountry|LOW_CONTROL_THRESHOLD_FOR_BEST_TAX" min = 0 max = 1 }
+# What a point of ability adds to the work of a cabinet member (0.005). Only divided by, so never 0.
+bp_rule_cabinet_skill = { value = "define:NCountry|CABINET_ACTION_SKILL_MODIFIER" min = 0.0001 }
+# The least profit a new trade order starts with: 0 by this MOD (bp_defines.txt), unless another mod's file comes later. bp_order.gui knows
+# the orders of the MOD by it.
+bp_rule_order_profit = { value = "define:NCountry|DEFAULT_TRADE_ORDER_MIN_PROFIT" }
+
+# Scope: estate type, asked by the hidden tax rows (bp_cycle.gui). 1 for the dhimmi (the GUI has IsNobles and so on, but none for them).
+bp_tax_is_dhimmi = {
+	value = 0
+	if = { limit = { this = estate_type:dhimmi_estate } add = 1 }
+}
+# Scope: estate type. 1 for an estate that pays taxes and that bp_fin_taxes does not know (from another mod).
+bp_tax_is_unknown = {
+	value = 0
+	if = {
+		limit = {
+			always_loyal = no
+			NOT = {
+				OR = {
+					this = estate_type:nobles_estate
+					this = estate_type:clergy_estate
+					this = estate_type:burghers_estate
+					this = estate_type:peasants_estate
+					this = estate_type:dhimmi_estate
+					this = estate_type:tribes_estate
+					this = estate_type:cossacks_estate
+				}
+			}
+		}
+		add = 1
+	}
+}
+
+# #373, scope: a country. What a price may take besides gold, in one sum: only whether it fell is asked (bp_other_money_note). The currencies of single
+# religions are left out (not every country has them), and inflation and war exhaustion, which can always be paid.
+bp_other_money = {
+	value = manpower
+	add = sailors
+	add = stability
+	add = prestige
+	add = army_tradition
+	add = navy_tradition
+	add = government_power
+	add = religious_influence
+}

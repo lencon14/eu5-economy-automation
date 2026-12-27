@@ -1,0 +1,26 @@
+﻿# The page "Trade" of the new settings window (#364): how many things are left out of a feature. Root: the player country.
+# Each counts the lines the page lists under the feature.
+
+# The MOD's own trade: markets, goods it does not export, goods it does not import.
+bp_ui_trade_n_own = {
+	value = 0
+	every_in_list = { variable = bp_api_trade_markets_off add = 1 }
+	every_in_list = { variable = bp_api_trade_noexport add = 1 }
+	every_in_list = { variable = bp_api_trade_noimport add = 1 }
+}
+
+# The trade orders.
+bp_ui_trade_n_orders = {
+	value = 0
+	every_in_list = { variable = bp_api_order_goods_off add = 1 }
+	every_in_list = {
+		variable = bp_api_trade_noexport
+		limit = { bp_ui_trade_ord_noexp = yes }
+		add = 1
+	}
+	every_in_list = {
+		variable = bp_api_trade_noimport
+		limit = { bp_ui_trade_ord_noimp = yes }
+		add = 1
+	}
+}

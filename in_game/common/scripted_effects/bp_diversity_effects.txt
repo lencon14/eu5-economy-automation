@@ -1,0 +1,234 @@
+﻿# Rank-only saturation of a market's pipeline, shared by ordinary buildings
+# and RGO expansions. No change to financial, labor or construction gates.
+# Each market is represented by an owned location, never a foreign market
+# center. The country's map holds market -> owned anchor for this review.
+bp_div_prepare = {
+	if = { limit = { NOT = { exists = var:bp_div_enabled } } set_variable = { name = bp_div_enabled value = 1 } }
+	if = { limit = { NOT = { exists = var:bp_div_labor_weight } } set_variable = { name = bp_div_labor_weight value = 1 } }
+	if = {
+		limit = { has_variable_map = bp_div_anchor }
+		every_key_in_variable_map = {
+			variable = bp_div_anchor
+			save_scope_as = bp_div_old_market
+			root = {
+				"variable_map(bp_div_anchor|scope:bp_div_old_market)" = {
+					clear_variable_map = bp_div_type_n
+					clear_variable_map = bp_div_type_factor
+					clear_variable_map = bp_div_raw_n
+					clear_variable_map = bp_div_raw_factor
+					remove_variable = bp_div_scale
+				}
+			}
+		}
+		clear_variable_map = bp_div_anchor
+	}
+	if = {
+		limit = { var:bp_div_enabled = 1 }
+		every_in_list = {
+			variable = bp_cand_locations
+			bp_div_register_market = yes
+		}
+		if = {
+			limit = { has_variable_list = bp_rg_cands }
+			every_in_list = {
+				variable = bp_rg_cands
+				bp_div_register_market = yes
+			}
+		}
+		# Existing incoming output matters regardless of which own estate or
+		# treasury paid for it. Count one building once, not each GUI object.
+		every_in_list = {
+			variable = bp_con_buildings
+			limit = { owner ?= root building_levels_under_construction > 0 location = { exists = market } }
+			building_type = { save_scope_as = bp_div_type }
+			set_local_variable = { name = bp_div_add value = building_levels_under_construction }
+			location = {
+				market = { save_scope_as = bp_div_market }
+			}
+			root = { bp_div_add_building = yes }
+		}
+		# RGO jobs initiated by this MOD are identifiable. Do not guess the
+		# number of other sources' RGO projects from civil construction count.
+		if = {
+			limit = { bp_rgo_mod_enabled = yes }
+			every_owned_location = {
+				limit = { exists = var:bp_rgo_started num_civil_constructions > 0 exists = raw_material exists = market }
+				raw_material = { save_scope_as = bp_div_good }
+				market = { save_scope_as = bp_div_market }
+				set_local_variable = { name = bp_div_add value = 1 }
+				root = { bp_div_add_rgo = yes }
+			}
+		}
+	}
+}
+
+# Scope: a candidate location. Select one anchor per market for this country.
+bp_div_register_market = {
+	if = {
+		limit = { owner ?= root exists = market }
+		save_scope_as = bp_div_site
+		market = {
+			save_scope_as = bp_div_market
+			set_local_variable = { name = bp_div_market_size value = market_location_count }
+		}
+		root = {
+			if = {
+				limit = { NOT = { bp_map_has_key = { MAP = bp_div_anchor KEY = scope:bp_div_market } } }
+				add_to_variable_map = { name = bp_div_anchor key = scope:bp_div_market value = scope:bp_div_site }
+				scope:bp_div_site = {
+					# Larger markets need more capacity. Native AI uses a
+					# size-dependent limit; this is a soft saturation curve,
+					# not a hard type ban or vanilla utility copy.
+					set_variable = { name = bp_div_scale value = { value = local_var:bp_div_market_size multiply = 0.02 floor = yes add = 1 } }
+					if = { limit = { var:bp_div_scale < 3 } set_variable = { name = bp_div_scale value = 3 } }
+					clear_variable_map = bp_div_type_n
+					clear_variable_map = bp_div_type_factor
+					clear_variable_map = bp_div_raw_n
+					clear_variable_map = bp_div_raw_factor
+				}
+			}
+		}
+	}
+}
+
+# Pure soft curve: scale / (scale + already queued levels); never below 0.4.
+# The first comparable project with no pipeline retains its original rank.
+bp_div_saturation = {
+	set_local_variable = { name = bp_div_factor value = 1 }
+	if = {
+		limit = { local_var:bp_div_scale > 0 local_var:bp_div_n > 0 }
+		set_local_variable = { name = bp_div_factor value = { value = local_var:bp_div_scale divide = { value = local_var:bp_div_scale add = local_var:bp_div_n } } }
+		if = { limit = { local_var:bp_div_factor < 0.4 } set_local_variable = { name = bp_div_factor value = 0.4 } }
+	}
+}
+
+# Country scope, market and key saved by caller. Update the market-specific
+# cache immediately after each new start so the next choice sees that level.
+bp_div_add_building = {
+	if = {
+		limit = { var:bp_div_enabled = 1 bp_map_has_key = { MAP = bp_div_anchor KEY = scope:bp_div_market } }
+		"variable_map(bp_div_anchor|scope:bp_div_market)" = {
+			set_local_variable = { name = bp_div_n value = local_var:bp_div_add }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_div_type_n KEY = scope:bp_div_type } }
+				change_local_variable = { name = bp_div_n add = "variable_map(bp_div_type_n|scope:bp_div_type)" }
+				remove_from_variable_map = { name = bp_div_type_n key = scope:bp_div_type }
+				remove_from_variable_map = { name = bp_div_type_factor key = scope:bp_div_type }
+			}
+			set_local_variable = { name = bp_div_scale value = var:bp_div_scale }
+			bp_div_saturation = yes
+			add_to_variable_map = { name = bp_div_type_n key = scope:bp_div_type value = local_var:bp_div_n }
+			add_to_variable_map = { name = bp_div_type_factor key = scope:bp_div_type value = local_var:bp_div_factor }
+		}
+	}
+}
+
+bp_div_add_rgo = {
+	if = {
+		limit = { var:bp_div_enabled = 1 bp_map_has_key = { MAP = bp_div_anchor KEY = scope:bp_div_market } }
+		"variable_map(bp_div_anchor|scope:bp_div_market)" = {
+			set_local_variable = { name = bp_div_n value = local_var:bp_div_add }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_div_raw_n KEY = scope:bp_div_good } }
+				change_local_variable = { name = bp_div_n add = "variable_map(bp_div_raw_n|scope:bp_div_good)" }
+				remove_from_variable_map = { name = bp_div_raw_n key = scope:bp_div_good }
+				remove_from_variable_map = { name = bp_div_raw_factor key = scope:bp_div_good }
+			}
+			set_local_variable = { name = bp_div_scale value = var:bp_div_scale }
+			bp_div_saturation = yes
+			add_to_variable_map = { name = bp_div_raw_n key = scope:bp_div_good value = local_var:bp_div_n }
+			add_to_variable_map = { name = bp_div_raw_factor key = scope:bp_div_good value = local_var:bp_div_factor }
+		}
+	}
+}
+
+# Scope: candidate location; scope:bp_t = ordinary building type.
+bp_div_building_rank = {
+	set_local_variable = { name = bp_div_factor value = 1 }
+	set_local_variable = { name = bp_div_n value = 0 }
+	set_local_variable = { name = bp_div_scale value = 0 }
+	if = {
+		limit = { root.var:bp_div_enabled = 1 }
+		market = { save_scope_as = bp_div_market }
+		root = {
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_div_anchor KEY = scope:bp_div_market } }
+				"variable_map(bp_div_anchor|scope:bp_div_market)" = {
+					set_local_variable = { name = bp_div_scale value = var:bp_div_scale }
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_div_type_n KEY = scope:bp_t } }
+						set_local_variable = { name = bp_div_n value = "variable_map(bp_div_type_n|scope:bp_t)" }
+						set_local_variable = { name = bp_div_factor value = "variable_map(bp_div_type_factor|scope:bp_t)" }
+					}
+				}
+			}
+		}
+	}
+}
+
+bp_div_rgo_rank = {
+	set_local_variable = { name = bp_div_factor value = 1 }
+	set_local_variable = { name = bp_div_n value = 0 }
+	set_local_variable = { name = bp_div_scale value = 0 }
+	if = {
+		limit = { root.var:bp_div_enabled = 1 }
+		market = { save_scope_as = bp_div_market }
+		raw_material = { save_scope_as = bp_div_good }
+		root = {
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_div_anchor KEY = scope:bp_div_market } }
+				"variable_map(bp_div_anchor|scope:bp_div_market)" = {
+					set_local_variable = { name = bp_div_scale value = var:bp_div_scale }
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_div_raw_n KEY = scope:bp_div_good } }
+						set_local_variable = { name = bp_div_n value = "variable_map(bp_div_raw_n|scope:bp_div_good)" }
+						set_local_variable = { name = bp_div_factor value = "variable_map(bp_div_raw_factor|scope:bp_div_good)" }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Scope: picked location. Update both ordinary and RGO queues after the
+# engine actually starts construction. No stale rank inputs on a failed start.
+bp_div_record_building = {
+	if = {
+		limit = { root.var:bp_div_enabled = 1 num_civil_constructions > 0 }
+		market = { save_scope_as = bp_div_market }
+		scope:bp_pick_type = { save_scope_as = bp_div_type }
+		set_local_variable = { name = bp_div_add value = 1 }
+		root = { bp_div_add_building = yes }
+	}
+}
+
+bp_div_record_rgo = {
+	if = {
+		limit = { root.var:bp_div_enabled = 1 num_civil_constructions > 0 }
+		market = { save_scope_as = bp_div_market }
+		raw_material = { save_scope_as = bp_div_good }
+		set_local_variable = { name = bp_div_add value = 1 }
+		root = { bp_div_add_rgo = yes }
+	}
+}
+
+# Optional, separately tested worker opportunity-cost rank adjustment. The
+# weight is internal (one after the independent comparison in §130).
+# Inputs: candidate construction cost, required workers, signed available +
+# bounded promotion, and the country's typical investment cost. A scarce
+# worker adds a rank-only shadow cost; actual payment/eligibility are unchanged.
+bp_div_labor_adjust = {
+	set_local_variable = { name = bp_div_labor_factor value = 1 }
+	if = {
+		limit = {
+			root.var:bp_div_labor_weight > 0
+			local_var:bp_div_labor_need > 0
+			local_var:bp_div_labor_available > 0
+			local_var:bp_div_labor_cost > 0
+		}
+		set_local_variable = { name = bp_div_labor_pressure value = { value = local_var:bp_div_labor_need divide = local_var:bp_div_labor_available } }
+		if = { limit = { local_var:bp_div_labor_pressure > 1 } set_local_variable = { name = bp_div_labor_pressure value = 1 } }
+		set_local_variable = { name = bp_div_labor_shadow value = { value = root.var:bp_cost_typical multiply = root.var:bp_div_labor_weight multiply = local_var:bp_div_labor_need multiply = local_var:bp_div_labor_pressure } }
+		set_local_variable = { name = bp_div_labor_factor value = { value = local_var:bp_div_labor_cost divide = { value = local_var:bp_div_labor_cost add = local_var:bp_div_labor_shadow } } }
+	}
+}
