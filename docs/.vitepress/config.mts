@@ -16,6 +16,240 @@ export default defineConfig({
     logo: '/thumbnail.png',
     search: {
       provider: 'local',
+      options: {
+        locales: {
+        "pt-BR": {
+                "translations": {
+                        "button": {
+                                "buttonText": "Pesquisar",
+                                "buttonAriaLabel": "Pesquisar"
+                        },
+                        "modal": {
+                                "displayDetails": "Mostrar detalhes",
+                                "resetButtonTitle": "Limpar pesquisa",
+                                "backButtonTitle": "Fechar pesquisa",
+                                "noResultsText": "Nenhum resultado para",
+                                "footer": {
+                                        "selectText": "selecionar",
+                                        "selectKeyAriaLabel": "enter",
+                                        "navigateText": "navegar",
+                                        "navigateUpKeyAriaLabel": "seta para cima",
+                                        "navigateDownKeyAriaLabel": "seta para baixo",
+                                        "closeText": "fechar",
+                                        "closeKeyAriaLabel": "escape"
+                                }
+                        }
+                }
+        },
+        "fr": {
+                "translations": {
+                        "button": {
+                                "buttonText": "Rechercher",
+                                "buttonAriaLabel": "Rechercher"
+                        },
+                        "modal": {
+                                "displayDetails": "Afficher les détails",
+                                "resetButtonTitle": "Réinitialiser la recherche",
+                                "backButtonTitle": "Fermer la recherche",
+                                "noResultsText": "Aucun résultat pour",
+                                "footer": {
+                                        "selectText": "sélectionner",
+                                        "selectKeyAriaLabel": "entrée",
+                                        "navigateText": "naviguer",
+                                        "navigateUpKeyAriaLabel": "flèche haut",
+                                        "navigateDownKeyAriaLabel": "flèche bas",
+                                        "closeText": "fermer",
+                                        "closeKeyAriaLabel": "échap"
+                                }
+                        }
+                }
+        },
+        "de": {
+                "translations": {
+                        "button": {
+                                "buttonText": "Suchen",
+                                "buttonAriaLabel": "Suchen"
+                        },
+                        "modal": {
+                                "displayDetails": "Details anzeigen",
+                                "resetButtonTitle": "Suche zurücksetzen",
+                                "backButtonTitle": "Suche schließen",
+                                "noResultsText": "Keine Ergebnisse für",
+                                "footer": {
+                                        "selectText": "auswählen",
+                                        "selectKeyAriaLabel": "Eingabe",
+                                        "navigateText": "navigieren",
+                                        "navigateUpKeyAriaLabel": "Pfeil hoch",
+                                        "navigateDownKeyAriaLabel": "Pfeil runter",
+                                        "closeText": "schließen",
+                                        "closeKeyAriaLabel": "Escape"
+                                }
+                        }
+                }
+        },
+        "ja": {
+                "translations": {
+                        "button": {
+                                "buttonText": "検索",
+                                "buttonAriaLabel": "検索"
+                        },
+                        "modal": {
+                                "displayDetails": "詳細を表示",
+                                "resetButtonTitle": "検索をクリア",
+                                "backButtonTitle": "検索を閉じる",
+                                "noResultsText": "一致する結果がありません：",
+                                "footer": {
+                                        "selectText": "選択",
+                                        "selectKeyAriaLabel": "Enter",
+                                        "navigateText": "移動",
+                                        "navigateUpKeyAriaLabel": "上矢印",
+                                        "navigateDownKeyAriaLabel": "下矢印",
+                                        "closeText": "閉じる",
+                                        "closeKeyAriaLabel": "Escape"
+                                }
+                        }
+                }
+        },
+        "ko": {
+                "translations": {
+                        "button": {
+                                "buttonText": "검색",
+                                "buttonAriaLabel": "검색"
+                        },
+                        "modal": {
+                                "displayDetails": "세부 정보 보기",
+                                "resetButtonTitle": "검색 초기화",
+                                "backButtonTitle": "검색 닫기",
+                                "noResultsText": "결과 없음:",
+                                "footer": {
+                                        "selectText": "선택",
+                                        "selectKeyAriaLabel": "Enter",
+                                        "navigateText": "이동",
+                                        "navigateUpKeyAriaLabel": "위쪽 화살표",
+                                        "navigateDownKeyAriaLabel": "아래쪽 화살표",
+                                        "closeText": "닫기",
+                                        "closeKeyAriaLabel": "Escape"
+                                }
+                        }
+                }
+        },
+        "pl": {
+                "translations": {
+                        "button": {
+                                "buttonText": "Szukaj",
+                                "buttonAriaLabel": "Szukaj"
+                        },
+                        "modal": {
+                                "displayDetails": "Pokaż szczegóły",
+                                "resetButtonTitle": "Wyczyść wyszukiwanie",
+                                "backButtonTitle": "Zamknij wyszukiwanie",
+                                "noResultsText": "Brak wyników dla",
+                                "footer": {
+                                        "selectText": "wybierz",
+                                        "selectKeyAriaLabel": "enter",
+                                        "navigateText": "nawiguj",
+                                        "navigateUpKeyAriaLabel": "strzałka w górę",
+                                        "navigateDownKeyAriaLabel": "strzałka w dół",
+                                        "closeText": "zamknij",
+                                        "closeKeyAriaLabel": "escape"
+                                }
+                        }
+                }
+        },
+        "ru": {
+                "translations": {
+                        "button": {
+                                "buttonText": "Поиск",
+                                "buttonAriaLabel": "Поиск"
+                        },
+                        "modal": {
+                                "displayDetails": "Показать подробности",
+                                "resetButtonTitle": "Сбросить поиск",
+                                "backButtonTitle": "Закрыть поиск",
+                                "noResultsText": "Нет результатов для",
+                                "footer": {
+                                        "selectText": "выбрать",
+                                        "selectKeyAriaLabel": "Enter",
+                                        "navigateText": "переход",
+                                        "navigateUpKeyAriaLabel": "стрелка вверх",
+                                        "navigateDownKeyAriaLabel": "стрелка вниз",
+                                        "closeText": "закрыть",
+                                        "closeKeyAriaLabel": "Escape"
+                                }
+                        }
+                }
+        },
+        "zh-CN": {
+                "translations": {
+                        "button": {
+                                "buttonText": "搜索",
+                                "buttonAriaLabel": "搜索"
+                        },
+                        "modal": {
+                                "displayDetails": "显示详细信息",
+                                "resetButtonTitle": "清除查询条件",
+                                "backButtonTitle": "关闭搜索",
+                                "noResultsText": "无法找到相关结果：",
+                                "footer": {
+                                        "selectText": "选择",
+                                        "selectKeyAriaLabel": "Enter",
+                                        "navigateText": "切换",
+                                        "navigateUpKeyAriaLabel": "上箭头",
+                                        "navigateDownKeyAriaLabel": "下箭头",
+                                        "closeText": "关闭",
+                                        "closeKeyAriaLabel": "Escape"
+                                }
+                        }
+                }
+        },
+        "es": {
+                "translations": {
+                        "button": {
+                                "buttonText": "Buscar",
+                                "buttonAriaLabel": "Buscar"
+                        },
+                        "modal": {
+                                "displayDetails": "Mostrar detalles",
+                                "resetButtonTitle": "Restablecer búsqueda",
+                                "backButtonTitle": "Cerrar búsqueda",
+                                "noResultsText": "Sin resultados para",
+                                "footer": {
+                                        "selectText": "seleccionar",
+                                        "selectKeyAriaLabel": "enter",
+                                        "navigateText": "navegar",
+                                        "navigateUpKeyAriaLabel": "flecha arriba",
+                                        "navigateDownKeyAriaLabel": "flecha abajo",
+                                        "closeText": "cerrar",
+                                        "closeKeyAriaLabel": "escape"
+                                }
+                        }
+                }
+        },
+        "tr": {
+                "translations": {
+                        "button": {
+                                "buttonText": "Ara",
+                                "buttonAriaLabel": "Ara"
+                        },
+                        "modal": {
+                                "displayDetails": "Ayrıntıları göster",
+                                "resetButtonTitle": "Aramayı sıfırla",
+                                "backButtonTitle": "Aramayı kapat",
+                                "noResultsText": "Sonuç bulunamadı:",
+                                "footer": {
+                                        "selectText": "seç",
+                                        "selectKeyAriaLabel": "enter",
+                                        "navigateText": "gezin",
+                                        "navigateUpKeyAriaLabel": "yukarı ok",
+                                        "navigateDownKeyAriaLabel": "aşağı ok",
+                                        "closeText": "kapat",
+                                        "closeKeyAriaLabel": "escape"
+                                }
+                        }
+                }
+        }
+},
+      },
     },
     socialLinks: [
       { icon: 'github', link: 'https://github.com/lencon14/eu5-economy-automation' },

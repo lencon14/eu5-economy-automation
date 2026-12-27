@@ -382,6 +382,25 @@
   line-height: 1.58;
 }
 
+.vp-doc th:first-child,
+.vp-doc td:first-child {
+  min-width: 10.5rem;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 640px) {
+  .vp-doc table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .vp-doc th:first-child,
+  .vp-doc td:first-child {
+    min-width: auto;
+  }
+}
+
 .vp-doc tbody tr:last-child td {
   border-bottom: none;
 }

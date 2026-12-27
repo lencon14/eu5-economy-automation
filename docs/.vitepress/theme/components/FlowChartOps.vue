@@ -371,25 +371,26 @@ const cap = computed(() => {
 }
 
 .ea-svg-tag {
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   fill: var(--ea-gold);
 }
 
 .ea-svg-title {
-  font-size: 13px;
+  font-size: 13.8px;
   font-weight: 700;
   fill: var(--vp-c-text-1);
 }
 
 .ea-svg-sub {
-  font-size: 10.8px;
-  fill: var(--vp-c-text-2);
+  font-size: 11.6px;
+  fill: var(--vp-c-text-1);
+  opacity: 0.85;
 }
 
 .ea-svg-num {
-  font-size: 11px;
+  font-size: 11.8px;
   font-weight: 700;
   fill: var(--ea-gold);
 }
@@ -397,7 +398,7 @@ const cap = computed(() => {
 .ea-flow-cap {
   margin-top: 0.55rem;
   text-align: center;
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   color: var(--vp-c-text-2);
 }
 </style>
