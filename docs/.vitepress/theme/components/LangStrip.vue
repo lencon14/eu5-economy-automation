@@ -77,7 +77,7 @@ const t = useI18n()
   gap: 0.32rem;
   padding: 0.28rem 0.68rem;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   line-height: 1.25;
   text-decoration: none;
   color: var(--vp-c-text-2);
@@ -99,7 +99,7 @@ const t = useI18n()
 }
 
 .ea-lang-native {
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   opacity: 0.8;
 }
 </style>

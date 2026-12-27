@@ -134,7 +134,8 @@ const filtered = computed(() =>
 .ea-matrix-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
+  font-size: 0.9rem;
+  line-height: 1.52;
 }
 
 .ea-matrix-table th,
@@ -146,8 +147,8 @@ const filtered = computed(() =>
 }
 
 .ea-matrix-table th {
-  font-size: 0.76rem;
-  letter-spacing: 0.06em;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--vp-c-text-2);
   background: var(--ea-surface-soft);
@@ -172,7 +173,7 @@ const filtered = computed(() =>
 }
 
 .ea-cadence {
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   color: var(--vp-c-text-1);
   white-space: nowrap;
 }
