@@ -1,6 +1,14 @@
-# Деньги, торговля и финансы
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-economy"
+chapterGroup: "Спецификация"
+chapterCode: "05"
+chapterLead: "Месячный бюджет, целевые счета, долг и война, пошлины, торговля и субсидии."
+glanceKey: "economy_trade"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Торговля и пошлины: ВКЛ.</span><span class="ea-badge is-on">Закрытие / субсидии: ВКЛ.</span><span class="ea-badge is-on">Финансы и кредиты: ВКЛ.</span><span class="ea-badge is-cadence">Основа 20% + общ. 4×5%</span><span class="ea-badge is-cadence">Мгновенные доли войны</span></div>
+# Деньги, торговля и финансы
 
 <FlowChart kind="budget" />
 

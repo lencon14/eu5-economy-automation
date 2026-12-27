@@ -1,6 +1,14 @@
-# Geldregeln, Handel & Finanzen
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-economy"
+chapterGroup: "Spezifikation"
+chapterCode: "05"
+chapterLead: "Monatsbudget, Zweckkonten, Schulden- & Kriegsregeln, Zölle, Handel, Schließung & Subventionen."
+glanceKey: "economy_trade"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Handel &amp; Zölle: AN</span><span class="ea-badge is-on">Schließen / Subvention: AN</span><span class="ea-badge is-on">Saldo &amp; Kredit: AN</span><span class="ea-badge is-cadence">Grundl. 20 % + Öff. 4×5 %</span><span class="ea-badge is-cadence">Sofortiger Kriegsunterhalt</span></div>
+# Geldregeln, Handel & Finanzen
 
 <FlowChart kind="budget" />
 

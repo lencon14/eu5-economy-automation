@@ -1,6 +1,14 @@
-# Automatisation de l'économie : spécification
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-pm"
+chapterGroup: "Spécification"
+chapterCode: "02"
+chapterLead: "Changement hebdomadaire vers les techniques plus rentables, emplacement par emplacement."
+glanceKey: "overview_pm"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Techniques de prod. : ON</span><span class="ea-badge is-cadence">Examen hebdomadaire</span><span class="ea-badge is-cadence">Examen quotidien (j. 1–20)</span><span class="ea-badge is-cadence">Examen mensuel complet</span></div>
+# Automatisation de l'économie : spécification
 
 <FlowChart kind="loop" />
 

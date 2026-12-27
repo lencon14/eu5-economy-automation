@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-cond"
+chapterGroup: "Teknik Referans"
+chapterCode: "R1"
+chapterLead: "Kesin koşullar, formüller, eşikler ve uç durumlar:"
+---
+
 # Kesin Koşullar, Eşikler ve Formüller
 
 <div class="ea-glance">

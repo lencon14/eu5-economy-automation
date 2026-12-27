@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-cond"
+chapterGroup: "技术参考"
+chapterCode: "R1"
+chapterLead: "精确条件、公式、阈值与边界情况："
+---
+
 # 精确条件、阈值与公式
 
 <div class="ea-glance">

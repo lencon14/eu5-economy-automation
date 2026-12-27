@@ -1,6 +1,14 @@
-# 자금 규칙, 무역 및 운영
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-economy"
+chapterGroup: "사양"
+chapterCode: "05"
+chapterLead: "월간 예산과 목적별 계좌, 부채·전쟁 제한, 관세, 무역, 폐쇄·보조금, 재정 관리."
+glanceKey: "economy_trade"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">교역·관세: 켜짐</span><span class="ea-badge is-on">폐쇄·보조금: 켜짐</span><span class="ea-badge is-on">재정·신용 관리: 켜짐</span><span class="ea-badge is-cadence">기반 20% + 공공 4×5%</span><span class="ea-badge is-cadence">개전 시 유지비 즉시 전환</span></div>
+# 자금 규칙, 무역 및 운영
 
 <FlowChart kind="budget" />
 

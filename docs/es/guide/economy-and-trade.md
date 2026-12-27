@@ -1,6 +1,14 @@
-# Reglas de dinero, Comercio y Finanzas
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-economy"
+chapterGroup: "Especificación"
+chapterCode: "05"
+chapterLead: "Presupuesto mensual, cuentas dedicadas, deuda y guerra, aranceles, comercio y subsidios."
+glanceKey: "economy_trade"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Comercio y aranceles: SÍ</span><span class="ea-badge is-on">Cierre / subvenciones: SÍ</span><span class="ea-badge is-on">Balance y crédito: SÍ</span><span class="ea-badge is-cadence">Básica 20% + Públ. 4×5%</span><span class="ea-badge is-cadence">Mantenimiento bélico ya</span></div>
+# Reglas de dinero, Comercio y Finanzas
 
 <FlowChart kind="budget" />
 

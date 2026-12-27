@@ -1,6 +1,14 @@
-# Gebäude, Neubau & RGOs
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-construction"
+chapterGroup: "Spezifikation"
+chapterCode: "03"
+chapterLead: "Ausbau, Neubau, RGOs, Straßen, Upgrades, Urbanisierung, Kanäle und Kais im Rahmen des Budgets."
+glanceKey: "construction"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Aus- &amp; Neubau: AN</span><span class="ea-badge is-on">RG-Ausbau: AN</span><span class="ea-badge is-off">RG-Verstärkung: AUS</span><span class="ea-badge is-off">Brücken: AUS</span><span class="ea-badge is-cadence">Bis 50 Starts / Monat</span></div>
+# Gebäude, Neubau & RGOs
 
 <FlowChart kind="buildings" />
 

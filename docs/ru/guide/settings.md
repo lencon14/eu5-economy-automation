@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-settings"
+chapterGroup: "Руководство"
+chapterCode: "06"
+chapterLead: "Страница обзора"
+---
+
 # Окно настроек и списки
 
 <ShotShowcase spec-lang="russian" :tabs='[{"id": "overview", "label": "Обзор", "caption": "Страница обзора", "file": "overview_russian.jpg"}, {"id": "buildings", "label": "Сооружения", "caption": "Страница сооружений", "file": "buildings_russian.jpg"}, {"id": "trade", "label": "Торговля", "caption": "Страница торговли", "file": "trade_russian.jpg"}, {"id": "navy", "label": "Морское присутствие", "caption": "Страница морского присутствия", "file": "navy_russian.jpg"}]' />

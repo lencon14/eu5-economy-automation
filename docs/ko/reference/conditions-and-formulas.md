@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-cond"
+chapterGroup: "기술 참고 문서"
+chapterCode: "R1"
+chapterLead: "정확한 조건, 계산식, 기준값 및 예외 규칙:"
+---
+
 # 세부 조건, 기준값 및 공식
 
 <div class="ea-glance">

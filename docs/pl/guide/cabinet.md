@@ -1,6 +1,14 @@
-# Gabinet
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-cabinet"
+chapterGroup: "Opcjonalne systemy"
+chapterCode: "07"
+chapterLead: "Do 20 uporządkowanych działań dla delegowanych miejsc i obsadzanie wakatów."
+glanceKey: "cabinet"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">Domyślnie WYŁ.</span><span class="ea-badge is-cadence">Do 20 z 81 działań</span><span class="ea-badge is-cadence">Przegląd miesięczny</span><span class="ea-badge is-manual">Delegacja każdego miejsca</span></div>
+# Gabinet
 
 <FlowChartOps kind="cabinet" />
 

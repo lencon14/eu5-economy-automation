@@ -1,6 +1,14 @@
-# 建造物・新築・RGO・追加建設
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-construction"
+chapterGroup: "仕様"
+chapterCode: "03"
+chapterLead: "増築・新築・RGO・街道・アップグレード・都市化・運河と埠頭を予算内で着工します。"
+glanceKey: "construction"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">増築・新築：オン</span><span class="ea-badge is-on">RGO 拡張：オン</span><span class="ea-badge is-off">RGO強化施設：オフ</span><span class="ea-badge is-off">橋：オフ</span><span class="ea-badge is-cadence">月間最大 50 件着工</span></div>
+# 建造物・新築・RGO・追加建設
 
 <FlowChart kind="buildings" />
 

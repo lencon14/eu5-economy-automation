@@ -1,6 +1,14 @@
-# 内阁
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-cabinet"
+chapterGroup: "可选系统"
+chapterCode: "07"
+chapterLead: "为委托席位按顺序分配最多 20 项内阁行动，并填补空缺席位。"
+glanceKey: "cabinet"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">默认关闭</span><span class="ea-badge is-cadence">81 项中最多选 20 项</span><span class="ea-badge is-cadence">每月评估</span><span class="ea-badge is-manual">按席位委托</span></div>
+# 内阁
 
 <FlowChartOps kind="cabinet" />
 

@@ -1,6 +1,14 @@
-# Wirtschafts-Automatisierung: Spezifikation
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-pm"
+chapterGroup: "Spezifikation"
+chapterCode: "02"
+chapterLead: "Wöchentlicher Wechsel auf profitablere Produktionsmethoden je Slot unter Berücksichtigung von Engpässen."
+glanceKey: "overview_pm"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Produktionsmethoden: AN</span><span class="ea-badge is-cadence">Wöchentliche PM-Prüfung</span><span class="ea-badge is-cadence">Täglich (Tage 1–20)</span><span class="ea-badge is-cadence">Monatliche Vollprüfung</span></div>
+# Wirtschafts-Automatisierung: Spezifikation
 
 <FlowChart kind="loop" />
 

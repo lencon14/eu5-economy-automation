@@ -1,6 +1,14 @@
-# Budowle, budowa i RGO
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-construction"
+chapterGroup: "Specyfikacja"
+chapterCode: "03"
+chapterLead: "Rozbudowa, nowe budowle, RGO, drogi, ulepszenia, urbanizacja, kanały i nabrzeża."
+glanceKey: "construction"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Rozbudowa i nowe: WŁ.</span><span class="ea-badge is-on">Pozyskiwanie surowców: WŁ.</span><span class="ea-badge is-off">Wzmacnianie pozyskiwania: WYŁ.</span><span class="ea-badge is-off">Mosty: WYŁ.</span><span class="ea-badge is-cadence">Do 50 rozpoczęć / mies.</span></div>
+# Budowle, budowa i RGO
 
 <FlowChart kind="buildings" />
 

@@ -1,6 +1,14 @@
-# Automatisation de l'économie : Bâtiments, Techniques de production, Marchés, Contrôle
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-start"
+chapterGroup: "Guide"
+chapterCode: "01"
+chapterLead: "L'économie d'EU5 est trop vaste pour la gérer à la main, trop importante pour la confier à l'aveugle. « Automatisation de l'économie » vous laisse choisir quoi déléguer : techniques de production, agrandissements rentables, routes, marchés, contrôle, commerce, budget — chacun activable à part, avec vos limites de dépense et d'amortissement. Le reste est à vous ; désactivé, le mod rend ce qu'il a pris."
+glanceKey: "getting_started"
+---
 
-<div class="ea-glance"><span class="ea-badge is-cadence">Europa Universalis V 1.4</span><span class="ea-badge is-on">Aucune dépendance</span><span class="ea-badge is-on">Ajoutable en cours de partie</span><span class="ea-badge is-off">Solo uniquement</span></div>
+# Automatisation de l'économie : Bâtiments, Techniques de production, Marchés, Contrôle
 
 L'économie d'EU5 est trop vaste pour la gérer à la main, trop importante pour la confier à l'aveugle. « Automatisation de l'économie » vous laisse choisir quoi déléguer : techniques de production, agrandissements rentables, routes, marchés, contrôle, commerce, budget — chacun activable à part, avec vos limites de dépense et d'amortissement. Le reste est à vous ; désactivé, le mod rend ce qu'il a pris.
 

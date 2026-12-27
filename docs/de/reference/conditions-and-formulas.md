@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-cond"
+chapterGroup: "Technische Referenz"
+chapterCode: "R1"
+chapterLead: "Genaue Bedingungen, Formeln, Schwellenwerte und Sonderfälle:"
+---
+
 # Genaue Bedingungen, Schwellenwerte & Formeln
 
 <div class="ea-glance">

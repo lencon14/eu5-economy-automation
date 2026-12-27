@@ -9,13 +9,15 @@ import TemplateCards from './components/TemplateCards.vue'
 import SystemMatrix from './components/SystemMatrix.vue'
 import FlowChart from './components/FlowChart.vue'
 import FlowChartOps from './components/FlowChartOps.vue'
-import SectionJump from './components/SectionJump.vue'
+import ChapterStrip from './components/ChapterStrip.vue'
+import ChapterHero from './components/ChapterHero.vue'
 
 const theme: Theme = {
   extends: DefaultTheme,
   Layout() {
     return h(DefaultTheme.Layout, null, {
-      'doc-before': () => h(SectionJump),
+      'doc-top': () => h(ChapterStrip),
+      'doc-before': () => h(ChapterHero),
     })
   },
   enhanceApp({ app }) {
@@ -26,7 +28,8 @@ const theme: Theme = {
     app.component('SystemMatrix', SystemMatrix)
     app.component('FlowChart', FlowChart)
     app.component('FlowChartOps', FlowChartOps)
-    app.component('SectionJump', SectionJump)
+    app.component('ChapterStrip', ChapterStrip)
+    app.component('ChapterHero', ChapterHero)
   },
 }
 

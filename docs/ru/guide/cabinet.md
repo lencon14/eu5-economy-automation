@@ -1,6 +1,14 @@
-# Совет
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-cabinet"
+chapterGroup: "Дополнительно"
+chapterCode: "07"
+chapterLead: "До 20 упорядоченных действий для отданных мест и заполнение пустых должностей."
+glanceKey: "cabinet"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">По умолчанию ВЫКЛ.</span><span class="ea-badge is-cadence">До 20 из 81 действия</span><span class="ea-badge is-cadence">Проверка раз в месяц</span><span class="ea-badge is-manual">Передача по местам</span></div>
+# Совет
 
 <FlowChartOps kind="cabinet" />
 

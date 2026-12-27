@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-diag"
+chapterGroup: "Технический справочник"
+chapterCode: "R2"
+chapterLead: "Точные пороги, значения по умолчанию и диагностика"
+---
+
 # Условие → Поведение и диагностика
 
 <div class="ea-glance">

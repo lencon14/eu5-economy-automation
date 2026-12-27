@@ -1,6 +1,14 @@
-# 控制力、市场、地点与城市特权
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-territory"
+chapterGroup: "规格说明"
+chapterCode: "04"
+chapterLead: "控制力投资、新建与迁移市场、重点发展地点以及城市特权。"
+glanceKey: "territory"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">执达署：开</span><span class="ea-badge is-manual">总督治所：仅手动</span><span class="ea-badge is-off">市场：关</span><span class="ea-badge is-on">城镇特权：开</span><span class="ea-badge is-off">市场特权：关</span></div>
+# 控制力、市场、地点与城市特权
 
 <FlowChartOps kind="markets" />
 

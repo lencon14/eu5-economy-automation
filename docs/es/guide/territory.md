@@ -1,6 +1,14 @@
-# Control, Mercados, Lugares y Derechos
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-territory"
+chapterGroup: "Especificación"
+chapterCode: "04"
+chapterLead: "Inversión en control, nuevos mercados y traslado, lugares prioritarios y derechos urbanos."
+glanceKey: "territory"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Alguaciles: SÍ</span><span class="ea-badge is-manual">Gobernadores: solo manual</span><span class="ea-badge is-off">Mercados: NO</span><span class="ea-badge is-on">Derechos urbanos: SÍ</span><span class="ea-badge is-off">Derechos de mercado: NO</span></div>
+# Control, Mercados, Lugares y Derechos
 
 <FlowChartOps kind="markets" />
 

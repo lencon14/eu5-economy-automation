@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-diag"
+chapterGroup: "Technical Reference"
+chapterCode: "R2"
+chapterLead: "Exact Thresholds, Defaults & Diagnostics"
+---
+
 # Condition → Behavior & Diagnostics
 
 <div class="ea-glance">

@@ -1,6 +1,14 @@
-# Kontrolle, Märkte, Orte & Stadtrechte
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-territory"
+chapterGroup: "Spezifikation"
+chapterCode: "04"
+chapterLead: "Kontrollinvestitionen, neue Märkte & Verlagerung, Schwerpunktorte und Stadtrechte."
+glanceKey: "territory"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Büttel: AN</span><span class="ea-badge is-manual">Statthalter: Nur manuell</span><span class="ea-badge is-off">Märkte: AUS</span><span class="ea-badge is-on">Stadtrechte: AN</span><span class="ea-badge is-off">Marktrechte: AUS</span></div>
+# Kontrolle, Märkte, Orte & Stadtrechte
 
 <FlowChartOps kind="markets" />
 

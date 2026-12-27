@@ -1,6 +1,14 @@
-# Морское присутствие
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-navy"
+chapterGroup: "Дополнительно"
+chapterCode: "08"
+chapterLead: "Планирование морского присутствия, патрули, адмиралы, улучшения и постройка кораблей."
+glanceKey: "navy"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">По умолчанию ВЫКЛ.</span><span class="ea-badge is-manual">Только порученные флоты</span><span class="ea-badge is-cadence">План раз в месяц</span><span class="ea-badge is-off">Патрули и верфи: ВЫКЛ.</span></div>
+# Морское присутствие
 
 ::: warning Уведомление об автоматизации панелей
 Создание патрулей и постройка кораблей ненадолго открывают и закрывают панели «Цели» или набора на несколько секунд. Оставьте патрули и кораблестроение **ВЫКЛ.**, если это мешает игре.

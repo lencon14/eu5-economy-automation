@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-diag"
+chapterGroup: "技术参考"
+chapterCode: "R2"
+chapterLead: "精确阈值、默认值与诊断"
+---
+
 # 条件 → 行为与诊断排查
 
 <div class="ea-glance">

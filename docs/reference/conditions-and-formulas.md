@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-cond"
+chapterGroup: "Technical Reference"
+chapterCode: "R1"
+chapterLead: "Exact conditions, formulas, thresholds, and edge cases:"
+---
+
 # Exact Conditions, Thresholds & Formulas
 
 <div class="ea-glance">

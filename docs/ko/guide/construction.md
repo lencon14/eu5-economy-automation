@@ -1,6 +1,14 @@
-# 건물, 신축 및 RGO
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-construction"
+chapterGroup: "사양"
+chapterCode: "03"
+chapterLead: "예산 내에서 증축, 신축, RGO, 도로, 업그레이드, 도시화, 운하와 부두를 건설합니다."
+glanceKey: "construction"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">확장·신축: 켜짐</span><span class="ea-badge is-on">R.G.O.: 켜짐</span><span class="ea-badge is-off">R.G.O. 강화 시설: 꺼짐</span><span class="ea-badge is-off">교량: 꺼짐</span><span class="ea-badge is-cadence">월 최대 50건 착공</span></div>
+# 건물, 신축 및 RGO
 
 <FlowChart kind="buildings" />
 

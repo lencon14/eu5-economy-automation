@@ -1,6 +1,14 @@
-# Kontrola, rynki, miejsca i prawa
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-territory"
+chapterGroup: "Specyfikacja"
+chapterCode: "04"
+chapterLead: "Inwestycje w kontrolę, nowe rynki i przenosiny, priorytetowe miejsca i prawa miejskie."
+glanceKey: "territory"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Baliwowie: WŁ.</span><span class="ea-badge is-manual">Gubernatorzy: ręcznie</span><span class="ea-badge is-off">Rynki: WYŁ.</span><span class="ea-badge is-on">Prawa miejskie: WŁ.</span><span class="ea-badge is-off">Prawa rynkowe: WYŁ.</span></div>
+# Kontrola, rynki, miejsca i prawa
 
 <FlowChartOps kind="markets" />
 

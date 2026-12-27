@@ -1,6 +1,14 @@
-# 经济自动操作：规格说明
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-pm"
+chapterGroup: "规格说明"
+chapterCode: "02"
+chapterLead: "每周按槽位切换至利润更高的生产方式，并避开短缺投入品。"
+glanceKey: "overview_pm"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">生产方式：开</span><span class="ea-badge is-cadence">每周检查生产方式</span><span class="ea-badge is-cadence">每日评估（1–20 日）</span><span class="ea-badge is-cadence">每月完整评估</span></div>
+# 经济自动操作：规格说明
 
 <FlowChart kind="loop" />
 

@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-cond"
+chapterGroup: "Referência Técnica"
+chapterCode: "R1"
+chapterLead: "Condições exatas, fórmulas, limites e casos especiais:"
+---
+
 # Condições, Limites e Fórmulas Exatas
 
 <div class="ea-glance">

@@ -1,6 +1,14 @@
-# 内閣
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-cabinet"
+chapterGroup: "任意の機能"
+chapterCode: "07"
+chapterLead: "任せた席に81の内閣行動から選んだ最大20の仕事を順に割り当て、空席を補充します。"
+glanceKey: "cabinet"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">既定はオフ</span><span class="ea-badge is-cadence">81 行動から最大 20 件</span><span class="ea-badge is-cadence">毎月見直し</span><span class="ea-badge is-manual">席ごとに任せ方を選択</span></div>
+# 内閣
 
 <FlowChartOps kind="cabinet" />
 

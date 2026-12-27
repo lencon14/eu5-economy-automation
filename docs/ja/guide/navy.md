@@ -1,6 +1,14 @@
-# 海洋プレゼンス
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-navy"
+chapterGroup: "任意の機能"
+chapterCode: "08"
+chapterLead: "海域の計画、委任した艦隊の巡視、提督の任命、アップグレード、造船を行います。"
+glanceKey: "navy"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">既定はオフ</span><span class="ea-badge is-manual">委任した艦隊のみ対象</span><span class="ea-badge is-cadence">毎月計画</span><span class="ea-badge is-off">巡視・造船：オフ</span></div>
+# 海洋プレゼンス
 
 ::: warning 画面の自動操作に関する注意
 巡視の作成と造船では、ゲームの「軍事目標」や募集の画面が数秒だけ自動で開閉します。プレイの妨げになる場合は、巡視と造船を **オフ** にしてください。

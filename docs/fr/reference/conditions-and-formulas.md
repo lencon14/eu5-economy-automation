@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-cond"
+chapterGroup: "Référence technique"
+chapterCode: "R1"
+chapterLead: "Conditions exactes, formules, seuils et cas particuliers :"
+---
+
 # Conditions exactes, seuils et formules
 
 <div class="ea-glance">

@@ -1,6 +1,14 @@
-# Money Rules, Trade & Operations
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-economy"
+chapterGroup: "Specification"
+chapterCode: "05"
+chapterLead: "Budgeting, purpose accounts, debt & war limits, tariffs, trade orders, closing and subsidies."
+glanceKey: "economy_trade"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Trade &amp; Tariffs: ON</span><span class="ea-badge is-on">Close / Subsidies: ON</span><span class="ea-badge is-on">Balance &amp; Credit: ON</span><span class="ea-badge is-cadence">Base 20% + Public 4×5%</span><span class="ea-badge is-cadence">Instant war upkeep</span></div>
+# Money Rules, Trade & Operations
 
 <FlowChart kind="budget" />
 

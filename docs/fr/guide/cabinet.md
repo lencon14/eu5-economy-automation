@@ -1,6 +1,14 @@
-# Cabinet
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-cabinet"
+chapterGroup: "Systèmes optionnels"
+chapterCode: "07"
+chapterLead: "Jusqu'à 20 actions ordonnées pour les sièges confiés et remplacement des postes vacants."
+glanceKey: "cabinet"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">Désactivé par défaut</span><span class="ea-badge is-cadence">Jusqu&#x27;à 20 sur 81 actions</span><span class="ea-badge is-cadence">Examen mensuel</span><span class="ea-badge is-manual">Réglage siège par siège</span></div>
+# Cabinet
 
 <FlowChartOps kind="cabinet" />
 

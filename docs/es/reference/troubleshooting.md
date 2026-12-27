@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-diag"
+chapterGroup: "Referencia técnica"
+chapterCode: "R2"
+chapterLead: "Umbrales exactos, valores por defecto y diagnóstico"
+---
+
 # Condición → comportamiento y diagnóstico
 
 <div class="ea-glance">

@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-settings"
+chapterGroup: "Guide"
+chapterCode: "06"
+chapterLead: "Page d'aperçu des paramètres"
+---
+
 # Fenêtre des paramètres & Listes
 
 <ShotShowcase spec-lang="french" :tabs='[{"id": "overview", "label": "Aperçu", "caption": "Page d&#39;aperçu des paramètres", "file": "overview_french.jpg"}, {"id": "buildings", "label": "Bâtiments", "caption": "Page Bâtiments", "file": "buildings_french.jpg"}, {"id": "trade", "label": "Commerce", "caption": "Page Commerce", "file": "trade_french.jpg"}, {"id": "navy", "label": "Présence maritime", "caption": "Page Présence maritime", "file": "navy_french.jpg"}]' />

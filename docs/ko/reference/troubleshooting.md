@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-diag"
+chapterGroup: "기술 참고 문서"
+chapterCode: "R2"
+chapterLead: "세부 기준값, 기본값 및 진단"
+---
+
 # 조건 → 동작 및 진단 가이드
 
 <div class="ea-glance">

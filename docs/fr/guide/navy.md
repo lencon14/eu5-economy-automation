@@ -1,6 +1,14 @@
-# Présence maritime
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-navy"
+chapterGroup: "Systèmes optionnels"
+chapterCode: "08"
+chapterLead: "Planification de présence maritime, patrouilles confiées, amiraux, améliorations et construction navale."
+glanceKey: "navy"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">Désactivé par défaut</span><span class="ea-badge is-manual">Flottes confiées seulement</span><span class="ea-badge is-cadence">Planification mensuelle</span><span class="ea-badge is-off">Patrouilles et navires : OFF</span></div>
+# Présence maritime
 
 ::: warning Avis sur l'automatisation des panneaux
 La création de patrouilles et la construction navale ouvrent et referment brièvement les panneaux « Objectifs » ou de recrutement pendant quelques secondes. Laissez les patrouilles et la construction navale **désactivées** si cela vous gêne.

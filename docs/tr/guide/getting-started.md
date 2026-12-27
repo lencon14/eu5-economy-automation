@@ -1,6 +1,14 @@
-# Ekonomi Otomatikleştirme: Yapılar, Üretim Yöntemleri, Pazarlar, Kontrol
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-start"
+chapterGroup: "Rehber"
+chapterCode: "01"
+chapterLead: "EU5'in ekonomisi elle yönetilemeyecek kadar büyük, körü körüne devredilemeyecek kadar önemli. “Ekonomi Otomatikleştirme” ile neyi devredeceğinizi siz seçersiniz: üretim yöntemleri, kârlı genişletmeler, yollar, pazarlar, kontrol, ticaret, bütçe. Her biri ayrı ayrı açılıp kapanır; para ve geri dönüş sınırlarını siz belirlersiniz. Geri kalan her şey sizde kalır ve modu kapattığınızda aldıklarını geri verir."
+glanceKey: "getting_started"
+---
 
-<div class="ea-glance"><span class="ea-badge is-cadence">Europa Universalis V 1.4</span><span class="ea-badge is-on">Başka mod gerekmez</span><span class="ea-badge is-on">Devam eden oyuna eklenebilir</span><span class="ea-badge is-off">Yalnızca tek oyunculu</span></div>
+# Ekonomi Otomatikleştirme: Yapılar, Üretim Yöntemleri, Pazarlar, Kontrol
 
 EU5'in ekonomisi elle yönetilemeyecek kadar büyük, körü körüne devredilemeyecek kadar önemli. “Ekonomi Otomatikleştirme” ile neyi devredeceğinizi siz seçersiniz: üretim yöntemleri, kârlı genişletmeler, yollar, pazarlar, kontrol, ticaret, bütçe. Her biri ayrı ayrı açılıp kapanır; para ve geri dönüş sınırlarını siz belirlersiniz. Geri kalan her şey sizde kalır ve modu kapattığınızda aldıklarını geri verir.
 

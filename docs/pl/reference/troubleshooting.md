@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-diag"
+chapterGroup: "Dokumentacja techniczna"
+chapterCode: "R2"
+chapterLead: "Dokładne progi, domyślne wartości i diagnostyka"
+---
+
 # Warunek → zachowanie i diagnostyka
 
 <div class="ea-glance">

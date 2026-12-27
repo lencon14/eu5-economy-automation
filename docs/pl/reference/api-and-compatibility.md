@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-api"
+chapterGroup: "Dokumentacja techniczna"
+chapterCode: "R3"
+chapterLead: "Zgodność i API (v5)"
+---
+
 # Zgodność modów i zewnętrzne API (v5)
 
 <div class="ea-glance">

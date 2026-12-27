@@ -1,6 +1,14 @@
-# Contrôle, Marchés, Lieux & Droits urbains
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-territory"
+chapterGroup: "Spécification"
+chapterCode: "04"
+chapterLead: "Investissements de contrôle, nouveaux marchés et déplacement, lieux prioritaires et droits urbains."
+glanceKey: "territory"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Baillis : ON</span><span class="ea-badge is-manual">Gouverneurs : Manuel</span><span class="ea-badge is-off">Marchés : OFF</span><span class="ea-badge is-on">Droits urbains : ON</span><span class="ea-badge is-off">Droits de marché : OFF</span></div>
+# Contrôle, Marchés, Lieux & Droits urbains
 
 <FlowChartOps kind="markets" />
 

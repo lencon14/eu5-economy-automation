@@ -1,6 +1,14 @@
-# Maritime Presence
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-navy"
+chapterGroup: "Optional Systems"
+chapterCode: "08"
+chapterLead: "Maritime presence planning, delegated patrols, admirals, ship upgrades and shipbuilding."
+glanceKey: "navy"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">OFF by default</span><span class="ea-badge is-manual">Delegated fleets only</span><span class="ea-badge is-cadence">Monthly planning</span><span class="ea-badge is-off">Patrol &amp; Shipbuilding: OFF</span></div>
+# Maritime Presence
 
 ::: warning Panel Automation Notice
 Patrol creation and shipbuilding briefly open and close the game's Military Objectives or recruitment panels for a few seconds. Leave patrols and shipbuilding **OFF** if this interrupts your play.

@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-cond"
+chapterGroup: "技術リファレンス"
+chapterCode: "R1"
+chapterLead: "正確な条件・計算式・しきい値・例外規定："
+---
+
 # 正確な条件・しきい値・計算式
 
 <div class="ea-glance">

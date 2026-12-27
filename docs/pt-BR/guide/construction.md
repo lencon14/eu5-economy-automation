@@ -1,6 +1,14 @@
-# Edificações, Construção e RGO
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-construction"
+chapterGroup: "Especificação"
+chapterCode: "03"
+chapterLead: "Expansões, novas edificações, RGO, estradas, melhorias, urbanização, canais e cais."
+glanceKey: "construction"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Ampliação e Novas: ON</span><span class="ea-badge is-on">O.C.R.: ON</span><span class="ea-badge is-off">Melhoria de O.C.R.: OFF</span><span class="ea-badge is-off">Pontes: OFF</span><span class="ea-badge is-cadence">Até 50 inícios / mês</span></div>
+# Edificações, Construção e RGO
 
 <FlowChart kind="buildings" />
 

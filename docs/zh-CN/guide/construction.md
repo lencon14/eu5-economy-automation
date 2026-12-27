@@ -1,6 +1,14 @@
-# 建筑、新建与 RGO
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-construction"
+chapterGroup: "规格说明"
+chapterCode: "03"
+chapterLead: "在预算内自动扩建、新建、扩展 RGO、修路、升级、城市化及修建运河与码头。"
+glanceKey: "construction"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">扩建与新建：开</span><span class="ea-badge is-on">原产：开</span><span class="ea-badge is-off">原产强化设施：关</span><span class="ea-badge is-off">桥梁：关</span><span class="ea-badge is-cadence">每月最多开工 50 项</span></div>
+# 建筑、新建与 RGO
 
 <FlowChart kind="buildings" />
 

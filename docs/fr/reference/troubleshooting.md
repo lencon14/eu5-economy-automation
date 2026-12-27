@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-diag"
+chapterGroup: "Référence technique"
+chapterCode: "R2"
+chapterLead: "Seuils exacts, valeurs par défaut et diagnostics"
+---
+
 # Conditions → Comportement et diagnostics
 
 <div class="ea-glance">

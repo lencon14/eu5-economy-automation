@@ -1,6 +1,14 @@
-# Automatyzacja gospodarki: Budowle, Metody produkcji, Rynki, Kontrola
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-start"
+chapterGroup: "Przewodnik"
+chapterCode: "01"
+chapterLead: "Gospodarka EU5 jest zbyt wielka, by prowadzić ją ręcznie, i zbyt ważna, by oddać ją w ciemno. Mod „Automatyzacja gospodarki” pozwala wybrać, co mu powierzysz: metody produkcji, dochodowe rozbudowy, drogi, rynki, kontrolę, handel, budżet — każde z osobna włączasz lub wyłączasz, z własnymi limitami pieniędzy i okresu zwrotu. Wszystko inne zostaje w twoich rękach, a wyłączony mod oddaje to, co przejął."
+glanceKey: "getting_started"
+---
 
-<div class="ea-glance"><span class="ea-badge is-cadence">Europa Universalis V 1.4</span><span class="ea-badge is-on">Bez zależności</span><span class="ea-badge is-on">Bezpieczny w trwającej grze</span><span class="ea-badge is-off">Tylko dla jednego gracza</span></div>
+# Automatyzacja gospodarki: Budowle, Metody produkcji, Rynki, Kontrola
 
 Gospodarka EU5 jest zbyt wielka, by prowadzić ją ręcznie, i zbyt ważna, by oddać ją w ciemno. Mod „Automatyzacja gospodarki” pozwala wybrać, co mu powierzysz: metody produkcji, dochodowe rozbudowy, drogi, rynki, kontrolę, handel, budżet — każde z osobna włączasz lub wyłączasz, z własnymi limitami pieniędzy i okresu zwrotu. Wszystko inne zostaje w twoich rękach, a wyłączony mod oddaje to, co przejął.
 

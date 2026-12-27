@@ -1,6 +1,14 @@
-# Maritime Präsenz
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-navy"
+chapterGroup: "Optionale Systeme"
+chapterCode: "08"
+chapterLead: "Planung maritimer Präsenz, übertragene Patrouillen, Admiräle, Upgrades und Schiffbau."
+glanceKey: "navy"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">Standardmäßig AUS</span><span class="ea-badge is-manual">Nur übergebene Flotten</span><span class="ea-badge is-cadence">Monatliche Planung</span><span class="ea-badge is-off">Patrouille &amp; Schiffbau: AUS</span></div>
+# Maritime Präsenz
 
 ::: warning Hinweis zur Fensterautomatik
 Patrouillen und Schiffbau öffnen und schließen für einige Sekunden automatisch das Fenster „Ziele“ oder die Rekrutierung. Lassen Sie beides **AUS**, falls Sie das stört.

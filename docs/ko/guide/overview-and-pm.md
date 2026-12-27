@@ -1,6 +1,14 @@
-# 경제 자동화: 사양
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-pm"
+chapterGroup: "사양"
+chapterCode: "02"
+chapterLead: "매주 슬롯별로 부족한 투입재를 피하면서 더 수익성 높은 생산 방식으로 전환합니다."
+glanceKey: "overview_pm"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">생산 방식: 켜짐</span><span class="ea-badge is-cadence">매주 방식 검토</span><span class="ea-badge is-cadence">일간 평가 (1–20일)</span><span class="ea-badge is-cadence">매월 전체 검토</span></div>
+# 경제 자동화: 사양
 
 <FlowChart kind="loop" />
 

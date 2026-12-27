@@ -1,6 +1,14 @@
-# Presença Marítima
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-navy"
+chapterGroup: "Sistemas opcionais"
+chapterCode: "08"
+chapterLead: "Planejamento de presença marítima, patrulhas delegadas, almirantes, melhorias e construção naval."
+glanceKey: "navy"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">OFF por padrão</span><span class="ea-badge is-manual">Só frotas delegadas</span><span class="ea-badge is-cadence">Planejamento mensal</span><span class="ea-badge is-off">Patrulha e Navios: OFF</span></div>
+# Presença Marítima
 
 ::: warning Aviso sobre Automação de Painéis
 A criação de patrulhas e a construção naval abrem e fecham brevemente os painéis de Objetivos ou de recrutamento por alguns segundos. Deixe as patrulhas e a construção naval **DESLIGADAS** se isso interromper a sua partida.

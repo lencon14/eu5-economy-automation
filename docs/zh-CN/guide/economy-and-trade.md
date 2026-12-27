@@ -1,6 +1,14 @@
-# 资金规则、贸易与收支
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-economy"
+chapterGroup: "规格说明"
+chapterCode: "05"
+chapterLead: "月度预算与专项账户、债务与战争限制、关税、贸易、关停与补贴、财政平衡。"
+glanceKey: "economy_trade"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">贸易与关税：开</span><span class="ea-badge is-on">关闭 / 补贴：开</span><span class="ea-badge is-on">财政与信贷：开</span><span class="ea-badge is-cadence">基础 20% + 公共 4×5%</span><span class="ea-badge is-cadence">开战即时调整维护费</span></div>
+# 资金规则、贸易与收支
 
 <FlowChart kind="budget" />
 

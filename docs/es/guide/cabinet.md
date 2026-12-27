@@ -1,6 +1,14 @@
-# Gabinete
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-cabinet"
+chapterGroup: "Sistemas opcionales"
+chapterCode: "07"
+chapterLead: "Hasta 20 acciones ordenadas para asientos delegados y cobertura de puestos vacantes."
+glanceKey: "cabinet"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">Desactivado por defecto</span><span class="ea-badge is-cadence">Hasta 20 de 81 acciones</span><span class="ea-badge is-cadence">Revisión mensual</span><span class="ea-badge is-manual">Delegación por puesto</span></div>
+# Gabinete
 
 <FlowChartOps kind="cabinet" />
 

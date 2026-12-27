@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-settings"
+chapterGroup: "指南"
+chapterCode: "06"
+chapterLead: "设置窗口概览页"
+---
+
 # 设置窗口与列表
 
 <ShotShowcase spec-lang="simp_chinese" :tabs='[{"id": "overview", "label": "概览", "caption": "设置窗口概览页", "file": "overview_simp_chinese.jpg"}, {"id": "buildings", "label": "建筑", "caption": "建筑页", "file": "buildings_simp_chinese.jpg"}, {"id": "trade", "label": "贸易", "caption": "贸易页", "file": "trade_simp_chinese.jpg"}, {"id": "navy", "label": "海上存在", "caption": "海上存在页", "file": "navy_simp_chinese.jpg"}]' />

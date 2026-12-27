@@ -1,6 +1,14 @@
-# 経済の自動化：仕様
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-pm"
+chapterGroup: "仕様"
+chapterCode: "02"
+chapterLead: "毎週、建造物・枠ごとに不足を避けながら利益の高い生産方法へ切り替えます。"
+glanceKey: "overview_pm"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">生産方法：オン</span><span class="ea-badge is-cadence">生産方法は毎週確認</span><span class="ea-badge is-cadence">日次の見直し（1〜20日）</span><span class="ea-badge is-cadence">毎月の全体見直し</span></div>
+# 経済の自動化：仕様
 
 <FlowChart kind="loop" />
 

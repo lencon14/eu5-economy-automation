@@ -1,6 +1,14 @@
-# 해양 존재감
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-navy"
+chapterGroup: "선택 기능"
+chapterCode: "08"
+chapterLead: "해양 존재감 계획, 위임 함대 순찰, 제독 임명, 함선 업그레이드 및 건조."
+glanceKey: "navy"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">기본값 꺼짐</span><span class="ea-badge is-manual">위임 함대 전용</span><span class="ea-badge is-cadence">매월 계획</span><span class="ea-badge is-off">순찰·조선: 꺼짐</span></div>
+# 해양 존재감
 
 ::: warning 화면 자동 열림 안내
 순찰 생성과 함선 건조를 위해 게임의 목표 화면이나 모집 화면이 몇 초간 저절로 열렸다 닫힙니다. 플레이에 방해가 되면 순찰과 조선을 **꺼짐** 상태로 두십시오.

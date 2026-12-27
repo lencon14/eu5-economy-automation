@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-diag"
+chapterGroup: "Teknik Referans"
+chapterCode: "R2"
+chapterLead: "Kesin Eşikler, Varsayılanlar ve Tanılama"
+---
+
 # Koşul → Davranış ve Tanılama
 
 <div class="ea-glance">

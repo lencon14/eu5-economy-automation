@@ -1,6 +1,14 @@
-# 내각
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-cabinet"
+chapterGroup: "선택 기능"
+chapterCode: "07"
+chapterLead: "위임한 좌석에 최대 20개의 내각 행동을 순서대로 배정하고 공석을 채웁니다."
+glanceKey: "cabinet"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">기본값 꺼짐</span><span class="ea-badge is-cadence">81개 중 최대 20개 선택</span><span class="ea-badge is-cadence">매월 검토</span><span class="ea-badge is-manual">의석별 위임</span></div>
+# 내각
 
 <FlowChartOps kind="cabinet" />
 

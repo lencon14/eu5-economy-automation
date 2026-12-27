@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-api"
+chapterGroup: "技術リファレンス"
+chapterCode: "R3"
+chapterLead: "互換性と外部 API (v5)"
+---
+
 # MOD 互換性と外部 API (v5)
 
 <div class="ea-glance">

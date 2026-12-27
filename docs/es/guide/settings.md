@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-settings"
+chapterGroup: "Guía"
+chapterCode: "06"
+chapterLead: "Página de resumen"
+---
+
 # Ventana de ajustes y Listas
 
 <ShotShowcase spec-lang="spanish" :tabs='[{"id": "overview", "label": "Resumen", "caption": "Página de resumen", "file": "overview_spanish.jpg"}, {"id": "buildings", "label": "Edificios", "caption": "Página de edificios", "file": "buildings_spanish.jpg"}, {"id": "trade", "label": "Comercio", "caption": "Página de comercio", "file": "trade_spanish.jpg"}, {"id": "navy", "label": "Presencia marítima", "caption": "Página de presencia marítima", "file": "navy_spanish.jpg"}]' />

@@ -1,6 +1,14 @@
-# 경제 자동화: 건물, 생산 방식, 시장, 지배
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-start"
+chapterGroup: "가이드"
+chapterCode: "01"
+chapterLead: "EU5의 경제는 일일이 손으로 다루기엔 너무 크고, 아무렇게나 맡기기엔 너무 중요합니다. “경제 자동화”에서는 무엇을 맡길지 직접 고릅니다. 생산 방식, 수익이 나는 확장, 도로, 시장, 지배, 교역, 예산. 하나하나 켜고 끌 수 있고, 돈과 회수 기간의 한도도 직접 정합니다. 나머지는 모두 당신의 몫이며, 모드를 끄면 가져간 것을 돌려줍니다."
+glanceKey: "getting_started"
+---
 
-<div class="ea-glance"><span class="ea-badge is-cadence">Europa Universalis V 1.4</span><span class="ea-badge is-on">선행 모드 없음</span><span class="ea-badge is-on">진행 중 추가 가능</span><span class="ea-badge is-off">싱글플레이 전용</span></div>
+# 경제 자동화: 건물, 생산 방식, 시장, 지배
 
 EU5의 경제는 일일이 손으로 다루기엔 너무 크고, 아무렇게나 맡기기엔 너무 중요합니다. “경제 자동화”에서는 무엇을 맡길지 직접 고릅니다. 생산 방식, 수익이 나는 확장, 도로, 시장, 지배, 교역, 예산. 하나하나 켜고 끌 수 있고, 돈과 회수 기간의 한도도 직접 정합니다. 나머지는 모두 당신의 몫이며, 모드를 끄면 가져간 것을 돌려줍니다.
 

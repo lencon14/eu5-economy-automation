@@ -1,6 +1,14 @@
-# 经济自动操作：建筑、生产方式、市场、控制力
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-start"
+chapterGroup: "指南"
+chapterCode: "01"
+chapterLead: "EU5的经济太庞大，无法全靠手动打理；又太重要，不能盲目交出去。“经济自动操作”让你自己选择交给它什么：生产方式、盈利的扩建、道路、市场、控制力、贸易、预算——每一项都能单独开关，资金与回本的限度也由你决定。其余的一切仍归你掌控；关闭本模组，它接手的东西都会交还给你。"
+glanceKey: "getting_started"
+---
 
-<div class="ea-glance"><span class="ea-badge is-cadence">Europa Universalis V 1.4</span><span class="ea-badge is-on">无前置依赖</span><span class="ea-badge is-on">可中途加入存档</span><span class="ea-badge is-off">仅限单人游戏</span></div>
+# 经济自动操作：建筑、生产方式、市场、控制力
 
 EU5的经济太庞大，无法全靠手动打理；又太重要，不能盲目交出去。“经济自动操作”让你自己选择交给它什么：生产方式、盈利的扩建、道路、市场、控制力、贸易、预算——每一项都能单独开关，资金与回本的限度也由你决定。其余的一切仍归你掌控；关闭本模组，它接手的东西都会交还给你。
 

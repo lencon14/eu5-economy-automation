@@ -1,6 +1,14 @@
-# お金のルール・交易・収支
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-economy"
+chapterGroup: "仕様"
+chapterCode: "05"
+chapterLead: "月の予算と目的別口座、借金と戦争の制限、関税、交易、閉鎖・助成、収支管理。"
+glanceKey: "economy_trade"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">交易・関税：オン</span><span class="ea-badge is-on">閉鎖・助成：オン</span><span class="ea-badge is-on">収支・信用管理：オン</span><span class="ea-badge is-cadence">基盤 20% + 公共 4×5%</span><span class="ea-badge is-cadence">開戦日に維持費を即時変更</span></div>
+# お金のルール・交易・収支
 
 <FlowChart kind="budget" />
 

@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-diag"
+chapterGroup: "Technische Referenz"
+chapterCode: "R2"
+chapterLead: "Genaue Grenzen, Standardwerte & Diagnose"
+---
+
 # Bedingung → Verhalten & Diagnose
 
 <div class="ea-glance">

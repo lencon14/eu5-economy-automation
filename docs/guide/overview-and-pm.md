@@ -1,6 +1,14 @@
-# Economy Automation: specification
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-pm"
+chapterGroup: "Specification"
+chapterCode: "02"
+chapterLead: "Profitable method switching every week, slot by slot, respecting shortages."
+glanceKey: "overview_pm"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Production Methods: ON</span><span class="ea-badge is-cadence">Weekly PM check</span><span class="ea-badge is-cadence">Daily review (days 1–20)</span><span class="ea-badge is-cadence">Monthly full review</span></div>
+# Economy Automation: specification
 
 <FlowChart kind="loop" />
 

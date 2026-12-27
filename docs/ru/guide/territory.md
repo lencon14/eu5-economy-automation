@@ -1,6 +1,14 @@
-# Контроль, рынки, районы и права
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-territory"
+chapterGroup: "Спецификация"
+chapterCode: "04"
+chapterLead: "Вложения в контроль, новые рынки и перенос, приоритетные районы и городские права."
+glanceKey: "territory"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Бейлифы: ВКЛ.</span><span class="ea-badge is-manual">Губернаторы: вручную</span><span class="ea-badge is-off">Рынки: ВЫКЛ.</span><span class="ea-badge is-on">Городские права: ВКЛ.</span><span class="ea-badge is-off">Рыночные права: ВЫКЛ.</span></div>
+# Контроль, рынки, районы и права
 
 <FlowChartOps kind="markets" />
 

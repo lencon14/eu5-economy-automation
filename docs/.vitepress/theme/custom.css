@@ -50,6 +50,24 @@
   --ea-blue-fg: #2b5fa8;
   --ea-blue-bd: rgba(43, 95, 168, 0.42);
   --ea-shadow: 0 12px 30px rgba(56, 38, 12, 0.1);
+
+  /* Strategy guidebook chapter accents (Light / Parchment) */
+  --ea-ch: var(--ea-gold);
+  --ea-ch-ink: #ffffff;
+  --ea-ch-soft: color-mix(in srgb, var(--ea-ch) 11%, var(--ea-surface));
+  --ea-ch-band: color-mix(in srgb, var(--ea-ch) 13%, var(--ea-surface));
+  --ea-ch-bd: color-mix(in srgb, var(--ea-ch) 42%, transparent);
+  --ea-c-start: #b5382a;
+  --ea-c-pm: #1c7c6e;
+  --ea-c-construction: #217a49;
+  --ea-c-territory: #2b5da3;
+  --ea-c-economy: #a66a10;
+  --ea-c-settings: #4b6178;
+  --ea-c-cabinet: #7c3e91;
+  --ea-c-navy: #1a6296;
+  --ea-c-ref-cond: #8c5624;
+  --ea-c-ref-diag: #a84a28;
+  --ea-c-ref-api: #4a6b38;
 }
 
 :root:lang(ja) {
@@ -113,6 +131,22 @@
   --ea-blue-fg: #7cb3ff;
   --ea-blue-bd: rgba(124, 179, 255, 0.45);
   --ea-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+
+  /* Strategy guidebook chapter accents (Dark / Obsidian) */
+  --ea-ch-ink: #101319;
+  --ea-ch-soft: color-mix(in srgb, var(--ea-ch) 14%, var(--ea-surface));
+  --ea-ch-band: color-mix(in srgb, var(--ea-ch) 16%, var(--ea-surface));
+  --ea-c-start: #e57263;
+  --ea-c-pm: #46c2b0;
+  --ea-c-construction: #4ec785;
+  --ea-c-territory: #6ca8f5;
+  --ea-c-economy: #e4bc5e;
+  --ea-c-settings: #92aecb;
+  --ea-c-cabinet: #c588db;
+  --ea-c-navy: #5ab5f2;
+  --ea-c-ref-cond: #db9f60;
+  --ea-c-ref-diag: #e48562;
+  --ea-c-ref-api: #8ec074;
 }
 
 /* Display typography for Hero and main headings */
@@ -461,12 +495,118 @@ figcaption {
 
 .VPNavBarTitle .title {
   font-family: var(--ea-font-display);
-  font-size: 0.92rem;
-  letter-spacing: 0.005em;
+  font-size: 1.02rem;
+  letter-spacing: 0.015em;
   padding-right: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Chapter page class color bindings */
+.ea-ch-start { --ea-ch: var(--ea-c-start); }
+.ea-ch-pm { --ea-ch: var(--ea-c-pm); }
+.ea-ch-construction { --ea-ch: var(--ea-c-construction); }
+.ea-ch-territory { --ea-ch: var(--ea-c-territory); }
+.ea-ch-economy { --ea-ch: var(--ea-c-economy); }
+.ea-ch-settings { --ea-ch: var(--ea-c-settings); }
+.ea-ch-cabinet { --ea-ch: var(--ea-c-cabinet); }
+.ea-ch-navy { --ea-ch: var(--ea-c-navy); }
+.ea-ch-ref-cond { --ea-ch: var(--ea-c-ref-cond); }
+.ea-ch-ref-diag { --ea-ch: var(--ea-c-ref-diag); }
+.ea-ch-ref-api { --ea-ch: var(--ea-c-ref-api); }
+
+/* EU5-style Strategy Guidebook 1-column stage */
+.ea-book .VPDoc {
+  padding-top: 24px !important;
+}
+
+.ea-book .VPDoc:not(.has-sidebar) .container {
+  max-width: 1120px !important;
+}
+
+.ea-book .VPDoc:not(.has-sidebar) .content {
+  max-width: 1080px !important;
+  padding: 0 24px 96px;
+}
+
+.ea-book .VPDoc:not(.has-sidebar) .content-container {
+  max-width: 1040px !important;
+}
+
+.ea-book .vp-doc h1:first-of-type {
+  display: none;
+}
+
+.ea-book .vp-doc h2 {
+  margin-top: 3.4rem;
+  margin-bottom: 1.25rem;
+  padding: 0.72rem 1.15rem;
+  border-radius: 10px;
+  border-top: none;
+  border-left: 7px solid var(--ea-ch);
+  border-bottom: 3px solid var(--ea-ch);
+  background: var(--ea-ch-soft);
+}
+
+.ea-book .vp-doc h2::after {
+  display: none;
+}
+
+.ea-book .vp-doc h3 {
+  border-left-color: var(--ea-ch);
+}
+
+.ea-book .vp-doc table {
+  border: 2px solid var(--ea-ch-bd);
+}
+
+.ea-book .vp-doc thead tr {
+  background: var(--ea-ch-soft);
+}
+
+.ea-book .vp-doc th {
+  border-bottom: 3px solid var(--ea-ch);
+}
+
+.ea-book .vp-doc .custom-block {
+  border-left-color: var(--ea-ch);
+}
+
+.ea-book .vp-doc > div > p,
+.ea-book .vp-doc > div > ul,
+.ea-book .vp-doc > div > ol {
+  max-width: 56rem;
+}
+
+/* Big guidebook prev / next chapter cards */
+.ea-book .VPDocFooter .pager-link {
+  border: 2px solid var(--ea-border-strong);
+  border-radius: 14px;
+  padding: 1.15rem 1.4rem;
+  background: var(--ea-surface);
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.ea-book .VPDocFooter .pager-link:hover {
+  border-color: var(--ea-ch);
+  background: var(--ea-ch-soft);
+  transform: translateY(-2px);
+}
+
+.ea-book .VPDocFooter .pager-link .title {
+  font-family: var(--ea-font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+}
+
+/* Color-coded homepage feature cards matching chapter colors */
+.VPHomeFeatures .item:nth-child(1) .VPFeature { border-top: 3px solid var(--ea-c-pm); }
+.VPHomeFeatures .item:nth-child(2) .VPFeature { border-top: 3px solid var(--ea-c-construction); }
+.VPHomeFeatures .item:nth-child(3) .VPFeature { border-top: 3px solid var(--ea-c-territory); }
+.VPHomeFeatures .item:nth-child(4) .VPFeature { border-top: 3px solid var(--ea-c-economy); }
+.VPHomeFeatures .item:nth-child(5) .VPFeature { border-top: 3px solid var(--ea-c-cabinet); }
+.VPHomeFeatures .item:nth-child(6) .VPFeature { border-top: 3px solid var(--ea-c-navy); }
 
 /* Wider desktop reading column for 2-column layout (plus fallback if aside is enabled) */
 .VPDoc:not(.has-aside) .content-container {

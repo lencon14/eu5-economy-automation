@@ -1,6 +1,14 @@
-# Buildings, New Construction & RGOs
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-construction"
+chapterGroup: "Specification"
+chapterCode: "03"
+chapterLead: "Expansions, proven new buildings, RGOs, roads, upgrades, urbanization, canals and wharfs."
+glanceKey: "construction"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Expansion &amp; New: ON</span><span class="ea-badge is-on">R.G.O.: ON</span><span class="ea-badge is-off">R.G.O. Enhancement: OFF</span><span class="ea-badge is-off">Bridges: OFF</span><span class="ea-badge is-cadence">Up to 50 starts / month</span></div>
+# Buildings, New Construction & RGOs
 
 <FlowChart kind="buildings" />
 

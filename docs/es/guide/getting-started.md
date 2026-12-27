@@ -1,6 +1,14 @@
-# Automatización de la economía: Edificios, Métodos de producción, Mercados, Control
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-start"
+chapterGroup: "Guía"
+chapterCode: "01"
+chapterLead: "La economía de EU5 es demasiado grande para llevarla a mano y demasiado importante para cederla a ciegas. Con «Automatización de la economía» eliges qué delegar: métodos de producción, ampliaciones rentables, carreteras, mercados, control, comercio, el presupuesto; cada parte se activa o desactiva aparte, con tus propios límites de dinero y amortización. Lo demás sigue siendo tuyo, y el mod desactivado devuelve lo que tomó."
+glanceKey: "getting_started"
+---
 
-<div class="ea-glance"><span class="ea-badge is-cadence">Europa Universalis V 1.4</span><span class="ea-badge is-on">Sin dependencias</span><span class="ea-badge is-on">Añadible en partida</span><span class="ea-badge is-off">Solo un jugador</span></div>
+# Automatización de la economía: Edificios, Métodos de producción, Mercados, Control
 
 La economía de EU5 es demasiado grande para llevarla a mano y demasiado importante para cederla a ciegas. Con «Automatización de la economía» eliges qué delegar: métodos de producción, ampliaciones rentables, carreteras, mercados, control, comercio, el presupuesto; cada parte se activa o desactiva aparte, con tus propios límites de dinero y amortización. Lo demás sigue siendo tuyo, y el mod desactivado devuelve lo que tomó.
 

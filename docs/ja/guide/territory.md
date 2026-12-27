@@ -1,6 +1,14 @@
-# 支配度・市場・場所・都市特権
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-territory"
+chapterGroup: "仕様"
+chapterCode: "04"
+chapterLead: "執行官による支配度投資、市場の新設と移転、重点的に育てる場所、都市特権。"
+glanceKey: "territory"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">執行官：オン</span><span class="ea-badge is-manual">総督府：手動のみ</span><span class="ea-badge is-off">市場：オフ</span><span class="ea-badge is-on">都市特権：オン</span><span class="ea-badge is-off">市場権：オフ</span></div>
+# 支配度・市場・場所・都市特権
 
 <FlowChartOps kind="markets" />
 

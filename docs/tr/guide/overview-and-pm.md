@@ -1,6 +1,14 @@
-# Ekonomi Otomatikleştirme: spesifikasyon
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-pm"
+chapterGroup: "Spesifikasyon"
+chapterCode: "02"
+chapterLead: "Her hafta yuva bazında kıtlıkları gözeterek daha kârlı üretim yöntemine geçiş."
+glanceKey: "overview_pm"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Üretim yöntemleri: AÇIK</span><span class="ea-badge is-cadence">Haftalık yöntem kontrolü</span><span class="ea-badge is-cadence">Günlük inceleme (1–20. günler)</span><span class="ea-badge is-cadence">Aylık tam inceleme</span></div>
+# Ekonomi Otomatikleştirme: spesifikasyon
 
 <FlowChart kind="loop" />
 

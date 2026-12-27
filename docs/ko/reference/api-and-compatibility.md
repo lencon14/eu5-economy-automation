@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-api"
+chapterGroup: "기술 참고 문서"
+chapterCode: "R3"
+chapterLead: "호환성 및 API (v5)"
+---
+
 # 모드 호환성 및 외부 API (v5)
 
 <div class="ea-glance">

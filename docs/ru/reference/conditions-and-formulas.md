@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-cond"
+chapterGroup: "Технический справочник"
+chapterCode: "R1"
+chapterLead: "Точные условия, формулы, пороги и исключения:"
+---
+
 # Точные условия, пороги и формулы
 
 <div class="ea-glance">

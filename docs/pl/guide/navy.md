@@ -1,6 +1,14 @@
-# Obecność morska
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-navy"
+chapterGroup: "Opcjonalne systemy"
+chapterCode: "08"
+chapterLead: "Planowanie obecności morskiej, patrole, admirałowie, ulepszenia i budowa okrętów."
+glanceKey: "navy"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">Domyślnie WYŁ.</span><span class="ea-badge is-manual">Tylko powierzone floty</span><span class="ea-badge is-cadence">Planowanie miesięczne</span><span class="ea-badge is-off">Patrole i budowa okr.: WYŁ.</span></div>
+# Obecność morska
 
 ::: warning Uwaga o automatycznych panelach
 Tworzenie patroli i budowa okrętów otwierają i zamykają w grze panel „Cele” lub rekrutacji na kilka sekund. Zostaw patrole i budowę okrętów **WYŁ.**, jeśli przeszkadza ci to w grze.

@@ -1,6 +1,14 @@
-# Regras de Dinheiro, Comércio e Operações
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-economy"
+chapterGroup: "Especificação"
+chapterCode: "05"
+chapterLead: "Orçamento mensal, contas dedicadas, dívida e guerra, tarifas, comércio e subsídios."
+glanceKey: "economy_trade"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Comércio e Tarifas: ON</span><span class="ea-badge is-on">Fechamento / Subsídios: ON</span><span class="ea-badge is-on">Saldo e Crédito: ON</span><span class="ea-badge is-cadence">Base 20% + Públicas 4×5%</span><span class="ea-badge is-cadence">Manut. de guerra imediata</span></div>
+# Regras de Dinheiro, Comércio e Operações
 
 <FlowChart kind="budget" />
 

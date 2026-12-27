@@ -1,6 +1,14 @@
-# Cabinet
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-cabinet"
+chapterGroup: "Optional Systems"
+chapterCode: "07"
+chapterLead: "Assign up to 20 ordered actions to delegated seats and fill vacant minister positions."
+glanceKey: "cabinet"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">OFF by default</span><span class="ea-badge is-cadence">Up to 20 of 81 actions</span><span class="ea-badge is-cadence">Monthly review</span><span class="ea-badge is-manual">Per-seat delegation</span></div>
+# Cabinet
 
 <FlowChartOps kind="cabinet" />
 

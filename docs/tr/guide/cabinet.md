@@ -1,6 +1,14 @@
-# Kabine
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-cabinet"
+chapterGroup: "İsteğe bağlı sistemler"
+chapterCode: "07"
+chapterLead: "Devredilen koltuklara sıralı 20'ye kadar kabine eylemi ve boş koltukların doldurulması."
+glanceKey: "cabinet"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">Varsayılan olarak KAPALI</span><span class="ea-badge is-cadence">81 eylemden en çok 20</span><span class="ea-badge is-cadence">Aylık inceleme</span><span class="ea-badge is-manual">Koltuk başına devir</span></div>
+# Kabine
 
 <FlowChartOps kind="cabinet" />
 

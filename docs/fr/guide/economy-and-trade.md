@@ -1,6 +1,14 @@
-# Budget, Commerce & Opérations
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-economy"
+chapterGroup: "Spécification"
+chapterCode: "05"
+chapterLead: "Budget mensuel, comptes dédiés, règles de dette et de guerre, droits de douane, commerce et subventions."
+glanceKey: "economy_trade"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Commerce et douanes : ON</span><span class="ea-badge is-on">Fermeture / subvent. : ON</span><span class="ea-badge is-on">Finances et crédit : ON</span><span class="ea-badge is-cadence">Fondat. 20 % + Public 4×5 %</span><span class="ea-badge is-cadence">Mainten. de guerre immédiate</span></div>
+# Budget, Commerce & Opérations
 
 <FlowChart kind="budget" />
 

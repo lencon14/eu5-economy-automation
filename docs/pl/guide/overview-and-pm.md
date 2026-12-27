@@ -1,6 +1,14 @@
-# Automatyzacja gospodarki: specyfikacja
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-pm"
+chapterGroup: "Specyfikacja"
+chapterCode: "02"
+chapterLead: "Cotygodniowe przełączanie na bardziej opłacalne metody produkcji w każdym slocie."
+glanceKey: "overview_pm"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Metody produkcji: WŁ.</span><span class="ea-badge is-cadence">Cotygodniowe sprawdzanie MP</span><span class="ea-badge is-cadence">Codzienna ocena (dni 1–20)</span><span class="ea-badge is-cadence">Pełny przegląd miesięczny</span></div>
+# Automatyzacja gospodarki: specyfikacja
 
 <FlowChart kind="loop" />
 

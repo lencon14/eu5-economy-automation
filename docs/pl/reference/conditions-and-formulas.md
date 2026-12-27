@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-cond"
+chapterGroup: "Dokumentacja techniczna"
+chapterCode: "R1"
+chapterLead: "Dokładne warunki, wzory, progi i przypadki szczególne:"
+---
+
 # Dokładne warunki, progi i wzory
 
 <div class="ea-glance">

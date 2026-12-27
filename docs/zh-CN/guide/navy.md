@@ -1,6 +1,14 @@
-# 海上存在
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-navy"
+chapterGroup: "可选系统"
+chapterCode: "08"
+chapterLead: "海上存在规划、委托舰队巡逻、任命提督、升级与造船。"
+glanceKey: "navy"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">默认关闭</span><span class="ea-badge is-manual">仅限委托舰队</span><span class="ea-badge is-cadence">每月规划</span><span class="ea-badge is-off">巡逻与造船：关</span></div>
+# 海上存在
 
 ::: warning 面板自动操作提示
 新建巡逻和订造舰船会自动打开游戏的“目标”或征募面板几秒钟后关闭。如果这对你造成困扰，请将巡逻和造船保持为**关闭**。

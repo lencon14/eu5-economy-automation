@@ -1,6 +1,14 @@
-# Controle, Mercados, Locais e Direitos
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-territory"
+chapterGroup: "Especificação"
+chapterCode: "04"
+chapterLead: "Investimento em controle, novos mercados e mudança, locais prioritários e direitos urbanos."
+glanceKey: "territory"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Oficiais de Justiça: ON</span><span class="ea-badge is-manual">Governadores: Só manual</span><span class="ea-badge is-off">Mercados: OFF</span><span class="ea-badge is-on">Direitos Urbanos: ON</span><span class="ea-badge is-off">Direitos de mercado: OFF</span></div>
+# Controle, Mercados, Locais e Direitos
 
 <FlowChartOps kind="markets" />
 

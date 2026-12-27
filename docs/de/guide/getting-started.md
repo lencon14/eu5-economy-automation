@@ -1,6 +1,14 @@
-# Wirtschafts-Automatisierung: Gebäude, Produktionsmethoden, Märkte, Kontrolle
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-start"
+chapterGroup: "Anleitung"
+chapterCode: "01"
+chapterLead: "Die Wirtschaft von EU5 ist zu groß für Handarbeit und zu wichtig, um sie blind abzugeben. Mit „Wirtschafts-Automatisierung“ wählen Sie, was Sie abgeben: Produktionsmethoden, profitable Ausbauten, Straßen, Märkte, Kontrolle, Handel, das Budget – jedes einzeln an oder aus, mit eigenen Grenzen für Geld und Amortisation. Der Rest bleibt bei Ihnen; abgeschaltet gibt der Mod zurück, was er übernahm."
+glanceKey: "getting_started"
+---
 
-<div class="ea-glance"><span class="ea-badge is-cadence">Europa Universalis V 1.4</span><span class="ea-badge is-on">Keine Abhängigkeiten</span><span class="ea-badge is-on">Im laufenden Spiel aktivierbar</span><span class="ea-badge is-off">Nur Einzelspieler</span></div>
+# Wirtschafts-Automatisierung: Gebäude, Produktionsmethoden, Märkte, Kontrolle
 
 Die Wirtschaft von EU5 ist zu groß für Handarbeit und zu wichtig, um sie blind abzugeben. Mit „Wirtschafts-Automatisierung“ wählen Sie, was Sie abgeben: Produktionsmethoden, profitable Ausbauten, Straßen, Märkte, Kontrolle, Handel, das Budget – jedes einzeln an oder aus, mit eigenen Grenzen für Geld und Amortisation. Der Rest bleibt bei Ihnen; abgeschaltet gibt der Mod zurück, was er übernahm.
 

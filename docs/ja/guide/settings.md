@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-settings"
+chapterGroup: "ガイド"
+chapterCode: "06"
+chapterLead: "設定ウィンドウの概要ページ"
+---
+
 # 設定ウィンドウと一覧
 
 <ShotShowcase spec-lang="japanese" :tabs='[{"id": "overview", "label": "概要", "caption": "設定ウィンドウの概要ページ", "file": "overview_japanese.jpg"}, {"id": "buildings", "label": "建造物", "caption": "建造物ページ", "file": "buildings_japanese.jpg"}, {"id": "trade", "label": "交易", "caption": "交易ページ", "file": "trade_japanese.jpg"}, {"id": "navy", "label": "海洋プレゼンス", "caption": "海洋プレゼンスページ", "file": "navy_japanese.jpg"}]' />

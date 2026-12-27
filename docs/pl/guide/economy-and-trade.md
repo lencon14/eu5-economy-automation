@@ -1,6 +1,14 @@
-# Zasady finansów, handel i operacje
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-economy"
+chapterGroup: "Specyfikacja"
+chapterCode: "05"
+chapterLead: "Budżet miesięczny, konta celowe, dług i wojna, cła, handel i dotacje."
+glanceKey: "economy_trade"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Handel i cła: WŁ.</span><span class="ea-badge is-on">Zamykanie / subwencje: WŁ.</span><span class="ea-badge is-on">Finanse i kredyty: WŁ.</span><span class="ea-badge is-cadence">Podstawy 20% + Publ. 4×5%</span><span class="ea-badge is-cadence">Natychmiastowe utrzym. woj.</span></div>
+# Zasady finansów, handel i operacje
 
 <FlowChart kind="budget" />
 

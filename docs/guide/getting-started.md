@@ -1,6 +1,14 @@
-# Economy Automation: Buildings, Production Methods, Markets, Control
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-start"
+chapterGroup: "Guide"
+chapterCode: "01"
+chapterLead: "EU5's economy is too big to run by hand, and too important to hand over blindly. Economy Automation lets you choose what to delegate: production methods, profitable expansions, roads, markets, control, trade, the budget — each one on or off, with your own limits on money and payback. Everything else stays yours, and switching the mod off gives back what it took."
+glanceKey: "getting_started"
+---
 
-<div class="ea-glance"><span class="ea-badge is-cadence">Europa Universalis V 1.4</span><span class="ea-badge is-on">No dependencies</span><span class="ea-badge is-on">Safe to add mid-game</span><span class="ea-badge is-off">Single player only</span></div>
+# Economy Automation: Buildings, Production Methods, Markets, Control
 
 EU5's economy is too big to run by hand, and too important to hand over blindly. Economy Automation lets you choose what to delegate: production methods, profitable expansions, roads, markets, control, trade, the budget — each one on or off, with your own limits on money and payback. Everything else stays yours, and switching the mod off gives back what it took.
 

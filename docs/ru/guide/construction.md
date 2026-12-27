@@ -1,6 +1,14 @@
-# Сооружения, стройка и добыча
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-construction"
+chapterGroup: "Спецификация"
+chapterCode: "03"
+chapterLead: "Расширение, новые сооружения, добыча ресурсов, дороги, улучшения, урбанизация, шлюзы и пристани."
+glanceKey: "construction"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Расширение и новые: ВКЛ.</span><span class="ea-badge is-on">Добыча ресурсов: ВКЛ.</span><span class="ea-badge is-off">Усиление добычи: ВЫКЛ.</span><span class="ea-badge is-off">Мосты: ВЫКЛ.</span><span class="ea-badge is-cadence">До 50 строек / мес.</span></div>
+# Сооружения, стройка и добыча
 
 <FlowChart kind="buildings" />
 

@@ -1,6 +1,14 @@
-# Yapılar, Yeni İnşa ve RGO
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-construction"
+chapterGroup: "Spesifikasyon"
+chapterCode: "03"
+chapterLead: "Bütçe içinde büyütme, yeni yapı, RGO, yol, yükseltme, kentleşme, kanal ve iskele."
+glanceKey: "construction"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Genişletme ve Yeni: AÇIK</span><span class="ea-badge is-on">K.T.O.: AÇIK</span><span class="ea-badge is-off">K.T.O. Güçlendirme: KAPALI</span><span class="ea-badge is-off">Köprüler: KAPALI</span><span class="ea-badge is-cadence">Ayda en fazla 50 başlangıç</span></div>
+# Yapılar, Yeni İnşa ve RGO
 
 <FlowChart kind="buildings" />
 

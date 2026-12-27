@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-settings"
+chapterGroup: "Guia"
+chapterCode: "06"
+chapterLead: "Página de visão geral"
+---
+
 # Janela de Configurações e Listas
 
 <ShotShowcase spec-lang="braz_por" :tabs='[{"id": "overview", "label": "Visão geral", "caption": "Página de visão geral", "file": "overview_braz_por.jpg"}, {"id": "buildings", "label": "Edificações", "caption": "Página de edificações", "file": "buildings_braz_por.jpg"}, {"id": "trade", "label": "Comércio", "caption": "Página de comércio", "file": "trade_braz_por.jpg"}, {"id": "navy", "label": "Presença Marítima", "caption": "Página de presença marítima", "file": "navy_braz_por.jpg"}]' />

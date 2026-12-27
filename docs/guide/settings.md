@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-settings"
+chapterGroup: "Guide"
+chapterCode: "06"
+chapterLead: "Overview page of the settings window"
+---
+
 # Settings Window & Lists
 
 <ShotShowcase spec-lang="english" :tabs='[{"id": "overview", "label": "Overview", "caption": "Overview page of the settings window", "file": "overview_english.jpg"}, {"id": "buildings", "label": "Buildings", "caption": "Buildings page", "file": "buildings_english.jpg"}, {"id": "trade", "label": "Trade", "caption": "Trade page", "file": "trade_english.jpg"}, {"id": "navy", "label": "Maritime Presence", "caption": "Maritime Presence page", "file": "navy_english.jpg"}]' />

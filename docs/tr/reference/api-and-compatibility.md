@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-api"
+chapterGroup: "Teknik Referans"
+chapterCode: "R3"
+chapterLead: "Uyumluluk ve API (v5)"
+---
+
 # Mod Uyumluluğu ve Harici API (v5)
 
 <div class="ea-glance">

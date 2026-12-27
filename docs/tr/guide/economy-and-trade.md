@@ -1,6 +1,14 @@
-# Para Kuralları, Ticaret ve İşlemler
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-economy"
+chapterGroup: "Spesifikasyon"
+chapterCode: "05"
+chapterLead: "Aylık bütçe, amaçlı hesaplar, borç ve savaş kuralları, gümrük, ticaret ve sübvansiyonlar."
+glanceKey: "economy_trade"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Ticaret ve Gümrük: AÇIK</span><span class="ea-badge is-on">Kapatma / Ödenek: AÇIK</span><span class="ea-badge is-on">Bakiye ve Kredi: AÇIK</span><span class="ea-badge is-cadence">Temel %20 + Kamu 4×%5</span><span class="ea-badge is-cadence">Anında savaş bakımı</span></div>
+# Para Kuralları, Ticaret ve İşlemler
 
 <FlowChart kind="budget" />
 

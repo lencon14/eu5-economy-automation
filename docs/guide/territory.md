@@ -1,6 +1,14 @@
-# Control, Markets, Places & Urban Rights
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-territory"
+chapterGroup: "Specification"
+chapterCode: "04"
+chapterLead: "Bailiffs, new markets & relocation, priority locations and Urban Rights."
+glanceKey: "territory"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Bailiffs: ON</span><span class="ea-badge is-manual">Governors: Manual only</span><span class="ea-badge is-off">Markets: OFF</span><span class="ea-badge is-on">Urban Rights: ON</span><span class="ea-badge is-off">Market Rights: OFF</span></div>
+# Control, Markets, Places & Urban Rights
 
 <FlowChartOps kind="markets" />
 

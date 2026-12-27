@@ -1,6 +1,14 @@
-# Deniz Varlığı
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-navy"
+chapterGroup: "İsteğe bağlı sistemler"
+chapterCode: "08"
+chapterLead: "Deniz varlığı planı, devredilen devriyeler, amiraller, yükseltme ve gemi inşası."
+glanceKey: "navy"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">Varsayılan olarak KAPALI</span><span class="ea-badge is-manual">Yalnızca devredilen filolar</span><span class="ea-badge is-cadence">Aylık planlama</span><span class="ea-badge is-off">Devriye ve Gemi İnşası: KAPALI</span></div>
+# Deniz Varlığı
 
 ::: warning Panel Otomasyonu Uyarısı
 Devriye oluşturma ve gemi inşası, oyunun Amaçlar veya asker alımı panellerini birkaç saniyeliğine açıp kapatır. Bu durum oyununuzu bölüyorsa devriyeleri ve gemi inşasını **KAPALI** bırakın.

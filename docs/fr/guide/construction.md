@@ -1,6 +1,14 @@
-# Bâtiments, Construction & RGO
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-construction"
+chapterGroup: "Spécification"
+chapterCode: "03"
+chapterLead: "Agrandissements, nouveaux bâtiments, RGO, routes, améliorations, urbanisation, canaux et quais."
+glanceKey: "construction"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Agrand. et neufs : ON</span><span class="ea-badge is-on">O.C.R. : ON</span><span class="ea-badge is-off">Amélior. d&#x27;O.C.R. : OFF</span><span class="ea-badge is-off">Ponts : OFF</span><span class="ea-badge is-cadence">Jusqu&#x27;à 50 chantiers / mois</span></div>
+# Bâtiments, Construction & RGO
 
 <FlowChart kind="buildings" />
 

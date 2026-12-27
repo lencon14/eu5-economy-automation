@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-cond"
+chapterGroup: "Referencia técnica"
+chapterCode: "R1"
+chapterLead: "Condiciones exactas, fórmulas, umbrales y casos límite:"
+---
+
 # Condiciones exactas, umbrales y fórmulas
 
 <div class="ea-glance">

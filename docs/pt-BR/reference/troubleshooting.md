@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-diag"
+chapterGroup: "Referência Técnica"
+chapterCode: "R2"
+chapterLead: "Limites Exatos, Padrões e Diagnóstico"
+---
+
 # Condição → Comportamento e Diagnóstico
 
 <div class="ea-glance">

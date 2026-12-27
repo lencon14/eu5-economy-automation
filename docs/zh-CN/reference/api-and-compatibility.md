@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-api"
+chapterGroup: "技术参考"
+chapterCode: "R3"
+chapterLead: "兼容性与 API（v5）"
+---
+
 # 模组兼容性与外部 API（v5）
 
 <div class="ea-glance">

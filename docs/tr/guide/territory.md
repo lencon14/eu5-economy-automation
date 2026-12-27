@@ -1,6 +1,14 @@
-# Kontrol, Pazarlar, Bölgeler ve Haklar
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-territory"
+chapterGroup: "Spesifikasyon"
+chapterCode: "04"
+chapterLead: "Kontrol yatırımı, yeni pazar ve taşıma, öncelikli bölgeler ve kent hakları."
+glanceKey: "territory"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Mübaşirler: AÇIK</span><span class="ea-badge is-manual">Valiler: Yalnızca elle</span><span class="ea-badge is-off">Pazarlar: KAPALI</span><span class="ea-badge is-on">Kent Hakları: AÇIK</span><span class="ea-badge is-off">Pazar hakları: KAPALI</span></div>
+# Kontrol, Pazarlar, Bölgeler ve Haklar
 
 <FlowChartOps kind="markets" />
 

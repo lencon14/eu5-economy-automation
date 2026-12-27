@@ -1,6 +1,14 @@
-# Автоматизация экономики: спецификация
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-pm"
+chapterGroup: "Спецификация"
+chapterCode: "02"
+chapterLead: "Еженедельное переключение методов производства по слотам с учётом дефицита."
+glanceKey: "overview_pm"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Методы производства: ВКЛ.</span><span class="ea-badge is-cadence">Методы: раз в неделю</span><span class="ea-badge is-cadence">Ежедневно (дни 1–20)</span><span class="ea-badge is-cadence">Полная проверка: раз в месяц</span></div>
+# Автоматизация экономики: спецификация
 
 <FlowChart kind="loop" />
 

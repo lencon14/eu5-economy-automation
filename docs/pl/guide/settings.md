@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-settings"
+chapterGroup: "Przewodnik"
+chapterCode: "06"
+chapterLead: "Strona przeglądu"
+---
+
 # Okno ustawień i listy
 
 <ShotShowcase spec-lang="polish" :tabs='[{"id": "overview", "label": "Przegląd", "caption": "Strona przeglądu", "file": "overview_polish.jpg"}, {"id": "buildings", "label": "Budowle", "caption": "Strona budowli", "file": "buildings_polish.jpg"}, {"id": "trade", "label": "Handel", "caption": "Strona handlu", "file": "trade_polish.jpg"}, {"id": "navy", "label": "Obecność morska", "caption": "Strona obecności morskiej", "file": "navy_polish.jpg"}]' />

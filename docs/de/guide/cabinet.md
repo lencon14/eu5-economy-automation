@@ -1,6 +1,14 @@
-# Kabinett
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-cabinet"
+chapterGroup: "Optionale Systeme"
+chapterCode: "07"
+chapterLead: "Bis zu 20 geordnete Kabinettsaktionen für übertragene Plätze und Besetzung freier Stellen."
+glanceKey: "cabinet"
+---
 
-<div class="ea-glance"><span class="ea-badge is-off">Standardmäßig AUS</span><span class="ea-badge is-cadence">Bis zu 20 von 81 Aktionen</span><span class="ea-badge is-cadence">Monatliche Prüfung</span><span class="ea-badge is-manual">Steuerung je Sitz</span></div>
+# Kabinett
 
 <FlowChartOps kind="cabinet" />
 

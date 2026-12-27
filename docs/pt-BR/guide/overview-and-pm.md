@@ -1,6 +1,14 @@
-# Automatização da Economia: especificação
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-pm"
+chapterGroup: "Especificação"
+chapterCode: "02"
+chapterLead: "Troca semanal para métodos de produção mais lucrativos por espaço, respeitando a escassez."
+glanceKey: "overview_pm"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">Métodos de Produção: ON</span><span class="ea-badge is-cadence">Revisão semanal de métodos</span><span class="ea-badge is-cadence">Análise diária (dias 1–20)</span><span class="ea-badge is-cadence">Revisão completa mensal</span></div>
+# Automatização da Economia: especificação
 
 <FlowChart kind="loop" />
 

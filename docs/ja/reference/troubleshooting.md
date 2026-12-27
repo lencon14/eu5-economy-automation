@@ -1,3 +1,12 @@
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-ref-diag"
+chapterGroup: "技術リファレンス"
+chapterCode: "R2"
+chapterLead: "正確なしきい値・既定値・診断"
+---
+
 # 診断・トラブルシューティング
 
 <div class="ea-glance">

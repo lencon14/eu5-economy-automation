@@ -1,6 +1,14 @@
-# 지배, 시장, 장소 및 도시 특권
+---
+sidebar: false
+aside: false
+pageClass: "ea-book ea-ch-territory"
+chapterGroup: "사양"
+chapterCode: "04"
+chapterLead: "지배 투자, 시장 신설과 이전, 집중 육성 장소 및 도시 특권."
+glanceKey: "territory"
+---
 
-<div class="ea-glance"><span class="ea-badge is-on">대관 관저: 켜짐</span><span class="ea-badge is-manual">총독부: 수동 전용</span><span class="ea-badge is-off">시장: 꺼짐</span><span class="ea-badge is-on">도시권: 켜짐</span><span class="ea-badge is-off">시장권: 꺼짐</span></div>
+# 지배, 시장, 장소 및 도시 특권
 
 <FlowChartOps kind="markets" />
 
