@@ -43,6 +43,8 @@ glanceKey: "economy_trade"
 | **税率・鋳造・宮廷** | オン | 税 `50/40/0%`（`5%` 刻み）／鋳造 `0%/月`（1年維持）／宮廷 `55→65` |
 | **軍維持費・信用管理** | オン | 軍 `50/75/100%`（開戦時即時）／借入は前月と12月平均が負 |
 
+<ZoomShot src="/screenshots/balance_japanese.jpg" alt="収支" caption="収支" />
+
 <ZoomShot src="/screenshots/trade_japanese.jpg" alt="交易ページ" caption="交易ページ" />
 
 ::: tip 技術リファレンス

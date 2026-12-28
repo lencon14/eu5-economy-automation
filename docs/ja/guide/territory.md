@@ -23,6 +23,10 @@ glanceKey: "territory"
 | **最初に／重点的に育てる** | なし | 順位 `× 1.5`。田園の「最初に育てる」は街化待ち | 新築・支配・公共 各 `1枠/月` |
 | **都市特権（6区分）** | 工業のみオン | `PI ≥ 95`、法律・枠・首都留保。港は自動なし | 共通 `1–4/年`（既定 `1`） |
 
+<ZoomShot src="/screenshots/urban_japanese.jpg" alt="都市化" caption="都市化" />
+
+<ZoomShot src="/screenshots/places_japanese.jpg" alt="場所" caption="場所" />
+
 ::: tip 技術リファレンス
 正確な条件・計算式・しきい値・例外規定： [支配度・市場・移転・都市特権](/ja/reference/conditions-and-formulas#territory) · [診断・トラブルシューティング](/ja/reference/troubleshooting) · [互換性と API (v6)](/ja/reference/api-and-compatibility)
 :::

@@ -30,6 +30,8 @@ glanceKey: "cabinet"
 | 12 | インフレを抑制 | `≥ 2%` | `1%` | 停滞1年で休止 |
 | 13–17 | 懸念 / 制度 / 都市化 / 外交 / 州の開発 | 実行可能時 | — | 開発上限 `10` |
 
+<ZoomShot src="/screenshots/cabinet_japanese.jpg" alt="内閣" caption="内閣" />
+
 ::: tip 技術リファレンス
 正確な条件・計算式・しきい値・例外規定： [既定 17 項目の内閣行動と休止期間](/ja/reference/conditions-and-formulas#optional-systems) · [診断・トラブルシューティング](/ja/reference/troubleshooting) · [互換性と API (v6)](/ja/reference/api-and-compatibility)
 :::

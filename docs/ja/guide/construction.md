@@ -29,6 +29,8 @@ glanceKey: "construction"
 
 <ZoomShot src="/screenshots/buildings_japanese.jpg" alt="建造物ページ" caption="建造物ページ" />
 
+<ZoomShot src="/screenshots/rgo_japanese.jpg" alt="RGO" caption="RGO" />
+
 ::: tip 技術リファレンス
 正確な条件・計算式・しきい値・例外規定： [建造物の判定・順位式・追加建設](/ja/reference/conditions-and-formulas#buildings) · [診断・トラブルシューティング](/ja/reference/troubleshooting) · [互換性と API (v6)](/ja/reference/api-and-compatibility)
 :::
