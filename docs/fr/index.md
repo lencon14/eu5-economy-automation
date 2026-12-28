@@ -5,7 +5,7 @@ titleTemplate: "Bâtiments, Techniques de production, Marchés, Contrôle"
 hero:
   name: "Automatisation de l'économie"
   text: "Bâtiments, Techniques de production, Marchés, Contrôle"
-  tagline: "Dans EU5, choisissez ce que vous confiez au mod. Fixez le budget et le délai de rentabilité, excluez des lieux ou des bâtiments. Les agrandissements suivent le réglage général."
+  tagline: "L'économie d'EU5 est trop vaste pour la gérer à la main, trop importante pour la confier à l'aveugle. « Automatisation de l'économie » vous laisse choisir quoi déléguer — construction, techniques de production, commerce, finances, Conseil et Présence maritime — avec vos propres limites de dépense et exclusions. Le reste est à vous ; désactivé, le mod rétablit les automatisations du jeu qu'il avait coupées."
   image:
     src: /thumbnail.png
     alt: "Automatisation de l'économie"

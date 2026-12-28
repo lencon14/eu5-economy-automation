@@ -10,72 +10,44 @@ glanceKey: "getting_started"
 
 # Automatyzacja gospodarki: Budowle, Metody produkcji, Rynki, Kontrola
 
-W EU5 wybierasz, co powierzyć modowi. Ustal budżet i czas zwrotu lub wyklucz lokacje i rodzaje budowli. Rozbudowa zależy od głównego przełącznika.
+Gospodarka EU5 jest zbyt wielka, by prowadzić ją ręcznie, i zbyt ważna, by oddać ją w ciemno. Mod „Automatyzacja gospodarki” pozwala wybrać, co mu powierzysz — budowę, metody produkcji, handel, finanse, gabinet i obecność morską — z własnymi limitami wydatków i wykluczeniami. Wszystko inne zostaje w twoich rękach, a wyłączenie moda przywraca automatyzacje gry, które wyłączył.
 
-Dla <strong>Europa Universalis V 1.4</strong>. Nie wymaga innych modów.
+Dla <strong>Europa Universalis V 1.4</strong>. Nie wymaga innych modów. Można dodać do trwającej gry.
 
 ## Jak używać
 
-- W panelu kraju otwórz kartę Zawartość (ikona księgi) → Decyzje, wybierz „Automatyzacja gospodarki: ustawienia”, naciśnij „Otwórz ustawienia” (zob. obrazek) i włącz koło zębate „Buduj i ulepszaj automatycznie” w lewym górnym rogu okna. To wszystko: zalecane ustawienia są już wprowadzone.
-- Strona Przegląd pokazuje trzy szablony (Wzrost, Zrównoważony, Ostrożny) z ich celem, kto teraz wykonuje każde zadanie i wyniki tego miesiąca. Każdą liczbę możesz potem zmienić; strona pokaże wtedy „Własny”.
-- „Użyj zalecanych ustawień” przywraca zalecane wartości; ustawienia typów oraz pojedynczych budowli pozostają.
+- W panelu kraju otwórz kartę Zawartość (ikona księgi) → Decyzje → „Automatyzacja gospodarki: ustawienia” → „Otwórz ustawienia” (zob. obrazek) i włącz koło zębate „Buduj i ulepszaj automatycznie” w lewym górnym rogu. Zalecane ustawienia są już gotowe.
+- Na stronie Przegląd wybierz jeden z trzech szablonów (Wzrost, Zrównoważony, Ostrożny) albo zmień dowolną zasadę, typ, towar lub lokację. Trzy własne sloty pozwalają zapisać i wyeksportować ustawienia do innego zapisu.
 
 <ZoomShot src="/screenshots/open_settings_english.jpg" alt="Otwieranie okna ustawień (zakładka Państwo → Decyzje)" caption="Otwieranie okna ustawień (zakładka Państwo → Decyzje)" />
 
 <TemplateCards />
 
-## Co robi
+## Co potrafi
 
-- <strong>Metody produkcji:</strong> co tydzień przełącza każdą budowlę, gniazdo po gnieździe, na wyraźnie bardziej dochodową metodę.
-- <strong>Dochodowe budowle:</strong> rozbudowuje budowle, które zwracają swoją cenę w ustawionej liczbie miesięcy, i wznosi sprawdzone typy w innych lokacjach tego samego rynku. Uwzględnia ludzi, którzy awansują na nowe stanowiska.
-- <strong>Znaczniki automatycznej rozbudowy:</strong> gdy „Co budować” jest ustawione na „Oznaczone”, mod buduje tylko budowle i pozyskiwanie surowców, które ustawisz w grze na automatyczną rozbudowę, także gdy się nie opłacają, po kilka naraz w granicach rezerwy, pracowników i materiałów. Przy „Wszystko” znaczniki nic nie zmieniają.
-- <strong>Kontrola:</strong> umieszcza baliwów tam, gdzie zyskana kontrola zwraca ich koszt. O gubernatorach decydujesz ty i sam ich budujesz.
-- <strong>Rynki (domyślnie wyłączone):</strong> zakłada nowe rynki, najwyżej jeden rocznie, gdy korzyść uzasadnia koszt (nie przy zaawansowanej rebelii); osobny przełącznik przenosi rynek do jego najlepszego miasteczka. Może też tylko doradzać.
-- Utrzymuje rezerwę i nie rozpoczyna niczego nowego przy ciężkim długu (ponad 12 miesięcy miesięcznej nadwyżki albo przy deficycie).
-- <strong>Pieniądze według celu:</strong> część miesięcznego budżetu jest odkładana na drogi, rynki, miasteczka i kontrolę, więc powstają też większe projekty, nie tylko tanie rozbudowy.
-- <strong>Budowle publiczne:</strong> część miesięcznego budżetu (domyślnie po 5%) jest odkładana na konta edukacji, żywności, zdrowia i wiary, z których powstają budowle bez zysku, np. biblioteki i spichlerze, tam, gdzie ich brakuje. Możesz planować budowle dla uzupełnień armii regularnej i załóg przyszłych patroli.
-- <strong>Wojna:</strong> w czasie wojny zachowuje więcej złota i nie buduje blisko frontu.
-- <strong>Drogi:</strong> Standard / Najlepsze trasy / Pełna siatka.
-- <strong>Więcej zadań:</strong> cła eksportowe według celu, zlecenia handlowe na materiały budowlane, handel twoich rynków (także rynków z ośrodkiem handlowym w innych krajach), zamykanie, ponowne otwieranie i subwencjonowanie budowli, utrzymanie, stawki opodatkowania, mennictwo i koszt dworu, zaciąganie i spłata pożyczek oraz niszczenie poziomów, które już się nie mieszczą. Każde, gdy jest włączone, przejmuje odpowiednią część automatyzacji gry.
-- <strong>Przygotowanie do wojny:</strong> gdy włączone, budowle wytwarzające towary, których używają twoje jednostki i których brakuje na rynku, są wyżej w kolejności już przed wojną, a gdy utrzymanie prowadzi mod, utrzymanie wojska ma ustawiony przez ciebie poziom wojenny. W dniu wybuchu wojny obowiązuje on od razu.
-- <strong>Gabinet (domyślnie wyłączony):</strong> rozdziela do 20 z 81 działań gabinetu w twojej kolejności, wybiera najlepszego członka i może obsadzać puste miejsca. O każdym miejscu decydujesz osobno.
-- <strong>Obecność morska (domyślnie wyłączona)</strong> „Patrol floty” wysyła powierzone floty na morze. Tryb „Bezpośrednio” co miesiąc korzysta z naprawionych okrętów w twoich portach. Admirałów, ulepszenia i budowę okrętów można ustawić osobno. <strong>Patrole floty i budowa okrętów mogą na chwilę otworzyć okna celów lub rekrutacji.</strong>
+- <strong>Budowle i Surowce:</strong> sprawdza zwrot, pracowników (w tym awanse) i materiały, by rozbudowywać zyskowne budowle, stawiać sprawdzone typy gdzie indziej, rozpoczynać pierwszą budowlę danego typu na rynku, ulepszać budowle oraz rozwijać wydobycie (tylko surowce do produkcji lub Wzrost i żywność). Tryb „Oznaczone” buduje tylko obiekty oznaczone do automatycznej rozbudowy.
+- <strong>Metody produkcji:</strong> co tydzień przełącza każdą budowlę, gniazdo po gnieździe, na wyraźnie dochodowszą metodę, unikając braków surowców.
+- <strong>Konta celowe i budowle publiczne:</strong> odkłada co miesiąc część budżetu na drogi, rynki, urbanizację, kontrolę, edukację, żywność, zdrowie i wiarę. Opcjonalnie planuje też budynki siły żywej dla armii regularnej oraz porty/marynarzy dla patroli (domyślnie wyłączone).
+- <strong>Drogi, urbanizacja i prawa miejskie:</strong> trzy tryby dróg (Standard, Najlepsze trasy, Pełna siatka, z opcjonalną wymianą na nowszy typ), równoległe awanse na miasteczko/miasto/metropolię, kanały, nabrzeża, mosty, sześć niezależnych grup praw miejskich (domyślnie automatyczny tylko przemysł) oraz baliwów dla kontroli.
+- <strong>Handel, finanse i operacje:</strong> obsługuje handel rynkowy, zlecenia materiałów, cła eksportowe według celu, zamykanie/otwieranie/subwencje/niszczenie, podatki, mennictwo, utrzymanie, koszt dworu, pożyczki i przygotowanie do wojny. Nowe rynki i przenosiny są opcjonalne (domyślnie wyłączone).
+- <strong>Gabinet (domyślnie wyłączony):</strong> przydziela do 20 z 81 działań w twojej kolejności do powierzonych miejsc, dobiera najlepszego członka i obsadza wakaty.
+- <strong>Obecność morska (domyślnie wyłączona):</strong> wybierz „Patrol floty” (wysyła powierzone floty na morze) lub „Bezpośrednio” (co miesiąc wykorzystuje naprawione okręty w portach), morza z zyskiem lub wszystkie w zasięgu, admirałów, ulepszenia i budowę okrętów patrolowych.
+- <strong>Zgodność i integracja:</strong> czyta bieżące zasady gry, typy budowli, metody i efekty — także zmiany i dodatki z innych modów. Z osobnym modem Automatyzacja dworu dodaje automatycznie kartę i konto „Dwór”.
 
 <ZoomShot src="/screenshots/overview_polish.jpg" alt="Strona przeglądu" caption="Strona przeglądu" />
 
-## Co możesz ustawić
-
-Okno ustawień ma dziewięć stron (oraz „Dwór”, gdy w grze jest osobny mod Automatyzacja dworu):
-
-- <strong>Przegląd:</strong> szablon, kto teraz wykonuje każde zadanie, wyniki miesiąca i ostatnich 12 miesięcy oraz własne sloty (zapis ustawień, ponowne wczytanie lub eksport do innego zapisu gry).
-- <strong>Budowle:</strong> nowe budowle, ulepszenia, kontrola, kanały i nabrzeża, klasztory, budowle publiczne, metody produkcji, zamykanie, subwencje i niszczenie. Warunki budowy (miesiące zwrotu, rozpoczęcia na rynek i miesiąc, miesiące na awans, częstotliwość oceny) i kolejność kandydatów. Ustawienia według typu i budowli oraz ostatni kandydaci z wynikami.
-- <strong>Surowce:</strong> co rozbudowywać, budowle wzmacniające pozyskiwanie, ustawienia według surowca.
-- <strong>Urbanizacja:</strong> awans na miasteczko i miasto i jego warunki, drogi, nadawanie i zalecanie praw miejskich. Tylko przemysł jest początkowo automatyczny.
-- <strong>Finanse:</strong> złoto do zachowania, udział na budowę, udziały na drogi, rynki, urbanizację, kontrolę, edukację, żywność, zdrowie i wiarę, budowa przy deficycie lub długach. Stawki opodatkowania, mennictwo, koszt dworu, utrzymanie, pożyczki i ich spłata, przygotowanie do wojny.
-- <strong>Handel:</strong> nowe rynki i przenoszenie, handel na rynkach, zlecenia handlowe, cła eksportowe. Ustawienia według towaru i rynku.
-- <strong>Gabinet:</strong> kto decyduje o każdym miejscu i kolejność zadań.
-- <strong>Obecność morska:</strong> powierzone floty, tylko morza z zyskiem lub wszystkie w zasięgu, najważniejsze morza, cel, klasy okrętów oraz limity marynarzy i utrzymania.
-- <strong>Lokacje:</strong> lokacja rozwijana najpierw, inne lokacje do rozwoju (wybrane na mapie lub według twoich warunków, z trybem mapy) i lokacje pomijane przez mod.
-
-Domyślnie wyłączone są też: budowle wzmacniające pozyskiwanie surowców, mosty, budowle publiczne według typu, inwestycje w siłę żywą, równowaga materiałów i zapasów.
-
-## Kiedy robi niewiele
-
-- To, co przynosi, zależy od kraju, wojen i wydarzeń. Żaden zysk nie jest obiecany.
-
-## Uwagi
+## Ograniczenia i uwagi
 
 ::: warning
-- Gdy jest włączony, co miesiąc wyłącza automatyzacje gry Budowle i Automatyczny rozwój budowli, a gdy mod rozbudowuje pozyskiwanie surowców, także Pozyskiwanie surowców i Automatyczny rozwój pozyskiwania surowców. Gdy wyłączysz moda albo jego rozbudowę pozyskiwania surowców, włącza on z powrotem tylko te automatyzacje, które sam wyłączył.
-- Gdy jego metody produkcji są włączone, wyłącza też automatyzację gry Metody produkcji.
-- Handel, zamykanie i ponowne otwieranie budowli, subwencje, finanse i kredyt prowadzi mod, gdy zadanie jest włączone (domyślnie); gabinet tylko po włączeniu, a floty tylko po powierzeniu.
-- Można go dodać do trwającej gry.
-- <strong>Przed usunięciem moda:</strong> wyłącz „Buduj i ulepszaj automatycznie”. Usunięty w stanie włączonym pozostawia wyłączone automatyzacje gry, które sam wyłączył (można je włączyć w Panelu automatyzacji).
-- Tylko dla jednego gracza.
-- Nie używaj go razem z innym modem, który buduje automatycznie.
-- <strong>Duże kraje:</strong> im więcej lokacji, tym dłużej to trwa. Gdy działa wolno, wyłącz metody produkcji moda albo oceniaj budowy co miesiąc.
+- <strong>Bez gubernatorów:</strong> mod nie planuje ani nie buduje gubernatorów lokalnych ani morskich — sam wybierasz miejsce i je wznosisz.
+- <strong>Bez rekrutacji wojsk, okrętów bojowych i transportowców:</strong> wsparcie wojskowe obejmuje wyłącznie budowle siły żywej oraz budowę/ulepszenia powierzonych flot patrolowych. Flot z transportowcami nie można powierzyć.
+- <strong>Limit 12 miejsc w gabinecie:</strong> delegować można tylko pierwsze 12 miejsc; od 13. obsługa pozostaje ręczna.
+- <strong>Automatyczne otwieranie okien (Obecność morska):</strong> „Patrol floty” i budowa okrętów na chwilę otwierają i zamykają okna celów lub rekrutacji, zmieniają tymczasowo tryb mapy i usuwają zaznaczenie jednostki. Ręczne otwarcie rekrutacji wstrzymuje automatyczne zamówienia do następnego planowego sprawdzenia. Jeśli to przeszkadza, użyj trybu „Bezpośrednio” albo wyłącz funkcję. Mody zmieniające okno celów mogą kolidować z tworzeniem patroli.
+- <strong>Przerwy przy wojnie i długach:</strong> nowe budowy zatrzymują się przy ciężkim długu lub deficycie i omijają front; patrole, tryb bezpośredni, budowa, ulepszenia i admirałowie pauzują podczas wojny i przygotowań.
+- <strong>Wyłącz przed usunięciem moda:</strong> usunięcie przy włączonym „Buduj i ulepszaj automatycznie” pozostawia wyłączone automatyzacje gry (można je włączyć w Panelu automatyzacji).
+- <strong>Nieobsługiwane konfiguracje i wydajność:</strong> tylko dla jednego gracza. Nie włączaj jednocześnie automatycznego budowania innego moda (rywalizują o ten sam skarbiec i miejsca budowy — zostaw włączone tylko jedno). Duże kraje liczą się dłużej; gdy działa wolno, wyłącz metody produkcji moda lub oceniaj budowy co miesiąc. Wynik zależy od kraju, wojen i wydarzeń; żaden zysk nie jest obiecany.
 :::
 
 ---
 
-<strong>[Automatyzacja gospodarki: specyfikacja](./overview-and-pm)</strong>
+<strong>[Automatyzacja gospodarki: pełny podręcznik (11 języków, schematy i zrzuty)](./overview-and-pm)</strong>

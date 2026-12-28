@@ -5,7 +5,7 @@ titleTemplate: "Budowle, Metody produkcji, Rynki, Kontrola"
 hero:
   name: "Automatyzacja gospodarki"
   text: "Budowle, Metody produkcji, Rynki, Kontrola"
-  tagline: "W EU5 wybierasz, co powierzyć modowi. Ustal budżet i czas zwrotu lub wyklucz lokacje i rodzaje budowli. Rozbudowa zależy od głównego przełącznika."
+  tagline: "Gospodarka EU5 jest zbyt wielka, by prowadzić ją ręcznie, i zbyt ważna, by oddać ją w ciemno. Mod „Automatyzacja gospodarki” pozwala wybrać, co mu powierzysz — budowę, metody produkcji, handel, finanse, gabinet i obecność morską — z własnymi limitami wydatków i wykluczeniami. Wszystko inne zostaje w twoich rękach, a wyłączenie moda przywraca automatyzacje gry, które wyłączył."
   image:
     src: /thumbnail.png
     alt: "Automatyzacja gospodarki"

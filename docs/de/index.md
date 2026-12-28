@@ -5,7 +5,7 @@ titleTemplate: "Gebäude, Produktionsmethoden, Märkte, Kontrolle"
 hero:
   name: "Wirtschafts-Automatisierung"
   text: "Gebäude, Produktionsmethoden, Märkte, Kontrolle"
-  tagline: "Ihr entscheidet, was Economy Automation in EU5 übernimmt. Legt Ausgaben und Amortisation fest oder nehmt Orte und Gebäudetypen aus. Erweiterungen folgen dem Hauptschalter."
+  tagline: "Die Wirtschaft von EU5 ist zu groß für Handarbeit und zu wichtig, um sie blind abzugeben. Mit „Wirtschafts-Automatisierung“ wählen Sie, was Sie abgeben — Bau, Produktionsmethoden, Handel, Finanzen, Kabinett und Marinepräsenz — mit eigenen Ausgabegrenzen und Ausnahmen. Der Rest bleibt bei Ihnen; abgeschaltet stellt der Mod die von ihm deaktivierten Spielautomatisierungen wieder her."
   image:
     src: /thumbnail.png
     alt: "Wirtschafts-Automatisierung"

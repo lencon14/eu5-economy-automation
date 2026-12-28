@@ -5,7 +5,7 @@ titleTemplate: "Yapılar, Üretim Yöntemleri, Pazarlar, Kontrol"
 hero:
   name: "Ekonomi Otomatikleştirme"
   text: "Yapılar, Üretim Yöntemleri, Pazarlar, Kontrol"
-  tagline: "EU5’te neyi devredeceğini seç. Bütçeyi ve geri ödeme süresini ayarla, illeri veya yapı türlerini hariç tut. Genişletme ana ayarı izler."
+  tagline: "EU5'in ekonomisi elle yönetilemeyecek kadar büyük, körü körüne devredilemeyecek kadar önemli. “Ekonomi Otomatikleştirme” ile neyi devredeceğinizi siz seçersiniz — inşaat, üretim yöntemleri, ticaret, maliye, Kabine ve Denizlerdeki Varlık — kendi harcama sınırlarınız ve hariç tuttuklarınızla. Geri kalan her şey sizde kalır ve modu kapattığınızda kapattığı oyun otomasyonları geri açılır."
   image:
     src: /thumbnail.png
     alt: "Ekonomi Otomatikleştirme"

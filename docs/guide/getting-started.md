@@ -10,72 +10,44 @@ glanceKey: "getting_started"
 
 # Economy Automation: Buildings, Production Methods, Markets, Control
 
-Choose what to entrust to Economy Automation in EU5. Set spending limits, exclude locations or building types, and leave other decisions to yourself. Profit expansions follow the main switch.
+EU5's economy is too big to run by hand, and too important to hand over blindly. Economy Automation lets you choose what to delegate — construction, production methods, trade, finances, the Cabinet, and Maritime Presence — with your own spending limits and exclusions. Everything else stays yours, and switching the mod off restores the game's automation it turned off.
 
-For <strong>Europa Universalis V 1.4</strong>. No other mod is required.
+For <strong>Europa Universalis V 1.4</strong>. No other mod is required. Can be added to a running save.
 
 ## How to use it
 
-- In the country panel, open the Content tab (book icon) → Decisions, choose “Economy Automation: settings”, press “Open the settings” (see the picture), and switch on the gear “Build and improve automatically” at the top left of the window. That is all: the recommended settings are already in place.
-- The Overview page shows three templates (Growth, Balanced, Cautious) with what each one aims for, who does each job now and this month's results. Change any number later; the page marks it as Custom.
-- “Use the recommended settings” restores the recommended values; your type and individual building choices stay.
+- In the country panel, open the Content tab (book icon) → Decisions → “Economy Automation: settings” → “Open the settings” (see the picture), and switch on the gear “Build and improve automatically” at the top left. Recommended settings are already in place.
+- On the Overview page, pick one of three templates (Growth, Balanced, Cautious) or customize any rule, building type, good, or location. Three custom slots let you save and export settings to another save.
 
 <ZoomShot src="/screenshots/open_settings_english.jpg" alt="Opening the settings window (Country tab → Decisions)" caption="Opening the settings window (Country tab → Decisions)" />
 
 <TemplateCards />
 
-## What it does
+## What it can do
 
-- <strong>Production methods:</strong> every week, switches each building, method slot by slot, to a clearly more profitable method.
-- <strong>Profitable buildings:</strong> expands buildings that pay back their price within the set number of months, and starts proven types in other locations of the same market. People who will be promoted into the new jobs are counted.
-- <strong>Auto-expand marks:</strong> with “What to build” on “Marked”, the mod builds only the buildings and R.G.O.s you set to auto-expand in the game, also when they do not pay now, a few at a time within the gold to keep, workers and materials. On “All”, the marks change nothing.
-- <strong>Control:</strong> places Bailiffs where the added control brings back their cost. Governors are left to you: you decide where they go and build them.
-- <strong>Markets (off by default):</strong> creates new markets where the estimated benefits justify the cost, at most one a year (not where a rebellion is well under way). A separate switch moves the center of a market to the town in it that serves your country best. Both can also just recommend.
-- Keeps a reserve, and starts nothing new while the debt is heavy (above 12 months of the monthly surplus, or with a deficit).
-- <strong>Money by purpose:</strong> part of each month's budget is saved for roads, markets, towns and control, so larger projects get built too, not only cheap expansions.
-- <strong>Public buildings:</strong> part of each month's budget (5% each by default) is saved in education, food, health and faith accounts, which pay for buildings that make no profit, such as libraries and granaries, where they are lacking. You can plan buildings for regular army replacements and future patrol crews within your limits.
-- <strong>War:</strong> keeps more gold while at war and does not build near the front.
-- <strong>Roads:</strong> Standard / Best Routes / Whole Mesh.
-- <strong>More hands:</strong> export tariffs by purpose, trade orders for construction goods, the trade of your markets (including markets centred in other countries), closing and reopening buildings and subsidizing them, maintenance, tax rates, minting and court cost, borrowing and repaying, and demolishing levels that no longer fit. Each one, when on, takes over the matching part of the game's automation.
-- <strong>War Preparation:</strong> when on, buildings that make goods your units use and the market lacks rank higher even before a war, and with the mod running maintenance, military maintenance is held at the share you set for war. On the day a war starts, that share applies at once.
-- <strong>Cabinet (off by default):</strong> fills the seats you leave to it with up to 20 of the game's 81 cabinet actions, in your order, choosing the member best suited to each. It can fill empty seats. For each seat you decide who chooses.
-- <strong>Maritime Presence (off by default)</strong> Choose Fleet patrols to send delegated fleets to sea, or Direct presence to use fully repaired ships waiting in home ports each month. You can delegate admirals, upgrades and shipbuilding separately. <strong>Fleet patrols and shipbuilding can briefly open the Objectives or recruitment panels automatically.</strong>
+- <strong>Buildings &amp; R.G.O.s:</strong> checks payback, workers (including promotions), and construction goods to expand profitable buildings, build proven types in other locations, start a “First building in a market”, upgrade buildings, and expand R.G.O.s (Upstream only or Growth &amp; Food). “Marked” mode builds only buildings and R.G.O.s you marked for auto-expand.
+- <strong>Production methods:</strong> switches each building, slot by slot every week, to clearly more profitable methods while avoiding input shortages.
+- <strong>Purpose accounts &amp; public buildings:</strong> saves part of each month's budget into dedicated accounts for roads, markets, urbanization, control, education, food, health, and faith. Optional settings also plan manpower buildings for regular armies and port/sailor buildings for patrol fleets (off by default).
+- <strong>Roads, urbanization &amp; Urban Rights:</strong> three road modes (Standard, Best Routes, Whole Mesh, with optional road upgrades), parallel town/city/metropolis upgrades, canals, wharfs, bridges, six independent Urban Rights groups (Industry automatic by default), and Bailiffs for control.
+- <strong>Trade, finances &amp; operations:</strong> manages market trade, construction-good trade orders, export tariffs by purpose, closing/reopening/subsidies/demolition, taxes, minting, maintenance, court cost, borrowing/repayment, and War Preparation. Optional New Markets and Market Relocation (off by default).
+- <strong>Cabinet (off by default):</strong> fills delegated seats with up to 20 of the game's 81 cabinet actions in your priority order, picking suitable characters and filling empty seats.
+- <strong>Maritime Presence (off by default):</strong> choose “Fleet patrols” (sends delegated fleets to sea) or “Direct presence” (distributes monthly presence from fully repaired delegated ships waiting in home ports), “Only seas that pay” or “Every sea in reach”, plus admirals, upgrades, and patrol shipbuilding.
+- <strong>Mod compatibility &amp; integration:</strong> reads live game rules, building types, production methods, and effects — including additions and changes from other mods. With the separate mod Court Automation installed, a “Court” tab and account are added automatically.
 
 <ZoomShot src="/screenshots/overview_english.jpg" alt="Overview page of the settings window" caption="Overview page of the settings window" />
 
-## What you can set
-
-The settings window has nine pages (and “Court” with the separate mod Court Automation in the game):
-
-- <strong>Overview:</strong> template, who does each job now, the results of this month and the last 12 months, and custom slots (record your settings, load them back or export them to another save).
-- <strong>Buildings:</strong> new buildings, upgrades, control, canals and wharfs, monasteries, public buildings, production methods, closing, subsidies and demolition. Conditions to build (payback months, starts per market and month, months allowed for promotion, how often construction is reviewed) and the order of candidates. Settings by type and by building, and the latest candidates with their results.
-- <strong>R.G.O.:</strong> what to expand, enhancement buildings, settings by raw good.
-- <strong>Urbanization:</strong> raising to towns and cities and its conditions, roads, granting and recommending Urban Rights. Only industry grants rights automatically by default.
-- <strong>Balance:</strong> gold to keep, the share for construction, the shares for roads, markets, urbanization, control, education, food, health and faith, building in a deficit or in debt. Tax rates, minting, court cost, maintenance, borrowing and repaying, preparing for war.
-- <strong>Trade:</strong> new markets and relocation, the trade of your markets, trade orders, export tariffs. Settings by good and by market.
-- <strong>Cabinet:</strong> who decides for each seat, and the order of the tasks.
-- <strong>Maritime Presence:</strong> which fleets to delegate, only seas that pay or every sea in reach, which seas come first, the target, ship classes, and limits on sailors and maintenance.
-- <strong>Places:</strong> the location to grow first, more locations to grow (those you pick on the map and those meeting conditions you set, with a map mode), and locations the mod keeps out of.
-
-Also off by default: R.G.O. enhancement buildings, bridges, public buildings by type, army manpower investment, the material and stock balance.
-
-## When it does little
-
-- What it brings depends on the country, wars and events. No gain is promised.
-
-## Notes
+## Limitations & notes
 
 ::: warning
-- While it is on, it switches off the game's Buildings and Auto-Expand Buildings automation every month, and R.G.O. and Auto-Expand R.G.O. while the mod builds R.G.O.s. When you switch the mod or its R.G.O. expansion off, it switches back on only the ones it switched off.
-- While its production methods are on, it also switches off the game's Production Methods automation.
-- Trade, closing and reopening of buildings, subsidies, Balance and Credit Management are run by the mod while the matching hand is on (the default). The Cabinet stays with the game unless you switch it on, and fleets stay yours unless you delegate them.
-- Can be added to a running game.
-- <strong>Before removing the mod:</strong> switch off “Build and improve automatically”. Removed while on, the game's automation it switched off stays off (switch it back on in the Automation Panel).
-- Single player only.
-- Do not use it together with another mod that builds automatically.
-- <strong>Large countries:</strong> the more locations, the longer it takes. If it feels slow, switch the mod's production methods off or review construction monthly.
+- <strong>No Governors:</strong> the mod does not plan or build Local Governors or Naval Governors — you decide where to place them.
+- <strong>No army recruitment, combat ships, or transports:</strong> military support covers manpower buildings for armies and patrol shipbuilding/upgrades for delegated fleets only. Fleets containing transport ships cannot be delegated.
+- <strong>Cabinet cap of 12 seats:</strong> only the first 12 cabinet seats can be delegated; seat 13 and beyond remain manual.
+- <strong>Automatic panel opening (Maritime Presence):</strong> “Fleet patrols” and “Shipbuilding” briefly open and close the Objectives or recruitment panels, temporarily change the map mode, and clear your current unit selection. Opening the recruitment panel yourself pauses automatic ship orders until the next scheduled check. Use “Direct presence” or leave them off if you prefer not to have panels opened. Mods that alter the Objectives panel may conflict with automatic patrol creation.
+- <strong>War &amp; debt pauses:</strong> new construction stops during heavy debt or deficits and avoids the front during war; Maritime Presence patrols, direct presence, shipbuilding, upgrades, and admiral changes pause during war and War Preparation.
+- <strong>Switch off before removing the mod:</strong> removing the mod while “Build and improve automatically” is on leaves the game's automation it turned off disabled (re-enable it in the Automation Panel).
+- <strong>Unsupported setups &amp; performance:</strong> single player only. Do not run another mod's automatic construction at the same time (they compete for the same treasury and build slots — keep only one switched on). Large countries take more time per cycle — if it feels slow, switch off mod production methods or set construction review to Monthly. Results depend on country, wars, and events; no gain is promised.
 :::
 
 ---
 
-<strong>[Economy Automation: specification](./overview-and-pm)</strong>
+<strong>[Economy Automation: Full Manual (11 languages, diagrams &amp; screenshots)](./overview-and-pm)</strong>

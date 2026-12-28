@@ -261,7 +261,7 @@ export default defineConfig({
     "label": "English",
     "lang": "en-US",
     "title": "Economy Automation",
-    "description": "Choose what to entrust to Economy Automation in EU5. Set spending limits, exclude locations or building types, and leave other decisions to yourself. Profit expansions follow the main switch.",
+    "description": "EU5's economy is too big to run by hand, and too important to hand over blindly. Economy Automation lets you choose what to delegate — construction, production methods, trade, finances, the Cabinet, and Maritime Presence — with your own spending limits and exclusions. Everything else stays yours, and switching the mod off restores the game's automation it turned off.",
     "themeConfig": {
       "nav": [
         {
@@ -368,7 +368,7 @@ export default defineConfig({
     "label": "Brazilian Portuguese (Português)",
     "lang": "pt-BR",
     "title": "Automatização da Economia",
-    "description": "Escolha o que delegar em EU5. Defina orçamento e prazo de retorno, exclua locais ou tipos de edificações. As expansões seguem o interruptor geral.",
+    "description": "A economia de EU5 é grande demais para administrar à mão e importante demais para entregar às cegas. Com a “Automatização da Economia”, você escolhe o que delegar — construção, métodos de produção, comércio, finanças, Conselho de Ministros e Presença Marítima — com seus próprios limites de gastos e exclusões. Todo o resto continua seu, e desligar o mod devolve as automações do jogo que ele desligou.",
     "themeConfig": {
       "nav": [
         {
@@ -475,7 +475,7 @@ export default defineConfig({
     "label": "French (Français)",
     "lang": "fr-FR",
     "title": "Automatisation de l'économie",
-    "description": "Dans EU5, choisissez ce que vous confiez au mod. Fixez le budget et le délai de rentabilité, excluez des lieux ou des bâtiments. Les agrandissements suivent le réglage général.",
+    "description": "L'économie d'EU5 est trop vaste pour la gérer à la main, trop importante pour la confier à l'aveugle. « Automatisation de l'économie » vous laisse choisir quoi déléguer — construction, techniques de production, commerce, finances, Conseil et Présence maritime — avec vos propres limites de dépense et exclusions. Le reste est à vous ; désactivé, le mod rétablit les automatisations du jeu qu'il avait coupées.",
     "themeConfig": {
       "nav": [
         {
@@ -582,7 +582,7 @@ export default defineConfig({
     "label": "German (Deutsch)",
     "lang": "de-DE",
     "title": "Wirtschafts-Automatisierung",
-    "description": "Ihr entscheidet, was Economy Automation in EU5 übernimmt. Legt Ausgaben und Amortisation fest oder nehmt Orte und Gebäudetypen aus. Erweiterungen folgen dem Hauptschalter.",
+    "description": "Die Wirtschaft von EU5 ist zu groß für Handarbeit und zu wichtig, um sie blind abzugeben. Mit „Wirtschafts-Automatisierung“ wählen Sie, was Sie abgeben — Bau, Produktionsmethoden, Handel, Finanzen, Kabinett und Marinepräsenz — mit eigenen Ausgabegrenzen und Ausnahmen. Der Rest bleibt bei Ihnen; abgeschaltet stellt der Mod die von ihm deaktivierten Spielautomatisierungen wieder her.",
     "themeConfig": {
       "nav": [
         {
@@ -689,7 +689,7 @@ export default defineConfig({
     "label": "Japanese (日本語)",
     "lang": "ja-JP",
     "title": "経済の自動化",
-    "description": "EU5 で建設や交易などを選んで任せられます。予算、回収の条件、除外先も決められます。増築は全体スイッチに連動し、種類や場所で絞れます。",
+    "description": "EU5 の経済は、手で回すには大きすぎ、何も考えずに任せるには大事すぎます。この MOD では、建設・生産方法・交易・収支・内閣・海洋プレゼンスから任せたい範囲を選び、予算や除外先も自分で決められます。残りはあなたのもの。MOD を切れば、引き継いだゲームの自動化は元に戻ります。",
     "themeConfig": {
       "nav": [
         {
@@ -796,7 +796,7 @@ export default defineConfig({
     "label": "Korean (한국어)",
     "lang": "ko-KR",
     "title": "경제 자동화",
-    "description": "EU5에서 맡길 일을 고릅니다. 예산과 회수 기간을 정하고 지점이나 건물 종류를 제외할 수 있습니다. 증축은 전체 설정을 따릅니다.",
+    "description": "EU5의 경제는 일일이 손으로 다루기엔 너무 크고, 아무렇게나 맡기기엔 너무 중요합니다. “경제 자동화”에서는 건설·생산 방식·교역·재정·내각·해상 장악력 중 맡길 범위를 직접 고르고, 예산과 제외 대상도 직접 정할 수 있습니다. 나머지는 모두 당신의 몫이며, 모드를 끄면 모드가 꺼둔 게임 자동화가 다시 돌아옵니다.",
     "themeConfig": {
       "nav": [
         {
@@ -903,7 +903,7 @@ export default defineConfig({
     "label": "Polish (Polski)",
     "lang": "pl-PL",
     "title": "Automatyzacja gospodarki",
-    "description": "W EU5 wybierasz, co powierzyć modowi. Ustal budżet i czas zwrotu lub wyklucz lokacje i rodzaje budowli. Rozbudowa zależy od głównego przełącznika.",
+    "description": "Gospodarka EU5 jest zbyt wielka, by prowadzić ją ręcznie, i zbyt ważna, by oddać ją w ciemno. Mod „Automatyzacja gospodarki” pozwala wybrać, co mu powierzysz — budowę, metody produkcji, handel, finanse, gabinet i obecność morską — z własnymi limitami wydatków i wykluczeniami. Wszystko inne zostaje w twoich rękach, a wyłączenie moda przywraca automatyzacje gry, które wyłączył.",
     "themeConfig": {
       "nav": [
         {
@@ -1010,7 +1010,7 @@ export default defineConfig({
     "label": "Russian (Русский)",
     "lang": "ru-RU",
     "title": "Автоматизация экономики",
-    "description": "Выберите, что поручить моду в EU5. Задайте бюджет, срок окупаемости и исключения. Расширения зависят от общего переключателя.",
+    "description": "Экономику EU5 не потянуть вручную и нельзя отдать вслепую. Выбирайте, что поручить: стройку, методы, торговлю, финансы, совет и флот — с лимитами и исключениями. Выключенный мод возвращает выключенную им автоматизацию.",
     "themeConfig": {
       "nav": [
         {
@@ -1117,7 +1117,7 @@ export default defineConfig({
     "label": "Simplified Chinese (简体中文)",
     "lang": "zh-CN",
     "title": "经济自动操作",
-    "description": "在EU5中选择委托事项，设定预算和回本期限，排除指定地点和建筑类型。扩建随总开关启停。",
+    "description": "EU5的经济太庞大，无法全靠手动打理；又太重要，不能盲目交出去。“经济自动操作”让你自己选择委托范围——建设、生产方式、贸易、财政、内阁与海上存在——并自行设定支出上限与排除项。其余一切仍归你掌控；关闭本模组后，它关闭的游戏自动化会恢复开启。",
     "themeConfig": {
       "nav": [
         {
@@ -1224,7 +1224,7 @@ export default defineConfig({
     "label": "Spanish (Español)",
     "lang": "es-ES",
     "title": "Automatización de la economía",
-    "description": "Elige qué delegar en EU5. Fija el presupuesto y el plazo de recuperación o excluye lugares y edificios. Las ampliaciones siguen el interruptor general.",
+    "description": "La economía de EU5 es demasiado grande para llevarla a mano y demasiado importante para cederla a ciegas. Con «Automatización de la economía» eliges qué delegar — construcción, métodos de producción, comercio, finanzas, Gabinete y Presencia marítima — con tus propios límites de gasto y exclusiones. Lo demás sigue siendo tuyo, y al desactivar el mod vuelven las automatizaciones del juego que apagó.",
     "themeConfig": {
       "nav": [
         {
@@ -1331,7 +1331,7 @@ export default defineConfig({
     "label": "Turkish (Türkçe)",
     "lang": "tr-TR",
     "title": "Ekonomi Otomatikleştirme",
-    "description": "EU5’te neyi devredeceğini seç. Bütçeyi ve geri ödeme süresini ayarla, illeri veya yapı türlerini hariç tut. Genişletme ana ayarı izler.",
+    "description": "EU5'in ekonomisi elle yönetilemeyecek kadar büyük, körü körüne devredilemeyecek kadar önemli. “Ekonomi Otomatikleştirme” ile neyi devredeceğinizi siz seçersiniz — inşaat, üretim yöntemleri, ticaret, maliye, Kabine ve Denizlerdeki Varlık — kendi harcama sınırlarınız ve hariç tuttuklarınızla. Geri kalan her şey sizde kalır ve modu kapattığınızda kapattığı oyun otomasyonları geri açılır.",
     "themeConfig": {
       "nav": [
         {

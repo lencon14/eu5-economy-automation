@@ -5,7 +5,7 @@ titleTemplate: "Edificios, Métodos de producción, Mercados, Control"
 hero:
   name: "Automatización de la economía"
   text: "Edificios, Métodos de producción, Mercados, Control"
-  tagline: "Elige qué delegar en EU5. Fija el presupuesto y el plazo de recuperación o excluye lugares y edificios. Las ampliaciones siguen el interruptor general."
+  tagline: "La economía de EU5 es demasiado grande para llevarla a mano y demasiado importante para cederla a ciegas. Con «Automatización de la economía» eliges qué delegar — construcción, métodos de producción, comercio, finanzas, Gabinete y Presencia marítima — con tus propios límites de gasto y exclusiones. Lo demás sigue siendo tuyo, y al desactivar el mod vuelven las automatizaciones del juego que apagó."
   image:
     src: /thumbnail.png
     alt: "Automatización de la economía"

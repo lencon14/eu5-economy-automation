@@ -10,72 +10,44 @@ glanceKey: "getting_started"
 
 # Automatización de la economía: Edificios, Métodos de producción, Mercados, Control
 
-Elige qué delegar en EU5. Fija el presupuesto y el plazo de recuperación o excluye lugares y edificios. Las ampliaciones siguen el interruptor general.
+La economía de EU5 es demasiado grande para llevarla a mano y demasiado importante para cederla a ciegas. Con «Automatización de la economía» eliges qué delegar — construcción, métodos de producción, comercio, finanzas, Gabinete y Presencia marítima — con tus propios límites de gasto y exclusiones. Lo demás sigue siendo tuyo, y al desactivar el mod vuelven las automatizaciones del juego que apagó.
 
-Para <strong>Europa Universalis V 1.4</strong>. No requiere ningún otro mod.
+Para <strong>Europa Universalis V 1.4</strong>. No requiere ningún otro mod. Puede añadirse a una partida en curso.
 
 ## Cómo usarlo
 
-- En el panel del país, abre la pestaña de contenido (icono del libro) → Decisiones, elige «Automatización de la economía: ajustes», pulsa «Abrir los ajustes» (ver la imagen) y activa el engranaje «Construir y mejorar automáticamente», arriba a la izquierda de la ventana. Eso es todo: los ajustes recomendados ya vienen puestos.
-- La página Resumen muestra tres plantillas (Crecimiento, Equilibrado, Prudente) con lo que busca cada una, quién hace ahora cada tarea y los resultados de este mes. Cambia cualquier número después: la página lo marca como Personalizado.
-- «Usar los ajustes recomendados» restaura los valores recomendados; se conservan las opciones por tipo y edificio.
+- En el panel del país, abre la pestaña de contenido (icono del libro) → Decisiones → «Automatización de la economía: ajustes» → «Abrir los ajustes» (ver la imagen) y activa el engranaje «Construir y mejorar automáticamente» arriba a la izquierda. Los ajustes recomendados ya vienen puestos.
+- En la página Resumen elige una de las tres plantillas (Crecimiento, Equilibrado, Prudente) o personaliza cualquier regla, tipo, bien o ubicación. Tres ranuras propias guardan y exportan ajustes a otra partida.
 
 <ZoomShot src="/screenshots/open_settings_english.jpg" alt="Abrir la ventana de ajustes (pestaña País → Decisiones)" caption="Abrir la ventana de ajustes (pestaña País → Decisiones)" />
 
 <TemplateCards />
 
-## Qué hace
+## Qué puede hacer
 
-- <strong>Métodos de producción:</strong> cada semana cambia cada edificio, ranura por ranura, a un método claramente más rentable.
-- <strong>Edificios rentables:</strong> amplía los edificios que recuperan su precio en los meses fijados, y empieza tipos probados en otras ubicaciones del mismo mercado. Cuenta a quienes ascenderán a los nuevos empleos.
-- <strong>Marcas de ampliación automática:</strong> con «Qué se construye» en «Marcado», el mod construye solo los edificios y las ORR que marcas con ampliación automática en el juego, aunque no sean rentables, pocos a la vez, dentro de la reserva, los trabajadores y los materiales. En «Todo», las marcas no cambian nada.
-- <strong>Control:</strong> coloca Alguaciles donde el control ganado recupera su coste. Los Gobernadores los decides y construyes tú.
-- <strong>Mercados (desactivados por defecto):</strong> crea nuevos mercados, como mucho uno al año, cuando el beneficio justifica el coste (no donde avanza una rebelión); otro interruptor traslada un mercado a su pueblo más útil. O solo recomienda.
-- Guarda una reserva y no empieza nada nuevo con una deuda grande (más de 12 meses de superávit mensual, o con déficit).
-- <strong>Dinero por objetivo:</strong> parte del presupuesto mensual se reserva para carreteras, mercados, pueblos y control, para construir también proyectos grandes, no solo ampliaciones baratas.
-- <strong>Edificios públicos:</strong> parte del presupuesto mensual (5% cada una por defecto) se ahorra en cuentas de educación, comida, salud y fe, que pagan edificios sin beneficio, como bibliotecas y graneros, donde faltan. Planifica edificios para reponer el ejército regular y dotar de marineros a futuras patrullas.
-- <strong>Guerra:</strong> guarda más ducados en guerra y no construye cerca del frente.
-- <strong>Carreteras:</strong> Estándar / Mejores rutas / Malla completa.
-- <strong>Más tareas:</strong> aranceles de exportación según el objetivo, órdenes comerciales de materiales de construcción, el comercio de tus mercados (incluidos los de centro mercantil de otro país), cerrar, reabrir y subvencionar edificios, mantenimiento, tasas fiscales, acuñación y coste de la corte, préstamos y su devolución, y destruir niveles que ya no caben. Activada, cada una sustituye esa parte de la automatización del juego.
-- <strong>Preparación para la guerra:</strong> activada, los edificios que producen bienes que usan tus unidades y que faltan en el mercado tienen más prioridad ya antes de una guerra y, si el mod lleva el mantenimiento, el militar sigue tu porcentaje de guerra. El día en que empieza una guerra, se aplica al momento.
-- <strong>Gabinete (desactivado por defecto):</strong> reparte hasta 20 de las 81 acciones en tu orden, elige al miembro más apto y puede cubrir puestos vacíos. Tú decides puesto por puesto.
-- <strong>Presencia marítima (desactivada por defecto)</strong> «Patrulla naval» envía las flotas delegadas al mar. «Presencia directa» usa cada mes barcos reparados en puertos propios. Puedes delegar por separado almirantes, mejoras y construcción naval. <strong>Las patrullas y la construcción naval pueden abrir brevemente los paneles de objetivos o reclutamiento.</strong>
+- <strong>Edificios y ORR:</strong> comprueba amortización, trabajadores (con ascensos previstos) y materiales para ampliar edificios rentables, levantar tipos probados en otros lugares, abrir el primero de un mercado, mejorar edificios y ampliar ORR (solo aguas arriba o Crecimiento y comida). El modo «Marcado» construye solo lo marcado en el juego para ampliación automática.
+- <strong>Métodos de producción:</strong> cada semana cambia cada edificio, ranura por ranura, a métodos claramente más rentables evitando escasez de insumos.
+- <strong>Cuentas por objetivo y edificios públicos:</strong> reserva parte del presupuesto mensual en cuentas para carreteras, mercados, urbanización, control, educación, comida, salud y fe. Opcionalmente planifica edificios de soldadesca para ejércitos regulares y puertos/marineros para patrullas (desactivado por defecto).
+- <strong>Carreteras, urbanización y derechos urbanos:</strong> tres modos viales (Estándar, Mejores rutas, Malla completa, con mejora opcional de carreteras existentes), ascensos paralelos a pueblo/ciudad/metrópolis, canales, embarcaderos, puentes, seis grupos independientes de derechos urbanos (solo industria automática al inicio) y Alguaciles para el control.
+- <strong>Comercio, finanzas y operaciones:</strong> gestiona comercio de mercados, órdenes de materiales, aranceles de exportación por objetivo, cierre/reapertura/subvenciones/destrucción, impuestos, acuñación, mantenimiento, coste de la corte, préstamos y preparación para la guerra. Nuevos mercados y traslado son opcionales (desactivados por defecto).
+- <strong>Gabinete (desactivado por defecto):</strong> reparte hasta 20 de las 81 acciones en tu orden entre los puestos delegados, eligiendo al miembro más apto y cubriendo vacantes.
+- <strong>Presencia marítima (desactivada por defecto):</strong> elige «Patrulla naval» (envía flotas delegadas al mar) o «Presencia directa» (reparte cada mes presencia de barcos reparados en puertos propios), solo mares con ganancia o todos los accesibles, almirantes, mejoras y construcción naval de patrulla.
+- <strong>Compatibilidad e integración:</strong> lee reglas, tipos, métodos y efectos vigentes del juego, incluidos cambios y añadidos de otros mods. Con el mod aparte Automatización de la corte, añade automáticamente la pestaña y la cuenta «Corte».
 
 <ZoomShot src="/screenshots/overview_spanish.jpg" alt="Página de resumen" caption="Página de resumen" />
 
-## Qué puedes ajustar
-
-La ventana de ajustes tiene nueve páginas (y «Corte», con el mod aparte Automatización de la corte en el juego):
-
-- <strong>Resumen:</strong> plantilla, quién hace ahora cada tarea, resultados del mes y de 12 meses, y ranuras personalizadas (guardar tus ajustes, recargarlos o exportarlos a otra partida).
-- <strong>Edificios:</strong> edificios nuevos, mejoras, control, canales y embarcaderos, monasterios, edificios públicos, métodos de producción, cierre, subvenciones y destrucción. Condiciones de obra (meses de amortización, inicios por mercado y mes, meses para el ascenso, frecuencia de evaluación) y orden de los candidatos. Ajustes por tipo y por edificio, y los últimos candidatos con su resultado.
-- <strong>ORR:</strong> qué se amplía, edificios de mejora, ajustes por materia prima.
-- <strong>Urbanización:</strong> ascenso a pueblo y ciudad y sus condiciones, carreteras, otorgar y recomendar derechos urbanos. Solo industria es automática al inicio.
-- <strong>Finanzas:</strong> ducados que conservar, proporción para construir, proporciones para carreteras, mercados, urbanización, control, educación, comida, salud y fe, construir con déficit o deudas. Tasas fiscales, acuñación, coste de la corte, mantenimiento, préstamos y su devolución, preparación para la guerra.
-- <strong>Comercio:</strong> mercados nuevos y traslado, comercio de los mercados, órdenes comerciales, aranceles de exportación. Ajustes por bien y por mercado.
-- <strong>Gabinete:</strong> quién decide cada puesto y orden de las tareas.
-- <strong>Presencia marítima:</strong> flotas delegadas, solo mares con ganancia o todos los que estén al alcance, mares prioritarios, objetivo, clases de barco, límites de marineros y mantenimiento.
-- <strong>Ubicaciones:</strong> la que desarrollar primero, otras a desarrollar (elegidas en el mapa o por tus condiciones, con un modo de mapa) y las excluidas del mod.
-
-También desactivado por defecto: edificios de mejora de ORR, puentes, edificios públicos por tipo, inversión en soldadesca, equilibrio de materiales y existencias.
-
-## Cuándo hace poco
-
-- Lo que aporta depende del país, las guerras y los eventos. No se promete ninguna ganancia.
-
-## Notas
+## Limitaciones y notas
 
 ::: warning
-- Mientras está activo, desactiva cada mes las automatizaciones «Edificios» y «Ampliar edificios automáticamente» del juego, y también «ORR» y «Ampliar ORR automáticamente» mientras el mod construye ORR. Cuando desactivas el mod o su ampliación de ORR, solo vuelve a activar las que él desactivó.
-- Mientras sus métodos de producción están activos, también desactiva la automatización «Métodos de producción» del juego.
-- El comercio, el cierre y la reapertura de edificios, las subvenciones, las finanzas y el crédito los lleva el mod mientras la tarea esté activada (por defecto); el gabinete, solo si lo activas, y las flotas, solo si las delegas.
-- Se puede añadir a una partida en curso.
-- <strong>Antes de quitar el mod:</strong> desactiva «Construir y mejorar automáticamente». Si se quita estando activo, las automatizaciones del juego que desactivó siguen desactivadas (se reactivan en el Panel de automatización).
-- Solo para un jugador.
-- No lo uses junto con otro mod que construya automáticamente.
-- <strong>Países grandes:</strong> el tiempo crece con el número de ubicaciones. Si va lento, desactiva los métodos de producción del mod o revisa la construcción cada mes.
+- <strong>Sin Gobernadores:</strong> el mod no planifica ni construye Gobernadores locales ni navales — tú decides dónde ponerlos.
+- <strong>Sin reclutamiento de tropas, barcos de combate ni transportes:</strong> el apoyo militar cubre solo edificios de soldadesca y la construcción/mejora de flotas patrulla delegadas. Las flotas con transportes no pueden delegarse.
+- <strong>Límite de 12 puestos en el Gabinete:</strong> solo los primeros 12 puestos pueden delegarse; del 13º en adelante siguen siendo manuales.
+- <strong>Apertura automática de paneles (Presencia marítima):</strong> «Patrulla naval» y la construcción naval abren y cierran brevemente los paneles de objetivos o reclutamiento, cambian temporalmente el modo de mapa y quitan la selección de unidad. Abrir el reclutamiento manualmente pausa los pedidos automáticos hasta la próxima revisión prevista. Usa «Presencia directa» o déjalo desactivado si prefieres evitarlo. Mods que alteren el panel de objetivos pueden entrar en conflicto con la creación de patrullas.
+- <strong>Pausas por guerra y deuda:</strong> las nuevas obras se detienen ante deuda alta o déficit y evitan el frente; patrullas, presencia directa, astilleros, mejoras y almirantes se detienen en guerra y preparación.
+- <strong>Desactívalo antes de quitar el mod:</strong> si lo quitas con «Construir y mejorar automáticamente» activo, las automatizaciones del juego que apagó seguirán apagadas (reactivables en el Panel de automatización).
+- <strong>Configuraciones no admitidas y rendimiento:</strong> solo para un jugador. No actives al mismo tiempo la construcción automática de otro mod (compiten por el mismo tesoro y plazas de obra — deja activa solo una). Los países grandes tardan más; si va lento, desactiva los métodos del mod o revisa mensualmente. Los resultados dependen del país, las guerras y los eventos; no se promete ganancia alguna.
 :::
 
 ---
 
-<strong>[Automatización de la economía: especificación](./overview-and-pm)</strong>
+<strong>[Automatización de la economía: manual completo (11 idiomas, diagramas y capturas)](./overview-and-pm)</strong>

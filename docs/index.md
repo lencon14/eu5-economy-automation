@@ -5,7 +5,7 @@ titleTemplate: "Buildings, Production Methods, Markets, Control"
 hero:
   name: "Economy Automation"
   text: "Buildings, Production Methods, Markets, Control"
-  tagline: "Choose what to entrust to Economy Automation in EU5. Set spending limits, exclude locations or building types, and leave other decisions to yourself. Profit expansions follow the main switch."
+  tagline: "EU5's economy is too big to run by hand, and too important to hand over blindly. Economy Automation lets you choose what to delegate — construction, production methods, trade, finances, the Cabinet, and Maritime Presence — with your own spending limits and exclusions. Everything else stays yours, and switching the mod off restores the game's automation it turned off."
   image:
     src: /thumbnail.png
     alt: "Economy Automation"

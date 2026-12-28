@@ -10,72 +10,44 @@ glanceKey: "getting_started"
 
 # Ekonomi Otomatikleştirme: Yapılar, Üretim Yöntemleri, Pazarlar, Kontrol
 
-EU5’te neyi devredeceğini seç. Bütçeyi ve geri ödeme süresini ayarla, illeri veya yapı türlerini hariç tut. Genişletme ana ayarı izler.
+EU5'in ekonomisi elle yönetilemeyecek kadar büyük, körü körüne devredilemeyecek kadar önemli. “Ekonomi Otomatikleştirme” ile neyi devredeceğinizi siz seçersiniz — inşaat, üretim yöntemleri, ticaret, maliye, Kabine ve Denizlerdeki Varlık — kendi harcama sınırlarınız ve hariç tuttuklarınızla. Geri kalan her şey sizde kalır ve modu kapattığınızda kapattığı oyun otomasyonları geri açılır.
 
-<strong>Europa Universalis V 1.4</strong> için. Başka mod gerekmez.
+<strong>Europa Universalis V 1.4</strong> için. Başka mod gerekmez. Devam eden bir kayda eklenebilir.
 
 ## Nasıl kullanılır
 
-- Ülke panelinde içerik sekmesini (kitap simgesi) → Kararlar'ı açın, “Ekonomi Otomatikleştirme: ayarlar”ı seçin, “Ayarları aç”a basın (resme bakın) ve “Otomatik inşa et ve geliştir” çarkını pencerenin sol üstünde açın. Hepsi bu: önerilen ayarlar zaten hazırdır.
-- Genel bakış sayfası üç şablonu (Büyüme, Dengeli, Temkinli) hedefleriyle, şu anda hangi işi kimin yaptığını ve bu ayın sonucunu gösterir. Sonradan istediğiniz sayıyı değiştirin; sayfa bunu Özel olarak gösterir.
-- “Önerilen ayarları kullan” önerilen değerleri geri yükler; tür ve tekil yapı seçimleri korunur.
+- Ülke panelinde içerik sekmesi (kitap simgesi) → Kararlar → “Ekonomi Otomatikleştirme: ayarlar” → “Ayarları aç”a basın (resme bakın) ve sol üstteki “Otomatik inşa et ve geliştir” çarkını açın. Önerilen ayarlar hazırdır.
+- Genel bakış sayfasında üç şablondan (Büyüme, Dengeli, Temkinli) birini seçebilir veya herhangi bir kuralı, türü, malı veya ili özelleştirebilirsiniz. Üç özel yuva ayarları başka bir kayda aktarmanızı sağlar.
 
 <ZoomShot src="/screenshots/open_settings_english.jpg" alt="Ayarlar penceresini açma (Ülke sekmesi → Kararlar)" caption="Ayarlar penceresini açma (Ülke sekmesi → Kararlar)" />
 
 <TemplateCards />
 
-## Ne yapar
+## Neler yapabilir
 
-- <strong>Üretim yöntemleri:</strong> her hafta her yapıyı, yuva yuva, açıkça daha kârlı bir yönteme geçirir.
-- <strong>Kârlı yapılar:</strong> bedelini belirlenen ay sayısı içinde geri getiren yapıları genişletir ve kendini kanıtlamış türleri aynı pazarın diğer illerinde de başlatır. Yeni işlere terfi edecek nüfus da hesaba katılır.
-- <strong>Otomatik genişletme işaretleri:</strong> “Neler inşa edilir” ayarı “İşaretliler” iken yalnızca oyunda otomatik genişletmeye ayarladığınız yapılar ve K.T.O.'lar inşa edilir; kâr etmeseler de, tutulacak altın, işçiler ve malzemeler dahilinde her seferinde birkaçı. “Tümü” iken işaretler hiçbir şeyi değiştirmez.
-- <strong>Kontrol:</strong> artan kontrolün maliyetini geri getirdiği yerlere Mübaşir yerleştirir. Valiler size kalır: yerlerini siz seçer, siz inşa edersiniz.
-- <strong>Pazarlar (varsayılan olarak kapalı):</strong> faydası maliyetini karşılayan yerlerde yılda en fazla bir yeni pazar kurar (isyanın epey ilerlediği yerler hariç); ayrı bir anahtar bir pazarı, içindeki en yararlı kasabaya taşır. İstenirse yalnızca önerir.
-- Bir yedek tutar; borç ağırken (aylık fazlanın 12 aylığından çoksa veya açık varsa) yeni hiçbir şey başlatmaz.
-- <strong>Amaca göre para:</strong> her ayın bütçesinin bir kısmı yollar, pazarlar, kasabalar ve kontrol için ayrılır; böylece yalnızca ucuz genişletmeler değil, büyük projeler de inşa edilir.
-- <strong>Kamu yapıları:</strong> her ayın bütçesinin bir kısmı (varsayılan olarak her biri %5) eğitim, gıda, sağlık ve inanç hesaplarına ayrılır; bu hesaplar kütüphane ve ambar gibi kâr getirmeyen yapıları eksik oldukları yerlerde öder. Düzenli ordu takviyesi ve gelecekteki devriye mürettebatı için yapılar planlayın.
-- <strong>Savaş:</strong> savaştayken daha fazla altın tutar ve cepheye yakın yerlerde inşa etmez.
-- <strong>Yollar:</strong> Standart / En İyi Güzergâhlar / Tüm Ağ.
-- <strong>Daha fazla görev:</strong> amaca göre ihracat gümrük vergileri, inşaat malzemeleri için ticaret siparişleri, pazarlarınızın ticareti (merkezi başka ülkelerde olan pazarlar dahil), yapıları kapatıp yeniden açma ve ödenekler, bakım, vergi oranları, para basma ve saray maliyeti, borç alıp geri ödeme ve artık sığmayan seviyeleri yıkma. Her biri açıldığında oyunun otomasyonunun ilgili kısmını devralır.
-- <strong>Savaş hazırlığı:</strong> açıkken, birimlerinizin kullandığı ve pazarda eksik olan malları üreten yapılar savaştan önce de sırada yükselir; bakımı mod yürütüyorsa askerî bakım savaş için belirlediğiniz oranda tutulur. Savaşın başladığı gün bu oran hemen geçerli olur.
-- <strong>Kabine (varsayılan olarak kapalı):</strong> 81 kabine eyleminden en çok 20'sini sizin sıranızla dağıtır, en uygun üyeyi seçer ve boş koltukları doldurabilir. Her koltuk için kimin karar vereceğini siz seçersiniz.
-- <strong>Denizlerdeki Varlık (varsayılan olarak kapalı)</strong> “Filo devriyesi” devredilen filoları denize gönderir. “Doğrudan katkı” her ay kendi limanlarında bekleyen onarılmış gemileri kullanır. Amiral, yükseltme ve gemi inşası ayrı ayrı ayarlanabilir. <strong>Filo devriyesi ve gemi inşası sırasında hedef veya asker toplama panelleri kısa süreliğine açılabilir.</strong>
+- <strong>Yapılar ve K.T.O.:</strong> geri ödeme, işçi (terfiler dahil) ve malzemeyi kontrol ederek kârlı yapıları genişletir, kanıtlanmış türleri başka illerde kurar, pazardaki ilk yapıyı başlatır, yapıları yükseltir ve K.T.O.'ları genişletir (yalnızca üst akış ya da Büyüme ve Gıda). “İşaretliler” modu yalnızca otomatik genişletmeye işaretlediğiniz hedefleri inşa eder.
+- <strong>Üretim yöntemleri:</strong> her hafta her yapıyı, yuva yuva, girdi sıkıntısından kaçınarak açıkça daha kârlı yöntemlere geçirir.
+- <strong>Amaç hesapları ve kamu yapıları:</strong> aylık bütçenin bir kısmını yol, pazar, şehirleşme, kontrol, eğitim, gıda, sağlık ve inanç hesaplarına ayırır. İsteğe bağlı olarak düzenli ordu için insan gücü ve devriye filoları için liman/denizci yapılarını planlar (varsayılan kapalı).
+- <strong>Yollar, şehirleşme ve Kent Hakları:</strong> üç yol modu (Standart, En İyi Güzergâhlar, Tüm Ağ; eski yolları yenileme seçeneğiyle), paralel kasaba/şehir/metropol yükseltmeleri, kanallar, iskeleler, köprüler, altı bağımsız Kent Hakları grubu (başlangıçta yalnız sanayi otomatik) ve kontrol için Mübaşirler.
+- <strong>Ticaret, maliye ve yönetim:</strong> pazar ticareti, malzeme siparişleri, amaca göre ihracat gümrük vergileri, kapatma/açma/ödenek/yıkım, vergi, para basma, bakım, saray maliyeti, borç yönetimi ve savaş hazırlığı. Yeni pazar ve taşıma isteğe bağlıdır (varsayılan kapalı).
+- <strong>Kabine (varsayılan kapalı):</strong> 81 eylemden en fazla 20'sini sıranızla devredilen koltuklara dağıtır, en uygun üyeyi seçer ve boş koltukları doldurur.
+- <strong>Denizlerdeki Varlık (varsayılan kapalı):</strong> “Filo devriyesi” (devredilen filoları denize yollar) veya “Doğrudan katkı” (kendi limanlarındaki onarılmış gemilerden aylık katkı), yalnızca kazançlı veya erişilebilen tüm denizler, amiraller, yükseltmeler ve devriye gemisi inşası.
+- <strong>Uyumluluk ve entegrasyon:</strong> diğer modların eklediği/değiştirdiği yapılar, yöntemler ve kurallar dahil güncel oyun değerlerini okur. Ayrı mod Saray Otomasyonu kuruluysa “Saray” sekmesi ve hesabı otomatik eklenir.
 
 <ZoomShot src="/screenshots/overview_turkish.jpg" alt="Genel bakış sayfası" caption="Genel bakış sayfası" />
 
-## Neleri ayarlayabilirsiniz
-
-Ayarlar penceresinde dokuz sayfa vardır (oyunda ayrı mod Saray Otomasyonu varsa “Saray” da):
-
-- <strong>Genel bakış:</strong> şablon, hangi işi kimin yaptığı, bu ayın ve son 12 ayın sonucu, özel yuvalar (ayarlarınızı kaydetme, geri yükleme veya başka bir kayda aktarma).
-- <strong>Yapılar:</strong> yeni yapılar, yükseltmeler, kontrol, kanallar ve iskeleler, manastırlar, kamu yapıları, üretim yöntemleri, kapatma, ödenekler, yıkım. İnşaat koşulları (geri dönüş ayı, pazar başına aylık başlangıç, terfi için tanınan ay, inşaat değerlendirmesi) ve adayların sırası. Türe ve yapıya göre ayarlar, sonuçlarıyla son adaylar.
-- <strong>K.T.O.:</strong> neler genişletilir, güçlendirme yapıları, ham maddeye göre ayarlar.
-- <strong>Şehirleşme:</strong> kasaba ve şehre yükseltme ve koşulları, yollar, Kent Hakları verme ve önerme. İlk başta yalnız sanayi otomatik.
-- <strong>Maliye:</strong> tutulacak altın, inşaat payı, yol, pazar, şehirleşme, kontrol, eğitim, gıda, sağlık ve inanç payları, açıkta veya borçluyken inşa etme. Vergi oranları, para basma, saray maliyeti, bakım, borç alma ve ödeme, savaş hazırlığı.
-- <strong>Ticaret:</strong> yeni pazarlar ve taşıma, pazarlarınızın ticareti, ticaret siparişleri, ihracat gümrük vergileri. Mala ve pazara göre ayarlar.
-- <strong>Kabine:</strong> her koltukta kimin karar verdiği ve görev sırası.
-- <strong>Denizlerdeki Varlık:</strong> devredilen filolar, yalnızca kazançlı denizler ya da erişilebilen tüm denizler, öncelikli denizler, hedef, gemi sınıfları, denizci ve bakım sınırları.
-- <strong>İller:</strong> öncelikli il, geliştirilecek diğer iller (haritadan seçtikleriniz ve koşullarınızı karşılayanlar, harita moduyla) ve hariç tutulan iller.
-
-Varsayılan olarak kapalı diğerleri: K.T.O. güçlendirme yapıları, köprüler, türe göre kamu yapıları, insan gücü yatırımı, malzeme ve stok dengesi.
-
-## Az şey yaptığı durumlar
-
-- Getirisi ülkeye, savaşlara ve olaylara bağlıdır. Hiçbir kazanç vaat edilmez.
-
-## Notlar
+## Sınırlamalar ve notlar
 
 ::: warning
-- Açıkken oyunun Yapılar ve Yapıları Otomatik Olarak Genişlet otomasyonlarını her ay kapatır; mod K.T.O. inşa ederken K.T.O. ve K.T.O.'yu Otomatik Olarak Genişlet otomasyonlarını da kapatır. Modu ya da onun K.T.O. genişletmesini kapattığınızda yalnızca kendisinin kapattıklarını yeniden açar.
-- Üretim yöntemleri açıkken oyunun Üretim Yöntemleri otomasyonunu da kapatır.
-- Ticaret, yapıların kapatılıp yeniden açılması, ödenekler, Bakiye ve Kredi Yönetimi, ilgili görev açıkken (varsayılan) modun elindedir; Kabine yalnızca siz açarsanız, filolar yalnızca siz devrederseniz.
-- Devam eden bir oyuna eklenebilir.
-- <strong>Modu kaldırmadan önce:</strong> “Otomatik inşa et ve geliştir”i kapatın. Açıkken kaldırılırsa kapattığı oyun otomasyonları kapalı kalır (Otomatikleştirme Paneli'nden geri açılabilir).
-- Yalnızca tek oyunculu.
-- Otomatik inşa eden başka bir modla birlikte kullanmayın.
-- <strong>Büyük ülkeler:</strong> il sayısı arttıkça süre uzar. Yavaşsa modun üretim yöntemlerini kapatın ya da inşaatı aylık gözden geçirin.
+- <strong>Vali inşa etmez:</strong> Yerel ve Deniz Valilerinin yerini siz seçer, siz inşa edersiniz.
+- <strong>Ordu toplama, savaş gemisi veya nakliye gemisi inşası yapmaz:</strong> askerî destek yalnızca insan gücü yapıları ile devredilen devriye filolarının inşası ve yükseltmesiyle sınırlıdır. Nakliye gemisi içeren filolar devredilemez.
+- <strong>Kabine sınırı 12 koltuk:</strong> yalnızca ilk 12 koltuk devredilebilir; 13. ve sonrası elle yönetilir.
+- <strong>Otomatik panel açma (Denizlerdeki Varlık):</strong> “Filo devriyesi” ve gemi inşası hedef veya asker toplama panellerini kısa süreliğine açıp kapatır, harita modunu geçici değiştirir ve birim seçimini kaldırır. Toplama panelini elle açmak, sonraki planlı kontrole kadar otomatik siparişleri durdurur. Rahatsız ederse “Doğrudan katkı” kullanın veya kapalı bırakın. Hedef panelini değiştiren modlar devriye oluşturmayla çakışabilir.
+- <strong>Savaş ve borç duraklatmaları:</strong> ağır borç veya açıkta yeni inşaat durur ve savaşta cepheden uzak durulur; savaş ve savaş hazırlığı sırasında devriye, doğrudan katkı, gemi inşası, yükseltme ve amiral ataması durur.
+- <strong>Modu kaldırmadan önce kapatın:</strong> “Otomatik inşa et ve geliştir” açıkken kaldırılırsa kapattığı oyun otomasyonları kapalı kalır (Otomatikleştirme Paneli'nden açabilirsiniz).
+- <strong>Desteklenmeyen kurulum ve performans:</strong> yalnızca tek oyunculu. Başka bir modun otomatik inşaat özelliğini aynı anda açık tutmayın (aynı hazine ve inşaat yuvaları için yarışırlar — yalnızca birini açık bırakın). Büyük ülkelerde daha uzun sürer; yavaşsa modun üretim yöntemlerini kapatın veya aylık değerlendirme seçin. Sonuç ülkeye, savaşlara ve olaylara bağlıdır; kazanç vaat edilmez.
 :::
 
 ---
 
-<strong>[Ekonomi Otomatikleştirme: spesifikasyon](./overview-and-pm)</strong>
+<strong>[Ekonomi Otomatikleştirme: tam kılavuz (11 dil, şemalar ve ekran görüntüleri)](./overview-and-pm)</strong>
