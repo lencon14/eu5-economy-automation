@@ -48,13 +48,20 @@ widget = {
 		# The rows need a moment to be made before they are told to speak.
 		state = {
 			name = _show
-			duration = 0.3
+			duration = 0.5
+			on_finish = "[PdxGuiTriggerAllAnimations('bp_rm_river_read')]"
+			next = bp_rm_river_repeat
+		}
+		# The list can still be growing on the first signal. Pair insertion is idempotent.
+		state = {
+			name = bp_rm_river_repeat
+			duration = 0.7
 			on_finish = "[PdxGuiTriggerAllAnimations('bp_rm_river_read')]"
 			next = bp_rm_river_close
 		}
 		state = {
 			name = bp_rm_river_close
-			duration = 1.5
+			duration = 0.8
 			on_finish = "[GetScriptedGui('bp_ui_rm_river_done').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
 		}
 		widget = {

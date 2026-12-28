@@ -430,7 +430,7 @@ bp_nvo_reconcile_order = {
 			every_sub_unit = {
 				limit = {
 					exists = subunit_home
-					subunit_home = { exists = var:bp_nvo_here var:bp_nvo_here > 0 save_temporary_scope_as = bp_nvo_home_test }
+					subunit_home = { exists = var:bp_nvo_here save_temporary_scope_as = bp_nvo_home_test }
 					# Of the type ordered there: a ship of another type from the same port is the player's (review 12,
 					# Codex 6 and Fable 5).
 					OR = {
@@ -443,23 +443,28 @@ bp_nvo_reconcile_order = {
 					save_temporary_scope_as = bp_nvo_test
 					NOT = { scope:bp_nvo_c = { has_variable_list = bp_nvo_known is_target_in_variable_list = { name = bp_nvo_known target = scope:bp_nvo_test } } }
 				}
-				save_scope_as = bp_nvo_hull
-				subunit_home = {
-					change_variable = { name = bp_nvo_here subtract = 1 }
-					if = { limit = { exists = var:bp_nvo_sum_power exists = var:bp_nvo_each_power } change_variable = { name = bp_nvo_sum_power subtract = var:bp_nvo_each_power } }
-					if = { limit = { exists = var:bp_nvo_sum_drain exists = var:bp_nvo_each_drain } change_variable = { name = bp_nvo_sum_drain subtract = var:bp_nvo_each_drain } }
-					save_scope_as = bp_nvo_from
-				}
-				# Known from now on: the next count does not take it for a second arrival.
-				scope:bp_nvo_c = { add_to_variable_list = { name = bp_nvo_known target = scope:bp_nvo_hull } }
+				# All ships pass the loop filter before the first one is booked (GS-73).
+				# Recheck the port balance for each arrival, including ships of the same type.
 				if = {
-					limit = { NOT = { exists = local_var:bp_nv_fleets_fresh } exists = scope:bp_nvo_from.var:bp_nvo_each_power }
-					scope:bp_nvo_unit = {
-						if = { limit = { exists = var:bp_nv_f_plan } change_variable = { name = bp_nv_f_plan add = scope:bp_nvo_from.var:bp_nvo_each_power } }
+					limit = { subunit_home = { var:bp_nvo_here > 0 } }
+					save_scope_as = bp_nvo_hull
+					subunit_home = {
+						change_variable = { name = bp_nvo_here subtract = 1 }
+						if = { limit = { exists = var:bp_nvo_sum_power exists = var:bp_nvo_each_power } change_variable = { name = bp_nvo_sum_power subtract = var:bp_nvo_each_power } }
+						if = { limit = { exists = var:bp_nvo_sum_drain exists = var:bp_nvo_each_drain } change_variable = { name = bp_nvo_sum_drain subtract = var:bp_nvo_each_drain } }
+						save_scope_as = bp_nvo_from
 					}
-					scope:bp_nvo_c = {
-						if = { limit = { exists = var:bp_nv_mod_power } change_variable = { name = bp_nv_mod_power add = scope:bp_nvo_from.var:bp_nvo_each_power } }
-						if = { limit = { exists = var:bp_nv_max_sustained } change_variable = { name = bp_nv_max_sustained add = scope:bp_nvo_from.var:bp_nvo_each_power } }
+					# Known from now on: the next count does not take it for a second arrival.
+					scope:bp_nvo_c = { add_to_variable_list = { name = bp_nvo_known target = scope:bp_nvo_hull } }
+					if = {
+						limit = { NOT = { exists = local_var:bp_nv_fleets_fresh } exists = scope:bp_nvo_from.var:bp_nvo_each_power }
+						scope:bp_nvo_unit = {
+							if = { limit = { exists = var:bp_nv_f_plan } change_variable = { name = bp_nv_f_plan add = scope:bp_nvo_from.var:bp_nvo_each_power } }
+						}
+						scope:bp_nvo_c = {
+							if = { limit = { exists = var:bp_nv_mod_power } change_variable = { name = bp_nv_mod_power add = scope:bp_nvo_from.var:bp_nvo_each_power } }
+							if = { limit = { exists = var:bp_nv_max_sustained } change_variable = { name = bp_nv_max_sustained add = scope:bp_nvo_from.var:bp_nvo_each_power } }
+						}
 					}
 				}
 			}

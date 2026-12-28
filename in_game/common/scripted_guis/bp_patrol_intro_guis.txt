@@ -492,6 +492,12 @@ bp_nvi_on_entry = {
 	effect = {
 		# A loaded save can have a different set of goods and materials. Rebuild the lists at the next settings read, keeping per-good choices.
 		bp_drop_setting = { V = bp_ui_all_done }
+		bp_drop_setting = { V = bp_ud_ready }
+		bp_drop_setting = { V = bp_ud_ask }
+		bp_drop_setting = { V = bp_ud_rest }
+		clear_variable_list = bp_ud_units
+		clear_variable_map = bp_ud_counts
+		clear_variable_map = bp_ud_seen
 		bp_nvi_forget = yes
 		# A save made during a visit keeps the seas it tried: they are tried again (review 13, Codex 10).
 		bp_nvi_clear_tried = yes

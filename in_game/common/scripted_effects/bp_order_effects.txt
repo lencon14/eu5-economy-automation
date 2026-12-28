@@ -1120,7 +1120,7 @@ bp_order_xdecide_goods = {
 	if = {
 		limit = {
 			local_var:xfood < 2
-			scope:bp_ord_g = { bp_goods_units_use = yes }
+			scope:bp_ord_g = { bp_goods_units_use = { C = scope:bp_ord_c } }
 			scope:bp_ord_c = {
 				bp_war_demand_on = yes
 				OR = { NOT = { exists = var:bp_api_order_xwar } var:bp_api_order_xwar > 0 }
@@ -1557,7 +1557,7 @@ bp_order_xnote_goods = {
 	}
 	# #85 war goods: the stockpile here covers bp_api_order_xwar months of the demand without exports (bp_ox_wok).
 	if = {
-		limit = { scope:bp_ord_g = { bp_goods_units_use = yes } }
+		limit = { scope:bp_ord_g = { bp_goods_units_use = { C = scope:bp_ord_pc } } }
 		set_local_variable = { name = xwm value = 6 }
 		scope:bp_ord_pc = { if = { limit = { exists = var:bp_api_order_xwar } set_local_variable = { name = xwm value = var:bp_api_order_xwar } } }
 		set_local_variable = { name = xwk value = local_var:xd0 }

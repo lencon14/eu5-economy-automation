@@ -276,6 +276,12 @@ bp_base_open = {
 		limit = { exists = var:$M$ exists = var:$R$ NOT = { bp_only_quick_earners = yes } }
 		set_variable = { name = bp_bs_rsv0 value = var:bp_reserve }
 		set_variable = { name = bp_bs_amt value = var:$R$ }
+		# Spending or a war can leave less cash than the five balances together. Preserve
+		# the ledger. Release nothing, including for bids checking the wider treasury limit.
+		if = {
+			limit = { exists = var:bp_bs_bank gold < var:bp_bs_bank }
+			set_variable = { name = bp_bs_amt value = 0 }
+		}
 		set_variable = { name = bp_reserve value = { value = gold subtract = var:bp_bs_amt } }
 		# #73-12: in a crisis (no long-term share) the account is kept, not spent.
 		if = {
@@ -438,7 +444,12 @@ bp_bs_tell = {
 		else_if = { limit = { NOT = { exists = var:$W$ } } set_variable = { name = $C$ value = local_var:bp_bl_none } }
 		# Full, but the treasury does not have it above what is kept (bp_reserve, with every account in it): after a war or a deficit.
 		else_if = {
-			limit = { var:$R$ >= var:$W$ gold < { value = var:bp_reserve subtract = var:$R$ add = var:$W$ } }
+			limit = {
+				OR = {
+					AND = { exists = var:bp_bs_bank gold < var:bp_bs_bank }
+					AND = { var:$R$ >= var:$W$ gold < { value = var:bp_reserve subtract = var:$R$ add = var:$W$ } }
+				}
+			}
 			set_variable = { name = $C$ value = 4 }
 			if = { limit = { current_bonds > 0 } set_variable = { name = $C$ value = 8 } }
 		}
@@ -527,7 +538,13 @@ bp_bs_row = {
 		if = { limit = { local_var:bp_bl_off > 0 } set_variable = { name = bp_bl_yo value = local_var:bp_bl_off } }
 		else_if = { limit = { var:bp_bl_w <= 0 } set_variable = { name = bp_bl_yo value = local_var:bp_bl_none } }
 		else_if = {
-			limit = { OR = { bp_only_quick_earners = yes AND = { exists = var:bp_phase_long var:bp_phase_long <= 0 } } }
+			limit = {
+				OR = {
+					bp_only_quick_earners = yes
+					AND = { exists = var:bp_phase_long var:bp_phase_long <= 0 }
+					AND = { exists = var:bp_bs_bank gold < var:bp_bs_bank }
+				}
+			}
 			set_variable = { name = bp_bl_yo value = 4 }
 		}
 		else_if = { limit = { var:bp_bl_r < var:bp_bl_w } set_variable = { name = bp_bl_yo value = 10 } }

@@ -487,6 +487,10 @@ bp_mr_rivers = {
 				# The sea has no number: always down to it, up from it.
 				if = { limit = { NOT = { has_variable = bp_rv_no } } if = { limit = { is_land = no } set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_down } } else = { set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_mean } } }
 				else_if = { limit = { scope:bp_mr_a = { NOT = { has_variable = bp_rv_no } } } if = { limit = { scope:bp_mr_a = { is_land = yes } } set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_mean } } }
+				else_if = {
+					limit = { scope:bp_mr_a = { has_variable_list = bp_rv_flip is_target_in_variable_list = { name = bp_rv_flip target = scope:bp_mr_b } } }
+					if = { limit = { var:bp_rv_no > scope:bp_mr_a.var:bp_rv_no } set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_down } }
+				}
 				else_if = { limit = { var:bp_rv_no <= scope:bp_mr_a.var:bp_rv_no } set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_down } }
 			}
 			set_local_variable = { name = bp_mr_e value = { value = "scope:bp_mr_a.variable_map(bp_mr_rb|scope:bp_mr_b)" multiply = local_var:bp_mr_f } }
@@ -501,7 +505,7 @@ bp_mr_rivers = {
 		limit = { has_variable_list = bp_mr_reg }
 		every_in_list = {
 			variable = bp_mr_reg
-			every_location_in_region = { limit = { has_variable = bp_rv_no } remove_variable = bp_rv_no }
+			every_location_in_region = { limit = { has_variable = bp_rv_no } remove_variable = bp_rv_no clear_variable_list = bp_rv_flip }
 		}
 		clear_variable_list = bp_mr_reg
 	}

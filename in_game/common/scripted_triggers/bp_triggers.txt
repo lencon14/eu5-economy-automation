@@ -1996,15 +1996,33 @@ bp_war_active = {
 	NOT = { exists = var:bp_war_off }
 }
 
-# Scope: goods. The units use it: the goods in the game's army and navy demands (goods_demand/army_demands.txt,
-# navy_demands.txt: recruitment and upkeep), less jewelry and paper (two entries each). The game's
+# Goods, C = player country. Use the demands of this game. The fallback covers an incomplete read:
 # is_demanded_in_market_by_units was never true at war (T140, T141: Ottomans 1500, 34 fronts).
 bp_goods_units_use = {
-	OR = {
-		this = goods:weaponry this = goods:leather this = goods:horses this = goods:firearms this = goods:cannons
-		this = goods:naval_supplies this = goods:cloth this = goods:tools this = goods:lumber this = goods:salt
-		this = goods:copper this = goods:tin this = goods:camels this = goods:elephants this = goods:medicaments
-		this = goods:liquor
+	save_temporary_scope_as = bp_ud_test
+	trigger_if = {
+		limit = { $C$ = { exists = var:bp_ud_ready } }
+		$C$ = { has_variable_list = bp_ud_units is_target_in_variable_list = { name = bp_ud_units target = scope:bp_ud_test } }
+	}
+	trigger_else = {
+		OR = {
+			AND = { exists = goods:weaponry this = goods:weaponry }
+			AND = { exists = goods:leather this = goods:leather }
+			AND = { exists = goods:horses this = goods:horses }
+			AND = { exists = goods:firearms this = goods:firearms }
+			AND = { exists = goods:cannons this = goods:cannons }
+			AND = { exists = goods:naval_supplies this = goods:naval_supplies }
+			AND = { exists = goods:cloth this = goods:cloth }
+			AND = { exists = goods:tools this = goods:tools }
+			AND = { exists = goods:lumber this = goods:lumber }
+			AND = { exists = goods:salt this = goods:salt }
+			AND = { exists = goods:copper this = goods:copper }
+			AND = { exists = goods:tin this = goods:tin }
+			AND = { exists = goods:camels this = goods:camels }
+			AND = { exists = goods:elephants this = goods:elephants }
+			AND = { exists = goods:medicaments this = goods:medicaments }
+			AND = { exists = goods:liquor this = goods:liquor }
+		}
 	}
 }
 
@@ -2020,7 +2038,7 @@ bp_goods_works_need = {
 		is_demanded_in_market_by_buildings = $M$
 		is_demanded_in_market_by_constructions = $M$
 		is_demanded_in_market_by_roads = $M$
-		bp_goods_units_use = yes
+		bp_goods_units_use = { C = scope:bp_country }
 		AND = {
 			save_temporary_scope_as = bp_gwn_g
 			scope:bp_country = { has_variable_list = bp_ui_goods is_target_in_variable_list = { name = bp_ui_goods target = scope:bp_gwn_g } }

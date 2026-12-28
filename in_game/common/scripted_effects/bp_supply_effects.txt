@@ -85,7 +85,7 @@ bp_supply_register = {
 
 # Pure rank signal. Demand/supply is an accessible proxy, not the engine's
 # undocumented net-needs field. Price premium and stock saturation confirm
-# the direction. Priority is generated from the original goods definitions.
+# the direction. The original priorities also cover newly used materials.
 bp_supply_good_score = {
 	set_local_variable = { name = bp_s_ratio value = 0 }
 	set_local_variable = { name = bp_s_pressure value = 0 }
@@ -157,6 +157,7 @@ bp_supply_prepare = {
 						}
 					}
 					bp_supply_good_params = yes
+					bp_supply_added_material = yes
 					set_local_variable = { name = bp_s_price value = "price_in_market(scope:bp_s_market)" }
 					scope:bp_s_market = {
 						set_local_variable = { name = bp_s_demand value = "goods_demand_in_market(scope:bp_s_goods)" }

@@ -2,53 +2,94 @@
 # Root: goods. Return reference price and normalized construction priority.
 # The written price serves only when the game gives none (#373). The priority cannot be read in script.
 bp_supply_good_params = {
-	set_local_variable = { name = bp_s_default value = 0 }
-	set_local_variable = { name = bp_s_priority value = 0 }
-	if = {
-		limit = { OR = { this = goods:clay this = goods:sand } }
-		set_local_variable = { name = bp_s_default value = 0.5 }
-	}
-	if = {
-		limit = { OR = { this = goods:fish this = goods:fruit this = goods:legumes this = goods:maize this = goods:masonry this = goods:medicaments this = goods:millet this = goods:olives this = goods:potato this = goods:pottery this = goods:rice this = goods:stone this = goods:wheat this = goods:wild_game } }
-		set_local_variable = { name = bp_s_default value = 1 }
-	}
-	if = {
-		limit = { OR = { this = goods:livestock this = goods:lumber } }
-		set_local_variable = { name = bp_s_default value = 1.5 }
-	}
-	if = {
-		limit = { OR = { this = goods:beer this = goods:beeswax this = goods:coal this = goods:fiber_crops this = goods:fur this = goods:lead this = goods:paper this = goods:saltpeter this = goods:tar this = goods:tin this = goods:wine } }
-		set_local_variable = { name = bp_s_default value = 2 }
-	}
-	if = {
-		limit = { OR = { this = goods:incense this = goods:liquor this = goods:wool } }
-		set_local_variable = { name = bp_s_default value = 2.5 }
-	}
-	if = {
-		limit = { OR = { this = goods:alum this = goods:books this = goods:camels this = goods:cloth this = goods:coffee this = goods:copper this = goods:cotton this = goods:firearms this = goods:furniture this = goods:glass this = goods:horses this = goods:iron this = goods:leather this = goods:mercury this = goods:naval_supplies this = goods:porcelain this = goods:slaves_goods this = goods:sugar this = goods:tea this = goods:tobacco this = goods:tools this = goods:weaponry } }
-		set_local_variable = { name = bp_s_default value = 3 }
-	}
-	if = {
-		limit = { OR = { this = goods:amber this = goods:cannons this = goods:cocoa this = goods:dyes this = goods:gems this = goods:ivory this = goods:pearls this = goods:salt this = goods:silk } }
-		set_local_variable = { name = bp_s_default value = 4 }
-	}
-	if = {
-		limit = { OR = { this = goods:chili this = goods:cloves this = goods:elephants this = goods:jewelry this = goods:lacquerware this = goods:marble this = goods:pepper this = goods:saffron this = goods:steel } }
-		set_local_variable = { name = bp_s_default value = 5 }
-	}
-	if = {
-		limit = { OR = { this = goods:fine_cloth this = goods:silver } }
-		set_local_variable = { name = bp_s_default value = 6 }
-	}
-	if = {
-		limit = { OR = { this = goods:goods_gold } }
-		set_local_variable = { name = bp_s_default value = 8 }
-	}
 	bp_good_price_read = yes
-	if = { limit = { local_var:bp_gp_price > 0 } set_local_variable = { name = bp_s_default value = local_var:bp_gp_price } }
-	if = { limit = { this = goods:clay } set_local_variable = { name = bp_s_priority value = 0.55 } }
-	if = { limit = { this = goods:iron } set_local_variable = { name = bp_s_priority value = 0.55 } }
-	if = { limit = { this = goods:lumber } set_local_variable = { name = bp_s_priority value = 0.55 } }
-	if = { limit = { this = goods:masonry } set_local_variable = { name = bp_s_priority value = 1.0 } }
-	if = { limit = { this = goods:stone } set_local_variable = { name = bp_s_priority value = 0.55 } }
+	set_local_variable = { name = bp_s_default value = local_var:bp_gp_price }
+	if = {
+		limit = { local_var:bp_s_default <= 0 }
+		if = {
+			limit = { OR = { AND = { exists = goods:clay this = goods:clay } AND = { exists = goods:sand this = goods:sand } } }
+			set_local_variable = { name = bp_s_default value = 0.5 }
+		}
+		if = {
+			limit = { OR = { AND = { exists = goods:fish this = goods:fish } AND = { exists = goods:fruit this = goods:fruit } AND = { exists = goods:legumes this = goods:legumes } AND = { exists = goods:maize this = goods:maize } AND = { exists = goods:masonry this = goods:masonry } AND = { exists = goods:medicaments this = goods:medicaments } AND = { exists = goods:millet this = goods:millet } AND = { exists = goods:olives this = goods:olives } AND = { exists = goods:potato this = goods:potato } AND = { exists = goods:pottery this = goods:pottery } AND = { exists = goods:rice this = goods:rice } AND = { exists = goods:stone this = goods:stone } AND = { exists = goods:wheat this = goods:wheat } AND = { exists = goods:wild_game this = goods:wild_game } } }
+			set_local_variable = { name = bp_s_default value = 1 }
+		}
+		if = {
+			limit = { OR = { AND = { exists = goods:livestock this = goods:livestock } AND = { exists = goods:lumber this = goods:lumber } } }
+			set_local_variable = { name = bp_s_default value = 1.5 }
+		}
+		if = {
+			limit = { OR = { AND = { exists = goods:beer this = goods:beer } AND = { exists = goods:beeswax this = goods:beeswax } AND = { exists = goods:coal this = goods:coal } AND = { exists = goods:fiber_crops this = goods:fiber_crops } AND = { exists = goods:fur this = goods:fur } AND = { exists = goods:lead this = goods:lead } AND = { exists = goods:paper this = goods:paper } AND = { exists = goods:saltpeter this = goods:saltpeter } AND = { exists = goods:tar this = goods:tar } AND = { exists = goods:tin this = goods:tin } AND = { exists = goods:wine this = goods:wine } } }
+			set_local_variable = { name = bp_s_default value = 2 }
+		}
+		if = {
+			limit = { OR = { AND = { exists = goods:incense this = goods:incense } AND = { exists = goods:liquor this = goods:liquor } AND = { exists = goods:wool this = goods:wool } } }
+			set_local_variable = { name = bp_s_default value = 2.5 }
+		}
+		if = {
+			limit = { OR = { AND = { exists = goods:alum this = goods:alum } AND = { exists = goods:books this = goods:books } AND = { exists = goods:camels this = goods:camels } AND = { exists = goods:cloth this = goods:cloth } AND = { exists = goods:coffee this = goods:coffee } AND = { exists = goods:copper this = goods:copper } AND = { exists = goods:cotton this = goods:cotton } AND = { exists = goods:firearms this = goods:firearms } AND = { exists = goods:furniture this = goods:furniture } AND = { exists = goods:glass this = goods:glass } AND = { exists = goods:horses this = goods:horses } AND = { exists = goods:iron this = goods:iron } AND = { exists = goods:leather this = goods:leather } AND = { exists = goods:mercury this = goods:mercury } AND = { exists = goods:naval_supplies this = goods:naval_supplies } AND = { exists = goods:porcelain this = goods:porcelain } AND = { exists = goods:slaves_goods this = goods:slaves_goods } AND = { exists = goods:sugar this = goods:sugar } AND = { exists = goods:tea this = goods:tea } AND = { exists = goods:tobacco this = goods:tobacco } AND = { exists = goods:tools this = goods:tools } AND = { exists = goods:weaponry this = goods:weaponry } } }
+			set_local_variable = { name = bp_s_default value = 3 }
+		}
+		if = {
+			limit = { OR = { AND = { exists = goods:amber this = goods:amber } AND = { exists = goods:cannons this = goods:cannons } AND = { exists = goods:cocoa this = goods:cocoa } AND = { exists = goods:dyes this = goods:dyes } AND = { exists = goods:gems this = goods:gems } AND = { exists = goods:ivory this = goods:ivory } AND = { exists = goods:pearls this = goods:pearls } AND = { exists = goods:salt this = goods:salt } AND = { exists = goods:silk this = goods:silk } } }
+			set_local_variable = { name = bp_s_default value = 4 }
+		}
+		if = {
+			limit = { OR = { AND = { exists = goods:chili this = goods:chili } AND = { exists = goods:cloves this = goods:cloves } AND = { exists = goods:elephants this = goods:elephants } AND = { exists = goods:jewelry this = goods:jewelry } AND = { exists = goods:lacquerware this = goods:lacquerware } AND = { exists = goods:marble this = goods:marble } AND = { exists = goods:pepper this = goods:pepper } AND = { exists = goods:saffron this = goods:saffron } AND = { exists = goods:steel this = goods:steel } } }
+			set_local_variable = { name = bp_s_default value = 5 }
+		}
+		if = {
+			limit = { OR = { AND = { exists = goods:fine_cloth this = goods:fine_cloth } AND = { exists = goods:silver this = goods:silver } } }
+			set_local_variable = { name = bp_s_default value = 6 }
+		}
+		if = {
+			limit = { OR = { AND = { exists = goods:goods_gold this = goods:goods_gold } } }
+			set_local_variable = { name = bp_s_default value = 8 }
+		}
+	}
+	set_local_variable = { name = bp_s_priority value = 0 }
+	if = { limit = { exists = goods:clay this = goods:clay } set_local_variable = { name = bp_s_priority value = 0.55 } }
+	if = { limit = { exists = goods:iron this = goods:iron } set_local_variable = { name = bp_s_priority value = 0.55 } }
+	if = { limit = { exists = goods:lumber this = goods:lumber } set_local_variable = { name = bp_s_priority value = 0.55 } }
+	if = { limit = { exists = goods:masonry this = goods:masonry } set_local_variable = { name = bp_s_priority value = 1.0 } }
+	if = { limit = { exists = goods:stone this = goods:stone } set_local_variable = { name = bp_s_priority value = 0.55 } }
+}
+
+# Goods in the monthly supply pass only. The live list is refreshed on load.
+bp_supply_added_material = {
+	if = {
+		limit = {
+			local_var:bp_s_priority = 0
+			root = { has_variable_list = bp_ui_goods is_target_in_variable_list = { name = bp_ui_goods target = scope:bp_s_goods } }
+			NOR = {
+				AND = { exists = goods:books this = goods:books }
+				AND = { exists = goods:camels this = goods:camels }
+				AND = { exists = goods:clay this = goods:clay }
+				AND = { exists = goods:cloth this = goods:cloth }
+				AND = { exists = goods:copper this = goods:copper }
+				AND = { exists = goods:fine_cloth this = goods:fine_cloth }
+				AND = { exists = goods:firearms this = goods:firearms }
+				AND = { exists = goods:glass this = goods:glass }
+				AND = { exists = goods:goods_gold this = goods:goods_gold }
+				AND = { exists = goods:horses this = goods:horses }
+				AND = { exists = goods:jewelry this = goods:jewelry }
+				AND = { exists = goods:leather this = goods:leather }
+				AND = { exists = goods:lumber this = goods:lumber }
+				AND = { exists = goods:marble this = goods:marble }
+				AND = { exists = goods:masonry this = goods:masonry }
+				AND = { exists = goods:naval_supplies this = goods:naval_supplies }
+				AND = { exists = goods:paper this = goods:paper }
+				AND = { exists = goods:salt this = goods:salt }
+				AND = { exists = goods:sand this = goods:sand }
+				AND = { exists = goods:silver this = goods:silver }
+				AND = { exists = goods:stone this = goods:stone }
+				AND = { exists = goods:tin this = goods:tin }
+				AND = { exists = goods:tools this = goods:tools }
+				AND = { exists = goods:weaponry this = goods:weaponry }
+				AND = { exists = goods:wheat this = goods:wheat }
+				AND = { exists = goods:wool this = goods:wool }
+			}
+		}
+		set_local_variable = { name = bp_s_priority value = 0.55 }
+	}
 }

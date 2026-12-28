@@ -6,13 +6,15 @@ widget = {
 	position = { -10000 0 }
 	size = { 0 0 }
 	visible = "[GetPlayer.Exists]"
+	# A pending transfer in the save is already present at startup. Keep the children closed
+	# until bp_live is armed after entry so each _show fires, even with the country picker (GG-111).
 	# Which collection, from the slot's number (a save made under way has no GUI variable); set before the first key.
-	widget = { size = { 0 0 } visible = "[GetScriptedGui('bp_px_slot_1').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" state = { name = _show duration = 0.01 on_start = "[GetVariableSystem.Set('bp_px_col', 'bp_ea_c1')]" } }
-	widget = { size = { 0 0 } visible = "[GetScriptedGui('bp_px_slot_2').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" state = { name = _show duration = 0.01 on_start = "[GetVariableSystem.Set('bp_px_col', 'bp_ea_c2')]" } }
-	widget = { size = { 0 0 } visible = "[GetScriptedGui('bp_px_slot_3').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" state = { name = _show duration = 0.01 on_start = "[GetVariableSystem.Set('bp_px_col', 'bp_ea_c3')]" } }
+	widget = { size = { 0 0 } visible = "[And3(GetVariableSystem.Exists('bp_live'), Not(IsLobbyOpen), GetScriptedGui('bp_px_slot_1').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" state = { name = _show duration = 0.01 on_start = "[GetVariableSystem.Set('bp_px_col', 'bp_ea_c1')]" } }
+	widget = { size = { 0 0 } visible = "[And3(GetVariableSystem.Exists('bp_live'), Not(IsLobbyOpen), GetScriptedGui('bp_px_slot_2').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" state = { name = _show duration = 0.01 on_start = "[GetVariableSystem.Set('bp_px_col', 'bp_ea_c2')]" } }
+	widget = { size = { 0 0 } visible = "[And3(GetVariableSystem.Exists('bp_live'), Not(IsLobbyOpen), GetScriptedGui('bp_px_slot_3').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" state = { name = _show duration = 0.01 on_start = "[GetVariableSystem.Set('bp_px_col', 'bp_ea_c3')]" } }
 	widget = {
 		size = { 0 0 }
-		visible = "[GetScriptedGui('bp_px_wgate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), Not(IsLobbyOpen), GetScriptedGui('bp_px_wgate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 		state = {
 			name = _show
 			duration = 0.2
@@ -9609,7 +9611,7 @@ widget = {
 	}
 	widget = {
 		size = { 0 0 }
-		visible = "[GetScriptedGui('bp_px_rgate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), Not(IsLobbyOpen), GetScriptedGui('bp_px_rgate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 		state = {
 			name = _show
 			duration = 0.2

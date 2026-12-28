@@ -1,0 +1,64 @@
+﻿# #380. Country. GetDemands includes recruiting, repairs and upkeep even in markets
+# with ample stock. The shortage trigger by itself does not describe military uses.
+bp_ud_begin = {
+	if = {
+		limit = { is_human = yes bp_api_is_active = yes NOR = { exists = var:bp_ud_ready exists = var:bp_ud_ask exists = var:bp_ud_rest } }
+		if = { limit = { NOT = { exists = var:bp_ui_all_done } } bp_ui_collect_goods = yes }
+		clear_variable_map = bp_ud_counts
+		set_variable = { name = bp_ud_goods value = 0 }
+		clear_variable_map = bp_ud_seen
+		save_scope_as = bp_ud_c
+		every_in_list = {
+			variable = bp_ui_all_goods
+			save_scope_as = bp_ud_g
+			scope:bp_ud_c = { add_to_variable_map = { name = bp_ud_seen key = scope:bp_ud_g value = 0 } }
+		}
+		set_variable = { name = bp_ud_rows value = 0 }
+		set_variable = { name = bp_ud_ask value = 1 days = 180 }
+	}
+}
+
+bp_ud_finish = {
+	if = {
+		limit = { exists = var:bp_ud_ask }
+		bp_drop_setting = { V = bp_ud_ask }
+		if = {
+			limit = {
+				has_variable_list = bp_ui_all_goods
+				variable_list_size = { name = bp_ui_all_goods value = var:bp_ud_goods }
+				var:bp_ud_rows > 0
+				has_variable_map = bp_ud_counts
+			}
+			clear_variable_list = bp_ud_units
+			save_scope_as = bp_ud_c
+			every_key_in_variable_map = {
+				variable = bp_ud_counts
+				save_scope_as = bp_ud_g
+				# As before, skip the two incidental uses of paper and jewelry. If their military use grows, include them too.
+				if = {
+					limit = {
+						OR = {
+							scope:bp_ud_c = { "variable_map(bp_ud_counts|scope:bp_ud_g)" > 2 }
+							NOR = {
+								AND = { exists = goods:paper this = goods:paper }
+								AND = { exists = goods:jewelry this = goods:jewelry }
+							}
+						}
+					}
+					scope:bp_ud_c = { add_to_variable_list = { name = bp_ud_units target = scope:bp_ud_g } }
+				}
+			}
+			set_variable = { name = bp_ud_ready value = 1 }
+		}
+		else = {
+			# A failed read keeps the old fallback, not a partial list. Retry at a later monthly pass.
+			set_variable = { name = bp_ud_rest value = 1 days = 35 }
+		}
+		if = {
+			limit = { exists = var:bp_debug }
+			debug_log = "BP|unit_goods|[GetDateString]|goods=[THIS.Var('bp_ud_goods').GetValue]|rows=[THIS.Var('bp_ud_rows').GetValue]|ready=[THIS.Var('bp_ud_ready').IsSet]|units=[GetDataModelSize(THIS.GetList('bp_ud_units'))]"
+		}
+		clear_variable_map = bp_ud_counts
+		clear_variable_map = bp_ud_seen
+	}
+}

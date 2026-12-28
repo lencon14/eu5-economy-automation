@@ -1,0 +1,37 @@
+﻿# #380. Read the military uses of each good without opening a panel. As for the methods
+# list, arm after the lobby and let all child rows reach the script before publishing.
+widget = {
+	name = "bp_ud_driver"
+	position = { -10000 0 }
+	size = { 0 0 }
+	visible = "[And3(GetPlayer.Exists, GetVariableSystem.Exists('bp_live'), Not(IsLobbyOpen))]"
+	state = { name = _show duration = 0.5 on_finish = "[GetScriptedGui('bp_ud_request').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_ud_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = { name = _show duration = 1.5 on_finish = "[PdxGuiTriggerAllAnimations('bp_ud_speak')]" next = bp_ud_check }
+		state = { name = bp_ud_check duration = 1.5 on_finish = "[PdxGuiTriggerAllAnimations('bp_ud_verify')]" next = bp_ud_close }
+		state = { name = bp_ud_close duration = 2 on_finish = "[GetScriptedGui('bp_ud_end').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+		widget = {
+			size = { 0 0 }
+			datamodel = "[GetPlayer.MakeScope.GetList('bp_ui_all_goods')]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					datacontext = "[Scope.GetGoods]"
+					state = { name = bp_ud_verify on_finish = "[GetScriptedGui('bp_ud_total').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_ud_ok', MakeScopeBool(EqualTo_int32(GetDataModelSize(Goods.GetDemands), FixedPointToInt(GetPlayer.MakeScope.GetVariableFromVariableMap('bp_ud_seen', Goods.MakeScope).GetValue)))).End)]" }
+					widget = {
+						size = { 0 0 }
+						datamodel = "[Goods.GetDemands]"
+						item = {
+							widget = {
+								size = { 0 0 }
+								state = { name = bp_ud_speak on_finish = "[GetScriptedGui('bp_ud_row').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_ud_g', Goods.MakeScope).AddScope('bp_ud_mil', MakeScopeBool(Or(Or3(EqualTo_string(GoodsDemand.GetCategory.GetName, Localize('ship_maintenance')), EqualTo_string(GoodsDemand.GetCategory.GetName, Localize('ship_repair')), EqualTo_string(GoodsDemand.GetCategory.GetName, Localize('ship_construction'))), Or(EqualTo_string(GoodsDemand.GetCategory.GetName, Localize('regiment_maintenance')), EqualTo_string(GoodsDemand.GetCategory.GetName, Localize('regiment_construction')))))).End)]" }
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

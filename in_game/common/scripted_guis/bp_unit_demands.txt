@@ -1,0 +1,41 @@
+﻿# #380. Scope: the player. Build a private list, use it only after a complete read.
+bp_ud_request = {
+	effect = { bp_ud_begin = yes }
+}
+bp_ud_gate = {
+	is_shown = { exists = var:bp_ud_ask }
+}
+bp_ud_total = {
+	saved_scopes = { bp_ud_ok }
+	effect = {
+		if = {
+			limit = { exists = var:bp_ud_ask exists = scope:bp_ud_ok scope:bp_ud_ok = yes }
+			change_variable = { name = bp_ud_goods add = 1 }
+		}
+	}
+}
+bp_ud_row = {
+	saved_scopes = { bp_ud_g bp_ud_mil }
+	effect = {
+		if = {
+			limit = { exists = var:bp_ud_ask exists = scope:bp_ud_g exists = scope:bp_ud_mil bp_map_has_key = { MAP = bp_ud_seen KEY = scope:bp_ud_g } }
+			change_variable = { name = bp_ud_rows add = 1 }
+			set_local_variable = { name = bp_ud_seen_n value = { value = "variable_map(bp_ud_seen|scope:bp_ud_g)" add = 1 } }
+			remove_from_variable_map = { name = bp_ud_seen key = scope:bp_ud_g }
+			add_to_variable_map = { name = bp_ud_seen key = scope:bp_ud_g value = local_var:bp_ud_seen_n }
+			if = {
+				limit = { scope:bp_ud_mil = yes }
+				set_local_variable = { name = bp_ud_hits value = 1 }
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_ud_counts KEY = scope:bp_ud_g } }
+					change_local_variable = { name = bp_ud_hits add = "variable_map(bp_ud_counts|scope:bp_ud_g)" }
+					remove_from_variable_map = { name = bp_ud_counts key = scope:bp_ud_g }
+				}
+				add_to_variable_map = { name = bp_ud_counts key = scope:bp_ud_g value = local_var:bp_ud_hits }
+			}
+		}
+	}
+}
+bp_ud_end = {
+	effect = { bp_ud_finish = yes }
+}

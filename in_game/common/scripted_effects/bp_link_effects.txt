@@ -165,6 +165,7 @@ bp_link_unpack_pace = {
 
 # Root: the player country, once a month.
 bp_link_build = {
+	if = { limit = { exists = var:bp_ui_all_done NOT = { exists = var:bp_ud_ready } } bp_ud_begin = yes }
 	save_scope_as = bp_lk_c
 	# #77 release pace: the table's number (bp_pm_rel_r in bp_methods_effects.txt counts in tables, not rounds).
 	if = { limit = { NOT = { exists = var:bp_lk_n } } set_variable = { name = bp_lk_n value = 0 } }
@@ -425,7 +426,7 @@ bp_link_market = {
 			set_local_variable = { name = bp_lk_un value = 0 }
 			if = { limit = { is_demanded_in_market_by_units = scope:bp_lk_m } change_local_variable = { name = bp_lk_use add = 8 } }
 			# #79: the units' goods from the game's army and navy demands (the trigger above was never true, T141).
-			if = { limit = { bp_goods_units_use = yes } set_local_variable = { name = bp_lk_un value = 1 } }
+			if = { limit = { bp_goods_units_use = { C = scope:bp_lk_c } } set_local_variable = { name = bp_lk_un value = 1 } }
 			if = { limit = { is_demanded_in_market_by_roads = scope:bp_lk_m } change_local_variable = { name = bp_lk_use add = 16 } }
 			if = { limit = { is_demanded_in_market_by_trades = scope:bp_lk_m } change_local_variable = { name = bp_lk_use add = 32 } }
 			scope:bp_lk_l = {

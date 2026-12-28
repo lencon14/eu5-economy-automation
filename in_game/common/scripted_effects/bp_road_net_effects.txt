@@ -319,6 +319,22 @@ bp_rm_step_p = {
 # ---------------------------------------------------------------- 1 to 5: the table
 
 bp_rm_begin = {
+	# Earlier surveys could mark all land connections unknown, or assume a
+	# lake always receives a river. Refresh those caches once, keeping roads.
+	if = {
+		limit = { NOT = { var:bp_rm_river_v2 ?= 2 } }
+		bp_rm_clear_rivers = yes
+		set_variable = { name = bp_rm_river_v2 value = 2 }
+	}
+	else_if = {
+		limit = { has_variable_list = bp_rm_rivers }
+		every_in_list = {
+			variable = bp_rm_rivers
+			limit = { has_variable = bp_rm_uncertain }
+			remove_variable = bp_rm_uncertain
+			bp_drop_setting = { V = bp_rm_rr }
+		}
+	}
 	bp_road_straits_set = yes
 	bp_rm_straits_set = yes
 	set_variable = { name = bp_rmw_all_n value = 0 }
@@ -420,7 +436,8 @@ bp_rm_own_facts = {
 		}
 	}
 }
-# One market with two own places or more: all its places, whoever has them, with water. The way to the centre stays inside the market (GM-54).
+# One market with two own places or more. A real route can cross a market boundary.
+# Keep the observed loss before local bonuses, but not where clipping at 0 or 1 hides it.
 bp_rm_one_market = {
 	set_local_variable = { name = bp_rm_i value = 0 }
 	ordered_in_list = {
@@ -443,6 +460,19 @@ bp_rm_one_market = {
 					bp_geo_ground = { V = bp_rmw_mt }
 				}
 				set_variable = { name = bp_rmw_mc value = scope:bp_rm_k }
+				# The centre's loss is zero even if a local bonus caps its displayed access.
+				if = {
+					limit = { this = scope:bp_rm_k }
+					set_variable = { name = bp_rmw_actual value = 0 }
+				}
+				else_if = {
+					limit = { is_land = yes market_access > 0 market_access < 1 }
+					set_local_variable = { name = bp_rm_actual value = { value = local_var:bp_rm_kb subtract = market_access add = modifier:local_market_access } }
+					if = {
+						limit = { local_var:bp_rm_actual > 0 local_var:bp_rm_actual < local_var:bp_rm_kb }
+						set_variable = { name = bp_rmw_actual value = local_var:bp_rm_actual }
+					}
+				}
 			}
 		}
 	}
@@ -454,6 +484,8 @@ bp_rm_one_market = {
 # not change. The window has to see its gate closed before the next ones. No answer for 30 days: the count goes on without (bp_rmw_told = 0),
 # and asks again next time.
 bp_rm_rivers = {
+	# The read size belongs to this survey, not to the save's next annual survey.
+	if = { limit = { NOT = { exists = var:bp_rmw_rows_max } } set_variable = { name = bp_rmw_rows_max value = 500 } }
 	if = {
 		limit = { exists = var:bp_rm_ask }
 		if = {
@@ -474,9 +506,9 @@ bp_rm_rivers = {
 		set_variable = { name = bp_rm_bad value = 0 }
 		every_in_list = {
 			variable = bp_rmw_all
-			limit = { has_river = yes NOT = { has_variable = bp_rm_rr } OR = { var:bp_rmw_k = 1 has_variable = bp_rmw_mc } }
+			limit = { is_land = yes is_passable = yes has_river = yes NOT = { has_variable = bp_rm_rr } OR = { var:bp_rmw_k = 1 has_variable = bp_rmw_mc } }
 			if = {
-				limit = { local_var:bp_rm_i < 500 }
+				limit = { local_var:bp_rm_i < scope:bp_rm_c.var:bp_rmw_rows_max }
 				change_local_variable = { name = bp_rm_i add = 1 }
 				save_scope_as = bp_rm_t
 				scope:bp_rm_c = { add_to_variable_list = { name = bp_rm_rows target = scope:bp_rm_t } }
@@ -518,21 +550,29 @@ bp_rm_rivers_done = {
 	}
 }
 # The rows the window went through, with the direction from the numbers of the map (bp_rv_write), written and taken away here. Rows without any neighbour (only
-# four river places of the map have none) mean the window did not read them: then nothing of it is used. Many steps without a number: another
-# map, and no direction is believed.
+# four river places of the map have none) mean the window did not read them: then nothing of it is used. An unknown number only affects its own link.
 bp_rm_rivers_take = {
 	set_local_variable = { name = bp_rm_n0 value = 0 }
-	set_local_variable = { name = bp_rm_n1 value = 0 }
-	set_local_variable = { name = bp_rm_n2 value = 0 }
 	every_in_list = {
 		variable = bp_rm_rows
 		if = { limit = { NOT = { has_variable_list = bp_rm_rl } } change_local_variable = { name = bp_rm_n0 add = 1 } }
 	}
 	if = {
 		limit = { OR = { var:bp_rm_bad > 0 local_var:bp_rm_n0 > { value = var:bp_rm_asked multiply = 0.02 add = 1 } } }
-		set_variable = { name = bp_rmw_told value = 0 }
-		bp_rm_rivers_drop = yes
-		bp_rm_next = { PH = 5 }
+		# No direction from an incomplete or mixed batch. Retry a smaller group after
+		# the gate closes. Never discard a previous successful group, or wait indefinitely
+		# for a broken window: after a small group fails the next survey tries again.
+		if = {
+			limit = { var:bp_rm_asked > 64 }
+			set_variable = { name = bp_rmw_rows_max value = { value = var:bp_rm_asked divide = 2 floor = yes } }
+			every_in_list = { variable = bp_rm_rows clear_variable_list = bp_rm_rl }
+			clear_variable_list = bp_rm_rows
+		}
+		else = {
+			set_variable = { name = bp_rmw_told value = 0 }
+			bp_rm_rivers_drop = yes
+			bp_rm_next = { PH = 5 }
+		}
 	}
 	else = {
 		every_in_list = {
@@ -548,19 +588,9 @@ bp_rm_rivers_take = {
 				bp_rv_write = { R = bp_rm_g }
 			}
 		}
-		every_in_list = {
-			variable = bp_rm_rows
-			limit = { is_land = yes has_variable_list = bp_rm_rl }
-			save_scope_as = bp_rm_a
-			every_in_list = {
-				variable = bp_rm_rl
-				limit = { is_land = yes }
-				change_local_variable = { name = bp_rm_n1 add = 1 }
-				if = { limit = { OR = { NOT = { has_variable = bp_rv_no } scope:bp_rm_a = { NOT = { has_variable = bp_rv_no } } } } change_local_variable = { name = bp_rm_n2 add = 1 } }
-			}
-		}
-		set_local_variable = { name = bp_rm_i value = 1 }
-		if = { limit = { local_var:bp_rm_n2 > { value = local_var:bp_rm_n1 multiply = 0.02 } } set_local_variable = { name = bp_rm_i value = 0 } }
+		# River neighbours come from the live map. The numbering only tells which way
+		# the water runs on a particular link. Impassable mountains have no number
+		# by design; nor should an unknown link cancel any of the other directions.
 		every_in_list = {
 			variable = bp_rm_rows
 			save_scope_as = bp_rm_a
@@ -572,29 +602,40 @@ bp_rm_rivers_take = {
 					variable = bp_rm_rl
 					save_scope_as = bp_rm_b
 					bp_rm_river_note = yes
-					# To the sea always down, from it up; the same or a lower number is down. Both ends learn it.
+					# A river can leave a lake. Prefer numbers at both ends, including water.
 					set_local_variable = { name = bp_rm_w value = 3 }
 					set_local_variable = { name = bp_rm_wb value = 3 }
-					if = { limit = { is_land = no } set_local_variable = { name = bp_rm_w value = 1 } set_local_variable = { name = bp_rm_wb value = 2 } }
-					else_if = { limit = { scope:bp_rm_a = { is_land = no } } set_local_variable = { name = bp_rm_w value = 2 } set_local_variable = { name = bp_rm_wb value = 1 } }
-					else_if = {
-						limit = { local_var:bp_rm_i = 1 has_variable = bp_rv_no scope:bp_rm_a = { has_variable = bp_rv_no } }
+					if = {
+						limit = { has_variable = bp_rv_no scope:bp_rm_a = { has_variable = bp_rv_no } }
 						set_local_variable = { name = bp_rm_w value = 2 }
 						if = { limit = { var:bp_rv_no <= scope:bp_rm_a.var:bp_rv_no } set_local_variable = { name = bp_rm_w value = 1 } }
 						set_local_variable = { name = bp_rm_wb value = 2 }
 						if = { limit = { scope:bp_rm_a.var:bp_rv_no <= var:bp_rv_no } set_local_variable = { name = bp_rm_wb value = 1 } }
+						# At a confluence or a loop a pair can disagree with the two heights.
+						if = {
+							limit = { scope:bp_rm_a = { has_variable_list = bp_rv_flip is_target_in_variable_list = { name = bp_rv_flip target = scope:bp_rm_b } } }
+							set_local_variable = { name = bp_rm_w value = { value = 3 subtract = local_var:bp_rm_w } }
+						}
+						if = {
+							limit = { has_variable_list = bp_rv_flip is_target_in_variable_list = { name = bp_rv_flip target = scope:bp_rm_a } }
+							set_local_variable = { name = bp_rm_wb value = { value = 3 subtract = local_var:bp_rm_wb } }
+						}
 					}
+					# A changed map may have no number here. Only an ordinary sea is a likely mouth.
+					else_if = { limit = { is_land = no NOT = { OR = { topography = lakes topography = high_lakes topography = salt_pans } } } set_local_variable = { name = bp_rm_w value = 1 } set_local_variable = { name = bp_rm_wb value = 2 } }
+					else_if = { limit = { is_passable = yes } scope:bp_rm_a = { set_variable = { name = bp_rm_uncertain value = 1 } } }
 					bp_rm_river_is = { A = bp_rm_a B = bp_rm_b W = bp_rm_w }
 					bp_rm_river_is = { A = bp_rm_b B = bp_rm_a W = bp_rm_wb }
 				}
 				clear_variable_list = bp_rm_rl
 			}
+			else = { set_variable = { name = bp_rm_uncertain value = 1 } }
 		}
 		if = {
 			limit = { has_variable_list = bp_rmw_reg }
 			every_in_list = {
 				variable = bp_rmw_reg
-				every_location_in_region = { limit = { has_variable = bp_rv_no } remove_variable = bp_rv_no }
+				every_location_in_region = { limit = { has_variable = bp_rv_no } remove_variable = bp_rv_no clear_variable_list = bp_rv_flip }
 			}
 			clear_variable_list = bp_rmw_reg
 		}
@@ -603,6 +644,17 @@ bp_rm_rivers_take = {
 	clear_variable_list = bp_rm_rows
 	bp_drop_setting = { V = bp_rm_read }
 }
+bp_rm_clear_rivers = {
+	every_in_list = {
+		variable = bp_rm_rivers
+		clear_variable_map = bp_rm_rv
+		bp_drop_setting = { V = bp_rm_rr }
+		bp_drop_setting = { V = bp_rm_uncertain }
+		bp_drop_setting = { V = bp_rm_rn }
+	}
+	clear_variable_list = bp_rm_rivers
+}
+
 # The answer is not used: the same places are asked again by the next count.
 bp_rm_rivers_drop = {
 	every_in_list = { variable = bp_rm_rows clear_variable_list = bp_rm_rl }
@@ -633,6 +685,12 @@ bp_rm_river_note = {
 }
 bp_rm_river_is = {
 	scope:$A$ = {
+		# Replace a previously unknown direction on a later confirmed read.
+		if = {
+			limit = { local_var:$W$ < 3 bp_map_has_key = { MAP = bp_rm_rv KEY = scope:$B$ } }
+			scope:$B$ = { save_scope_as = bp_rm_peer }
+			if = { limit = { "variable_map(bp_rm_rv|scope:bp_rm_peer)" = 3 } remove_from_variable_map = { name = bp_rm_rv key = scope:bp_rm_peer } }
+		}
 		if = {
 			limit = { NOT = { bp_map_has_key = { MAP = bp_rm_rv KEY = scope:$B$ } } }
 			add_to_variable_map = { name = bp_rm_rv key = scope:$B$ value = local_var:$W$ }
@@ -674,12 +732,27 @@ bp_rm_step_m = {
 	bp_rm_river_code = { A = $A$ B = $B$ }
 	bp_rm_river_factor = yes
 	if = {
-		limit = { local_var:bp_rm_w = 0 scope:$A$ = { has_river = yes NOT = { has_variable = bp_rm_rr } } scope:$B$ = { has_river = yes NOT = { has_variable = bp_rm_rr } } }
+		# Only land rows can be pending. Two seas with estuaries are not connected by a river.
+		limit = { local_var:bp_rm_w = 0 scope:$A$ = { is_land = yes has_river = yes NOT = { has_variable = bp_rm_rr } } scope:$B$ = { is_land = yes has_river = yes NOT = { has_variable = bp_rm_rr } } }
 		set_local_variable = { name = bp_rm_wf value = local_var:bp_mr_k_mix }
 	}
 	if = { limit = { local_var:bp_rm_wf > local_var:bp_rm_f } set_local_variable = { name = bp_rm_wf value = local_var:bp_rm_f } }
 	set_local_variable = { name = bp_rm_wf value = { value = local_var:bp_rm_e multiply = local_var:bp_rm_wf min = 0.0001 } }
 	scope:$A$ = { add_to_variable_map = { name = bp_rmw_e key = scope:$B$ value = local_var:bp_rm_wf } }
+	# Validate each boundary measurement against an independent step that reproduces
+	# the neighbouring game's access. Only use a step as good as the projected road.
+	if = {
+		limit = {
+			scope:$A$ = { has_variable = bp_rmw_actual }
+			scope:$B$ = { has_variable = bp_rmw_actual }
+		}
+		set_local_variable = { name = bp_rm_error value = { value = scope:$A$.var:bp_rmw_actual add = local_var:bp_rm_wf subtract = scope:$B$.var:bp_rmw_actual } }
+		if = {
+			limit = { local_var:bp_rm_error >= -0.00003 local_var:bp_rm_error <= 0.00003 }
+			scope:$A$ = { set_variable = { name = bp_rmw_outward value = 1 } }
+			scope:$B$ = { set_variable = { name = bp_rmw_inward value = 1 } }
+		}
+	}
 }
 # Local bp_rm_wf: the factor of a river that runs so (local bp_rm_w) for the market.
 bp_rm_river_factor = {
@@ -810,6 +883,21 @@ bp_rm_seeds_m = {
 		scope:bp_rm_c = { change_variable = { name = bp_rmw_cen add = 1 } }
 		bp_rm_queue = yes
 	}
+	# The observed price of a prefix outside the modelled market is an upper bound.
+	# Start only at the first observed step. A better route from the centre can still
+	# replace it. A measured prefix is never itself an instruction to build a road.
+	every_in_list = {
+		variable = bp_rmw_all
+		limit = {
+			has_variable = bp_rmw_outward
+			NOT = { has_variable = bp_rmw_inward }
+			var:bp_rmw_x > var:bp_rmw_actual
+			market.location ?= var:bp_rmw_mc
+		}
+		set_variable = { name = bp_rmw_x value = var:bp_rmw_actual }
+		bp_rm_queue = yes
+	}
+	change_variable = { name = bp_rmw_n add = var:bp_rmw_all_n }
 }
 # The lower loss wins; beyond the access of a centre there is no market.
 bp_rm_ring_m = {
@@ -1206,6 +1294,8 @@ bp_rm_swap = {
 		set_variable = { name = bp_rm_gap_u value = var:bp_rmw_gap_u }
 		set_variable = { name = bp_rm_sig_up value = var:bp_rmw_up }
 	}
+	# The monthly reason can outlive the survey. Keep a specific reason, never a stale "calculating".
+	if = { limit = { var:bp_rm_why ?= 6 } set_variable = { name = bp_rm_why value = 0 } }
 	set_variable = { name = bp_rm_fresh value = 1 days = 350 }
 	set_variable = { name = bp_rm_young value = 1 days = 90 }
 	change_variable = { name = bp_rmw_n add = { value = var:bp_rmw_total multiply = 15 add = var:bp_rmw_all_n } }
@@ -1288,6 +1378,9 @@ bp_rm_wipe = {
 	bp_drop_setting = { V = bp_rmw_sf }
 	bp_drop_setting = { V = bp_rmw_mt }
 	bp_drop_setting = { V = bp_rmw_mc }
+	bp_drop_setting = { V = bp_rmw_actual }
+	bp_drop_setting = { V = bp_rmw_inward }
+	bp_drop_setting = { V = bp_rmw_outward }
 	bp_drop_setting = { V = bp_rmw_dn }
 	bp_drop_setting = { V = bp_rmw_p1 }
 	bp_drop_setting = { V = bp_rmw_p2 }
@@ -1349,6 +1442,7 @@ bp_rm_end = {
 	bp_drop_setting = { V = bp_rmw_sec3 }
 	bp_drop_setting = { V = bp_rmw_skip }
 	bp_drop_setting = { V = bp_rmw_told }
+	bp_drop_setting = { V = bp_rmw_rows_max }
 	bp_drop_setting = { V = bp_rmw_total }
 	bp_drop_setting = { V = bp_rmw_gap_n }
 	bp_drop_setting = { V = bp_rmw_gap_u }
@@ -1365,14 +1459,9 @@ bp_rm_forget = {
 	bp_rm_end = yes
 	every_in_list = { variable = bp_rm_known bp_rm_place_gone = yes }
 	if = { limit = { has_variable_list = bp_rm_trash } every_in_list = { variable = bp_rm_trash bp_rm_place_gone = yes } clear_variable_list = bp_rm_trash }
-	every_in_list = {
-		variable = bp_rm_rivers
-		clear_variable_map = bp_rm_rv
-		bp_drop_setting = { V = bp_rm_rr }
-		bp_drop_setting = { V = bp_rm_rn }
-	}
+	bp_rm_clear_rivers = yes
+	bp_drop_setting = { V = bp_rm_river_v2 }
 	clear_variable_list = bp_rm_rows
-	clear_variable_list = bp_rm_rivers
 	clear_variable_list = bp_rm_known
 	clear_variable_list = bp_rm_net
 	clear_variable_list = bp_rm_open
