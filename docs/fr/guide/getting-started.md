@@ -10,7 +10,7 @@ glanceKey: "getting_started"
 
 # Automatisation de l'économie : Bâtiments, Techniques de production, Marchés, Contrôle
 
-L'économie d'EU5 est trop vaste pour la gérer à la main, trop importante pour la confier à l'aveugle. « Automatisation de l'économie » vous laisse choisir quoi déléguer : techniques de production, agrandissements rentables, routes, marchés, contrôle, commerce, budget — chacun activable à part, avec vos limites de dépense et d'amortissement. Le reste est à vous ; désactivé, le mod rend ce qu'il a pris.
+Dans EU5, choisissez ce que vous confiez au mod. Fixez le budget et le délai de rentabilité, excluez des lieux ou des bâtiments. Les agrandissements suivent le réglage général.
 
 Pour <strong>Europa Universalis V 1.4</strong>. Aucun autre mod requis.
 
@@ -33,13 +33,13 @@ Pour <strong>Europa Universalis V 1.4</strong>. Aucun autre mod requis.
 - <strong>Marchés (désactivés) :</strong> crée de nouveaux marchés, au plus un par an, si le bénéfice justifie le coût (pas là où une rébellion est bien avancée) ; un autre interrupteur déplace un marché vers sa ville la plus utile. Ou seulement des conseils.
 - Garde une réserve et ne lance rien si la dette est lourde (plus de 12 mois d'excédent, ou en déficit).
 - <strong>Argent par objet :</strong> une part du budget mensuel est réservée aux routes, marchés, villes et contrôle, pour bâtir aussi de grands projets.
-- <strong>Bâtiments publics :</strong> une part du budget mensuel (5% chacun par défaut) est versée aux comptes éducation, alimentation, santé et foi, qui paient des bâtiments sans bénéfice, comme bibliothèques et greniers, là où ils manquent.
+- <strong>Bâtiments publics :</strong> une part du budget mensuel (5% chacun par défaut) est versée aux comptes éducation, alimentation, santé et foi, qui paient des bâtiments sans bénéfice, comme bibliothèques et greniers, là où ils manquent. Prévoyez des bâtiments pour les renforts de l’armée régulière et les futurs équipages des patrouilles.
 - <strong>Guerre :</strong> garde plus de ducats en guerre et ne construit pas près du front.
-- <strong>Routes :</strong> construit la route dont la Proximité rapporte le plus d'assiette fiscale pour sa longueur.
+- <strong>Routes :</strong> Standard / Meilleurs itinéraires / Maillage complet.
 - <strong>Autres tâches :</strong> droits de douane à l'exportation selon l'objectif, ordres commerciaux de matériaux de construction, commerce de vos marchés (y compris ceux dont le carrefour commercial est à l'étranger), fermeture et réouverture des bâtiments et leurs subventions, maintenance, taux d'imposition, frappe de la monnaie et coût de la Cour, emprunts et remboursements, destruction des niveaux en trop. Activée, chacune remplace cette partie de l'automatisation du jeu.
 - <strong>Préparation à la guerre :</strong> activé, les bâtiments produisant des biens utilisés par vos unités et manquant au marché sont classés plus haut dès avant une guerre, et si le mod gère la maintenance, la militaire suit votre part de guerre. Cette part s'applique dès qu'une guerre éclate.
 - <strong>Conseil (désactivé) :</strong> donne aux sièges confiés jusqu'à 20 des 81 actions, dans votre ordre, choisit le membre le plus apte et peut pourvoir les sièges vides. Vous décidez siège par siège.
-- <strong>Présence maritime (désactivée) :</strong> montre quelles mers manquent de navires. Pour les seules flottes confiées, selon vos options : les envoie en patrouille, nomme des amiraux, améliore et construit des navires dans vos limites de ducats et de marins. <strong>Pour les patrouilles et les navires, le panneau « Objectifs » ou de recrutement s'ouvre seul quelques secondes.</strong> Si cela vous gêne, laissez-les désactivés.
+- <strong>Présence maritime (désactivée) </strong> Choisissez « Patrouilles navales » pour envoyer les flottes déléguées en mer ou « Présence directe » pour utiliser chaque mois les navires réparés dans vos ports. Amiraux, améliorations et construction navale se règlent séparément. <strong>Les patrouilles navales et la construction peuvent ouvrir brièvement les panneaux d’objectifs ou de recrutement.</strong>
 
 <ZoomShot src="/screenshots/overview_french.jpg" alt="Page d&#x27;aperçu des paramètres" caption="Page d&#x27;aperçu des paramètres" />
 
@@ -50,14 +50,14 @@ La fenêtre des réglages compte neuf pages (et « Cour » avec le mod séparé 
 - <strong>Aperçu :</strong> modèle, qui fait quoi, résultat du mois et sur 12 mois, emplacements personnalisés (enregistrer, recharger ou exporter vos réglages vers une autre sauvegarde).
 - <strong>Bâtiments :</strong> nouveaux bâtiments, améliorations, contrôle, canaux et manufactures navales, monastères, bâtiments publics, techniques de production, fermeture, subventions, destruction. Conditions (amortissement en mois, débuts par marché et par mois, mois de promotion, fréquence d'examen) et ordre des candidats. Réglages par type et par bâtiment, derniers candidats et résultats.
 - <strong>O.C.R. :</strong> quoi développer, bâtiments améliorant les O.C.R., réglages par matière première.
-- <strong>Urbanisation :</strong> passage en ville et en cité et ses conditions, routes, octroi et conseils de droits urbains.
-- <strong>Finances :</strong> ducats à garder, part du budget de construction, parts pour fondations, éducation, alimentation, santé et foi, construire en déficit ou endetté. Impôts, frappe de la monnaie, coût de la Cour, maintenance, emprunts et remboursements, préparation à la guerre.
+- <strong>Urbanisation :</strong> passage en ville et en cité et ses conditions, routes, octroi et conseils de droits urbains. Seule l’industrie est automatique au départ.
+- <strong>Finances :</strong> ducats à garder, part du budget de construction, parts pour routes, marchés, urbanisation, contrôle, etc., construire en déficit ou endetté. Impôts, frappe de la monnaie, coût de la Cour, maintenance, emprunts et remboursements, préparation à la guerre.
 - <strong>Commerce :</strong> nouveaux marchés et déplacement, commerce de vos marchés, ordres commerciaux, droits à l'exportation. Réglages par bien et par marché.
 - <strong>Conseil :</strong> qui décide pour chaque siège, ordre des tâches.
 - <strong>Présence maritime :</strong> flottes confiées, mers prioritaires, cible, classes de navires, limites de marins et de maintenance.
 - <strong>Lieux :</strong> le lieu prioritaire, d'autres lieux à développer (choisis sur la carte ou selon vos conditions, avec un mode de carte) et les lieux exclus.
 
-Aussi désactivés par défaut : bâtiments améliorant les O.C.R., ponts, bâtiments publics par type, droits de marché, équilibre des matériaux et stocks.
+Aussi désactivés par défaut : bâtiments améliorant les O.C.R., ponts, bâtiments publics par type, investissements en réserves militaires, équilibre des matériaux et stocks.
 
 ## Quand il fait peu
 

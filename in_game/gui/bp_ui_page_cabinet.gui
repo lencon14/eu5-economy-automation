@@ -2900,8 +2900,7 @@ types BpUiCabinetPage {
 				}
 			}
 			blockoverride "bp_desc_body" {
-				bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_L_DOES" } }
-				bp_ui_text = { blockoverride "bp_text" { text = "integrate_area_desc" } }
+				bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_CAB_INTEGRATE_AREA_DESC" } }
 				bp_ui_text = {
 					default_format = "#color_yellow"
 					blockoverride "bp_text" { text = "BP_CAB_ABILITY_MIL" }
@@ -2919,8 +2918,7 @@ types BpUiCabinetPage {
 				}
 			}
 			blockoverride "bp_desc_body" {
-				bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_L_DOES" } }
-				bp_ui_text = { blockoverride "bp_text" { text = "spread_philhellenism_desc" } }
+				bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_CAB_SPREAD_PHILHELLENISM_DESC" } }
 				bp_ui_text = {
 					default_format = "#color_yellow"
 					blockoverride "bp_text" { text = "BP_CAB_ABILITY_DIP" }
@@ -2937,8 +2935,7 @@ types BpUiCabinetPage {
 				}
 			}
 			blockoverride "bp_desc_body" {
-				bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_L_DOES" } }
-				bp_ui_text = { blockoverride "bp_text" { text = "encourage_latin_militarism_desc" } }
+				bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_CAB_ENCOURAGE_LATIN_MILITARISM_DESC" } }
 				bp_ui_text = {
 					default_format = "#color_yellow"
 					blockoverride "bp_text" { text = "BP_CAB_ABILITY_MIL" }
@@ -4133,6 +4130,8 @@ types BpUiCabinetPage {
 				}
 			}
 		}
+		# The actions other mods add: tools/gen-cabinet.py writes these types (bp_generated_cabinet_added.gui).
+		bp_ui_cab_added_descs = {}
 		bp_ui_cab_here = {}
 	}
 
@@ -5044,6 +5043,7 @@ types BpUiCabinetPage {
 				tooltip = "[GetCabinetActionTooltip('summon_santa_hermandad')]"
 				blockoverride "bp_small_text" { text = "summon_santa_hermandad" }
 			}
+			bp_ui_cab_added_now = {}
 			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_CABW_LATER" tooltip = "BP_CABW_LATER_TT" } }
 			bp_ui_hint = { blockoverride "bp_text" { text = "BP_CABW_LATER_TT" } }
 			bp_ui_cab_kind = {
@@ -5896,6 +5896,8 @@ types BpUiCabinetPage {
 				tooltip = "[GetCabinetActionTooltip('summon_santa_hermandad')]"
 				blockoverride "bp_small_text" { text = "summon_santa_hermandad" }
 			}
+			bp_ui_cab_added_later = {}
+			bp_ui_cab_added_note = {}
 		}
 	}
 

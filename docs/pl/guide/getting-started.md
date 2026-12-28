@@ -10,7 +10,7 @@ glanceKey: "getting_started"
 
 # Automatyzacja gospodarki: Budowle, Metody produkcji, Rynki, Kontrola
 
-Gospodarka EU5 jest zbyt wielka, by prowadzić ją ręcznie, i zbyt ważna, by oddać ją w ciemno. Mod „Automatyzacja gospodarki” pozwala wybrać, co mu powierzysz: metody produkcji, dochodowe rozbudowy, drogi, rynki, kontrolę, handel, budżet — każde z osobna włączasz lub wyłączasz, z własnymi limitami pieniędzy i okresu zwrotu. Wszystko inne zostaje w twoich rękach, a wyłączony mod oddaje to, co przejął.
+W EU5 wybierasz, co powierzyć modowi. Ustal budżet i czas zwrotu lub wyklucz lokacje i rodzaje budowli. Rozbudowa zależy od głównego przełącznika.
 
 Dla <strong>Europa Universalis V 1.4</strong>. Nie wymaga innych modów.
 
@@ -33,13 +33,13 @@ Dla <strong>Europa Universalis V 1.4</strong>. Nie wymaga innych modów.
 - <strong>Rynki (domyślnie wyłączone):</strong> zakłada nowe rynki, najwyżej jeden rocznie, gdy korzyść uzasadnia koszt (nie przy zaawansowanej rebelii); osobny przełącznik przenosi rynek do jego najlepszego miasteczka. Może też tylko doradzać.
 - Utrzymuje rezerwę i nie rozpoczyna niczego nowego przy ciężkim długu (ponad 12 miesięcy miesięcznej nadwyżki albo przy deficycie).
 - <strong>Pieniądze według celu:</strong> część miesięcznego budżetu jest odkładana na drogi, rynki, miasteczka i kontrolę, więc powstają też większe projekty, nie tylko tanie rozbudowy.
-- <strong>Budowle publiczne:</strong> część miesięcznego budżetu (domyślnie po 5%) jest odkładana na konta edukacji, żywności, zdrowia i wiary, z których powstają budowle bez zysku, np. biblioteki i spichlerze, tam, gdzie ich brakuje.
+- <strong>Budowle publiczne:</strong> część miesięcznego budżetu (domyślnie po 5%) jest odkładana na konta edukacji, żywności, zdrowia i wiary, z których powstają budowle bez zysku, np. biblioteki i spichlerze, tam, gdzie ich brakuje. Możesz planować budowle dla uzupełnień armii regularnej i załóg przyszłych patroli.
 - <strong>Wojna:</strong> w czasie wojny zachowuje więcej złota i nie buduje blisko frontu.
-- <strong>Drogi:</strong> buduje drogę, której Bliskość daje najwięcej podstawy opodatkowania na swoją długość.
+- <strong>Drogi:</strong> Standard / Najlepsze trasy / Pełna siatka.
 - <strong>Więcej zadań:</strong> cła eksportowe według celu, zlecenia handlowe na materiały budowlane, handel twoich rynków (także rynków z ośrodkiem handlowym w innych krajach), zamykanie, ponowne otwieranie i subwencjonowanie budowli, utrzymanie, stawki opodatkowania, mennictwo i koszt dworu, zaciąganie i spłata pożyczek oraz niszczenie poziomów, które już się nie mieszczą. Każde, gdy jest włączone, przejmuje odpowiednią część automatyzacji gry.
 - <strong>Przygotowanie do wojny:</strong> gdy włączone, budowle wytwarzające towary, których używają twoje jednostki i których brakuje na rynku, są wyżej w kolejności już przed wojną, a gdy utrzymanie prowadzi mod, utrzymanie wojska ma ustawiony przez ciebie poziom wojenny. W dniu wybuchu wojny obowiązuje on od razu.
 - <strong>Gabinet (domyślnie wyłączony):</strong> rozdziela do 20 z 81 działań gabinetu w twojej kolejności, wybiera najlepszego członka i może obsadzać puste miejsca. O każdym miejscu decydujesz osobno.
-- <strong>Obecność morska (domyślnie wyłączona):</strong> pokazuje, które morza potrzebują więcej okrętów. Tylko powierzone floty, zależnie od opcji: wysyła je na patrole, mianuje admirałów, ulepsza okręty i buduje nowe w granicach twoich limitów złota i marynarzy. <strong>Do patroli i budowy okrętów panel „Cele” lub rekrutacji otwiera się sam na kilka sekund.</strong> Jeśli to przeszkadza, nie włączaj ich.
+- <strong>Obecność morska (domyślnie wyłączona)</strong> „Patrol floty” wysyła powierzone floty na morze. Tryb „Bezpośrednio” co miesiąc korzysta z naprawionych okrętów w twoich portach. Admirałów, ulepszenia i budowę okrętów można ustawić osobno. <strong>Patrole floty i budowa okrętów mogą na chwilę otworzyć okna celów lub rekrutacji.</strong>
 
 <ZoomShot src="/screenshots/overview_polish.jpg" alt="Strona przeglądu" caption="Strona przeglądu" />
 
@@ -50,14 +50,14 @@ Okno ustawień ma dziewięć stron (oraz „Dwór”, gdy w grze jest osobny mod
 - <strong>Przegląd:</strong> szablon, kto teraz wykonuje każde zadanie, wyniki miesiąca i ostatnich 12 miesięcy oraz własne sloty (zapis ustawień, ponowne wczytanie lub eksport do innego zapisu gry).
 - <strong>Budowle:</strong> nowe budowle, ulepszenia, kontrola, kanały i nabrzeża, klasztory, budowle publiczne, metody produkcji, zamykanie, subwencje i niszczenie. Warunki budowy (miesiące zwrotu, rozpoczęcia na rynek i miesiąc, miesiące na awans, częstotliwość oceny) i kolejność kandydatów. Ustawienia według typu i budowli oraz ostatni kandydaci z wynikami.
 - <strong>Surowce:</strong> co rozbudowywać, budowle wzmacniające pozyskiwanie, ustawienia według surowca.
-- <strong>Urbanizacja:</strong> awans na miasteczko i miasto i jego warunki, drogi, nadawanie i zalecanie praw miejskich.
-- <strong>Finanse:</strong> złoto do zachowania, udział na budowę, udziały na podstawy, edukację, żywność, zdrowie i wiarę, budowa przy deficycie lub długach. Stawki opodatkowania, mennictwo, koszt dworu, utrzymanie, pożyczki i ich spłata, przygotowanie do wojny.
+- <strong>Urbanizacja:</strong> awans na miasteczko i miasto i jego warunki, drogi, nadawanie i zalecanie praw miejskich. Tylko przemysł jest początkowo automatyczny.
+- <strong>Finanse:</strong> złoto do zachowania, udział na budowę, udziały na drogi, rynki, urbanizację, kontrolę, edukację, żywność, zdrowie i wiarę, budowa przy deficycie lub długach. Stawki opodatkowania, mennictwo, koszt dworu, utrzymanie, pożyczki i ich spłata, przygotowanie do wojny.
 - <strong>Handel:</strong> nowe rynki i przenoszenie, handel na rynkach, zlecenia handlowe, cła eksportowe. Ustawienia według towaru i rynku.
 - <strong>Gabinet:</strong> kto decyduje o każdym miejscu i kolejność zadań.
-- <strong>Obecność morska:</strong> powierzone floty, najważniejsze morza, cel, klasy okrętów oraz limity marynarzy i utrzymania.
+- <strong>Obecność morska:</strong> powierzone floty, tylko morza z zyskiem lub wszystkie w zasięgu, najważniejsze morza, cel, klasy okrętów oraz limity marynarzy i utrzymania.
 - <strong>Lokacje:</strong> lokacja rozwijana najpierw, inne lokacje do rozwoju (wybrane na mapie lub według twoich warunków, z trybem mapy) i lokacje pomijane przez mod.
 
-Domyślnie wyłączone są też: budowle wzmacniające pozyskiwanie surowców, mosty, budowle publiczne według typu, prawa rynkowe, równowaga materiałów i zapasów.
+Domyślnie wyłączone są też: budowle wzmacniające pozyskiwanie surowców, mosty, budowle publiczne według typu, inwestycje w siłę żywą, równowaga materiałów i zapasów.
 
 ## Kiedy robi niewiele
 

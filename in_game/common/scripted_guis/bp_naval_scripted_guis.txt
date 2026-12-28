@@ -44,7 +44,11 @@ bp_nv_send_up = {
 # effect, and no other upgrade goes out meanwhile.
 bp_nv_pressed_up = {
 	effect = {
-		if = { limit = { exists = var:bp_nv_refit_ship } set_variable = { name = bp_nv_upgrade_sent value = var:bp_nv_refit_ship days = 40 } }
+		if = {
+			limit = { exists = var:bp_nv_refit_ship }
+			set_variable = { name = bp_nv_upgrade_sent value = var:bp_nv_refit_ship days = 40 }
+			if = { limit = { exists = var:bp_nv_price } set_variable = { name = bp_nv_sent_price value = var:bp_nv_price days = 40 } }
+		}
 	}
 }
 bp_nv_ack_up = {
@@ -54,6 +58,7 @@ bp_nv_ack_up = {
 			if = {
 				limit = { exists = var:bp_nv_refit_ship var:bp_nv_refit_ship = { subunit_strength < 0.99 } }
 				set_variable = { name = bp_nv_recovering value = var:bp_nv_refit_ship }
+				bp_nv_refit_paid = yes
 				bp_drop_setting = { V = bp_nv_upgrade_sent }
 			}
 			if = { limit = { exists = var:bp_debug } debug_log = "BP|nv_refit_result|[GetDateString]|confirmed=[THIS.Var('bp_nv_recovering').IsSet]|cost=[THIS.Var('bp_nv_price').GetValue]" }

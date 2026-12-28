@@ -76,13 +76,13 @@ widget = {
 	# switch goes first as long as the empty screen it needs is there.
 	widget = {
 		size = { 0 0 }
-		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nv_patrol').IsSet, Not(Or(IsGamePaused, IsGamePausedByGame)))]"
+		visible = "[And3(GetVariableSystem.Exists('bp_live'), And(GetPlayer.MakeScope.Var('bp_nv_patrol').IsSet, Not(GetPlayer.MakeScope.Var('bp_nv_direct').IsSet)), Not(Or(IsGamePaused, IsGamePausedByGame)))]"
 		state = { name = _show duration = 0.5 on_finish = "[GetVariableSystem.Set('bp_nvp_owed_now', Select_CString(And3(Not(Or(Or(Or(Or(Or(Or(IsShowingDialog, IsGamePausedByGame), IsPauseMenuShown), GetVariableSystem.Exists('bp_ui_win')), IsLateralViewOpened('military_objectives')), IsLateralViewOpened('military_objective')), IsLateralViewOpened('recruit_in_location'))), Or3(Not(GetPlayer.MakeScope.Var('bp_nvi_asked').IsSet), LeftView.IsShown, RightView.IsShown), GetScriptedGui('bp_nvp_owed').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), 'yes', 'no'))]" next = bp_nvp_owed_beat }
 		state = { name = bp_nvp_owed_beat duration = 0.5 on_finish = "[GetVariableSystem.Set('bp_nvp_owed_now', Select_CString(And3(Not(Or(Or(Or(Or(Or(Or(IsShowingDialog, IsGamePausedByGame), IsPauseMenuShown), GetVariableSystem.Exists('bp_ui_win')), IsLateralViewOpened('military_objectives')), IsLateralViewOpened('military_objective')), IsLateralViewOpened('recruit_in_location'))), Or3(Not(GetPlayer.MakeScope.Var('bp_nvi_asked').IsSet), LeftView.IsShown, RightView.IsShown), GetScriptedGui('bp_nvp_owed').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), 'yes', 'no'))]" next = bp_nvp_owed_beat }
 	}
 	widget = {
 		size = { 0 0 }
-		visible = "[And(GetVariableSystem.HasValue('bp_nvp_owed_now', 'yes'), And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nv_patrol').IsSet, Not(Or(IsGamePaused, IsGamePausedByGame))))]"
+		visible = "[And(GetVariableSystem.HasValue('bp_nvp_owed_now', 'yes'), And3(GetVariableSystem.Exists('bp_live'), And(GetPlayer.MakeScope.Var('bp_nv_patrol').IsSet, Not(GetPlayer.MakeScope.Var('bp_nv_direct').IsSet)), Not(Or(IsGamePaused, IsGamePausedByGame))))]"
 		# As the recount above, not in the first picture: a reading that has just ended gets its say first.
 		state = { name = _show duration = 0.08 on_finish = "[GetVariableSystem.Set('bp_nvp_owed_now', 'no')]" on_finish = "[GetScriptedGui('bp_nvp_owed').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
 	}

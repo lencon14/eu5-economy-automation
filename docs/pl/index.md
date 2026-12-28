@@ -5,7 +5,7 @@ titleTemplate: "Budowle, Metody produkcji, Rynki, Kontrola"
 hero:
   name: "Automatyzacja gospodarki"
   text: "Budowle, Metody produkcji, Rynki, Kontrola"
-  tagline: "Gospodarka EU5 jest zbyt wielka, by prowadzić ją ręcznie, i zbyt ważna, by oddać ją w ciemno. Mod „Automatyzacja gospodarki” pozwala wybrać, co mu powierzysz: metody produkcji, dochodowe rozbudowy, drogi, rynki, kontrolę, handel, budżet — każde z osobna włączasz lub wyłączasz, z własnymi limitami pieniędzy i okresu zwrotu. Wszystko inne zostaje w twoich rękach, a wyłączony mod oddaje to, co przejął."
+  tagline: "W EU5 wybierasz, co powierzyć modowi. Ustal budżet i czas zwrotu lub wyklucz lokacje i rodzaje budowli. Rozbudowa zależy od głównego przełącznika."
   image:
     src: /thumbnail.png
     alt: "Automatyzacja gospodarki"
@@ -36,7 +36,7 @@ features:
     details: "Do 20 uporządkowanych działań dla delegowanych miejsc i obsadzanie wakatów."
     link: "/pl/guide/cabinet"
   - title: "Obecność morska (domyślnie wył.)"
-    details: "Planowanie obecności morskiej, patrole, admirałowie, ulepszenia i budowa okrętów."
+    details: "Planowanie obecności morskiej, patrol floty lub tryb bezpośredni, admirałowie, ulepszenia i budowa okrętów."
     link: "/pl/guide/navy"
 ---
 
@@ -53,7 +53,7 @@ features:
     spec-lang="polish"
     heading="Przeglądarka okna ustawień"
     subtitle="Kliknij dowolną kartę, aby obejrzeć interfejs w grze — kliknij obraz, aby powiększyć na pełny ekran."
-    :tabs='[{"id": "overview", "label": "Przegląd", "caption": "Strona przeglądu", "file": "overview_polish.jpg"}, {"id": "buildings", "label": "Budowle", "caption": "Strona budowli", "file": "buildings_polish.jpg"}, {"id": "trade", "label": "Handel", "caption": "Strona handlu", "file": "trade_polish.jpg"}, {"id": "navy", "label": "Obecność morska", "caption": "Strona obecności morskiej", "file": "navy_polish.jpg"}]'
+    :tabs='[{"id": "overview", "label": "Przegląd", "caption": "Przegląd", "file": "overview_polish.jpg"}, {"id": "buildings", "label": "Budowle", "caption": "Budowle", "file": "buildings_polish.jpg"}, {"id": "rgo", "label": "Surowce", "caption": "Surowce", "file": "rgo_polish.jpg"}, {"id": "urban", "label": "Urbanizacja", "caption": "Urbanizacja", "file": "urban_polish.jpg"}, {"id": "balance", "label": "Finanse", "caption": "Finanse", "file": "balance_polish.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handel", "file": "trade_polish.jpg"}, {"id": "cabinet", "label": "Gabinet", "caption": "Gabinet", "file": "cabinet_polish.jpg"}, {"id": "navy", "label": "Obecność morska", "caption": "Obecność morska", "file": "navy_polish.jpg"}, {"id": "places", "label": "Lokacje", "caption": "Lokacje", "file": "places_polish.jpg"}]'
   />
 </div>
 

@@ -11,14 +11,20 @@
  BP_UI_OV_HEAVY_WHEN: "$BP_UI_OV_L_RESTART$ quando houver superávit e a dívida não passar de [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] meses do superávit."
  BP_UI_OV_LIGHT: "Com dívida: o valor dela fica no Tesouro, e só começam edificações lucrativas que se pagam em [GetPlayer.MakeScope.Var('bp_horizon').GetValue|0] meses."
  BP_UI_OV_LIGHT_WHEN: "$BP_UI_OV_L_AGAIN$ quando a dívida for paga. Com déficit, ou com dívida acima de [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] meses do superávit, nenhuma obra nova é iniciada."
+ BP_UI_OV_SHORT: "Houve déficit no mês passado. Com o maior déficit prolongado deste período, em cerca de [GetPlayer.MakeScope.Var('bp_short_left').GetValue|0] meses só restaria no Tesouro o mínimo a manter."
+ BP_UI_OV_SHORT_PAUSE: "Não houve déficit no mês passado. Com o maior déficit prolongado deste período, em cerca de [GetPlayer.MakeScope.Var('bp_short_left').GetValue|0] meses só restaria no Tesouro o mínimo a manter."
+ BP_UI_OV_SHORT_LOW: "Mais um grande déficit deixaria o Tesouro perto do mínimo a manter, ou abaixo dele."
+ BP_UI_OV_SHORT_BUILD: "Só começam obras com retorno a tempo. Investimentos de longo prazo, melhorias de edifícios, construção e melhoria de navios aguardam."
+ BP_UI_OV_SHORT_NONE: "Nenhuma obra nova para lucro é iniciada."
+ BP_UI_OV_SHORT_UPKEEP: "$BP_UI_FIN_OTHER$: nos valores de economia do jogo."
  BP_UI_OV_NUMBERS: "Dívida na última avaliação: [GetPlayer.MakeScope.Var('bp_debt_total').GetValue|0] Ducados. Saldo do mês anterior: [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_balance')|0] Ducados ([GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] meses do superávit: [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_debt_limit')|0])."
  BP_UI_OV_NUMBERS_TT: "O dinheiro tomado no exterior e dos estamentos. Enquanto o mod cuida do crédito (“$BP_UI_CREDIT$”), os Títulos do Governo que vendeu não contam aqui: o valor deles é guardado à parte no Tesouro."
  BP_UI_OV_LAST_REVIEW: "Este é o estado na última avaliação. A próxima verifica de novo."
  BP_UI_OV_LINK_DEBT: "$BP_DEBT$: $BP_RESP_OFF$ ($BP_UI_PG_BALANCE$)"
 
  # Templates and slots
- BP_UI_OV_TPL_HINT: "O quanto ser cauteloso com o dinheiro. Um modelo preenche nove valores; cada um pode ser alterado depois."
- BP_UI_OV_TPL_CUSTOM_TT: "Um dos nove valores do modelo foi alterado na página “$BP_UI_PG_BALANCE$” ou “$BP_UI_PG_BUILDINGS$”. Escolha um modelo para voltar aos valores dele."
+ BP_UI_OV_TPL_HINT: "O quanto ser cauteloso com o dinheiro. Um modelo preenche doze valores; cada um pode ser alterado depois."
+ BP_UI_OV_TPL_CUSTOM_TT: "Um dos doze valores do modelo foi alterado na página “$BP_UI_PG_BALANCE$” ou “$BP_UI_PG_BUILDINGS$”. Escolha um modelo para voltar aos valores dele."
  BP_UI_OV_CUSTOM: "Personalizado"
 
  # The state of every feature

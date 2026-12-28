@@ -137,7 +137,7 @@ bp_fin_month = {
 	# tight (GN-46: cultural 0.25, diplomatic 0): bp_fin_cultural_v / _tight (defaults 0 / 0), bp_fin_diplomatic_v /
 	# _tight (0 / 0; #45 T197-T198: the game's own finances held cultural and diplomatic at 0 in Ottoman 1500, and the
 	# MOD's 0.5 diplomatic cost 1,055 a month), bp_fin_upkeep_v (1). Tight: at war is not tight here (the game's saving
-	# state is debt), so: in debt (bp_in_debt) or the treasury below the MOD's reserve. Food, colonial and
+	# state is debt), so: in debt (bp_in_debt), the treasury below the MOD's reserve, or falling (#391, bp_short_update). Food, colonial and
 	# exploration (the GUI finds them by their place in the list, T190): the game's normal 1.0, and while tight its
 	# saving 0.5 for colonial and exploration (GN-46; food has no saving value): bp_fin_food_v, bp_fin_colonial_v /
 	# _tight, bp_fin_exploration_v / _tight.
@@ -158,6 +158,7 @@ bp_fin_month = {
 				OR = {
 					exists = var:bp_in_debt
 					bp_gold_below_core_reserve = yes
+					exists = var:bp_short_loss
 				}
 			}
 			set_variable = { name = bp_fin_cultural value = var:bp_fin_cultural_tight }
@@ -261,8 +262,8 @@ bp_fin_month = {
 # Root: the player country. Estate taxes (#93: all seven taxed estates; the crown has no tax per pop) (only estates whose max tax is above 0: the rate cannot move otherwise;
 # has_estate is a character trigger, T68b), as the game's own rule (GN-39, GN-40) moves each estate's
 # satisfaction to a target: the MOD's target is bp_fin_tax_target (default 0.5, the game's normal), and
-# bp_fin_tax_tight (default 0.4, the game's saving) while the treasury is below the MOD's reserve (#101: at war only
-# with the test switch bp_fin_tax_war_on), and
+# bp_fin_tax_tight (default 0.4, the game's saving) while the treasury is below the MOD's reserve or keeps falling with less
+# than bp_short_tax_months left (#391) (#101: at war only with the test switch bp_fin_tax_war_on), and
 # bp_fin_tax_debt (default 0, the game's heavy debt) while in debt.
 # The game sets the rate whose settling point is the target. The estate's target_satisfaction (estate scope)
 # is that settling point at the current rate (T69: estate_satisfaction(<type>) as a value fails), so the MOD
@@ -270,11 +271,11 @@ bp_fin_month = {
 # bp_fin_tax_step, #100), within 0 and the full max tax (rates as shares of the max; see bp_fin_tax_step). A rate
 # that does not move hides its slider.
 # bp_fin_tax_seat. Scope: estate. local_var:bp_tx_seat 1: a seat of the cabinet lifts it over the line of the levies (bp_rule_levy_line), so
-# its tax does not go up before it is there and take back what the seat adds (#326). Not while the target is below the line.
+# its tax does not rise while the levies still depend on the seat (#326). Not while the target is below the line.
 bp_fin_tax_seat = {
 	set_local_variable = { name = bp_tx_seat value = 0 }
 	if = {
-		limit = { satisfaction < bp_rule_levy_line local_var:bp_tx_t >= bp_rule_levy_line }
+		limit = { local_var:bp_tx_t >= bp_rule_levy_line }
 		save_scope_as = bp_tx_estate
 		owner = {
 			if = {
@@ -283,6 +284,13 @@ bp_fin_tax_seat = {
 						has_cabinet_action = yes
 						OR = { cabinet_action = cabinet_action:appease_estate cabinet_action = cabinet_action:tyranny_of_the_capital_action }
 						interaction_target:target ?= { this = scope:bp_tx_estate }
+						save_temporary_scope_as = bp_tx_cab
+						scope:bp_tx_estate = {
+							OR = {
+								satisfaction < bp_rule_levy_line
+								target_satisfaction < { value = "scope:bp_tx_cab.effective_skill" add = 1 multiply = small_permanent_target_satisfaction add = bp_rule_levy_line }
+							}
+						}
 					}
 				}
 				set_local_variable = { name = bp_tx_seat value = 1 }
@@ -302,6 +310,7 @@ bp_fin_taxes = {
 			OR = {
 				AND = { exists = var:bp_fin_tax_war_on at_war = yes }
 				bp_gold_below_core_reserve = yes
+				AND = { exists = var:bp_short_loss exists = var:bp_short_left exists = var:bp_short_tax_months var:bp_short_left < var:bp_short_tax_months }
 			}
 		}
 		set_local_variable = { name = bp_tx_t value = var:bp_fin_tax_tight }
@@ -627,6 +636,7 @@ bp_fin_tax_step = {
 					OR = { local_var:bp_tx_seat = 1 local_var:bp_tx_s <= { value = local_var:bp_tx_d add = 0.005 } }
 				}
 				AND = {
+					local_var:bp_tx_seat = 0
 					local_var:bp_tx_r < { value = local_var:bp_tx_l subtract = 0.02 }
 					local_var:bp_tx_s >= { value = local_var:bp_tx_d subtract = 0.01 }
 				}
@@ -867,6 +877,7 @@ bp_fin_court_forget = {
 # what the court gives (2.0 a month, GN-139). In debt (the cycle's bp_in_debt) the stretch ends at the line already.
 # #133 T298. Optional proportional control: estimate the change without the court, smoothing the last two
 # observations. Use no drift until there is a full month to measure. The band remains the default.
+# #391: while the treasury keeps falling the goal is 5 lower, never below 50, where the penalties start (GN-143).
 bp_fin_court = {
 	if = {
 		limit = { exists = var:bp_fin_court_smooth }
@@ -881,10 +892,15 @@ bp_fin_court = {
 			else = { set_variable = { name = bp_ct_d value = local_var:bp_ct_n } }
 			set_local_variable = { name = bp_ct_drift value = var:bp_ct_d }
 		}
+		set_local_variable = { name = bp_ct_goal value = var:bp_fin_court_goal }
+		if = {
+			limit = { exists = var:bp_short_loss local_var:bp_ct_goal > 50 }
+			set_local_variable = { name = bp_ct_goal value = { value = var:bp_fin_court_goal subtract = 5 min = 50 } }
+		}
 		set_local_variable = {
 			name = bp_ct_v
 			value = {
-				value = var:bp_fin_court_goal
+				value = local_var:bp_ct_goal
 				subtract = government_power
 				multiply = var:bp_fin_court_pace
 				subtract = local_var:bp_ct_drift

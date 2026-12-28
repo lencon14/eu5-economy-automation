@@ -26,7 +26,7 @@ Wartości takie jak utrzymanie wydajności handlowej, inflacja z mennictwa, wsp�
 | Pętla | Częstotliwość | Co ocenia | Główny warunek |
 | --- | --- | --- | --- |
 | **Pełny przegląd miesięczny** | 1. dnia każdego miesiąca | Wszystkie włączone kroki (MP, budowle, pozyskiwanie surowców, kontrola, rynki, drogi, ulepszenia, urbanizacja, kanały/nabrzeża, budowle publiczne, cła, zlecenia handlowe, handel na rynkach, zamykanie/subwencje/niszczenie, finanse, kredyty, prawa miejskie, gabinet, flota) | Główny przełącznik `Buduj i ulepszaj automatycznie` jest **WŁ.** |
-| **Ocena budów (dodatkowa)** | Codziennie (`bp_api_cadence_mode = 1`, domyślnie) / Po ukończeniu (`2`) / Co miesiąc (`0`) | Tylko zwykłe dochodowe budowle (nigdy pozyskiwanie surowców ani projekty długoterminowe) | **Tylko dni 1–20**; `Skarbiec > rezerwa + typowy_koszt` ORAZ `pozostały_budżet_miesiąca ≥ typowy_koszt`. Działa od następnego miesiąca |
+| **Przegląd budowy (dodatkowy)** | Codziennie (`bp_api_cadence_mode = 1`, dom.) / Po zakończeniu prac (`2`) / Tylko miesięcznie (`0`) | Tylko zwykłe zyskowne budowle (nigdy surowce/długoterminowe) | **Dni 2–20 (po 1.)**; `skarbiec ≥ rezerwa + typ._koszt` I `reszta_budżetu ≥ typ._koszt`. Również po anulowaniu. Od następnego miesiąca |
 | **Metody produkcji** | Co tydzień (co 7 dni) + od razu po włączeniu | Działające własne budowle, gniazdo po gnieździe | Działa także w czasie długu i wojny |
 | **Utrzymanie na starcie wojny** | Natychmiast (dzień wybuchu / dołączenia do wojny) | Utrzymanie wojska skacze na ustawiony poziom **Wojna** | Podatki, mennictwo i koszt dworu nadal aktualizują się co miesiąc |
 
@@ -45,6 +45,7 @@ Każdy przegląd miesięczny (oraz natychmiast po przełączeniu opcji) wyłącz
 | `Cła eksportowe` | `Cła` |
 | `Gabinet` (`Praca gabinetu` / `Obsadzanie wolnych miejsc`) | `Gabinet` (oraz `Członkowie gabinetu` przy obsadzaniu miejsc) |
 | `Budowa okrętów` (w `Obecność morska`) | `Budowa floty` |
+| `Admirałowie` (Obecność morska) | `Zastępowanie admirałów` i auto-szkolenie (wszystkie floty) |
 
 ### Tryb `Co budować = Oznaczone`
 
@@ -183,51 +184,51 @@ Rank = (Wartość / Cena)
   - Konkuruje o ten sam **budżet miesięczny, pracowników i limity rozpoczęć** co budowle. Koszt jest szacowany na podstawie żywych definicji (`GOODS_RGO_BASE_COST`, `GOODS_RGO_PRICE_SCALE`) z marginesem bezpieczeństwa.
 - **Wzmacnianie pozyskiwania** (domyślnie WYŁ.): osobne inwestycje (np. tartaki) oceniane niezależnie od `Rozbudowa pozyskiwania surowców` według rzeczywistej produkcji pozyskiwania, pełnej obsady, utrzymania, podaży i czasu budowy.
 
-### Drogi (domyślnie WŁ., maks. 1/miesiąc)
+### Drogi (domyślnie WŁ.)
 
-Żadna droga nie rusza, dopóki droga rozpoczęta przez mod jest jeszcze w budowie.
+Trzy tryby (`bp_api_road_mode`) oraz opcjonalna wymiana starszych dróg (`bp_api_road_upgrade`, domyślnie WŁ.):
 
-- **Kwalifikacja**: `dostęp_do_rynku < 75%`, zysk własnych budowli `≥ 0.5` oraz sąsiednia lądowa lokacja (nigdy przez cieśninę) o wyższym dostępie do rynku.
-- **Koszt bliskości krawędzi (`bp_road_edge_cost`)**:
-
-| Ukształtowanie krawędzi | Współczynnik prędkości | Koszt bliskości drogi (`16 / prędkość`) |
-| --- | --- | --- |
-| Równina (lub płaskowyż → płaskowyż) | `1.000` | `16.00` |
-| Płaskowyż → inny teren | `0.875` | `≈ 18.29` |
-| Wzgórza / mokradła | `0.750` | `≈ 21.33` |
-| Góry | `0.500` | `32.00` |
-
-- **Zysk i kolejność**: `zysk_bliskości = wyższa_bliskość - koszt_krawędzi - niższa_bliskość` (musi wynosić **`≥ 1`**). Kolejność według `zysk_bliskości × niższa_podstawa_opodatkowania / odległość`.
-- **Zwrot i materiały**: oczekiwany koszt musi się zwrócić w `Inwestycje w Kontrolę: zwrot (lata)` (z długoterminowym wydłużeniem). Czeka przy pustych zapasach drewna, ociosanych kamieni lub piasku (`bp_api_road_goods_months = 0`). Gdy brakuje stali, zamiast torów kolejowych buduje drogę o jeden rodzaj niższą.
-- **Finansowanie**: z konta dróg w podstawach (gdy udział podstaw = `0`, wymaga `≥ 100 dukatów` ponad `złoto_do_zachowania`).
+- **Standard (`1`, domyślnie)**: jedna droga naraz; gdy droga moda się buduje, kolejna jest wybierana i odkładana.
+  - Warunki: `market_access < 75%`, zysk własny `≥ 0.5`, sąsiad lądowy (bez cieśniny) z wyższym dostępem.
+  - Czyta teren, typ drogi i prędkości propagacji wprost z aktywnych zasad gry (`bp_road_edge_cost`).
+  - Zysk i kolejność: przyrost bliskości **`≥ 1`**, sortowane po `gain × lower_tax_base / distance`.
+  - Zwrot i materiały: w ramach `Zwrot kontroli (lata)` (z przedłużeniem). Czeka gdy brakuje drewna/kamienia/piasku (`bp_api_road_goods_months = 0`). Bez stali obniża kolej.
+  - Finansowanie: konto **Drogi** (przy `0`: `≥ 100` dukatów ponad rezerwę).
+- **Najlepsze trasy (`2`)**: wszystkie drogi na najlepszych trasach Bliskości i Dostępu do rynku, bez badania zwrotu.
+- **Pełna siatka (`3`)**: najpierw Najlepsze trasy, potem wszystkie pozostałe pary sąsiadów, bez badania zwrotu.
+- **Limit miesięczny** (`bp_api_road_max`): dla Najlepszych tras / Pełnej siatki (dom. **`5`**, zakres **`1–50`**).
 
 ### Ulepszenia (domyślnie WŁ., maks. 1/miesiąc)
 
 Najpierw najwyższy poziom; **bez oceny zysku**. Rusza tylko, gdy cena mieści się ponad `złotem_do_zachowania`, w udziale budżetu budowlanego i pozostałym budżecie miesiąca, a materiałów następnego typu nie brakuje. **Budowle obronne** (od Palisady do Zamku i dalej) ulepszane są **tylko przy włączonym `Przygotowanie do wojny`**.
 
-### Urbanizacja — Miasteczko / Miasto / Megalopolis (domyślnie WŁ., 1 naraz)
+### Urbanizacja — Miasteczko / Miasto / Megalopolis (dom. WŁ.)
 
-| Stopień | Próg populacji | Uwagi |
+Start maks. **1 lokacja / mies.**; równocześnie **`1 + floor(lokacje / 100)`** (maks. **`4`**, **`1`/prowincję**). Zatrzymana budowa (**6 mies.** lub **2×** czasu) nie zajmuje limitu. Kolejna lokacja wstrzymuje nowe budowle do **`24 mies.`**.
+
+| Krok | Populacja | Uwagi |
 | --- | --- | --- |
-| Osada → **Miasteczko** | **`10 000`** *(`5 000–50 000`; zwolnione dla `Rozwijaj najpierw`)* | Blokowane, gdy **jakiekolwiek** własne miasteczko ma `< 30 000` ludzi LUB w prowincji liczba miasteczek+miast `≥ ceil(lokacje_prowincji / 5)` (podwojone przy śr. pop. prowincji `≥ 40 tys.`; `0` przy śr. `< 10 tys.`) |
-| Miasteczko → **Miasto** | **`30 000`** *(czytane dynamicznie, jeśli inny mod obniży próg)* | — |
-| Miasto → **Megalopolis** | **`400 000`** | Tylko stolica jako miasto w ośrodku handlowym |
+| Wieś → **Miasteczko** | **`5,000`** *(`5,000–50,000`; `Rozwijaj najpierw` zwolnione)* | Miasteczka+Miasta `< ceil(lokacje / 5)` (podwójnie przy śr. `≥ 40k`; `0` poniżej `10k`) |
+| Miasteczko → **Miasto** | **`30,000`** *(dynamicznie jeśli inny mod obniży)* | Wg dostępu do rynku (`< 65%` później) |
+| Miasto → **Megalopolis** | **`400,000`** | Tylko stolica jako Miasto w centrum rynku; czeka gdy żadne Miasteczko nie może awansować lub **1 rok** |
 
-- **Twarde wykluczenia**: złoto, srebro, żelazo, drewno, wełna, przyprawy, rtęć; góry; kontrola poniżej progu (domyślnie `40%`); spożywcze pozyskiwanie surowców nad rzeką; (poza `Rozwijaj najpierw`) osady z baliwem lub rentowną budowlą tylko dla wsi. Nigdy nie urbanizuje, gdy żywność rynku wpadłaby w deficyt.
-- **Próg gotówki** (`wolny_skarbiec + konto_urbanizacji`):
+- **Kolejność Miasteczek**: wolne poziomy budowli minus tracone dukaty/mies. (`1` dukat = `1` poziom, waga surowców `1`) + rzeka (`0.5`) + Naturalny port (`1`); prowincje z deficytem żywności później. Domyślnie: `min_control = 0%`, `Blisko limitu` (`≥ 60%`) = `Jak inne`, `Chroń brakujące surowce` = WŁ.
+- **Wykluczenia** *(`Rozwijaj najpierw` zwolnione)*: `złoto, srebro, konie, żelazo`; wójt; `< 1` poziom miejsca; strata netto; brakujący surowiec (zapas `< 12m`).
+- **Żywność i materiały**: średnia **12 mies.** pokrywa stratę, zapas **`24 mies.`** Rynki ze szkłem, kamieniem i drewnem najpierw (po 1 przy braku).
+- **Osobne konta Miasteczko i Miasto** (`wolny_skarbiec + konto`):
 
-| Docelowa ranga | Nie płacono w ostatnich 10 latach | Płacono w ostatnich 10 latach |
+| Ranga | Próg oszczędności | Łączny próg gotówki |
 | --- | --- | --- |
-| Miasteczko | `max(1200, 2 × ostatni_koszt)` | `1.5 × ostatni_koszt` |
-| Miasto | `max(4400, 2 × ostatni_koszt)` | `1.5 × ostatni_koszt` |
-| Megalopolis | `max(16 000, 2 × ostatni_koszt)` | `1.5 × ostatni_koszt` |
+| Miasteczko | `max(700, 1.1 × last_cost)` *(mniej jeśli gra pozwala)* | `max(1,200, 1.1 × last_cost)` |
+| Miasto | `max(2,500, 1.1 × last_cost)` | `max(4,400, 1.1 × last_cost)` |
+| Megalopolis | `max(8,800, 1.1 × last_cost)` | `max(16,000, 1.1 × last_cost)` |
 
 ### Kanały, nabrzeża i mosty (kanały/nabrzeża WŁ., mosty WYŁ.; 1/miesiąc)
 
 - **Kanał ze śluzą wodną**: miasto o `rozwoju ≥ 20` nad rzeką, jeziorem lub morzem.
 - **Nabrzeże**: nadmorskie miasteczko (ranking według odległości do stolicy, dostępu do rynku i jakości portu).
-- **Wymagania**: `kontrola_lokalna ≥ 30%` i cena `≤` udział budżetu budowlanego.
-- **Mosty** (domyślnie WYŁ.): po włączeniu powstają w lokacjach nad rzeką z drogą.
+- **Mosty** (dom. WYŁ.): na rzekach z drogą po włączeniu.
+- **Priorytet i kadra**: pierwszeństwo gdy pracownicy i krótsze trasy pokryją koszt oraz utrzymanie. Bez perspektyw na załogę najpierw idzie obsadzony projekt.
 
 ### Konta budowli publicznych i ręczne budowle publiczne
 
@@ -244,7 +245,7 @@ Dokładne wzory oceny lokacji (`bp_np_stage_order`):
 - Budowle opłacane z kont **nie** liczą się do limitu `Budowle publiczne: Na miesiąc` (domyślnie `1`, zakres `0–10`) i działają nawet przy `Na miesiąc = 0`.
 - Ustawienie typu na `Pominięte` blokuje zarówno budowle ręczne, jak i finansowane z kont.
 - **Klasztory** (prawosławne / miafizyckie): opłacane wpływem religijnym przy zachowaniu `≥ wpływ_do_zachowania`, 1 naraz, wliczają się do `Na miesiąc`.
-
+- **Buduj pod siłę ludzką** (`bp_rf_army`, dom. WYŁ.): tryb auto liczy z bazy podatkowej i kosztów nawet przy `0` wojsk regularnych. **Mnożnik** (`bp_rf_factor`, `0–3×`, dom. `1×`; `0×` = obecna armia). Jawna **liczba wojsk** (`bp_rf_target`, `0–5,000,000`) zastępuje auto. Rozważane po **2 mies.** niedoboru; rekrutacja pozostaje ręczna.
 ---
 
 ## 5. Skarbiec, budżet miesięczny, konta celowe, długi i wojna {#finances}
@@ -271,14 +272,19 @@ Niewykorzystany budżet miesięczny przechodzi na kolejny miesiąc maksymalnie d
 
 ### Konta celowe
 
-| Konto | Domyślny udział | Limit celu | Warunek wstrzymania |
-| --- | --- | --- | --- |
-| **Podstawy** (drogi, rynki, urbanizacja, kontrola) | `20%` (`0–50%`) | `1.05 ×` następny cel | Połowa przy nadwyżce `< 5%` przychodu; `0` (zamrożone) przy deficycie, bankructwie, ciężkim długu lub wojnie poniżej rezerwy |
-| **Edukacja / Żywność / Zdrowie / Wiara** | po `5%` (`0–30%`) | `1.05 ×` następny cel | Zmniejszane przy napiętym budżecie; `0` w kryzysie |
-| **Dwór** *(tylko z modem Automatyzacja dworu)* | `15%` (`0–30%`) | `1.05 × cau_api_court_want + 1` | Odkłada tylko, gdy tamten mod prosi o środki |
+Każdy cel odkłada na własne konto bez pożyczek między kontami. Niewykorzystane udziały zostają w zwykłym budżecie. Środki wracają do skarbca po wyłączeniu lub po **`24 mies.`** bez celu. Pauza przy deficycie, spadku skarbca, bankructwie, dużym długu lub wojnie poniżej rezerwy (połowa przy nadwyżce `< 5%`).
 
-- **Łączny limit (`bp_api_frame_cap`)**: domyślnie **`60%`** (zakres `30–90%`). Jeśli suma włączonych udziałów przekracza limit, każde konto jest skalowane proporcjonalnie przez `limit / suma`.
-- **Kolejność wpłat z podstaw**: najpierw konta osiągalne w **12 miesięcy** (najbliższe celu najpierw; każdy miesiąc oczekiwania zmniejsza pozostałą lukę o **15%**), potem cele do **36 miesięcy**. Nadwyżka wraca do zwykłych dochodowych budowli.
+| Konto | Wzrost / Zrównoważony / Ostrożny (`0–50%`) | Limit | Uwagi |
+| --- | --- | --- | --- |
+| **Drogi** | `6%` / `5%` / `3%` | `1.05 ×` następna | Niezależne konto |
+| **Rynki** | `10%` / `7%` / `5%` | `1.05 ×` następny | Nowe rynki i Przenosiny |
+| **Urbanizacja** | `10%` / `7%` / `5%` | `1.05 ×` następny | Podział **`3 : 1`** (Miasteczko : Miasto) |
+| **Kontrola** | `4%` / `3%` / `2%` | `1.05 ×` wójt | Niezależne konto |
+| **Edukacja / Żywność / Zdrowie / Wiara** | po `5%` (`0–30%`; Eduk. Zrów. `10%`) | `1.05 ×` kolejny | Mniej przy napięciu; `0` w kryzysie |
+| **Dwór** *(z Court Automation)* | `15%` (`0–30%`) | `1.05 × cau_api_court_want + 1` | Tylko gdy mod prosi o środki |
+
+- **Łączny limit (`bp_api_frame_cap`)**: dom. **`60%`** (`30–90%`). Liczą się tylko konta oszczędzające w tym miesiącu; powyżej redukcja `cap / sum`.
+- **Bez limitu czasu**: każde konto oszczędza do `1.05×` celu.
 
 ### Wydłużenie inwestycji długoterminowych
 
@@ -324,7 +330,7 @@ Ustawia cło eksportowe każdego towaru na `0` lub krajowy limit ceł (`max_tari
 | Cel cła | Kiedy nakładany jest limit | Przypisanie domyślne |
 | --- | --- | --- |
 | `Budowa` | Niedobór na własnym rynku LUB używany do budowy przy zapasach `< 3` mies. popytu | Materiały budowlane |
-| `Zapobieganie niedoborom` | Niedobór na własnym rynku | Żywność |
+| `Dochód z ceł` | Popyt eksportowy ≥ `1` na co najmniej jednym własnym rynku | Pozostałe towary |
 | `Dochód z ceł` | Towar eksportowany z własnego rynku | Pozostałe towary |
 | `Pominięte` | Nigdy nieruszany przez mod | Tylko ręczny wybór |
 
@@ -332,7 +338,7 @@ Ustawia cło eksportowe każdego towaru na `0` lub krajowy limit ceł (`max_tari
 
 - **Zlecenia importu**: materiał budowlany, którego brakuje bez importu, zapasy `< 1` mies. popytu. Maks. **2 nowe zlecenia/przebieg**. Wydajność zmienia się o **±1/miesiąc**. Anulowane po **2 kolejnych przebiegach** bez niedoboru lub bez handlu (przerwa **180 dni** po braku handlu).
 - **Importuj przed budowami moda** (domyślnie WŁ.): rozpoczęte budowle oznaczają swoje materiały na **60 dni**; traktowane jako brakujące przy `zapas < max(5, 3 × popyt)` i `podaż_lokalna < 1.1 × popyt + 1`.
-- **Domyślny minimalny zysk**: `bp_defines.txt` ustawia domyślny minimalny zysk nowych zleceń handlowych na **`0`** (w grze `0.25`) niezależnie od przełącznika.
+- **Domyślny min. zysk**: przy samym tym modzie `bp_defines.txt` ustawia **`0`** (gra `0.25`) dla nowych zleceń; inny mod może to zmienić.
 - **Zlecenia eksportu** (domyślnie WYŁ.): nadwyżka `> max(1, 0.1 × popyt)`, zapasy `≥ 3` mies., wolna wydajność kupiecka `≥ 1`, maks. **2/miesiąc**. Minimalny zysk `0.25` (2 kolejne braki → zmniejsz o `1` lub anuluj + przerwa `180 dni`). Próg żywności: zapasy `≥ 50%` i nieujemne saldo (anuluje przy `< 25%`). Próg towarów wojennych w wojnie: zapasy `≥ 6` mies.
 
 ### Handel na rynkach (WŁ., co miesiąc)
@@ -389,7 +395,7 @@ Oba mają przełącznik 3-stanowy: `Wyłączone` / `Pokaż zalecenia` / `Automat
 | **Nowy rynek** | Obsługuje regiony z `DR < 50%`. Ocenia do **8 miejsc** (miasteczko/miasto lub `DR < 25%`, bez traktatu atrakcyjności rynku). Zyskuje **`≥ 6` lokacji** i pokonuje błąd szacunku | Szac. `(250 + 5 × przychód_mies.) × (1 + inflacja) × max(0.10, DR)`. Przy oszczędzaniu: zwrot w **`0.5 × lata_zwrotu_kontroli`** (pełne lata, gdy gotówka już jest) | Maks. **1/rok**. **5-letnia** przerwa na miejsce (uchylana przy spadku DR z `≥25%` na `<25%`). Blokada przy rebelii `> 50%` i `≥ 10%` pop. lub na froncie |
 | **Przenoszenie rynku** | Ocenia własne rynki po kolei (2–4 mies. każdy). Przenosi ośrodek do najlepszego własnego miasteczka/miasta maksymalizującego podstawa × kontrola × DR, zostawiając **`≥ 6` lokacji** | `800 × (1 + inflacja)` odkładane na koncie rynków (`2×` koszt ponad rezerwę przy udziale podstaw = `0`). Musi spłacić cenę + utracone budowle w `lata_zwrotu_kontroli` | Rynek stolicy **nigdy** nie przenoszony. **5-letnia** blokada po utworzeniu/przeniesieniu. **1-roczna** globalna przerwa między dowolnym założeniem a przeniesieniem |
 
-Gdy oba są ustawione na `Automatycznie`, następny nowy rynek oszczędza pierwszy **tylko jeśli jego koszt jest osiągalny w ciągu 36 miesięcy** (`bp_bs_far_reach`); inaczej trwa przenoszenie.
+Gdy oba są na `Automatycznie`, oszczędza najpierw opcja o wyższym przychodzie do ceny (bez limitu 36 mies.), także w roku oczekiwania. Oszczędzając na nowy rynek, mod dalej bada inne obszary. Przeniesienie obejmujące obszar ma pierwszeństwo.
 
 ### Rozwijaj najpierw i lokacje do rozwoju
 
@@ -397,9 +403,9 @@ Gdy oba są ustawione na `Automatycznie`, następny nowy rynek oszczędza pierws
 - Wiejska lokacja `Rozwijaj najpierw` nie buduje nic innego, dopóki nie zostanie miasteczkiem (chyba że tryb `Oznaczone` lub dług).
 - Wstrzymywane (oznaczenia zostają), gdy rebelia powyżej **`50%` postępu** ma poparcie **`≥ 10%`** lokalnej populacji.
 
-### Prawa miejskie (WŁ.; Prawa rynkowe WYŁ.)
+### Prawa miejskie (6 niezależnych grup)
 
-Nadaje prawa przemysłowe maksymalnie **1/rok** w ramach wpływu politycznego (`≥ 95`), istniejących praw, miejsc, praw państwa i rezerwy stolicy. Nigdy nie odbiera istniejących praw. Zawiera moduł zaleceń tylko do odczytu dla wszystkich 6 kategorii (przemysłowe, rynkowe, surowcowe, żywnościowe, edukacyjne, portowe).
+**Przemysł**, **Rynki**, **Surowce**, **Żywność** i **Edukacja** mają `Auto` / `Propozycje` / `Wył.`; **Porty** ma `Propozycje` / `Wył.`. Na start tylko **Przemysł** jest `Auto`. Przestrzegają wpływów (`≥ 95`), praw, miejsc i rezerwy stolicy, nigdy nie cofają praw i dzielą roczny limit **`1–4`** (dom. **`1`**). Ręczne nadania nie zużywają limitu.
 
 ---
 
@@ -407,9 +413,11 @@ Nadaje prawa przemysłowe maksymalnie **1/rok** w ramach wpływu politycznego (`
 
 <FlowChartOps kind="cabinet" />
 
-### Gabinet *(domyślnie WYŁ., do 20 z 81 działań)*
+### Gabinet *(dom. WYŁ., do 20 z 81 działań, maks. 12 delegowanych miejsc)*
 
-Domyślna kolejność 17 działań (`bp_cab_s1`–`bp_cab_s17`; koczownicy pomijają działanie 67):
+Delegować można tylko **12 pierwszych miejsc** (13+ pozostają ręczne).
+
+Domyślna kolejność 17 działań (`bp_cab_s1`–`bp_cab_s17`, koczownicy bez 67):
 
 | Nr | Działanie | Start | Stop | Pilne od | Domyślne miejsca |
 | --- | --- | --- | --- | --- | --- |
@@ -437,15 +445,19 @@ Domyślna kolejność 17 działań (`bp_cab_s1`–`bp_cab_s17`; koczownicy pomij
 - **Zachęta do migracji (`by_32`)**: domyślnie przyciąga do miasteczka najbliższego `30 tys.` dla miasta (5 lat przerwy przy zastoju lub braku kwalifikacji); tryb opcjonalny przyciąga tam, gdzie jest najwięcej wolnego miejsca.
 - **Obsadzanie wolnych miejsc (WŁ.)**: wybiera najlepszą dostępną postać według odpowiedniej zdolności + efektywności gabinetu + cech. Zatrudnia dworzanina przy WP `≥ 30` (maks. 1/miesiąc). Opcjonalnie **Preferuj postacie Korony** (WYŁ.).
 
-### Obecność morska *(domyślnie WYŁ., tylko powierzone floty)*
+### Obecność morska *(dom. WYŁ., tylko powierzone floty)*
 
 <FlowChartOps kind="navy" />
 
-- **Cel**: obecność `90` w horyzoncie **60 miesięcy**; szereguje prowincje morskie według zysku z podstawy opodatkowania → handlu własnych rynków → handlu obcych rynków (jeśli włączony).
-- **Wzburzone morza**: pomija akweny, gdzie zużycie przekracza naprawy w porcie, chyba że oznaczono `Najpierw` (`Tylko spokojne` utrzymuje spokojne strefy).
-- **Odłączanie uszkodzonych okrętów**: przenosi okręty do osobnej floty, gdy dowolny okręt ma **`< 50%`** stanu LUB średnia floty spada **`< 90%`** (`0%` wyłącza podział). Naprawione floty na wzburzone morza wypływają w **połowie miesiąca**, aby dotrzeć do 1. dnia.
-- **Admirałowie**: główna zdolność dyplomacji + cechy szybkości, utrzymania i napraw na morzu. Władca i dziedzic są domyślnie **pomijani** (opcjonalnie `Dopuść` / `Preferuj`). Opcjonalna coroczna wymiana przy różnicy wyniku `≥` próg (zalecane `20`, zakres `10–50`).
-- **Budowa okrętów i limity**: domyślne wagi **`Lekki okręt 100 / Galera 0 / Ciężki okręt 0`** (opcjonalnie galery zastępczo, gdy nie można budować lekkich; nigdy transportowce). Maks. **`50%`** miesięcznego przyrostu marynarzy dla powierzonych flot, **`50%`** rezerwy marynarzy po budowie/ulepszeniu, **`100%`** minimalnego utrzymania floty na patrolach w pokoju. Wszystkie patrole, rozkazy, ulepszenia i zmiany admirałów są wstrzymane podczas wojny lub `Przygotowanie do wojny`.
+- **Tryb patrolu**: **Patrol floty** (dom.) wysyła floty na morze. **Bezpośrednio** (`bp_nv_direct`) trzyma je we własnych portach — co miesiąc naprawione okręty dodają obecność bez ruchu i dzielenia.
+- **Patrolowane morza**: **Tylko morza z zyskiem** (dom.) porównuje zysk z kosztem. **Wszystkie morza w zasięgu** (`bp_nv_all_seas`) podnosi każde niewykluczone morze do celu (próg wyjścia ~`90` dla patrolu; wybrany cel dla trybu Bezpośrednio).
+- **Cel**: `90` w horyzoncie **60 miesięcy**.
+- **Wzburzone morza**: pomijane bez `Priorytetu` (`Tylko spokojne`).
+- **Podział uszkodzonych (Patrol floty)**: oddziela przy okręcie `< 50%` LUB średniej `< 90%` (`0%` wyłącza). Na wzburzone wypływa w połowie miesiąca.
+- **Automatyczne okna**: Patrol floty i Budowa okrętów otwierają na chwilę Cele lub rekrutację. Odświeżanie okresowe czeka w pauzie (Miesięcznie / Rocznie / Wył.); po zmianie ustawień może ruszyć po zamknięciu paneli. Ręczne otwarcie rekrutacji wstrzymuje zamówienia do następnej konfiguracji auto.
+- **Admirałowie**: Dyplomacja + szybkość, koszt i naprawa. Władca i następca wykluczeni domyślnie. Opcjonalna coroczna wymiana (`20`, `10–50`). Wstrzymuje **Zastępowanie admirałów** i auto-szkolenie gry.
+- **Ulepszenia i porty**: `Ulepszenia` (WYŁ.) pojedynczo w pokoju. **`Priorytet portów i marynarzy`** (WYŁ.) maks. 1 port/mies.; **`Planowane okręty`** (`bp_rf_sea_share`, dom. `100%`; `0%` = tylko następny).
+- **Budowa i limity**: **`Lekkie 100 / Galery 0 / Ciężkie 0`** (galery opcjonalnie; bez transportowców). **`50%`** przyrostu, **`50%`** rezerwy, **`100%`** min. utrzymania floty. Wojna lub `Przygotowania` wstrzymują wszystko.
 
 ---
 
@@ -455,39 +467,38 @@ Wyodrębniono bezpośrednio z aktywnego kodu MOD-a.
 
 | Parametr | Wartość | Źródło |
 | --- | --- | --- |
-| `bp_urb_w_ma` — Dostęp do rynku | **`3`** | `bp_cycle_effects.txt:530` |
-| `bp_urb_w_prox` — Bliskość | **`2`** | `bp_cycle_effects.txt:531` |
-| `bp_urb_w_river` — Urbanizacja (rzeka) | **`1`** | `bp_cycle_effects.txt:532` |
-| `bp_urb_w_harbor` — Urbanizacja (port) | **`2`** | `bp_cycle_effects.txt:533` |
-| `bp_urb_w_flat` — Urbanizacja (równina / teren) | **`0.5`** | `bp_cycle_effects.txt:534` |
-| `bp_urb_w_rgo` — Pozyskiwanie surowców | **`1`** | `bp_cycle_effects.txt:535` |
-| `bp_urb_w_city` — Urbanizacja (Miasteczko → Miasto) | **`2`** | `bp_cycle_effects.txt:536` |
-| `bp_urb_w_prov_food` — Urbanizacja (żywność prowincji) | **`1.5`** | `bp_cycle_effects.txt:537` |
-| `bp_urb_min_control` — Kontrola (min.) | **`40%`** | `bp_cycle_effects.txt:538` |
-| `bp_urb_min_score` — Urbanizacja (min. wynik) | **`2`** | `bp_cycle_effects.txt:539` |
-| `road_cost_flat` — Bliskość (droga równinna) | **`16.0`** | `bp_cycle_effects.txt:516` |
-| `road_cost_plateau` — Bliskość (droga płaskowyż) | **`18.3`** | `bp_cycle_effects.txt:516` |
-| `road_cost_hills` — Bliskość (wzgórza / mokradła) | **`21.3`** | `bp_cycle_effects.txt:516` |
-| `road_cost_mountains` — Bliskość (góry) | **`32.0`** | `bp_cycle_effects.txt:516` |
-| `bp_road_access_max` — Dostęp do rynku (maks. drogi) | **`75%`** | `bp_cycle_effects.txt:509` |
-| `bp_road_gain_min` — Bliskość (min. zysk drogi) | **`1`** | `bp_cycle_effects.txt:517` |
-| `bp_road_budget_min` — Skarbiec (min. drogi bez konta) | **`100`** | `bp_cycle_effects.txt:520` |
+| `bp_api_version` — API | **`6`** | `bp_api_values.txt:4` |
+| `bp_api_road_share` — Urbanizacja | **`6%`** | `bp_share_effects.txt:17` |
+| `bp_api_market_share` — Rynek | **`10%`** | `bp_share_effects.txt:17` |
+| `bp_api_urban_share` — Urbanizacja | **`10%`** | `bp_share_effects.txt:17` |
+| `bp_api_control_share` — Kontrola | **`4%`** | `bp_share_effects.txt:17` |
+| `bp_urb_min_pop` — Urbanizacja (min.) | **`5`** | `bp_cycle_effects.txt:540` |
+| `bp_urb_w_river` — Urbanizacja (rzeka) | **`0.5`** | `bp_cycle_effects.txt:543` |
+| `bp_urb_w_harbor` — Urbanizacja (port) | **`1`** | `bp_cycle_effects.txt:544` |
+| `bp_urb_w_rgo` — Pozyskiwanie surowców | **`1`** | `bp_cycle_effects.txt:542` |
+| `bp_urb_min_control` — Kontrola (min.) | **`0%`** | `bp_cycle_effects.txt:541` |
+| `bp_urb_town_part` — Urbanizacja (Miasteczko → Miasto) | **`75%`** | `bp_urban_values.txt:4` |
+| `bp_urb_city_access` — Dostęp do rynku | **`65%`** | `bp_urban_values.txt:60` |
+| `bp_urb_rest_months` — Urbanizacja | **`36`** | `bp_urban_values.txt:126` |
+| `bp_api_road_max` — Bliskość (maks. drogi) | **`5`** | `bp_cycle_effects.txt:574` |
+| `bp_road_access_max` — Dostęp do rynku (maks. drogi) | **`75%`** | `bp_cycle_effects.txt:526` |
+| `bp_road_gain_min` — Bliskość (min. zysk drogi) | **`1`** | `bp_cycle_effects.txt:534` |
+| `bp_road_budget_min` — Skarbiec (min. drogi bez konta) | **`100`** | `bp_cycle_effects.txt:537` |
 | `div_scale_coeff` — Budowle (wsp. nasycenia) | **`0.02`** | `bp_diversity_effects.txt:82` |
 | `div_scale_min` — Budowle (min. skala nasycenia) | **`3`** | `bp_diversity_effects.txt:83` |
 | `div_factor_min` — Budowle (dolny próg nasycenia) | **`0.4`** | `bp_diversity_effects.txt:101` |
 | `ctl_prox_coeff` — Kontrola / Bliskość | **`0.0075`** | `bp_control_values.txt:14` |
-| `bp_bs_margin` — Skarbiec (margines celu konta) | **`5%`** | `bp_cycle_effects.txt:341` |
-| `bp_bs_bank_months` — Skarbiec (horyzont priorytetu, mies.) | **`12`** | `bp_cycle_effects.txt:304` |
-| `bp_bs_far_months` — Skarbiec (horyzont daleki, mies.) | **`36`** | `bp_cycle_effects.txt:338` |
-| `bp_phase_thin` — Skarbiec (niewielka nadwyżka) | **`5%`** | `bp_cycle_effects.txt:368` |
-| `bp_phase_long_startup` — Skarbiec (wsp. konta przy niskiej nadw.) | **`50%`** | `bp_cycle_effects.txt:371` |
-| `bp_fn_reads` — Budowle (niezap. odczyty/mies.) | **`24`** | `bp_cycle_effects.txt:499` |
-| `bp_fn_work` — Budowle (niezap. pary/mies.) | **`600`** | `bp_cycle_effects.txt:500` |
-| `bp_fn_max` — Budowle (niezap. starty/mies.) | **`1`** | `bp_cycle_effects.txt:501` |
-| `bp_fn_every` — Budowle (cykl niezap., mies.) | **`6`** | `bp_cycle_effects.txt:502` |
+| `bp_bs_margin` — Skarbiec (margines celu konta) | **`5%`** | `bp_cycle_effects.txt:356` |
+| `bp_bs_far_months` — Skarbiec (horyzont daleki, mies.) | **`36`** | `bp_cycle_effects.txt:353` |
+| `bp_phase_thin` — Skarbiec (niewielka nadwyżka) | **`5%`** | `bp_cycle_effects.txt:385` |
+| `bp_phase_long_startup` — Skarbiec (wsp. konta przy niskiej nadw.) | **`50%`** | `bp_cycle_effects.txt:388` |
+| `bp_fn_reads` — Budowle (niezap. odczyty/mies.) | **`24`** | `bp_cycle_effects.txt:516` |
+| `bp_fn_work` — Budowle (niezap. pary/mies.) | **`600`** | `bp_cycle_effects.txt:517` |
+| `bp_fn_max` — Budowle (niezap. starty/mies.) | **`1`** | `bp_cycle_effects.txt:518` |
+| `bp_fn_every` — Budowle (cykl niezap., mies.) | **`6`** | `bp_cycle_effects.txt:519` |
 | `order_min_profit` — Handel (min. zysk zlecenia) | **`0`** | `bp_defines.txt:8` |
-| `bp_api_order_xfloor` — Handel (próg zysku eksportu) | **`0.25`** | `bp_cycle_effects.txt:330` |
-| `bp_api_order_xfood` — Handel (zapas eksportu żywności) | **`50%`** | `bp_cycle_effects.txt:332` |
-| `bp_api_order_xwar` — Handel (zapas eksportu woj., mies.) | **`6`** | `bp_cycle_effects.txt:333` |
-| `bp_pm_short_min` — Metoda produkcji (min. niedobór) | **`5%`** | `bp_cycle_effects.txt:84` |
-| `bp_api_stock_months` — Rynek (zapas zwolniony, mies.) | **`12`** | `bp_cycle_effects.txt:76` |
+| `bp_api_order_xfloor` — Handel (próg zysku eksportu) | **`0.25`** | `bp_cycle_effects.txt:345` |
+| `bp_api_order_xfood` — Handel (zapas eksportu żywności) | **`50%`** | `bp_cycle_effects.txt:347` |
+| `bp_api_order_xwar` — Handel (zapas eksportu woj., mies.) | **`6`** | `bp_cycle_effects.txt:348` |
+| `bp_pm_short_min` — Metoda produkcji (min. niedobór) | **`5%`** | `bp_cycle_effects.txt:83` |
+| `bp_api_stock_months` — Rynek (zapas zwolniony, mies.) | **`12`** | `bp_cycle_effects.txt:75` |

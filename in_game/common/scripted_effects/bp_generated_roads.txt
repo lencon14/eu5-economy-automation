@@ -21,7 +21,8 @@ bp_road_native_choose = {
 		set_local_variable = { name = bp_rd_expect_type value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kexp } }
 		set_local_variable = { name = bp_rd_pay_cost value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kpay } }
 		if = {
-			limit = { exists = local_var:bp_rd_pay local_var:bp_rd_pay_cost > { value = local_var:bp_rd_pay subtract = { value = local_var:bp_rd_distance multiply = 50 divide = 30 ceiling = yes add = 24 } min = 0 multiply = local_var:bp_rd_gross_4 } }
+			limit = { exists = local_var:bp_rd_pay OR = { AND = { exists = local_var:bp_rd_plain_gain local_var:bp_rd_plain_gain < { value = scope:bp_country.var:bp_road_gain_min subtract = local_var:bp_rd_plus_4 } }
+				local_var:bp_rd_pay_cost > { value = local_var:bp_rd_pay subtract = { value = local_var:bp_rd_distance multiply = 50 divide = 30 ceiling = yes add = 24 } min = 0 multiply = local_var:bp_rd_gross_4 } } }
 			set_local_variable = { name = bp_rd_unpaid value = 1 }
 		}
 		else = {
@@ -46,7 +47,8 @@ bp_road_native_choose = {
 		set_local_variable = { name = bp_rd_expect_type value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kexp } }
 		set_local_variable = { name = bp_rd_pay_cost value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kpay } }
 		if = {
-			limit = { exists = local_var:bp_rd_pay local_var:bp_rd_pay_cost > { value = local_var:bp_rd_pay subtract = { value = local_var:bp_rd_distance multiply = 25 divide = 30 ceiling = yes add = 24 } min = 0 multiply = local_var:bp_rd_gross_3 } }
+			limit = { exists = local_var:bp_rd_pay OR = { AND = { exists = local_var:bp_rd_plain_gain local_var:bp_rd_plain_gain < { value = scope:bp_country.var:bp_road_gain_min subtract = local_var:bp_rd_plus_3 } }
+				local_var:bp_rd_pay_cost > { value = local_var:bp_rd_pay subtract = { value = local_var:bp_rd_distance multiply = 25 divide = 30 ceiling = yes add = 24 } min = 0 multiply = local_var:bp_rd_gross_3 } } }
 			set_local_variable = { name = bp_rd_unpaid value = 1 }
 		}
 		else = {
@@ -71,7 +73,8 @@ bp_road_native_choose = {
 		set_local_variable = { name = bp_rd_expect_type value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kexp } }
 		set_local_variable = { name = bp_rd_pay_cost value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kpay } }
 		if = {
-			limit = { exists = local_var:bp_rd_pay local_var:bp_rd_pay_cost > { value = local_var:bp_rd_pay subtract = { value = local_var:bp_rd_distance multiply = 20 divide = 30 ceiling = yes add = 24 } min = 0 multiply = local_var:bp_rd_gross_2 } }
+			limit = { exists = local_var:bp_rd_pay OR = { AND = { exists = local_var:bp_rd_plain_gain local_var:bp_rd_plain_gain < { value = scope:bp_country.var:bp_road_gain_min subtract = local_var:bp_rd_plus_2 } }
+				local_var:bp_rd_pay_cost > { value = local_var:bp_rd_pay subtract = { value = local_var:bp_rd_distance multiply = 20 divide = 30 ceiling = yes add = 24 } min = 0 multiply = local_var:bp_rd_gross_2 } } }
 			set_local_variable = { name = bp_rd_unpaid value = 1 }
 		}
 		else = {
@@ -96,7 +99,8 @@ bp_road_native_choose = {
 		set_local_variable = { name = bp_rd_expect_type value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kexp } }
 		set_local_variable = { name = bp_rd_pay_cost value = { value = local_var:bp_rd_estimate_try multiply = local_var:bp_rd_kpay } }
 		if = {
-			limit = { exists = local_var:bp_rd_pay local_var:bp_rd_pay_cost > { value = local_var:bp_rd_pay subtract = { value = local_var:bp_rd_distance multiply = 15 divide = 30 ceiling = yes add = 24 } min = 0 multiply = local_var:bp_rd_gross } }
+			limit = { exists = local_var:bp_rd_pay OR = { AND = { exists = local_var:bp_rd_plain_gain local_var:bp_rd_plain_gain < { value = scope:bp_country.var:bp_road_gain_min subtract = local_var:bp_rd_plus_1 } }
+				local_var:bp_rd_pay_cost > { value = local_var:bp_rd_pay subtract = { value = local_var:bp_rd_distance multiply = 15 divide = 30 ceiling = yes add = 24 } min = 0 multiply = local_var:bp_rd_gross } } }
 			set_local_variable = { name = bp_rd_unpaid value = 1 }
 		}
 		else = {
@@ -115,16 +119,20 @@ bp_road_native_choose = {
 	}
 }
 
-# The gain of each type better than the plainest road (bp_road_spread_gain, bp_base_rate_effects.txt).
+# Each type saves this much of the actual edge cost (bp_base_rate_effects.txt).
 bp_road_spread_zero = {
+	set_local_variable = { name = bp_rd_plus_1 value = 0 }
 	set_local_variable = { name = bp_rd_gross_2 value = 0 }
+	set_local_variable = { name = bp_rd_plus_2 value = { value = local_var:bp_rd_ec subtract = { value = local_var:bp_rm_r20 subtract = 5 min = 0.01 multiply = local_var:bp_rd_factor min = 0.01 } min = 0 } }
 	set_local_variable = { name = bp_rd_gross_3 value = 0 }
+	set_local_variable = { name = bp_rd_plus_3 value = { value = local_var:bp_rd_ec subtract = { value = local_var:bp_rm_r20 subtract = 10 min = 0.01 multiply = local_var:bp_rd_factor min = 0.01 } min = 0 } }
 	set_local_variable = { name = bp_rd_gross_4 value = 0 }
+	set_local_variable = { name = bp_rd_plus_4 value = { value = local_var:bp_rd_ec subtract = { value = local_var:bp_rm_r20 subtract = 15 min = 0.01 multiply = local_var:bp_rd_factor min = 0.01 } min = 0 } }
 }
 bp_road_spread_types = {
-	bp_road_spread_level = { G = bp_rd_gross_2 C = 0.25 }
-	bp_road_spread_level = { G = bp_rd_gross_3 C = 0.5 }
-	bp_road_spread_level = { G = bp_rd_gross_4 C = 0.75 }
+	bp_road_spread_level = { G = bp_rd_gross_2 C = local_var:bp_rd_plus_2 }
+	bp_road_spread_level = { G = bp_rd_gross_3 C = local_var:bp_rd_plus_3 }
+	bp_road_spread_level = { G = bp_rd_gross_4 C = local_var:bp_rd_plus_4 }
 }
 
 # Native literal road types, only the chosen legal level.

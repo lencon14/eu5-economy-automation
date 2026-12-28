@@ -15,10 +15,7 @@ bp_stage_control = {
 		limit = {
 			exists = var:bp_api_control_enabled
 			country_tax_base > 0
-			OR = {
-				num_loans <= 0
-				exists = var:bp_api_debt_build
-			}
+			bp_building_debt = no
 		}
 		save_scope_as = bp_country
 		bp_control_short_note = yes
@@ -241,16 +238,22 @@ bp_ctl_rest_for = {
 }
 
 # Root: the player country, after the GUI round and the profit picks. One control building a month, within half of
-# the gold above the reserve.
+# the gold above the reserve. With an account only the goal starts, what is worth most for its price among all that pass everything but the gold: a cheaper one
+# would take the gold each time, and the one the window names would never come. One held by anything else is no goal (bp_control_evaluate), so it holds no other.
 bp_cycle_control_pick = {
 	save_scope_as = bp_country
 	set_variable = { name = bp_ctl_built value = 0 }
 	if = {
 		limit = { var:bp_ctl_listed > 0 }
 		set_local_variable = { name = bp_lcap value = { value = gold subtract = var:bp_reserve divide = 2 } }
-		# With the base account the gold above the reserve is the account itself: all of it may go.
-		if = { limit = { exists = var:bp_bs_on } set_local_variable = { name = bp_lcap value = { value = gold subtract = var:bp_reserve } } }
+		# With an account the gold above the reserve is the account itself: all of it may go.
+		if = { limit = { exists = var:bp_bs_on_ctl } set_local_variable = { name = bp_lcap value = { value = gold subtract = var:bp_reserve } } }
 		set_local_variable = { name = bp_lbest value = 0 }
+		# A weighted rank can be negative after a positive unweighted payback test.
+		set_local_variable = { name = bp_lfound value = 0 }
+		set_local_variable = { name = bp_lanother value = 0 }
+		# The next best that could start: the goal after it.
+		set_local_variable = { name = bp_lnext value = 0 }
 		every_in_list = {
 			variable = bp_cand_locations
 			limit = { has_variable_map = bp_ctl }
@@ -273,12 +276,29 @@ bp_cycle_control_pick = {
 							set_local_variable = { name = bp_lr value = { value = local_var:bp_ce_net divide = local_var:bp_ce_cost } }
 							if = { limit = { scope:bp_t = { bp_public_type_council = yes bp_public_type_first = yes } } change_local_variable = { name = bp_lr add = 1000 } }
 							if = {
-								limit = { local_var:bp_lr > local_var:bp_lbest }
+								limit = { OR = { local_var:bp_lfound = 0 local_var:bp_lr > local_var:bp_lbest } }
+								if = {
+									limit = { local_var:bp_lfound = 1 }
+									set_local_variable = { name = bp_lanother value = 1 }
+									set_local_variable = { name = bp_lnext value = local_var:bp_lbest }
+									set_local_variable = { name = bp_lnext_loc value = local_var:bp_lbest_loc }
+									set_local_variable = { name = bp_lnext_t value = local_var:bp_lbest_t }
+									set_local_variable = { name = bp_lnext_quote value = local_var:bp_lbest_quote }
+								}
 								set_local_variable = { name = bp_lbest value = local_var:bp_lr }
+								set_local_variable = { name = bp_lfound value = 1 }
 								set_local_variable = { name = bp_lbest_loc value = scope:bp_il }
 								set_local_variable = { name = bp_lbest_t value = scope:bp_t }
 								set_local_variable = { name = bp_lbest_quote value = local_var:bp_ce_cost }
 								set_local_variable = { name = bp_lbest_upkeep value = local_var:bp_ce_upkeep }
+							}
+							else_if = {
+								limit = { OR = { local_var:bp_lanother = 0 local_var:bp_lr > local_var:bp_lnext } }
+								set_local_variable = { name = bp_lanother value = 1 }
+								set_local_variable = { name = bp_lnext value = local_var:bp_lr }
+								set_local_variable = { name = bp_lnext_loc value = scope:bp_il }
+								set_local_variable = { name = bp_lnext_t value = scope:bp_t }
+								set_local_variable = { name = bp_lnext_quote value = local_var:bp_ce_cost }
 							}
 						}
 						else_if = {
@@ -312,8 +332,24 @@ bp_cycle_control_pick = {
 				}
 			}
 		}
+		# A higher goal normally keeps the gold. If a council only lacks a public slot, a different site
+		# can use the surplus as long as the whole quote for the council remains in the account.
 		if = {
-			limit = { local_var:bp_lbest > 0 }
+			limit = {
+				exists = var:bp_bs_on_ctl exists = var:bp_bs_w_ctl_r var:bp_bs_w_ctl_r > local_var:bp_lbest
+				NAND = {
+					local_var:bp_lfound = 1
+					exists = var:bp_bs_n_ctl var:bp_bs_n_ctl = { bp_public_type_council = yes }
+					exists = var:bp_api_np_max_builds var:bp_np_built >= var:bp_api_np_max_builds
+					exists = var:bp_bs_l_ctl NOT = { var:bp_bs_l_ctl = local_var:bp_lbest_loc }
+					local_var:bp_lcap >= { value = var:bp_bs_w_ctl add = local_var:bp_lbest_quote }
+				}
+			}
+			set_local_variable = { name = bp_lfound value = 0 }
+			set_local_variable = { name = bp_lanother value = 0 }
+		}
+		if = {
+			limit = { local_var:bp_lfound = 1 }
 			set_variable = { name = bp_log_gold value = gold }
 			set_local_variable = { name = bp_om_before value = bp_other_money }
 			local_var:bp_lbest_t = { save_scope_as = bp_ic_t }
@@ -348,10 +384,30 @@ bp_cycle_control_pick = {
 			if = {
 				limit = { gold < var:bp_log_gold }
 				change_variable = { name = bp_ctl_built add = 1 }
-				if = { limit = { scope:bp_ic_t = { bp_public_type_council = yes } } change_variable = { name = bp_np_built add = 1 } change_variable = { name = bp_np_upkeep_sum add = local_var:bp_lbest_upkeep } }
+				if = {
+					limit = { scope:bp_ic_t = { bp_public_type_council = yes } }
+					set_local_variable = { name = bp_ctl_used_public value = 1 }
+					change_variable = { name = bp_np_built add = 1 }
+					change_variable = { name = bp_np_upkeep_sum add = local_var:bp_lbest_upkeep }
+				}
 				change_variable = { name = bp_sel_spent add = { value = var:bp_log_gold subtract = gold } }
 			}
+			if = {
+				limit = {
+					exists = var:bp_bs_on_ctl
+					local_var:bp_lanother = 1
+					local_var:bp_lnext_loc = { NOT = { this = local_var:bp_lbest_loc } }
+					OR = { NOT = { exists = var:bp_bs_w_ctl_r } var:bp_bs_w_ctl_r < local_var:bp_lnext }
+				}
+				set_variable = { name = bp_bs_w_ctl value = local_var:bp_lnext_quote }
+				set_variable = { name = bp_bs_p_ctl value = local_var:bp_lnext_quote }
+				set_variable = { name = bp_bs_l_ctl value = local_var:bp_lnext_loc }
+				set_variable = { name = bp_bs_n_ctl value = local_var:bp_lnext_t }
+				set_variable = { name = bp_bs_w_ctl_r value = local_var:bp_lnext }
+			}
 		}
+		# What holds another site is not said of the goal.
+		if = { limit = { exists = var:bp_bs_w_ctl } bp_drop_setting = { V = bp_bs_hold_ctl } }
 	}
 	if = {
 		limit = { var:bp_ctl_built > 0 }
@@ -412,9 +468,9 @@ bp_cycle_market_pick = {
 # Root: the player country, monthly after bp_cycle_market_look. #363: the centre of an own market goes to another own town of the same market where
 # it would stand better: the parts are in bp_market_move_effects.txt.
 # Its own switch (bp_api_market_move_enabled); a market of bp_api_move_markets_off stays where it is, and one whose centre is the capital.
-# After bp_cycle_market_pick: the next new market comes first, and after it a move that is known (bp_market_new_waits). In a month that saves for a
-# new market (bp_mkt_saving) the account is its own; in every other month the move saves in it and pays from it. Without the
-# account nothing is saved, so a new market that waits for the gold does not hold a move it could pay.
+# After bp_cycle_market_pick. With an account for the markets (#389) it is for the one of the two with more tax for its price: for a new market
+# (bp_mkt_saving) the move waits, else the move saves in it and pays from it. Without the account nothing is saved, so a new market
+# that waits for the gold does not hold a move it could pay, and a move that is known comes after each new market (bp_market_new_waits).
 bp_cycle_market_move = {
 	bp_mv_save = yes
 	bp_mv_codes = yes

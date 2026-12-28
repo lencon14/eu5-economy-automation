@@ -21,6 +21,8 @@ bp_nv_drop_fleet = {
 	bp_nv_home_accept = yes
 	bp_drop_setting = { V = bp_nv_move_target }
 	bp_drop_setting = { V = bp_nvs_go_on }
+	bp_drop_setting = { V = bp_nv_all_to }
+	bp_drop_setting = { V = bp_nv_all_rejoin }
 	bp_drop_setting = { V = bp_nv_dock_ask }
 	bp_nv_forget_out = yes
 	bp_drop_setting = { V = bp_nv_weak_crew }
@@ -44,6 +46,7 @@ bp_nv_clear_orders = {
 	# The fleet called to the next sea is chosen again in peace (review 13, Fable B-2).
 	bp_drop_setting = { V = bp_nvi_mover }
 	bp_drop_setting = { V = bp_nvi_mover_sea }
+	bp_nv_all_stop = yes
 	every_navy = { limit = { exists = var:bp_nvs_go_on } bp_drop_setting = { V = bp_nvs_go_on } }
 	# The fleets come off their patrols. Look again in the first month of peace, not at the next date.
 	if = {
@@ -76,6 +79,7 @@ bp_nv_clear_orders = {
 	bp_nv_forget_duty = yes
 }
 bp_nv_stop = {
+	bp_rf_sea_changed = yes
 	bp_nvr_reset = yes
 	bp_nv_clear_orders = yes
 	bp_nvo_disarm = yes
@@ -96,6 +100,7 @@ bp_nv_stop = {
 	clear_variable_list = bp_nv_seas
 	clear_variable_list = bp_nv_zones
 	clear_variable_list = bp_nv_ranked
+	bp_nv_all_clear = yes
 	bp_drop_setting = { V = bp_nv_count }
 	bp_drop_setting = { V = bp_nvp_wait }
 	bp_drop_setting = { V = bp_nvp_lists }
@@ -128,6 +133,8 @@ bp_nv_drop_settings = {
 	bp_drop_setting = { V = bp_nv_w_galley }
 	bp_drop_setting = { V = bp_nv_w_heavy }
 	bp_drop_setting = { V = bp_nv_trade_off }
+	bp_drop_setting = { V = bp_nv_all_seas }
+	bp_drop_setting = { V = bp_nv_direct }
 	bp_drop_setting = { V = bp_nv_foreign }
 	bp_drop_setting = { V = bp_nv_upgrade }
 	bp_drop_setting = { V = bp_nv_improve_ports }
@@ -176,6 +183,7 @@ bp_nv_change_area = {
 }
 
 bp_nv_lend = {
+	bp_rf_sea_changed = yes
 	if = {
 		limit = { exists = var:bp_api_navy_enabled has_variable_list = bp_nv_fleets is_target_in_variable_list = { name = bp_nv_fleets target = scope:bp_u } scope:bp_u = { is_navy = yes owner ?= root } }
 		if = {
@@ -233,6 +241,7 @@ bp_nv_refresh_mix = {
 
 # A demand change ends the purchase under way. The new need takes effect with the next monthly review.
 bp_nv_change_demand = {
+	bp_rf_sea_changed = yes
 	bp_drop_setting = { V = bp_nvo_due }
 	bp_drop_setting = { V = bp_nvo_send }
 	bp_drop_setting = { V = bp_nvo_last_wanted }

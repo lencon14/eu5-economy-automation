@@ -2,8 +2,8 @@
 # bp_pm_place_ok knows the five of the unchanged game. The window can ask (CanChangeToProductionMethod, GG-68), for one building at a time. So the
 # script switches as before, and the hidden window bp_methods_list.gui then asks about the buildings just switched. On a no the building
 # goes back to the method it had, and the place does not take that method again for a year. A window that never answers changes nothing.
-# Location maps by building type (a place has one building of a type): bp_pmq_new the method taken, bp_pmq_old the one before; bp_pmq_new2 and bp_pmq_old2 for a
-# second slot switched in the same round. Country: bp_pmq_b the buildings to ask about, bp_pmq_said those the window spoke for, bp_pmq_ask while it does.
+# Location maps by building type (a place has one building of a type): bp_pmq_new the method taken, bp_pmq_old the one before; pairs 2 to 8 for
+# each further slot switched before the answer (the live list reads up to eight). Country: bp_pmq_b the buildings to ask about, bp_pmq_said those the window spoke for, bp_pmq_ask while it does.
 
 # Location scope, root the player country, right after a switch. B the building, T its type, NEW and OLD the methods (all of them scopes).
 bp_pmq_note = {
@@ -22,39 +22,110 @@ bp_pmq_note = {
 	$T$ = { save_scope_as = bp_pmq_kt }
 	$OLD$ = { save_scope_as = bp_pmq_ko }
 	set_local_variable = { name = bp_pmq_again value = 0 }
+	$OLD$ = { save_scope_as = bp_pmq_prev }
 	if = {
-		limit = { bp_map_has_key = { MAP = bp_pmq_new KEY = $T$ } }
+		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old KEY = $T$ } }
 		"variable_map(bp_pmq_new|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
-		if = { limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } } set_local_variable = { name = bp_pmq_again value = 1 } }
-	}
-	if = {
-		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new2 KEY = $T$ } }
-		"variable_map(bp_pmq_new2|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
-		if = { limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } } set_local_variable = { name = bp_pmq_again value = 2 } }
-	}
-	if = {
-		limit = { local_var:bp_pmq_again = 1 }
-		remove_from_variable_map = { name = bp_pmq_new key = $T$ }
-		add_to_variable_map = { name = bp_pmq_new key = $T$ value = $NEW$ days = 365 }
-	}
-	else_if = {
-		limit = { local_var:bp_pmq_again = 2 }
-		remove_from_variable_map = { name = bp_pmq_new2 key = $T$ }
-		add_to_variable_map = { name = bp_pmq_new2 key = $T$ value = $NEW$ days = 365 }
-	}
-	else_if = {
-		limit = { bp_map_has_key = { MAP = bp_pmq_new KEY = $T$ } }
 		if = {
-			limit = { bp_map_has_key = { MAP = bp_pmq_new2 KEY = $T$ } }
-			remove_from_variable_map = { name = bp_pmq_new2 key = $T$ }
-			remove_from_variable_map = { name = bp_pmq_old2 key = $T$ }
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			"variable_map(bp_pmq_old|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
+			set_local_variable = { name = bp_pmq_again value = 1 }
 		}
-		add_to_variable_map = { name = bp_pmq_new2 key = $T$ value = $NEW$ days = 365 }
-		add_to_variable_map = { name = bp_pmq_old2 key = $T$ value = $OLD$ days = 365 }
 	}
-	else = {
-		add_to_variable_map = { name = bp_pmq_new key = $T$ value = $NEW$ days = 365 }
-		add_to_variable_map = { name = bp_pmq_old key = $T$ value = $OLD$ days = 365 }
+	if = {
+		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new2 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old2 KEY = $T$ } }
+		"variable_map(bp_pmq_new2|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
+		if = {
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			"variable_map(bp_pmq_old2|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
+			set_local_variable = { name = bp_pmq_again value = 2 }
+		}
+	}
+	if = {
+		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new3 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old3 KEY = $T$ } }
+		"variable_map(bp_pmq_new3|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
+		if = {
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			"variable_map(bp_pmq_old3|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
+			set_local_variable = { name = bp_pmq_again value = 3 }
+		}
+	}
+	if = {
+		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new4 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old4 KEY = $T$ } }
+		"variable_map(bp_pmq_new4|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
+		if = {
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			"variable_map(bp_pmq_old4|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
+			set_local_variable = { name = bp_pmq_again value = 4 }
+		}
+	}
+	if = {
+		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new5 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old5 KEY = $T$ } }
+		"variable_map(bp_pmq_new5|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
+		if = {
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			"variable_map(bp_pmq_old5|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
+			set_local_variable = { name = bp_pmq_again value = 5 }
+		}
+	}
+	if = {
+		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new6 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old6 KEY = $T$ } }
+		"variable_map(bp_pmq_new6|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
+		if = {
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			"variable_map(bp_pmq_old6|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
+			set_local_variable = { name = bp_pmq_again value = 6 }
+		}
+	}
+	if = {
+		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new7 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old7 KEY = $T$ } }
+		"variable_map(bp_pmq_new7|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
+		if = {
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			"variable_map(bp_pmq_old7|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
+			set_local_variable = { name = bp_pmq_again value = 7 }
+		}
+	}
+	if = {
+		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new8 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old8 KEY = $T$ } }
+		"variable_map(bp_pmq_new8|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
+		if = {
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			"variable_map(bp_pmq_old8|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
+			set_local_variable = { name = bp_pmq_again value = 8 }
+		}
+	}
+	if = {
+		limit = { OR = { local_var:bp_pmq_again = 1 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old KEY = $T$ } } } } }
+		bp_pmq_save_pair = { N = bp_pmq_new O = bp_pmq_old T = $T$ PM = $NEW$ }
+	}
+	else_if = {
+		limit = { OR = { local_var:bp_pmq_again = 2 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new2 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old2 KEY = $T$ } } } } }
+		bp_pmq_save_pair = { N = bp_pmq_new2 O = bp_pmq_old2 T = $T$ PM = $NEW$ }
+	}
+	else_if = {
+		limit = { OR = { local_var:bp_pmq_again = 3 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new3 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old3 KEY = $T$ } } } } }
+		bp_pmq_save_pair = { N = bp_pmq_new3 O = bp_pmq_old3 T = $T$ PM = $NEW$ }
+	}
+	else_if = {
+		limit = { OR = { local_var:bp_pmq_again = 4 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new4 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old4 KEY = $T$ } } } } }
+		bp_pmq_save_pair = { N = bp_pmq_new4 O = bp_pmq_old4 T = $T$ PM = $NEW$ }
+	}
+	else_if = {
+		limit = { OR = { local_var:bp_pmq_again = 5 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new5 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old5 KEY = $T$ } } } } }
+		bp_pmq_save_pair = { N = bp_pmq_new5 O = bp_pmq_old5 T = $T$ PM = $NEW$ }
+	}
+	else_if = {
+		limit = { OR = { local_var:bp_pmq_again = 6 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new6 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old6 KEY = $T$ } } } } }
+		bp_pmq_save_pair = { N = bp_pmq_new6 O = bp_pmq_old6 T = $T$ PM = $NEW$ }
+	}
+	else_if = {
+		limit = { OR = { local_var:bp_pmq_again = 7 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new7 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old7 KEY = $T$ } } } } }
+		bp_pmq_save_pair = { N = bp_pmq_new7 O = bp_pmq_old7 T = $T$ PM = $NEW$ }
+	}
+	else_if = {
+		limit = { OR = { local_var:bp_pmq_again = 8 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new8 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old8 KEY = $T$ } } } } }
+		bp_pmq_save_pair = { N = bp_pmq_new8 O = bp_pmq_old8 T = $T$ PM = $NEW$ }
 	}
 	root = {
 		if = {
@@ -64,12 +135,27 @@ bp_pmq_note = {
 	}
 }
 
+bp_pmq_save_pair = {
+	bp_pmq_clear_pair = { N = $N$ O = $O$ T = $T$ }
+	add_to_variable_map = { name = $N$ key = $T$ value = $PM$ days = 365 }
+	add_to_variable_map = { name = $O$ key = $T$ value = scope:bp_pmq_prev days = 365 }
+}
+
+bp_pmq_clear_pair = {
+	if = { limit = { bp_map_has_key = { MAP = $N$ KEY = $T$ } } remove_from_variable_map = { name = $N$ key = $T$ } }
+	if = { limit = { bp_map_has_key = { MAP = $O$ KEY = $T$ } } remove_from_variable_map = { name = $O$ key = $T$ } }
+}
+
 # Location scope: the marks of the building of type T go.
 bp_pmq_forget = {
-	if = { limit = { bp_map_has_key = { MAP = bp_pmq_new KEY = $T$ } } remove_from_variable_map = { name = bp_pmq_new key = $T$ } }
-	if = { limit = { bp_map_has_key = { MAP = bp_pmq_old KEY = $T$ } } remove_from_variable_map = { name = bp_pmq_old key = $T$ } }
-	if = { limit = { bp_map_has_key = { MAP = bp_pmq_new2 KEY = $T$ } } remove_from_variable_map = { name = bp_pmq_new2 key = $T$ } }
-	if = { limit = { bp_map_has_key = { MAP = bp_pmq_old2 KEY = $T$ } } remove_from_variable_map = { name = bp_pmq_old2 key = $T$ } }
+	bp_pmq_clear_pair = { N = bp_pmq_new O = bp_pmq_old T = $T$ }
+	bp_pmq_clear_pair = { N = bp_pmq_new2 O = bp_pmq_old2 T = $T$ }
+	bp_pmq_clear_pair = { N = bp_pmq_new3 O = bp_pmq_old3 T = $T$ }
+	bp_pmq_clear_pair = { N = bp_pmq_new4 O = bp_pmq_old4 T = $T$ }
+	bp_pmq_clear_pair = { N = bp_pmq_new5 O = bp_pmq_old5 T = $T$ }
+	bp_pmq_clear_pair = { N = bp_pmq_new6 O = bp_pmq_old6 T = $T$ }
+	bp_pmq_clear_pair = { N = bp_pmq_new7 O = bp_pmq_old7 T = $T$ }
+	bp_pmq_clear_pair = { N = bp_pmq_new8 O = bp_pmq_old8 T = $T$ }
 }
 
 # Root: the player country, at the end of a round. Not right after the last question: the window has to be seen closed once before it opens again (GG-111).
@@ -108,15 +194,51 @@ bp_pmq_row = {
 				building_type = { save_scope_as = bp_pmq_t }
 				location = {
 					if = {
-						limit = { bp_map_has_key = { MAP = bp_pmq_new KEY = scope:bp_pmq_t } }
+						limit = { bp_map_has_key = { MAP = bp_pmq_new KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old KEY = scope:bp_pmq_t } }
 						"variable_map(bp_pmq_new|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
 						"variable_map(bp_pmq_old|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
 						bp_pmq_refused = yes
 					}
 					if = {
-						limit = { bp_map_has_key = { MAP = bp_pmq_new2 KEY = scope:bp_pmq_t } }
+						limit = { bp_map_has_key = { MAP = bp_pmq_new2 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old2 KEY = scope:bp_pmq_t } }
 						"variable_map(bp_pmq_new2|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
 						"variable_map(bp_pmq_old2|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+						bp_pmq_refused = yes
+					}
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_pmq_new3 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old3 KEY = scope:bp_pmq_t } }
+						"variable_map(bp_pmq_new3|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
+						"variable_map(bp_pmq_old3|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+						bp_pmq_refused = yes
+					}
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_pmq_new4 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old4 KEY = scope:bp_pmq_t } }
+						"variable_map(bp_pmq_new4|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
+						"variable_map(bp_pmq_old4|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+						bp_pmq_refused = yes
+					}
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_pmq_new5 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old5 KEY = scope:bp_pmq_t } }
+						"variable_map(bp_pmq_new5|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
+						"variable_map(bp_pmq_old5|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+						bp_pmq_refused = yes
+					}
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_pmq_new6 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old6 KEY = scope:bp_pmq_t } }
+						"variable_map(bp_pmq_new6|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
+						"variable_map(bp_pmq_old6|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+						bp_pmq_refused = yes
+					}
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_pmq_new7 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old7 KEY = scope:bp_pmq_t } }
+						"variable_map(bp_pmq_new7|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
+						"variable_map(bp_pmq_old7|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+						bp_pmq_refused = yes
+					}
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_pmq_new8 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old8 KEY = scope:bp_pmq_t } }
+						"variable_map(bp_pmq_new8|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
+						"variable_map(bp_pmq_old8|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
 						bp_pmq_refused = yes
 					}
 				}

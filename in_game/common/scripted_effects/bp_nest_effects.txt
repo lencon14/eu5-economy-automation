@@ -1,0 +1,156 @@
+﻿# #385, #386: the nested list of the settings window (tools/gen-nest.py; the types bp_ui_nest of bp_generated_nest.gui). One list at a time: the
+# window has one page open and a page shows one of its lists. bp_nt_who on the player country says which: rt the town rights, op the single
+# buildings, of the places left out, gr those to grow, nv the seas. A list is made when its page opens and again when what it shows changes.
+# Scope of all of these: the player country.
+
+# W: the flag of the list.
+bp_nt_begin = {
+	bp_nt_forget = yes
+	save_scope_as = bp_nt_c
+	set_variable = { name = bp_nt_who value = flag:$W$ }
+	set_variable = { name = bp_nt_m1 value = 0 }
+	set_variable = { name = bp_nt_rows value = 0 }
+	set_local_variable = { name = bp_nt_mark value = 0 }
+}
+bp_nt_close = {
+	bp_nt_end = yes
+	if = {
+		limit = { bp_debug_detail = yes }
+		debug_log = "BP|nest|[GetDateString]|[THIS.Var('bp_nt_who').GetFlagName]|rows=[THIS.Var('bp_nt_rows').GetValue]"
+	}
+}
+
+# The towns with a right worth giving, the best score first; marked: with a free slot. bp_tr_free_only: only those.
+bp_nt_build_rt = {
+	bp_nt_begin = { W = rt }
+	if = {
+		limit = { has_variable_list = bp_tr_list_locs exists = var:bp_tr_list_n }
+		ordered_in_list = {
+			variable = bp_tr_list_locs
+			limit = { exists = var:bp_tr_q1 exists = var:bp_tr_fit OR = { var:bp_tr_fit > 0 scope:bp_nt_c = { NOT = { exists = var:bp_tr_free_only } } } }
+			order_by = var:bp_tr_q1
+			max = var:bp_tr_list_n
+			check_range_bounds = no
+			save_scope_as = bp_nt_i
+			save_scope_as = bp_nt_l
+			set_local_variable = { name = bp_nt_mark value = 0 }
+			if = { limit = { var:bp_tr_fit > 0 } set_local_variable = { name = bp_nt_mark value = 1 } }
+			bp_nt_add = yes
+		}
+	}
+	bp_nt_close = yes
+}
+# The single buildings of the closing section (bp_ui_collect_ops).
+bp_nt_build_op = {
+	bp_nt_begin = { W = op }
+	if = {
+		limit = { has_variable_list = bp_ui_opsb }
+		every_in_list = {
+			variable = bp_ui_opsb
+			save_scope_as = bp_nt_i
+			location = { save_scope_as = bp_nt_l }
+			bp_nt_add = yes
+		}
+	}
+	bp_nt_close = yes
+}
+# The places left out, in the order they came in.
+bp_nt_build_of = {
+	bp_nt_begin = { W = of }
+	if = {
+		limit = { has_variable_list = bp_api_locs_off }
+		every_in_list = {
+			variable = bp_api_locs_off
+			save_scope_as = bp_nt_i
+			save_scope_as = bp_nt_l
+			bp_nt_add = yes
+		}
+	}
+	bp_nt_close = yes
+}
+# The places to grow.
+bp_nt_build_gr = {
+	bp_nt_begin = { W = gr }
+	if = {
+		limit = { has_variable_list = bp_api_grow_locs }
+		every_in_list = {
+			variable = bp_api_grow_locs
+			save_scope_as = bp_nt_i
+			save_scope_as = bp_nt_l
+			bp_nt_add = yes
+		}
+	}
+	bp_nt_close = yes
+}
+# The seas, in the order of the fleets.
+bp_nt_build_nv = {
+	bp_nt_begin = { W = nv }
+	if = {
+		limit = { has_variable_list = bp_nv_ranked }
+		every_in_list = {
+			variable = bp_nv_ranked
+			save_scope_as = bp_nt_i
+			save_scope_as = bp_nt_l
+			bp_nt_add = yes
+		}
+	}
+	bp_nt_close = yes
+}
+
+# After a change of what a list shows. W: its flag, B: what makes it. Only while it is the one that is open.
+bp_nt_again = {
+	if = { limit = { exists = var:bp_nt_who var:bp_nt_who = flag:$W$ } $B$ = yes }
+}
+
+# The places the player leaves out of the MOD's work and those to grow, one place at a time (scope:target): the pick on the map
+# (generic_actions), the row and the headings of the nested list do the same. _done once after all of them.
+bp_locs_off_put = {
+	if = {
+		limit = { NOT = { AND = { has_variable_list = bp_api_locs_off is_target_in_variable_list = { name = bp_api_locs_off target = scope:target } } } }
+		add_to_variable_list = { name = bp_api_locs_off target = scope:target }
+		if = { limit = { scope:target = { is_port = yes } } set_local_variable = { name = bp_lo_port value = 1 } }
+	}
+}
+bp_locs_off_take = {
+	if = {
+		limit = { has_variable_list = bp_api_locs_off is_target_in_variable_list = { name = bp_api_locs_off target = scope:target } }
+		remove_list_variable = { name = bp_api_locs_off target = scope:target }
+		if = { limit = { scope:target = { is_port = yes } } set_local_variable = { name = bp_lo_port value = 1 } }
+	}
+}
+bp_locs_off_done = {
+	save_scope_as = bp_lo_c
+	bp_tr_list_redo = yes
+	# A port that goes or comes back: the fleets' plan is made again, once.
+	if = { limit = { exists = local_var:bp_lo_port exists = var:bp_api_navy_enabled } bp_nv_change_demand = yes }
+	set_variable = { name = bp_ui_locs_off_n value = 0 }
+	if = {
+		limit = { has_variable_list = bp_api_locs_off }
+		every_in_list = { variable = bp_api_locs_off scope:bp_lo_c = { change_variable = { name = bp_ui_locs_off_n add = 1 } } }
+	}
+	bp_nt_again = { W = of B = bp_nt_build_of }
+}
+# #105: the row's counts of this month and its step start empty when the place comes in or goes.
+bp_grow_locs_put = {
+	if = {
+		limit = { NOT = { AND = { has_variable_list = bp_api_grow_locs is_target_in_variable_list = { name = bp_api_grow_locs target = scope:target } } } }
+		add_to_variable_list = { name = bp_api_grow_locs target = scope:target }
+		scope:target = { bp_drop_setting = { V = bp_gl_n } bp_drop_setting = { V = bp_gl_paid } bp_drop_setting = { V = bp_gl_why } }
+	}
+}
+bp_grow_locs_take = {
+	if = {
+		limit = { has_variable_list = bp_api_grow_locs is_target_in_variable_list = { name = bp_api_grow_locs target = scope:target } }
+		remove_list_variable = { name = bp_api_grow_locs target = scope:target }
+		scope:target = { bp_drop_setting = { V = bp_gl_n } bp_drop_setting = { V = bp_gl_paid } bp_drop_setting = { V = bp_gl_why } }
+	}
+}
+bp_grow_locs_done = {
+	save_scope_as = bp_lo_c
+	set_variable = { name = bp_ui_grow_locs_n value = 0 }
+	if = {
+		limit = { has_variable_list = bp_api_grow_locs }
+		every_in_list = { variable = bp_api_grow_locs scope:bp_lo_c = { change_variable = { name = bp_ui_grow_locs_n add = 1 } } }
+	}
+	bp_nt_again = { W = gr B = bp_nt_build_gr }
+}

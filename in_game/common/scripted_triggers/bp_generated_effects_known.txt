@@ -544,11 +544,18 @@ bp_maker_written_faith = {
 	always = no
 }
 
-# Root: the player country. As many types as the game alone has, with or without the DLCs that bring some.
+# Root: require every base type and the count for the DLCs actually enabled by the host.
 bp_fx_game_alone = {
+	var:bp_fx_base_count = 492
 	OR = {
-		var:bp_fx_want = 492
-		var:bp_fx_want = 501
+		AND = {
+			var:bp_fx_want = 492
+			NOT = { has_dlc = "d009_across_the_pillars" }
+		}
+		AND = {
+			var:bp_fx_want = 501
+			has_dlc = "d009_across_the_pillars"
+		}
 	}
 }
 

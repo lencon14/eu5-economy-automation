@@ -1,0 +1,61 @@
+﻿# #400. The patrol switch is the permission. The method alone never grants it.
+bp_nv_physical = {
+	exists = var:bp_nv_patrol
+	NOT = { exists = var:bp_nv_direct }
+}
+bp_nvd_active = {
+	bp_nv_peace = yes
+	exists = var:bp_nv_patrol
+	exists = var:bp_nv_direct
+}
+# Sea. The game's departure threshold applies only when the patrol has to leave port.
+bp_nv_needs_lift = {
+	OR = {
+		var:bp_nv_low < { value = scope:bp_nv_c.var:bp_nv_goal max = bp_nv_top }
+		AND = { scope:bp_nv_c = { exists = var:bp_nv_direct } var:bp_nv_low < scope:bp_nv_c.var:bp_nv_goal }
+	}
+}
+# Unit. GN-208: a fleet at sea can already produce vanilla presence. Count only ships
+# lying in a controlled home port, not a returning patrol or a fleet the player is using.
+bp_nvd_base = {
+	root = { bp_nvd_active = yes save_temporary_scope_as = bp_nv_c }
+	bp_nvp_free = yes
+	bp_nv_transport_free = yes
+	NOT = { exists = var:bp_nvp_live }
+	NOT = { exists = var:bp_nv_manual_live }
+	NOT = { exists = var:bp_nv_refit_call }
+	NOT = { exists = var:bp_nv_f_mending }
+	NOT = { exists = var:bp_nv_weak_crew }
+	unit_location ?= { is_land = yes bp_nv_own_port = yes has_siege = no }
+}
+# Unit, only for the destination of a new ship, never a physical assignment.
+bp_nvo_receiver = {
+	OR = {
+		AND = { root = { NOT = { exists = var:bp_nv_direct } } bp_nvo_on_patrol = yes }
+		AND = { root = { exists = var:bp_nv_direct } bp_nvd_base = yes }
+	}
+}
+# Like physical deployment, existing ships can help control or trade. bp_nv_worth
+# decides whether to buy additional hulls, not whether to use those already paid for.
+# Recheck the player's exclusions and the selected sea policy.
+bp_nvd_target = {
+	bp_nv_goal_sea = yes
+	exists = province_definition
+	exists = var:bp_nv_rank var:bp_nv_rank > 0
+	exists = var:bp_nv_reason
+	OR = {
+		var:bp_nv_reason = 1
+		var:bp_nv_reason = 2
+		var:bp_nv_reason = 3
+		AND = { var:bp_nv_reason = 7 root = { exists = var:bp_nv_all_seas } }
+	}
+}
+# Sea zone. Recheck discovery, ice and range even if another zone of its sea was eligible.
+bp_nvd_zone = {
+	bp_nv_water_ok = yes
+	NOT = { topography = lakes }
+	NOT = { topography = high_lakes }
+	NOT = { topography = salt_pans }
+	NOT = { topography = ocean }
+	NOT = { topography = deep_ocean }
+}

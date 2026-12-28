@@ -60,12 +60,12 @@ Prüfen Sie diese Punkte von oben nach unten (der erste Treffer stoppt alle neue
 
 | System | Häufigster Grund, warum nichts ausgelöst wurde |
 | --- | --- |
-| **Straße** | Eine andere Mod-Straße ist noch im Bau; `market_access ≥ 75 %`; eigener Gebäudegewinn `< 0,5`; Nähegewinn `< 1`; Amortisation über `control_payback_years`; Nutzholz/Mauerwerk/Sand leer; Meerenge |
-| **Verstädterung** | Eine eigene Stadt hat `< 30.000` Einw. (blockiert neue Städte); Provinzquote voll; ausgeschlossener Rohstoff (Gold/Silber/Eisen/Nutzholz/Wolle/Gewürze/Quecksilber), Berg, niedrige Kontrolle oder Nahrungs-RG am Fluss; Marktnahrung ginge ins Defizit; Kassengate (`1.200` / `4.400` / `16.000` bzw. `2×` / `1,5×` letzte Kosten) nicht erfüllt |
-| **Neuer Markt** | Schalter auf `Aus` oder `Empfehlungen zeigen`; Region hat bereits `MZ ≥ 50 %`; weniger als `6` Orte wechseln; Gewinn schlägt Schätzfehler nicht; Amortisation über `0.5 × control_payback_years` (beim Sparen); 1 J. globale oder 5 J. Ortssperre; Aufstand `> 50 %` & `≥ 10 %` Bev. |
-| **Marktverlegung** | Schalter auf `Aus` oder `Empfehlungen zeigen`; Hauptsitz-Markt; unter `Nach Markt → Verlegen` ausgenommen; 5 J. Marktsperre oder 1 J. globale Sperre; neuer Markt binnen 36 Monaten Sparziel hat Vorrang |
-| **Kabinett** | 1-Jahres-Ruhepause nach Stillstand (nicht dringend, Rebellen `< 75 %`); Sitz auf `Ausgenommen` oder `Nur diese Aufgabe`; `Stand beschwichtigen` übersprungen, da Stand bei Mindeststeuer `25 %` erreicht |
-| **Patrouille / Schiffbau** | Krieg oder `Kriegsvorbereitung` AN; Flotte nicht übergeben (`Übergeben`); Meer als `Zu rau` ohne `Zuerst`; Seeleute-Limit (`50 %` Nachschub / `50 %` Reserve) erreicht; Rekrutierungsfenster manuell geöffnet |
+| **Straße** | Standard: andere Mod-Straße im Bau, `MA ≥ 75%`, Gewinn `< 0.5`, Zugewinn `< 1`, Amortisation überschritten oder Holz/Mauerwerk/Sand leer. Beste Routen / Ganzes Netz: Monatslimit (`1–50`, Standard `5`) erreicht oder Ersetzen aus |
+| **Verstädterung** | Parallel-Limit (`1–4`, `1`/Provinz) voll; ausgeschlossener Rohstoff (`Gold/Silber/Eisen/Pferde`), Vogt, `< 1` Bauplatz, Nettoverlust oder knapper Rohstoff (`< 12m`); Nahrung 12m-Schnitt im Minus oder Vorrat `< 24m`; Stadt-/Großstadtkonto `< 700 / 2,500 / 8,800` oder Kasse `< 1,200 / 4,400 / 16,000` (bzw. `1.1×`) |
+| **Neuer Markt** | Schalter auf `Aus` oder `Empfehlungen zeigen`; `MA ≥ 50%`; `< 6` Orte; Gewinn unter Schätzfehler; Amortisation `> 0.5×` beim Sparen; 1 J. / 5 J. Sperre; Rebellion `> 50%` & `≥ 10%` Bev.; Verlagerung lukrativer |
+| **Marktverlagerung** | Schalter auf `Aus` oder `Empfehlungen zeigen`; Hauptstadtmarkt; ausgeschlossen unter `Nach Markt → Verlagern`; 5 J. Sperre oder 1 J. global; neuer Markt lukrativer |
+| **Kabinett** | Aufgabe in 1-Jahres-Pause (nicht dringend, Rebellion `< 75%`); Platz auf `Ausgeschlossen`, `Nur diese Aufgabe` oder Platz **13+** (max. 12 Plätze übertragbar); `Beschwichtigen` übersprungen (`25%` bei Mindeststeuer) |
+| **Patrouille / Schiffbau** | Krieg oder `Kriegsvorbereitung`; Flotte nicht übertragen; Direkte Präsenz braucht reparierte Flotten in eigenen Häfen; `Raue See` ohne `Priorität`; Matrosengrenze (`50%` / `50%`); Rekrutierungsfenster manuell geöffnet (wartet auf nächste Automatik) |
 
 ## 5. Rückgabe & Deinstallations-Matrix
 

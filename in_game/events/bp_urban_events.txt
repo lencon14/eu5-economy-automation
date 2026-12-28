@@ -1,0 +1,41 @@
+﻿namespace = bp_urban
+
+# Hidden steps of the urban rule (common/scripted_effects/bp_urban_effects.txt) on days of their own; bp_cycle_stage asks for them each month.
+# 1: the looks of the coming month in a large country, on the last days of this one: as many days before the 28th as it takes.
+bp_urban.1 = {
+	type = country_event
+	outcome = neutral
+	title = empty_text
+	desc = empty_text
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				bp_api_is_active = yes
+				exists = var:bp_api_urban_enabled
+				bp_builds_unmarked = yes
+				current_day >= 10
+			}
+			save_scope_as = bp_country
+			if = { limit = { current_day >= bp_urb_look_from } bp_urban_look_some = { MOST = bp_urb_look_day } }
+			if = { limit = { current_day < 27 } trigger_event_silently = { id = bp_urban.1 days = 1 } }
+		}
+	}
+}
+# 2: once a year, what the ranks and the production methods of the running game are.
+bp_urban.2 = {
+	type = country_event
+	outcome = neutral
+	title = empty_text
+	desc = empty_text
+	hidden = yes
+	immediate = {
+		bp_drop_setting = { V = bp_ranks_queued }
+		if = {
+			limit = { bp_api_is_active = yes NOT = { exists = var:bp_ranks_fresh } }
+			save_scope_as = bp_country
+			bp_ranks_read = yes
+			bp_urban_inputs_read = yes
+		}
+	}
+}

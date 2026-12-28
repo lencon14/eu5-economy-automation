@@ -26,7 +26,7 @@ Ticaret bakımı, para basımı enflasyonu, pazar erişimi mesafe çarpanları v
 | Döngü | Sıklık | Neyi değerlendirir | Ana koşul |
 | --- | --- | --- | --- |
 | **Aylık tam inceleme** | Her ayın 1'i | Tüm açık adımlar (yöntemler, yapılar, K.T.O.'lar, kontrol, pazarlar, yollar, yükseltmeler, şehirleşme, kanal/iskele, kamu yapıları, gümrük, ticaret siparişleri, pazar ticareti, kapat/ödenek/yıkım, maliye, kredi, Kent Hakları, kabine, donanma) | Ana anahtar `Otomatik inşa et ve geliştir` **AÇIK** |
-| **İnşaat değerlendirmesi (ek)** | Günlük (`bp_api_cadence_mode = 1`, varsayılan) / Tamamlandığında (`2`) / Yalnızca aylık (`0`) | Yalnızca olağan kârlı yapılar (asla K.T.O. veya uzun vadeli proje değil) | **Yalnızca 1–20. günler**; `treasury > gold_to_keep + typical_cost` VE `remaining_monthly_budget ≥ typical_cost`. Sonraki aydan itibaren geçerlidir |
+| **Ek inşaat incelemesi** | Günlük (`bp_api_cadence_mode = 1`, vars.) / İş bitince (`2`) / Yalnız aylık (`0`) | Yalnız olağan kârlı yapılar (K.T.O./uzun vade hariç) | **2–20. günler (1. günden sonra)**; `hazine ≥ rezerv + tipik_maliyet` VE `kalan_aylık_bütçe ≥ tipik_maliyet`. İptalde de tetiklenir. Sonraki ay geçerli |
 | **Üretim yöntemleri** | Haftalık (7 günde bir) + açılışta hemen | Çalışan tüm yapılarınız, yuva yuva | Borçta ve savaşta da çalışır |
 | **Savaş başı bakımı** | Anında (savaşın başladığı / katılındığı gün) | Askerî bakım yapılandırılan **Savaş** oranına yükselir | Vergiler, para basma ve saray maliyeti yine aylık güncellenir |
 
@@ -45,6 +45,7 @@ Her aylık incelemede (ve bir ayar değiştirildiğinde hemen), mod o adımı y�
 | `İhracat gümrük vergileri` | `Gümrük Vergileri` |
 | `Kabine` (`Kabine işleri` / `Boş koltukların doldurulması`) | `Kabine` (ve koltuk doldurma açıkken `Kabine Üyeleri`) |
 | `Gemi inşası` (Denizlerdeki Varlık altında) | `Donanma yapımı` |
+| `Amiraller` (Denizlerdeki Varlık) | `Amiralleri değiştir` ve otomatik eğitim (tüm filolar) |
 
 ### `Neler inşa edilir = İşaretliler` Modu
 
@@ -183,51 +184,51 @@ Rank = (Value / Price)
   - Yapılarla **aynı aylık bütçe, işçi ve başlangıç sınırı havuzunda** yarışır. Gerçek maliyet güvenlik payıyla canlı tanımlamalardan (`GOODS_RGO_BASE_COST`, `GOODS_RGO_PRICE_SCALE`) hesaplanır.
 - **K.T.O. güçlendirme yapıları** (varsayılan KAPALI): gerçek K.T.O. çıktısı, tam işçi, bakım, arz ve inşaat gecikmesine göre `K.T.O. genişletme`den bağımsız değerlendirilen özel yatırımlar (örn. Kereste İmalathanesi).
 
-### Yollar (varsayılan AÇIK, ayda en fazla 1)
+### Yollar (varsayılan AÇIK)
 
-Modun başlattığı bir yol hâlâ inşa halindeyken yeni yol başlamaz.
+Üç döşeme yöntemi (`bp_api_road_mode`) ve isteğe bağlı eski yol yenileme (`bp_api_road_upgrade`, vars. AÇIK):
 
-- **Uygunluk**: `market_access < %75`, kendi yapı kârı `≥ 0,5` ve pazar erişimi daha yüksek bir kara komşusu (asla boğaz ötesi değil).
-- **Yakınlık kenar maliyeti (`bp_road_edge_cost`)**:
-
-| Kenar arazisi | Hız çarpanı | Yol yakınlık maliyeti (`16 / hız`) |
-| --- | --- | --- |
-| Düzlük (veya Yayla → Yayla) | `1,000` | `16,00` |
-| Yayla → Yayla olmayan | `0,875` | `≈ 18,29` |
-| Tepe / Sulak alan | `0,750` | `≈ 21,33` |
-| Dağlar | `0,500` | `32,00` |
-
-- **Kazanç ve Sıra**: `gain = higher_proximity - edge_cost - lower_proximity` (**`≥ 1`** olmalı). Sıralama: `gain × lower_tax_base / distance`.
-- **Geri dönüş ve Malzemeler**: beklenen maliyet `Kontrol yatırımları: geri dönüş (yıl)` içinde geri dönmelidir (uzun vadeli uzatma dahil). Kereste, tuğla veya kum stoku boşken bekler (`bp_api_road_goods_months = 0`). Çelik yoksa veya eksikse demir yolunu bir alt yol türüne indirir.
-- **Finansman**: Temel yol hesabından ödenir (Temel pay = `0` ise `gold_to_keep` üstünde `≥ 100 Düka` gerekir).
+- **Standart (`1`, varsayılan)**: aynı anda bir yol; modun başlattığı yol sürerken sıradaki seçilir ve biriktirilir.
+  - Koşullar: `market_access < 75%`, kendi kârı `≥ 0.5`, daha yüksek pazar erişimli kara komşusu (boğaz hariç).
+  - Arazi, yol türü ve yayılım hızlarını doğrudan etkin oyun kurallarından okur (`bp_road_edge_cost`).
+  - Kazanç ve sıra: yakınlık kazancı **`≥ 1`**, `gain × lower_tax_base / distance` sırası.
+  - Geri dönüş ve malzeme: `Kontrol geri dönüş (yıl)` içinde (uzatma dahil). Kereste/taş/kum boşsa bekler (`bp_api_road_goods_months = 0`). Çelik yoksa demiryolunu düşürür.
+  - Finansman: **Yollar** hesabı (`0` ise rezerv üstü `≥ 100` düka gerekir).
+- **En İyi Güzergâhlar (`2`)**: geri dönüşe bakmaksızın en iyi Yakınlık ve Pazar Erişimi rotalarını döşer.
+- **Tüm Ağ (`3`)**: önce En İyi Güzergâhlar, sonra kalan tüm komşu il çiftleri (geri dönüşsüz).
+- **Aylık sınır** (`bp_api_road_max`): En İyi Güzergâhlar / Tüm Ağ için (vars. **`5`**, **`1–50`**).
 
 ### Yükseltmeler (varsayılan AÇIK, ayda en fazla 1)
 
 Önce en yüksek seviye; **kâra göre değerlendirilmez**. Maliyet tutulacak altının üstüne, inşaat bütçesi payına ve kalan aylık bütçeye sığıyorsa ve sonraki türün inşaat malzemeleri eksik değilse başlar. **Savunma yapıları** (Şarampol → Kale ve sonrası) **yalnızca `Savaş hazırlığı` AÇIK iken** yükseltilir.
 
-### Şehirleşme — Kasaba / Şehir / Megapol (varsayılan AÇIK, aynı anda 1)
+### Şehirleşme — Kasaba / Şehir / Megapol (vars. AÇIK)
 
-| Adım | Nüfus eşiği | Notlar |
+Ayda en çok **1 il** başlar; eşzamanlı **`1 + floor(iller / 100)`** (maks. **`4`**, **eyalet başına `1`**). Duran inşaat (**6 ay** veya **2×** süre) kotadan düşer. Sıradaki il en çok **`24 ay`** yeni yapıları bekletir.
+
+| Aşama | Nüfus | Notlar |
 | --- | --- | --- |
-| Kırsal → **Kasaba** | **`10.000`** *(`5.000–50.000`; `Önce geliştir` muaf)* | Herhangi bir kasabanız `30.000` nüfusun altındaysa VEYA vilayetteki Kasaba+Şehir sayısı `≥ ceil(vilayet_illeri / 5)` ise engellenir (vilayet ort. nüfusu `≥ 40b` iken iki katı; `< 10b` iken `0`) |
-| Kasaba → **Şehir** | **`30.000`** *(başka bir mod düşürürse dinamik okunur)* | — |
-| Şehir → **Megapol** | **`400.000`** | Yalnızca pazar merkezinde Şehir olan başkent |
+| Kırsal → **Kasaba** | **`5,000`** *(`5,000–50,000`; `Önce geliştir` muaf)* | Eyalette Kasaba+Şehir `< ceil(il / 5)` (ort. `≥ 40k` ise 2×; `< 10k` ise `0`) |
+| Kasaba → **Şehir** | **`30,000`** *(başka mod düşürürse dinamik)* | Pazar erişimine göre (`< 65%` sona) |
+| Şehir → **Megapol** | **`400,000`** | Yalnız pazar merkezindeki başkent Şehir; yükselecek Kasaba yoksa veya **1 yıl** bekler |
 
-- **Kesin hariçler**: altın, gümüş, demir, kereste, yün, baharat, cıva; dağlar; eşik altı kontrol (vars. `%40`); nehir kenarı yiyecek K.T.O.'ları; (Önce geliştirilecek dışında) Mübaşiri veya kârlı kırsal yapısı olan kırsal yerler. Pazar yiyeceği açığa düşecekse asla şehirleştirmez.
-- **Nakit eşiği** (`free_treasury + urbanization_account`):
+- **Kasaba sırası**: boş yapı seviyesi eksi aylık kaybedilen düka (`1` düka = `1` seviye, K.T.O. ağırlığı `1`) + nehir (`0.5`) + Doğal Liman (`1`); yiyecek açığı olan eyaletler sonra. Varsayılanlar: `min_control = 0%`, `Kapasiteye yakın` (`≥ 60%`) = `Diğerleri gibi`, `Kıt ham maddeleri koru` = AÇIK.
+- **Kesin hariçler** *(`Önce geliştir` muaf)*: `altın, gümüş, at, demir`; mübaşir; `< 1` boş seviye; net kayıp; kıt ham madde (stok `< 12a`).
+- **Yiyecek ve malzeme**: **12 aylık ortalama** kaybı karşılamalı ve stok **`24 ay`** yetmeli. Cam, taş, kereste tam pazarlar öncelikli (kıt pazarda tek seferde 1).
+- **Ayrı Kasaba ve Şehir hesapları** (`serbest_hazine + hesap`):
 
-| Hedef derece | Son 10 yılda ödeme yapılmadı | Son 10 yılda ödeme yapıldı |
+| Derece | Hesap birikim eşiği | Toplam kasa eşiği |
 | --- | --- | --- |
-| Kasaba | `max(1.200, 2 × last_cost)` | `1,5 × last_cost` |
-| Şehir | `max(4.400, 2 × last_cost)` | `1,5 × last_cost` |
-| Megapol | `max(16.000, 2 × last_cost)` | `1,5 × last_cost` |
+| Kasaba | `max(700, 1.1 × last_cost)` *(oyun ucuzsa az)* | `max(1,200, 1.1 × last_cost)` |
+| Şehir | `max(2,500, 1.1 × last_cost)` | `max(4,400, 1.1 × last_cost)` |
+| Megapol | `max(8,800, 1.1 × last_cost)` | `max(16,000, 1.1 × last_cost)` |
 
 ### Kanallar, İskeleler ve Köprüler (Kanal/İskele AÇIK, Köprü KAPALI; 1/ay)
 
 - **Kanal Havuzu**: nehir, göl veya kıyıda `gelişim ≥ 20` olan Şehir.
 - **İskele**: kıyıdaki Kasaba (başkente mesafe, pazar erişimi ve liman niteliğine göre sıralanır).
-- **Gereksinimler**: `local_control ≥ %30` ve fiyat `≤` inşaat bütçesi payı.
-- **Köprüler** (vars. KAPALI): açıldığında yolu olan nehir illerinde inşa edilir.
+- **Köprüler** (vars. KAPALI): açıldığında yolu olan nehirlerde kurulur.
+- **Öncelik ve işgücü**: beklenen çalışanlar ve kısa rotalar inşa+bakımı karşılarsa öne geçer. İlk adayda işçi yoksa çalışanlı seçenek öne geçer.
 
 ### Kamu Yapısı Hesapları ve Elle İzin Verilen Kamu Yapıları
 
@@ -244,7 +245,7 @@ Kesin konum puanlama formülleri (`bp_np_stage_order`):
 - Hesaptan ödenen yapılar `Kamu yapıları: Aylık sınır` değerine (vars. `1`, aralık `0–10`) **sayılmaz** ve `Aylık sınır = 0` iken de sürer.
 - Bir türü `Hariç` yapmak hem elle izin verilen hem hesaptan ödenen inşaatı engeller.
 - **Manastırlar** (Ortodoks / Miafizitizm): `≥ keep_influence` tutarak Dinî Nüfuz ile ödenir, aynı anda 1 tane, `Aylık sınır`a sayılır.
-
+- **İnsan gücü için inşa et** (`bp_rf_army`, vars. KAPALI): otomatik kip `0` düzenli birlikle bile vergi tabanı ve tahmini maliyet kullanır. **Yatırım çarpanı** (`bp_rf_factor`, `0–3×`, vars. `1×`; `0×` = mevcut ordu). Açık **birlik hedefi** (`bp_rf_target`, `0–5,000,000`) otomatiği geçersiz kılar. **2 ay** kıtlık sonrası değerlendirilir; alım elle yapılır.
 ---
 
 ## 5. Hazine, Aylık Bütçe, Amaç Hesapları, Borç ve Savaş {#finances}
@@ -271,14 +272,19 @@ Harcanmayan aylık bütçe, en fazla **1 tipik inşaat maliyetine** kadar sonrak
 
 ### Amaç Hesapları
 
-| Hesap | Varsayılan pay | Hedef tavanı | Duruş koşulu |
-| --- | --- | --- | --- |
-| **Temel** (Yollar, Pazarlar, Şehirleşme, Kontrol) | `%20` (`%0–50`) | `1,05 ×` sonraki hedef | Fazla gelirin `< %5`'i ise yarıya iner; açık, iflas, ağır borç veya yedek altı savaşta `0` (donar) |
-| **Eğitim / Gıda / Sağlık / İnanç** | her biri `%5` (`%0–30`) | `1,05 ×` sonraki hedef | Para darken azalır; krizde `0` |
-| **Saray** *(yalnızca Saray Otomasyonu moduyla)* | `%15` (`%0–30`) | `1,05 × cau_api_court_want + 1` | Yalnızca o mod fon istediği sürece biriktirir |
+Her amaç kendi bağımsız hesabında biriktirir; çapraz aktarım olmaz. Kullanılmayan paylar olağan bütçede kalır. Kapatıldığında veya **`24 ay`** hedefsiz kalınca hazineye döner. Açık, hazine düşüşü, iflas, ağır borç veya rezerv altı savaşta durur (`< 5%` fazlada yarıya iner).
 
-- **Birleşik tavan (`bp_api_frame_cap`)**: varsayılan **`%60`** (aralık `%30–90`). Etkin paylar tavanı aşarsa her hesap `cap / sum` oranında küçülür.
-- **Temel dağıtım önceliği**: hedefi **12 ay** içinde ulaşılabilir olan hesaplar önce alır (en yakın hedeften başlayarak, kalan fark **beklenen her ay için %15** azaltılır), sonra **36 ay** içindekiler. Kalanı olağan kârlı yapılara döner.
+| Hesap | Büyüme / Dengeli / Temkinli (`0–50%`) | Tavan | Notlar |
+| --- | --- | --- | --- |
+| **Yollar** | `6%` / `5%` / `3%` | Sonraki yol `1.05×` | Bağımsız hesap |
+| **Pazarlar** | `10%` / `7%` / `5%` | Sonraki pazar `1.05×` | Yeni ve Taşıma ortak |
+| **Şehirleşme** | `10%` / `7%` / `5%` | Sonraki aşama `1.05×` | **`3 : 1`** (Kasaba : Şehir) |
+| **Kontrol** | `4%` / `3%` / `2%` | Sonraki mübaşir `1.05×` | Bağımsız hesap |
+| **Eğitim / Yiyecek / Sağlık / İnanç** | her biri `5%` (`0–30%`; Dengeli Eğt. `10%`) | Sonraki hedef `1.05×` | Sıkışmada azalır; krizde `0` |
+| **Saray** *(Court Automation ile)* | `15%` (`0–30%`) | `1.05 × cau_api_court_want + 1` | Yalnız istendiğinde |
+
+- **Toplam tavan (`bp_api_frame_cap`)**: vars. **`60%`** (`30–90%`). Yalnız bu ay biriktiren hesaplar sayılır; aşılırsa `cap / sum` ile daraltılır.
+- **Süre sınırı yok**: her hesap `1.05×` hedefine kadar biriktirir.
 
 ### Uzun Vadeli Yatırım Uzatması
 
@@ -324,7 +330,7 @@ Her malın ihracat gümrük vergisini `0` veya ülkenin gümrük üst sınırın
 | Amaç | Üst sınırın uygulandığı durum | Varsayılan atama |
 | --- | --- | --- |
 | `Yapım` | Merkezi sizde olan pazarda eksik VEYA inşaatta kullanılıyor ve stok `< 3` aylık talep | İnşaat malzemeleri |
-| `Kıtlığı önle` | Merkezi sizde olan pazarda eksik | Gıda |
+| `Gümrük geliri` | En az bir kendi merkezli pazarda ihracat talebi ≥ `1` | Diğer mallar |
 | `Gümrük geliri` | Kendi pazarınızdan ihraç ediliyor | Diğer tüm mallar |
 | `Hariç` | Mod asla dokunmaz | Yalnızca elle seçim |
 
@@ -332,7 +338,7 @@ Her malın ihracat gümrük vergisini `0` veya ülkenin gümrük üst sınırın
 
 - **İthalat siparişleri**: inşaat malı, ithalatsız yetersiz, stok `< 1` aylık talep. Tur başı en fazla **2 yeni sipariş**. Kapasite ayda **±1** değişir. Eksiklik veya ticaret olmayan **2 ardışık turdan** sonra iptal edilir (ticaretsiz iptalde **180 gün** bekleme).
 - **Ön sipariş öngörüsü** (vars. AÇIK): başlatılan yapılar malzemelerini **60 gün** işaretler; `stok < max(5, 3 × talep)` ve `yerel_arz < 1,1 × talep + 1` olduğunda eksik sayılır.
-- **Varsayılan minimum kâr**: `bp_defines.txt`, anahtar durumundan bağımsız olarak yeni Ticaret Siparişlerinin varsayılan minimum kârını **`0`** yapar (oyun varsayılanı `0,25`).
+- **Varsayılan min. kâr**: yalnızca bu modla `bp_defines.txt` yeni ticaret emirlerini **`0`** (oyun `0.25`) yapar; başka mod değiştirebilir.
 - **İhracat siparişleri** (vars. KAPALI): fazla `> max(1, 0,1 × talep)`, stok `≥ 3` ay, boş tüccar kapasitesi `≥ 1`, ayda en fazla **2**. Minimum kâr tabanı `0,25` (2 kaçırmada `1` küçültür veya iptal + `180 gün` bekleme). Gıda eşiği: stok `≥ %50` ve negatif olmayan bakiye (`< %25`'te iptal). Savaş askerî mal eşiği: stok `≥ 6` ay.
 
 ### Pazar Ticareti (AÇIK, aylık)
@@ -389,7 +395,7 @@ value          = added_tax_base - upkeep
 | **Yeni pazar** | `PE < %50` bölgelere hizmet eder. En fazla **8 yer** inceler (Kasaba/Şehir veya `PE < %25`, Pazar Nüfuzu antlaşması yok). **`≥ 6` il** kazanır ve tahmin hatasını aşar | Tahm. `(250 + 5 × monthly_income) × (1 + inflation) × max(0.10, MA)`. Birikim yaparken **`0,5 × control_payback_years`** (nakit hazırsa tam süre) | Yılda en fazla **1**. **5 yıl** yer beklemesi (`≥%25`'ten `<%25`'e düşerse kalkar). İlerleme `> %50` ve halk `≥ %10` isyan veya cephede engellenir |
 | **Pazar taşıma** | Kendi pazarlarınızı tek tek inceler (her biri 2–4 ay). Merkezi vergi tabanı × kontrol × PE kazancı en yüksek Kasaba/Şehir'e taşır, **`≥ 6` il** kalır | Pazar hesabında biriken `800 × (1 + inflation)` (Temel pay `= 0` ise yedek üstünde `2×`). Fiyat + kayıp yapıları `control_payback_years` içinde çıkarmalı | Başkent pazarı **asla** taşınmaz. Kuruluş/taşıma sonrası **5 yıl** kilit. Her ikisi arası **1 yıl** genel bekleme |
 
-İkisi de `Otomatik` iken sıradaki yeni pazar, **yalnızca 36 aylık birikim içinde ulaşılabilirse** (`bp_bs_far_reach`) önce biriktirir; aksi halde taşıma ilerler.
+İkisi de `Otomatik` ise maliyet başına daha çok gelir getiren önce biriktirir (36 ay sınırı yok); 1 yıllık beklemede de birikim sürer. Yeni pazar biriktirirken diğer bölgeler de incelenir. Aynı bölgeyi taşıma karşılıyorsa taşıma öndedir.
 
 ### Önce Geliştirilecek ve Geliştirilecek İller
 
@@ -397,9 +403,9 @@ value          = added_tax_base - upkeep
 - Kırsal **Önce geliştirilecek** il, Kasaba olana kadar orada başka bir şey inşa etmez (`İşaretliler` veya borç durumu hariç).
 - **`%50` ilerlemeyi** geçmiş ve yerel halkın **`≥ %10`'unu** tutan isyan sürerken duraklatılır (işaretler korunur).
 
-### Kent Hakları (AÇIK; Pazar hakları KAPALI)
+### Kent Hakları (6 bağımsız grup)
 
-Siyasi Nüfuz (`≥ 95`), mevcut haklar, yuvalar, yasalar ve başkent yedeği içinde yılda en fazla **1** sanayi hakkı verir. Mevcut hakları asla geri almaz. 6 kategorinin tamamında (sanayi, pazar, K.T.O., gıda, eğitim, liman) salt okunur öneri sunar.
+**Sanayi**, **Pazarlar**, **K.T.O.**, **Yiyecek** ve **Eğitim** `Otomatik` / `Önerileri göster` / `Kapalı`; **Limanlar** `Önerileri göster` / `Kapalı` sunar. Başlangıçta yalnız **Sanayi** `Otomatik`'tir. Siyasi Etki (`≥ 95`), yasalar, yuvalar ve başkent rezervine uyar, hak iptal etmez ve ortak yıllık sınır **`1–4`** (vars. **`1`**) paylaşır. Elle verme kotayı tüketmez.
 
 ---
 
@@ -407,9 +413,11 @@ Siyasi Nüfuz (`≥ 95`), mevcut haklar, yuvalar, yasalar ve başkent yedeği i�
 
 <FlowChartOps kind="cabinet" />
 
-### Kabine *(varsayılan KAPALI, 81 eylemden en çok 20)*
+### Kabine *(vars. KAPALI, 81 eylemden en çok 20, maks. 12 devredilen koltuk)*
 
-Varsayılan 17 eylemli öncelik sırası (`bp_cab_s1`–`bp_cab_s17`; göçebe ülkelerde eylem 67 atlanır):
+Yalnız ilk **12 koltuk** devredilebilir (13+ elle kalır).
+
+Varsayılan 17 eylem sırası (`bp_cab_s1`–`bp_cab_s17`, göçebeler 67 hariç):
 
 | # | Eylem | Başlangıç | Bitiş | Acil değer | Varsayılan koltuk |
 | --- | --- | --- | --- | --- | --- |
@@ -437,15 +445,19 @@ Varsayılan 17 eylemli öncelik sırası (`bp_cab_s1`–`bp_cab_s17`; göçebe �
 - **Göçü Teşvik Et (`by_32`)**: varsayılan mod `30b` nüfusa en yakın Kasaba'ya çeker (ilerlemez veya uygunsuzsa 5 yıl dinlenir); isteğe bağlı mod en geniş boş kapasiteye çeker.
 - **Boş koltukların doldurulması (AÇIK)**: ilgili beceri + kabine verimliliği + niteliklere göre en uygun karakteri seçer. SN `≥ 30` iken ayda en fazla 1 saray mensubu işe alır. İsteğe bağlı **Yönetim üyelerine öncelik ver** (KAPALI).
 
-### Denizlerdeki Varlık *(varsayılan KAPALI, yalnızca devredilen filolar)*
+### Denizlerdeki Varlık *(vars. KAPALI, yalnız devredilen filolar)*
 
 <FlowChartOps kind="navy" />
 
-- **Hedef**: **60 aylık** ufukla `90` varlık; deniz vilayetlerini kontrol vergi tabanı kazancı → kendi pazar ticareti → yabancı ticaret (açıksa) sırasına göre dizler.
-- **Çok dalgalı denizler**: `Önce` işaretli değilse yıpranmanın liman onarımını aştığı denizler atlanır (`Yalnız sakin sular` sakin bölgeleri tutar).
-- **Hasarlı gemi ayırma**: herhangi bir gemi **`< %50`** durumdaysa VEYA filo ortalaması **`< %90`** ise hasarlı gemileri ayrı filoya alır (`%0` ayırmayı kapatır). Dalgalı denizlere giden onarılmış filolar ayın 1'ine yetişmek için **ay ortasında** çıkar.
-- **Amiraller**: önce Diplomatik beceri + hız, bakım ve denizde onarım nitelikleri. Hükümdar ve veliaht varsayılan olarak **hariçtir** (`Aday yap` / `Öncelik ver` isteğe bağlı). Puan farkı `≥` eşik olduğunda (öneri `20`, aralık `10–50`) isteğe bağlı yıllık değişim.
-- **Gemi inşası ve sınırlar**: varsayılan ağırlıklar **`Hafif 100 / Kadırga 0 / Ağır 0`** (hafif yoksa isteğe bağlı kadırga; nakliye asla). Devredilen filolar için aylık denizci yenilenmesinin en fazla **`%50`'si**, inşa/yükseltme sonrası **`%50`** yedek denizci, barış devriyelerinde **`%100`** asgari donanma bakımı. Savaş veya `Savaş hazırlığı` sırasında tüm devriyeler, siparişler, yükseltmeler ve amiral değişiklikleri durur.
+- **Devriye yöntemi**: **Filo devriyesi** (vars.) filoları denize yollar. **Doğrudan katkı** (`bp_nv_direct`) kendi limanlarda tutar — her ay onarılmış gemiler hareket veya bölünme olmadan katkı verir.
+- **Devriye denizleri**: **Yalnızca kazançlı denizler** (vars.) kazanç ve maliyeti karşılaştırır. **Erişilebilen tüm denizler** (`bp_nv_all_seas`) hariç tutulmamış tüm denizleri hedefe çıkarır (filo devriyesinde çıkış eşiği ~`90`; doğrudan katkıda seçilen hedef).
+- **Hedef**: **60 ay** ufkunda `90` varlık.
+- **Dalgalı denizler**: `Öncelik` yoksa atlanır (`Sakin bölgeler`).
+- **Hasar bölme (Filo devriyesi)**: gemi `< 50%` VEYA ortalama `< 90%` (`0%` kapalı). Dalgalı denize ay ortasında çıkar.
+- **Otomatik paneller**: Filo devriyesi ve Gemi inşası Hedefler veya alım ekranını kısaca açar. Düzenli yenileme duraklamada bekler (Aylık/Yıllık/Kapalı); ayar değişikliğinden sonra yan paneller kapanınca başlayabilir. Alım ekranını elle açmak sonraki otomatiğe kadar siparişleri durdurur.
+- **Amiraller**: Diplomasi + hız, bakım ve onarım. Hükümdar ve varis varsayılan hariç. İsteğe bağlı yıllık değişim (`20`, `10–50`). Oyunun **Amiralleri değiştir** ve otomatik eğitimini durdurur.
+- **Yükseltme ve limanlar**: `Yükseltme` (KAPALI) barışta tek tek. **`Liman ve denizcilere öncelik`** (KAPALI) ayda en çok 1 liman yapısı; **`Planlanan gemi payı`** (`bp_rf_sea_share`, vars. `100%`; `0%` = yalnız sonraki gemi).
+- **İnşa ve sınırlar**: **`Hafif 100 / Kadırga 0 / Ağır 0`** (kadırga isteğe bağlı; taşıma gemisi yok). Aylık yenileme **`50%`**, rezerv **`50%`**, min. donanma bakımı **`100%`**. Savaş / `Savaş Hazırlığı` hepsini durdurur.
 
 ---
 
@@ -455,39 +467,38 @@ Etkin MOD kodundan otomatik çıkarıldı.
 
 | Parametre | Değer | Kaynak |
 | --- | --- | --- |
-| `bp_urb_w_ma` — Pazar Erişimi | **`3`** | `bp_cycle_effects.txt:530` |
-| `bp_urb_w_prox` — Yakınlık | **`2`** | `bp_cycle_effects.txt:531` |
-| `bp_urb_w_river` — Şehirleşme (nehir) | **`1`** | `bp_cycle_effects.txt:532` |
-| `bp_urb_w_harbor` — Şehirleşme (liman) | **`2`** | `bp_cycle_effects.txt:533` |
-| `bp_urb_w_flat` — Şehirleşme (düzlük / arazi) | **`0.5`** | `bp_cycle_effects.txt:534` |
-| `bp_urb_w_rgo` — K.T.O | **`1`** | `bp_cycle_effects.txt:535` |
-| `bp_urb_w_city` — Şehirleşme (Kasaba → Şehir) | **`2`** | `bp_cycle_effects.txt:536` |
-| `bp_urb_w_prov_food` — Şehirleşme (eyalet yiyeceği) | **`1.5`** | `bp_cycle_effects.txt:537` |
-| `bp_urb_min_control` — Kontrol (min.) | **`40%`** | `bp_cycle_effects.txt:538` |
-| `bp_urb_min_score` — Şehirleşme (min. puan) | **`2`** | `bp_cycle_effects.txt:539` |
-| `road_cost_flat` — Yakınlık (düz yol) | **`16.0`** | `bp_cycle_effects.txt:516` |
-| `road_cost_plateau` — Yakınlık (plato yolu) | **`18.3`** | `bp_cycle_effects.txt:516` |
-| `road_cost_hills` — Yakınlık (tepe / sulak alan) | **`21.3`** | `bp_cycle_effects.txt:516` |
-| `road_cost_mountains` — Yakınlık (dağ) | **`32.0`** | `bp_cycle_effects.txt:516` |
-| `bp_road_access_max` — Pazar Erişimi (yol maks.) | **`75%`** | `bp_cycle_effects.txt:509` |
-| `bp_road_gain_min` — Yakınlık (yol min. kazanç) | **`1`** | `bp_cycle_effects.txt:517` |
-| `bp_road_budget_min` — Hazine (hesapsız yol min.) | **`100`** | `bp_cycle_effects.txt:520` |
+| `bp_api_version` — API | **`6`** | `bp_api_values.txt:4` |
+| `bp_api_road_share` — Şehirleşme | **`6%`** | `bp_share_effects.txt:17` |
+| `bp_api_market_share` — Pazar | **`10%`** | `bp_share_effects.txt:17` |
+| `bp_api_urban_share` — Şehirleşme | **`10%`** | `bp_share_effects.txt:17` |
+| `bp_api_control_share` — Kontrol | **`4%`** | `bp_share_effects.txt:17` |
+| `bp_urb_min_pop` — Şehirleşme (min.) | **`5`** | `bp_cycle_effects.txt:540` |
+| `bp_urb_w_river` — Şehirleşme (nehir) | **`0.5`** | `bp_cycle_effects.txt:543` |
+| `bp_urb_w_harbor` — Şehirleşme (liman) | **`1`** | `bp_cycle_effects.txt:544` |
+| `bp_urb_w_rgo` — K.T.O | **`1`** | `bp_cycle_effects.txt:542` |
+| `bp_urb_min_control` — Kontrol (min.) | **`0%`** | `bp_cycle_effects.txt:541` |
+| `bp_urb_town_part` — Şehirleşme (Kasaba → Şehir) | **`75%`** | `bp_urban_values.txt:4` |
+| `bp_urb_city_access` — Pazar Erişimi | **`65%`** | `bp_urban_values.txt:60` |
+| `bp_urb_rest_months` — Şehirleşme | **`36`** | `bp_urban_values.txt:126` |
+| `bp_api_road_max` — Yakınlık (yol maks.) | **`5`** | `bp_cycle_effects.txt:574` |
+| `bp_road_access_max` — Pazar Erişimi (yol maks.) | **`75%`** | `bp_cycle_effects.txt:526` |
+| `bp_road_gain_min` — Yakınlık (yol min. kazanç) | **`1`** | `bp_cycle_effects.txt:534` |
+| `bp_road_budget_min` — Hazine (hesapsız yol min.) | **`100`** | `bp_cycle_effects.txt:537` |
 | `div_scale_coeff` — Yapılar (doygunluk kats.) | **`0.02`** | `bp_diversity_effects.txt:82` |
 | `div_scale_min` — Yapılar (doygunluk ölçek min.) | **`3`** | `bp_diversity_effects.txt:83` |
 | `div_factor_min` — Yapılar (doygunluk tabanı) | **`0.4`** | `bp_diversity_effects.txt:101` |
 | `ctl_prox_coeff` — Kontrol / Yakınlık | **`0.0075`** | `bp_control_values.txt:14` |
-| `bp_bs_margin` — Hazine (hesap hedef payı) | **`5%`** | `bp_cycle_effects.txt:341` |
-| `bp_bs_bank_months` — Hazine (öncelik ufku, ay) | **`12`** | `bp_cycle_effects.txt:304` |
-| `bp_bs_far_months` — Hazine (uzak ufuk, ay) | **`36`** | `bp_cycle_effects.txt:338` |
-| `bp_phase_thin` — Hazine (dar fazla) | **`5%`** | `bp_cycle_effects.txt:368` |
-| `bp_phase_long_startup` — Hazine (dar fazla hesap kats.) | **`50%`** | `bp_cycle_effects.txt:371` |
-| `bp_fn_reads` — Yapılar (kayıtsız okuma/ay) | **`24`** | `bp_cycle_effects.txt:499` |
-| `bp_fn_work` — Yapılar (kayıtsız çift/ay) | **`600`** | `bp_cycle_effects.txt:500` |
-| `bp_fn_max` — Yapılar (kayıtsız başlangıç/ay) | **`1`** | `bp_cycle_effects.txt:501` |
-| `bp_fn_every` — Yapılar (kayıtsız döngü, ay) | **`6`** | `bp_cycle_effects.txt:502` |
+| `bp_bs_margin` — Hazine (hesap hedef payı) | **`5%`** | `bp_cycle_effects.txt:356` |
+| `bp_bs_far_months` — Hazine (uzak ufuk, ay) | **`36`** | `bp_cycle_effects.txt:353` |
+| `bp_phase_thin` — Hazine (dar fazla) | **`5%`** | `bp_cycle_effects.txt:385` |
+| `bp_phase_long_startup` — Hazine (dar fazla hesap kats.) | **`50%`** | `bp_cycle_effects.txt:388` |
+| `bp_fn_reads` — Yapılar (kayıtsız okuma/ay) | **`24`** | `bp_cycle_effects.txt:516` |
+| `bp_fn_work` — Yapılar (kayıtsız çift/ay) | **`600`** | `bp_cycle_effects.txt:517` |
+| `bp_fn_max` — Yapılar (kayıtsız başlangıç/ay) | **`1`** | `bp_cycle_effects.txt:518` |
+| `bp_fn_every` — Yapılar (kayıtsız döngü, ay) | **`6`** | `bp_cycle_effects.txt:519` |
 | `order_min_profit` — Ticaret (emir min. kâr) | **`0`** | `bp_defines.txt:8` |
-| `bp_api_order_xfloor` — Ticaret (ihracat kâr tabanı) | **`0.25`** | `bp_cycle_effects.txt:330` |
-| `bp_api_order_xfood` — Ticaret (yiyecek ihracat stoku) | **`50%`** | `bp_cycle_effects.txt:332` |
-| `bp_api_order_xwar` — Ticaret (savaş ihracat stoku, ay) | **`6`** | `bp_cycle_effects.txt:333` |
-| `bp_pm_short_min` — Üretim Yöntemi (kıtlık min.) | **`5%`** | `bp_cycle_effects.txt:84` |
-| `bp_api_stock_months` — Pazar (muaf stok, ay) | **`12`** | `bp_cycle_effects.txt:76` |
+| `bp_api_order_xfloor` — Ticaret (ihracat kâr tabanı) | **`0.25`** | `bp_cycle_effects.txt:345` |
+| `bp_api_order_xfood` — Ticaret (yiyecek ihracat stoku) | **`50%`** | `bp_cycle_effects.txt:347` |
+| `bp_api_order_xwar` — Ticaret (savaş ihracat stoku, ay) | **`6`** | `bp_cycle_effects.txt:348` |
+| `bp_pm_short_min` — Üretim Yöntemi (kıtlık min.) | **`5%`** | `bp_cycle_effects.txt:83` |
+| `bp_api_stock_months` — Pazar (muaf stok, ay) | **`12`** | `bp_cycle_effects.txt:75` |

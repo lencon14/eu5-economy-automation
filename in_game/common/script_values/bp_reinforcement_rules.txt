@@ -1,0 +1,9 @@
+﻿# #395. Use the current game's recovery horizon and storage periods. Trigger amounts are in thousands.
+bp_rf_army_months = { value = "define:NAI|AI_DESIRED_ARMY_MANPOWER_RECOVERY_MONTHS" min = 1 }
+bp_rf_land_months = { value = "define:NCountry|MAX_MANPOWER_YEARS" multiply = 12 min = 1 }
+# GN-85. The reference is per 100 tax base in thousands of people.
+bp_rf_men_per_tax = { value = "define:NAI|MONTHLY_MANPOWER_PER_BASE_TAX_REFERENCE" multiply = 10 min = 0 }
+bp_rf_spend_share = { value = 1 subtract = "define:NAI|AI_REQUIRED_MANPOWER_SURPLUS_MARGIN" min = 0.01 max = 1 }
+# A future unit has no composition or slider history. Use the land infantry base as an
+# estimate (1.4.10, prices/02_units.txt). This is not an order or the cost of a real unit.
+bp_rf_planned_upkeep = { value = 0.02 }

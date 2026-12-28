@@ -11,7 +11,7 @@ bp_tr_family_legal = {
 				}
 			}
 			scope:target = {
-				has_max_town_rights = no
+				bp_tr_slot_ok = yes
 				NOT = { has_town_rights = town_rights_type:market_charter }
 				NOT = { has_town_rights = town_rights_type:royal_market_rights }
 			}
@@ -27,7 +27,7 @@ bp_tr_family_legal = {
 				}
 			}
 			scope:target = {
-				has_max_town_rights = no
+				bp_tr_slot_ok = yes
 				NOT = { has_town_rights = town_rights_type:royal_market_rights }
 				NOT = { has_town_rights = town_rights_type:market_charter }
 			}
@@ -53,7 +53,7 @@ bp_tr_family_legal = {
 				}
 			}
 			scope:target = {
-				has_max_town_rights = no
+				bp_tr_slot_ok = yes
 				NOT = { has_town_rights = town_rights_type:mining_charter }
 			}
 		}
@@ -76,7 +76,7 @@ bp_tr_family_legal = {
 				}
 			}
 			scope:target = {
-				has_max_town_rights = no
+				bp_tr_slot_ok = yes
 				NOT = { has_town_rights = town_rights_type:plantation_charter }
 			}
 		}
@@ -88,7 +88,7 @@ bp_tr_family_legal = {
 				}
 			}
 			scope:target = {
-				has_max_town_rights = no
+				bp_tr_slot_ok = yes
 				NOT = { has_town_rights = town_rights_type:granary_town }
 			}
 		}
@@ -104,24 +104,8 @@ bp_tr_family_legal = {
 				}
 			}
 			scope:target = {
-				has_max_town_rights = no
+				bp_tr_slot_ok = yes
 				NOT = { has_town_rights = town_rights_type:studium_privileges }
-			}
-		}
-		AND = {
-			scope:bp_tr_type = { this = town_rights_type:staple_port }
-			scope:target = {
-				is_port = yes
-				NOR = {
-					has_town_rights = town_rights_type:market_charter
-					has_town_rights = town_rights_type:royal_market_rights
-					has_town_rights = town_rights_type:free_town_charter
-				}
-			}
-			scope:target = {
-				has_max_town_rights = no
-				NOT = { has_town_rights = town_rights_type:staple_port }
-				NOT = { has_town_rights = town_rights_type:royal_staple_rights }
 			}
 		}
 		AND = {
@@ -136,10 +120,110 @@ bp_tr_family_legal = {
 				}
 			}
 			scope:target = {
-				has_max_town_rights = no
+				bp_tr_slot_ok = yes
 				NOT = { has_town_rights = town_rights_type:royal_staple_rights }
 				NOT = { has_town_rights = town_rights_type:staple_port }
 			}
 		}
+		AND = {
+			scope:bp_tr_type = { this = town_rights_type:staple_port }
+			scope:target = {
+				is_port = yes
+				NOR = {
+					has_town_rights = town_rights_type:market_charter
+					has_town_rights = town_rights_type:royal_market_rights
+					has_town_rights = town_rights_type:free_town_charter
+				}
+			}
+			scope:target = {
+				bp_tr_slot_ok = yes
+				NOT = { has_town_rights = town_rights_type:staple_port }
+				NOT = { has_town_rights = town_rights_type:royal_staple_rights }
+			}
+		}
+	}
+}
+
+# A, B: two rights that one place cannot have together, by the conditions of the original and the upgrade paths.
+bp_tr_excludes = {
+	OR = {
+		AND = { $A$ = { this = town_rights_type:artisan_charter } $B$ = { this = town_rights_type:royal_artisan_rights } }
+		AND = { $A$ = { this = town_rights_type:book_charter } $B$ = { this = town_rights_type:royal_book_rights } }
+		AND = { $A$ = { this = town_rights_type:borough_customals } $B$ = { this = town_rights_type:manorial_customals } }
+		AND = { $A$ = { this = town_rights_type:brewing_charter } $B$ = { this = town_rights_type:royal_brewing_rights } }
+		AND = { $A$ = { this = town_rights_type:flemish_cloth_industries_right } $B$ = { OR = { this = town_rights_type:royal_textile_rights this = town_rights_type:textile_charter } } }
+		AND = { $A$ = { this = town_rights_type:foros_extensos_town_rights } $B$ = { OR = { this = town_rights_type:fuero_de_aragon_town_rights this = town_rights_type:fuero_general_town_rights this = town_rights_type:fuero_juzgo_town_rights this = town_rights_type:fuero_real_town_rights this = town_rights_type:furs_de_valencia_town_rights this = town_rights_type:usatges_de_barcelona_town_rights } } }
+		AND = { $A$ = { this = town_rights_type:free_town_charter } $B$ = { OR = { this = town_rights_type:market_charter this = town_rights_type:royal_market_rights this = town_rights_type:royal_staple_rights this = town_rights_type:staple_port } } }
+		AND = { $A$ = { this = town_rights_type:fuero_de_aragon_town_rights } $B$ = { OR = { this = town_rights_type:foros_extensos_town_rights this = town_rights_type:fuero_general_town_rights this = town_rights_type:fuero_juzgo_town_rights this = town_rights_type:fuero_real_town_rights this = town_rights_type:furs_de_valencia_town_rights this = town_rights_type:usatges_de_barcelona_town_rights } } }
+		AND = { $A$ = { this = town_rights_type:fuero_general_town_rights } $B$ = { OR = { this = town_rights_type:foros_extensos_town_rights this = town_rights_type:fuero_de_aragon_town_rights this = town_rights_type:fuero_juzgo_town_rights this = town_rights_type:fuero_real_town_rights this = town_rights_type:furs_de_valencia_town_rights this = town_rights_type:usatges_de_barcelona_town_rights } } }
+		AND = { $A$ = { this = town_rights_type:fuero_juzgo_town_rights } $B$ = { OR = { this = town_rights_type:foros_extensos_town_rights this = town_rights_type:fuero_de_aragon_town_rights this = town_rights_type:fuero_general_town_rights this = town_rights_type:fuero_real_town_rights this = town_rights_type:furs_de_valencia_town_rights this = town_rights_type:usatges_de_barcelona_town_rights } } }
+		AND = { $A$ = { this = town_rights_type:fuero_real_town_rights } $B$ = { OR = { this = town_rights_type:foros_extensos_town_rights this = town_rights_type:fuero_de_aragon_town_rights this = town_rights_type:fuero_general_town_rights this = town_rights_type:fuero_juzgo_town_rights this = town_rights_type:furs_de_valencia_town_rights this = town_rights_type:usatges_de_barcelona_town_rights } } }
+		AND = { $A$ = { this = town_rights_type:furs_de_valencia_town_rights } $B$ = { OR = { this = town_rights_type:foros_extensos_town_rights this = town_rights_type:fuero_de_aragon_town_rights this = town_rights_type:fuero_general_town_rights this = town_rights_type:fuero_juzgo_town_rights this = town_rights_type:fuero_real_town_rights this = town_rights_type:usatges_de_barcelona_town_rights } } }
+		AND = { $A$ = { this = town_rights_type:granary_town } $B$ = { this = town_rights_type:imperial_breadbasket_rights } }
+		AND = { $A$ = { this = town_rights_type:imperial_breadbasket_rights } $B$ = { this = town_rights_type:granary_town } }
+		AND = { $A$ = { this = town_rights_type:jewelry_charter } $B$ = { this = town_rights_type:royal_jewelry_rights } }
+		AND = { $A$ = { this = town_rights_type:kulm_town_rights } $B$ = { OR = { this = town_rights_type:lubeck_town_rights this = town_rights_type:magdeburg_rights_town_rights this = town_rights_type:novi_fori_town_rights this = town_rights_type:nuremberg_rights_town_rights } } }
+		AND = { $A$ = { this = town_rights_type:lower_bergregal } $B$ = { this = town_rights_type:mining_charter } }
+		AND = { $A$ = { this = town_rights_type:lubeck_town_rights } $B$ = { OR = { this = town_rights_type:kulm_town_rights this = town_rights_type:magdeburg_rights_town_rights this = town_rights_type:nuremberg_rights_town_rights this = town_rights_type:staple_port } } }
+		AND = { $A$ = { this = town_rights_type:magdeburg_rights_town_rights } $B$ = { OR = { this = town_rights_type:kulm_town_rights this = town_rights_type:lubeck_town_rights this = town_rights_type:novi_fori_town_rights this = town_rights_type:nuremberg_rights_town_rights } } }
+		AND = { $A$ = { this = town_rights_type:manorial_customals } $B$ = { this = town_rights_type:borough_customals } }
+		AND = { $A$ = { this = town_rights_type:market_charter } $B$ = { OR = { this = town_rights_type:free_town_charter this = town_rights_type:royal_market_rights this = town_rights_type:royal_staple_rights this = town_rights_type:staple_port } } }
+		AND = { $A$ = { this = town_rights_type:masonry_charter } $B$ = { this = town_rights_type:royal_masonry_rights } }
+		AND = { $A$ = { this = town_rights_type:mining_charter } $B$ = { OR = { this = town_rights_type:lower_bergregal this = town_rights_type:novo_brdo_charter this = town_rights_type:scandinavian_bergslag_privileges this = town_rights_type:upper_bergregal } } }
+		AND = { $A$ = { this = town_rights_type:naval_charter } $B$ = { this = town_rights_type:royal_naval_rights } }
+		AND = { $A$ = { this = town_rights_type:novi_fori_town_rights } $B$ = { OR = { this = town_rights_type:kulm_town_rights this = town_rights_type:magdeburg_rights_town_rights this = town_rights_type:nuremberg_rights_town_rights } } }
+		AND = { $A$ = { this = town_rights_type:novo_brdo_charter } $B$ = { this = town_rights_type:mining_charter } }
+		AND = { $A$ = { this = town_rights_type:nuremberg_rights_town_rights } $B$ = { OR = { this = town_rights_type:kulm_town_rights this = town_rights_type:lubeck_town_rights this = town_rights_type:magdeburg_rights_town_rights this = town_rights_type:novi_fori_town_rights } } }
+		AND = { $A$ = { this = town_rights_type:royal_artisan_rights } $B$ = { this = town_rights_type:artisan_charter } }
+		AND = { $A$ = { this = town_rights_type:royal_book_rights } $B$ = { this = town_rights_type:book_charter } }
+		AND = { $A$ = { this = town_rights_type:royal_brewing_rights } $B$ = { this = town_rights_type:brewing_charter } }
+		AND = { $A$ = { this = town_rights_type:royal_jewelry_rights } $B$ = { this = town_rights_type:jewelry_charter } }
+		AND = { $A$ = { this = town_rights_type:royal_market_rights } $B$ = { OR = { this = town_rights_type:free_town_charter this = town_rights_type:market_charter this = town_rights_type:royal_staple_rights this = town_rights_type:staple_port } } }
+		AND = { $A$ = { this = town_rights_type:royal_masonry_rights } $B$ = { this = town_rights_type:masonry_charter } }
+		AND = { $A$ = { this = town_rights_type:royal_naval_rights } $B$ = { OR = { this = town_rights_type:naval_charter this = town_rights_type:scandinavian_tar_privileges } } }
+		AND = { $A$ = { this = town_rights_type:royal_staple_rights } $B$ = { OR = { this = town_rights_type:free_town_charter this = town_rights_type:market_charter this = town_rights_type:royal_market_rights this = town_rights_type:staple_port } } }
+		AND = { $A$ = { this = town_rights_type:royal_textile_rights } $B$ = { OR = { this = town_rights_type:flemish_cloth_industries_right this = town_rights_type:textile_charter } } }
+		AND = { $A$ = { this = town_rights_type:royal_tooling_rights } $B$ = { OR = { this = town_rights_type:scandinavian_bergslag_privileges this = town_rights_type:tooling_charter } } }
+		AND = { $A$ = { this = town_rights_type:royal_weaponry_rights } $B$ = { this = town_rights_type:weaponry_charter } }
+		AND = { $A$ = { this = town_rights_type:scandinavian_bergslag_privileges } $B$ = { OR = { this = town_rights_type:mining_charter this = town_rights_type:royal_tooling_rights } } }
+		AND = { $A$ = { this = town_rights_type:scandinavian_tar_privileges } $B$ = { this = town_rights_type:royal_naval_rights } }
+		AND = { $A$ = { this = town_rights_type:staple_port } $B$ = { OR = { this = town_rights_type:free_town_charter this = town_rights_type:lubeck_town_rights this = town_rights_type:market_charter this = town_rights_type:royal_market_rights this = town_rights_type:royal_staple_rights } } }
+		AND = { $A$ = { this = town_rights_type:textile_charter } $B$ = { OR = { this = town_rights_type:flemish_cloth_industries_right this = town_rights_type:royal_textile_rights } } }
+		AND = { $A$ = { this = town_rights_type:tooling_charter } $B$ = { this = town_rights_type:royal_tooling_rights } }
+		AND = { $A$ = { this = town_rights_type:upper_bergregal } $B$ = { this = town_rights_type:mining_charter } }
+		AND = { $A$ = { this = town_rights_type:usatges_de_barcelona_town_rights } $B$ = { OR = { this = town_rights_type:foros_extensos_town_rights this = town_rights_type:fuero_de_aragon_town_rights this = town_rights_type:fuero_general_town_rights this = town_rights_type:fuero_juzgo_town_rights this = town_rights_type:fuero_real_town_rights this = town_rights_type:furs_de_valencia_town_rights } } }
+		AND = { $A$ = { this = town_rights_type:weaponry_charter } $B$ = { this = town_rights_type:royal_weaponry_rights } }
+	}
+}
+
+# Scope: town rights type. One of the rights above and the industrial ones (bp_generated_town_industry.txt): the MOD knows their conditions.
+bp_tr_known_type = {
+	OR = {
+		this = town_rights_type:artisan_charter
+		this = town_rights_type:book_charter
+		this = town_rights_type:brewing_charter
+		this = town_rights_type:jewelry_charter
+		this = town_rights_type:masonry_charter
+		this = town_rights_type:naval_charter
+		this = town_rights_type:royal_artisan_rights
+		this = town_rights_type:royal_book_rights
+		this = town_rights_type:royal_brewing_rights
+		this = town_rights_type:royal_jewelry_rights
+		this = town_rights_type:royal_masonry_rights
+		this = town_rights_type:royal_naval_rights
+		this = town_rights_type:royal_textile_rights
+		this = town_rights_type:royal_tooling_rights
+		this = town_rights_type:royal_weaponry_rights
+		this = town_rights_type:textile_charter
+		this = town_rights_type:tooling_charter
+		this = town_rights_type:weaponry_charter
+		this = town_rights_type:market_charter
+		this = town_rights_type:royal_market_rights
+		this = town_rights_type:mining_charter
+		this = town_rights_type:plantation_charter
+		this = town_rights_type:granary_town
+		this = town_rights_type:studium_privileges
+		this = town_rights_type:royal_staple_rights
+		this = town_rights_type:staple_port
 	}
 }

@@ -301,8 +301,8 @@ bp_ord_again_gate = {
 }
 bp_ord_restage = {
 	effect = {
-		bp_drop_setting = { V = bp_ord_again }
 		bp_order_stage = yes
+		bp_drop_setting = { V = bp_ord_again }
 	}
 }
 
@@ -368,4 +368,22 @@ bp_ord_is_xcancel = {
 			bp_ord_merged_away = { M = bp_ox_do_merge }
 		}
 	}
+}
+
+# Construction materials marked since the monthly read. No existing order is re-evaluated.
+bp_oq_queue_gate = {
+	is_shown = { has_variable_list = bp_oq_queue NOT = { has_variable_list = bp_oq_active } NOT = { exists = var:bp_ord_pending } NOT = { exists = var:bp_ord_again } }
+	effect = { bp_oq_begin = yes }
+}
+bp_oq_active_gate = {
+	is_shown = { has_variable_list = bp_oq_active NOT = { exists = var:bp_ord_pending } }
+	effect = { bp_oq_finish = yes }
+}
+bp_oq_record = {
+	saved_scopes = { bp_ord_pc bp_ord_g bp_d bp_s bp_imp bp_stock }
+	effect = { bp_oq_read = yes }
+}
+bp_oq_act = {
+	saved_scopes = { bp_ord_pc bp_ord_g }
+	is_shown = { bp_map_has_key = { MAP = bp_oq_create KEY = scope:bp_ord_g } bp_oq_permitted = yes }
 }

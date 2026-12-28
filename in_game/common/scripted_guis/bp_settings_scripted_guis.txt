@@ -35,23 +35,7 @@ bp_ui_toggle = {
 			# #363: while the MOD still counts as on (bp_used_before).
 			bp_setup_once = yes
 			remove_variable = bp_api_enabled
-			bp_cadence_stop = yes
-			# #73-13: the gold that comes in while the mod is off is not next month's pool.
-			if = { limit = { exists = var:bp_pool_g_end } remove_variable = bp_pool_g_end }
-			if = { limit = { exists = var:bp_pool_acc } remove_variable = bp_pool_acc }
-			# #124: the overview's last 12 months count only months the mod was on.
-			bp_inv_clear = yes
-			# With the MOD off every part is off: what each leaves behind goes now (bp_off_effects.txt).
-			bp_settings_after_change = yes
-			# #73-8: the monthly step that gives the markets back does not run while the mod is off.
-			bp_mt_release = yes
-			# A reading round in progress must not start or switch anything after the mod is off.
-			if = {
-				limit = { exists = var:bp_cycle_pending }
-				remove_variable = bp_cycle_pending
-			}
-			if = { limit = { exists = var:bp_cycle_read_open } remove_variable = bp_cycle_read_open }
-			if = { limit = { exists = var:bp_cycle_read_window } remove_variable = bp_cycle_read_window }
+			bp_off_master = yes
 		}
 		else = {
 			# #363: first, while the MOD still counts as off (bp_used_before).
@@ -136,7 +120,7 @@ bp_ui_limit_toggle = {
 	}
 }
 
-# First build of a type in a market (docs/first-plan.md, #39), off by default.
+# First build of a type in a market (docs/first-plan.md, #39), on by default.
 bp_ui_first_enabled = {
 	is_shown = { exists = var:bp_api_first_enabled }
 }
@@ -145,11 +129,13 @@ bp_ui_first_toggle = {
 		if = {
 			limit = { exists = var:bp_api_first_enabled }
 			remove_variable = bp_api_first_enabled
+			bp_off_first = yes
 		}
 		else = {
 			set_variable = { name = bp_api_first_enabled value = 1 }
 			bp_settings_init = yes
 		}
+		set_variable = { name = bp_ui_types_dirty value = 1 }
 	}
 }
 
@@ -190,6 +176,7 @@ bp_ui_marked_only_toggle = {
 		}
 		else = {
 			set_variable = { name = bp_api_marked_only value = 1 }
+			bp_off_first = yes
 			bp_off_market_new = yes
 			bp_off_market_move = yes
 			# #128 (review 6): a special-price build still waiting for the GUI (#42) is not a marked one.
@@ -288,6 +275,7 @@ bp_ui_infra_toggle = {
 			set_variable = { name = bp_api_infra_enabled value = 1 }
 			bp_settings_init = yes
 		}
+		set_variable = { name = bp_ui_types_dirty value = 1 }
 	}
 }
 
@@ -355,7 +343,7 @@ bp_ui_tariff_toggle = {
 	}
 }
 
-# Import orders for construction goods (docs/order-plan.md, #52), off by default. Turning it off
+# Import orders for construction goods (docs/order-plan.md, #52), on by default. Turning it off
 # cancels the mod's orders in the next window round (started here).
 bp_ui_order_enabled = {
 	is_shown = { exists = var:bp_api_order_enabled }
@@ -388,6 +376,7 @@ bp_ui_road_toggle = {
 		if = {
 			limit = { exists = var:bp_api_road_enabled }
 			remove_variable = bp_api_road_enabled
+			bp_off_road_net = yes
 		}
 		else = {
 			set_variable = { name = bp_api_road_enabled value = 1 }
@@ -566,17 +555,179 @@ bp_ui_payback_inc = {
 	effect = { change_variable = { name = bp_api_max_payback_months add = 12 } }
 }
 
-# #56 base account: share of the monthly surplus saved for roads, markets, towns and control, 0..0.5.
-bp_ui_base_share_dec = {
-	is_valid = { var:bp_api_base_share > 0.001 }
+# #389: the shares of the month's budget saved for roads, markets, urbanization and control, 0..0.5: steps of 0.01 up to 0.1, of 0.05
+# above. What was written to bp_api_base_share from outside counts first, and that one follows after (bp_share_effects.txt).
+bp_ui_road_share_dec = {
+	is_valid = { var:bp_api_road_share > 0.001 }
 	effect = {
-		change_variable = { name = bp_api_base_share add = -0.05 }
-		if = { limit = { var:bp_api_base_share < 0.001 } set_variable = { name = bp_api_base_share value = 0 } }
+		bp_bs_share_sync = yes
+		if = {
+			limit = { var:bp_api_road_share > 0.101 }
+			change_variable = { name = bp_api_road_share add = -0.05 }
+			if = { limit = { var:bp_api_road_share < 0.1 } set_variable = { name = bp_api_road_share value = 0.1 } }
+		}
+		else = {
+			change_variable = { name = bp_api_road_share add = -0.01 }
+			if = { limit = { var:bp_api_road_share < 0.001 } set_variable = { name = bp_api_road_share value = 0 } }
+		}
+		bp_bs_share_write = yes
 	}
 }
-bp_ui_base_share_inc = {
-	is_valid = { var:bp_api_base_share < 0.5 }
-	effect = { change_variable = { name = bp_api_base_share add = 0.05 } }
+bp_ui_road_share_inc = {
+	is_valid = { var:bp_api_road_share < 0.5 }
+	effect = {
+		bp_bs_share_sync = yes
+		if = { limit = { var:bp_api_road_share < 0.099 } change_variable = { name = bp_api_road_share add = 0.01 } }
+		else = { change_variable = { name = bp_api_road_share add = 0.05 } }
+		if = { limit = { var:bp_api_road_share > 0.5 } set_variable = { name = bp_api_road_share value = 0.5 } }
+		bp_bs_share_write = yes
+	}
+}
+bp_ui_market_share_dec = {
+	is_valid = { var:bp_api_market_share > 0.001 }
+	effect = {
+		bp_bs_share_sync = yes
+		if = {
+			limit = { var:bp_api_market_share > 0.101 }
+			change_variable = { name = bp_api_market_share add = -0.05 }
+			if = { limit = { var:bp_api_market_share < 0.1 } set_variable = { name = bp_api_market_share value = 0.1 } }
+		}
+		else = {
+			change_variable = { name = bp_api_market_share add = -0.01 }
+			if = { limit = { var:bp_api_market_share < 0.001 } set_variable = { name = bp_api_market_share value = 0 } }
+		}
+		bp_bs_share_write = yes
+	}
+}
+bp_ui_market_share_inc = {
+	is_valid = { var:bp_api_market_share < 0.5 }
+	effect = {
+		bp_bs_share_sync = yes
+		if = { limit = { var:bp_api_market_share < 0.099 } change_variable = { name = bp_api_market_share add = 0.01 } }
+		else = { change_variable = { name = bp_api_market_share add = 0.05 } }
+		if = { limit = { var:bp_api_market_share > 0.5 } set_variable = { name = bp_api_market_share value = 0.5 } }
+		bp_bs_share_write = yes
+	}
+}
+bp_ui_urban_share_dec = {
+	is_valid = { var:bp_api_urban_share > 0.001 }
+	effect = {
+		bp_bs_share_sync = yes
+		if = {
+			limit = { var:bp_api_urban_share > 0.101 }
+			change_variable = { name = bp_api_urban_share add = -0.05 }
+			if = { limit = { var:bp_api_urban_share < 0.1 } set_variable = { name = bp_api_urban_share value = 0.1 } }
+		}
+		else = {
+			change_variable = { name = bp_api_urban_share add = -0.01 }
+			if = { limit = { var:bp_api_urban_share < 0.001 } set_variable = { name = bp_api_urban_share value = 0 } }
+		}
+		bp_bs_share_write = yes
+	}
+}
+bp_ui_urban_share_inc = {
+	is_valid = { var:bp_api_urban_share < 0.5 }
+	effect = {
+		bp_bs_share_sync = yes
+		if = { limit = { var:bp_api_urban_share < 0.099 } change_variable = { name = bp_api_urban_share add = 0.01 } }
+		else = { change_variable = { name = bp_api_urban_share add = 0.05 } }
+		if = { limit = { var:bp_api_urban_share > 0.5 } set_variable = { name = bp_api_urban_share value = 0.5 } }
+		bp_bs_share_write = yes
+	}
+}
+bp_ui_control_share_dec = {
+	is_valid = { var:bp_api_control_share > 0.001 }
+	effect = {
+		bp_bs_share_sync = yes
+		if = {
+			limit = { var:bp_api_control_share > 0.101 }
+			change_variable = { name = bp_api_control_share add = -0.05 }
+			if = { limit = { var:bp_api_control_share < 0.1 } set_variable = { name = bp_api_control_share value = 0.1 } }
+		}
+		else = {
+			change_variable = { name = bp_api_control_share add = -0.01 }
+			if = { limit = { var:bp_api_control_share < 0.001 } set_variable = { name = bp_api_control_share value = 0 } }
+		}
+		bp_bs_share_write = yes
+	}
+}
+bp_ui_control_share_inc = {
+	is_valid = { var:bp_api_control_share < 0.5 }
+	effect = {
+		bp_bs_share_sync = yes
+		if = { limit = { var:bp_api_control_share < 0.099 } change_variable = { name = bp_api_control_share add = 0.01 } }
+		else = { change_variable = { name = bp_api_control_share add = 0.05 } }
+		if = { limit = { var:bp_api_control_share > 0.5 } set_variable = { name = bp_api_control_share value = 0.5 } }
+		bp_bs_share_write = yes
+	}
+}
+# The line that tells what a share changed by hand became, once; the second part while the markets are not on automatic.
+bp_ui_shares_note = {
+	is_shown = { exists = var:bp_bs_note }
+}
+bp_ui_shares_note_market = {
+	is_shown = {
+		exists = var:bp_bs_note
+		NOT = { bp_market_new_auto = yes }
+		NOT = { bp_market_move_auto = yes }
+		exists = var:bp_api_market_share
+		var:bp_api_market_share > 0
+	}
+}
+bp_ui_shares_note_close = {
+	effect = { bp_bs_note_close = yes }
+}
+
+# A purpose with savings, or with a goal, has a line of its own under its share (page "Balance").
+bp_ui_bs_row_road = {
+	is_shown = {
+		exists = var:bp_bs_r_road
+		OR = { var:bp_bs_r_road > 0 AND = { exists = var:bp_bs_on_road exists = var:bp_bs_w_road } }
+	}
+}
+bp_ui_bs_row_mkt = {
+	is_shown = {
+		exists = var:bp_bs_r_mkt
+		OR = { var:bp_bs_r_mkt > 0 AND = { exists = var:bp_bs_on_mkt exists = var:bp_bs_w_mkt } }
+	}
+}
+bp_ui_bs_row_urb = {
+	is_shown = {
+		exists = var:bp_bs_r_urb
+		OR = { var:bp_bs_r_urb > 0 AND = { exists = var:bp_bs_on_urb exists = var:bp_bs_w_urb } }
+	}
+}
+bp_ui_bs_row_city = {
+	is_shown = {
+		exists = var:bp_bs_r_city
+		OR = { var:bp_bs_r_city > 0 AND = { exists = var:bp_bs_on_city exists = var:bp_bs_w_city } }
+	}
+}
+bp_ui_bs_row_ctl = {
+	is_shown = {
+		exists = var:bp_bs_r_ctl
+		OR = { var:bp_bs_r_ctl > 0 AND = { exists = var:bp_bs_on_ctl exists = var:bp_bs_w_ctl } }
+	}
+}
+# Towns and cities have a line each while they are saved for (as the first texts of bp_bs_say_urb).
+bp_ui_bs_saves_urban = {
+	is_shown = {
+		exists = var:bp_api_enabled
+		NOT = { exists = var:bp_api_marked_only }
+		OR = { exists = var:bp_api_urban_enabled bp_focus_can_rise = yes }
+		exists = var:bp_api_urban_share
+		var:bp_api_urban_share > 0
+	}
+}
+# The line under the shares: what was put aside this month, together, and the cap on it; over the cap, and while the surplus is small, each gets less.
+bp_ui_bs_sum = {
+	is_shown = { exists = var:bp_frame_put exists = var:bp_frame_scale exists = var:bp_api_frame_cap }
+}
+bp_ui_bs_over = {
+	is_shown = { exists = var:bp_frame_put exists = var:bp_frame_sum exists = var:bp_frame_scale exists = var:bp_api_frame_cap var:bp_frame_sum > var:bp_api_frame_cap var:bp_frame_scale < 1 }
+}
+bp_ui_bs_thin = {
+	is_shown = { exists = var:bp_frame_put var:bp_frame_put > 0 exists = var:bp_phase_long var:bp_phase_long < 1 }
 }
 
 # #80 education account: share of the month's budget saved for the education buildings, 0..0.3.
@@ -692,6 +843,7 @@ bp_ui_control_toggle = {
 			set_variable = { name = bp_api_control_enabled value = 1 }
 			bp_settings_init = yes
 		}
+		set_variable = { name = bp_ui_types_dirty value = 1 }
 	}
 }
 # New markets (docs/market-plan.md): off, "show recommendations" or "automatic" (bp_market_new_* in bp_triggers.txt). *_enabled: "automatic".
@@ -848,8 +1000,8 @@ bp_ui_emp_inc = {
 }
 
 # Templates: a button writes a set of the settings above; the player can then change any of them.
-# They are levels of caution with money (payback months, months kept, share per month, base share:
-# provisional 0.2 / 0.15 / 0.1 until the arms compare, #56) and differ in what they rank first: the weight for
+# They are levels of caution with money (payback months, months kept, share per month, and the four shares of roads, markets,
+# urbanization and control, which bp_bs_shares_of has by the one share of before: 0.2 / 0.15 / 0.1, #389) and differ in what they rank first: the weight for
 # Profit outside the Treasury is 1 / 0.7 / 0.3 (Growth ranks by the building's profit, Treasury by what reaches
 # the treasury). Since 2026-12-12 the weight orders only and never moves the payback line (#56, decided
 # 2026-12-10); before, it scaled the payback value too and at 0.3 almost nothing passed in France (desk plan
@@ -863,7 +1015,10 @@ bp_ui_template_is_growth = {
 		var:bp_api_max_payback_months = 60
 		var:bp_api_reserve_months = 1
 		var:bp_api_build_share = 0.1
-		var:bp_api_base_share = 0.2
+		var:bp_api_road_share = 0.06
+		var:bp_api_market_share = 0.1
+		var:bp_api_urban_share = 0.1
+		var:bp_api_control_share = 0.04
 		var:bp_api_edu_share = 0.05
 		var:bp_api_food_share = 0.05
 		var:bp_api_health_share = 0.05
@@ -876,7 +1031,8 @@ bp_ui_template_growth = {
 		set_variable = { name = bp_api_max_payback_months value = 60 }
 		set_variable = { name = bp_nv_reserve_dirty value = 1 } set_variable = { name = bp_api_reserve_months value = 1 }
 		set_variable = { name = bp_api_build_share value = 0.1 }
-		set_variable = { name = bp_api_base_share value = 0.2 }
+		bp_bs_shares_from = { V = 0.2 }
+		bp_bs_note_close = yes
 		set_variable = { name = bp_api_edu_share value = 0.05 }
 		set_variable = { name = bp_api_food_share value = 0.05 }
 		set_variable = { name = bp_api_health_share value = 0.05 }
@@ -889,7 +1045,10 @@ bp_ui_template_is_balanced = {
 		var:bp_api_max_payback_months = 48
 		var:bp_api_reserve_months = 2
 		var:bp_api_build_share = 0.1
-		var:bp_api_base_share = 0.15
+		var:bp_api_road_share = 0.05
+		var:bp_api_market_share = 0.07
+		var:bp_api_urban_share = 0.07
+		var:bp_api_control_share = 0.03
 		var:bp_api_edu_share = 0.1
 		var:bp_api_food_share = 0.05
 		var:bp_api_health_share = 0.05
@@ -902,7 +1061,8 @@ bp_ui_template_balanced = {
 		set_variable = { name = bp_api_max_payback_months value = 48 }
 		set_variable = { name = bp_nv_reserve_dirty value = 1 } set_variable = { name = bp_api_reserve_months value = 2 }
 		set_variable = { name = bp_api_build_share value = 0.1 }
-		set_variable = { name = bp_api_base_share value = 0.15 }
+		bp_bs_shares_from = { V = 0.15 }
+		bp_bs_note_close = yes
 		set_variable = { name = bp_api_edu_share value = 0.1 }
 		set_variable = { name = bp_api_food_share value = 0.05 }
 		set_variable = { name = bp_api_health_share value = 0.05 }
@@ -915,7 +1075,10 @@ bp_ui_template_is_treasury = {
 		var:bp_api_max_payback_months = 36
 		var:bp_api_reserve_months = 3
 		var:bp_api_build_share = 0.05
-		var:bp_api_base_share = 0.1
+		var:bp_api_road_share = 0.03
+		var:bp_api_market_share = 0.05
+		var:bp_api_urban_share = 0.05
+		var:bp_api_control_share = 0.02
 		var:bp_api_edu_share = 0.05
 		var:bp_api_food_share = 0.05
 		var:bp_api_health_share = 0.05
@@ -928,7 +1091,8 @@ bp_ui_template_treasury = {
 		set_variable = { name = bp_api_max_payback_months value = 36 }
 		set_variable = { name = bp_nv_reserve_dirty value = 1 } set_variable = { name = bp_api_reserve_months value = 3 }
 		set_variable = { name = bp_api_build_share value = 0.05 }
-		set_variable = { name = bp_api_base_share value = 0.1 }
+		bp_bs_shares_from = { V = 0.1 }
+		bp_bs_note_close = yes
 		set_variable = { name = bp_api_edu_share value = 0.05 }
 		set_variable = { name = bp_api_food_share value = 0.05 }
 		set_variable = { name = bp_api_health_share value = 0.05 }
@@ -940,6 +1104,7 @@ bp_ui_template_treasury = {
 bp_ui_type_first = {
 	saved_scopes = { bp_type }
 	is_shown = {
+		NAND = { has_variable_list = bp_api_types_off is_target_in_variable_list = { name = bp_api_types_off target = scope:bp_type } }
 		has_variable_list = bp_api_types_first
 		is_target_in_variable_list = { name = bp_api_types_first target = scope:bp_type }
 	}
@@ -1039,6 +1204,7 @@ bp_ui_type_cycle = {
 		else = {
 			add_to_variable_list = { name = bp_api_types_first target = scope:bp_type }
 		}
+		bp_off_first = yes
 	}
 }
 
@@ -1110,6 +1276,7 @@ bp_ui_type_category = {
 				}
 			}
 		}
+		bp_off_first = yes
 	}
 }
 
@@ -1130,6 +1297,7 @@ bp_ui_type_is_np = {
 bp_ui_type_np_allowed = {
 	saved_scopes = { bp_type }
 	is_shown = {
+		NAND = { has_variable_list = bp_api_types_off is_target_in_variable_list = { name = bp_api_types_off target = scope:bp_type } }
 		has_variable_list = bp_api_np_allowed
 		is_target_in_variable_list = { name = bp_api_np_allowed target = scope:bp_type }
 	}
@@ -1139,6 +1307,7 @@ bp_ui_type_np_allowed = {
 bp_ui_type_np_regular = {
 	saved_scopes = { bp_type }
 	is_shown = {
+		NAND = { has_variable_list = bp_api_types_off is_target_in_variable_list = { name = bp_api_types_off target = scope:bp_type } }
 		has_variable_list = bp_api_np_allowed
 		is_target_in_variable_list = { name = bp_api_np_allowed target = scope:bp_type }
 		NAND = { has_variable_list = bp_api_np_first is_target_in_variable_list = { name = bp_api_np_first target = scope:bp_type } }
@@ -1147,6 +1316,7 @@ bp_ui_type_np_regular = {
 bp_ui_type_np_first = {
 	saved_scopes = { bp_type }
 	is_shown = {
+		NAND = { has_variable_list = bp_api_types_off is_target_in_variable_list = { name = bp_api_types_off target = scope:bp_type } }
 		has_variable_list = bp_api_np_allowed
 		is_target_in_variable_list = { name = bp_api_np_allowed target = scope:bp_type }
 		has_variable_list = bp_api_np_first
@@ -1400,6 +1570,21 @@ bp_ui_why_5 = {
 			location = {
 				bp_map_has_key = { MAP = bp_why KEY = scope:bp_wy_t }
 				"variable_map(bp_why|scope:bp_wy_t)" = 5
+				NOT = { bp_map_has_key = { MAP = bp_why_detail KEY = scope:bp_wy_t } }
+			}
+		}
+	}
+}
+bp_ui_why_unread = {
+	saved_scopes = { bp_bld }
+	is_shown = {
+		scope:bp_bld = {
+			building_type = { save_temporary_scope_as = bp_wy_t }
+			location = {
+				bp_map_has_key = { MAP = bp_why KEY = scope:bp_wy_t }
+				"variable_map(bp_why|scope:bp_wy_t)" = 5
+				bp_map_has_key = { MAP = bp_why_detail KEY = scope:bp_wy_t }
+				"variable_map(bp_why_detail|scope:bp_wy_t)" = 3
 			}
 		}
 	}
@@ -1448,6 +1633,35 @@ bp_ui_why_9 = {
 			location = {
 				bp_map_has_key = { MAP = bp_why KEY = scope:bp_wy_t }
 				"variable_map(bp_why|scope:bp_wy_t)" = 9
+				NOT = { bp_map_has_key = { MAP = bp_why_detail KEY = scope:bp_wy_t } }
+			}
+		}
+	}
+}
+bp_ui_why_front = {
+	saved_scopes = { bp_bld }
+	is_shown = {
+		scope:bp_bld = {
+			building_type = { save_temporary_scope_as = bp_wy_t }
+			location = {
+				bp_map_has_key = { MAP = bp_why KEY = scope:bp_wy_t }
+				"variable_map(bp_why|scope:bp_wy_t)" = 9
+				bp_map_has_key = { MAP = bp_why_detail KEY = scope:bp_wy_t }
+				"variable_map(bp_why_detail|scope:bp_wy_t)" = 1
+			}
+		}
+	}
+}
+bp_ui_why_rank = {
+	saved_scopes = { bp_bld }
+	is_shown = {
+		scope:bp_bld = {
+			building_type = { save_temporary_scope_as = bp_wy_t }
+			location = {
+				bp_map_has_key = { MAP = bp_why KEY = scope:bp_wy_t }
+				"variable_map(bp_why|scope:bp_wy_t)" = 9
+				bp_map_has_key = { MAP = bp_why_detail KEY = scope:bp_wy_t }
+				"variable_map(bp_why_detail|scope:bp_wy_t)" = 2
 			}
 		}
 	}
@@ -1506,19 +1720,29 @@ bp_ui_urb_rgo_inc = {
 	is_valid = { var:bp_urb_w_rgo < 3 }
 	effect = { change_variable = { name = bp_urb_w_rgo add = 0.5 } }
 }
+# #394: places near their limit of people (bp_urban_value): later, as the rest, first. And the raw materials a market is short of (bp_urban_look_supply).
+bp_ui_urb_full_later = { is_shown = { exists = var:bp_urb_full var:bp_urb_full = 0 } effect = { set_variable = { name = bp_urb_full value = 0 } } }
+bp_ui_urb_full_same = { is_shown = { exists = var:bp_urb_full var:bp_urb_full = 1 } effect = { set_variable = { name = bp_urb_full value = 1 } } }
+bp_ui_urb_full_first = { is_shown = { exists = var:bp_urb_full var:bp_urb_full = 2 } effect = { set_variable = { name = bp_urb_full value = 2 } } }
+bp_ui_urb_guard = {
+	is_shown = { exists = var:bp_urb_supply_guard var:bp_urb_supply_guard = 1 }
+	effect = {
+		if = {
+			limit = { exists = var:bp_urb_supply_guard var:bp_urb_supply_guard = 1 }
+			set_variable = { name = bp_urb_supply_guard value = 0 }
+		}
+		else = { set_variable = { name = bp_urb_supply_guard value = 1 } }
+	}
+}
 bp_ui_urb_reset = {
 	effect = {
-		set_variable = { name = bp_urb_min_pop value = 10 }
-		set_variable = { name = bp_urb_min_control value = 0.4 }
-		set_variable = { name = bp_urb_w_ma value = 3 }
-		set_variable = { name = bp_urb_w_prox value = 2 }
-		set_variable = { name = bp_urb_w_river value = 1 }
-		set_variable = { name = bp_urb_w_harbor value = 2 }
-		set_variable = { name = bp_urb_w_flat value = 0.5 }
+		set_variable = { name = bp_urb_min_pop value = 5 }
+		set_variable = { name = bp_urb_min_control value = 0 }
+		set_variable = { name = bp_urb_w_river value = 0.5 }
+		set_variable = { name = bp_urb_w_harbor value = 1 }
 		set_variable = { name = bp_urb_w_rgo value = 1 }
-		set_variable = { name = bp_urb_w_city value = 2 }
-		set_variable = { name = bp_urb_w_prov_food value = 1.5 }
-		set_variable = { name = bp_urb_min_score value = 2 }
+		set_variable = { name = bp_urb_full value = 1 }
+		set_variable = { name = bp_urb_supply_guard value = 1 }
 	}
 }
 
@@ -1543,7 +1767,14 @@ bp_ui_resp_fin = {
 	is_shown = { exists = var:bp_api_enabled exists = var:bp_api_fin_enabled }
 }
 bp_ui_resp_trade = {
-	is_shown = { exists = var:bp_api_enabled exists = var:bp_api_trade_enabled }
+	# Returning an existing market is part of the monthly handoff.
+	is_shown = {
+		exists = var:bp_api_enabled
+		OR = {
+			exists = var:bp_api_trade_enabled
+			AND = { has_variable_list = bp_mt_markets any_in_list = { variable = bp_mt_markets always = yes } }
+		}
+	}
 }
 bp_ui_resp_navy = {
 	is_shown = { exists = var:bp_api_enabled bp_nv_builds_ships = yes }
@@ -1574,39 +1805,268 @@ bp_ui_focus_clear = {
 	}
 }
 
-# Automatic grants are independent from the read-only recommendation.
-bp_ui_tr_enabled = { is_shown = { exists = var:bp_api_tr_enabled } }
-bp_ui_tr_toggle = {
+# #385: town rights, a choice for each family: automatic, a recommendation or off. The gear (_toggle): automatic or a recommendation, as before.
+bp_ui_tr_ind_is_auto = { is_shown = { bp_tr_ind_auto = yes } }
+bp_ui_tr_ind_is_advice = { is_shown = { NOR = { exists = var:bp_api_tr_enabled exists = var:bp_api_tr_ind_off } } }
+bp_ui_tr_ind_is_off = { is_shown = { exists = var:bp_api_tr_ind_off } }
+bp_ui_tr_ind_set_auto = { effect = { bp_tr_set_auto = { A = bp_api_tr_enabled O = bp_api_tr_ind_off } } }
+bp_ui_tr_ind_set_advice = { effect = { bp_tr_set_advice = { A = bp_api_tr_enabled O = bp_api_tr_ind_off } } }
+bp_ui_tr_ind_set_off = { effect = { bp_tr_set_off = { A = bp_api_tr_enabled O = bp_api_tr_ind_off } } }
+bp_ui_tr_ind_toggle = {
 	effect = {
-		if = { limit = { exists = var:bp_api_tr_enabled } remove_variable = bp_api_tr_enabled bp_off_rights = yes }
-		else = { set_variable = { name = bp_api_tr_enabled value = 1 } }
+		if = { limit = { bp_tr_ind_auto = yes } bp_tr_set_advice = { A = bp_api_tr_enabled O = bp_api_tr_ind_off } }
+		else = { bp_tr_set_auto = { A = bp_api_tr_enabled O = bp_api_tr_ind_off } }
 	}
 }
-bp_ui_tr_can_recommend = { is_valid = { is_human = yes NOT = { exists = var:bp_tr_pending } NOT = { exists = var:bp_tr_commit_pending } } }
-bp_ui_tr_recommend = {
+bp_ui_tr_mkt_is_auto = { is_shown = { bp_tr_mkt_auto = yes } }
+bp_ui_tr_mkt_is_advice = { is_shown = { NOR = { exists = var:bp_api_tr_market_enabled exists = var:bp_api_tr_mkt_off } } }
+bp_ui_tr_mkt_is_off = { is_shown = { exists = var:bp_api_tr_mkt_off } }
+bp_ui_tr_mkt_set_auto = { effect = { bp_tr_set_auto = { A = bp_api_tr_market_enabled O = bp_api_tr_mkt_off } } }
+bp_ui_tr_mkt_set_advice = { effect = { bp_tr_set_advice = { A = bp_api_tr_market_enabled O = bp_api_tr_mkt_off } } }
+bp_ui_tr_mkt_set_off = { effect = { bp_tr_set_off = { A = bp_api_tr_market_enabled O = bp_api_tr_mkt_off } } }
+bp_ui_tr_mkt_toggle = {
 	effect = {
-		if = {
-			limit = { is_human = yes NOT = { exists = var:bp_tr_pending } NOT = { exists = var:bp_tr_commit_pending } }
-			# Manual readout must never count towards automatic confirmation.
-			if = { limit = { exists = var:bp_tr_auto_scan } remove_variable = bp_tr_auto_scan }
-			bp_tr_stage = yes
-		}
+		if = { limit = { bp_tr_mkt_auto = yes } bp_tr_set_advice = { A = bp_api_tr_market_enabled O = bp_api_tr_mkt_off } }
+		else = { bp_tr_set_auto = { A = bp_api_tr_market_enabled O = bp_api_tr_mkt_off } }
 	}
 }
+bp_ui_tr_rgo_is_auto = { is_shown = { bp_tr_rgo_auto = yes } }
+bp_ui_tr_rgo_is_advice = { is_shown = { NOR = { exists = var:bp_api_tr_rgo_enabled exists = var:bp_api_tr_rgo_off } } }
+bp_ui_tr_rgo_is_off = { is_shown = { exists = var:bp_api_tr_rgo_off } }
+bp_ui_tr_rgo_set_auto = { effect = { bp_tr_set_auto = { A = bp_api_tr_rgo_enabled O = bp_api_tr_rgo_off } } }
+bp_ui_tr_rgo_set_advice = { effect = { bp_tr_set_advice = { A = bp_api_tr_rgo_enabled O = bp_api_tr_rgo_off } } }
+bp_ui_tr_rgo_set_off = { effect = { bp_tr_set_off = { A = bp_api_tr_rgo_enabled O = bp_api_tr_rgo_off } } }
+bp_ui_tr_rgo_toggle = {
+	effect = {
+		if = { limit = { bp_tr_rgo_auto = yes } bp_tr_set_advice = { A = bp_api_tr_rgo_enabled O = bp_api_tr_rgo_off } }
+		else = { bp_tr_set_auto = { A = bp_api_tr_rgo_enabled O = bp_api_tr_rgo_off } }
+	}
+}
+bp_ui_tr_food_is_auto = { is_shown = { bp_tr_food_auto = yes } }
+bp_ui_tr_food_is_advice = { is_shown = { NOR = { exists = var:bp_api_tr_food_enabled exists = var:bp_api_tr_food_off } } }
+bp_ui_tr_food_is_off = { is_shown = { exists = var:bp_api_tr_food_off } }
+bp_ui_tr_food_set_auto = { effect = { bp_tr_set_auto = { A = bp_api_tr_food_enabled O = bp_api_tr_food_off } } }
+bp_ui_tr_food_set_advice = { effect = { bp_tr_set_advice = { A = bp_api_tr_food_enabled O = bp_api_tr_food_off } } }
+bp_ui_tr_food_set_off = { effect = { bp_tr_set_off = { A = bp_api_tr_food_enabled O = bp_api_tr_food_off } } }
+bp_ui_tr_food_toggle = {
+	effect = {
+		if = { limit = { bp_tr_food_auto = yes } bp_tr_set_advice = { A = bp_api_tr_food_enabled O = bp_api_tr_food_off } }
+		else = { bp_tr_set_auto = { A = bp_api_tr_food_enabled O = bp_api_tr_food_off } }
+	}
+}
+bp_ui_tr_edu_is_auto = { is_shown = { bp_tr_edu_auto = yes } }
+bp_ui_tr_edu_is_advice = { is_shown = { NOR = { exists = var:bp_api_tr_edu_enabled exists = var:bp_api_tr_edu_off } } }
+bp_ui_tr_edu_is_off = { is_shown = { exists = var:bp_api_tr_edu_off } }
+bp_ui_tr_edu_set_auto = { effect = { bp_tr_set_auto = { A = bp_api_tr_edu_enabled O = bp_api_tr_edu_off } } }
+bp_ui_tr_edu_set_advice = { effect = { bp_tr_set_advice = { A = bp_api_tr_edu_enabled O = bp_api_tr_edu_off } } }
+bp_ui_tr_edu_set_off = { effect = { bp_tr_set_off = { A = bp_api_tr_edu_enabled O = bp_api_tr_edu_off } } }
+bp_ui_tr_edu_toggle = {
+	effect = {
+		if = { limit = { bp_tr_edu_auto = yes } bp_tr_set_advice = { A = bp_api_tr_edu_enabled O = bp_api_tr_edu_off } }
+		else = { bp_tr_set_auto = { A = bp_api_tr_edu_enabled O = bp_api_tr_edu_off } }
+	}
+}
+# The port has no automatic: how much trade capacity its right brings is not a number that can be weighed (T399).
+bp_ui_tr_port_is_advice = { is_shown = { NOT = { exists = var:bp_api_tr_port_off } } }
+bp_ui_tr_port_is_off = { is_shown = { exists = var:bp_api_tr_port_off } }
+bp_ui_tr_port_set_advice = { effect = { bp_settings_init = yes bp_drop_setting = { V = bp_api_tr_port_off } bp_tr_list_redo = yes } }
+bp_ui_tr_port_set_off = { effect = { bp_settings_init = yes set_variable = { name = bp_api_tr_port_off value = 1 } bp_tr_list_redo = yes } }
+bp_ui_tr_port_toggle = {
+	effect = {
+		bp_settings_init = yes
+		if = { limit = { exists = var:bp_api_tr_port_off } remove_variable = bp_api_tr_port_off }
+		else = { set_variable = { name = bp_api_tr_port_off value = 1 } }
+		bp_tr_list_redo = yes
+	}
+}
+# The numbers. A right is given or shown from the number on; the look of the window follows a change.
+bp_ui_tr_min_ctl_dec = {
+	is_valid = { var:bp_tr_min_ctl > 0.005 }
+	effect = { change_variable = { name = bp_tr_min_ctl add = -0.05 } if = { limit = { var:bp_tr_min_ctl < 0.005 } set_variable = { name = bp_tr_min_ctl value = 0 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_min_ctl_inc = {
+	is_valid = { var:bp_tr_min_ctl < 0.995 }
+	effect = { change_variable = { name = bp_tr_min_ctl add = 0.05 } if = { limit = { var:bp_tr_min_ctl > 0.995 } set_variable = { name = bp_tr_min_ctl value = 1 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_min_ma_dec = {
+	is_valid = { var:bp_tr_min_ma > 0.005 }
+	effect = { change_variable = { name = bp_tr_min_ma add = -0.05 } if = { limit = { var:bp_tr_min_ma < 0.005 } set_variable = { name = bp_tr_min_ma value = 0 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_min_ma_inc = {
+	is_valid = { var:bp_tr_min_ma < 0.995 }
+	effect = { change_variable = { name = bp_tr_min_ma add = 0.05 } if = { limit = { var:bp_tr_min_ma > 0.995 } set_variable = { name = bp_tr_min_ma value = 1 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_pi_dec = {
+	is_valid = { var:bp_tr_pi > 20.5 }
+	effect = { change_variable = { name = bp_tr_pi add = -5 } if = { limit = { var:bp_tr_pi < 20.5 } set_variable = { name = bp_tr_pi value = 20 } } }
+}
+bp_ui_tr_pi_inc = {
+	is_valid = { var:bp_tr_pi < 299.5 }
+	effect = { change_variable = { name = bp_tr_pi add = 5 } if = { limit = { var:bp_tr_pi > 299.5 } set_variable = { name = bp_tr_pi value = 300 } } }
+}
+bp_ui_tr_per_year_dec = {
+	is_valid = { var:bp_tr_per_year > 1.1 }
+	effect = { change_variable = { name = bp_tr_per_year add = -1 } if = { limit = { var:bp_tr_per_year < 1.1 } set_variable = { name = bp_tr_per_year value = 1 } } }
+}
+bp_ui_tr_per_year_inc = {
+	is_valid = { var:bp_tr_per_year < 3.9 }
+	effect = { change_variable = { name = bp_tr_per_year add = 1 } if = { limit = { var:bp_tr_per_year > 3.9 } set_variable = { name = bp_tr_per_year value = 4 } } }
+}
+bp_ui_tr_ind_out_dec = {
+	is_valid = { var:bp_tr_ind_out > 0.1 }
+	effect = { change_variable = { name = bp_tr_ind_out add = -1 } if = { limit = { var:bp_tr_ind_out < 0.1 } set_variable = { name = bp_tr_ind_out value = 0 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_ind_out_inc = {
+	is_valid = { var:bp_tr_ind_out < 49.9 }
+	effect = { change_variable = { name = bp_tr_ind_out add = 1 } if = { limit = { var:bp_tr_ind_out > 49.9 } set_variable = { name = bp_tr_ind_out value = 50 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_ind_share_dec = {
+	is_valid = { var:bp_tr_ind_share > -0.295 }
+	effect = { change_variable = { name = bp_tr_ind_share add = -0.05 } if = { limit = { var:bp_tr_ind_share < -0.295 } set_variable = { name = bp_tr_ind_share value = -0.3 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_ind_share_inc = {
+	is_valid = { var:bp_tr_ind_share < 0.295 }
+	effect = { change_variable = { name = bp_tr_ind_share add = 0.05 } if = { limit = { var:bp_tr_ind_share > 0.295 } set_variable = { name = bp_tr_ind_share value = 0.3 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_ind_gain_dec = {
+	is_valid = { var:bp_tr_ind_gain > 0.025 }
+	effect = { change_variable = { name = bp_tr_ind_gain add = -0.25 } if = { limit = { var:bp_tr_ind_gain < 0.025 } set_variable = { name = bp_tr_ind_gain value = 0 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_ind_gain_inc = {
+	is_valid = { var:bp_tr_ind_gain < 9.975 }
+	effect = { change_variable = { name = bp_tr_ind_gain add = 0.25 } if = { limit = { var:bp_tr_ind_gain > 9.975 } set_variable = { name = bp_tr_ind_gain value = 10 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_mkt_gain_dec = {
+	is_valid = { var:bp_tr_mkt_gain > 0.011 }
+	effect = { change_variable = { name = bp_tr_mkt_gain add = -0.01 } if = { limit = { var:bp_tr_mkt_gain < 0.011 } set_variable = { name = bp_tr_mkt_gain value = 0.01 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_mkt_gain_inc = {
+	is_valid = { var:bp_tr_mkt_gain < 0.399 }
+	effect = { change_variable = { name = bp_tr_mkt_gain add = 0.01 } if = { limit = { var:bp_tr_mkt_gain > 0.399 } set_variable = { name = bp_tr_mkt_gain value = 0.4 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_mkt_val_dec = {
+	is_valid = { var:bp_tr_mkt_val > 0.05 }
+	effect = { change_variable = { name = bp_tr_mkt_val add = -0.5 } if = { limit = { var:bp_tr_mkt_val < 0.05 } set_variable = { name = bp_tr_mkt_val value = 0 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_mkt_val_inc = {
+	is_valid = { var:bp_tr_mkt_val < 19.95 }
+	effect = { change_variable = { name = bp_tr_mkt_val add = 0.5 } if = { limit = { var:bp_tr_mkt_val > 19.95 } set_variable = { name = bp_tr_mkt_val value = 20 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_rgo_full_dec = {
+	is_valid = { var:bp_tr_rgo_full > 0.005 }
+	effect = { change_variable = { name = bp_tr_rgo_full add = -0.05 } if = { limit = { var:bp_tr_rgo_full < 0.005 } set_variable = { name = bp_tr_rgo_full value = 0 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_rgo_full_inc = {
+	is_valid = { var:bp_tr_rgo_full < 0.995 }
+	effect = { change_variable = { name = bp_tr_rgo_full add = 0.05 } if = { limit = { var:bp_tr_rgo_full > 0.995 } set_variable = { name = bp_tr_rgo_full value = 1 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_food_stock_dec = {
+	is_valid = { var:bp_tr_food_stock > 0.005 }
+	effect = { change_variable = { name = bp_tr_food_stock add = -0.05 } if = { limit = { var:bp_tr_food_stock < 0.005 } set_variable = { name = bp_tr_food_stock value = 0 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_food_stock_inc = {
+	is_valid = { var:bp_tr_food_stock < 0.995 }
+	effect = { change_variable = { name = bp_tr_food_stock add = 0.05 } if = { limit = { var:bp_tr_food_stock > 0.995 } set_variable = { name = bp_tr_food_stock value = 1 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_edu_lit_dec = {
+	is_valid = { var:bp_tr_edu_lit > 0.5 }
+	effect = { change_variable = { name = bp_tr_edu_lit add = -5 } if = { limit = { var:bp_tr_edu_lit < 0.5 } set_variable = { name = bp_tr_edu_lit value = 0 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_edu_lit_inc = {
+	is_valid = { var:bp_tr_edu_lit < 99.5 }
+	effect = { change_variable = { name = bp_tr_edu_lit add = 5 } if = { limit = { var:bp_tr_edu_lit > 99.5 } set_variable = { name = bp_tr_edu_lit value = 100 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_edu_pop_dec = {
+	is_valid = { var:bp_tr_edu_pop > 0.5 }
+	effect = { change_variable = { name = bp_tr_edu_pop add = -5 } if = { limit = { var:bp_tr_edu_pop < 0.5 } set_variable = { name = bp_tr_edu_pop value = 0 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_edu_pop_inc = {
+	is_valid = { var:bp_tr_edu_pop < 499.5 }
+	effect = { change_variable = { name = bp_tr_edu_pop add = 5 } if = { limit = { var:bp_tr_edu_pop > 499.5 } set_variable = { name = bp_tr_edu_pop value = 500 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_port_free_dec = {
+	is_valid = { var:bp_tr_port_free > 0.005 }
+	effect = { change_variable = { name = bp_tr_port_free add = -0.05 } if = { limit = { var:bp_tr_port_free < 0.005 } set_variable = { name = bp_tr_port_free value = 0 } } bp_tr_list_redo = yes }
+}
+bp_ui_tr_port_free_inc = {
+	is_valid = { var:bp_tr_port_free < 0.995 }
+	effect = { change_variable = { name = bp_tr_port_free add = 0.05 } if = { limit = { var:bp_tr_port_free > 0.995 } set_variable = { name = bp_tr_port_free value = 1 } } bp_tr_list_redo = yes }
+}
+# How much a family counts beside the others: half or double, 0.25 to 16.
+bp_ui_tr_w_ind_dec = { is_valid = { var:bp_tr_w_ind > 0.3 } effect = { change_variable = { name = bp_tr_w_ind multiply = 0.5 } bp_tr_list_weigh = yes } }
+bp_ui_tr_w_ind_inc = { is_valid = { var:bp_tr_w_ind < 15 } effect = { change_variable = { name = bp_tr_w_ind multiply = 2 } bp_tr_list_weigh = yes } }
+bp_ui_tr_w_mkt_dec = { is_valid = { var:bp_tr_w_mkt > 0.3 } effect = { change_variable = { name = bp_tr_w_mkt multiply = 0.5 } bp_tr_list_weigh = yes } }
+bp_ui_tr_w_mkt_inc = { is_valid = { var:bp_tr_w_mkt < 15 } effect = { change_variable = { name = bp_tr_w_mkt multiply = 2 } bp_tr_list_weigh = yes } }
+bp_ui_tr_w_rgo_dec = { is_valid = { var:bp_tr_w_rgo > 0.3 } effect = { change_variable = { name = bp_tr_w_rgo multiply = 0.5 } bp_tr_list_weigh = yes } }
+bp_ui_tr_w_rgo_inc = { is_valid = { var:bp_tr_w_rgo < 15 } effect = { change_variable = { name = bp_tr_w_rgo multiply = 2 } bp_tr_list_weigh = yes } }
+bp_ui_tr_w_food_dec = { is_valid = { var:bp_tr_w_food > 0.3 } effect = { change_variable = { name = bp_tr_w_food multiply = 0.5 } bp_tr_list_weigh = yes } }
+bp_ui_tr_w_food_inc = { is_valid = { var:bp_tr_w_food < 15 } effect = { change_variable = { name = bp_tr_w_food multiply = 2 } bp_tr_list_weigh = yes } }
+bp_ui_tr_w_edu_dec = { is_valid = { var:bp_tr_w_edu > 0.3 } effect = { change_variable = { name = bp_tr_w_edu multiply = 0.5 } bp_tr_list_weigh = yes } }
+bp_ui_tr_w_edu_inc = { is_valid = { var:bp_tr_w_edu < 15 } effect = { change_variable = { name = bp_tr_w_edu multiply = 2 } bp_tr_list_weigh = yes } }
+# The numbers back to the first ones; the choices of the families stay.
+bp_ui_tr_reset = { effect = { bp_tr_drop_numbers = yes bp_tr_numbers_init = yes bp_tr_list_redo = yes } }
+bp_ui_tr_turns_on = { is_shown = { exists = var:bp_api_tr_turns } }
+bp_ui_tr_set_turns = { effect = { bp_settings_init = yes set_variable = { name = bp_api_tr_turns value = 1 } } }
+bp_ui_tr_set_score = { effect = { bp_settings_init = yes bp_drop_setting = { V = bp_api_tr_turns } } }
 
-bp_ui_tr_market_enabled = { is_shown = { exists = var:bp_api_tr_market_enabled } }
-bp_ui_tr_market_toggle = {
-	effect = {
-		if = { limit = { exists = var:bp_api_tr_market_enabled } remove_variable = bp_api_tr_market_enabled bp_off_rights = yes }
-		else = { set_variable = { name = bp_api_tr_market_enabled value = 1 } }
+# Why nothing is given now, in the explanation of the rights.
+bp_ui_tr_wait_right = { is_shown = { bp_tr_any_auto = yes NOT = { modifier:can_grant_town_rights = yes } } }
+bp_ui_tr_wait_rest = { is_shown = { bp_tr_any_auto = yes modifier:can_grant_town_rights = yes bp_tr_resting = yes } }
+bp_ui_tr_wait_pi = {
+	is_shown = {
+		bp_tr_any_auto = yes modifier:can_grant_town_rights = yes bp_tr_resting = no
+		OR = { political_influence < var:bp_tr_pi NOT = { can_pay_price = price:grant_town_rights } }
 	}
 }
+bp_ui_tr_edu_unpriced = { is_shown = { NOT = { exists = var:bp_tr_edu_price } } }
+
+# The list of the window. It is read when it is first seen, after 90 days, after a grant and after a setting changed (bp_ui_window.gui).
+bp_ui_tr_list_needed = {
+	is_shown = { bp_tr_list_wanted = yes }
+}
+bp_ui_tr_list_there = { is_shown = { exists = var:bp_tr_list_ready } }
+bp_ui_tr_list_turn = { effect = { bp_tr_list_turn = yes } }
+bp_ui_tr_again = {
+	is_valid = { NOR = { exists = var:bp_tr_pending exists = var:bp_tr_commit_pending exists = var:bp_tr_hand_site } }
+	effect = { bp_tr_list_open = yes }
+}
+# Only the towns with a free slot: the list is made again from what was read, nothing is read anew.
+bp_ui_tr_free_on = { is_shown = { exists = var:bp_tr_free_only } }
+bp_ui_tr_free_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_tr_free_only } remove_variable = bp_tr_free_only }
+		else = { set_variable = { name = bp_tr_free_only value = 1 } }
+		bp_nt_again = { W = rt B = bp_nt_build_rt }
+	}
+}
+bp_ui_tr_reading = { is_shown = { exists = var:bp_tr_list_scan } }
+# A right of the list given by hand: bp_l the town, _1 to _3 which of its three (bp_tr_hand_ok, bp_town_triggers.txt).
+bp_ui_tr_grant_1 = {
+	saved_scopes = { bp_l }
+	is_valid = { bp_tr_hand_ok = { P = bp_tr_p1 N = 1 } }
+	effect = { bp_tr_hand_ask = { P = bp_tr_p1 M = bp_tr_m1 Q = bp_tr_q1 G = bp_tr_g1 X = bp_tr_x1 } }
+}
+bp_ui_tr_grant_2 = {
+	saved_scopes = { bp_l }
+	is_valid = { bp_tr_hand_ok = { P = bp_tr_p2 N = 2 } }
+	effect = { bp_tr_hand_ask = { P = bp_tr_p2 M = bp_tr_m2 Q = bp_tr_q2 G = bp_tr_g2 X = bp_tr_x2 } }
+}
+bp_ui_tr_grant_3 = {
+	saved_scopes = { bp_l }
+	is_valid = { bp_tr_hand_ok = { P = bp_tr_p3 N = 3 } }
+	effect = { bp_tr_hand_ask = { P = bp_tr_p3 M = bp_tr_m3 Q = bp_tr_q3 G = bp_tr_g3 X = bp_tr_x3 } }
+}
+# A right the MOD does not know: its button opens the game's window in place of the grant.
+bp_ui_tr_other_1 = { saved_scopes = { bp_l } is_shown = { bp_tr_hand_other = { P = bp_tr_p1 } } }
+bp_ui_tr_other_2 = { saved_scopes = { bp_l } is_shown = { bp_tr_hand_other = { P = bp_tr_p2 } } }
+bp_ui_tr_other_3 = { saved_scopes = { bp_l } is_shown = { bp_tr_hand_other = { P = bp_tr_p3 } } }
 
 bp_ui_re_enabled = { is_shown = { exists = var:bp_api_rgo_enhance } }
 bp_ui_re_toggle = {
 	effect = {
 		if = { limit = { exists = var:bp_api_rgo_enhance } remove_variable = bp_api_rgo_enhance }
 		else = { set_variable = { name = bp_api_rgo_enhance value = 1 } }
+		set_variable = { name = bp_ui_types_dirty value = 1 }
 	}
 }
 
@@ -1700,6 +2160,7 @@ bp_ui_inf_bridges_toggle = {
 	effect = {
 		if = { limit = { exists = var:bp_inf_bridges } remove_variable = bp_inf_bridges }
 		else = { set_variable = { name = bp_inf_bridges value = 1 } }
+		set_variable = { name = bp_ui_types_dirty value = 1 }
 	}
 }
 # #81: per market, whether the MOD's trade may hold it (off = in bp_api_trade_markets_off) and whether it holds it now.
@@ -1736,7 +2197,14 @@ bp_ui_mkt_move_toggle = {
 			# The next one to be looked at.
 			scope:bp_m = { location = { bp_mv_look_again = yes } }
 		}
-		else = { add_to_variable_list = { name = bp_api_move_markets_off target = scope:bp_m } }
+		else = {
+			add_to_variable_list = { name = bp_api_move_markets_off target = scope:bp_m }
+			if = {
+				limit = { exists = var:bp_mv_from var:bp_mv_from = { market ?= scope:bp_m } }
+				if = { limit = { exists = var:bp_mv_only NOT = { exists = var:bp_mn_on } } bp_mv_end_look = yes }
+				bp_mv_unfund = yes
+			}
+		}
 		if = { limit = { exists = var:bp_api_enabled bp_market_move_looks = yes } bp_mv_codes = yes }
 	}
 }
@@ -1941,34 +2409,16 @@ bp_ui_locs_off_clear = {
 			set_local_variable = { name = bp_lo_port value = 1 }
 		}
 		clear_variable_list = bp_api_locs_off
-		set_variable = { name = bp_ui_locs_off_n value = 0 }
-		# As with the pick on the map (bp_exclude_location): a port comes back to the fleets' plan.
-		if = {
-			limit = { exists = local_var:bp_lo_port exists = var:bp_api_navy_enabled }
-			bp_nv_change_demand = yes
-		}
+		bp_locs_off_done = yes
 	}
 }
 # One row of the list: also a location the country lost, which the map no longer offers.
 bp_ui_locs_off_remove = {
 	saved_scopes = { bp_l }
 	effect = {
-		if = {
-			limit = {
-				has_variable_list = bp_api_locs_off
-				is_target_in_variable_list = { name = bp_api_locs_off target = scope:bp_l }
-			}
-			remove_list_variable = { name = bp_api_locs_off target = scope:bp_l }
-			if = {
-				limit = { exists = var:bp_api_navy_enabled scope:bp_l = { is_port = yes } }
-				bp_nv_change_demand = yes
-			}
-		}
-		set_variable = { name = bp_ui_locs_off_n value = 0 }
-		if = {
-			limit = { has_variable_list = bp_api_locs_off }
-			every_in_list = { variable = bp_api_locs_off root = { change_variable = { name = bp_ui_locs_off_n add = 1 } } }
-		}
+		scope:bp_l = { save_scope_as = target }
+		bp_locs_off_take = yes
+		bp_locs_off_done = yes
 	}
 }
 
@@ -1977,7 +2427,7 @@ bp_ui_locs_off_remove = {
 bp_ui_grow_locs_clear = {
 	effect = {
 		clear_variable_list = bp_api_grow_locs
-		set_variable = { name = bp_ui_grow_locs_n value = 0 }
+		bp_grow_locs_done = yes
 	}
 }
 
@@ -2014,19 +2464,9 @@ bp_ui_gl_wait = {
 bp_ui_gl_remove = {
 	saved_scopes = { bp_l }
 	effect = {
-		if = {
-			limit = {
-				has_variable_list = bp_api_grow_locs
-				is_target_in_variable_list = { name = bp_api_grow_locs target = scope:bp_l }
-			}
-			remove_list_variable = { name = bp_api_grow_locs target = scope:bp_l }
-		}
-		scope:bp_l = { if = { limit = { has_variable = bp_gl_n } remove_variable = bp_gl_n } if = { limit = { has_variable = bp_gl_paid } remove_variable = bp_gl_paid } if = { limit = { has_variable = bp_gl_why } remove_variable = bp_gl_why } }
-		set_variable = { name = bp_ui_grow_locs_n value = 0 }
-		if = {
-			limit = { has_variable_list = bp_api_grow_locs }
-			every_in_list = { variable = bp_api_grow_locs root = { change_variable = { name = bp_ui_grow_locs_n add = 1 } } }
-		}
+		scope:bp_l = { save_scope_as = target }
+		bp_grow_locs_take = yes
+		bp_grow_locs_done = yes
 	}
 }
 
@@ -2311,6 +2751,7 @@ bp_ui_type_new_toggle = {
 			remove_list_variable = { name = bp_api_new_types_off target = scope:bp_type }
 		}
 		else = { add_to_variable_list = { name = bp_api_new_types_off target = scope:bp_type } }
+		bp_off_first = yes
 	}
 }
 
@@ -2353,7 +2794,7 @@ bp_ui_war_prep_toggle = {
 	}
 }
 
-# #68: the demolition hand (bp_api_ds_enabled), off by default.
+# #68: the demolition hand (bp_api_ds_enabled), on by default.
 bp_ui_ds_on = {
 	is_shown = { exists = var:bp_api_ds_enabled }
 }
@@ -2401,6 +2842,6 @@ bp_ui_cab_hire_toggle = {
 	}
 }
 # The page of the cabinet came up (bp_ui_window_lists): what it shows is worked out at that moment.
-bp_ui_cab_open = { effect = { bp_cab_close_list = yes bp_settings_init = yes bp_cab_status = yes } }
+bp_ui_cab_open = { effect = { bp_cab_close_list = yes bp_settings_init = yes save_scope_as = bp_country bp_cab_added_check = yes bp_cab_added_settle = yes bp_cab_added_look = yes bp_cab_status = yes } }
 bp_ui_cab_recommend = { effect = { bp_cab_close_list = yes bp_cab_drop_settings = yes bp_settings_init = yes bp_cab_status = yes } }
 # The buttons of the numbers are generated (bp_generated_cabinet_guis.txt).

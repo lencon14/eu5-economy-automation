@@ -1,0 +1,205 @@
+﻿# #389 (docs/purpose-budgets-plan.md 8): what the page "Balance" says of the savings of each purpose. The switches and the shares are read as they are now, the rest
+# from the month's round (bp_bs_tell). One set for each account, the same but for the names (tests/tools/test_ui_budget.py).
+# _what_: what is saved for and where. _money_: the savings and the goal. _say_: how long it takes, or what holds it.
+
+bp_bs_what_road = {
+	type = country
+	text = { localization_key = BP_BS_WHAT_ROAD trigger = { exists = var:bp_bs_l_road exists = var:bp_bs_f_road } }
+	text = { localization_key = BP_BS_AT_ROAD trigger = { exists = var:bp_bs_l_road } }
+	text = { localization_key = BP_BS_WHAT_NONE fallback = yes }
+}
+bp_bs_money_road = {
+	type = country
+	text = { localization_key = BP_BS_MONEY_ROAD trigger = { exists = var:bp_bs_r_road exists = var:bp_bs_w_road } }
+	text = { localization_key = BP_BS_HELD_ROAD trigger = { exists = var:bp_bs_r_road } }
+	text = { localization_key = BP_BS_WHAT_NONE fallback = yes }
+}
+bp_bs_say_road = {
+	type = country
+	text = { localization_key = BP_UI_STOPPED trigger = { NOT = { exists = var:bp_api_enabled } } }
+	text = { localization_key = BP_BS_SAY_6 trigger = { exists = var:bp_api_marked_only } }
+	text = { localization_key = BP_BS_SAY_1 trigger = { NOT = { exists = var:bp_api_road_enabled } } }
+	text = { localization_key = BP_BS_SAY_2 trigger = { NOT = { AND = { exists = var:bp_api_road_share var:bp_api_road_share > 0 } } } }
+	# Modes 2 and 3 (#388) know why there is no goal: all built, what is left cannot be built now, still looking.
+	text = { localization_key = BP_UI_ROAD_WHY_4 trigger = { bp_rm_on = yes exists = var:bp_bs_say_road var:bp_bs_say_road = 3 exists = var:bp_rm_why var:bp_rm_why = 4 } }
+	text = { localization_key = BP_UI_ROAD_WHY_5 trigger = { bp_rm_on = yes exists = var:bp_bs_say_road var:bp_bs_say_road = 3 exists = var:bp_rm_why var:bp_rm_why = 5 } }
+	text = { localization_key = BP_UI_ROAD_WHY_6 trigger = { bp_rm_on = yes exists = var:bp_bs_say_road var:bp_bs_say_road = 3 exists = var:bp_rm_why var:bp_rm_why = 6 } }
+	text = { localization_key = BP_BS_SAY_3 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 3 } }
+	text = { localization_key = BP_BS_SAY_4 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 4 } }
+	text = { localization_key = BP_BS_SAY_5 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 5 } }
+	text = { localization_key = BP_BS_SAY_7 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 7 } }
+	text = { localization_key = BP_BS_SAY_8 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 8 } }
+	text = { localization_key = BP_BS_SAY_9 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 9 } }
+	text = { localization_key = BP_BS_SAY_11 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 11 } }
+	text = { localization_key = BP_BS_SAY_12 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 12 } }
+	text = { localization_key = BP_BS_SAY_13 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 13 } }
+	text = { localization_key = BP_BS_SAY_14 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 14 } }
+	text = { localization_key = BP_BS_SAY_15 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 15 } }
+	text = { localization_key = BP_BS_SAY_16 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 16 } }
+	text = { localization_key = BP_BS_SAY_17 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 17 } }
+	text = { localization_key = BP_BS_SAY_18 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 18 } }
+	text = { localization_key = BP_BS_SAY_19 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 19 } }
+	text = { localization_key = BP_BS_SAY_20_ROAD trigger = { exists = var:bp_bs_say_road exists = var:bp_bs_y_road var:bp_bs_say_road = 20 } }
+	text = { localization_key = BP_BS_SAY_21_ROAD trigger = { exists = var:bp_bs_say_road exists = var:bp_bs_y_road var:bp_bs_say_road = 21 } }
+	text = { localization_key = BP_BS_SAY_22 trigger = { exists = var:bp_bs_say_road var:bp_bs_say_road = 22 } }
+	text = { localization_key = BP_BS_SAY_0 fallback = yes }
+}
+
+bp_bs_what_mkt = {
+	type = country
+	text = { localization_key = BP_BS_WHAT_MKT_1 trigger = { exists = var:bp_bs_l_mkt exists = var:bp_bs_n_mkt var:bp_bs_n_mkt = 1 } }
+	text = { localization_key = BP_BS_WHAT_MKT_2 trigger = { exists = var:bp_bs_l_mkt exists = var:bp_bs_n_mkt var:bp_bs_n_mkt = 2 } }
+	text = { localization_key = BP_BS_AT_MKT trigger = { exists = var:bp_bs_l_mkt } }
+	text = { localization_key = BP_BS_WHAT_NONE fallback = yes }
+}
+bp_bs_money_mkt = {
+	type = country
+	text = { localization_key = BP_BS_MONEY_MKT trigger = { exists = var:bp_bs_r_mkt exists = var:bp_bs_w_mkt } }
+	text = { localization_key = BP_BS_HELD_MKT trigger = { exists = var:bp_bs_r_mkt } }
+	text = { localization_key = BP_BS_WHAT_NONE fallback = yes }
+}
+bp_bs_say_mkt = {
+	type = country
+	text = { localization_key = BP_UI_STOPPED trigger = { NOT = { exists = var:bp_api_enabled } } }
+	text = { localization_key = BP_BS_SAY_6 trigger = { exists = var:bp_api_marked_only } }
+	text = { localization_key = BP_BS_SAY_1 trigger = { NOT = { bp_market_new_auto = yes } NOT = { bp_market_move_auto = yes } } }
+	text = { localization_key = BP_BS_SAY_2 trigger = { NOT = { AND = { exists = var:bp_api_market_share var:bp_api_market_share > 0 } } } }
+	text = { localization_key = BP_BS_SAY_3 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 3 } }
+	text = { localization_key = BP_BS_SAY_4 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 4 } }
+	text = { localization_key = BP_BS_SAY_5 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 5 } }
+	text = { localization_key = BP_BS_SAY_7 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 7 } }
+	text = { localization_key = BP_BS_SAY_8 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 8 } }
+	text = { localization_key = BP_BS_SAY_9 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 9 } }
+	text = { localization_key = BP_BS_SAY_11 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 11 } }
+	text = { localization_key = BP_BS_SAY_12 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 12 } }
+	text = { localization_key = BP_BS_SAY_13 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 13 } }
+	text = { localization_key = BP_BS_SAY_14 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 14 } }
+	text = { localization_key = BP_BS_SAY_15 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 15 } }
+	text = { localization_key = BP_BS_SAY_16 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 16 } }
+	text = { localization_key = BP_BS_SAY_17 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 17 } }
+	text = { localization_key = BP_BS_SAY_18 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 18 } }
+	text = { localization_key = BP_BS_SAY_19 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 19 } }
+	text = { localization_key = BP_BS_SAY_20_MKT trigger = { exists = var:bp_bs_say_mkt exists = var:bp_bs_y_mkt var:bp_bs_say_mkt = 20 } }
+	text = { localization_key = BP_BS_SAY_21_MKT trigger = { exists = var:bp_bs_say_mkt exists = var:bp_bs_y_mkt var:bp_bs_say_mkt = 21 } }
+	text = { localization_key = BP_BS_SAY_22 trigger = { exists = var:bp_bs_say_mkt var:bp_bs_say_mkt = 22 } }
+	text = { localization_key = BP_BS_SAY_0 fallback = yes }
+}
+
+bp_bs_what_urb = {
+	type = country
+	text = { localization_key = BP_BS_WHAT_URB trigger = { exists = var:bp_bs_l_urb } }
+	text = { localization_key = BP_BS_WHAT_NONE fallback = yes }
+}
+bp_bs_money_urb = {
+	type = country
+	text = { localization_key = BP_BS_MONEY_URB trigger = { exists = var:bp_bs_r_urb exists = var:bp_bs_w_urb } }
+	text = { localization_key = BP_BS_HELD_URB trigger = { exists = var:bp_bs_r_urb } }
+	text = { localization_key = BP_BS_WHAT_NONE fallback = yes }
+}
+bp_bs_say_urb = {
+	type = country
+	text = { localization_key = BP_UI_STOPPED trigger = { NOT = { exists = var:bp_api_enabled } } }
+	text = { localization_key = BP_BS_SAY_6 trigger = { exists = var:bp_api_marked_only } }
+	text = { localization_key = BP_BS_SAY_1 trigger = { NOT = { exists = var:bp_api_urban_enabled } bp_focus_can_rise = no } }
+	text = { localization_key = BP_BS_SAY_2 trigger = { NOT = { AND = { exists = var:bp_api_urban_share var:bp_api_urban_share > 0 } } } }
+	text = { localization_key = BP_BS_SAY_1 trigger = { NOT = { exists = var:bp_api_urban_enabled } exists = var:bp_api_focus var:bp_api_focus = { location_rank = location_rank:town } } }
+	text = { localization_key = BP_BS_SAY_3 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 3 } }
+	text = { localization_key = BP_BS_SAY_4 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 4 } }
+	text = { localization_key = BP_BS_SAY_5 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 5 } }
+	text = { localization_key = BP_BS_SAY_7 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 7 } }
+	text = { localization_key = BP_BS_SAY_8 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 8 } }
+	text = { localization_key = BP_BS_SAY_9 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 9 } }
+	text = { localization_key = BP_BS_SAY_11 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 11 } }
+	text = { localization_key = BP_BS_SAY_12 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 12 } }
+	text = { localization_key = BP_BS_SAY_13 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 13 } }
+	text = { localization_key = BP_BS_SAY_14 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 14 } }
+	text = { localization_key = BP_BS_SAY_15 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 15 } }
+	text = { localization_key = BP_BS_SAY_16 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 16 } }
+	text = { localization_key = BP_BS_SAY_17 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 17 } }
+	text = { localization_key = BP_BS_SAY_18 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 18 } }
+	text = { localization_key = BP_BS_SAY_19 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 19 } }
+	text = { localization_key = BP_BS_SAY_20_URB trigger = { exists = var:bp_bs_say_urb exists = var:bp_bs_y_urb var:bp_bs_say_urb = 20 } }
+	text = { localization_key = BP_BS_SAY_21_URB trigger = { exists = var:bp_bs_say_urb exists = var:bp_bs_y_urb var:bp_bs_say_urb = 21 } }
+	text = { localization_key = BP_BS_SAY_22 trigger = { exists = var:bp_bs_say_urb var:bp_bs_say_urb = 22 } }
+	text = { localization_key = BP_BS_SAY_0 fallback = yes }
+}
+
+bp_bs_what_city = {
+	type = country
+	text = { localization_key = BP_BS_WHAT_CITY_2 trigger = { exists = var:bp_bs_l_city exists = var:bp_bs_n_city var:bp_bs_n_city = 2 } }
+	text = { localization_key = BP_BS_WHAT_CITY_3 trigger = { exists = var:bp_bs_l_city exists = var:bp_bs_n_city var:bp_bs_n_city = 3 } }
+	text = { localization_key = BP_BS_AT_CITY trigger = { exists = var:bp_bs_l_city } }
+	text = { localization_key = BP_BS_WHAT_NONE fallback = yes }
+}
+bp_bs_money_city = {
+	type = country
+	text = { localization_key = BP_BS_MONEY_CITY trigger = { exists = var:bp_bs_r_city exists = var:bp_bs_w_city } }
+	text = { localization_key = BP_BS_HELD_CITY trigger = { exists = var:bp_bs_r_city } }
+	text = { localization_key = BP_BS_WHAT_NONE fallback = yes }
+}
+bp_bs_say_city = {
+	type = country
+	text = { localization_key = BP_UI_STOPPED trigger = { NOT = { exists = var:bp_api_enabled } } }
+	text = { localization_key = BP_BS_SAY_6 trigger = { exists = var:bp_api_marked_only } }
+	text = { localization_key = BP_BS_SAY_1 trigger = { NOT = { exists = var:bp_api_urban_enabled } bp_focus_can_rise = no } }
+	text = { localization_key = BP_BS_SAY_1 trigger = { NOT = { exists = var:bp_api_urban_enabled } exists = var:bp_api_focus var:bp_api_focus = { location_rank = location_rank:rural_settlement } } }
+	text = { localization_key = BP_BS_SAY_2 trigger = { NOT = { AND = { exists = var:bp_api_urban_share var:bp_api_urban_share > 0 } } } }
+	text = { localization_key = BP_BS_SAY_3 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 3 } }
+	text = { localization_key = BP_BS_SAY_4 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 4 } }
+	text = { localization_key = BP_BS_SAY_5 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 5 } }
+	text = { localization_key = BP_BS_SAY_7 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 7 } }
+	text = { localization_key = BP_BS_SAY_8 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 8 } }
+	text = { localization_key = BP_BS_SAY_9 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 9 } }
+	text = { localization_key = BP_BS_SAY_11 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 11 } }
+	text = { localization_key = BP_BS_SAY_12 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 12 } }
+	text = { localization_key = BP_BS_SAY_13 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 13 } }
+	text = { localization_key = BP_BS_SAY_14 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 14 } }
+	text = { localization_key = BP_BS_SAY_15 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 15 } }
+	text = { localization_key = BP_BS_SAY_16 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 16 } }
+	text = { localization_key = BP_BS_SAY_17 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 17 } }
+	text = { localization_key = BP_BS_SAY_18 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 18 } }
+	text = { localization_key = BP_BS_SAY_19 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 19 } }
+	text = { localization_key = BP_BS_SAY_20_CITY trigger = { exists = var:bp_bs_say_city exists = var:bp_bs_y_city var:bp_bs_say_city = 20 } }
+	text = { localization_key = BP_BS_SAY_21_CITY trigger = { exists = var:bp_bs_say_city exists = var:bp_bs_y_city var:bp_bs_say_city = 21 } }
+	text = { localization_key = BP_BS_SAY_22 trigger = { exists = var:bp_bs_say_city var:bp_bs_say_city = 22 } }
+	text = { localization_key = BP_BS_SAY_0 fallback = yes }
+}
+
+bp_bs_what_ctl = {
+	type = country
+	text = { localization_key = BP_BS_WHAT_CTL trigger = { exists = var:bp_bs_l_ctl exists = var:bp_bs_n_ctl } }
+	text = { localization_key = BP_BS_AT_CTL trigger = { exists = var:bp_bs_l_ctl } }
+	text = { localization_key = BP_BS_WHAT_NONE fallback = yes }
+}
+bp_bs_money_ctl = {
+	type = country
+	text = { localization_key = BP_BS_MONEY_CTL trigger = { exists = var:bp_bs_r_ctl exists = var:bp_bs_w_ctl } }
+	text = { localization_key = BP_BS_HELD_CTL trigger = { exists = var:bp_bs_r_ctl } }
+	text = { localization_key = BP_BS_WHAT_NONE fallback = yes }
+}
+bp_bs_say_ctl = {
+	type = country
+	text = { localization_key = BP_UI_STOPPED trigger = { NOT = { exists = var:bp_api_enabled } } }
+	text = { localization_key = BP_BS_SAY_6 trigger = { exists = var:bp_api_marked_only } }
+	text = { localization_key = BP_BS_SAY_1 trigger = { NOT = { exists = var:bp_api_control_enabled } } }
+	text = { localization_key = BP_BS_SAY_2 trigger = { NOT = { AND = { exists = var:bp_api_control_share var:bp_api_control_share > 0 } } } }
+	text = { localization_key = BP_BS_SAY_3 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 3 } }
+	text = { localization_key = BP_BS_SAY_4 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 4 } }
+	text = { localization_key = BP_BS_SAY_5 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 5 } }
+	text = { localization_key = BP_BS_SAY_7 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 7 } }
+	text = { localization_key = BP_BS_SAY_8 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 8 } }
+	text = { localization_key = BP_BS_SAY_9 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 9 } }
+	text = { localization_key = BP_BS_SAY_11 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 11 } }
+	text = { localization_key = BP_BS_SAY_12 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 12 } }
+	text = { localization_key = BP_BS_SAY_13 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 13 } }
+	text = { localization_key = BP_BS_SAY_14 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 14 } }
+	text = { localization_key = BP_BS_SAY_15 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 15 } }
+	text = { localization_key = BP_BS_SAY_16 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 16 } }
+	text = { localization_key = BP_BS_SAY_17 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 17 } }
+	text = { localization_key = BP_BS_SAY_18 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 18 } }
+	text = { localization_key = BP_BS_SAY_19 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 19 } }
+	text = { localization_key = BP_BS_SAY_20_CTL trigger = { exists = var:bp_bs_say_ctl exists = var:bp_bs_y_ctl var:bp_bs_say_ctl = 20 } }
+	text = { localization_key = BP_BS_SAY_21_CTL trigger = { exists = var:bp_bs_say_ctl exists = var:bp_bs_y_ctl var:bp_bs_say_ctl = 21 } }
+	text = { localization_key = BP_BS_SAY_22 trigger = { exists = var:bp_bs_say_ctl var:bp_bs_say_ctl = 22 } }
+	text = { localization_key = BP_BS_SAY_0 fallback = yes }
+}

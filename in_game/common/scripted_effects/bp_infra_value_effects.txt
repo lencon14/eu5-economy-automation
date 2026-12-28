@@ -1,0 +1,292 @@
+﻿# #399. A second opinion on the ordinary infrastructure candidates. The government
+# account, military requests and player orders keep their own authorization and limits.
+# Root and scope:bp_country are the country; this is the GUI-priced location, bp_t its type.
+# Unknown effects or prices never become an assumed free upgrade.
+bp_ix_offer = {
+	set_local_variable = { name = bp_ix_rate value = 0 }
+	set_local_variable = { name = bp_ix_gross value = 0 }
+	set_local_variable = { name = bp_ix_reach value = 0 }
+	set_local_variable = { name = bp_ix_fee value = -1 }
+	set_local_variable = { name = bp_ix_staff value = -1 }
+	set_local_variable = { name = bp_ix_jobs value = -1 }
+	set_local_variable = { name = bp_ix_net value = 0 }
+	set_local_variable = { name = bp_ix_fill value = 0 }
+	set_local_variable = { name = bp_ix_price value = "variable_map(bp_cost|scope:bp_t)" }
+	if = {
+		limit = {
+			local_var:bp_ix_price > 0 exists = market
+			scope:bp_country = {
+				exists = capital exists = var:bp_fx_have
+				OR = {
+					AND = { scope:bp_t = building_type:wharf has_variable_list = bp_fx_ix_port is_target_in_variable_list = { name = bp_fx_ix_port target = scope:bp_t } }
+					AND = { NOT = { scope:bp_t = building_type:wharf } has_variable_list = bp_fx_ix_way is_target_in_variable_list = { name = bp_fx_ix_way target = scope:bp_t } }
+				}
+				exists = var:bp_long_eff var:bp_long_eff > 0
+				exists = var:bp_ctl_upkeep_factor
+				exists = var:bp_tb_share exists = var:bp_api_non_treasury_weight
+				NAND = { has_variable_list = bp_fx_basket_bad is_target_in_variable_list = { name = bp_fx_basket_bad target = scope:bp_t } }
+			}
+		}
+		bp_control_parameters = yes
+		if = {
+			limit = {
+				local_var:bp_ctl_param_ok = 1 local_var:bp_ctl_inputs_ok = 1
+				OR = { local_var:bp_ctl_free = 1 local_var:bp_ctl_input_cost > 0 }
+			}
+			set_local_variable = { name = bp_ix_fee value = { value = local_var:bp_ctl_input_cost multiply = scope:bp_country.var:bp_ctl_upkeep_factor } }
+			bp_ix_workforce = yes
+			save_scope_as = bp_ix_site
+			if = { limit = { local_var:bp_ix_staff > 0 NOT = { exists = local_var:bp_ix_read } } scope:bp_country = { bp_ix_baseline = yes } }
+			set_local_variable = { name = bp_ix_origin value = proximity }
+			if = {
+				limit = { has_local_variable_map = bp_ix_world is_key_in_local_variable_map = { name = bp_ix_world target = scope:bp_ix_site } }
+				set_local_variable = { name = bp_ix_origin value = { value = proximity max = "local_variable_map(bp_ix_world|scope:bp_ix_site)" } }
+			}
+			else = { set_local_variable = { name = bp_ix_origin value = 0 } }
+			if = {
+				limit = { local_var:bp_ix_staff > 0 scope:bp_t = building_type:wharf }
+				if = {
+					limit = {
+						is_port = yes exists = sea_zone
+						has_local_variable_map = bp_ix_world
+						is_key_in_local_variable_map = { name = bp_ix_world target = scope:bp_ix_site }
+					}
+					sea_zone = { save_scope_as = bp_ix_water }
+					scope:bp_country = { bp_ix_port = yes }
+				}
+			}
+			else_if = {
+				limit = { local_var:bp_ix_staff > 0 local_var:bp_ix_origin > 0 }
+				# A bridge and a canal can share a reading only for the same site and staffing.
+				if = {
+					limit = { NAND = { exists = local_var:bp_ix_cached local_var:bp_ix_cached_staff = local_var:bp_ix_staff } }
+					scope:bp_country = { bp_ix_land = yes }
+				}
+				set_local_variable = { name = bp_ix_gross value = local_var:bp_ix_cached }
+				set_local_variable = { name = bp_ix_reach value = local_var:bp_ix_cached_n }
+			}
+			bp_ix_return = yes
+		}
+	}
+	# Forward only offers that recover price and running cost over the player's investment horizon.
+	# Ties keep the original choice. The caller also remembers the best staffed fallback.
+	if = {
+		limit = { local_var:bp_ix_rate > local_var:bp_ix_best }
+		set_local_variable = { name = bp_ix_best value = local_var:bp_ix_rate }
+		set_local_variable = { name = bp_ix_loc value = scope:bp_ix_site }
+		set_local_variable = { name = bp_ix_type value = scope:bp_t }
+	}
+	if = { limit = { scope:bp_country = { exists = var:bp_debug } } bp_ix_log = yes }
+}
+
+# Location. The infrastructure pass prices the same GUI candidates as ordinary
+# construction, but its old bp_need entry is zero. Read the type's real headcount.
+# This only discounts the extra propagation. Do not invent more available people
+# than the live signed balance or let promotions bypass existing vacancies.
+bp_ix_workforce = {
+	scope:bp_t = { set_local_variable = { name = bp_ix_jobs value = employment_size } }
+	if = {
+		limit = { local_var:bp_ix_jobs = 0 }
+		set_local_variable = { name = bp_ix_staff value = 1 }
+	}
+	else_if = {
+		limit = {
+			local_var:bp_ix_jobs > 0
+			bp_map_has_key = { MAP = bp_labor_net KEY = scope:bp_t }
+			bp_map_has_key = { MAP = bp_fill KEY = scope:bp_t }
+		}
+		set_local_variable = { name = bp_ix_net value = {
+			value = "variable_map(bp_labor_net|scope:bp_t)"
+			max = "location_unemployed_population_for_building_type(scope:bp_t)"
+		} }
+		set_local_variable = { name = bp_ix_fill value = "variable_map(bp_fill|scope:bp_t)" }
+		set_local_variable = { name = bp_ix_staff value = {
+			value = local_var:bp_ix_net add = local_var:bp_ix_fill min = 0
+			divide = local_var:bp_ix_jobs max = 1
+		} }
+	}
+}
+
+# Country. A native spread returns 100 minus cost, not a new source (GS-94). For a bridge
+# or canal only the first edge changes. Use the smallest positive step and the larger of
+# the land and coastal speed denominators; never discount every edge of a long route.
+bp_ix_land = {
+	clear_local_variable_map = map
+	prospective_proximity_calculation = { location = scope:bp_ix_site strength = 100 proximity_cache = no avoid_sea = no rivers = yes frozen = yes distance = 0 }
+	if = {
+		limit = { has_local_variable_map = map }
+		set_local_variable = { name = bp_ix_first value = 0 }
+		scope:bp_ix_site = {
+			every_neighbor_location = {
+				save_scope_as = bp_ix_near
+				if = {
+					limit = { is_key_in_local_variable_map = { name = map target = scope:bp_ix_near } }
+					set_local_variable = { name = bp_ix_cost value = { value = 100 subtract = "local_variable_map(map|scope:bp_ix_near)" } }
+					if = {
+						limit = { local_var:bp_ix_cost > 0 OR = { local_var:bp_ix_first = 0 local_var:bp_ix_cost < local_var:bp_ix_first } }
+						set_local_variable = { name = bp_ix_first value = local_var:bp_ix_cost }
+					}
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_ix_first > 0.01 }
+			set_local_variable = { name = bp_ix_speed value = {
+				value = 1 add = modifier:global_distance_from_capital_speed_propagation
+				add = scope:bp_ix_site.modifier:local_distance_from_capital_speed_propagation
+				add = { value = modifier:land_cost_on_distance_from_capital_speed_propagation min = 0 }
+			} }
+			if = {
+				limit = { local_var:bp_ix_speed >= 0.05 }
+				set_local_variable = { name = bp_ix_step value = { value = local_var:bp_ix_staff multiply = 0.1 } }
+				set_local_variable = { name = bp_ix_delta value = {
+					value = local_var:bp_ix_first multiply = local_var:bp_ix_step divide = { value = local_var:bp_ix_speed add = local_var:bp_ix_step }
+					max = { value = local_var:bp_ix_first subtract = 0.01 }
+				} }
+				set_local_variable = { name = bp_ix_height value = local_var:bp_ix_origin }
+				bp_ix_count = yes
+			}
+		}
+	}
+	clear_local_variable_map = map
+	set_local_variable = { name = bp_ix_cached_staff value = local_var:bp_ix_staff }
+	set_local_variable = { name = bp_ix_cached value = local_var:bp_ix_gross }
+	set_local_variable = { name = bp_ix_cached_n value = local_var:bp_ix_reach }
+}
+
+# Country. One native baseline for all candidates in this pass, at the current speeds.
+# A newly finished canal may not be reflected in the displayed value yet (GN-120).
+bp_ix_baseline = {
+	set_local_variable = { name = bp_ix_read value = 1 }
+	clear_local_variable_map = map
+	prospective_proximity_calculation = { location = capital strength = 100 proximity_cache = yes avoid_sea = no rivers = yes frozen = yes distance = 0 }
+	if = {
+		limit = { has_local_variable_map = map }
+		every_key_in_local_variable_map = {
+			variable = map
+			limit = { OR = { is_land = no owner ?= scope:bp_country } }
+			save_scope_as = bp_ix_z
+			set_local_variable = { name = bp_ix_base value = { value = "local_variable_map(map|scope:bp_ix_z)" min = 0 max = 100 } }
+			add_to_local_variable_map = { name = bp_ix_world key = scope:bp_ix_z value = local_var:bp_ix_base }
+		}
+	}
+	clear_local_variable_map = map
+}
+
+# Country. A wharf changes the land-to-own-port step and its reverse. The better end
+# supplies the weaker one. Its present alternative route is the hurdle to beat.
+bp_ix_port = {
+	if = {
+		limit = { has_local_variable_map = bp_ix_world is_key_in_local_variable_map = { name = bp_ix_world target = scope:bp_ix_water } }
+		set_local_variable = { name = bp_ix_sea value = "local_variable_map(bp_ix_world|scope:bp_ix_water)" }
+		set_local_variable = { name = bp_ix_land_now value = local_var:bp_ix_origin }
+		set_local_variable = { name = bp_ix_toll value = modifier:port_cost_distance_from_capital }
+		if = {
+			limit = { scope:bp_ix_water = { OR = { topography = lakes topography = high_lakes } } }
+			set_local_variable = { name = bp_ix_toll value = modifier:sea_cost_on_distance_from_capital_when_maritime }
+		}
+		set_local_variable = { name = bp_ix_speed value = { value = modifier:global_distance_from_capital_speed_propagation add = 1 } }
+		if = {
+			limit = { local_var:bp_ix_land_now > local_var:bp_ix_sea }
+			scope:bp_ix_water = { save_scope_as = bp_ix_seed }
+			change_local_variable = { name = bp_ix_speed add = scope:bp_ix_site.modifier:local_distance_from_capital_speed_propagation }
+			set_local_variable = { name = bp_ix_height value = local_var:bp_ix_sea }
+			set_local_variable = { name = bp_ix_from value = local_var:bp_ix_land_now }
+		}
+		else = {
+			scope:bp_ix_site = { save_scope_as = bp_ix_seed }
+			set_local_variable = { name = bp_ix_height value = local_var:bp_ix_land_now }
+			set_local_variable = { name = bp_ix_from value = local_var:bp_ix_sea }
+		}
+		# The game's harbor modifier gives -0.5 port cost per suitability point.
+		set_local_variable = { name = bp_ix_port_mult value = { value = 1 add = scope:bp_ix_site.modifier:local_port_cost_distance_impact } }
+		if = {
+			limit = { local_var:bp_ix_port_mult > 0.05 local_var:bp_ix_toll > 0 }
+			set_local_variable = { name = bp_ix_old_step value = { value = local_var:bp_ix_port_mult multiply = local_var:bp_ix_toll divide = { value = local_var:bp_ix_speed min = 0.05 } min = 0.01 } }
+			set_local_variable = { name = bp_ix_new_step value = { value = local_var:bp_ix_port_mult subtract = { value = local_var:bp_ix_staff multiply = 0.05 } min = 0.05 multiply = local_var:bp_ix_toll divide = { value = local_var:bp_ix_speed min = 0.05 } min = 0.01 } }
+			set_local_variable = { name = bp_ix_delta value = {
+				value = local_var:bp_ix_from subtract = local_var:bp_ix_new_step subtract = local_var:bp_ix_height
+				max = { value = local_var:bp_ix_old_step subtract = local_var:bp_ix_new_step }
+			} }
+			if = {
+				limit = { local_var:bp_ix_delta > 0 }
+				clear_local_variable_map = map
+				prospective_proximity_calculation = { location = scope:bp_ix_seed strength = 100 proximity_cache = no avoid_sea = no rivers = yes frozen = yes distance = 0 }
+				if = { limit = { has_local_variable_map = map } bp_ix_count = yes }
+				clear_local_variable_map = map
+			}
+		}
+	}
+}
+
+# Country. Never attribute a previous unreflected improvement to this offer. Only
+# the margin over the better current route counts, up to the actual control ceiling.
+bp_ix_count = {
+	every_key_in_local_variable_map = {
+		variable = map
+		limit = {
+			owner ?= scope:bp_country max_control < 1 location_potential_tax_base > 0
+			# The first step out of a bridge cannot raise the bridge's own proximity.
+			OR = { NOT = { this = scope:bp_ix_site } scope:bp_t = building_type:wharf }
+		}
+		save_scope_as = bp_ix_at
+		set_local_variable = { name = bp_ix_old value = proximity }
+		if = {
+			limit = { is_key_in_local_variable_map = { name = bp_ix_world target = scope:bp_ix_at } }
+			set_local_variable = { name = bp_ix_old value = { value = proximity min = "local_variable_map(bp_ix_world|scope:bp_ix_at)" } }
+		}
+		else = { set_local_variable = { name = bp_ix_old value = 100 } }
+		set_local_variable = { name = bp_ix_point value = {
+			value = "local_variable_map(map|scope:bp_ix_at)" subtract = 100 add = local_var:bp_ix_height
+			add = local_var:bp_ix_delta subtract = local_var:bp_ix_old max = local_var:bp_ix_delta
+		} }
+		if = {
+			limit = { local_var:bp_ix_point > 0 }
+			set_local_variable = { name = bp_ix_control value = {
+				value = local_var:bp_ix_point multiply = 0.0075 max = { value = 1 subtract = max_control }
+			} }
+			change_local_variable = { name = bp_ix_gross add = { value = local_var:bp_ix_control multiply = location_potential_tax_base } }
+			change_local_variable = { name = bp_ix_reach add = 1 }
+		}
+	}
+}
+
+# Location. Control converges after construction; maintenance can begin earlier.
+bp_ix_return = {
+	set_local_variable = { name = bp_ix_months value = { value = scope:bp_country.var:bp_long_eff multiply = 12 subtract = local_var:bp_ctl_delay_months min = 0 } }
+	set_local_variable = { name = bp_ix_weighted value = {
+		value = 1 subtract = scope:bp_country.var:bp_tb_share
+		multiply = scope:bp_country.var:bp_api_non_treasury_weight add = scope:bp_country.var:bp_tb_share
+		multiply = local_var:bp_ix_gross
+	} }
+	set_local_variable = { name = bp_ix_rate value = {
+		value = local_var:bp_ix_weighted multiply = local_var:bp_ix_months
+		divide = { value = local_var:bp_ix_months add = 25 multiply = local_var:bp_ix_fee add = local_var:bp_ix_price }
+	} }
+}
+
+bp_ix_log = {
+	set_variable = { name = bp_ix_log_type value = scope:bp_t }
+	set_variable = { name = bp_ix_log_orig value = local_var:bp_is }
+	set_variable = { name = bp_ix_log_cost value = local_var:bp_ix_price }
+	set_variable = { name = bp_ix_log_jobs value = local_var:bp_ix_jobs }
+	set_variable = { name = bp_ix_log_net value = local_var:bp_ix_net }
+	set_variable = { name = bp_ix_log_fill value = local_var:bp_ix_fill }
+	set_variable = { name = bp_ix_log_staff value = local_var:bp_ix_staff }
+	set_variable = { name = bp_ix_log_gross value = local_var:bp_ix_gross }
+	set_variable = { name = bp_ix_log_fee value = local_var:bp_ix_fee }
+	set_variable = { name = bp_ix_log_n value = local_var:bp_ix_reach }
+	set_variable = { name = bp_ix_log_ratio value = local_var:bp_ix_rate }
+	debug_log = "BP|infra_value|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_ix_log_type').GetBuildingType.GetNameWithNoTooltip]|old=[THIS.Var('bp_ix_log_orig').GetValue|5]|cost=[THIS.Var('bp_ix_log_cost').GetValue|5]|gross=[THIS.Var('bp_ix_log_gross').GetValue|5]|upkeep=[THIS.Var('bp_ix_log_fee').GetValue|5]|reach=[THIS.Var('bp_ix_log_n').GetValue]|ratio=[THIS.Var('bp_ix_log_ratio').GetValue|5]|jobs=[THIS.Var('bp_ix_log_jobs').GetValue|5]|net=[THIS.Var('bp_ix_log_net').GetValue|5]|fill=[THIS.Var('bp_ix_log_fill').GetValue|5]|staff=[THIS.Var('bp_ix_log_staff').GetValue|5]"
+	remove_variable = bp_ix_log_type
+	remove_variable = bp_ix_log_orig
+	remove_variable = bp_ix_log_cost
+	remove_variable = bp_ix_log_jobs
+	remove_variable = bp_ix_log_net
+	remove_variable = bp_ix_log_fill
+	remove_variable = bp_ix_log_staff
+	remove_variable = bp_ix_log_gross
+	remove_variable = bp_ix_log_fee
+	remove_variable = bp_ix_log_n
+	remove_variable = bp_ix_log_ratio
+}

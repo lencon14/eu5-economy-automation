@@ -8,14 +8,11 @@
 
 # ---- edu (#80) ----
 
-# Monthly, right after bp_base_deposit. The account saves up to the best-ranked candidate of the axis that passed the
-# public pick's gates this month (else the cheapest read), with a 5 % margin; with no candidate nothing new goes in,
-# and what it holds stays for 24 months, then goes back (#95).
-bp_edu_deposit = {
+# Monthly, before the cap on the shares is made (bp_frame_scale_set) and the deposits: what the axis saves for.
+bp_edu_want_set = {
 	if = { limit = { NOT = { exists = var:bp_ed_bank } } set_variable = { name = bp_ed_bank value = 0 } }
 	if = {
 		limit = { NOT = { exists = var:bp_cadence_extra } }
-		set_variable = { name = bp_ed_res value = 0 }
 		set_variable = { name = bp_ed_cands value = 0 }
 		if = { limit = { exists = var:bp_ed_want } remove_variable = bp_ed_want }
 		if = { limit = { exists = var:bp_debug_edu } change_variable = { name = bp_ed_mi add = 1 } }
@@ -25,10 +22,32 @@ bp_edu_deposit = {
 		}
 		# The best candidate that passed the public pick's gates this month (bp_public_pick_one), else the cheapest read.
 		if = {
-			limit = { exists = var:bp_ed_want_top var:bp_ed_want_top > 0 }
+			limit = {
+				exists = var:bp_ed_want_top var:bp_ed_want_top > 0
+				NAND = { exists = scope:bp_ed_top_site scope:bp_ed_top_site = { has_variable = bp_picked } }
+			}
 			set_variable = { name = bp_ed_want value = var:bp_ed_want_top }
 		}
 		if = { limit = { exists = var:bp_ed_want_top } remove_variable = bp_ed_want_top }
+	}
+}
+
+# For the cap (bp_frame_scale_set): local bp_fs_sum with the axis's share if it gets a deposit this month (the limit of bp_edu_deposit).
+bp_edu_scale_add = {
+	if = {
+		limit = { var:bp_api_edu_share > 0 bp_builds_unmarked = yes exists = var:bp_ed_want var:bp_ed_bank < { value = var:bp_ed_want multiply = 1.05 add = 1 } }
+		change_local_variable = { name = bp_fs_sum add = var:bp_api_edu_share }
+	}
+}
+
+# Monthly, right after bp_base_deposit. The account saves up to the best-ranked candidate of the axis that passed the
+# public pick's gates this month (else the cheapest read), with a 5 % margin; with no candidate nothing new goes in,
+# and what it holds stays for 24 months, then goes back (#95).
+bp_edu_deposit = {
+	if = { limit = { NOT = { exists = var:bp_ed_bank } } set_variable = { name = bp_ed_bank value = 0 } }
+	if = {
+		limit = { NOT = { exists = var:bp_cadence_extra } }
+		set_variable = { name = bp_ed_res value = 0 }
 		if = {
 			limit = { var:bp_api_edu_share > 0 }
 			if = {
@@ -54,6 +73,7 @@ bp_edu_deposit = {
 				# The old part of the account is in the reserve already; the new part goes in now and leaves the
 				# month's profit share.
 				change_variable = { name = bp_reserve add = var:bp_ed_res }
+				bp_frame_deposited = { D = var:bp_ed_res }
 				change_variable = { name = bp_month_left subtract = var:bp_ed_res }
 				if = { limit = { var:bp_month_left < 0 } set_variable = { name = bp_month_left value = 0 } }
 				if = {
@@ -107,7 +127,7 @@ bp_edu_deposit = {
 bp_edu_want = {
 	every_in_list = {
 		variable = bp_np_locs
-		limit = { owner ?= root }
+		limit = { owner ?= root NOT = { has_variable = bp_picked } }
 		save_scope_as = bp_ed_l
 		every_in_list = {
 			variable = bp_np_types
@@ -167,6 +187,11 @@ bp_edu_close = {
 	# what the account paid goes back to the month's share, as the base account does (bp_base_close).
 	change_variable = { name = bp_sel_spent add = local_var:bp_ed_paid }
 	change_variable = { name = bp_month_left add = local_var:bp_ed_from }
+	# The strict budget replaces bp_month_left after the first public picks. Carry their credit over that assignment.
+	if = {
+		limit = { exists = local_var:bp_np_prepaid }
+		change_local_variable = { name = bp_np_prepaid add = local_var:bp_ed_from }
+	}
 	if = {
 		limit = { local_var:bp_ed_paid > 0 }
 		scope:bp_np_best_loc = {
@@ -182,14 +207,11 @@ bp_edu_close = {
 
 # ---- food (#84) ----
 
-# Monthly, right after bp_base_deposit. The account saves up to the best-ranked candidate of the axis that passed the
-# public pick's gates this month (else the cheapest read), with a 5 % margin; with no candidate nothing new goes in,
-# and what it holds stays for 24 months, then goes back (#95).
-bp_food_deposit = {
+# Monthly, before the cap on the shares is made (bp_frame_scale_set) and the deposits: what the axis saves for.
+bp_food_want_set = {
 	if = { limit = { NOT = { exists = var:bp_fd_bank } } set_variable = { name = bp_fd_bank value = 0 } }
 	if = {
 		limit = { NOT = { exists = var:bp_cadence_extra } }
-		set_variable = { name = bp_fd_res value = 0 }
 		set_variable = { name = bp_fd_cands value = 0 }
 		if = { limit = { exists = var:bp_fd_want } remove_variable = bp_fd_want }
 		if = { limit = { exists = var:bp_debug_food } change_variable = { name = bp_fd_mi add = 1 } }
@@ -199,10 +221,32 @@ bp_food_deposit = {
 		}
 		# The best candidate that passed the public pick's gates this month (bp_public_pick_one), else the cheapest read.
 		if = {
-			limit = { exists = var:bp_fd_want_top var:bp_fd_want_top > 0 }
+			limit = {
+				exists = var:bp_fd_want_top var:bp_fd_want_top > 0
+				NAND = { exists = scope:bp_fd_top_site scope:bp_fd_top_site = { has_variable = bp_picked } }
+			}
 			set_variable = { name = bp_fd_want value = var:bp_fd_want_top }
 		}
 		if = { limit = { exists = var:bp_fd_want_top } remove_variable = bp_fd_want_top }
+	}
+}
+
+# For the cap (bp_frame_scale_set): local bp_fs_sum with the axis's share if it gets a deposit this month (the limit of bp_food_deposit).
+bp_food_scale_add = {
+	if = {
+		limit = { var:bp_api_food_share > 0 bp_builds_unmarked = yes exists = var:bp_fd_want var:bp_fd_bank < { value = var:bp_fd_want multiply = 1.05 add = 1 } }
+		change_local_variable = { name = bp_fs_sum add = var:bp_api_food_share }
+	}
+}
+
+# Monthly, right after bp_base_deposit. The account saves up to the best-ranked candidate of the axis that passed the
+# public pick's gates this month (else the cheapest read), with a 5 % margin; with no candidate nothing new goes in,
+# and what it holds stays for 24 months, then goes back (#95).
+bp_food_deposit = {
+	if = { limit = { NOT = { exists = var:bp_fd_bank } } set_variable = { name = bp_fd_bank value = 0 } }
+	if = {
+		limit = { NOT = { exists = var:bp_cadence_extra } }
+		set_variable = { name = bp_fd_res value = 0 }
 		if = {
 			limit = { var:bp_api_food_share > 0 }
 			if = {
@@ -228,6 +272,7 @@ bp_food_deposit = {
 				# The old part of the account is in the reserve already; the new part goes in now and leaves the
 				# month's profit share.
 				change_variable = { name = bp_reserve add = var:bp_fd_res }
+				bp_frame_deposited = { D = var:bp_fd_res }
 				change_variable = { name = bp_month_left subtract = var:bp_fd_res }
 				if = { limit = { var:bp_month_left < 0 } set_variable = { name = bp_month_left value = 0 } }
 				if = {
@@ -281,7 +326,7 @@ bp_food_deposit = {
 bp_food_want = {
 	every_in_list = {
 		variable = bp_np_locs
-		limit = { owner ?= root }
+		limit = { owner ?= root NOT = { has_variable = bp_picked } }
 		save_scope_as = bp_fd_l
 		every_in_list = {
 			variable = bp_np_types
@@ -341,6 +386,11 @@ bp_food_close = {
 	# what the account paid goes back to the month's share, as the base account does (bp_base_close).
 	change_variable = { name = bp_sel_spent add = local_var:bp_fd_paid }
 	change_variable = { name = bp_month_left add = local_var:bp_fd_from }
+	# The strict budget replaces bp_month_left after the first public picks. Carry their credit over that assignment.
+	if = {
+		limit = { exists = local_var:bp_np_prepaid }
+		change_local_variable = { name = bp_np_prepaid add = local_var:bp_fd_from }
+	}
 	if = {
 		limit = { local_var:bp_fd_paid > 0 }
 		scope:bp_np_best_loc = {
@@ -356,14 +406,11 @@ bp_food_close = {
 
 # ---- health (#86) ----
 
-# Monthly, right after bp_base_deposit. The account saves up to the best-ranked candidate of the axis that passed the
-# public pick's gates this month (else the cheapest read), with a 5 % margin; with no candidate nothing new goes in,
-# and what it holds stays for 24 months, then goes back (#95).
-bp_health_deposit = {
+# Monthly, before the cap on the shares is made (bp_frame_scale_set) and the deposits: what the axis saves for.
+bp_health_want_set = {
 	if = { limit = { NOT = { exists = var:bp_hl_bank } } set_variable = { name = bp_hl_bank value = 0 } }
 	if = {
 		limit = { NOT = { exists = var:bp_cadence_extra } }
-		set_variable = { name = bp_hl_res value = 0 }
 		set_variable = { name = bp_hl_cands value = 0 }
 		if = { limit = { exists = var:bp_hl_want } remove_variable = bp_hl_want }
 		if = { limit = { exists = var:bp_debug_health } change_variable = { name = bp_hl_mi add = 1 } }
@@ -373,10 +420,32 @@ bp_health_deposit = {
 		}
 		# The best candidate that passed the public pick's gates this month (bp_public_pick_one), else the cheapest read.
 		if = {
-			limit = { exists = var:bp_hl_want_top var:bp_hl_want_top > 0 }
+			limit = {
+				exists = var:bp_hl_want_top var:bp_hl_want_top > 0
+				NAND = { exists = scope:bp_hl_top_site scope:bp_hl_top_site = { has_variable = bp_picked } }
+			}
 			set_variable = { name = bp_hl_want value = var:bp_hl_want_top }
 		}
 		if = { limit = { exists = var:bp_hl_want_top } remove_variable = bp_hl_want_top }
+	}
+}
+
+# For the cap (bp_frame_scale_set): local bp_fs_sum with the axis's share if it gets a deposit this month (the limit of bp_health_deposit).
+bp_health_scale_add = {
+	if = {
+		limit = { var:bp_api_health_share > 0 bp_builds_unmarked = yes exists = var:bp_hl_want var:bp_hl_bank < { value = var:bp_hl_want multiply = 1.05 add = 1 } }
+		change_local_variable = { name = bp_fs_sum add = var:bp_api_health_share }
+	}
+}
+
+# Monthly, right after bp_base_deposit. The account saves up to the best-ranked candidate of the axis that passed the
+# public pick's gates this month (else the cheapest read), with a 5 % margin; with no candidate nothing new goes in,
+# and what it holds stays for 24 months, then goes back (#95).
+bp_health_deposit = {
+	if = { limit = { NOT = { exists = var:bp_hl_bank } } set_variable = { name = bp_hl_bank value = 0 } }
+	if = {
+		limit = { NOT = { exists = var:bp_cadence_extra } }
+		set_variable = { name = bp_hl_res value = 0 }
 		if = {
 			limit = { var:bp_api_health_share > 0 }
 			if = {
@@ -402,6 +471,7 @@ bp_health_deposit = {
 				# The old part of the account is in the reserve already; the new part goes in now and leaves the
 				# month's profit share.
 				change_variable = { name = bp_reserve add = var:bp_hl_res }
+				bp_frame_deposited = { D = var:bp_hl_res }
 				change_variable = { name = bp_month_left subtract = var:bp_hl_res }
 				if = { limit = { var:bp_month_left < 0 } set_variable = { name = bp_month_left value = 0 } }
 				if = {
@@ -455,7 +525,7 @@ bp_health_deposit = {
 bp_health_want = {
 	every_in_list = {
 		variable = bp_np_locs
-		limit = { owner ?= root }
+		limit = { owner ?= root NOT = { has_variable = bp_picked } }
 		save_scope_as = bp_hl_l
 		every_in_list = {
 			variable = bp_np_types
@@ -515,6 +585,11 @@ bp_health_close = {
 	# what the account paid goes back to the month's share, as the base account does (bp_base_close).
 	change_variable = { name = bp_sel_spent add = local_var:bp_hl_paid }
 	change_variable = { name = bp_month_left add = local_var:bp_hl_from }
+	# The strict budget replaces bp_month_left after the first public picks. Carry their credit over that assignment.
+	if = {
+		limit = { exists = local_var:bp_np_prepaid }
+		change_local_variable = { name = bp_np_prepaid add = local_var:bp_hl_from }
+	}
 	if = {
 		limit = { local_var:bp_hl_paid > 0 }
 		scope:bp_np_best_loc = {
@@ -530,14 +605,11 @@ bp_health_close = {
 
 # ---- faith (#89) ----
 
-# Monthly, right after bp_base_deposit. The account saves up to the best-ranked candidate of the axis that passed the
-# public pick's gates this month (else the cheapest read), with a 5 % margin; with no candidate nothing new goes in,
-# and what it holds stays for 24 months, then goes back (#95).
-bp_faith_deposit = {
+# Monthly, before the cap on the shares is made (bp_frame_scale_set) and the deposits: what the axis saves for.
+bp_faith_want_set = {
 	if = { limit = { NOT = { exists = var:bp_fa_bank } } set_variable = { name = bp_fa_bank value = 0 } }
 	if = {
 		limit = { NOT = { exists = var:bp_cadence_extra } }
-		set_variable = { name = bp_fa_res value = 0 }
 		set_variable = { name = bp_fa_cands value = 0 }
 		if = { limit = { exists = var:bp_fa_want } remove_variable = bp_fa_want }
 		if = { limit = { exists = var:bp_debug_faith } change_variable = { name = bp_fa_mi add = 1 } }
@@ -547,10 +619,32 @@ bp_faith_deposit = {
 		}
 		# The best candidate that passed the public pick's gates this month (bp_public_pick_one), else the cheapest read.
 		if = {
-			limit = { exists = var:bp_fa_want_top var:bp_fa_want_top > 0 }
+			limit = {
+				exists = var:bp_fa_want_top var:bp_fa_want_top > 0
+				NAND = { exists = scope:bp_fa_top_site scope:bp_fa_top_site = { has_variable = bp_picked } }
+			}
 			set_variable = { name = bp_fa_want value = var:bp_fa_want_top }
 		}
 		if = { limit = { exists = var:bp_fa_want_top } remove_variable = bp_fa_want_top }
+	}
+}
+
+# For the cap (bp_frame_scale_set): local bp_fs_sum with the axis's share if it gets a deposit this month (the limit of bp_faith_deposit).
+bp_faith_scale_add = {
+	if = {
+		limit = { var:bp_api_faith_share > 0 bp_builds_unmarked = yes exists = var:bp_fa_want var:bp_fa_bank < { value = var:bp_fa_want multiply = 1.05 add = 1 } }
+		change_local_variable = { name = bp_fs_sum add = var:bp_api_faith_share }
+	}
+}
+
+# Monthly, right after bp_base_deposit. The account saves up to the best-ranked candidate of the axis that passed the
+# public pick's gates this month (else the cheapest read), with a 5 % margin; with no candidate nothing new goes in,
+# and what it holds stays for 24 months, then goes back (#95).
+bp_faith_deposit = {
+	if = { limit = { NOT = { exists = var:bp_fa_bank } } set_variable = { name = bp_fa_bank value = 0 } }
+	if = {
+		limit = { NOT = { exists = var:bp_cadence_extra } }
+		set_variable = { name = bp_fa_res value = 0 }
 		if = {
 			limit = { var:bp_api_faith_share > 0 }
 			if = {
@@ -576,6 +670,7 @@ bp_faith_deposit = {
 				# The old part of the account is in the reserve already; the new part goes in now and leaves the
 				# month's profit share.
 				change_variable = { name = bp_reserve add = var:bp_fa_res }
+				bp_frame_deposited = { D = var:bp_fa_res }
 				change_variable = { name = bp_month_left subtract = var:bp_fa_res }
 				if = { limit = { var:bp_month_left < 0 } set_variable = { name = bp_month_left value = 0 } }
 				if = {
@@ -629,7 +724,7 @@ bp_faith_deposit = {
 bp_faith_want = {
 	every_in_list = {
 		variable = bp_np_locs
-		limit = { owner ?= root }
+		limit = { owner ?= root NOT = { has_variable = bp_picked } }
 		save_scope_as = bp_fa_l
 		every_in_list = {
 			variable = bp_np_types
@@ -689,6 +784,11 @@ bp_faith_close = {
 	# what the account paid goes back to the month's share, as the base account does (bp_base_close).
 	change_variable = { name = bp_sel_spent add = local_var:bp_fa_paid }
 	change_variable = { name = bp_month_left add = local_var:bp_fa_from }
+	# The strict budget replaces bp_month_left after the first public picks. Carry their credit over that assignment.
+	if = {
+		limit = { exists = local_var:bp_np_prepaid }
+		change_local_variable = { name = bp_np_prepaid add = local_var:bp_fa_from }
+	}
 	if = {
 		limit = { local_var:bp_fa_paid > 0 }
 		scope:bp_np_best_loc = {

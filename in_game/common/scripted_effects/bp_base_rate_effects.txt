@@ -1,9 +1,8 @@
 ﻿# #83 (docs/road-plan.md): the base steps on one yardstick. grand-design §2: the base frame ranks by the potential tax
 # base its reach adds over the cost: the
 # proximity a road would give each place, 0.0075 of max_control per point (GN-12) up to 1, times the potential tax base;
-# and each base purpose records the return of its next item (bp_bs_w_*_r: weighted
-# monthly gain / cost, as bp_control_value weighs it) for the account's "best return first" order
-# (bp_api_base_order 2, bp_base_effects.txt).
+# and the return of the road the account saves for (weighted monthly gain / cost, as bp_control_value weighs it), for the record
+# (BP|road_rate).
 
 # Root: the player country; scope:bp_rd_gs = the end of the best road that gains, local_var:bp_rd_s = its proximity
 # with the road (the other end's less the edge). The places the gain reaches beyond it: prospective_proximity_calculation
@@ -37,16 +36,16 @@ bp_road_spread_gain = {
 }
 
 # Scope: a place the proximity reaches, local_var:bp_rd_pred = its proximity with the plainest road. $G$ = the sum of a
-# road type (bp_rd_gross_<level>), $C$ = the part of the edge's cost it saves over the plainest one.
+# road type (bp_rd_gross_<level>), $C$ = the extra proximity it brings over the plainest one.
 bp_road_spread_level = {
-	set_local_variable = { name = bp_rd_predl value = { value = local_var:bp_rd_ec multiply = $C$ add = local_var:bp_rd_pred } }
+	set_local_variable = { name = bp_rd_predl value = { value = local_var:bp_rd_pred add = $C$ } }
 	if = {
 		limit = { local_var:bp_rd_predl > proximity }
 		change_local_variable = { name = $G$ add = { value = local_var:bp_rd_predl subtract = proximity multiply = 0.0075 min = 0 max = { value = 1 subtract = max_control } multiply = location_potential_tax_base } }
 	}
 }
 
-# Root: the player country, after bp_road_try (bp_bs_w_road = the expected cost of the best road, when the base account
+# Root: the player country, after bp_road_try (bp_bs_p_road = the expected cost of the best road, when the roads' account
 # is on). The road's weighted monthly gain as bp_control_value weighs a control building's (the state's share of the tax base
 # in full, the rest by bp_api_non_treasury_weight; a road has no upkeep), over that cost.
 bp_road_rate_set = {
@@ -58,8 +57,8 @@ bp_road_rate_set = {
 		set_local_variable = { name = bp_rd_net value = { value = local_var:bp_rd_gross subtract = local_var:bp_rd_st multiply = var:bp_api_non_treasury_weight add = local_var:bp_rd_st } }
 	}
 	if = {
-		limit = { exists = var:bp_bs_w_road var:bp_bs_w_road > 0 }
-		set_variable = { name = bp_bs_w_road_r value = { value = local_var:bp_rd_net divide = var:bp_bs_w_road } }
+		limit = { exists = var:bp_bs_p_road var:bp_bs_p_road > 0 }
+		set_variable = { name = bp_bs_w_road_r value = { value = local_var:bp_rd_net divide = var:bp_bs_p_road } }
 	}
 	if = {
 		limit = { exists = var:bp_debug }

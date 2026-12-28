@@ -246,7 +246,9 @@ bp_nvp_start_pass = {
 # the objective list, which can set up the patrol it goes to. A fleet that is not entrusted is never moved.
 bp_nvp_move_on = {
 	save_scope_as = bp_nv_c
-	if = {
+	# Every sea in reach (#387): all that can be spared, not one a visit.
+	if = { limit = { exists = var:bp_nv_all_seas } bp_nv_all_move = yes }
+	else_if = {
 		limit = { bp_nv_peace = yes has_variable_list = bp_nv_ranked NOT = { exists = var:bp_nvp_return } NOT = { exists = var:bp_nvs_parent } }
 		# The choice of an earlier month, still on its patrol because no visit has come: the need may have changed since.
 		if = {
@@ -255,18 +257,7 @@ bp_nvp_move_on = {
 			bp_drop_setting = { V = bp_nvi_mover_sea }
 		}
 		bp_nvp_find_next_sea = yes
-		every_navy = {
-			limit = {
-				exists = var:bp_nvs_go_on
-				# Without a patrol, or on its way off one, it may still get there.
-				OR = {
-					bp_nv_fleet_lent = no
-					AND = { exists = var:bp_nvp_owner NOT = { exists = var:bp_nvp_recall } bp_nvs_goes_on = no }
-					NOT = { var:bp_nvs_go_on ?= { bp_nvp_sea_next = yes } }
-				}
-			}
-			bp_drop_setting = { V = bp_nvs_go_on }
-		}
+		bp_nvs_drop_go_on = yes
 		# A half first, for the sea it was split off for: by the rules for whole fleets below it might not be chosen again, and
 		# both halves would stay where they were.
 		if = {
@@ -319,6 +310,21 @@ bp_nvp_move_on = {
 				}
 			}
 		}
+	}
+}
+# Country, scope:bp_nv_c, after bp_nvo_count_seas. The halves split off for a sea that they no longer go to.
+bp_nvs_drop_go_on = {
+	every_navy = {
+		limit = {
+			exists = var:bp_nvs_go_on
+			# Without a patrol, or on its way off one, it may still get there.
+			OR = {
+				bp_nv_fleet_lent = no
+				AND = { exists = var:bp_nvp_owner NOT = { exists = var:bp_nvp_recall } bp_nvs_goes_on = no }
+				NOT = { var:bp_nvs_go_on ?= { bp_nvp_sea_next = yes } }
+			}
+		}
+		bp_drop_setting = { V = bp_nvs_go_on }
 	}
 }
 # Fleet, scope:bp_u the same, scope:bp_nv_c, scope:bp_nvp_target the sea it goes to.
@@ -553,7 +559,7 @@ bp_nvp_return_stale = {
 				var:bp_nvp_owner ?= scope:bp_nv_c exists = var:bp_nvp_group NOT = { exists = var:bp_nvp_recall }
 				OR = {
 					bp_nv_fleet_lent = no
-					scope:bp_nv_c = { OR = { bp_nv_peace = no NOT = { exists = var:bp_nv_patrol } } }
+					scope:bp_nv_c = { OR = { bp_nv_peace = no bp_nv_physical = no } }
 				}
 			}
 			save_scope_as = bp_u
@@ -765,7 +771,7 @@ bp_nvs_drop_needless = {
 			bp_nvs_pending = yes NOT = { exists = var:bp_nvs_go_new } NOT = { scope:bp_nv_c = { var:bp_nvs_parent ?= prev } }
 			OR = {
 				AND = { var:bp_nvs_go_kind = 1 NOT = { any_sub_unit = { subunit_strength < 1 } } }
-				AND = { var:bp_nvs_go_kind = 2 NAND = { bp_nvp_sea_done = yes bp_nvs_halves_enough = yes } }
+				AND = { var:bp_nvs_go_kind = 2 bp_nvs_may_halve = no }
 				# The player's own button. Out of that port, or without a light ship among others: the next split is another one.
 				AND = { var:bp_nvs_go_kind = 3 bp_nvs_splittable = no }
 			}
@@ -821,6 +827,8 @@ bp_nvs_take_in = {
 		}
 		# Whatever becomes of the next visit (bp_nvp_move_on).
 		set_variable = { name = bp_nvs_go_on value = scope:bp_nvs_from.var:bp_nvs_go_sea }
+		# Every sea in reach (#387): the next move follows this one (bp_nv_all_go_on).
+		if = { limit = { scope:bp_nv_c = { exists = var:bp_nv_all_seas } } scope:bp_nv_c = { set_variable = { name = bp_nv_all_more value = 1 } } }
 		# As in bp_nvp_move_on: called back only for a patrol that is there. Else it stays until the visit has made one.
 		if = {
 			limit = { scope:bp_nvs_from.var:bp_nvs_go_sea = { bp_nvp_sea_joinable = yes } }
@@ -832,7 +840,9 @@ bp_nvs_take_in = {
 				set_variable = { name = bp_nvp_told value = 1 days = 60 }
 			}
 		}
-		else = {
+		# Split on its own sea (bp_nv_all_halve): there is nothing to make. Without the patrol it goes back by bp_nvs_out.
+		else_if = {
+			limit = { NOT = { AND = { exists = scope:bp_nvs_from.var:bp_nvs_go_post scope:bp_nvs_from.var:bp_nvs_go_sea ?= scope:bp_nvs_from.var:bp_nvs_go_post } } }
 			scope:bp_nv_c = {
 				set_variable = { name = bp_nvi_mover value = scope:bp_nvs_found }
 				set_variable = { name = bp_nvi_mover_sea value = scope:bp_nvs_from.var:bp_nvs_go_sea }
@@ -846,7 +856,7 @@ bp_nvs_take_in = {
 bp_nvs_resume = {
 	if = { limit = { bp_nv_peace = yes } bp_nv_plan = yes }
 	# After the plan, whose new reading drops it otherwise.
-	if = { limit = { bp_nv_peace = yes exists = var:bp_nv_patrol } set_variable = { name = bp_nvp_deferred value = 1 days = 28 } }
+	if = { limit = { bp_nv_peace = yes bp_nv_physical = yes } set_variable = { name = bp_nvp_deferred value = 1 days = 28 } }
 	if = {
 		limit = { exists = var:bp_nvo_missed_round }
 		remove_variable = bp_nvo_missed_round
@@ -918,7 +928,7 @@ bp_nv_dock_start = {
 	# It was about to go to another sea. Repaired, the rules are asked again which fleet goes (bp_nv_dock_end). Not as the
 	# half of a split (bp_nvs_go_on): the others of its sea may be in port by then too, and it would leave the sea empty.
 	if = {
-		limit = { var:bp_nvi_mover ?= scope:bp_u exists = var:bp_nvi_mover_sea }
+		limit = { OR = { AND = { var:bp_nvi_mover ?= scope:bp_u exists = var:bp_nvi_mover_sea } exists = scope:bp_u.var:bp_nv_all_to } }
 		scope:bp_u = { set_variable = { name = bp_nv_dock_ask value = 1 } }
 	}
 	bp_nvi_drop_mover = yes

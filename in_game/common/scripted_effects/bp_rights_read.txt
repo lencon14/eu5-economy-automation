@@ -1,0 +1,361 @@
+﻿# #385: what each town right does, read from the game: for the rights of other mods, and for those another mod has changed. Script cannot ask a type; the
+# hidden window bp_rights_list.gui has the text of its effects. Once each time a game is loaded and once a year.
+# Which rights there are the game does not tell either: asked are the 26 the MOD knows (bp_tr_known_type) and every right some country holds now. One nobody
+# holds yet does not appear.
+# The answers are gathered in bp_trn_*; what is in use (bp_trx_*) is replaced in one go at the end, so a reading that is cut off changes nothing.
+# In use: bp_trx_own, the rights weighed by the amounts read: the known ones whose text says something else than the unchanged game, and those of bp_trx_more,
+# the ones the MOD does not know (bp_trx_fam: the family by what they do). Of these it only shows its advice, it never gives them.
+# The parts that name every effect, and the maps: bp_generated_rights_read.txt.
+
+# Root: the player country. A game was loaded: the mods may be others. What was read before serves on, unless another version of this MOD read it in another
+# form (bp_trx_form).
+bp_trx_forget = {
+	if = {
+		limit = { exists = var:bp_trx_form NOT = { var:bp_trx_form = 1 } }
+		bp_trx_answers_clear = yes
+		bp_drop_setting = { V = bp_trx_form }
+	}
+	bp_drop_setting = { V = bp_trx_ready }
+	bp_drop_setting = { V = bp_trx_ask }
+	bp_trx_clear_work = yes
+}
+bp_trx_clear_work = {
+	clear_variable_list = bp_trn_types
+	clear_variable_list = bp_trn_goods
+	clear_variable_list = bp_trn_told
+	bp_trn_clear_keys = yes
+	bp_drop_setting = { V = bp_trx_bad }
+}
+# Another list or map here, or another meaning of one: the number bp_trx_form goes up, in bp_trx_done and bp_trx_forget.
+bp_trx_answers_clear = {
+	clear_variable_list = bp_trx_own
+	clear_variable_list = bp_trx_more
+	clear_variable_map = bp_trx_fam
+	bp_trx_clear_keys = yes
+}
+
+# Root: the player country.
+bp_trx_begin = {
+	if = {
+		limit = { is_human = yes bp_api_is_active = yes NOT = { exists = var:bp_trx_ask } }
+		bp_trx_clear_work = yes
+		save_scope_as = bp_trx_c
+		bp_trx_known_types = yes
+		every_country = {
+			every_town_rights_in_country = {
+				town_rights_type = { save_scope_as = bp_trx_t }
+				scope:bp_trx_c = { bp_trx_ask_for = yes }
+			}
+		}
+		every_goods = { save_scope_as = bp_trx_g scope:bp_trx_c = { add_to_variable_list = { name = bp_trn_goods target = scope:bp_trx_g } } }
+		# As for the building types: at top speed the window takes more than a month.
+		set_variable = { name = bp_trx_ask value = 1 days = 180 }
+	}
+}
+bp_trx_ask_for = {
+	if = {
+		limit = { NAND = { has_variable_list = bp_trn_types is_target_in_variable_list = { name = bp_trn_types target = scope:bp_trx_t } } }
+		add_to_variable_list = { name = bp_trn_types target = scope:bp_trx_t }
+	}
+}
+
+# Root: the player country, from the window: one right; scope:bp_h_<k> which effects its text has. bp_h_none: one no text can have, so the text means nothing.
+bp_trx_type_row = {
+	if = {
+		limit = {
+			exists = var:bp_trx_ask exists = scope:bp_trx_t
+			NAND = { has_variable_list = bp_trn_told is_target_in_variable_list = { name = bp_trn_told target = scope:bp_trx_t } }
+		}
+		if = { limit = { scope:bp_h_none = yes } set_variable = { name = bp_trx_bad value = 1 } }
+		else = {
+			add_to_variable_list = { name = bp_trn_told target = scope:bp_trx_t }
+			bp_trx_mark_row = yes
+		}
+	}
+}
+# One line of it is about the output of a good.
+bp_trx_line_row = {
+	if = {
+		limit = { exists = var:bp_trx_ask exists = scope:bp_trx_t }
+		set_local_variable = { name = bp_trx_n value = 1 }
+		if = {
+			limit = { has_variable_map = bp_trn_lines is_key_in_variable_map = { name = bp_trn_lines target = scope:bp_trx_t } }
+			change_local_variable = { name = bp_trx_n add = "variable_map(bp_trn_lines|scope:bp_trx_t)" }
+			remove_from_variable_map = { name = bp_trn_lines key = scope:bp_trx_t }
+		}
+		add_to_variable_map = { name = bp_trn_lines key = scope:bp_trx_t value = local_var:bp_trx_n }
+	}
+}
+# The number of one line: bp_fx_ten and bp_fx_one the whole per cent, bp_fx_tth and bp_fx_hth the digits after the point (bp_dx: not found).
+bp_trx_number_row = {
+	bp_trx_number = yes
+	if = {
+		limit = {
+			local_var:bp_trx_got = 1 exists = scope:bp_trx_t
+			NAND = { has_variable_map = $MAP$ is_key_in_variable_map = { name = $MAP$ target = scope:bp_trx_t } }
+		}
+		add_to_variable_map = { name = $MAP$ key = scope:bp_trx_t value = local_var:bp_fx_x }
+	}
+}
+bp_trx_good_row = {
+	bp_trx_number = yes
+	if = { limit = { local_var:bp_trx_got = 1 exists = scope:bp_trx_t exists = scope:bp_trx_g } bp_trx_good_put = yes }
+}
+bp_trx_number = {
+	set_local_variable = { name = bp_trx_got value = 0 }
+	if = {
+		limit = { exists = var:bp_trx_ask NOR = { scope:bp_fx_tth = flag:bp_dx scope:bp_fx_hth = flag:bp_dx } }
+		bp_fx_two_digits = yes
+		set_local_variable = { name = bp_fx_x value = local_var:bp_fx_n }
+		if = {
+			limit = { exists = scope:bp_fx_ten2 exists = scope:bp_fx_one2 }
+			bp_trx_high_digits = yes
+			if = { limit = { scope:bp_h_two = yes } change_local_variable = { name = bp_trx_high multiply = 100 } }
+			else = { change_local_variable = { name = bp_trx_high multiply = 10 } }
+			change_local_variable = { name = bp_fx_x add = local_var:bp_trx_high }
+		}
+		bp_fx_flag_number = { F = bp_fx_tth }
+		change_local_variable = { name = bp_fx_x add = { value = local_var:bp_fx_o divide = 10 } }
+		bp_fx_flag_number = { F = bp_fx_hth }
+		change_local_variable = { name = bp_fx_x add = { value = local_var:bp_fx_o divide = 100 } }
+		change_local_variable = { name = bp_fx_x divide = 100 }
+		if = { limit = { scope:bp_h_down = yes } change_local_variable = { name = bp_fx_x multiply = -1 } }
+		set_local_variable = { name = bp_trx_got value = 1 }
+	}
+}
+bp_trx_high_digits = {
+	bp_fx_flag_number = { F = bp_fx_ten2 }
+	set_local_variable = { name = bp_trx_high value = { value = local_var:bp_fx_o multiply = 10 } }
+	bp_fx_flag_number = { F = bp_fx_one2 }
+	change_local_variable = { name = bp_trx_high add = local_var:bp_fx_o }
+}
+# Literacy is in points. The high pair is the whole part, then two digits after the point and the last.
+bp_trx_lit_row = {
+	if = {
+		limit = {
+			exists = var:bp_trx_ask exists = scope:bp_trx_t NOT = { scope:bp_fx_hth = flag:bp_dx }
+			NAND = { has_variable_map = bp_trn_lit is_key_in_variable_map = { name = bp_trn_lit target = scope:bp_trx_t } }
+		}
+		bp_fx_two_digits = yes
+		bp_fx_flag_number = { F = bp_fx_hth }
+		set_local_variable = { name = bp_fx_x value = { value = local_var:bp_fx_n divide = 100 add = { value = local_var:bp_fx_o divide = 1000 } } }
+		bp_trx_high_digits = yes
+		change_local_variable = { name = bp_fx_x add = local_var:bp_trx_high }
+		if = { limit = { scope:bp_h_down = yes } change_local_variable = { name = bp_fx_x multiply = -1 } }
+		add_to_variable_map = { name = bp_trn_lit key = scope:bp_trx_t value = local_var:bp_fx_x }
+	}
+}
+
+# Root: the player country. The window has spoken.
+bp_trx_done = {
+	if = {
+		limit = { exists = var:bp_trx_ask }
+		if = {
+			limit = { NOT = { exists = var:bp_trx_bad } has_variable_list = bp_trn_told }
+			# Where the answers in use are asked from (bp_trx_good_least).
+			save_scope_as = bp_country
+			bp_trx_answers_clear = yes
+			bp_trx_take = yes
+			every_in_list = { variable = bp_trn_told save_scope_as = bp_trx_t root = { bp_trx_judge = yes } }
+			set_variable = { name = bp_trx_form value = 1 }
+			set_variable = { name = bp_trx_ready value = 1 days = 365 }
+			if = { limit = { has_variable_list = bp_trx_own } bp_tr_list_redo = yes }
+		}
+		# Nothing came, or the text is not what it was: what was read before serves on.
+		else = { set_variable = { name = bp_trx_ready value = 1 days = 30 } }
+		if = { limit = { exists = var:bp_debug } bp_trx_log = yes }
+		bp_drop_setting = { V = bp_trx_ask }
+		bp_trx_clear_work = yes
+	}
+}
+# scope:bp_trx_t. A number that could not be read: a known right keeps the written ones, another is not weighed.
+bp_trx_judge = {
+	if = {
+		limit = { scope:bp_trx_t = { bp_tr_known_type = yes } }
+		bp_trx_written = yes
+		bp_trx_compare = yes
+		if = {
+			limit = { local_var:bp_trx_other = 1 local_var:bp_trx_blind = 0 }
+			add_to_variable_list = { name = bp_trx_own target = scope:bp_trx_t }
+		}
+	}
+	# The rights of a DLC are for a few countries, and what they ask for cannot be asked here.
+	else_if = {
+		limit = { NAND = { has_variable_list = bp_trn_h_dlc is_target_in_variable_list = { name = bp_trn_h_dlc target = scope:bp_trx_t } } }
+		scope:bp_trx_t = { save_scope_as = bp_tr_type }
+		set_local_variable = { name = bp_trx_blind value = 0 }
+		set_local_variable = { name = bp_trx_r value = 0 }
+		if = { limit = { bp_trx_read = { M = bp_trn_gn } } set_local_variable = { name = bp_trx_r value = "variable_map(bp_trn_gn|scope:bp_trx_t)" } }
+		bp_trx_lines_lost = yes
+		bp_trx_good_least = yes
+		set_local_variable = { name = bp_trx_f value = -1 }
+		if = { limit = { local_var:bp_trx_least > 0 local_var:bp_trx_blind = 0 } set_local_variable = { name = bp_trx_f value = 0 } }
+		else_if = { limit = { bp_trx_raises_ma = yes } set_local_variable = { name = bp_trx_f value = 1 } }
+		else_if = { limit = { bp_trx_raises_raw = yes } set_local_variable = { name = bp_trx_f value = 2 } }
+		else_if = {
+			limit = { OR = { bp_trx_raises_keep = yes AND = { has_variable_list = bp_trn_h_cap is_target_in_variable_list = { name = bp_trn_h_cap target = scope:bp_trx_t } } } }
+			set_local_variable = { name = bp_trx_f value = 3 }
+		}
+		else_if = { limit = { bp_trx_raises_lit = yes } set_local_variable = { name = bp_trx_f value = 4 } }
+		else_if = {
+			limit = { has_variable_list = bp_trn_h_port is_target_in_variable_list = { name = bp_trn_h_port target = scope:bp_trx_t } }
+			set_local_variable = { name = bp_trx_f value = 5 }
+		}
+		# What it costs the other buildings has to be known.
+		if = {
+			limit = {
+				local_var:bp_trx_f >= 0
+				NAND = { has_variable_list = bp_trn_h_eff is_target_in_variable_list = { name = bp_trn_h_eff target = scope:bp_trx_t } NOT = { bp_trx_read = { M = bp_trn_eff } } }
+			}
+			add_to_variable_list = { name = bp_trx_own target = scope:bp_trx_t }
+			add_to_variable_list = { name = bp_trx_more target = scope:bp_trx_t }
+			add_to_variable_map = { name = bp_trx_fam key = scope:bp_trx_t value = local_var:bp_trx_f }
+		}
+	}
+}
+# local bp_trx_r: the goods read. Fewer than the lines about goods (eight at most are kept), or a line of a good nobody knows: not read.
+bp_trx_lines_lost = {
+	if = {
+		limit = { has_variable_list = bp_trn_h_out is_target_in_variable_list = { name = bp_trn_h_out target = scope:bp_trx_t } }
+		set_local_variable = { name = bp_trx_n value = 1 }
+		if = {
+			limit = { has_variable_map = bp_trn_lines is_key_in_variable_map = { name = bp_trn_lines target = scope:bp_trx_t } }
+			set_local_variable = { name = bp_trx_n value = { value = "variable_map(bp_trn_lines|scope:bp_trx_t)" max = 8 } }
+		}
+		if = { limit = { local_var:bp_trx_r < local_var:bp_trx_n } set_local_variable = { name = bp_trx_blind value = 1 } }
+	}
+}
+# local bp_trx_r beside what is written, W.
+bp_trx_differs = {
+	if = {
+		limit = { OR = { local_var:bp_trx_r > { value = local_var:$W$ add = 0.0002 } local_var:bp_trx_r < { value = local_var:$W$ subtract = 0.0002 } } }
+		set_local_variable = { name = bp_trx_other value = 1 }
+	}
+}
+bp_trx_log = {
+	set_variable = { name = bp_trx_l1 value = 0 }
+	set_variable = { name = bp_trx_l2 value = 0 }
+	set_variable = { name = bp_trx_l3 value = 0 }
+	set_variable = { name = bp_trx_l4 value = 0 }
+	if = { limit = { has_variable_list = bp_trn_types } every_in_list = { variable = bp_trn_types root = { change_variable = { name = bp_trx_l1 add = 1 } } } }
+	if = { limit = { has_variable_list = bp_trn_told } every_in_list = { variable = bp_trn_told root = { change_variable = { name = bp_trx_l2 add = 1 } } } }
+	if = { limit = { has_variable_list = bp_trx_own } every_in_list = { variable = bp_trx_own root = { change_variable = { name = bp_trx_l3 add = 1 } } } }
+	if = { limit = { has_variable_list = bp_trx_more } every_in_list = { variable = bp_trx_more root = { change_variable = { name = bp_trx_l4 add = 1 } } } }
+	debug_log = "BP|tr_read|[GetDateString]|types=[THIS.Var('bp_trx_l1').GetValue]|told=[THIS.Var('bp_trx_l2').GetValue]|own=[THIS.Var('bp_trx_l3').GetValue]|more=[THIS.Var('bp_trx_l4').GetValue]"
+	remove_variable = bp_trx_l1
+	remove_variable = bp_trx_l2
+	remove_variable = bp_trx_l3
+	remove_variable = bp_trx_l4
+}
+
+# --- what was read, in use
+
+# After the written amounts of a family (bp_tr_family_params).
+bp_trx_family_own = {
+	if = {
+		limit = { scope:bp_country = { bp_trx_is_own = { T = bp_tr_type } } }
+		bp_trx_amounts = yes
+		set_local_variable = { name = bp_tr_access_bonus value = local_var:bp_trx_a_ma }
+		set_local_variable = { name = bp_tr_raw_bonus value = local_var:bp_trx_a_raw }
+		set_local_variable = { name = bp_tr_keep_bonus value = local_var:bp_trx_a_keep }
+		set_local_variable = { name = bp_tr_lit_bonus value = local_var:bp_trx_a_lit }
+		set_local_variable = { name = bp_tr_fam_penalty value = { value = local_var:bp_trx_a_eff multiply = -1 } }
+	}
+}
+# The same for one of industry: each good has its own amount (local bp_tr_own, bp_trx_good_bonus). How much of the town has to be in these goods goes by the
+# smallest, by the rule the written ones follow (tools/gen-town-rights.py).
+bp_trx_industry_own = {
+	set_local_variable = { name = bp_tr_own value = 0 }
+	if = {
+		limit = { local_var:bp_tr_upgrade_mode = 0 scope:bp_country = { bp_trx_is_own = { T = bp_tr_type } } }
+		set_local_variable = { name = bp_tr_own value = 1 }
+		bp_trx_amounts = yes
+		set_local_variable = { name = bp_tr_penalty value = { value = local_var:bp_trx_a_eff multiply = -1 } }
+		bp_trx_good_least = yes
+		set_local_variable = { name = bp_tr_bonus value = local_var:bp_trx_least }
+		bp_trx_floor = yes
+	}
+}
+bp_trx_floor = {
+	set_local_variable = { name = bp_tr_share_floor value = 0.4 }
+	if = {
+		limit = { local_var:bp_tr_bonus > 0 local_var:bp_tr_penalty > 0 }
+		set_local_variable = { name = bp_tr_share_floor value = { value = local_var:bp_tr_penalty multiply = 40 divide = local_var:bp_tr_bonus subtract = 0.001 ceiling = yes multiply = 0.05 min = 0.4 } }
+	}
+}
+# The better right in place of the one a town has (scope:bp_tr_old_type), after the written differences: when either has other amounts now.
+bp_trx_upgrade_own = {
+	if = {
+		limit = { scope:bp_country = { OR = { bp_trx_is_own = { T = bp_tr_type } bp_trx_is_own = { T = bp_tr_old_type } } } }
+		bp_trx_now = { T = bp_tr_type }
+		set_local_variable = { name = bp_tr_bonus value = local_var:bp_trx_w_o }
+		set_local_variable = { name = bp_tr_penalty value = { value = local_var:bp_trx_w_eff multiply = -1 } }
+		bp_trx_now = { T = bp_tr_old_type }
+		change_local_variable = { name = bp_tr_bonus subtract = local_var:bp_trx_w_o }
+		change_local_variable = { name = bp_tr_penalty add = local_var:bp_trx_w_eff }
+		bp_trx_floor = yes
+	}
+}
+bp_trx_upgrade_market_own = {
+	if = {
+		limit = { scope:bp_country = { OR = { bp_trx_is_own = { T = bp_tr_type } bp_trx_is_own = { T = bp_tr_old_type } } } }
+		bp_trx_now = { T = bp_tr_type }
+		set_local_variable = { name = bp_tr_upgrade_access value = local_var:bp_trx_w_ma }
+		bp_trx_now = { T = bp_tr_old_type }
+		change_local_variable = { name = bp_tr_upgrade_access subtract = local_var:bp_trx_w_ma }
+	}
+}
+# scope:$T$, one the MOD knows: local bp_trx_w_eff, bp_trx_w_ma and bp_trx_w_o, as they are now.
+bp_trx_now = {
+	scope:$T$ = { save_scope_as = bp_trx_t }
+	bp_trx_written = yes
+	if = {
+		limit = { scope:bp_country = { bp_trx_is_own = { T = $T$ } } }
+		scope:bp_tr_type = { save_scope_as = bp_trx_kept }
+		scope:$T$ = { save_scope_as = bp_tr_type }
+		bp_trx_amounts = yes
+		set_local_variable = { name = bp_trx_w_eff value = local_var:bp_trx_a_eff }
+		set_local_variable = { name = bp_trx_w_ma value = local_var:bp_trx_a_ma }
+		bp_trx_good_least = yes
+		set_local_variable = { name = bp_trx_w_o value = local_var:bp_trx_least }
+		scope:bp_trx_kept = { save_scope_as = bp_tr_type }
+	}
+}
+
+# Scope: location (scope:target), for the list of the window: the rights the MOD does not know, weighed by what they do. local bp_tr_advise 1: only shown.
+bp_trx_more_evaluate = {
+	if = {
+		limit = { scope:bp_country = { has_variable_list = bp_trx_more } }
+		set_local_variable = { name = bp_tr_advise value = 1 }
+		scope:bp_country = {
+			every_in_list = {
+				variable = bp_trx_more
+				save_scope_as = bp_tr_type
+				scope:target = { bp_trx_more_one = yes }
+			}
+		}
+		set_local_variable = { name = bp_tr_advise value = 0 }
+	}
+}
+bp_trx_more_one = {
+	if = {
+		limit = { bp_tr_slot_ok = yes NOT = { has_town_rights = scope:bp_tr_type } scope:bp_country = { bp_trx_more_legal = yes } }
+		set_local_variable = { name = bp_trx_f value = -1 }
+		scope:bp_country = { set_local_variable = { name = bp_trx_f value = "variable_map(bp_trx_fam|scope:bp_tr_type)" } }
+		if = {
+			limit = { local_var:bp_trx_f = 0 }
+			if = {
+				limit = { bp_tr_read_whole = yes local_var:bp_tr_existing < 2 scope:bp_country = { NOT = { exists = var:bp_api_tr_ind_off } } }
+				bp_tr_score_industry = yes
+			}
+		}
+		else = {
+			bp_tr_family_params = yes
+			if = { limit = { local_var:bp_trx_f = 1 scope:bp_country = { NOT = { exists = var:bp_api_tr_mkt_off } } } bp_tr_score_market = yes }
+			else_if = { limit = { local_var:bp_trx_f = 2 scope:bp_country = { NOT = { exists = var:bp_api_tr_rgo_off } } } bp_tr_score_rgo = yes }
+			else_if = { limit = { local_var:bp_trx_f = 3 scope:bp_country = { NOT = { exists = var:bp_api_tr_food_off } } } bp_tr_score_food = yes }
+			else_if = { limit = { local_var:bp_trx_f = 4 scope:bp_country = { NOT = { exists = var:bp_api_tr_edu_off } } } bp_tr_score_education = yes }
+			else_if = { limit = { local_var:bp_trx_f = 5 scope:bp_country = { NOT = { exists = var:bp_api_tr_port_off } } } bp_tr_score_port = yes }
+		}
+	}
+}

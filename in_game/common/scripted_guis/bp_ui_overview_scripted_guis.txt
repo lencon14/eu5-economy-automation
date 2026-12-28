@@ -17,6 +17,27 @@ bp_ui_ov_debt_light = {
 		NOT = { exists = var:bp_api_debt_build }
 	}
 }
+# #391: the treasury keeps falling (bp_short_update sets both): one line, by the last closed month (bp_cr_h1) and the months left.
+# Under it what the MOD cuts for it, each only while that hand acts.
+bp_ui_ov_short = {
+	is_shown = { exists = var:bp_api_enabled exists = var:bp_short_loss exists = var:bp_short_left var:bp_short_left >= 1 exists = var:bp_cr_h1 var:bp_cr_h1 < 0 }
+}
+bp_ui_ov_short_pause = {
+	is_shown = { exists = var:bp_api_enabled exists = var:bp_short_loss exists = var:bp_short_left var:bp_short_left >= 1 exists = var:bp_cr_h1 var:bp_cr_h1 >= 0 }
+}
+bp_ui_ov_short_low = { is_shown = { exists = var:bp_api_enabled exists = var:bp_short_loss exists = var:bp_short_left var:bp_short_left < 1 } }
+# The shorter payback (bp_compute_reserve). A marked building or R.G.O. skips the payback, so not with "only the marked ones". The
+# lines of the debt say it themselves. The payback counts whole quarters: with less than three months left nothing passes.
+bp_ui_ov_short_build = { is_shown = { bp_ui_ov_short_builds = yes var:bp_short_left >= 3 } }
+bp_ui_ov_short_none = { is_shown = { bp_ui_ov_short_builds = yes var:bp_short_left < 3 } }
+# The other maintenance at its saving values (bp_fin_month).
+bp_ui_ov_short_upkeep = {
+	is_shown = {
+		exists = var:bp_api_enabled
+		bp_fin_cuts_upkeep = yes
+		exists = var:bp_short_loss
+	}
+}
 # The debt of the last review and the limit in months are there to show.
 bp_ui_ov_debt_known = { is_shown = { exists = var:bp_debt_total exists = var:bp_debt_light_months } }
 

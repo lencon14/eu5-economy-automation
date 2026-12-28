@@ -11,14 +11,20 @@
  BP_UI_OV_HEAVY_WHEN: "$BP_UI_OV_L_RESTART$ gdy jest nadwyżka, a dług nie przekracza [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] miesięcy nadwyżki."
  BP_UI_OV_LIGHT: "Przy długu: jego kwota zostaje w Skarbcu i ruszają tylko rentowne budowle, które zwracają się w [GetPlayer.MakeScope.Var('bp_horizon').GetValue|0] miesięcy."
  BP_UI_OV_LIGHT_WHEN: "$BP_UI_OV_L_AGAIN$ gdy dług zostanie spłacony. Przy deficycie albo długu ponad [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] miesięcy nadwyżki nie rusza żadna nowa budowa."
+ BP_UI_OV_SHORT: "W zeszłym miesiącu był deficyt. Przy największym długotrwałym deficycie tego okresu za około [GetPlayer.MakeScope.Var('bp_short_left').GetValue|0] miesięcy zostałoby w Skarbcu tylko minimum do zachowania."
+ BP_UI_OV_SHORT_PAUSE: "W zeszłym miesiącu nie było deficytu. Przy największym długotrwałym deficycie tego okresu za około [GetPlayer.MakeScope.Var('bp_short_left').GetValue|0] miesięcy zostałoby w Skarbcu tylko minimum do zachowania."
+ BP_UI_OV_SHORT_LOW: "Jeszcze jeden duży deficyt sprowadziłby Skarbiec blisko minimum do zachowania lub poniżej niego."
+ BP_UI_OV_SHORT_BUILD: "Zaczynają się tylko prace ze zwrotem na czas. Inwestycje długoterminowe, ulepszanie budowli oraz budowa i modernizacja okrętów czekają."
+ BP_UI_OV_SHORT_NONE: "Nie rusza żadna nowa budowa dla zysku."
+ BP_UI_OV_SHORT_UPKEEP: "$BP_UI_FIN_OTHER$: na wartościach oszczędnościowych gry."
  BP_UI_OV_NUMBERS: "Dług przy ostatnim przeglądzie: [GetPlayer.MakeScope.Var('bp_debt_total').GetValue|0] Dukatów. Saldo poprzedniego miesiąca: [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_balance')|0] Dukatów ([GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] miesięcy nadwyżki: [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_debt_limit')|0])."
  BP_UI_OV_NUMBERS_TT: "Pieniądze pożyczone za granicą i od stanów. Dopóki kredytem zajmuje się mod („$BP_UI_CREDIT$”), jego obligacje państwowe nie są tu liczone: ich kwota jest osobno zachowana w Skarbcu."
  BP_UI_OV_LAST_REVIEW: "To stan z ostatniego przeglądu. Następny przegląd sprawdzi go ponownie."
  BP_UI_OV_LINK_DEBT: "$BP_DEBT$: $BP_RESP_OFF$ ($BP_UI_PG_BALANCE$)"
 
  # Templates and slots
- BP_UI_OV_TPL_HINT: "Jak ostrożnie wydawać pieniądze. Szablon wpisuje dziewięć wartości; każdą można potem zmienić."
- BP_UI_OV_TPL_CUSTOM_TT: "Jedną z dziewięciu wartości szablonu zmieniono na stronie „$BP_UI_PG_BALANCE$” lub „$BP_UI_PG_BUILDINGS$”. Wybierz szablon, aby wrócić do jego wartości."
+ BP_UI_OV_TPL_HINT: "Jak ostrożnie wydawać pieniądze. Szablon wpisuje dwanaście wartości; każdą można potem zmienić."
+ BP_UI_OV_TPL_CUSTOM_TT: "Jedną z dwunastu wartości szablonu zmieniono na stronie „$BP_UI_PG_BALANCE$” lub „$BP_UI_PG_BUILDINGS$”. Wybierz szablon, aby wrócić do jego wartości."
  BP_UI_OV_CUSTOM: "Własne"
 
  # The state of every feature

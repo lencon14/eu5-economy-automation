@@ -1,4 +1,4 @@
-﻿# Urban-right recommendations and optional industrial grants. Quarterly
+﻿# Town rights: what the MOD gives by itself and the list of the window (#385). Quarterly
 # observations, separate from construction/PM rounds. Never revoke or upgrade.
 # All mutable records live at the location. Buildings cannot store variables.
 # Eight slots exceed the observed 1–2; any unsupported extra slot leaves
@@ -65,12 +65,15 @@ bp_tr_clear = {
 			if = { limit = { exists = var:bp_tr_trade_free } remove_variable = bp_tr_trade_free }
 			if = { limit = { exists = var:bp_tr_industry_safe } remove_variable = bp_tr_industry_safe }
 			if = { limit = { exists = var:bp_tr_upgrade_safe } remove_variable = bp_tr_upgrade_safe }
+			bp_drop_setting = { V = bp_tr_loss }
+			bp_drop_setting = { V = bp_tr_site_room }
 		}
 		clear_variable_list = bp_tr_sites
 	}
 }
 
-# Root: country. Read only, even when an automatic scan is requested.
+# Root: country. Read only, even when an automatic scan is requested. With bp_tr_list_scan the look is for the list of the window: full towns
+# too, and the three best rights of each.
 bp_tr_stage = {
 	bp_tr_clear = yes
 	set_variable = { name = bp_tr_count value = 0 }
@@ -79,78 +82,49 @@ bp_tr_stage = {
 	set_variable = { name = bp_tr_attempts value = 0 }
 	if = { limit = { exists = var:bp_tr_pending } remove_variable = bp_tr_pending }
 	if = { limit = { exists = var:bp_tr_commit_pending } remove_variable = bp_tr_commit_pending }
-	if = { limit = { exists = var:bp_tr_best_site } remove_variable = bp_tr_best_site }
-	if = { limit = { exists = var:bp_tr_best_type } remove_variable = bp_tr_best_type }
+	# A look for the list settles nothing: what the last automatic one found stays, with its count of looks.
+	if = {
+		limit = { NOT = { exists = var:bp_tr_list_scan } }
+		if = { limit = { exists = var:bp_tr_best_site } remove_variable = bp_tr_best_site }
+		if = { limit = { exists = var:bp_tr_best_type } remove_variable = bp_tr_best_type }
+		set_variable = { name = bp_tr_best_score value = 0 }
+		set_variable = { name = bp_tr_best_family value = 0 }
+	}
 	clear_variable_list = bp_tr_commit_sites
-	clear_variable_list = bp_tr_recommend_sites
-	set_variable = { name = bp_tr_best_score value = 0 }
-	set_variable = { name = bp_tr_best_family value = 0 }
+	set_variable = { name = bp_tr_scan_months value = 0 }
 	bp_tr_family_reset = yes
-	bp_tr_upgrade_reset = yes
+	# Why a town is left out, the first reason of each (the monthly record): the towns are what is left and all of these.
+	set_variable = { name = bp_tr_towns value = 0 }
+	set_variable = { name = bp_tr_x_off value = 0 }
+	set_variable = { name = bp_tr_x_core value = 0 }
+	set_variable = { name = bp_tr_x_ctl value = 0 }
+	set_variable = { name = bp_tr_x_ma value = 0 }
+	set_variable = { name = bp_tr_x_slot value = 0 }
+	set_variable = { name = bp_tr_x_cap value = 0 }
+	set_variable = { name = bp_tr_x_foreign value = 0 }
+	set_variable = { name = bp_tr_x_read value = 0 }
+	set_variable = { name = bp_tr_x_none value = 0 }
 	every_owned_location = {
-		limit = {
-			NOT = { location_rank = location_rank:rural_settlement }
-			NOT = { bp_loc_off = yes }
-			is_core_of = root
-			local_control >= 0.5
-			market_access >= 0.5
-			OR = {
-				has_max_town_rights = no
-				AND = { root = { NOT = { exists = var:bp_tr_auto_scan } } bp_tr_has_reviewed_upgrade = yes }
-			}
-			exists = market
-			OR = {
-				root = { OR = { NOT = { exists = var:bp_tr_auto_scan } exists = var:bp_api_tr_market_enabled } }
-				AND = {
-					NOT = { any_buildings_in_location = { is_opened = yes NOT = { owner ?= root } } }
-					any_buildings_in_location = { owner ?= root is_opened = yes }
-				}
-			}
-		}
-		save_scope_as = bp_tr_stage_site
-		market = { save_scope_as = bp_tr_stage_market }
-		set_variable = { name = bp_tr_site_market value = scope:bp_tr_stage_market }
-		clear_variable_list = bp_tr_site_buildings
-		set_variable = { name = bp_tr_site_ok value = 0 }
-		set_variable = { name = bp_tr_site_n value = 0 }
-		set_variable = { name = bp_tr_site_done_n value = 0 }
-		set_variable = { name = bp_tr_bad_site value = 0 }
-		bp_tr_clear_site_maps = yes
-		root = {
-			add_to_variable_list = { name = bp_tr_sites target = scope:bp_tr_stage_site }
-			change_variable = { name = bp_tr_nsites add = 1 }
-		}
-		set_variable = { name = bp_tr_industry_safe value = 0 }
-		set_variable = { name = bp_tr_upgrade_safe value = 0 }
-		if = {
+		limit = { NOT = { location_rank = location_rank:rural_settlement } }
+		root = { change_variable = { name = bp_tr_towns add = 1 } }
+		if = { limit = { bp_loc_off = yes } root = { change_variable = { name = bp_tr_x_off add = 1 } } }
+		else_if = { limit = { NOT = { is_core_of = root } } root = { change_variable = { name = bp_tr_x_core add = 1 } } }
+		else_if = { limit = { NOT = { bp_tr_ctl_ok = yes } } root = { change_variable = { name = bp_tr_x_ctl add = 1 } } }
+		else_if = { limit = { NAND = { exists = market bp_tr_ma_ok = yes } } root = { change_variable = { name = bp_tr_x_ma add = 1 } } }
+		else_if = {
 			limit = {
-				NOT = { any_buildings_in_location = { is_opened = yes NOT = { owner ?= root } } }
-				any_buildings_in_location = { owner ?= root is_opened = yes }
+				NOT = { has_max_town_rights = no }
+				NOT = { root = { exists = var:bp_tr_list_scan } }
+				NAND = { root = { NOT = { exists = var:bp_tr_auto_scan } } bp_tr_has_reviewed_upgrade = yes }
 			}
-			set_variable = { name = bp_tr_industry_safe value = 1 }
+			root = { change_variable = { name = bp_tr_x_slot add = 1 } }
 		}
-		# Manual upgrade advice can account for foreign/estate production;
-		# never relax the automatic grant guard or act on these buildings.
-		if = {
-			limit = { root = { NOT = { exists = var:bp_tr_auto_scan } } bp_tr_has_reviewed_upgrade = yes any_buildings_in_location = { is_opened = yes } }
-			set_variable = { name = bp_tr_upgrade_safe value = 1 }
+		# Industry alone asks for a town whose buildings are all the country's.
+		else_if = {
+			limit = { root = { exists = var:bp_tr_auto_scan NOT = { bp_tr_other_auto = yes } } NOT = { bp_tr_own_only = yes } }
+			root = { change_variable = { name = bp_tr_x_foreign add = 1 } }
 		}
-		if = {
-			limit = { OR = { var:bp_tr_industry_safe = 1 var:bp_tr_upgrade_safe = 1 } }
-			every_buildings_in_location = {
-				limit = { is_opened = yes OR = { owner ?= root scope:bp_tr_stage_site = { var:bp_tr_upgrade_safe = 1 } } }
-				save_scope_as = bp_tr_stage_b
-				scope:bp_tr_stage_site = {
-					add_to_variable_list = { name = bp_tr_site_buildings target = scope:bp_tr_stage_b }
-					add_to_variable_map = { name = bp_tr_seen_count key = scope:bp_tr_stage_b value = 0 }
-					change_variable = { name = bp_tr_site_n add = 1 }
-				}
-				root = {
-					add_to_variable_list = { name = bp_tr_buildings target = scope:bp_tr_stage_b }
-					change_variable = { name = bp_tr_count add = 1 }
-				}
-			}
-		}
+		else = { bp_tr_stage_site = yes }
 	}
 	if = {
 		limit = { has_variable_list = bp_tr_sites }
@@ -163,13 +137,84 @@ bp_tr_stage = {
 		}
 	}
 	else = { bp_tr_finish = yes }
-	if = { limit = { exists = var:bp_debug_town } debug_log = "BP|tr_stage|[GetDateString]|sites=[THIS.Var('bp_tr_nsites').GetValue]|buildings=[THIS.Var('bp_tr_count').GetValue]" }
+	if = { limit = { bp_debug_detail = yes } debug_log = "BP|tr_stage|[GetDateString]|sites=[THIS.Var('bp_tr_nsites').GetValue]|buildings=[THIS.Var('bp_tr_count').GetValue]" }
+}
+# Root: country, scope: a town to read.
+bp_tr_stage_site = {
+	save_scope_as = bp_tr_stage_site
+	market = { save_scope_as = bp_tr_stage_market }
+	set_variable = { name = bp_tr_site_market value = scope:bp_tr_stage_market }
+	clear_variable_list = bp_tr_site_buildings
+	set_variable = { name = bp_tr_site_ok value = 0 }
+	set_variable = { name = bp_tr_site_n value = 0 }
+	set_variable = { name = bp_tr_site_done_n value = 0 }
+	set_variable = { name = bp_tr_bad_site value = 0 }
+	bp_tr_clear_site_maps = yes
+	root = {
+		add_to_variable_list = { name = bp_tr_sites target = scope:bp_tr_stage_site }
+		change_variable = { name = bp_tr_nsites add = 1 }
+	}
+	set_variable = { name = bp_tr_industry_safe value = 0 }
+	set_variable = { name = bp_tr_upgrade_safe value = 0 }
+	if = { limit = { bp_tr_own_only = yes } set_variable = { name = bp_tr_industry_safe value = 1 } }
+	# Manual upgrade advice can account for foreign/estate production;
+	# never relax the automatic grant guard or act on these buildings.
+	if = {
+		limit = { root = { NOT = { exists = var:bp_tr_auto_scan } } bp_tr_has_reviewed_upgrade = yes any_buildings_in_location = { is_opened = yes } }
+		set_variable = { name = bp_tr_upgrade_safe value = 1 }
+	}
+	if = {
+		limit = { OR = { var:bp_tr_industry_safe = 1 var:bp_tr_upgrade_safe = 1 } }
+		every_buildings_in_location = {
+			limit = { is_opened = yes OR = { owner ?= root scope:bp_tr_stage_site = { var:bp_tr_upgrade_safe = 1 } } }
+			save_scope_as = bp_tr_stage_b
+			scope:bp_tr_stage_site = {
+				add_to_variable_list = { name = bp_tr_site_buildings target = scope:bp_tr_stage_b }
+				add_to_variable_map = { name = bp_tr_seen_count key = scope:bp_tr_stage_b value = 0 }
+				change_variable = { name = bp_tr_site_n add = 1 }
+			}
+			root = {
+				add_to_variable_list = { name = bp_tr_buildings target = scope:bp_tr_stage_b }
+				change_variable = { name = bp_tr_count add = 1 }
+			}
+		}
+	}
+}
+
+# Scope: a town the window read. What one point less of efficiency takes from all its buildings in a month, in the unit of the scores
+# (bp_tr_output_part). Nothing is written where it is not known: a building of another country or an estate, or a method not read.
+bp_tr_loss_read = {
+	bp_drop_setting = { V = bp_tr_loss }
+	if = {
+		limit = { NOT = { any_buildings_in_location = { is_opened = yes } } }
+		set_variable = { name = bp_tr_loss value = 0 }
+	}
+	else_if = {
+		limit = { bp_tr_read_whole = yes }
+		set_local_variable = { name = bp_tr_loss_sum value = 0 }
+		every_in_list = {
+			variable = bp_tr_site_buildings
+			save_scope_as = bp_tr_score_b
+			scope:target = {
+				bp_tr_loss_slot_0 = yes
+				bp_tr_loss_slot_1 = yes
+				bp_tr_loss_slot_2 = yes
+				bp_tr_loss_slot_3 = yes
+				bp_tr_loss_slot_4 = yes
+				bp_tr_loss_slot_5 = yes
+				bp_tr_loss_slot_6 = yes
+				bp_tr_loss_slot_7 = yes
+			}
+		}
+		set_variable = { name = bp_tr_loss value = { value = local_var:bp_tr_loss_sum multiply = bp_tr_output_part multiply = 0.01 } }
+	}
 }
 
 # Root: location, saved target and candidate type. The generated family
 # supplies bonus, penalty and specialization floor; preserve different PMs
 # within each building for the non-target margin check.
 bp_tr_score_industry = {
+	bp_trx_industry_own = yes
 	set_local_variable = { name = bp_tr_total value = 0 }
 	set_local_variable = { name = bp_tr_target value = 0 }
 	set_local_variable = { name = bp_tr_delta value = 0 }
@@ -199,35 +244,47 @@ bp_tr_score_industry = {
 		}
 	}
 	if = {
-		limit = { local_var:bp_tr_total > 0 local_var:bp_tr_target >= 5 local_var:bp_tr_delta >= 0.25 local_var:bp_tr_market_delta > 0 local_var:bp_tr_risk = 0 }
+		limit = { local_var:bp_tr_total > 0 local_var:bp_tr_target >= scope:bp_country.var:bp_tr_ind_out local_var:bp_tr_delta >= scope:bp_country.var:bp_tr_ind_gain local_var:bp_tr_market_delta > 0 local_var:bp_tr_risk = 0 }
 		set_local_variable = { name = bp_tr_share value = { value = local_var:bp_tr_target divide = local_var:bp_tr_total } }
 		if = {
-			limit = { local_var:bp_tr_share >= local_var:bp_tr_share_floor }
-			set_local_variable = { name = bp_tr_score value = { value = local_var:bp_tr_delta multiply = local_control multiply = market_access } }
+			limit = { local_var:bp_tr_share >= { value = local_var:bp_tr_share_floor add = scope:bp_country.var:bp_tr_ind_share } }
+			# What the right adds, in the unit all families share. The one number of industry: the list, the grant and the upgrades go by it.
+			set_local_variable = { name = bp_tr_even value = { value = local_var:bp_tr_delta multiply = bp_tr_output_part } }
 			scope:bp_country = {
 				if = {
 					limit = { local_var:bp_tr_upgrade_mode = 1 }
 					if = {
-						limit = { local_var:bp_tr_score > var:bp_tr_upgrade_ind_best_score }
+						limit = { local_var:bp_tr_even > var:bp_tr_upgrade_ind_best_score }
 						set_variable = { name = bp_tr_upgrade_ind_best_site value = scope:target }
 						set_variable = { name = bp_tr_upgrade_ind_best_type value = scope:bp_tr_type }
 						set_variable = { name = bp_tr_upgrade_ind_best_old value = scope:bp_tr_old_type }
-						set_variable = { name = bp_tr_upgrade_ind_best_score value = local_var:bp_tr_score }
+						set_variable = { name = bp_tr_upgrade_ind_best_score value = local_var:bp_tr_even }
 					}
 				}
 				else = {
+					change_variable = { name = bp_tr_ind_n add = 1 }
 					if = {
-						limit = { local_var:bp_tr_score > var:bp_tr_best_score }
-						set_variable = { name = bp_tr_best_site value = scope:target }
-						set_variable = { name = bp_tr_best_type value = scope:bp_tr_type }
-						set_variable = { name = bp_tr_best_score value = local_var:bp_tr_score }
+						limit = { local_var:bp_tr_advise = 0 local_var:bp_tr_even > var:bp_tr_ind_best_score }
+						set_variable = { name = bp_tr_ind_best_site value = scope:target }
+						set_variable = { name = bp_tr_ind_best_type value = scope:bp_tr_type }
+						set_variable = { name = bp_tr_ind_best_score value = local_var:bp_tr_even }
+						set_variable = { name = bp_tr_ind_best_loss value = { value = scope:target.var:bp_tr_loss multiply = local_var:bp_tr_penalty multiply = 100 } }
+						set_variable = { name = bp_tr_ind_best_gain value = { value = local_var:bp_tr_even add = var:bp_tr_ind_best_loss } }
 					}
 				}
+			}
+			if = {
+				limit = { local_var:bp_tr_upgrade_mode = 0 local_var:bp_tr_even > 0 }
+				set_local_variable = { name = bp_tr_here value = 1 }
+				set_local_variable = { name = bp_tr_sure value = 1 }
+				set_local_variable = { name = bp_tr_cost value = { value = var:bp_tr_loss multiply = local_var:bp_tr_penalty multiply = 100 } }
+				set_local_variable = { name = bp_tr_gain value = { value = local_var:bp_tr_even add = local_var:bp_tr_cost } }
+				bp_tr_note = { FAM = 0 }
 			}
 		}
 	}
 	if = {
-		limit = { scope:bp_country = { exists = var:bp_debug_town } }
+		limit = { scope:bp_country = { bp_debug_detail = yes } }
 		set_variable = { name = bp_tr_log_type value = scope:bp_tr_type }
 		set_variable = { name = bp_tr_log_total value = local_var:bp_tr_total }
 		set_variable = { name = bp_tr_log_target value = local_var:bp_tr_target }
@@ -246,40 +303,261 @@ bp_tr_score_industry = {
 	}
 }
 
+# Scope: location (scope:target), scope:bp_tr_type: one more right for the list of the window, with bp_tr_even, bp_tr_gain and bp_tr_cost.
+# One that something is not known of (bp_tr_sure 0) counts 0: after all the others, whatever it may bring.
+bp_tr_note = {
+	if = {
+		limit = { scope:bp_country = { exists = var:bp_tr_list_scan } }
+		add_to_variable_list = { name = bp_tr_cl target = scope:bp_tr_type }
+		if = { limit = { local_var:bp_tr_sure = 0 } add_to_variable_map = { name = bp_tr_cv key = scope:bp_tr_type value = 0 } }
+		else = { add_to_variable_map = { name = bp_tr_cv key = scope:bp_tr_type value = local_var:bp_tr_even } }
+		add_to_variable_map = { name = bp_tr_cg key = scope:bp_tr_type value = local_var:bp_tr_gain }
+		add_to_variable_map = { name = bp_tr_cx key = scope:bp_tr_type value = local_var:bp_tr_cost }
+		add_to_variable_map = { name = bp_tr_cf key = scope:bp_tr_type value = $FAM$ }
+	}
+}
+# Local bp_tr_w: the weight of the family N. The ports have none: nothing of theirs has a number to weigh.
+bp_tr_weight = {
+	set_local_variable = { name = bp_tr_w value = 1 }
+	if = { limit = { $N$ = 0 } set_local_variable = { name = bp_tr_w value = scope:bp_country.var:bp_tr_w_ind } }
+	else_if = { limit = { $N$ = 1 } set_local_variable = { name = bp_tr_w value = scope:bp_country.var:bp_tr_w_mkt } }
+	else_if = { limit = { $N$ = 2 } set_local_variable = { name = bp_tr_w value = scope:bp_country.var:bp_tr_w_rgo } }
+	else_if = { limit = { $N$ = 3 } set_local_variable = { name = bp_tr_w value = scope:bp_country.var:bp_tr_w_food } }
+	else_if = { limit = { $N$ = 4 } set_local_variable = { name = bp_tr_w value = scope:bp_country.var:bp_tr_w_edu } }
+}
+
+# Scope: location. The three best of what bp_tr_note wrote: each time the best one left that can stand beside those taken, at most two of
+# industry with those the town has. The first noted wins a draw. bp_tr_fit: how many of them the free slots take.
+bp_tr_top_three = {
+	bp_tr_top_forget = yes
+	set_variable = { name = bp_tr_room value = 0 }
+	if = { limit = { exists = var:bp_tr_site_room } set_variable = { name = bp_tr_room value = var:bp_tr_site_room } }
+	bp_tr_top_choose = yes
+	if = {
+		limit = { local_var:bp_tr_took > 0 }
+		scope:bp_country = {
+			add_to_variable_list = { name = bp_tr_list_locs target = scope:target }
+			change_variable = { name = bp_tr_list_n add = 1 }
+			if = { limit = { scope:target = { var:bp_tr_fit > 0 } } change_variable = { name = bp_tr_list_free add = 1 } }
+		}
+	}
+	else = { bp_tr_top_forget = yes bp_tr_noted_forget = yes }
+}
+bp_tr_top_choose = {
+	bp_tr_top_drop = yes
+	set_local_variable = { name = bp_tr_took value = 0 }
+	set_local_variable = { name = bp_tr_took_ind value = local_var:bp_tr_existing }
+	bp_tr_top_pick = { P = bp_tr_p1 Q = bp_tr_q1 G = bp_tr_g1 X = bp_tr_x1 M = bp_tr_m1 }
+	bp_tr_top_pick = { P = bp_tr_p2 Q = bp_tr_q2 G = bp_tr_g2 X = bp_tr_x2 M = bp_tr_m2 }
+	bp_tr_top_pick = { P = bp_tr_p3 Q = bp_tr_q3 G = bp_tr_g3 X = bp_tr_x3 M = bp_tr_m3 }
+	set_variable = { name = bp_tr_fit value = { value = local_var:bp_tr_took max = var:bp_tr_room } }
+}
+bp_tr_top_pick = {
+	set_local_variable = { name = bp_tr_top value = -1 }
+	if = {
+		limit = { has_variable_list = bp_tr_cl }
+		every_in_list = {
+			variable = bp_tr_cl
+			save_scope_as = bp_tr_cand
+			scope:target = {
+				set_local_variable = { name = bp_tr_cand_fam value = "variable_map(bp_tr_cf|scope:bp_tr_cand)" }
+				if = {
+					limit = {
+						NAND = { local_var:bp_tr_cand_fam = 0 local_var:bp_tr_took_ind >= 2 }
+						NAND = { exists = var:bp_tr_p1 OR = { var:bp_tr_p1 = scope:bp_tr_cand bp_tr_excludes = { A = scope:bp_tr_cand B = var:bp_tr_p1 } } }
+						NAND = { exists = var:bp_tr_p2 OR = { var:bp_tr_p2 = scope:bp_tr_cand bp_tr_excludes = { A = scope:bp_tr_cand B = var:bp_tr_p2 } } }
+					}
+					bp_tr_weight = { N = local_var:bp_tr_cand_fam }
+					set_local_variable = { name = bp_tr_cand_v value = { value = "variable_map(bp_tr_cv|scope:bp_tr_cand)" multiply = local_var:bp_tr_w } }
+					if = {
+						limit = { local_var:bp_tr_cand_v > local_var:bp_tr_top }
+						set_local_variable = { name = bp_tr_top value = local_var:bp_tr_cand_v }
+						scope:bp_tr_cand = { save_scope_as = bp_tr_top_type }
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { local_var:bp_tr_top >= 0 }
+		set_variable = { name = $P$ value = scope:bp_tr_top_type }
+		set_variable = { name = $Q$ value = local_var:bp_tr_top }
+		set_variable = { name = $G$ value = "variable_map(bp_tr_cg|scope:bp_tr_top_type)" }
+		set_variable = { name = $X$ value = "variable_map(bp_tr_cx|scope:bp_tr_top_type)" }
+		set_variable = { name = $M$ value = "variable_map(bp_tr_cf|scope:bp_tr_top_type)" }
+		change_local_variable = { name = bp_tr_took add = 1 }
+		if = { limit = { var:$M$ = 0 } change_local_variable = { name = bp_tr_took_ind add = 1 } }
+	}
+}
+# Scope: location. What the list of the window holds of it: the three best, and all that was noted (kept for bp_tr_list_weigh).
+bp_tr_noted_forget = {
+	clear_variable_list = bp_tr_cl
+	clear_variable_map = bp_tr_cv
+	clear_variable_map = bp_tr_cg
+	clear_variable_map = bp_tr_cx
+	clear_variable_map = bp_tr_cf
+}
+bp_tr_top_forget = {
+	bp_tr_top_drop = yes
+	bp_drop_setting = { V = bp_tr_fit }
+	bp_drop_setting = { V = bp_tr_room }
+}
+bp_tr_top_drop = {
+	bp_drop_setting = { V = bp_tr_p1 }
+	bp_drop_setting = { V = bp_tr_q1 }
+	bp_drop_setting = { V = bp_tr_g1 }
+	bp_drop_setting = { V = bp_tr_x1 }
+	bp_drop_setting = { V = bp_tr_m1 }
+	bp_drop_setting = { V = bp_tr_p2 }
+	bp_drop_setting = { V = bp_tr_q2 }
+	bp_drop_setting = { V = bp_tr_g2 }
+	bp_drop_setting = { V = bp_tr_x2 }
+	bp_drop_setting = { V = bp_tr_m2 }
+	bp_drop_setting = { V = bp_tr_p3 }
+	bp_drop_setting = { V = bp_tr_q3 }
+	bp_drop_setting = { V = bp_tr_g3 }
+	bp_drop_setting = { V = bp_tr_x3 }
+	bp_drop_setting = { V = bp_tr_m3 }
+}
+# Scope: the player country. The list of the window goes.
+bp_tr_list_forget = {
+	if = {
+		limit = { has_variable_list = bp_tr_list_locs }
+		every_in_list = { variable = bp_tr_list_locs bp_tr_top_forget = yes bp_tr_noted_forget = yes }
+		clear_variable_list = bp_tr_list_locs
+	}
+	bp_drop_setting = { V = bp_tr_list_n }
+	bp_drop_setting = { V = bp_tr_list_free }
+	bp_drop_setting = { V = bp_tr_list_ready }
+	if = { limit = { exists = var:bp_nt_who var:bp_nt_who = flag:rt } bp_nt_forget = yes }
+}
+
+# Root: the player country. Which family gives this time: only the automatic ones are asked, so a better recommendation elsewhere holds nothing up.
+# By the highest score x weight, industry first in a draw; or in turns, from the family after the last one that gave (with industry and
+# market alone the alternation of the versions before #385).
+bp_tr_pick_auto = {
+	set_local_variable = { name = bp_tr_pick value = -1 }
+	if = {
+		limit = { exists = var:bp_api_tr_turns }
+		set_local_variable = { name = bp_tr_turn value = 5 }
+		if = { limit = { exists = var:bp_tr_last_family } set_local_variable = { name = bp_tr_turn value = var:bp_tr_last_family } }
+		while = {
+			count = 6
+			change_local_variable = { name = bp_tr_turn add = 1 }
+			if = { limit = { local_var:bp_tr_turn > 5 } set_local_variable = { name = bp_tr_turn value = 0 } }
+			if = {
+				limit = { local_var:bp_tr_pick = -1 bp_tr_number_ready = { N = local_var:bp_tr_turn } }
+				set_local_variable = { name = bp_tr_pick value = local_var:bp_tr_turn }
+			}
+		}
+	}
+	else = {
+		set_local_variable = { name = bp_tr_top value = 0 }
+		bp_tr_pick_one = { N = 0 S = bp_tr_ind_best_score W = bp_tr_w_ind }
+		bp_tr_pick_one = { N = 1 S = bp_tr_market_best_score W = bp_tr_w_mkt }
+		bp_tr_pick_one = { N = 2 S = bp_tr_rgo_best_score W = bp_tr_w_rgo }
+		bp_tr_pick_one = { N = 3 S = bp_tr_food_best_score W = bp_tr_w_food }
+		bp_tr_pick_one = { N = 4 S = bp_tr_education_best_score W = bp_tr_w_edu }
+	}
+	bp_tr_pick_take = { N = 0 SITE = bp_tr_ind_best_site TYPE = bp_tr_ind_best_type S = bp_tr_ind_best_score G = bp_tr_ind_best_gain X = bp_tr_ind_best_loss }
+	bp_tr_pick_take = { N = 1 SITE = bp_tr_market_best_site TYPE = bp_tr_market_best_type S = bp_tr_market_best_score G = bp_tr_market_best_gain X = bp_tr_market_best_loss }
+	bp_tr_pick_take = { N = 2 SITE = bp_tr_rgo_best_site TYPE = bp_tr_rgo_best_type S = bp_tr_rgo_best_score G = bp_tr_rgo_best_gain X = bp_tr_rgo_best_loss }
+	bp_tr_pick_take = { N = 3 SITE = bp_tr_food_best_site TYPE = bp_tr_food_best_type S = bp_tr_food_best_score G = bp_tr_food_best_gain X = bp_tr_food_best_loss }
+	bp_tr_pick_take = { N = 4 SITE = bp_tr_education_best_site TYPE = bp_tr_education_best_type S = bp_tr_education_best_score G = bp_tr_education_best_gain X = bp_tr_education_best_loss }
+}
+bp_tr_pick_one = {
+	if = {
+		limit = { bp_tr_number_ready = { N = $N$ } }
+		set_local_variable = { name = bp_tr_cand_v value = { value = var:$S$ multiply = var:$W$ } }
+		if = {
+			limit = { local_var:bp_tr_cand_v > local_var:bp_tr_top }
+			set_local_variable = { name = bp_tr_top value = local_var:bp_tr_cand_v }
+			set_local_variable = { name = bp_tr_pick value = $N$ }
+		}
+	}
+}
+bp_tr_pick_take = {
+	if = {
+		limit = { local_var:bp_tr_pick = $N$ }
+		set_variable = { name = bp_tr_best_site value = var:$SITE$ }
+		set_variable = { name = bp_tr_best_type value = var:$TYPE$ }
+		set_variable = { name = bp_tr_best_score value = var:$S$ }
+		set_variable = { name = bp_tr_best_gain value = var:$G$ }
+		set_variable = { name = bp_tr_best_loss value = var:$X$ }
+		set_variable = { name = bp_tr_best_family value = $N$ }
+	}
+}
+
 # Root country. An incomplete site does not win. Consecutive scans confirm
 # the same candidate before a single grant can be considered.
 bp_tr_finish = {
 	save_scope_as = bp_country
+	# A save between the old staging and the window reply predates the six counters.
+	# Keep its collected rows and initialise only the missing round of family scores.
+	if = {
+		limit = { NOT = { exists = var:bp_tr_port_n } }
+		bp_tr_family_reset = yes
+	}
+	# Only these three counters can still be incremented by the pending reply. The old scan's
+	# totals were never recorded. Do not start its monthly log or claim the missing totals were zero.
+	if = { limit = { NOT = { exists = var:bp_tr_x_cap } } set_variable = { name = bp_tr_x_cap value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_tr_x_read } } set_variable = { name = bp_tr_x_read value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_tr_x_none } } set_variable = { name = bp_tr_x_none value = 0 } }
 	set_local_variable = { name = bp_tr_upgrade_mode value = 0 }
+	set_local_variable = { name = bp_tr_advise value = 0 }
 	if = { limit = { exists = var:bp_tr_pending } remove_variable = bp_tr_pending }
 	if = {
+		limit = { exists = var:bp_tr_list_scan }
+		bp_tr_list_forget = yes
+		# With the list, not before each look: an automatic one reads no upgrades and would leave none.
+		bp_tr_upgrade_reset = yes
+		set_variable = { name = bp_tr_list_n value = 0 }
+		set_variable = { name = bp_tr_list_free value = 0 }
+	}
+	if = {
 		limit = { has_variable_list = bp_tr_sites }
-		if = {
-			limit = { exists = var:bp_debug_town }
-			every_in_list = {
-				variable = bp_tr_sites
-				debug_log = "BP|tr_site_read|[GetDateString]|[THIS.GetLocation.GetKey]|ok=[THIS.Var('bp_tr_site_ok').GetValue]|bad=[THIS.Var('bp_tr_bad_site').GetValue]|done=[THIS.Var('bp_tr_site_done_n').GetValue]|listed=[THIS.Var('bp_tr_site_n').GetValue]"
-			}
-		}
 		every_in_list = {
 			variable = bp_tr_sites
-			limit = {
-				var:bp_tr_site_ok = 1
-				NOT = { bp_loc_off = yes }
-				owner ?= root
-				is_core_of = root
-				local_control >= 0.5
-				market_access >= 0.5
-				has_max_town_rights = no
-				market = var:bp_tr_site_market
-			}
-			save_scope_as = target
 			if = {
-				limit = { var:bp_tr_industry_safe = 1 var:bp_tr_bad_site = 0 var:bp_tr_site_done_n = var:bp_tr_site_n has_variable_list = bp_tr_site_buildings }
-				bp_tr_count_industry_rights = yes
-				if = { limit = { local_var:bp_tr_existing < 2 } bp_tr_industry_evaluate = yes }
+				limit = { root = { bp_debug_detail = yes } }
+				debug_log = "BP|tr_site_read|[GetDateString]|[THIS.GetLocation.GetKey]|ok=[THIS.Var('bp_tr_site_ok').GetValue]|bad=[THIS.Var('bp_tr_bad_site').GetValue]|done=[THIS.Var('bp_tr_site_done_n').GetValue]|listed=[THIS.Var('bp_tr_site_n').GetValue]"
 			}
-			bp_tr_family_evaluate = yes
+			# No slot after the one the capital keeps.
+			if = { limit = { var:bp_tr_site_ok = 0 } root = { change_variable = { name = bp_tr_x_cap add = 1 } } }
+			else_if = {
+				limit = {
+					NAND = {
+						NOT = { bp_loc_off = yes }
+						owner ?= root
+						is_core_of = root
+						bp_tr_ctl_ok = yes
+						bp_tr_ma_ok = yes
+						bp_tr_slot_ok = yes
+						market = var:bp_tr_site_market
+					}
+				}
+				root = { change_variable = { name = bp_tr_x_read add = 1 } }
+			}
+			else = {
+				save_scope_as = target
+				set_local_variable = { name = bp_tr_here value = 0 }
+				bp_tr_loss_read = yes
+				bp_tr_count_industry_rights = yes
+				if = {
+					limit = { bp_tr_read_whole = yes local_var:bp_tr_existing < 2 root = { NOT = { exists = var:bp_api_tr_ind_off } } }
+					bp_tr_industry_evaluate = yes
+				}
+				bp_tr_family_evaluate = yes
+				if = { limit = { root = { exists = var:bp_tr_list_scan } } bp_trx_more_evaluate = yes bp_tr_top_three = yes }
+				if = {
+					limit = { local_var:bp_tr_here = 0 }
+					if = {
+						limit = { var:bp_tr_industry_safe = 1 NOT = { bp_tr_read_whole = yes } }
+						root = { change_variable = { name = bp_tr_x_read add = 1 } }
+					}
+					else = { root = { change_variable = { name = bp_tr_x_none add = 1 } } }
+				}
+			}
 		}
 	}
 	# Native CanUpgrade read is separate from free-slot grant eligibility.
@@ -288,7 +566,7 @@ bp_tr_finish = {
 		every_in_list = {
 			variable = bp_tr_sites
 			limit = {
-				owner ?= root is_core_of = root local_control >= 0.5 market_access >= 0.5
+				owner ?= root is_core_of = root bp_tr_ctl_ok = yes bp_tr_ma_ok = yes
 				market = var:bp_tr_site_market
 				has_variable_map = bp_tr_upgrade_can
 			}
@@ -298,48 +576,277 @@ bp_tr_finish = {
 		bp_tr_upgrade_recommendations = yes
 	}
 	if = {
-		limit = { exists = var:bp_tr_best_site exists = var:bp_tr_best_type }
-		add_to_variable_list = { name = bp_tr_recommend_sites target = var:bp_tr_best_site }
-		set_variable = { name = bp_tr_industry_recommend_type value = var:bp_tr_best_type }
+		limit = { exists = var:bp_tr_auto_scan }
+		bp_tr_pick_auto = yes
+		if = {
+			limit = { exists = var:bp_tr_best_site exists = var:bp_tr_best_type }
+			if = {
+				limit = { bp_tr_any_auto = yes bp_api_is_active = yes }
+				if = {
+					limit = {
+						exists = var:bp_tr_prev_site exists = var:bp_tr_prev_type exists = var:bp_tr_streak
+						var:bp_tr_prev_site = { this = root.var:bp_tr_best_site }
+						var:bp_tr_prev_type = { this = root.var:bp_tr_best_type }
+					}
+					change_variable = { name = bp_tr_streak add = 1 }
+				}
+				else = {
+					set_variable = { name = bp_tr_prev_site value = var:bp_tr_best_site }
+					set_variable = { name = bp_tr_prev_type value = var:bp_tr_best_type }
+					set_variable = { name = bp_tr_streak value = 1 }
+				}
+				if = { limit = { var:bp_tr_streak >= 2 bp_tr_can_spend = yes } set_variable = { name = bp_tr_commit_pending value = 1 days = 30 } add_to_variable_list = { name = bp_tr_commit_sites target = var:bp_tr_best_site } }
+			}
+		}
+		else = { set_variable = { name = bp_tr_streak value = 0 } }
 	}
-	bp_tr_family_recommendations = yes
+	if = { limit = { exists = var:bp_debug } bp_tr_family_log = yes }
+	if = {
+		limit = { exists = var:bp_tr_list_scan }
+		remove_variable = bp_tr_list_scan
+		# Shown until the towns are read again: when the window is open after it, or by the button. A number changed under way: at once.
+		if = { limit = { exists = var:bp_tr_list_again } remove_variable = bp_tr_list_again }
+		else = { set_variable = { name = bp_tr_list_ready value = 1 days = 90 } }
+		# The player may be at another list by now; the page of the rights makes its own when it is next seen (bp_ui_window.gui).
+		if = { limit = { OR = { NOT = { exists = var:bp_nt_who } var:bp_nt_who = flag:rt } } bp_nt_build_rt = yes }
+	}
+	if = { limit = { exists = var:bp_tr_auto_scan } remove_variable = bp_tr_auto_scan }
+	if = { limit = { bp_debug_detail = yes } debug_log = "BP|tr_end|[GetDateString]|sites=[THIS.Var('bp_tr_nsites').GetValue]|buildings=[THIS.Var('bp_tr_count').GetValue]|complete=[THIS.Var('bp_tr_finished').GetValue]" }
+	bp_tr_clear = yes
+}
+
+# Scope: the player country. The look for the list of the window; nothing while another look or a grant is under way (it would drop them).
+bp_tr_list_open = {
+	if = {
+		limit = { is_human = yes NOR = { exists = var:bp_tr_pending exists = var:bp_tr_commit_pending exists = var:bp_tr_hand_site } }
+		bp_settings_init = yes
+		bp_drop_setting = { V = bp_tr_auto_scan }
+		set_variable = { name = bp_tr_list_scan value = 1 }
+		bp_tr_stage = yes
+	}
+}
+
+# Scope: the player country. The page of the rights is in view and asks for a list, again and again until it has one (bp_ui_window.gui). While
+# numbers are being pressed the towns are not read: bp_tr_list_wait is there again after each press, and the look waits for a turn without it.
+bp_tr_list_turn = {
+	if = {
+		limit = { bp_tr_list_wanted = yes }
+		if = { limit = { exists = var:bp_tr_list_wait } remove_variable = bp_tr_list_wait }
+		else = { bp_tr_list_open = yes }
+	}
+}
+
+# Scope: the player country, after a weight changed: the three best of each town again from what was noted, nothing is read. The number of the
+# towns stays. Without a list (or while the towns are read) the weights are read at the end of the look.
+bp_tr_list_weigh = {
+	if = {
+		limit = { exists = var:bp_tr_list_ready has_variable_list = bp_tr_list_locs }
+		save_scope_as = bp_country
+		every_in_list = {
+			variable = bp_tr_list_locs
+			save_scope_as = target
+			bp_tr_count_industry_rights = yes
+			bp_tr_top_choose = yes
+		}
+		bp_nt_again = { W = rt B = bp_nt_build_rt }
+	}
+}
+
+# Scope: the player country, after a setting changed that the list depends on: it is made again when it is next seen.
+bp_tr_list_redo = {
+	# A setting changed between the last read and the payment. Reconsider automatic grants only, leaving an explicit request in the queue.
+	if = {
+		limit = { exists = var:bp_tr_commit_pending }
+		remove_variable = bp_tr_commit_pending
+		clear_variable_list = bp_tr_commit_sites
+		if = { limit = { exists = var:bp_tr_hand_site } add_to_variable_list = { name = bp_tr_commit_sites target = var:bp_tr_hand_site } }
+		set_variable = { name = bp_tr_streak value = 0 }
+	}
+	bp_drop_setting = { V = bp_tr_list_ready }
+	set_variable = { name = bp_tr_list_wait value = 1 }
+	if = { limit = { exists = var:bp_tr_list_scan } set_variable = { name = bp_tr_list_again value = 1 } }
+}
+
+# Scope: location (scope:target), from the window (bp_tr_commit): scope:bp_country, bp_slot, bp_spare and bp_can. The right asked for by hand
+# (bp_tr_hand_*) or the one the looks settled on. A stale or disabled request never spends PI.
+bp_tr_grant_now = {
+	set_local_variable = { name = bp_tr_hand value = 0 }
+	set_local_variable = { name = bp_tr_try value = 0 }
+	if = {
+		limit = { scope:bp_country = { exists = var:bp_tr_hand_site var:bp_tr_hand_site = { this = scope:target } } }
+		set_local_variable = { name = bp_tr_hand value = 1 }
+		# The player's own choice: without the line of the political influence, the number for a year, the control and the second look.
+		if = {
+			limit = { scope:bp_country = { bp_api_is_active = yes exists = var:bp_tr_hand_type exists = var:bp_tr_hand_fam modifier:can_grant_town_rights = yes can_pay_price = price:grant_town_rights } }
+			scope:bp_country = { var:bp_tr_hand_type = { save_scope_as = bp_tr_type } }
+			set_local_variable = { name = bp_tr_fam value = scope:bp_country.var:bp_tr_hand_fam }
+			set_local_variable = { name = bp_tr_try value = 1 }
+		}
+	}
+	else_if = {
+		limit = {
+			scope:bp_country = {
+				exists = var:bp_tr_commit_pending
+				exists = var:bp_tr_best_site
+				exists = var:bp_tr_best_type
+				exists = var:bp_tr_best_family
+				var:bp_tr_best_site = { this = scope:target }
+				bp_tr_can_spend = yes
+				bp_tr_number_auto = { N = var:bp_tr_best_family }
+			}
+			local_control >= scope:bp_country.var:bp_tr_min_ctl
+			market_access >= scope:bp_country.var:bp_tr_min_ma
+		}
+		scope:bp_country = { var:bp_tr_best_type = { save_scope_as = bp_tr_type } }
+		set_local_variable = { name = bp_tr_fam value = scope:bp_country.var:bp_tr_best_family }
+		set_local_variable = { name = bp_tr_try value = 1 }
+	}
 	if = {
 		limit = {
-			exists = var:bp_api_tr_market_enabled
-			exists = var:bp_tr_market_best_site
-			exists = var:bp_tr_market_best_type
-			OR = { NOT = { exists = var:bp_tr_best_site } AND = { exists = var:bp_tr_last_family var:bp_tr_last_family = 0 } }
+			local_var:bp_tr_try = 1
+			NOT = { bp_loc_off = yes }
+			owner ?= scope:bp_country
+			is_core_of = scope:bp_country
+			has_max_town_rights = no
+			scope:bp_slot = yes
+			scope:bp_can = yes
+			OR = { is_capital = no scope:bp_spare = yes }
 		}
-		set_variable = { name = bp_tr_best_site value = var:bp_tr_market_best_site }
-		set_variable = { name = bp_tr_best_type value = var:bp_tr_market_best_type }
-		set_variable = { name = bp_tr_best_score value = var:bp_tr_market_best_score }
-		set_variable = { name = bp_tr_best_family value = 1 }
-	}
-	if = {
-		limit = { exists = var:bp_tr_best_site exists = var:bp_tr_best_type }
-		if = {
-			limit = { exists = var:bp_tr_auto_scan exists = var:bp_api_tr_enabled bp_api_is_active = yes }
+		bp_tr_count_industry_rights = yes
+		set_local_variable = { name = bp_tr_market_value value = 0 }
+		if = { limit = { local_var:bp_tr_fam = 1 local_var:bp_tr_hand = 0 } bp_tr_market_need = yes }
+		scope:bp_country = {
 			if = {
 				limit = {
-					exists = var:bp_tr_prev_site exists = var:bp_tr_prev_type exists = var:bp_tr_streak
-					var:bp_tr_prev_site = { this = root.var:bp_tr_best_site }
-					var:bp_tr_prev_type = { this = root.var:bp_tr_best_type }
+					OR = {
+						AND = { local_var:bp_tr_fam = 0 bp_tr_industry_legal = yes local_var:bp_tr_existing < 2 }
+						AND = {
+							local_var:bp_tr_fam > 0
+							bp_tr_family_legal = yes
+							OR = { NOT = { local_var:bp_tr_fam = 1 } local_var:bp_tr_hand = 1 local_var:bp_tr_market_value >= var:bp_tr_mkt_val }
+						}
+					}
 				}
-				change_variable = { name = bp_tr_streak add = 1 }
+				set_local_variable = { name = bp_tr_pi_before value = political_influence }
+				if = { limit = { local_var:bp_tr_fam = 0 } scope:target = { bp_tr_industry_grant = yes } }
+				else = { scope:target = { bp_tr_family_grant = yes } }
+				if = {
+					limit = { scope:target = { has_town_rights = scope:bp_tr_type } }
+					# Native grant was free in §135/136. Only pay a still
+					# affordable price when the effect left PI unchanged.
+					if = {
+						limit = { political_influence = local_var:bp_tr_pi_before can_pay_price = price:grant_town_rights }
+						pay_price = price:grant_town_rights
+					}
+					set_variable = { name = bp_tr_granted value = 1 }
+					# One by hand does not start the rest and does not count as the family's turn.
+					if = {
+						limit = { local_var:bp_tr_hand = 0 }
+						bp_tr_rest_start = yes
+						set_variable = { name = bp_tr_last_family value = local_var:bp_tr_fam }
+						set_variable = { name = bp_tr_streak value = 0 }
+					}
+					# The towns of the list are read again when it is next seen: the efficiency, the market access and the slots are others now.
+					bp_drop_setting = { V = bp_tr_list_ready }
+					if = { limit = { exists = var:bp_debug } bp_tr_grant_log = yes }
+				}
 			}
-			else = {
-				set_variable = { name = bp_tr_prev_site value = var:bp_tr_best_site }
-				set_variable = { name = bp_tr_prev_type value = var:bp_tr_best_type }
-				set_variable = { name = bp_tr_streak value = 1 }
-			}
-			if = { limit = { var:bp_tr_streak >= 2 bp_tr_can_spend = yes } set_variable = { name = bp_tr_commit_pending value = 1 days = 30 } add_to_variable_list = { name = bp_tr_commit_sites target = var:bp_tr_best_site } }
 		}
-		if = { limit = { exists = var:bp_debug_town } debug_log = "BP|tr_best|[GetDateString]|[THIS.Var('bp_tr_best_site').GetLocation.GetKey]|[THIS.Var('bp_tr_best_type').GetTownRightsType.GetNameWithNoTooltip]|score=[THIS.Var('bp_tr_best_score').GetValue]" }
 	}
-	else = { if = { limit = { exists = var:bp_tr_auto_scan } set_variable = { name = bp_tr_streak value = 0 } } }
-	if = { limit = { exists = var:bp_tr_auto_scan } remove_variable = bp_tr_auto_scan }
-	if = { limit = { exists = var:bp_debug_town } debug_log = "BP|tr_end|[GetDateString]|sites=[THIS.Var('bp_tr_nsites').GetValue]|buildings=[THIS.Var('bp_tr_count').GetValue]|complete=[THIS.Var('bp_tr_finished').GetValue]" }
-	bp_tr_clear = yes
+	if = {
+		limit = { bp_loc_off = yes }
+		scope:bp_country = { bp_tr_cancel_auto = yes }
+	}
+	scope:bp_country = {
+		if = {
+			limit = { local_var:bp_tr_hand = 1 }
+			bp_tr_hand_forget = yes
+			# The one the looks settled on, at another place, is still to come.
+			clear_variable_list = bp_tr_commit_sites
+			if = {
+				limit = { exists = var:bp_tr_commit_pending exists = var:bp_tr_best_site }
+				add_to_variable_list = { name = bp_tr_commit_sites target = var:bp_tr_best_site }
+			}
+		}
+		else = {
+			if = { limit = { exists = var:bp_tr_commit_pending } remove_variable = bp_tr_commit_pending }
+			clear_variable_list = bp_tr_commit_sites
+			if = { limit = { exists = var:bp_tr_hand_site } add_to_variable_list = { name = bp_tr_commit_sites target = var:bp_tr_hand_site } }
+		}
+	}
+}
+# Scope: the player country. The rest after a grant and the time between two looks: the right is given at the second look, so both together are
+# the time between two grants. One a year as before #385 (a year, then two looks 90 days apart); two to four: 3 + 3, 2 + 2 and 2 + 1 months.
+bp_tr_rest_start = {
+	# Four is the highest annual setting. Each automatic payment holds its own place for a year, even if the setting changes.
+	if = { limit = { NOT = { exists = var:bp_tr_year_1 } } set_variable = { name = bp_tr_year_1 value = 1 days = 365 } }
+	else_if = { limit = { NOT = { exists = var:bp_tr_year_2 } } set_variable = { name = bp_tr_year_2 value = 1 days = 365 } }
+	else_if = { limit = { NOT = { exists = var:bp_tr_year_3 } } set_variable = { name = bp_tr_year_3 value = 1 days = 365 } }
+	else = { set_variable = { name = bp_tr_year_4 value = 1 days = 365 } }
+	if = { limit = { var:bp_tr_per_year < 1.5 } set_variable = { name = bp_tr_cooldown value = 1 days = 365 } }
+	else_if = { limit = { var:bp_tr_per_year < 2.5 } set_variable = { name = bp_tr_cooldown value = 1 days = 85 } }
+	else = { set_variable = { name = bp_tr_cooldown value = 1 days = 55 } }
+}
+bp_tr_scan_rest = {
+	if = { limit = { var:bp_tr_per_year < 1.5 } set_variable = { name = bp_tr_scan_cooldown value = 1 days = 90 } }
+	else_if = { limit = { var:bp_tr_per_year < 2.5 } set_variable = { name = bp_tr_scan_cooldown value = 1 days = 85 } }
+	else_if = { limit = { var:bp_tr_per_year < 3.5 } set_variable = { name = bp_tr_scan_cooldown value = 1 days = 55 } }
+	else = { set_variable = { name = bp_tr_scan_cooldown value = 1 days = 25 } }
+}
+# Scope: the player country, scope:bp_l a town of the list: one of its three rights (P, with its family, score, gain and loss) is asked for by hand.
+# The window hands over the slots and gives it (bp_tr_commit).
+bp_tr_hand_ask = {
+	set_variable = { name = bp_tr_hand_site value = scope:bp_l days = 30 }
+	set_variable = { name = bp_tr_hand_type value = scope:bp_l.var:$P$ days = 30 }
+	set_variable = { name = bp_tr_hand_fam value = scope:bp_l.var:$M$ days = 30 }
+	set_variable = { name = bp_tr_hand_score value = scope:bp_l.var:$Q$ days = 30 }
+	set_variable = { name = bp_tr_hand_gain value = scope:bp_l.var:$G$ days = 30 }
+	set_variable = { name = bp_tr_hand_loss value = scope:bp_l.var:$X$ days = 30 }
+	add_to_variable_list = { name = bp_tr_commit_sites target = scope:bp_l }
+}
+bp_tr_hand_forget = {
+	bp_drop_setting = { V = bp_tr_hand_site }
+	bp_drop_setting = { V = bp_tr_hand_type }
+	bp_drop_setting = { V = bp_tr_hand_fam }
+	bp_drop_setting = { V = bp_tr_hand_score }
+	bp_drop_setting = { V = bp_tr_hand_gain }
+	bp_drop_setting = { V = bp_tr_hand_loss }
+}
+# Scope: the player country, right after a grant at scope:target.
+bp_tr_grant_log = {
+	set_variable = { name = bp_tr_log_site value = scope:target }
+	set_variable = { name = bp_tr_log_type value = scope:bp_tr_type }
+	set_variable = { name = bp_tr_log_fam value = local_var:bp_tr_fam }
+	set_variable = { name = bp_tr_log_hand value = local_var:bp_tr_hand }
+	set_variable = { name = bp_tr_log_score value = 0 }
+	set_variable = { name = bp_tr_log_gain value = 0 }
+	set_variable = { name = bp_tr_log_loss value = 0 }
+	if = {
+		limit = { local_var:bp_tr_hand = 1 exists = var:bp_tr_hand_score }
+		set_variable = { name = bp_tr_log_score value = var:bp_tr_hand_score }
+		set_variable = { name = bp_tr_log_gain value = var:bp_tr_hand_gain }
+		set_variable = { name = bp_tr_log_loss value = var:bp_tr_hand_loss }
+	}
+	else_if = {
+		limit = { exists = var:bp_tr_best_score exists = var:bp_tr_best_gain }
+		set_variable = { name = bp_tr_log_score value = var:bp_tr_best_score }
+		set_variable = { name = bp_tr_log_gain value = var:bp_tr_best_gain }
+		set_variable = { name = bp_tr_log_loss value = var:bp_tr_best_loss }
+	}
+	set_variable = { name = bp_tr_log_before value = local_var:bp_tr_pi_before }
+	set_variable = { name = bp_tr_log_after value = political_influence }
+	set_variable = { name = bp_tr_log_price value = { value = local_var:bp_tr_pi_before subtract = political_influence } }
+	debug_log = "BP|tr_grant|[GetDateString]|[THIS.Var('bp_tr_log_site').GetLocation.GetKey]|[THIS.Var('bp_tr_log_type').GetTownRightsType.GetNameWithNoTooltip]|fam=[THIS.Var('bp_tr_log_fam').GetValue]|hand=[THIS.Var('bp_tr_log_hand').GetValue]|score=[THIS.Var('bp_tr_log_score').GetValue]|gain=[THIS.Var('bp_tr_log_gain').GetValue]|loss=[THIS.Var('bp_tr_log_loss').GetValue]|before=[THIS.Var('bp_tr_log_before').GetValue]|after=[THIS.Var('bp_tr_log_after').GetValue]|price=[THIS.Var('bp_tr_log_price').GetValue]"
+	remove_variable = bp_tr_log_site
+	remove_variable = bp_tr_log_type
+	remove_variable = bp_tr_log_fam
+	remove_variable = bp_tr_log_hand
+	remove_variable = bp_tr_log_score
+	remove_variable = bp_tr_log_gain
+	remove_variable = bp_tr_log_loss
+	remove_variable = bp_tr_log_before
+	remove_variable = bp_tr_log_after
+	remove_variable = bp_tr_log_price
 }
 
 # Stop spending immediately, also when the master switch is disabled.
@@ -347,5 +854,93 @@ bp_tr_cancel_auto = {
 	if = { limit = { exists = var:bp_tr_commit_pending } remove_variable = bp_tr_commit_pending }
 	if = { limit = { exists = var:bp_tr_auto_scan } remove_variable = bp_tr_auto_scan }
 	clear_variable_list = bp_tr_commit_sites
+	bp_tr_hand_forget = yes
 	set_variable = { name = bp_tr_streak value = 0 }
+}
+
+# Scope: the player country. One family to automatic (A: its mark, O: its mark for off), to a recommendation, or off: never both marks. The list
+# shows the automatic and the recommended ones alike: it is made again only for a family that comes or goes.
+bp_tr_set_auto = {
+	bp_settings_init = yes
+	if = { limit = { exists = var:$O$ } remove_variable = $O$ bp_tr_list_redo = yes }
+	set_variable = { name = $A$ value = 1 }
+}
+bp_tr_set_advice = {
+	bp_settings_init = yes
+	if = { limit = { exists = var:$O$ } remove_variable = $O$ bp_tr_list_redo = yes }
+	bp_drop_setting = { V = $A$ }
+	bp_off_rights = yes
+}
+bp_tr_set_off = {
+	bp_settings_init = yes
+	bp_drop_setting = { V = $A$ }
+	set_variable = { name = $O$ value = 1 }
+	bp_off_rights = yes
+	bp_tr_list_redo = yes
+}
+
+# Scope: the player country, once a month with bp_debug (docs/monthly-record.md): the choices (0 off, 1 recommendation, 2 automatic), why no right
+# was given, and what the last look left out. why: 0 given, 1 nothing automatic, 2 resting after a grant, 3 below the line of the political
+# influence, 4 the price cannot be paid, 5 the country may not give rights, 6 no town for it (said by an automatic look, which leaves
+# bp_tr_streak), 7 waiting for the next look.
+bp_tr_month_log = {
+	set_variable = { name = bp_tr_log_ind value = 1 }
+	if = { limit = { exists = var:bp_api_tr_ind_off } set_variable = { name = bp_tr_log_ind value = 0 } }
+	else_if = { limit = { exists = var:bp_api_tr_enabled } set_variable = { name = bp_tr_log_ind value = 2 } }
+	set_variable = { name = bp_tr_log_mkt value = 1 }
+	if = { limit = { exists = var:bp_api_tr_mkt_off } set_variable = { name = bp_tr_log_mkt value = 0 } }
+	else_if = { limit = { exists = var:bp_api_tr_market_enabled } set_variable = { name = bp_tr_log_mkt value = 2 } }
+	set_variable = { name = bp_tr_log_rgo value = 1 }
+	if = { limit = { exists = var:bp_api_tr_rgo_off } set_variable = { name = bp_tr_log_rgo value = 0 } }
+	else_if = { limit = { exists = var:bp_api_tr_rgo_enabled } set_variable = { name = bp_tr_log_rgo value = 2 } }
+	set_variable = { name = bp_tr_log_food value = 1 }
+	if = { limit = { exists = var:bp_api_tr_food_off } set_variable = { name = bp_tr_log_food value = 0 } }
+	else_if = { limit = { exists = var:bp_api_tr_food_enabled } set_variable = { name = bp_tr_log_food value = 2 } }
+	set_variable = { name = bp_tr_log_edu value = 1 }
+	if = { limit = { exists = var:bp_api_tr_edu_off } set_variable = { name = bp_tr_log_edu value = 0 } }
+	else_if = { limit = { exists = var:bp_api_tr_edu_enabled } set_variable = { name = bp_tr_log_edu value = 2 } }
+	set_variable = { name = bp_tr_log_port value = 1 }
+	if = { limit = { exists = var:bp_api_tr_port_off } set_variable = { name = bp_tr_log_port value = 0 } }
+	set_variable = { name = bp_tr_log_turns value = 0 }
+	if = { limit = { exists = var:bp_api_tr_turns } set_variable = { name = bp_tr_log_turns value = 1 } }
+	set_variable = { name = bp_tr_log_pi value = political_influence }
+	set_variable = { name = bp_tr_log_rest value = 0 }
+	if = { limit = { bp_tr_resting = yes } set_variable = { name = bp_tr_log_rest value = 1 } }
+	set_variable = { name = bp_tr_log_pay value = 0 }
+	if = { limit = { can_pay_price = price:grant_town_rights } set_variable = { name = bp_tr_log_pay value = 1 } }
+	set_variable = { name = bp_tr_log_why value = 7 }
+	if = { limit = { exists = var:bp_tr_granted } set_variable = { name = bp_tr_log_why value = 0 } remove_variable = bp_tr_granted }
+	else_if = { limit = { NAND = { bp_api_is_active = yes bp_tr_any_auto = yes } } set_variable = { name = bp_tr_log_why value = 1 } }
+	else_if = { limit = { NOT = { modifier:can_grant_town_rights = yes } } set_variable = { name = bp_tr_log_why value = 5 } }
+	else_if = { limit = { bp_tr_resting = yes } set_variable = { name = bp_tr_log_why value = 2 } }
+	else_if = { limit = { political_influence < var:bp_tr_pi } set_variable = { name = bp_tr_log_why value = 3 } }
+	else_if = { limit = { var:bp_tr_log_pay = 0 } set_variable = { name = bp_tr_log_why value = 4 } }
+	else_if = { limit = { exists = var:bp_tr_scan_months exists = var:bp_tr_streak NOT = { exists = var:bp_tr_best_site } NOT = { exists = var:bp_tr_pending } } set_variable = { name = bp_tr_log_why value = 6 } }
+	debug_log = "BP|tr_month|[GetDateString]|ind=[THIS.Var('bp_tr_log_ind').GetValue]|mkt=[THIS.Var('bp_tr_log_mkt').GetValue]|rgo=[THIS.Var('bp_tr_log_rgo').GetValue]|food=[THIS.Var('bp_tr_log_food').GetValue]|edu=[THIS.Var('bp_tr_log_edu').GetValue]|port=[THIS.Var('bp_tr_log_port').GetValue]|turns=[THIS.Var('bp_tr_log_turns').GetValue]|pi=[THIS.Var('bp_tr_log_pi').GetValue]|line=[THIS.Var('bp_tr_pi').GetValue]|rest=[THIS.Var('bp_tr_log_rest').GetValue]|price_ok=[THIS.Var('bp_tr_log_pay').GetValue]|why=[THIS.Var('bp_tr_log_why').GetValue]"
+	if = {
+		limit = {
+			exists = var:bp_tr_scan_months exists = var:bp_tr_towns
+			exists = var:bp_tr_x_off exists = var:bp_tr_x_core exists = var:bp_tr_x_ctl
+			exists = var:bp_tr_x_ma exists = var:bp_tr_x_slot exists = var:bp_tr_x_foreign
+			exists = var:bp_tr_x_cap exists = var:bp_tr_x_read exists = var:bp_tr_x_none
+		}
+		# The towns are what is left (a town may be good for several families) and all the x_.
+		debug_log = "BP|tr_look|[GetDateString]|months=[THIS.Var('bp_tr_scan_months').GetValue]|towns=[THIS.Var('bp_tr_towns').GetValue]|x_off=[THIS.Var('bp_tr_x_off').GetValue]|x_core=[THIS.Var('bp_tr_x_core').GetValue]|x_ctl=[THIS.Var('bp_tr_x_ctl').GetValue]|x_ma=[THIS.Var('bp_tr_x_ma').GetValue]|x_slot=[THIS.Var('bp_tr_x_slot').GetValue]|x_cap=[THIS.Var('bp_tr_x_cap').GetValue]|x_foreign=[THIS.Var('bp_tr_x_foreign').GetValue]|x_read=[THIS.Var('bp_tr_x_read').GetValue]|x_none=[THIS.Var('bp_tr_x_none').GetValue]"
+		if = {
+			limit = { exists = var:bp_tr_best_site exists = var:bp_tr_best_type exists = var:bp_tr_streak }
+			debug_log = "BP|tr_best|[GetDateString]|[THIS.Var('bp_tr_best_site').GetLocation.GetKey]|[THIS.Var('bp_tr_best_type').GetTownRightsType.GetNameWithNoTooltip]|fam=[THIS.Var('bp_tr_best_family').GetValue]|score=[THIS.Var('bp_tr_best_score').GetValue]|streak=[THIS.Var('bp_tr_streak').GetValue]"
+		}
+		change_variable = { name = bp_tr_scan_months add = 1 }
+	}
+	remove_variable = bp_tr_log_ind
+	remove_variable = bp_tr_log_mkt
+	remove_variable = bp_tr_log_rgo
+	remove_variable = bp_tr_log_food
+	remove_variable = bp_tr_log_edu
+	remove_variable = bp_tr_log_port
+	remove_variable = bp_tr_log_turns
+	remove_variable = bp_tr_log_pi
+	remove_variable = bp_tr_log_rest
+	remove_variable = bp_tr_log_pay
+	remove_variable = bp_tr_log_why
 }

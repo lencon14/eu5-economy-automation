@@ -36,24 +36,11 @@ bp_exclude_location = {
 		hidden_effect = {
 			scope:actor = {
 				if = {
-					limit = {
-						has_variable_list = bp_api_locs_off
-						is_target_in_variable_list = { name = bp_api_locs_off target = scope:target }
-					}
-					remove_list_variable = { name = bp_api_locs_off target = scope:target }
+					limit = { has_variable_list = bp_api_locs_off is_target_in_variable_list = { name = bp_api_locs_off target = scope:target } }
+					bp_locs_off_take = yes
 				}
-				else = {
-					add_to_variable_list = { name = bp_api_locs_off target = scope:target }
-				}
-				if = {
-					limit = { exists = var:bp_api_navy_enabled scope:target = { is_port = yes } }
-					bp_nv_change_demand = yes
-				}
-				set_variable = { name = bp_ui_locs_off_n value = 0 }
-				if = {
-					limit = { has_variable_list = bp_api_locs_off }
-					every_in_list = { variable = bp_api_locs_off scope:actor = { change_variable = { name = bp_ui_locs_off_n add = 1 } } }
-				}
+				else = { bp_locs_off_put = yes }
+				bp_locs_off_done = yes
 			}
 		}
 	}

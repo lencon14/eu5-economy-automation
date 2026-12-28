@@ -41,4 +41,41 @@ widget = {
 			}
 		}
 	}
+	# The same for the network of roads (#388, bp_road_net_effects.txt), with a gate and a list of its own.
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_ui_rm_river_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		# The rows need a moment to be made before they are told to speak.
+		state = {
+			name = _show
+			duration = 0.3
+			on_finish = "[PdxGuiTriggerAllAnimations('bp_rm_river_read')]"
+			next = bp_rm_river_close
+		}
+		state = {
+			name = bp_rm_river_close
+			duration = 1.5
+			on_finish = "[GetScriptedGui('bp_ui_rm_river_done').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		}
+		widget = {
+			size = { 0 0 }
+			datamodel = "[GetPlayer.MakeScope.GetList('bp_rm_rows')]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					datacontext = "[Scope.GetLocation]"
+					datamodel = "[Location.GetRiverProximityLocations]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							state = {
+								name = bp_rm_river_read
+								on_finish = "[GetScriptedGui('bp_ui_rm_river_pair').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_rm_ra', Scope.GetLocation.MakeScope).AddScope('bp_rm_rb', Location.MakeScope).End)]"
+							}
+						}
+					}
+				}
+			}
+		}
+	}
 }

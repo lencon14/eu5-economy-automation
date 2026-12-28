@@ -54,6 +54,8 @@ bp_control_economy_prepare = {
 			limit = { owner ?= scope:bp_country building_levels_under_construction > 0 building_type = { bp_dedicated_control_type = { C = scope:bp_country } } }
 			building_type = { save_scope_as = bp_t }
 			set_local_variable = { name = bp_ctl_pending_levels value = building_levels_under_construction }
+			save_scope_as = bp_ctl_unfinished
+			set_local_variable = { name = bp_ctl_project value = 1 }
 			location = { bp_control_parameters = yes }
 			if = {
 				limit = { local_var:bp_ctl_param_ok = 1 OR = { local_var:bp_ctl_input_cost > 0 local_var:bp_ctl_free = 1 } }
@@ -65,6 +67,7 @@ bp_control_economy_prepare = {
 				}
 			}
 			else = { root = { set_variable = { name = bp_ctl_pending_unknown value = 1 } } }
+			set_local_variable = { name = bp_ctl_project value = 0 }
 		}
 	}
 	if = {
@@ -126,6 +129,7 @@ bp_council_stage = {
 						limit = {
 							NOT = { location_rank = location_rank:rural_settlement }
 							num_civil_constructions = 0
+							NOT = { bp_rank_comes = yes }
 							max_control < 1 location_potential_tax_base > 0
 							NOT = { any_buildings_in_location = { building_type = { bp_public_type_council = yes } } }
 							NOT = { bp_control_unstaffed = yes }

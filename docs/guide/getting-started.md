@@ -10,7 +10,7 @@ glanceKey: "getting_started"
 
 # Economy Automation: Buildings, Production Methods, Markets, Control
 
-EU5's economy is too big to run by hand, and too important to hand over blindly. Economy Automation lets you choose what to delegate: production methods, profitable expansions, roads, markets, control, trade, the budget — each one on or off, with your own limits on money and payback. Everything else stays yours, and switching the mod off gives back what it took.
+Choose what to entrust to Economy Automation in EU5. Set spending limits, exclude locations or building types, and leave other decisions to yourself. Profit expansions follow the main switch.
 
 For <strong>Europa Universalis V 1.4</strong>. No other mod is required.
 
@@ -33,13 +33,13 @@ For <strong>Europa Universalis V 1.4</strong>. No other mod is required.
 - <strong>Markets (off by default):</strong> creates new markets where the estimated benefits justify the cost, at most one a year (not where a rebellion is well under way). A separate switch moves the center of a market to the town in it that serves your country best. Both can also just recommend.
 - Keeps a reserve, and starts nothing new while the debt is heavy (above 12 months of the monthly surplus, or with a deficit).
 - <strong>Money by purpose:</strong> part of each month's budget is saved for roads, markets, towns and control, so larger projects get built too, not only cheap expansions.
-- <strong>Public buildings:</strong> part of each month's budget (5% each by default) is saved in education, food, health and faith accounts, which pay for buildings that make no profit, such as libraries and granaries, where they are lacking.
+- <strong>Public buildings:</strong> part of each month's budget (5% each by default) is saved in education, food, health and faith accounts, which pay for buildings that make no profit, such as libraries and granaries, where they are lacking. You can plan buildings for regular army replacements and future patrol crews within your limits.
 - <strong>War:</strong> keeps more gold while at war and does not build near the front.
-- <strong>Roads:</strong> builds the road whose added proximity brings the most tax base for its length.
+- <strong>Roads:</strong> Standard / Best Routes / Whole Mesh.
 - <strong>More hands:</strong> export tariffs by purpose, trade orders for construction goods, the trade of your markets (including markets centred in other countries), closing and reopening buildings and subsidizing them, maintenance, tax rates, minting and court cost, borrowing and repaying, and demolishing levels that no longer fit. Each one, when on, takes over the matching part of the game's automation.
 - <strong>War Preparation:</strong> when on, buildings that make goods your units use and the market lacks rank higher even before a war, and with the mod running maintenance, military maintenance is held at the share you set for war. On the day a war starts, that share applies at once.
 - <strong>Cabinet (off by default):</strong> fills the seats you leave to it with up to 20 of the game's 81 cabinet actions, in your order, choosing the member best suited to each. It can fill empty seats. For each seat you decide who chooses.
-- <strong>Maritime Presence (off by default):</strong> shows which seas need more ships for control and trade. Only for the fleets you delegate, and only with the matching switch on, it sends them on patrol, appoints admirals, upgrades ships and builds new ones within your gold and sailor limits. <strong>To set up patrols and ship orders, it opens the game's “Objectives” or recruitment panel by itself for a few seconds.</strong> If that is a problem for you, leave those switches off.
+- <strong>Maritime Presence (off by default)</strong> Choose Fleet patrols to send delegated fleets to sea, or Direct presence to use fully repaired ships waiting in home ports each month. You can delegate admirals, upgrades and shipbuilding separately. <strong>Fleet patrols and shipbuilding can briefly open the Objectives or recruitment panels automatically.</strong>
 
 <ZoomShot src="/screenshots/overview_english.jpg" alt="Overview page of the settings window" caption="Overview page of the settings window" />
 
@@ -50,14 +50,14 @@ The settings window has nine pages (and “Court” with the separate mod Court 
 - <strong>Overview:</strong> template, who does each job now, the results of this month and the last 12 months, and custom slots (record your settings, load them back or export them to another save).
 - <strong>Buildings:</strong> new buildings, upgrades, control, canals and wharfs, monasteries, public buildings, production methods, closing, subsidies and demolition. Conditions to build (payback months, starts per market and month, months allowed for promotion, how often construction is reviewed) and the order of candidates. Settings by type and by building, and the latest candidates with their results.
 - <strong>R.G.O.:</strong> what to expand, enhancement buildings, settings by raw good.
-- <strong>Urbanization:</strong> raising to towns and cities and its conditions, roads, granting and recommending Urban Rights.
-- <strong>Balance:</strong> gold to keep, the share for construction, the shares for the base, education, food, health and faith, building in a deficit or in debt. Tax rates, minting, court cost, maintenance, borrowing and repaying, preparing for war.
+- <strong>Urbanization:</strong> raising to towns and cities and its conditions, roads, granting and recommending Urban Rights. Only industry grants rights automatically by default.
+- <strong>Balance:</strong> gold to keep, the share for construction, the shares for roads, markets, urbanization, control, education, food, health and faith, building in a deficit or in debt. Tax rates, minting, court cost, maintenance, borrowing and repaying, preparing for war.
 - <strong>Trade:</strong> new markets and relocation, the trade of your markets, trade orders, export tariffs. Settings by good and by market.
 - <strong>Cabinet:</strong> who decides for each seat, and the order of the tasks.
-- <strong>Maritime Presence:</strong> which fleets to delegate, which seas come first, the target, ship classes, and limits on sailors and maintenance.
+- <strong>Maritime Presence:</strong> which fleets to delegate, only seas that pay or every sea in reach, which seas come first, the target, ship classes, and limits on sailors and maintenance.
 - <strong>Places:</strong> the location to grow first, more locations to grow (those you pick on the map and those meeting conditions you set, with a map mode), and locations the mod keeps out of.
 
-Also off by default: R.G.O. enhancement buildings, bridges, public buildings by type, market Urban Rights, the material and stock balance.
+Also off by default: R.G.O. enhancement buildings, bridges, public buildings by type, army manpower investment, the material and stock balance.
 
 ## When it does little
 

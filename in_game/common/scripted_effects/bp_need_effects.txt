@@ -301,8 +301,8 @@ bp_need_mark_took = {
 }
 
 # #56 economic phase (grand-design §3, frames-plan 2). Root: the player country, after bp_compute_reserve.
-# bp_phase: 1 crisis (deficit, bankruptcy, a heavy debt that stops new starts, or at war with gold below the
-# reserve), 2 start-up (surplus below bp_phase_thin of the income), 3 stable, 4 abundant (surplus at
+# bp_phase: 1 crisis (deficit, the treasury keeps falling (#391), bankruptcy, a heavy debt that stops new starts, or at war with gold
+# below the reserve), 2 start-up (surplus below bp_phase_thin of the income), 3 stable, 4 abundant (surplus at
 # least bp_phase_rich_share of the income and gold above bp_phase_rich_months of income). bp_phase_long is
 # the share of the long-term frames' budget the phase keeps: 0 in a crisis, bp_phase_long_startup in start-up,
 # 1 when stable or abundant. The borders are first guesses, to be set from the state log (BP|phase).
@@ -312,6 +312,8 @@ bp_compute_phase = {
 		limit = {
 			OR = {
 				monthly_balance < 0
+				# One surplus month does not open the accounts.
+				exists = var:bp_short_loss
 				is_during_bankruptcy = yes
 				exists = var:bp_in_debt
 				# At war only when nothing is left above the reserve: the war reserve (#59, six months of military

@@ -1,0 +1,72 @@
+﻿# The network of roads (#388): the hidden window that reads the rivers (bp_market_river.gui, second part) and the settings of the page "Roads".
+
+bp_ui_rm_river_gate = {
+	is_shown = { exists = var:bp_rm_ask }
+}
+bp_ui_rm_river_pair = {
+	saved_scopes = { bp_rm_ra bp_rm_rb }
+	effect = { bp_rm_river_pair = yes }
+}
+bp_ui_rm_river_done = {
+	effect = { bp_rm_rivers_done = yes }
+}
+
+# The way roads are laid: 1 the standard, 2 the best routes, 3 the whole mesh.
+bp_ui_road_mode_1 = { is_shown = { NAND = { exists = var:bp_api_road_mode var:bp_api_road_mode >= 2 } } }
+bp_ui_road_mode_2 = { is_shown = { exists = var:bp_api_road_mode var:bp_api_road_mode = 2 } }
+bp_ui_road_mode_3 = { is_shown = { exists = var:bp_api_road_mode var:bp_api_road_mode >= 3 } }
+bp_ui_road_set_1 = {
+	effect = {
+		bp_settings_init = yes
+		set_variable = { name = bp_api_road_mode value = 1 }
+		bp_off_road_net = yes
+	}
+}
+bp_ui_road_set_2 = {
+	effect = {
+		bp_settings_init = yes
+		set_variable = { name = bp_api_road_mode value = 2 }
+		bp_off_road_net = yes
+	}
+}
+bp_ui_road_set_3 = {
+	effect = {
+		bp_settings_init = yes
+		set_variable = { name = bp_api_road_mode value = 3 }
+	}
+}
+bp_ui_road_upgrade_on = { is_shown = { bp_rm_upgrades = yes } }
+bp_ui_road_upgrade_toggle = {
+	effect = {
+		if = { limit = { bp_rm_upgrades = yes } set_variable = { name = bp_api_road_upgrade value = 0 } }
+		else = { set_variable = { name = bp_api_road_upgrade value = 1 } }
+	}
+}
+# One at a time, from 10 on five at a time.
+bp_ui_road_max_dec = {
+	is_valid = { var:bp_api_road_max > 1 }
+	effect = {
+		if = { limit = { var:bp_api_road_max >= 15 } change_variable = { name = bp_api_road_max subtract = 5 } }
+		else = { change_variable = { name = bp_api_road_max subtract = 1 } }
+	}
+}
+bp_ui_road_max_inc = {
+	is_valid = { var:bp_api_road_max < 50 }
+	effect = {
+		if = { limit = { var:bp_api_road_max >= 10 } change_variable = { name = bp_api_road_max add = 5 } }
+		else = { change_variable = { name = bp_api_road_max add = 1 } }
+		if = { limit = { var:bp_api_road_max > 50 } set_variable = { name = bp_api_road_max value = 50 } }
+	}
+}
+
+# How far it is. The plan is shown while it works: with the MOD on.
+bp_ui_rm_progress = { is_shown = { bp_rm_on = yes exists = var:bp_api_enabled exists = var:bp_rm_why } }
+bp_ui_rm_has_plan = { is_shown = { bp_rm_on = yes exists = var:bp_rm_total } }
+bp_ui_rm_gaps_shown = { is_shown = { bp_rm_on = yes var:bp_api_road_mode >= 3 exists = var:bp_rm_gap_n } }
+bp_ui_rm_next_shown = { is_shown = { bp_rm_on = yes exists = var:bp_rm_nx exists = var:bp_rm_nx_from exists = var:bp_rm_nx_c } }
+bp_ui_rm_why_1 = { is_shown = { bp_rm_on = yes exists = var:bp_rm_why var:bp_rm_why = 1 } }
+bp_ui_rm_why_2 = { is_shown = { bp_rm_on = yes exists = var:bp_rm_why var:bp_rm_why = 2 } }
+bp_ui_rm_why_3 = { is_shown = { bp_rm_on = yes exists = var:bp_rm_why var:bp_rm_why = 3 } }
+bp_ui_rm_why_4 = { is_shown = { bp_rm_on = yes exists = var:bp_rm_why var:bp_rm_why = 4 } }
+bp_ui_rm_why_5 = { is_shown = { bp_rm_on = yes exists = var:bp_rm_why var:bp_rm_why = 5 } }
+bp_ui_rm_why_6 = { is_shown = { bp_rm_on = yes exists = var:bp_rm_why var:bp_rm_why = 6 } }

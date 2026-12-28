@@ -1,4 +1,13 @@
 ﻿# Build Planner: public script values (docs/api.md). Never renamed or removed.
 
 # Version of the public names in docs/api.md. Raised when public names are added or deprecated.
-bp_api_version = 5
+bp_api_version = 6
+
+# The four shares of the month's budget for roads, markets, urbanization and control together. Root: the player country.
+bp_api_base_sum = {
+	value = 0
+	if = { limit = { exists = var:bp_api_road_share } add = var:bp_api_road_share }
+	if = { limit = { exists = var:bp_api_market_share } add = var:bp_api_market_share }
+	if = { limit = { exists = var:bp_api_urban_share } add = var:bp_api_urban_share }
+	if = { limit = { exists = var:bp_api_control_share } add = var:bp_api_control_share }
+}

@@ -10,19 +10,31 @@ bp_tr_read_gate_a = {
 bp_tr_read_gate_b = {
 	is_shown = { exists = var:bp_tr_pending exists = var:bp_tr_phase_b }
 }
-bp_tr_commit_gate = { is_shown = { exists = var:bp_tr_commit_pending exists = var:bp_api_tr_enabled } }
+bp_tr_commit_gate = { is_shown = { OR = { exists = var:bp_tr_hand_site AND = { exists = var:bp_tr_commit_pending bp_tr_any_auto = yes } } } }
 bp_tr_record_site = {
-	saved_scopes = { bp_country bp_slot bp_spare bp_can bp_trade_total bp_trade_free }
+	saved_scopes = { bp_country bp_slot bp_spare bp_slot3 bp_slot4 bp_can bp_trade_total bp_trade_free }
 	effect = {
 		if = {
 			limit = {
 				scope:bp_country = { exists = var:bp_tr_pending is_target_in_variable_list = { name = bp_tr_sites target = prev } }
 				owner ?= scope:bp_country
-				scope:bp_slot = yes
-				scope:bp_can = yes
-				OR = { is_capital = no scope:bp_spare = yes }
+				# The list of the window shows full towns too.
+				OR = {
+					scope:bp_country = { exists = var:bp_tr_list_scan }
+					AND = {
+						scope:bp_slot = yes
+						scope:bp_can = yes
+						OR = { is_capital = no scope:bp_spare = yes }
+					}
+				}
 			}
 			set_variable = { name = bp_tr_site_ok value = 1 }
+			# The free slots, three at most; the capital keeps one.
+			set_variable = { name = bp_tr_site_room value = 0 }
+			if = { limit = { scope:bp_slot = yes is_capital = no } change_variable = { name = bp_tr_site_room add = 1 } }
+			if = { limit = { scope:bp_spare = yes } change_variable = { name = bp_tr_site_room add = 1 } }
+			if = { limit = { scope:bp_slot3 = yes } change_variable = { name = bp_tr_site_room add = 1 } }
+			if = { limit = { scope:bp_slot4 = yes is_capital = yes } change_variable = { name = bp_tr_site_room add = 1 } }
 			set_variable = { name = bp_tr_trade_total value = scope:bp_trade_total }
 			set_variable = { name = bp_tr_trade_free value = scope:bp_trade_free }
 		}
@@ -120,74 +132,12 @@ bp_tr_check = {
 	}
 }
 
-# Root: proposed location. A stale or disabled request never spends PI.
+# Root: proposed location (bp_tr_grant_now, bp_town_effects.txt).
 bp_tr_commit = {
 	saved_scopes = { bp_country bp_slot bp_spare bp_can }
 	effect = {
 		save_scope_as = target
-		if = {
-			limit = {
-				scope:bp_country = {
-					exists = var:bp_tr_commit_pending
-					exists = var:bp_tr_best_site
-					exists = var:bp_tr_best_type
-					exists = var:bp_tr_best_family
-					var:bp_tr_best_site = { this = scope:target }
-					bp_tr_can_spend = yes
-				}
-				NOT = { bp_loc_off = yes }
-				owner ?= scope:bp_country
-				is_core_of = scope:bp_country
-				local_control >= 0.5
-				market_access >= 0.5
-				has_max_town_rights = no
-				scope:bp_slot = yes
-				scope:bp_can = yes
-				OR = { is_capital = no scope:bp_spare = yes }
-			}
-			scope:bp_country = {
-				var:bp_tr_best_type = { save_scope_as = bp_tr_type }
-				set_local_variable = { name = bp_tr_market_value value = 0 }
-				scope:target = { bp_tr_count_industry_rights = yes }
-				if = { limit = { var:bp_tr_best_family = 1 } scope:target = { bp_tr_market_need = yes } }
-				if = {
-					limit = {
-						OR = {
-							AND = { var:bp_tr_best_family = 0 bp_tr_industry_legal = yes local_var:bp_tr_existing < 2 }
-							AND = { var:bp_tr_best_family = 1 exists = var:bp_api_tr_market_enabled bp_tr_family_legal = yes local_var:bp_tr_market_value >= 0.5 }
-						}
-					}
-					set_local_variable = { name = bp_tr_pi_before value = political_influence }
-					if = { limit = { var:bp_tr_best_family = 1 } scope:target = { bp_tr_market_grant = yes } }
-					else = { scope:target = { bp_tr_industry_grant = yes } }
-					if = {
-						limit = { scope:target = { has_town_rights = scope:bp_tr_type } }
-						# Native grant was free in §135/136. Only pay a still
-						# affordable price when the effect left PI unchanged.
-						if = {
-							limit = { political_influence = local_var:bp_tr_pi_before can_pay_price = price:grant_town_rights }
-							pay_price = price:grant_town_rights
-						}
-						set_variable = { name = bp_tr_cooldown value = 1 days = 365 }
-						set_variable = { name = bp_tr_last_family value = var:bp_tr_best_family }
-						set_variable = { name = bp_tr_streak value = 0 }
-						if = {
-							limit = { exists = var:bp_debug_town }
-							set_variable = { name = bp_tr_log_pi_before value = local_var:bp_tr_pi_before }
-							set_variable = { name = bp_tr_log_pi_after value = political_influence }
-							debug_log = "BP|tr_grant|[GetDateString]|[THIS.Var('bp_tr_best_site').GetLocation.GetKey]|[THIS.Var('bp_tr_best_type').GetTownRightsType.GetNameWithNoTooltip]|before=[THIS.Var('bp_tr_log_pi_before').GetValue]|after=[THIS.Var('bp_tr_log_pi_after').GetValue]"
-							remove_variable = bp_tr_log_pi_before
-							remove_variable = bp_tr_log_pi_after
-						}
-					}
-				}
-			}
-		}
-		if = {
-			limit = { bp_loc_off = yes }
-			scope:bp_country = { bp_tr_cancel_auto = yes }
-		}
-		scope:bp_country = { if = { limit = { exists = var:bp_tr_commit_pending } remove_variable = bp_tr_commit_pending } clear_variable_list = bp_tr_commit_sites }
+		bp_tr_grant_now = yes
 	}
 }
 
@@ -207,7 +157,7 @@ bp_tr_record_upgrade = {
 			}
 			add_to_variable_map = { name = bp_tr_upgrade_can key = scope:bp_old value = 1 }
 			if = {
-				limit = { scope:bp_country = { exists = var:bp_debug_town } }
+				limit = { scope:bp_country = { bp_debug_detail = yes } }
 				set_variable = { name = bp_tr_upgrade_log_old value = scope:bp_old }
 				debug_log = "BP|tr_upgrade_can|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_tr_upgrade_log_old').GetTownRightsType.GetNameWithNoTooltip]"
 				remove_variable = bp_tr_upgrade_log_old

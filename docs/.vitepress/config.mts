@@ -261,7 +261,7 @@ export default defineConfig({
     "label": "English",
     "lang": "en-US",
     "title": "Economy Automation",
-    "description": "EU5's economy is too big to run by hand, and too important to hand over blindly. Economy Automation lets you choose what to delegate: production methods, profitable expansions, roads, markets, control, trade, the budget — each one on or off, with your own limits on money and payback. Everything else stays yours, and switching the mod off gives back what it took.",
+    "description": "Choose what to entrust to Economy Automation in EU5. Set spending limits, exclude locations or building types, and leave other decisions to yourself. Profit expansions follow the main switch.",
     "themeConfig": {
       "nav": [
         {
@@ -345,7 +345,7 @@ export default defineConfig({
               "link": "/reference/troubleshooting"
             },
             {
-              "text": "Compatibility & API (v5)",
+              "text": "Compatibility & API (v6)",
               "link": "/reference/api-and-compatibility"
             }
           ]
@@ -368,7 +368,7 @@ export default defineConfig({
     "label": "Brazilian Portuguese (Português)",
     "lang": "pt-BR",
     "title": "Automatização da Economia",
-    "description": "A economia de EU5 é grande demais para administrar à mão e importante demais para entregar às cegas. Com a “Automatização da Economia”, você escolhe o que delegar: métodos de produção, ampliações lucrativas, estradas, mercados, controle, comércio, o orçamento — cada um ligado ou desligado à parte, com seus próprios limites de dinheiro e de retorno. Todo o resto continua seu, e desligar o mod devolve o que ele assumiu.",
+    "description": "Escolha o que delegar em EU5. Defina orçamento e prazo de retorno, exclua locais ou tipos de edificações. As expansões seguem o interruptor geral.",
     "themeConfig": {
       "nav": [
         {
@@ -452,7 +452,7 @@ export default defineConfig({
               "link": "/pt-BR/reference/troubleshooting"
             },
             {
-              "text": "Compatibilidade e API (v5)",
+              "text": "Compatibilidade e API (v6)",
               "link": "/pt-BR/reference/api-and-compatibility"
             }
           ]
@@ -475,7 +475,7 @@ export default defineConfig({
     "label": "French (Français)",
     "lang": "fr-FR",
     "title": "Automatisation de l'économie",
-    "description": "L'économie d'EU5 est trop vaste pour la gérer à la main, trop importante pour la confier à l'aveugle. « Automatisation de l'économie » vous laisse choisir quoi déléguer : techniques de production, agrandissements rentables, routes, marchés, contrôle, commerce, budget — chacun activable à part, avec vos limites de dépense et d'amortissement. Le reste est à vous ; désactivé, le mod rend ce qu'il a pris.",
+    "description": "Dans EU5, choisissez ce que vous confiez au mod. Fixez le budget et le délai de rentabilité, excluez des lieux ou des bâtiments. Les agrandissements suivent le réglage général.",
     "themeConfig": {
       "nav": [
         {
@@ -559,7 +559,7 @@ export default defineConfig({
               "link": "/fr/reference/troubleshooting"
             },
             {
-              "text": "Compatibilité et API (v5)",
+              "text": "Compatibilité et API (v6)",
               "link": "/fr/reference/api-and-compatibility"
             }
           ]
@@ -582,7 +582,7 @@ export default defineConfig({
     "label": "German (Deutsch)",
     "lang": "de-DE",
     "title": "Wirtschafts-Automatisierung",
-    "description": "Die Wirtschaft von EU5 ist zu groß für Handarbeit und zu wichtig, um sie blind abzugeben. Mit „Wirtschafts-Automatisierung“ wählen Sie, was Sie abgeben: Produktionsmethoden, profitable Ausbauten, Straßen, Märkte, Kontrolle, Handel, das Budget – jedes einzeln an oder aus, mit eigenen Grenzen für Geld und Amortisation. Der Rest bleibt bei Ihnen; abgeschaltet gibt der Mod zurück, was er übernahm.",
+    "description": "Ihr entscheidet, was Economy Automation in EU5 übernimmt. Legt Ausgaben und Amortisation fest oder nehmt Orte und Gebäudetypen aus. Erweiterungen folgen dem Hauptschalter.",
     "themeConfig": {
       "nav": [
         {
@@ -666,7 +666,7 @@ export default defineConfig({
               "link": "/de/reference/troubleshooting"
             },
             {
-              "text": "Kompatibilität & API (v5)",
+              "text": "Kompatibilität & API (v6)",
               "link": "/de/reference/api-and-compatibility"
             }
           ]
@@ -689,7 +689,7 @@ export default defineConfig({
     "label": "Japanese (日本語)",
     "lang": "ja-JP",
     "title": "経済の自動化",
-    "description": "EU5 の経済は、手で回すには大きすぎ、何も考えずに任せるには大事すぎます。この MOD では、何を任せるかを選べます。生産方法、黒字の建造物の増築、街道、市場、支配度、交易、予算。どれも一つずつオン・オフでき、お金と回収の限度も自分で決めます。残りはあなたのもの。MOD を切れば、取ったものは元に戻ります。",
+    "description": "EU5 で建設や交易などを選んで任せられます。予算、回収の条件、除外先も決められます。増築は全体スイッチに連動し、種類や場所で絞れます。",
     "themeConfig": {
       "nav": [
         {
@@ -773,7 +773,7 @@ export default defineConfig({
               "link": "/ja/reference/troubleshooting"
             },
             {
-              "text": "互換性と外部 API (v5)",
+              "text": "互換性と API (v6)",
               "link": "/ja/reference/api-and-compatibility"
             }
           ]
@@ -796,7 +796,7 @@ export default defineConfig({
     "label": "Korean (한국어)",
     "lang": "ko-KR",
     "title": "경제 자동화",
-    "description": "EU5의 경제는 일일이 손으로 다루기엔 너무 크고, 아무렇게나 맡기기엔 너무 중요합니다. “경제 자동화”에서는 무엇을 맡길지 직접 고릅니다. 생산 방식, 수익이 나는 확장, 도로, 시장, 지배, 교역, 예산. 하나하나 켜고 끌 수 있고, 돈과 회수 기간의 한도도 직접 정합니다. 나머지는 모두 당신의 몫이며, 모드를 끄면 가져간 것을 돌려줍니다.",
+    "description": "EU5에서 맡길 일을 고릅니다. 예산과 회수 기간을 정하고 지점이나 건물 종류를 제외할 수 있습니다. 증축은 전체 설정을 따릅니다.",
     "themeConfig": {
       "nav": [
         {
@@ -880,7 +880,7 @@ export default defineConfig({
               "link": "/ko/reference/troubleshooting"
             },
             {
-              "text": "호환성 및 API (v5)",
+              "text": "호환성 및 API (v6)",
               "link": "/ko/reference/api-and-compatibility"
             }
           ]
@@ -903,7 +903,7 @@ export default defineConfig({
     "label": "Polish (Polski)",
     "lang": "pl-PL",
     "title": "Automatyzacja gospodarki",
-    "description": "Gospodarka EU5 jest zbyt wielka, by prowadzić ją ręcznie, i zbyt ważna, by oddać ją w ciemno. Mod „Automatyzacja gospodarki” pozwala wybrać, co mu powierzysz: metody produkcji, dochodowe rozbudowy, drogi, rynki, kontrolę, handel, budżet — każde z osobna włączasz lub wyłączasz, z własnymi limitami pieniędzy i okresu zwrotu. Wszystko inne zostaje w twoich rękach, a wyłączony mod oddaje to, co przejął.",
+    "description": "W EU5 wybierasz, co powierzyć modowi. Ustal budżet i czas zwrotu lub wyklucz lokacje i rodzaje budowli. Rozbudowa zależy od głównego przełącznika.",
     "themeConfig": {
       "nav": [
         {
@@ -987,7 +987,7 @@ export default defineConfig({
               "link": "/pl/reference/troubleshooting"
             },
             {
-              "text": "Zgodność i API (v5)",
+              "text": "Zgodność i API (v6)",
               "link": "/pl/reference/api-and-compatibility"
             }
           ]
@@ -1010,7 +1010,7 @@ export default defineConfig({
     "label": "Russian (Русский)",
     "lang": "ru-RU",
     "title": "Автоматизация экономики",
-    "description": "Экономику EU5 не потянуть вручную и нельзя отдать вслепую. Выбирайте, что поручить моду: методы производства, прибыльные расширения, дороги, рынки, контроль, торговлю, бюджет; каждое отдельно, с вашими лимитами денег и окупаемости. Остальное ваше; выключенный мод вернёт взятое.",
+    "description": "Выберите, что поручить моду в EU5. Задайте бюджет, срок окупаемости и исключения. Расширения зависят от общего переключателя.",
     "themeConfig": {
       "nav": [
         {
@@ -1094,7 +1094,7 @@ export default defineConfig({
               "link": "/ru/reference/troubleshooting"
             },
             {
-              "text": "Совместимость и API (v5)",
+              "text": "Совместимость и API (v6)",
               "link": "/ru/reference/api-and-compatibility"
             }
           ]
@@ -1117,7 +1117,7 @@ export default defineConfig({
     "label": "Simplified Chinese (简体中文)",
     "lang": "zh-CN",
     "title": "经济自动操作",
-    "description": "EU5的经济太庞大，无法全靠手动打理；又太重要，不能盲目交出去。“经济自动操作”让你自己选择交给它什么：生产方式、盈利的扩建、道路、市场、控制力、贸易、预算——每一项都能单独开关，资金与回本的限度也由你决定。其余的一切仍归你掌控；关闭本模组，它接手的东西都会交还给你。",
+    "description": "在EU5中选择委托事项，设定预算和回本期限，排除指定地点和建筑类型。扩建随总开关启停。",
     "themeConfig": {
       "nav": [
         {
@@ -1201,7 +1201,7 @@ export default defineConfig({
               "link": "/zh-CN/reference/troubleshooting"
             },
             {
-              "text": "兼容性与 API（v5）",
+              "text": "兼容性与 API（v6）",
               "link": "/zh-CN/reference/api-and-compatibility"
             }
           ]
@@ -1224,7 +1224,7 @@ export default defineConfig({
     "label": "Spanish (Español)",
     "lang": "es-ES",
     "title": "Automatización de la economía",
-    "description": "La economía de EU5 es demasiado grande para llevarla a mano y demasiado importante para cederla a ciegas. Con «Automatización de la economía» eliges qué delegar: métodos de producción, ampliaciones rentables, carreteras, mercados, control, comercio, el presupuesto; cada parte se activa o desactiva aparte, con tus propios límites de dinero y amortización. Lo demás sigue siendo tuyo, y el mod desactivado devuelve lo que tomó.",
+    "description": "Elige qué delegar en EU5. Fija el presupuesto y el plazo de recuperación o excluye lugares y edificios. Las ampliaciones siguen el interruptor general.",
     "themeConfig": {
       "nav": [
         {
@@ -1308,7 +1308,7 @@ export default defineConfig({
               "link": "/es/reference/troubleshooting"
             },
             {
-              "text": "Compatibilidad y API (v5)",
+              "text": "Compatibilidad y API (v6)",
               "link": "/es/reference/api-and-compatibility"
             }
           ]
@@ -1331,7 +1331,7 @@ export default defineConfig({
     "label": "Turkish (Türkçe)",
     "lang": "tr-TR",
     "title": "Ekonomi Otomatikleştirme",
-    "description": "EU5'in ekonomisi elle yönetilemeyecek kadar büyük, körü körüne devredilemeyecek kadar önemli. “Ekonomi Otomatikleştirme” ile neyi devredeceğinizi siz seçersiniz: üretim yöntemleri, kârlı genişletmeler, yollar, pazarlar, kontrol, ticaret, bütçe. Her biri ayrı ayrı açılıp kapanır; para ve geri dönüş sınırlarını siz belirlersiniz. Geri kalan her şey sizde kalır ve modu kapattığınızda aldıklarını geri verir.",
+    "description": "EU5’te neyi devredeceğini seç. Bütçeyi ve geri ödeme süresini ayarla, illeri veya yapı türlerini hariç tut. Genişletme ana ayarı izler.",
     "themeConfig": {
       "nav": [
         {
@@ -1415,7 +1415,7 @@ export default defineConfig({
               "link": "/tr/reference/troubleshooting"
             },
             {
-              "text": "Uyumluluk ve API (v5)",
+              "text": "Uyumluluk ve API (v6)",
               "link": "/tr/reference/api-and-compatibility"
             }
           ]

@@ -81,7 +81,7 @@ widget = {
 						size = { 0 0 }
 						# One click for one quote, also when this is hidden and shown again before the click has gone through.
 						visible = "[And(And3(And(PdxGuiWidget.AccessParent.IsUberButtonEnabled, Not(GetVariableSystem.Exists('bp_nvo_once'))), LocationToRecruitItem.CanRecruit, Not(Or(Or(Or(Or(IsShowingDialog, IsGamePausedByGame), IsPauseMenuShown), Or(HasAnyUnitsSelected, GetVariableSystem.Exists('bp_ui_win'))), Or(IsLateralViewOpened('recruit_in_location'), IsLateralViewOpened('army_builder'))))), GetScriptedGui('bp_nvo_commit').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_type', LocationToRecruitItem.GetUnitType.MakeScope).AddScope('bp_port', LocationToRecruitItem.GetLocation.MakeScope).AddScope('bp_quote', MakeScopeValue(LocationToRecruitItem.GetGoldCostValue)).End))]"
-						state = { name = _show duration = 0.02 on_start = "[GetScriptedGui('bp_nvo_pressed').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" on_start = "[LocationToRecruitItem.Recruit]" on_start = "[GetVariableSystem.Set('bp_nvo_once', 'yes')]" }
+						state = { name = _show duration = 0.02 on_start = "[GetScriptedGui('bp_nvo_pressed').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_type', LocationToRecruitItem.GetUnitType.MakeScope).AddScope('bp_port', LocationToRecruitItem.GetLocation.MakeScope).AddScope('bp_quote', MakeScopeValue(LocationToRecruitItem.GetGoldCostValue)).End)]" on_start = "[LocationToRecruitItem.Recruit]" on_start = "[GetVariableSystem.Set('bp_nvo_once', 'yes')]" }
 					}
 				}
 			}

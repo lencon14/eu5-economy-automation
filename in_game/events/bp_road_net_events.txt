@@ -1,0 +1,22 @@
+﻿namespace = bp_road_net
+
+# One day of the count of the road network (#388, bp_road_net_effects.txt), and the next day again until it is through. Not on the
+# first two days of a month: the monthly round runs then.
+bp_road_net.1 = {
+	type = country_event
+	outcome = neutral
+	title = empty_text
+	desc = empty_text
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = var:bp_rmw_ph }
+			if = {
+				limit = { bp_rm_kept = yes }
+				if = { limit = { current_day > 2 } bp_rm_day = yes }
+				if = { limit = { exists = var:bp_rmw_ph } trigger_event_silently = { id = bp_road_net.1 days = 1 } }
+			}
+			else = { bp_off_road_net = yes }
+		}
+	}
+}

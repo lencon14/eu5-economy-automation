@@ -2,13 +2,30 @@
 # bp_settings_scripted_guis.txt.
 
 # Ranks and roads stop with "Marked only"; town rights cost political influence, not building money, and go on.
-bp_ui_urban_st_ranks_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_urban_enabled } }
+bp_ui_urban_st_ranks_mod = { is_shown = { bp_ui_builds_all = yes OR = { exists = var:bp_api_urban_enabled bp_focus_can_rise = yes } } }
+# #394: the places that found no room in the list of the reasons (bp_urban_reasons).
+bp_ui_urban_why_more = { is_shown = { exists = var:bp_urb_shown_more } }
 bp_ui_urban_st_roads_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_road_enabled } }
-bp_ui_urban_st_rights_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_tr_enabled } }
-bp_ui_urban_st_market_mod = {
+bp_ui_urban_st_rights_mod = { is_shown = { exists = var:bp_api_enabled bp_tr_any_auto = yes } }
+bp_ui_urban_st_rights_advice = {
 	is_shown = {
 		exists = var:bp_api_enabled
-		exists = var:bp_api_tr_enabled
-		exists = var:bp_api_tr_market_enabled
+		bp_tr_any_auto = no
+		NAND = {
+			exists = var:bp_api_tr_ind_off exists = var:bp_api_tr_mkt_off exists = var:bp_api_tr_rgo_off
+			exists = var:bp_api_tr_food_off exists = var:bp_api_tr_edu_off exists = var:bp_api_tr_port_off
+		}
 	}
 }
+# #385: each family of rights is automatic, a recommendation, or off (also while the MOD is off).
+bp_ui_urban_st_ind_mod = { is_shown = { exists = var:bp_api_enabled bp_tr_ind_auto = yes } }
+bp_ui_urban_st_ind_advice = { is_shown = { exists = var:bp_api_enabled bp_tr_ind_auto = no NOT = { exists = var:bp_api_tr_ind_off } } }
+bp_ui_urban_st_mkt_mod = { is_shown = { exists = var:bp_api_enabled bp_tr_mkt_auto = yes } }
+bp_ui_urban_st_mkt_advice = { is_shown = { exists = var:bp_api_enabled bp_tr_mkt_auto = no NOT = { exists = var:bp_api_tr_mkt_off } } }
+bp_ui_urban_st_rgo_mod = { is_shown = { exists = var:bp_api_enabled bp_tr_rgo_auto = yes } }
+bp_ui_urban_st_rgo_advice = { is_shown = { exists = var:bp_api_enabled bp_tr_rgo_auto = no NOT = { exists = var:bp_api_tr_rgo_off } } }
+bp_ui_urban_st_food_mod = { is_shown = { exists = var:bp_api_enabled bp_tr_food_auto = yes } }
+bp_ui_urban_st_food_advice = { is_shown = { exists = var:bp_api_enabled bp_tr_food_auto = no NOT = { exists = var:bp_api_tr_food_off } } }
+bp_ui_urban_st_edu_mod = { is_shown = { exists = var:bp_api_enabled bp_tr_edu_auto = yes } }
+bp_ui_urban_st_edu_advice = { is_shown = { exists = var:bp_api_enabled bp_tr_edu_auto = no NOT = { exists = var:bp_api_tr_edu_off } } }
+bp_ui_urban_st_port_advice = { is_shown = { exists = var:bp_api_enabled NOT = { exists = var:bp_api_tr_port_off } } }

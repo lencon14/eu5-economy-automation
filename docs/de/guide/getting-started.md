@@ -10,7 +10,7 @@ glanceKey: "getting_started"
 
 # Wirtschafts-Automatisierung: Gebäude, Produktionsmethoden, Märkte, Kontrolle
 
-Die Wirtschaft von EU5 ist zu groß für Handarbeit und zu wichtig, um sie blind abzugeben. Mit „Wirtschafts-Automatisierung“ wählen Sie, was Sie abgeben: Produktionsmethoden, profitable Ausbauten, Straßen, Märkte, Kontrolle, Handel, das Budget – jedes einzeln an oder aus, mit eigenen Grenzen für Geld und Amortisation. Der Rest bleibt bei Ihnen; abgeschaltet gibt der Mod zurück, was er übernahm.
+Ihr entscheidet, was Economy Automation in EU5 übernimmt. Legt Ausgaben und Amortisation fest oder nehmt Orte und Gebäudetypen aus. Erweiterungen folgen dem Hauptschalter.
 
 Für <strong>Europa Universalis V 1.4</strong>. Kein weiterer Mod erforderlich.
 
@@ -33,13 +33,13 @@ Für <strong>Europa Universalis V 1.4</strong>. Kein weiterer Mod erforderlich.
 - <strong>Märkte (standardmäßig aus):</strong> gründet neue Märkte, höchstens einen im Jahr, wenn der Nutzen die Kosten rechtfertigt (nicht bei weit fortgeschrittenen Aufständen); ein eigener Schalter verlegt einen Markt in seine für das Land beste Stadt. Auf Wunsch nur als Empfehlung.
 - Hält eine Reserve und beginnt nichts Neues, solange die Schulden hoch sind (über 12 Monatsüberschüsse oder bei Defizit).
 - <strong>Geld nach Zweck:</strong> Ein Teil des Monatsbudgets wird für Straßen, Märkte, Städte und Kontrolle angespart, damit auch größere Vorhaben entstehen, nicht nur billige Ausbauten.
-- <strong>Öffentliche Gebäude:</strong> Ein Teil des Monatsbudgets (standardmäßig je 5%) wird auf Konten für Bildung, Nahrung, Gesundheit und Glauben angespart und bezahlt Gebäude ohne Gewinn, etwa Büchereien und Getreidespeicher, dort, wo sie fehlen.
+- <strong>Öffentliche Gebäude:</strong> Ein Teil des Monatsbudgets (standardmäßig je 5%) wird auf Konten für Bildung, Nahrung, Gesundheit und Glauben angespart und bezahlt Gebäude ohne Gewinn, etwa Büchereien und Getreidespeicher, dort, wo sie fehlen. Plant Gebäude für den Ersatz der Regulärarmee und für künftige Patrouillenbesatzungen.
 - <strong>Krieg:</strong> behält im Krieg mehr Geld zurück und baut nicht nahe der Front.
-- <strong>Straßen:</strong> baut die Straße, deren Nähe für ihre Länge am meisten Steuergrundlage bringt.
+- <strong>Straßen:</strong> Standard / Beste Routen / Ganzes Netz.
 - <strong>Weitere Aufgaben:</strong> Ausfuhrzölle nach Zweck, Handelsbestellungen für Baustoffe, der Handel Ihrer Märkte (auch Märkte mit Marktzentrum in anderen Ländern), Schließen und Wiederöffnen von Gebäuden und ihre Subventionen, Unterhalt, Steuersätze, Münzprägung und Hofkosten, Anleihen und Tilgung, Zerstören überzähliger Stufen. Eingeschaltet ersetzt jede den passenden Teil der Spielautomatisierung.
 - <strong>Kriegsvorbereitung:</strong> Eingeschaltet stehen Gebäude, die auf dem Markt knappe Waren für Ihre Einheiten herstellen, schon vor einem Krieg höher im Rang, und führt der Mod den Unterhalt, gilt Ihr Kriegsanteil für den Militärunterhalt. Am Tag des Kriegsbeginns gilt er sofort.
 - <strong>Kabinett (standardmäßig aus):</strong> verteilt bis zu 20 der 81 Kabinettsaktionen in Ihrer Reihenfolge, wählt das passendste Mitglied und kann leere Sitze besetzen. Sie bestimmen je Sitz, wer entscheidet.
-- <strong>Marinepräsenz (standardmäßig aus):</strong> zeigt, welche Meere mehr Schiffe brauchen. Nur übergebene Flotten, je nach Schalter: schickt sie auf Patrouille, ernennt Admiräle, wertet Schiffe auf und baut neue innerhalb Ihrer Grenzen für Geld und Seeleute. <strong>Für Patrouillen und Schiffbau öffnet sich kurz von selbst das Fenster „Ziele“ oder die Rekrutierung.</strong> Stört Sie das, lassen Sie beides aus.
+- <strong>Marinepräsenz (standardmäßig aus)</strong> „Flottenpatrouille“ schickt übergebene Flotten zur See. „Direkte Präsenz“ nutzt jeden Monat reparierte Schiffe in eigenen Häfen. Admiräle, Verbesserungen und Schiffbau sind einzeln wählbar. <strong>Flottenpatrouillen und Schiffbau können die Fenster für Ziele oder Rekrutierung kurz automatisch öffnen.</strong>
 
 <ZoomShot src="/screenshots/overview_german.jpg" alt="Übersichtsseite des Einstellungsfensters" caption="Übersichtsseite des Einstellungsfensters" />
 
@@ -50,14 +50,14 @@ Das Einstellungsfenster hat neun Seiten (mit dem eigenen Mod Hofautomatik im Spi
 - <strong>Übersicht:</strong> Vorlage, wer was erledigt, Ergebnis des Monats und der letzten 12 Monate, eigene Plätze (Einstellungen speichern, laden oder in einen anderen Spielstand exportieren).
 - <strong>Gebäude:</strong> Neubau, Aufwertung, Kontrolle, Kanäle und Kais, Klöster, öffentliche Gebäude, Produktionsmethoden, Schließen, Subventionen, Zerstören. Baubedingungen (Amortisation in Monaten, Baubeginne je Markt und Monat, Monate für Beförderung, Bauprüfung) und Reihenfolge der Kandidaten. Einstellungen nach Typ und Gebäude, letzte Kandidaten mit Ergebnis.
 - <strong>RG:</strong> was ausgebaut wird, Verstärkungsgebäude, Einstellungen nach Rohstoff.
-- <strong>Verstädterung:</strong> Aufstieg zu Stadt und Großstadt samt Bedingungen, Straßen, Stadtrechte verleihen und empfehlen.
-- <strong>Finanzen:</strong> zu behaltendes Geld, Anteil für das Baubudget, Anteile für Grundlagen, Bildung, Nahrung, Gesundheit und Glauben, Bauen bei Defizit oder Schulden. Steuersätze, Münzprägung, Hofkosten, Unterhalt, Anleihen und Tilgung, Kriegsvorbereitung.
+- <strong>Verstädterung:</strong> Aufstieg zu Stadt und Großstadt samt Bedingungen, Straßen, Stadtrechte verleihen und empfehlen. Anfangs nur Industrierechte automatisch.
+- <strong>Finanzen:</strong> zu behaltendes Geld, Anteil für das Baubudget, Anteile für Straßen, Märkte, Verstädterung, Kontrolle, Bildung, Nahrung, Gesundheit und Glauben, Bauen bei Defizit oder Schulden. Steuersätze, Münzprägung, Hofkosten, Unterhalt, Anleihen und Tilgung, Kriegsvorbereitung.
 - <strong>Handel:</strong> neue Märkte und Verlegung, Handel Ihrer Märkte, Handelsbestellungen, Ausfuhrzölle. Einstellungen nach Ware und Markt.
 - <strong>Kabinett:</strong> wer je Sitz entscheidet, Reihenfolge der Aufgaben.
-- <strong>Marinepräsenz:</strong> übergebene Flotten, vorrangige Meere, Ziel, Schiffsklassen, Grenzen für Seeleute und Unterhalt.
+- <strong>Marinepräsenz:</strong> übergebene Flotten, lohnende oder alle erreichbaren Meere, vorrangige Meere, Ziel, Schiffsklassen, Grenzen für Seeleute und Unterhalt.
 - <strong>Orte:</strong> der vorrangige Ort, weitere Orte zum Ausbauen (auf der Karte gewählt oder nach Ihren Bedingungen, mit Kartenmodus) und ausgenommene Orte.
 
-Ebenfalls standardmäßig aus: RG-Verstärkungsgebäude, Brücken, öffentliche Gebäude je Typ, Marktrechte, Material- und Lagerausgleich.
+Ebenfalls standardmäßig aus: RG-Verstärkungsgebäude, Brücken, öffentliche Gebäude je Typ, Investitionen in Mannstärke, Material- und Lagerausgleich.
 
 ## Wann er wenig bewirkt
 

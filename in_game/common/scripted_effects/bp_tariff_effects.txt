@@ -35,9 +35,9 @@ bp_tariff_stage = {
 		}
 		else_if = { limit = { exists = var:bp_tar_m_moved } remove_variable = bp_tar_m_moved }
 		set_variable = { name = bp_tar_m_prev value = var:bp_tar_m }
-		# Slider band of "at the cap" for the reader (half of 0.025 either side).
-		set_variable = { name = bp_tar_lo value = { value = var:bp_tar_m divide = 2 add = 0.4875 } }
-		set_variable = { name = bp_tar_hi value = { value = var:bp_tar_m divide = 2 add = 0.5125 } }
+		# GF-21: allow the fixed-point to float conversion, not an intermediate rate near the cap.
+		set_variable = { name = bp_tar_lo value = { value = var:bp_tar_m divide = 2 add = 0.49998 } }
+		set_variable = { name = bp_tar_hi value = { value = var:bp_tar_m divide = 2 add = 0.50002 } }
 		clear_variable_list = bp_tar_mk
 		save_scope_as = bp_tar_c
 		every_market_center_in_country = {

@@ -1,0 +1,2498 @@
+﻿# The network of roads (#388): mode 2 lays the best routes, mode 3 them first and then every other pair of neighbours. Mode 1, the standard,
+# is bp_cycle_road_pick and knows nothing of this file. Why it is made like this: docs/research/design-388-2026-12-27.md.
+#
+# Two parts. The count (bp_rm_day, once a year, a piece of it every day) finds, as if every section of the country had its best type of
+# road, over which neighbour each own place is best reached from the sources of proximity and from the centre of its market, and what
+# hangs on each of these sections. The month (bp_rm_month) starts sections from the top of that list, as many as gold and goods allow.
+#
+# A section is a place and its parent, the neighbour nearer to the origin. Up to three on a place, K = 1 proximity, 2 market, 3 the road to
+# a local governor (it stands only while a road joins it to the capital, GN-20). What stays on the own places:
+#   bp_rm_p<K> the parent; bp_rm_a<K> thousandths of gold a month for each point of the step's proximity cost, everything beyond
+#   included (thousandths: script counts five decimals and no more); bp_rm_b<K> the same for a market factor of 1; bp_rm_l<K> the length as the game prices it (GM-87); bp_rm_w<K> 1 along a river, bp_rm_m<K> the river's factor for
+#   the market; bp_rm_f<K> 1 on the way to a governor, 2 to one the capital has no road to.
+#   bp_rm_v how near it is (the proximity of the count); bp_rm_k, bp_rm_r the best section without a road and its gain by its cost, bp_rm_ku,
+#   bp_rm_ru the best one to be replaced; bp_rm_nn, bp_rm_nu how many there are of each; bp_rm_q1, bp_rm_q2 the parents of the last count.
+#   bp_rm_g1, bp_rm_g2 the month (bp_rm_round) in which the gaps there were last looked at.
+#   bp_rm_pk, bp_rm_pu the parents of the slots bp_rm_k and bp_rm_ku; bp_rm_s<K> what the slot was when it chose (bp_rm_slot_moved); bp_rm_refused the parents the game refused.
+#   bp_rm_hd what its section waits for this month: 0 nothing, 1 left out by the player, 2 the front, 3 work at an end, 4 refused, 5 goods, 6 to choose again (bp_rm_again: the month had
+#   no time for it).
+#   bp_rm_rv, on any place: the neighbours along a river, 1 the river runs there, 2 it comes from there, 3 not known; bp_rm_rr it was asked.
+# On the country: bp_rm_known the places of the plan, bp_rm_net those with a section, bp_rm_open those with one still to build, bp_rm_gaps (mode 3) those with a
+# pair of the mesh still to build, bp_rm_gap_n how many pairs, bp_rm_gap_u the older roads among them (no gap_n: the mesh is not known); bp_rm_total; bp_rm_kexp,
+# bp_rm_kup what a road and a replacement cost by the estimate; bp_rm_sig_* what the plan was made for; bp_rm_why, bp_rm_nx* for the window.
+# While it counts: bp_rmw_*, gone at the end. On a place bp_rmw_o whose table, _c the chunk of 300 it belongs to, _k 1 own land, 2 land that
+# lets the proximity through, 3 sea, 4 lake, 5 other land (only for the market), _v and _p1 proximity and its parent, _x and _p2 the loss to
+# the market's centre and its parent, _mc that centre, _e the cost of the steps in the market, _in the last ring it was put in.
+
+# ---------------------------------------------------------------- when a count begins
+
+# Root and scope: the player country, once a month from bp_rm_month; local bp_rm_lb: the level of the best type. A count begins 3 days on when there is no
+# plan, the last is a year old, or what it was made for changed; for places won or lost only when it is 90 days old. The old plan is used
+# until the new one is there: the month looks at every section again.
+bp_rm_plan_due = {
+	set_local_variable = { name = bp_rm_n_src value = 0 }
+	every_owned_location = { limit = { is_proximity_source = yes } change_local_variable = { name = bp_rm_n_src add = 1 } }
+	set_local_variable = { name = bp_rm_n_mkt value = 0 }
+	set_local_variable = { name = bp_rm_moved value = 0 }
+	every_market_center_in_country = {
+		change_local_variable = { name = bp_rm_n_mkt add = 1 }
+		location = { save_temporary_scope_as = bp_rm_hub_now }
+		if = {
+			limit = { scope:bp_rm_c = { NAND = { has_variable_list = bp_rm_centres is_target_in_variable_list = { name = bp_rm_centres target = scope:bp_rm_hub_now } } } }
+			set_local_variable = { name = bp_rm_moved value = 1 }
+		}
+	}
+	set_local_variable = { name = bp_rm_due value = 0 }
+	if = { limit = { NOT = { exists = var:bp_rm_sig_lv } } set_local_variable = { name = bp_rm_due value = 1 } }
+	else_if = { limit = { NOT = { exists = var:bp_rm_fresh } } set_local_variable = { name = bp_rm_due value = 2 } }
+	else_if = { limit = { NOT = { var:bp_rm_sig_lv = local_var:bp_rm_lb } } set_local_variable = { name = bp_rm_due value = 3 } }
+	else_if = { limit = { exists = capital NAND = { exists = var:bp_rm_sig_cap var:bp_rm_sig_cap = capital } } set_local_variable = { name = bp_rm_due value = 4 } }
+	else_if = { limit = { NOT = { var:bp_rm_sig_src = local_var:bp_rm_n_src } } set_local_variable = { name = bp_rm_due value = 5 } }
+	else_if = { limit = { OR = { local_var:bp_rm_moved = 1 NOT = { var:bp_rm_sig_mkt = local_var:bp_rm_n_mkt } } } set_local_variable = { name = bp_rm_due value = 6 } }
+	else_if = { limit = { OR = { NOT = { var:bp_rm_sig_mode = var:bp_api_road_mode } bp_rm_mesh_older = yes } } set_local_variable = { name = bp_rm_due value = 7 } }
+	else_if = { limit = { NOT = { exists = var:bp_rm_young } NOT = { var:bp_rm_sig_n = num_locations } } set_local_variable = { name = bp_rm_due value = 8 } }
+	if = {
+		limit = { exists = var:bp_rmw_ph }
+		# Its chain of days broke off: go on from where it stands.
+		if = { limit = { NOT = { exists = var:bp_rmw_tick } } set_variable = { name = bp_rmw_tick value = 1 days = 10 } trigger_event_silently = { id = bp_road_net.1 days = 3 } }
+	}
+	else_if = {
+		limit = { local_var:bp_rm_due > 0 local_var:bp_rm_lb > 0 NOT = { bp_rm_other_counts = yes } }
+		set_global_variable = { name = bp_rm_busy value = scope:bp_rm_c }
+		set_variable = { name = bp_rmw_why value = local_var:bp_rm_due }
+		set_variable = { name = bp_rm_sig_lv value = local_var:bp_rm_lb }
+		if = { limit = { exists = capital } set_variable = { name = bp_rm_sig_cap value = capital } }
+		set_variable = { name = bp_rm_sig_src value = local_var:bp_rm_n_src }
+		set_variable = { name = bp_rm_sig_mkt value = local_var:bp_rm_n_mkt }
+		clear_variable_list = bp_rm_centres
+		every_market_center_in_country = {
+			location = { save_temporary_scope_as = bp_rm_hub_now }
+			scope:bp_rm_c = { add_to_variable_list = { name = bp_rm_centres target = scope:bp_rm_hub_now } }
+		}
+		set_variable = { name = bp_rm_sig_mode value = var:bp_api_road_mode }
+		set_variable = { name = bp_rm_sig_n value = num_locations }
+		set_variable = { name = bp_rmw_days value = 0 }
+		set_variable = { name = bp_rmw_work value = 0 }
+		set_variable = { name = bp_rmw_most value = 0 }
+		set_variable = { name = bp_rmw_ro value = 0 }
+		set_variable = { name = bp_rmw_rp value = 0 }
+		set_variable = { name = bp_rmw_rm value = 0 }
+		set_variable = { name = bp_rmw_ck value = 0 }
+		set_variable = { name = bp_rmw_ph value = 1 }
+		set_variable = { name = bp_rmw_tick value = 1 days = 10 }
+		trigger_event_silently = { id = bp_road_net.1 days = 3 }
+	}
+}
+
+# ---------------------------------------------------------------- the days
+
+# Root and scope: the player country, from bp_road_net.1. One day of the count: pieces of it until about 60,000 pieces of work are done (bp_rmw_n; each effect
+# below says what it took). No piece is cut, so a day may go over by its last one.
+bp_rm_day = {
+	save_scope_as = bp_rm_c
+	set_variable = { name = bp_rmw_tick value = 1 days = 10 }
+	set_variable = { name = bp_rmw_n value = 0 }
+	change_variable = { name = bp_rmw_days add = 1 }
+	set_local_variable = { name = bp_rm_lv value = var:bp_rm_sig_lv }
+	bp_rm_rules = yes
+	bp_mr_step_rules = yes
+	while = {
+		limit = { exists = var:bp_rmw_ph NOT = { exists = var:bp_rmw_rest } var:bp_rmw_n < 60000 }
+		count = 1000
+		bp_rm_part = yes
+	}
+	if = {
+		limit = { exists = var:bp_rmw_ph }
+		change_variable = { name = bp_rmw_work add = var:bp_rmw_n }
+		if = { limit = { var:bp_rmw_n > var:bp_rmw_most } set_variable = { name = bp_rmw_most value = var:bp_rmw_n } }
+	}
+	bp_drop_setting = { V = bp_rmw_rest }
+}
+
+# The next piece.
+bp_rm_part = {
+	if = { limit = { var:bp_rmw_ph = 1 } bp_rm_begin = yes }
+	else_if = { limit = { var:bp_rmw_ph = 2 } bp_rm_chunk = { DO = bp_rm_own_facts COST = 45 NEXT = 3 } }
+	else_if = { limit = { var:bp_rmw_ph = 3 } bp_rm_one_market = yes }
+	else_if = { limit = { var:bp_rmw_ph = 4 } bp_rm_rivers = yes }
+	else_if = { limit = { var:bp_rmw_ph = 5 } bp_rm_chunk = { DO = bp_rm_steps_of COST = 95 NEXT = 6 } }
+	else_if = { limit = { var:bp_rmw_ph = 6 } bp_rm_seeds_p = yes }
+	else_if = { limit = { var:bp_rmw_ph = 7 } bp_rm_flood = { RING = bp_rm_ring_p N = bp_rmw_rp NEXT = 8 } }
+	else_if = { limit = { var:bp_rmw_ph = 8 } bp_rm_seeds_g = yes }
+	else_if = { limit = { var:bp_rmw_ph = 9 } bp_rm_flood = { RING = bp_rm_ring_g N = bp_rmw_rg NEXT = 10 } }
+	else_if = { limit = { var:bp_rmw_ph = 10 } bp_rm_governors = yes }
+	else_if = { limit = { var:bp_rmw_ph = 11 } bp_rm_seeds_m = yes }
+	else_if = { limit = { var:bp_rmw_ph = 12 } bp_rm_flood = { RING = bp_rm_ring_m N = bp_rmw_rm NEXT = 13 } }
+	else_if = { limit = { var:bp_rmw_ph = 13 } bp_rm_chunk = { DO = bp_rm_weigh COST = 55 NEXT = 14 } }
+	else_if = { limit = { var:bp_rmw_ph = 14 } bp_rm_chunk = { DO = bp_rm_children COST = 10 NEXT = 15 } }
+	else_if = { limit = { var:bp_rmw_ph = 15 } bp_rm_chunk = { DO = bp_rm_leaves COST = 5 NEXT = 16 } }
+	else_if = { limit = { var:bp_rmw_ph = 16 } bp_rm_sum = { L = bp_rmw_l1 T = bp_rmw_t P = bp_rmw_p1 Q = bp_rmw_j1 NEXT = 17 } }
+	else_if = { limit = { var:bp_rmw_ph = 17 } bp_rm_sum = { L = bp_rmw_l2 T = bp_rmw_u P = bp_rmw_p2 Q = bp_rmw_j2 NEXT = 18 } }
+	else_if = { limit = { var:bp_rmw_ph = 18 } bp_rm_chunk = { DO = bp_rm_merge COST = 20 NEXT = 19 } }
+	else_if = { limit = { var:bp_rmw_ph = 19 } bp_rm_chunk = { DO = bp_rm_write COST = 130 NEXT = 20 } }
+	else_if = { limit = { var:bp_rmw_ph = 20 } bp_rm_gaps_find = yes }
+	else_if = { limit = { var:bp_rmw_ph = 21 } bp_rm_swap = yes }
+	else_if = { limit = { var:bp_rmw_ph = 22 } bp_rm_chunk = { DO = bp_rm_wipe COST = 45 NEXT = 23 } }
+	else = { bp_rm_end = yes }
+}
+bp_rm_next = {
+	set_variable = { name = bp_rmw_ph value = $PH$ }
+	set_variable = { name = bp_rmw_ck value = 0 }
+}
+# $DO$ on the 300 places of the next chunk, each saved as scope:bp_rm_a; $COST$ what one takes.
+bp_rm_chunk = {
+	change_variable = { name = bp_rmw_ck add = 1 }
+	every_in_list = {
+		variable = bp_rmw_all
+		limit = { has_variable = bp_rmw_c var:bp_rmw_c = scope:bp_rm_c.var:bp_rmw_ck }
+		save_scope_as = bp_rm_a
+		$DO$ = yes
+	}
+	change_variable = { name = bp_rmw_n add = { value = var:bp_rmw_all_n max = 300 multiply = $COST$ add = var:bp_rmw_all_n } }
+	if = { limit = { bp_rm_chunks_over = yes } bp_rm_next = { PH = $NEXT$ } }
+}
+# One ring of a flood: the places that got better in the last one hand it on.
+bp_rm_flood = {
+	if = {
+		limit = { has_variable_list = bp_rmw_ln }
+		bp_rm_next_ring = yes
+		change_variable = { name = bp_rmw_ro add = 1 }
+		change_variable = { name = $N$ add = 1 }
+		$RING$ = yes
+		clear_variable_list = bp_rmw_lq
+	}
+	else = { bp_rm_next = { PH = $NEXT$ } }
+}
+bp_rm_next_ring = {
+	clear_variable_list = bp_rmw_lq
+	every_in_list = {
+		variable = bp_rmw_ln
+		save_scope_as = bp_rm_t
+		scope:bp_rm_c = { add_to_variable_list = { name = bp_rmw_lq target = scope:bp_rm_t } }
+	}
+	clear_variable_list = bp_rmw_ln
+}
+# Scope: location that got better: it hands on in the next ring, once.
+bp_rm_queue = {
+	if = {
+		limit = { var:bp_rmw_in < scope:bp_rm_c.var:bp_rmw_ro }
+		set_variable = { name = bp_rmw_in value = scope:bp_rm_c.var:bp_rmw_ro }
+		save_scope_as = bp_rm_t
+		scope:bp_rm_c = { add_to_variable_list = { name = bp_rmw_ln target = scope:bp_rm_t } }
+	}
+}
+
+# ---------------------------------------------------------------- the rules of a step
+
+# Scope: country, scope:bp_rm_c; local bp_rm_lv. What a step of the proximity costs in this country now, into local variables (GN-36, GN-115 to GN-119; the
+# numbers of the ground are those of common/topography and common/vegetation 1.4.10, which script cannot read).
+bp_rm_rules = {
+	bp_rm_type_values = yes
+	set_local_variable = { name = bp_rm_r1 value = { value = modifier:global_distance_from_capital_speed_propagation add = 1 } }
+	set_local_variable = { name = bp_rm_rl value = modifier:land_cost_on_distance_from_capital_speed_propagation }
+	set_local_variable = { name = bp_rm_r40 value = modifier:land_cost_on_distance_from_capital }
+	set_local_variable = { name = bp_rm_r20 value = modifier:road_cost_on_distance_from_capital }
+	set_local_variable = { name = bp_rm_rd value = modifier:land_cost_going_downstream }
+	set_local_variable = { name = bp_rm_ru value = modifier:land_cost_going_upstream }
+	set_local_variable = { name = bp_rm_r30 value = modifier:sea_cost_on_distance_from_capital }
+	set_local_variable = { name = bp_rm_r5 value = modifier:sea_cost_on_distance_from_capital_when_maritime }
+	set_local_variable = { name = bp_rm_rport value = modifier:port_cost_distance_from_capital }
+	set_local_variable = { name = bp_rm_rshore value = modifier:sea_land_transition_cost_distance_from_capital }
+	set_local_variable = { name = bp_rm_gm value = { value = modifier:mountains_proximity_impact add = 1 multiply = -0.5 max = 0 } }
+	set_local_variable = { name = bp_rm_gh value = { value = modifier:hills_proximity_impact add = 1 multiply = -0.25 max = 0 } }
+	set_local_variable = { name = bp_rm_gp value = { value = modifier:plateau_proximity_impact add = 1 multiply = -0.125 max = 0 } }
+	set_local_variable = { name = bp_rm_gw value = { value = modifier:wetlands_proximity_impact add = 1 multiply = -0.25 max = 0 } }
+	# The best road the country can build.
+	set_local_variable = { name = bp_rm_new value = { value = local_var:bp_rm_r20 subtract = local_var:bp_rm_tp min = 0.01 } }
+	set_local_variable = { name = bp_rm_kb value = bp_lrm_base }
+}
+# Scope: land the proximity leaves from. Local bp_rm_sp: what the cost of a step on land is multiplied by: 1 through (ground, not under 0.25, times 1 + speeds,
+# not under 0.05). $GREEN$ = 1: with the vegetation, which counts only without road and river. $FLAT$ = 1: plateau to plateau, no slower.
+bp_rm_speed = {
+	set_local_variable = { name = bp_rm_sg value = 1 }
+	if = { limit = { topography = mountains } change_local_variable = { name = bp_rm_sg add = local_var:bp_rm_gm } }
+	else_if = { limit = { topography = hills } change_local_variable = { name = bp_rm_sg add = local_var:bp_rm_gh } }
+	else_if = { limit = { topography = plateau $FLAT$ = 0 } change_local_variable = { name = bp_rm_sg add = local_var:bp_rm_gp } }
+	else_if = { limit = { topography = wetlands } change_local_variable = { name = bp_rm_sg add = local_var:bp_rm_gw } }
+	if = {
+		limit = { $GREEN$ = 1 }
+		if = { limit = { vegetation = jungle } change_local_variable = { name = bp_rm_sg subtract = 0.5 } }
+		else_if = { limit = { vegetation = forest } change_local_variable = { name = bp_rm_sg subtract = 0.25 } }
+		else_if = { limit = { vegetation = woods } change_local_variable = { name = bp_rm_sg subtract = 0.125 } }
+		else_if = { limit = { OR = { vegetation = farmland vegetation = desert } } change_local_variable = { name = bp_rm_sg subtract = 0.05 } }
+	}
+	set_local_variable = { name = bp_rm_sp value = { value = modifier:local_distance_from_capital_speed_propagation add = local_var:bp_rm_r1 add = local_var:bp_rm_rl min = 0.05 } }
+	set_local_variable = { name = bp_rm_sg value = { value = local_var:bp_rm_sg min = 0.25 multiply = local_var:bp_rm_sp } }
+	set_local_variable = { name = bp_rm_sp value = { value = 1 divide = local_var:bp_rm_sg } }
+}
+# Scope: sea zone. Local bp_rm_zc: what a step out of it costs before the speeds: between the two costs by the maritime presence, now or, in a sea a
+# fleet of the MOD patrols, the target it keeps there (bp_rmw_h on each sea zone of the province).
+bp_rm_sea_cost = {
+	set_local_variable = { name = bp_rm_zm value = "location_maritime_presence_power(scope:bp_rm_c)" }
+	if = {
+		limit = { has_variable = bp_rmw_h }
+		set_local_variable = { name = bp_rm_zh value = var:bp_rmw_h }
+		if = { limit = { local_var:bp_rm_zm < local_var:bp_rm_zh } set_local_variable = { name = bp_rm_zm value = local_var:bp_rm_zh } }
+	}
+	set_local_variable = { name = bp_rm_zm value = { value = local_var:bp_rm_zm divide = 100 min = 0 max = 1 } }
+	set_local_variable = { name = bp_rm_zc value = { value = 1 subtract = local_var:bp_rm_zm multiply = local_var:bp_rm_r30 } }
+	set_local_variable = { name = bp_rm_zc value = { value = local_var:bp_rm_zm multiply = local_var:bp_rm_r5 add = local_var:bp_rm_zc min = 0.5 } }
+}
+# scope:$A$, scope:$B$: two neighbours. Local bp_rm_w: how the river between them runs from the first to the second: 0 none known, 1 down, 2 up, 3 either.
+bp_rm_river_code = {
+	set_local_variable = { name = bp_rm_w value = 0 }
+	if = {
+		limit = { scope:$A$ = { bp_map_has_key = { MAP = bp_rm_rv KEY = scope:$B$ } } }
+		scope:$A$ = { save_scope_as = bp_rm_ra }
+		scope:$B$ = { save_scope_as = bp_rm_rb }
+		set_local_variable = { name = bp_rm_w value = "scope:bp_rm_ra.variable_map(bp_rm_rv|scope:bp_rm_rb)" }
+	}
+}
+
+# scope:bp_rm_a, scope:bp_rm_b: two neighbours of the table, the first nearer to the source. Local bp_rm_st: what the proximity loses on this step. The
+# country's own land counts as if its best road lay there; other land with the road it has now.
+bp_rm_step_p = {
+	if = {
+		limit = { scope:bp_rm_a.var:bp_rmw_k <= 2 scope:bp_rm_b.var:bp_rmw_k <= 2 }
+		set_local_variable = { name = bp_rm_sp value = scope:bp_rm_a.var:bp_rmw_s }
+		if = { limit = { scope:bp_rm_a = { has_variable = bp_rmw_sf } scope:bp_rm_b = { topography = plateau } } set_local_variable = { name = bp_rm_sp value = scope:bp_rm_a.var:bp_rmw_sf } }
+		if = {
+			limit = { scope:bp_rm_a = { bp_rm_strait_to = { B = bp_rm_b } } }
+			# A step of land that costs what the sea between them does.
+			set_local_variable = { name = bp_rm_z value = "scope:bp_rm_a.variable_map(bp_rm_fs|scope:bp_rm_b)" }
+			local_var:bp_rm_z = { bp_rm_sea_cost = yes }
+			set_local_variable = { name = bp_rm_st value = local_var:bp_rm_zc }
+		}
+		else = {
+			set_local_variable = { name = bp_rm_st value = local_var:bp_rm_new }
+			bp_rm_river_code = { A = bp_rm_a B = bp_rm_b }
+			if = {
+				limit = { NAND = { scope:bp_rm_a.var:bp_rmw_k = 1 scope:bp_rm_b.var:bp_rmw_k = 1 } }
+				scope:bp_rm_a = { bp_rm_level_to = { B = bp_rm_b } }
+				bp_rm_level_gives = yes
+				set_local_variable = { name = bp_rm_st value = { value = local_var:bp_rm_r20 subtract = local_var:bp_rm_lp min = 0.01 } }
+				if = {
+					limit = { local_var:bp_rm_ln = 0 }
+					set_local_variable = { name = bp_rm_st value = local_var:bp_rm_r40 }
+					if = {
+						limit = { local_var:bp_rm_w = 0 }
+						if = {
+							limit = { scope:bp_rm_a = { topography = plateau } scope:bp_rm_b = { topography = plateau } }
+							scope:bp_rm_a = { bp_rm_speed = { GREEN = 1 FLAT = 1 } }
+						}
+						else = { scope:bp_rm_a = { bp_rm_speed = { GREEN = 1 FLAT = 0 } } }
+					}
+				}
+			}
+			if = { limit = { local_var:bp_rm_w = 1 local_var:bp_rm_st > local_var:bp_rm_rd } set_local_variable = { name = bp_rm_st value = local_var:bp_rm_rd } }
+			if = { limit = { local_var:bp_rm_w >= 2 local_var:bp_rm_st > local_var:bp_rm_ru } set_local_variable = { name = bp_rm_st value = local_var:bp_rm_ru } }
+		}
+		set_local_variable = { name = bp_rm_st value = { value = local_var:bp_rm_st multiply = local_var:bp_rm_sp min = 0.01 } }
+	}
+	else_if = {
+		limit = { scope:bp_rm_a.var:bp_rmw_k = 3 scope:bp_rm_b.var:bp_rmw_k = 3 }
+		set_local_variable = { name = bp_rm_st value = { value = scope:bp_rm_a.var:bp_rmw_s min = 0.01 } }
+	}
+	else = {
+		# Land and water, or a lake and any water. A lake costs the least wherever it is; the port counts only towards its own water.
+		set_local_variable = { name = bp_rm_st value = local_var:bp_rm_rshore }
+		set_local_variable = { name = bp_rm_pf value = 1 }
+		if = {
+			limit = { scope:bp_rm_a.var:bp_rmw_k <= 2 }
+			scope:bp_rm_a = { save_scope_as = bp_rm_g }
+			scope:bp_rm_b = { save_scope_as = bp_rm_h }
+		}
+		else = {
+			scope:bp_rm_b = { save_scope_as = bp_rm_g }
+			scope:bp_rm_a = { save_scope_as = bp_rm_h }
+		}
+		if = {
+			limit = { scope:bp_rm_g = { is_land = yes is_port = yes sea_zone ?= scope:bp_rm_h } }
+			set_local_variable = { name = bp_rm_st value = local_var:bp_rm_rport }
+			set_local_variable = { name = bp_rm_pf value = { value = scope:bp_rm_g.modifier:local_port_cost_distance_impact add = 1 min = 0.05 } }
+		}
+		if = { limit = { OR = { scope:bp_rm_a.var:bp_rmw_k = 4 scope:bp_rm_b.var:bp_rmw_k = 4 } } set_local_variable = { name = bp_rm_st value = local_var:bp_rm_r5 } }
+		set_local_variable = { name = bp_rm_st value = { value = local_var:bp_rm_st multiply = local_var:bp_rm_pf multiply = scope:bp_rm_a.var:bp_rmw_q min = 0.01 } }
+	}
+}
+
+# ---------------------------------------------------------------- 1 to 5: the table
+
+bp_rm_begin = {
+	bp_road_straits_set = yes
+	bp_rm_straits_set = yes
+	set_variable = { name = bp_rmw_all_n value = 0 }
+	set_variable = { name = bp_rmw_rg value = 0 }
+	set_variable = { name = bp_rmw_sec1 value = 0 }
+	set_variable = { name = bp_rmw_sec2 value = 0 }
+	set_variable = { name = bp_rmw_sec3 value = 0 }
+	set_variable = { name = bp_rmw_skip value = 0 }
+	set_variable = { name = bp_rmw_told value = 1 }
+	set_variable = { name = bp_rmw_total value = 0 }
+	set_variable = { name = bp_rmw_gap_n value = 0 }
+	set_variable = { name = bp_rmw_gap_u value = 0 }
+	every_navy = {
+		limit = { var:bp_nvp_owner ?= scope:bp_rm_c exists = var:bp_nv_post NOT = { exists = var:bp_nvp_recall } }
+		var:bp_nv_post = {
+			if = {
+				limit = { NOT = { has_variable = bp_rmw_h } scope:bp_rm_c = { exists = var:bp_nv_goal } }
+				# The navy's links to the representative are temporary. Keep this count's own copy until bp_rm_wipe.
+				province_definition = {
+					every_location_in_province_definition = {
+						limit = { is_land = no }
+						set_variable = { name = bp_rmw_h value = { value = scope:bp_rm_c.var:bp_nv_goal max = bp_nv_top } }
+						save_scope_as = bp_rm_t
+						scope:bp_rm_c = { add_to_variable_list = { name = bp_rmw_hs target = scope:bp_rm_t } }
+					}
+				}
+			}
+		}
+	}
+	every_owned_location = {
+		limit = { is_land = yes is_passable = yes }
+		bp_rm_take = yes
+	}
+	if = { limit = { any_owned_location = { has_building_with_at_least_one_level = local_governor } } set_variable = { name = bp_rmw_gov value = 1 } }
+	change_variable = { name = bp_rmw_n add = { value = var:bp_rmw_all_n multiply = 12 } }
+	if = { limit = { var:bp_rmw_all_n > 0 } bp_rm_next = { PH = 2 } }
+	else = { bp_rm_next = { PH = 21 } }
+}
+# Scope: location. Into the table. What a count that broke off left here goes first.
+bp_rm_take = {
+	if = { limit = { has_variable = bp_rmw_o } bp_rm_wipe = yes }
+	save_scope_as = bp_rm_t
+	set_variable = { name = bp_rmw_o value = scope:bp_rm_c }
+	scope:bp_rm_c = {
+		change_variable = { name = bp_rmw_all_n add = 1 }
+		add_to_variable_list = { name = bp_rmw_all target = scope:bp_rm_t }
+	}
+	set_variable = { name = bp_rmw_c value = { value = scope:bp_rm_c.var:bp_rmw_all_n subtract = 1 divide = 300 floor = yes add = 1 } }
+}
+# Scope: location of the table. What the steps out of it need: bp_rmw_s (land: bp_rm_speed; sea: the whole step to another sea), bp_rmw_sf the same from
+# plateau to plateau, bp_rmw_q 1 through 1 + speeds.
+bp_rm_facts = {
+	set_variable = { name = bp_rmw_v value = 0 }
+	set_variable = { name = bp_rmw_x value = 9 }
+	set_variable = { name = bp_rmw_in value = 0 }
+	set_variable = { name = bp_rmw_k value = 5 }
+	if = {
+		limit = { is_land = no }
+		set_variable = { name = bp_rmw_k value = 3 }
+		if = { limit = { OR = { topography = lakes topography = high_lakes topography = salt_pans } } set_variable = { name = bp_rmw_k value = 4 } }
+		set_variable = { name = bp_rmw_q value = { value = local_var:bp_rm_r1 min = 0.05 } }
+		set_variable = { name = bp_rmw_q value = { value = 1 divide = var:bp_rmw_q } }
+		if = {
+			limit = { var:bp_rmw_k = 3 }
+			bp_rm_sea_cost = yes
+			set_variable = { name = bp_rmw_s value = { value = local_var:bp_rm_zc multiply = var:bp_rmw_q } }
+		}
+	}
+	else = {
+		if = { limit = { owner ?= scope:bp_rm_c } set_variable = { name = bp_rmw_k value = 1 } }
+		else_if = { limit = { bp_rm_lets_through = yes } set_variable = { name = bp_rmw_k value = 2 } }
+		if = {
+			limit = { var:bp_rmw_k <= 2 }
+			set_variable = { name = bp_rmw_q value = { value = modifier:local_distance_from_capital_speed_propagation add = local_var:bp_rm_r1 min = 0.05 } }
+			set_variable = { name = bp_rmw_q value = { value = 1 divide = var:bp_rmw_q } }
+			bp_rm_speed = { GREEN = 0 FLAT = 0 }
+			set_variable = { name = bp_rmw_s value = local_var:bp_rm_sp }
+			if = {
+				limit = { topography = plateau }
+				bp_rm_speed = { GREEN = 0 FLAT = 1 }
+				set_variable = { name = bp_rmw_sf value = local_var:bp_rm_sp }
+			}
+		}
+	}
+}
+# Scope: an own place. With it the centre of its market, which counts the own places it has (bp_rmw_mn).
+bp_rm_own_facts = {
+	bp_rm_facts = yes
+	bp_geo_ground = { V = bp_rmw_mt }
+	if = {
+		limit = { exists = market }
+		market.location = {
+			save_scope_as = bp_rm_t
+			if = { limit = { has_variable = bp_rmw_mn } change_variable = { name = bp_rmw_mn add = 1 } }
+			else = {
+				set_variable = { name = bp_rmw_mn value = 1 }
+				scope:bp_rm_c = { add_to_variable_list = { name = bp_rmw_mks target = scope:bp_rm_t } }
+			}
+		}
+	}
+}
+# One market with two own places or more: all its places, whoever has them, with water. The way to the centre stays inside the market (GM-54).
+bp_rm_one_market = {
+	set_local_variable = { name = bp_rm_i value = 0 }
+	ordered_in_list = {
+		variable = bp_rmw_mks
+		limit = { var:bp_rmw_mn >= 2 NOT = { has_variable = bp_rmw_md } }
+		order_by = var:bp_rmw_mn
+		max = 1
+		check_range_bounds = no
+		save_scope_as = bp_rm_k
+		set_variable = { name = bp_rmw_md value = 1 }
+		set_local_variable = { name = bp_rm_i value = 1 }
+		market = {
+			every_location_in_market = {
+				limit = { is_passable = yes }
+				change_local_variable = { name = bp_rm_i add = 1 }
+				if = {
+					limit = { NOT = { bp_rm_in_table = yes } }
+					bp_rm_take = yes
+					bp_rm_facts = yes
+					bp_geo_ground = { V = bp_rmw_mt }
+				}
+				set_variable = { name = bp_rmw_mc value = scope:bp_rm_k }
+			}
+		}
+	}
+	change_variable = { name = bp_rmw_n add = { value = local_var:bp_rm_i multiply = 30 } }
+	if = { limit = { local_var:bp_rm_i = 0 } bp_rm_next = { PH = 4 } }
+}
+
+# Which neighbours a river joins only the window can tell (bp_market_river.gui, its second part). At most 500 places at a time, each once in a game: the map does
+# not change. The window has to see its gate closed before the next ones. No answer for 30 days: the count goes on without (bp_rmw_told = 0),
+# and asks again next time.
+bp_rm_rivers = {
+	if = {
+		limit = { exists = var:bp_rm_ask }
+		if = {
+			limit = { NOT = { exists = var:bp_rmw_wait } }
+			bp_rm_rivers_drop = yes
+			set_variable = { name = bp_rmw_told value = 0 }
+			bp_rm_next = { PH = 5 }
+		}
+		else = { set_variable = { name = bp_rmw_rest value = 1 } }
+	}
+	else_if = {
+		limit = { exists = var:bp_rm_read }
+		bp_rm_rivers_take = yes
+		set_variable = { name = bp_rmw_rest value = 1 }
+	}
+	else = {
+		set_local_variable = { name = bp_rm_i value = 0 }
+		set_variable = { name = bp_rm_bad value = 0 }
+		every_in_list = {
+			variable = bp_rmw_all
+			limit = { has_river = yes NOT = { has_variable = bp_rm_rr } OR = { var:bp_rmw_k = 1 has_variable = bp_rmw_mc } }
+			if = {
+				limit = { local_var:bp_rm_i < 500 }
+				change_local_variable = { name = bp_rm_i add = 1 }
+				save_scope_as = bp_rm_t
+				scope:bp_rm_c = { add_to_variable_list = { name = bp_rm_rows target = scope:bp_rm_t } }
+			}
+		}
+		set_variable = { name = bp_rm_asked value = local_var:bp_rm_i }
+		change_variable = { name = bp_rmw_n add = { value = local_var:bp_rm_i multiply = 5 add = var:bp_rmw_all_n } }
+		if = {
+			limit = { local_var:bp_rm_i > 0 }
+			set_variable = { name = bp_rm_ask value = 1 }
+			set_variable = { name = bp_rmw_wait value = 1 days = 30 }
+			set_variable = { name = bp_rmw_rest value = 1 }
+		}
+		else = { bp_rm_next = { PH = 5 } }
+	}
+}
+# Scope: country; scope:bp_rm_ra, scope:bp_rm_rb, from the window: a river runs from one to the other. The engine has one shared list for all calls (GG-113): a
+# pair that is not two neighbours shows that lists were mixed up.
+bp_rm_river_pair = {
+	if = {
+		limit = { exists = var:bp_rm_ask exists = scope:bp_rm_ra exists = scope:bp_rm_rb }
+		if = {
+			limit = { scope:bp_rm_ra = { any_neighbor_location = { this = scope:bp_rm_rb } } }
+			scope:bp_rm_ra = {
+				if = {
+					limit = { NAND = { has_variable_list = bp_rm_rl is_target_in_variable_list = { name = bp_rm_rl target = scope:bp_rm_rb } } }
+					add_to_variable_list = { name = bp_rm_rl target = scope:bp_rm_rb }
+				}
+			}
+		}
+		else = { change_variable = { name = bp_rm_bad add = 1 } }
+	}
+}
+bp_rm_rivers_done = {
+	if = {
+		limit = { exists = var:bp_rm_ask }
+		remove_variable = bp_rm_ask
+		set_variable = { name = bp_rm_read value = 1 }
+	}
+}
+# The rows the window went through, with the direction from the numbers of the map (bp_rv_write), written and taken away here. Rows without any neighbour (only
+# four river places of the map have none) mean the window did not read them: then nothing of it is used. Many steps without a number: another
+# map, and no direction is believed.
+bp_rm_rivers_take = {
+	set_local_variable = { name = bp_rm_n0 value = 0 }
+	set_local_variable = { name = bp_rm_n1 value = 0 }
+	set_local_variable = { name = bp_rm_n2 value = 0 }
+	every_in_list = {
+		variable = bp_rm_rows
+		if = { limit = { NOT = { has_variable_list = bp_rm_rl } } change_local_variable = { name = bp_rm_n0 add = 1 } }
+	}
+	if = {
+		limit = { OR = { var:bp_rm_bad > 0 local_var:bp_rm_n0 > { value = var:bp_rm_asked multiply = 0.02 add = 1 } } }
+		set_variable = { name = bp_rmw_told value = 0 }
+		bp_rm_rivers_drop = yes
+		bp_rm_next = { PH = 5 }
+	}
+	else = {
+		every_in_list = {
+			variable = bp_rm_rows
+			bp_rm_river_region = yes
+			if = { limit = { has_variable_list = bp_rm_rl } every_in_list = { variable = bp_rm_rl bp_rm_river_region = yes } }
+		}
+		if = {
+			limit = { has_variable_list = bp_rmw_reg }
+			every_in_list = {
+				variable = bp_rmw_reg
+				save_scope_as = bp_rm_g
+				bp_rv_write = { R = bp_rm_g }
+			}
+		}
+		every_in_list = {
+			variable = bp_rm_rows
+			limit = { is_land = yes has_variable_list = bp_rm_rl }
+			save_scope_as = bp_rm_a
+			every_in_list = {
+				variable = bp_rm_rl
+				limit = { is_land = yes }
+				change_local_variable = { name = bp_rm_n1 add = 1 }
+				if = { limit = { OR = { NOT = { has_variable = bp_rv_no } scope:bp_rm_a = { NOT = { has_variable = bp_rv_no } } } } change_local_variable = { name = bp_rm_n2 add = 1 } }
+			}
+		}
+		set_local_variable = { name = bp_rm_i value = 1 }
+		if = { limit = { local_var:bp_rm_n2 > { value = local_var:bp_rm_n1 multiply = 0.02 } } set_local_variable = { name = bp_rm_i value = 0 } }
+		every_in_list = {
+			variable = bp_rm_rows
+			save_scope_as = bp_rm_a
+			set_variable = { name = bp_rm_rr value = 1 }
+			bp_rm_river_note = yes
+			if = {
+				limit = { has_variable_list = bp_rm_rl }
+				every_in_list = {
+					variable = bp_rm_rl
+					save_scope_as = bp_rm_b
+					bp_rm_river_note = yes
+					# To the sea always down, from it up; the same or a lower number is down. Both ends learn it.
+					set_local_variable = { name = bp_rm_w value = 3 }
+					set_local_variable = { name = bp_rm_wb value = 3 }
+					if = { limit = { is_land = no } set_local_variable = { name = bp_rm_w value = 1 } set_local_variable = { name = bp_rm_wb value = 2 } }
+					else_if = { limit = { scope:bp_rm_a = { is_land = no } } set_local_variable = { name = bp_rm_w value = 2 } set_local_variable = { name = bp_rm_wb value = 1 } }
+					else_if = {
+						limit = { local_var:bp_rm_i = 1 has_variable = bp_rv_no scope:bp_rm_a = { has_variable = bp_rv_no } }
+						set_local_variable = { name = bp_rm_w value = 2 }
+						if = { limit = { var:bp_rv_no <= scope:bp_rm_a.var:bp_rv_no } set_local_variable = { name = bp_rm_w value = 1 } }
+						set_local_variable = { name = bp_rm_wb value = 2 }
+						if = { limit = { scope:bp_rm_a.var:bp_rv_no <= var:bp_rv_no } set_local_variable = { name = bp_rm_wb value = 1 } }
+					}
+					bp_rm_river_is = { A = bp_rm_a B = bp_rm_b W = bp_rm_w }
+					bp_rm_river_is = { A = bp_rm_b B = bp_rm_a W = bp_rm_wb }
+				}
+				clear_variable_list = bp_rm_rl
+			}
+		}
+		if = {
+			limit = { has_variable_list = bp_rmw_reg }
+			every_in_list = {
+				variable = bp_rmw_reg
+				every_location_in_region = { limit = { has_variable = bp_rv_no } remove_variable = bp_rv_no }
+			}
+			clear_variable_list = bp_rmw_reg
+		}
+		change_variable = { name = bp_rmw_n add = { value = var:bp_rm_asked multiply = 90 } }
+	}
+	clear_variable_list = bp_rm_rows
+	bp_drop_setting = { V = bp_rm_read }
+}
+# The answer is not used: the same places are asked again by the next count.
+bp_rm_rivers_drop = {
+	every_in_list = { variable = bp_rm_rows clear_variable_list = bp_rm_rl }
+	change_variable = { name = bp_rmw_skip add = var:bp_rm_asked }
+	clear_variable_list = bp_rm_rows
+	bp_drop_setting = { V = bp_rm_ask }
+	bp_drop_setting = { V = bp_rm_read }
+}
+bp_rm_river_region = {
+	region ?= {
+		save_scope_as = bp_rm_g
+		scope:bp_rm_c = {
+			if = {
+				limit = { NAND = { has_variable_list = bp_rmw_reg is_target_in_variable_list = { name = bp_rmw_reg target = scope:bp_rm_g } } }
+				add_to_variable_list = { name = bp_rmw_reg target = scope:bp_rm_g }
+			}
+		}
+	}
+}
+# Scope: location that keeps something about a river: remembered by the country, for bp_off_road_net.
+bp_rm_river_note = {
+	if = {
+		limit = { NOT = { has_variable = bp_rm_rn } }
+		set_variable = { name = bp_rm_rn value = 1 }
+		save_scope_as = bp_rm_t
+		scope:bp_rm_c = { add_to_variable_list = { name = bp_rm_rivers target = scope:bp_rm_t } }
+	}
+}
+bp_rm_river_is = {
+	scope:$A$ = {
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_rm_rv KEY = scope:$B$ } } }
+			add_to_variable_map = { name = bp_rm_rv key = scope:$B$ value = local_var:$W$ }
+		}
+	}
+}
+
+# scope:bp_rm_a, a place of the table: what the steps to its neighbours in the same market cost, both ways (GM-54). Own land as if with the best road, the lower of
+# road and river; a river whose neighbours are not known counts as in the look at the markets (bp_mr_k_mix).
+bp_rm_steps_of = {
+	if = {
+		limit = { has_variable = bp_rmw_mc }
+		set_variable = { name = bp_rmw_dn value = 1 }
+		every_neighbor_location = {
+			limit = { bp_rm_in_table = yes has_variable = bp_rmw_mc NOT = { has_variable = bp_rmw_dn } var:bp_rmw_mc = scope:bp_rm_a.var:bp_rmw_mc }
+			save_scope_as = bp_rm_b
+			bp_geo_line = { A = bp_rm_a B = bp_rm_b L = bp_rm_li }
+			set_local_variable = { name = bp_rm_f value = 1 }
+			if = {
+				limit = { is_land = yes scope:bp_rm_a = { is_land = yes } }
+				set_local_variable = { name = bp_rm_e value = { value = var:bp_rmw_mt add = scope:bp_rm_a.var:bp_rmw_mt multiply = local_var:bp_rm_li multiply = local_var:bp_mr_k_land } }
+				if = {
+					limit = { var:bp_rmw_k = 1 scope:bp_rm_a.var:bp_rmw_k = 1 }
+					if = { limit = { NOT = { bp_rm_strait_to = { B = bp_rm_a } } } set_local_variable = { name = bp_rm_f value = local_var:bp_rm_tf } }
+				}
+				else = {
+					bp_rm_level_to = { B = bp_rm_a }
+					bp_rm_level_gives = yes
+					set_local_variable = { name = bp_rm_f value = local_var:bp_rm_lf }
+				}
+			}
+			else = { bp_geo_wet = { M = bp_rmw_mt L = bp_rm_li E = bp_rm_e } }
+			bp_rm_step_m = { A = bp_rm_a B = bp_rm_b }
+			bp_rm_step_m = { A = bp_rm_b B = bp_rm_a }
+		}
+	}
+}
+bp_rm_step_m = {
+	bp_rm_river_code = { A = $A$ B = $B$ }
+	bp_rm_river_factor = yes
+	if = {
+		limit = { local_var:bp_rm_w = 0 scope:$A$ = { has_river = yes NOT = { has_variable = bp_rm_rr } } scope:$B$ = { has_river = yes NOT = { has_variable = bp_rm_rr } } }
+		set_local_variable = { name = bp_rm_wf value = local_var:bp_mr_k_mix }
+	}
+	if = { limit = { local_var:bp_rm_wf > local_var:bp_rm_f } set_local_variable = { name = bp_rm_wf value = local_var:bp_rm_f } }
+	set_local_variable = { name = bp_rm_wf value = { value = local_var:bp_rm_e multiply = local_var:bp_rm_wf min = 0.0001 } }
+	scope:$A$ = { add_to_variable_map = { name = bp_rmw_e key = scope:$B$ value = local_var:bp_rm_wf } }
+}
+# Local bp_rm_wf: the factor of a river that runs so (local bp_rm_w) for the market.
+bp_rm_river_factor = {
+	set_local_variable = { name = bp_rm_wf value = 1 }
+	if = { limit = { local_var:bp_rm_w = 1 } set_local_variable = { name = bp_rm_wf value = local_var:bp_mr_k_down } }
+	else_if = { limit = { local_var:bp_rm_w = 2 } set_local_variable = { name = bp_rm_wf value = local_var:bp_mr_k_up } }
+	else_if = { limit = { local_var:bp_rm_w = 3 } set_local_variable = { name = bp_rm_wf value = local_var:bp_mr_k_mean } }
+}
+
+# ---------------------------------------------------------------- 6 to 12: the floods
+
+# The sources: every own one at once, each with its strength (GN-115). Where script reads no strength, the proximity it has now.
+bp_rm_seeds_p = {
+	bp_rm_next = { PH = 7 }
+	set_variable = { name = bp_rmw_src value = 0 }
+	change_variable = { name = bp_rmw_ro add = 1 }
+	every_in_list = {
+		variable = bp_rmw_all
+		limit = { var:bp_rmw_k = 1 is_proximity_source = yes }
+		set_local_variable = { name = bp_rm_i value = { value = modifier:local_proximity_source_modifier min = -1 add = 1 } }
+		set_local_variable = { name = bp_rm_i value = { value = modifier:local_proximity_source max = 100 multiply = local_var:bp_rm_i max = 100 } }
+		if = { limit = { local_var:bp_rm_i <= 0 modifier:local_proximity_source <= 0 } set_local_variable = { name = bp_rm_i value = proximity } }
+		if = {
+			limit = { local_var:bp_rm_i > 0 }
+			set_variable = { name = bp_rmw_v value = local_var:bp_rm_i }
+			scope:bp_rm_c = { change_variable = { name = bp_rmw_src add = 1 } }
+			bp_rm_queue = yes
+		}
+	}
+	change_variable = { name = bp_rmw_n add = var:bp_rmw_all_n }
+}
+# The higher value wins. Seas, and land that lets it through, come into the table when it reaches them.
+bp_rm_ring_p = {
+	every_in_list = {
+		variable = bp_rmw_lq
+		save_scope_as = bp_rm_a
+		scope:bp_rm_c = { change_variable = { name = bp_rmw_n add = 95 } }
+		every_neighbor_location = {
+			limit = { NOT = { bp_rm_in_table = yes } is_passable = yes OR = { is_land = no bp_rm_lets_through = yes } }
+			bp_rm_take = yes
+			bp_rm_facts = yes
+			scope:bp_rm_c = { change_variable = { name = bp_rmw_n add = 35 } }
+		}
+		every_neighbor_location = {
+			limit = { bp_rm_in_table = yes var:bp_rmw_k <= 4 var:bp_rmw_v < scope:bp_rm_a.var:bp_rmw_v }
+			save_scope_as = bp_rm_b
+			bp_rm_step_p = yes
+			set_local_variable = { name = bp_rm_nv value = { value = scope:bp_rm_a.var:bp_rmw_v subtract = local_var:bp_rm_st } }
+			if = {
+				limit = { local_var:bp_rm_nv > 0 local_var:bp_rm_nv > { value = var:bp_rmw_v add = 0.001 } }
+				set_variable = { name = bp_rmw_v value = local_var:bp_rm_nv }
+				set_variable = { name = bp_rmw_p1 value = scope:bp_rm_a }
+				bp_rm_queue = yes
+			}
+		}
+	}
+}
+
+# From the capital over own land alone, as far as it goes: the road a local governor needs. Only when one stands.
+bp_rm_seeds_g = {
+	if = {
+		limit = { exists = var:bp_rmw_gov exists = capital capital = { bp_rm_in_table = yes var:bp_rmw_k = 1 } }
+		bp_rm_next = { PH = 9 }
+		change_variable = { name = bp_rmw_ro add = 1 }
+		capital = {
+			set_variable = { name = bp_rmw_gv value = 100000 }
+			bp_rm_queue = yes
+		}
+	}
+	else = { bp_rm_next = { PH = 11 } }
+}
+bp_rm_ring_g = {
+	every_in_list = {
+		variable = bp_rmw_lq
+		save_scope_as = bp_rm_a
+		scope:bp_rm_c = { change_variable = { name = bp_rmw_n add = 95 } }
+		every_neighbor_location = {
+			limit = {
+				bp_rm_in_table = yes
+				var:bp_rmw_k = 1
+				OR = { NOT = { has_variable = bp_rmw_gv } var:bp_rmw_gv < scope:bp_rm_a.var:bp_rmw_gv }
+				NOT = { bp_rm_strait_to = { B = bp_rm_a } }
+			}
+			save_scope_as = bp_rm_b
+			if = { limit = { NOT = { has_variable = bp_rmw_gv } } set_variable = { name = bp_rmw_gv value = 0 } }
+			bp_rm_step_p = yes
+			set_local_variable = { name = bp_rm_nv value = { value = scope:bp_rm_a.var:bp_rmw_gv subtract = local_var:bp_rm_st } }
+			if = {
+				limit = { local_var:bp_rm_nv > { value = var:bp_rmw_gv add = 0.001 } }
+				set_variable = { name = bp_rmw_gv value = local_var:bp_rm_nv }
+				set_variable = { name = bp_rmw_p3 value = scope:bp_rm_a }
+				bp_rm_queue = yes
+			}
+		}
+	}
+}
+# The way from each governor back to the capital: bp_rmw_g 1, or 2 when the capital has no road to it now.
+bp_rm_governors = {
+	every_in_list = {
+		variable = bp_rmw_all
+		limit = { has_variable = bp_rmw_p3 has_building_with_at_least_one_level = local_governor }
+		set_local_variable = { name = bp_rm_i value = 1 }
+		if = { limit = { has_road_to_capital = no } set_local_variable = { name = bp_rm_i value = 2 } }
+		save_scope_as = bp_rm_y
+		while = {
+			limit = { scope:bp_rm_y = { has_variable = bp_rmw_p3 NAND = { has_variable = bp_rmw_g var:bp_rmw_g >= local_var:bp_rm_i } } }
+			count = 1000
+			scope:bp_rm_y = {
+				set_variable = { name = bp_rmw_g value = local_var:bp_rm_i }
+				var:bp_rmw_p3 = { save_scope_as = bp_rm_y }
+			}
+			scope:bp_rm_c = { change_variable = { name = bp_rmw_n add = 8 } }
+		}
+	}
+	change_variable = { name = bp_rmw_n add = var:bp_rmw_all_n }
+	bp_rm_next = { PH = 11 }
+}
+
+# Every centre at once: a place is in one market, and the way there does not leave it.
+bp_rm_seeds_m = {
+	bp_rm_next = { PH = 12 }
+	set_variable = { name = bp_rmw_cen value = 0 }
+	change_variable = { name = bp_rmw_ro add = 1 }
+	every_in_list = {
+		variable = bp_rmw_mks
+		limit = { bp_rm_in_table = yes has_variable = bp_rmw_mc }
+		set_variable = { name = bp_rmw_x value = 0 }
+		scope:bp_rm_c = { change_variable = { name = bp_rmw_cen add = 1 } }
+		bp_rm_queue = yes
+	}
+}
+# The lower loss wins; beyond the access of a centre there is no market.
+bp_rm_ring_m = {
+	every_in_list = {
+		variable = bp_rmw_lq
+		save_scope_as = bp_rm_a
+		scope:bp_rm_c = { change_variable = { name = bp_rmw_n add = 40 } }
+		every_neighbor_location = {
+			limit = { bp_rm_in_table = yes has_variable = bp_rmw_mc var:bp_rmw_mc = scope:bp_rm_a.var:bp_rmw_mc var:bp_rmw_x > scope:bp_rm_a.var:bp_rmw_x }
+			save_scope_as = bp_rm_b
+			set_local_variable = { name = bp_rm_nv value = { value = "scope:bp_rm_a.variable_map(bp_rmw_e|scope:bp_rm_b)" add = scope:bp_rm_a.var:bp_rmw_x } }
+			if = {
+				limit = { local_var:bp_rm_nv < local_var:bp_rm_kb local_var:bp_rm_nv < { value = var:bp_rmw_x subtract = 0.00001 } }
+				set_variable = { name = bp_rmw_x value = local_var:bp_rm_nv }
+				set_variable = { name = bp_rmw_p2 value = scope:bp_rm_a }
+				bp_rm_queue = yes
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------- 13 to 17: what hangs on every step
+
+# scope:bp_rm_a, a place of the table. The parent it had in the last count stays while it is nearly as good: the presence at sea sways every month, and with two ways of the same
+# worth the plan would go to and fro and build both. The old parent is still ahead of this place, so no ring can come of it. Then what the
+# place itself brings: bp_rmw_t thousandths of gold a month for a point of proximity (0.75 of control through 100, GN-12, on the potential tax base),
+# bp_rmw_u for a whole access to the market (what its buildings and its raw goods earn now, by the access they earn it with).
+bp_rm_weigh = {
+	set_variable = { name = bp_rmw_t value = 0 }
+	set_variable = { name = bp_rmw_u value = 0 }
+	set_variable = { name = bp_rmw_j1 value = 0 }
+	set_variable = { name = bp_rmw_j2 value = 0 }
+	if = {
+		limit = { var:bp_rmw_k = 1 }
+		set_variable = { name = bp_rmw_b1 value = 0 }
+		if = {
+			limit = { has_variable = bp_rmw_p1 exists = var:bp_rm_q1 NOT = { var:bp_rm_q1 = var:bp_rmw_p1 } }
+			var:bp_rm_q1 = { save_scope_as = bp_rm_y }
+			if = {
+				limit = { scope:bp_rm_y = { bp_rm_in_table = yes var:bp_rmw_k <= 2 var:bp_rmw_v > scope:bp_rm_a.var:bp_rmw_v any_neighbor_location = { this = scope:bp_rm_a } } }
+				scope:bp_rm_a = { save_scope_as = bp_rm_b }
+				scope:bp_rm_y = { save_scope_as = bp_rm_a }
+				bp_rm_step_p = yes
+				scope:bp_rm_b = { save_scope_as = bp_rm_a }
+				if = {
+					limit = { scope:bp_rm_y.var:bp_rmw_v >= { value = var:bp_rmw_v subtract = 0.5 add = local_var:bp_rm_st } }
+					set_variable = { name = bp_rmw_p1 value = scope:bp_rm_y }
+				}
+			}
+		}
+		if = {
+			limit = { has_variable = bp_rmw_p2 exists = var:bp_rm_q2 NOT = { var:bp_rm_q2 = var:bp_rmw_p2 } }
+			var:bp_rm_q2 = { save_scope_as = bp_rm_y }
+			if = {
+				limit = { scope:bp_rm_y = { bp_rm_in_table = yes bp_map_has_key = { MAP = bp_rmw_e KEY = scope:bp_rm_a } var:bp_rmw_x < scope:bp_rm_a.var:bp_rmw_x } }
+				set_local_variable = { name = bp_rm_nv value = { value = "scope:bp_rm_y.variable_map(bp_rmw_e|scope:bp_rm_a)" add = scope:bp_rm_y.var:bp_rmw_x } }
+				if = {
+					limit = { local_var:bp_rm_nv <= { value = var:bp_rmw_x add = 0.005 } }
+					set_variable = { name = bp_rmw_p2 value = scope:bp_rm_y }
+				}
+			}
+		}
+		if = {
+			limit = { var:bp_rmw_v > 0 max_control < 1 }
+			set_variable = { name = bp_rmw_t value = { value = location_potential_tax_base multiply = 7.5 min = 0 } }
+		}
+		if = {
+			limit = {
+				has_variable = bp_rmw_p2
+				market_access > 0
+				market_access < 1
+				market_access < { value = local_var:bp_rm_kb subtract = var:bp_rmw_x add = modifier:local_market_access subtract = 0.001 }
+			}
+			set_local_variable = { name = bp_rm_i value = { value = rgo_profit multiply = rgo_workers min = 0 } }
+			every_buildings_in_location = {
+				limit = { owner ?= scope:bp_rm_c building_profit > 0 }
+				change_local_variable = { name = bp_rm_i add = building_profit }
+			}
+			set_variable = { name = bp_rmw_u value = { value = local_var:bp_rm_i multiply = 1000 divide = market_access } }
+		}
+	}
+}
+bp_rm_children = {
+	if = { limit = { has_variable = bp_rmw_p1 } var:bp_rmw_p1 = { change_variable = { name = bp_rmw_j1 add = 1 } } }
+	if = { limit = { has_variable = bp_rmw_p2 } var:bp_rmw_p2 = { change_variable = { name = bp_rmw_j2 add = 1 } } }
+}
+bp_rm_leaves = {
+	if = { limit = { has_variable = bp_rmw_p1 var:bp_rmw_j1 = 0 } scope:bp_rm_c = { add_to_variable_list = { name = bp_rmw_l1 target = scope:bp_rm_a } } }
+	if = { limit = { has_variable = bp_rmw_p2 var:bp_rmw_j2 = 0 } scope:bp_rm_c = { add_to_variable_list = { name = bp_rmw_l2 target = scope:bp_rm_a } } }
+}
+# From the ends inwards: a place whose children have all given gives to its parent. One ring of it.
+bp_rm_sum = {
+	if = {
+		limit = { has_variable_list = $L$ }
+		clear_variable_list = bp_rmw_lq
+		every_in_list = {
+			variable = $L$
+			save_scope_as = bp_rm_t
+			scope:bp_rm_c = { add_to_variable_list = { name = bp_rmw_lq target = scope:bp_rm_t } }
+		}
+		clear_variable_list = $L$
+		every_in_list = {
+			variable = bp_rmw_lq
+			save_scope_as = bp_rm_a
+			scope:bp_rm_c = { change_variable = { name = bp_rmw_n add = 14 } }
+			var:$P$ = {
+				change_variable = { name = $T$ add = scope:bp_rm_a.var:$T$ }
+				change_variable = { name = $Q$ subtract = 1 }
+				if = {
+					limit = { var:$Q$ = 0 has_variable = $P$ }
+					save_scope_as = bp_rm_t
+					scope:bp_rm_c = { add_to_variable_list = { name = $L$ target = scope:bp_rm_t } }
+				}
+			}
+		}
+		clear_variable_list = bp_rmw_lq
+	}
+	else = { bp_rm_next = { PH = $NEXT$ } }
+}
+
+# ---------------------------------------------------------------- 18 to 23: the list
+
+# scope:bp_rm_a, an own place: the same section by two ways is one. What the market or a governor needs on the step the proximity takes, in either direction,
+# goes to slot 1 of the place that has it (bp_rmw_b1, bp_rmw_f1); a governor's on the step of the market to slot 2 (bp_rmw_f2).
+bp_rm_merge = {
+	if = {
+		limit = { var:bp_rmw_k = 1 }
+		if = {
+			limit = { has_variable = bp_rmw_p2 var:bp_rmw_u > 0 bp_rm_way = { P = bp_rmw_p2 } }
+			var:bp_rmw_p2 = { save_scope_as = bp_rm_y }
+			if = { limit = { has_variable = bp_rmw_p1 var:bp_rmw_p1 = scope:bp_rm_y } change_variable = { name = bp_rmw_b1 add = var:bp_rmw_u } }
+			else_if = {
+				limit = { scope:bp_rm_y = { has_variable = bp_rmw_p1 var:bp_rmw_p1 = scope:bp_rm_a } }
+				scope:bp_rm_y = { change_variable = { name = bp_rmw_b1 add = scope:bp_rm_a.var:bp_rmw_u } }
+				# The market runs the other way: from the slot's place to its parent. Its river too.
+				bp_rm_river_code = { A = bp_rm_y B = bp_rm_a }
+				bp_rm_river_factor = yes
+				scope:bp_rm_y = { set_variable = { name = bp_rmw_m1 value = local_var:bp_rm_wf } }
+			}
+			else = { set_variable = { name = bp_rmw_b2 value = var:bp_rmw_u } }
+		}
+		if = {
+			limit = { has_variable = bp_rmw_g bp_rm_way = { P = bp_rmw_p3 } }
+			var:bp_rmw_p3 = { save_scope_as = bp_rm_y }
+			if = { limit = { has_variable = bp_rmw_p1 var:bp_rmw_p1 = scope:bp_rm_y } set_variable = { name = bp_rmw_f1 value = var:bp_rmw_g } }
+			else_if = {
+				limit = { scope:bp_rm_y = { has_variable = bp_rmw_p1 var:bp_rmw_p1 = scope:bp_rm_a } }
+				scope:bp_rm_y = { set_variable = { name = bp_rmw_f1 value = scope:bp_rm_a.var:bp_rmw_g } }
+			}
+			else_if = { limit = { has_variable = bp_rmw_p2 var:bp_rmw_u > 0 var:bp_rmw_p2 = scope:bp_rm_y } set_variable = { name = bp_rmw_f2 value = var:bp_rmw_g } }
+			else_if = {
+				limit = { scope:bp_rm_y = { has_variable = bp_rmw_p2 var:bp_rmw_u > 0 var:bp_rmw_p2 = scope:bp_rm_a } }
+				scope:bp_rm_y = { set_variable = { name = bp_rmw_f2 value = scope:bp_rm_a.var:bp_rmw_g } }
+			}
+			else = { set_variable = { name = bp_rmw_f3 value = var:bp_rmw_g } }
+		}
+	}
+}
+
+# scope:bp_rm_a, an own place: its part of the new plan takes the place of the old one.
+bp_rm_write = {
+	if = {
+		limit = { var:bp_rmw_k = 1 }
+		bp_rm_place_drop = yes
+		if = {
+			limit = { owner ?= scope:bp_rm_c }
+			scope:bp_rm_c = { add_to_variable_list = { name = bp_rmw_known target = scope:bp_rm_a } }
+			set_variable = { name = bp_rm_v value = var:bp_rmw_v }
+			if = { limit = { exists = var:bp_rmw_mc } set_variable = { name = bp_rm_hub value = var:bp_rmw_mc } }
+			if = { limit = { has_variable = bp_rmw_p1 } set_variable = { name = bp_rm_q1 value = var:bp_rmw_p1 } }
+			if = { limit = { has_variable = bp_rmw_p2 } set_variable = { name = bp_rm_q2 value = var:bp_rmw_p2 } }
+			bp_rm_slot = { Q = bp_rmw_p1 G = bp_rmw_f1 T = bp_rmw_t U = bp_rmw_b1 R = bp_rmw_m1 P = bp_rm_p1 A = bp_rm_a1 B = bp_rm_b1 L = bp_rm_l1 W = bp_rm_w1 M = bp_rm_m1 F = bp_rm_f1 N = bp_rmw_sec1 }
+			bp_rm_slot = { Q = bp_rmw_p2 G = bp_rmw_f2 T = bp_rmw_none U = bp_rmw_b2 R = bp_rmw_none P = bp_rm_p2 A = bp_rm_a2 B = bp_rm_b2 L = bp_rm_l2 W = bp_rm_w2 M = bp_rm_m2 F = bp_rm_f2 N = bp_rmw_sec2 }
+			bp_rm_slot = { Q = bp_rmw_p3 G = bp_rmw_f3 T = bp_rmw_none U = bp_rmw_none R = bp_rmw_none P = bp_rm_p3 A = bp_rm_a3 B = bp_rm_b3 L = bp_rm_l3 W = bp_rm_w3 M = bp_rm_m3 F = bp_rm_f3 N = bp_rmw_sec3 }
+			if = {
+				limit = { OR = { exists = var:bp_rm_p1 exists = var:bp_rm_p2 exists = var:bp_rm_p3 } }
+				scope:bp_rm_c = { add_to_variable_list = { name = bp_rmw_net target = scope:bp_rm_a } }
+				bp_rm_pick = yes
+			}
+		}
+	}
+}
+# scope:bp_rm_a with the parent $Q$ (the names of a slot's variables are passed whole: the engine garbled a name put together): a section when a road can lie there and does what no river does already: for the proximity the best road must cost less than
+# the river, for the market its factor must be lower than the river's. $T$, $U$: the sums for the two, $G$ the mark of a governor's way,
+# $R$ the river's factor for a market that runs from here to the parent.
+bp_rm_slot = {
+	set_local_variable = { name = bp_rm_sa value = 0 }
+	set_local_variable = { name = bp_rm_sb value = 0 }
+	set_local_variable = { name = bp_rm_sc value = 0 }
+	if = {
+		limit = { has_variable = $Q$ bp_rm_way = { P = $Q$ } }
+		var:$Q$ = { save_scope_as = bp_rm_y }
+		if = { limit = { has_variable = $T$ } set_local_variable = { name = bp_rm_sa value = var:$T$ } }
+		if = { limit = { has_variable = $U$ } set_local_variable = { name = bp_rm_sb value = var:$U$ } }
+		if = { limit = { has_variable = $G$ } set_local_variable = { name = bp_rm_sc value = var:$G$ } }
+		bp_rm_river_code = { A = bp_rm_y B = bp_rm_a }
+		bp_rm_river_factor = yes
+		if = { limit = { has_variable = $R$ } set_local_variable = { name = bp_rm_wf value = var:$R$ } }
+		if = {
+			limit = {
+				OR = {
+					AND = { local_var:bp_rm_w = 1 local_var:bp_rm_new >= local_var:bp_rm_rd }
+					AND = { local_var:bp_rm_w >= 2 local_var:bp_rm_new >= local_var:bp_rm_ru }
+				}
+			}
+			set_local_variable = { name = bp_rm_sa value = 0 }
+			# A governor cut off from the capital needs the road itself, river or not.
+			if = { limit = { local_var:bp_rm_sc = 1 } set_local_variable = { name = bp_rm_sc value = 0 } }
+		}
+		if = { limit = { local_var:bp_rm_tf >= local_var:bp_rm_wf } set_local_variable = { name = bp_rm_sb value = 0 } }
+	}
+	if = {
+		limit = { OR = { local_var:bp_rm_sa > 0 local_var:bp_rm_sb > 0 local_var:bp_rm_sc > 0 } }
+		set_variable = { name = $P$ value = scope:bp_rm_y }
+		set_variable = { name = $A$ value = { value = local_var:bp_rm_sa multiply = scope:bp_rm_y.var:bp_rmw_s } }
+		if = {
+			limit = { topography = plateau scope:bp_rm_y = { has_variable = bp_rmw_sf } }
+			set_variable = { name = $A$ value = { value = local_var:bp_rm_sa multiply = scope:bp_rm_y.var:bp_rmw_sf } }
+		}
+		set_variable = { name = $B$ value = local_var:bp_rm_sb }
+		bp_geo_line = { A = bp_rm_y B = bp_rm_a L = bp_rm_li }
+		set_variable = { name = $L$ value = { value = var:bp_rmw_mt add = scope:bp_rm_y.var:bp_rmw_mt multiply = local_var:bp_rm_li multiply = 0.1 min = 0.1 } }
+		if = {
+			limit = { local_var:bp_rm_w > 0 }
+			set_variable = { name = $W$ value = local_var:bp_rm_w }
+			set_variable = { name = $M$ value = local_var:bp_rm_wf }
+		}
+		if = { limit = { local_var:bp_rm_sc > 0 } set_variable = { name = $F$ value = local_var:bp_rm_sc } }
+		scope:bp_rm_c = {
+			change_variable = { name = bp_rmw_total add = 1 }
+			change_variable = { name = $N$ add = 1 }
+		}
+	}
+}
+
+# Scope: location with slots (saved as scope:bp_rm_a while it works). Its best section without a road and its best one to be replaced: what the step gets better by, for all that hangs on it,
+# through its cost with the best type. Along with it bp_rm_v: of two alike the nearer goes first. The way to a governor that is cut off goes before all. One of
+# several that is held (bp_rm_parent_held) goes behind the others of its place.
+bp_rm_pick = {
+	save_scope_as = bp_rm_a
+	bp_drop_setting = { V = bp_rm_price_again }
+	if = { limit = { exists = var:bp_rm_k } remove_variable = bp_rm_k remove_variable = bp_rm_r remove_variable = bp_rm_pk }
+	if = { limit = { exists = var:bp_rm_ku } remove_variable = bp_rm_ku remove_variable = bp_rm_ru remove_variable = bp_rm_pu }
+	if = { limit = { exists = var:bp_rm_again } remove_variable = bp_rm_again }
+	set_variable = { name = bp_rm_nn value = 0 }
+	set_variable = { name = bp_rm_nu value = 0 }
+	set_local_variable = { name = bp_rm_many value = 0 }
+	if = { limit = { bp_rm_slots_many = yes } set_local_variable = { name = bp_rm_many value = 1 } }
+	bp_rm_rank = { K = 1 S = bp_rm_s1 P = bp_rm_p1 A = bp_rm_a1 B = bp_rm_b1 L = bp_rm_l1 W = bp_rm_w1 M = bp_rm_m1 F = bp_rm_f1 }
+	bp_rm_rank = { K = 2 S = bp_rm_s2 P = bp_rm_p2 A = bp_rm_a2 B = bp_rm_b2 L = bp_rm_l2 W = bp_rm_w2 M = bp_rm_m2 F = bp_rm_f2 }
+	bp_rm_rank = { K = 3 S = bp_rm_s3 P = bp_rm_p3 A = bp_rm_a3 B = bp_rm_b3 L = bp_rm_l3 W = bp_rm_w3 M = bp_rm_m3 F = bp_rm_f3 }
+}
+bp_rm_rank = {
+	if = {
+		limit = {
+			owner ?= scope:bp_rm_c exists = var:$P$ NOT = { bp_rm_slot_over = { P = $P$ } }
+			# A route to a former market may still pay for proximity or reach a governor.
+			NAND = { var:$A$ <= 0 NOT = { exists = var:$F$ } bp_rm_hub_changed = yes }
+		}
+		var:$P$ = { save_scope_as = bp_rm_y }
+		bp_rm_level_to = { B = bp_rm_y }
+		bp_rm_gain = { A = $A$ B = $B$ W = $W$ M = $M$ }
+		set_local_variable = { name = bp_rm_i value = { value = var:$L$ multiply = local_var:bp_rm_tg min = 0.01 } }
+		set_local_variable = { name = bp_rm_i value = { value = local_var:bp_rm_ga divide = local_var:bp_rm_i } }
+		if = { limit = { exists = var:bp_rm_v } change_local_variable = { name = bp_rm_i add = { value = var:bp_rm_v multiply = 0.0001 } } }
+		if = {
+			limit = { local_var:bp_rm_ln = 0 }
+			if = { limit = { exists = var:$F$ var:$F$ = 2 } change_local_variable = { name = bp_rm_i add = 1000000 } }
+			change_variable = { name = bp_rm_nn add = 1 }
+			set_variable = { name = $S$ value = 1 }
+			bp_rm_rank_held = { P = $P$ S = $S$ }
+			if = {
+				limit = { NAND = { exists = var:bp_rm_r var:bp_rm_r >= local_var:bp_rm_i } }
+				set_variable = { name = bp_rm_r value = local_var:bp_rm_i }
+				set_variable = { name = bp_rm_k value = $K$ }
+				set_variable = { name = bp_rm_pk value = var:$P$ }
+			}
+		}
+		else = {
+			change_variable = { name = bp_rm_nu add = 1 }
+			set_variable = { name = $S$ value = 2 }
+			bp_rm_rank_held = { P = $P$ S = $S$ }
+			if = {
+				limit = { NAND = { exists = var:bp_rm_ru var:bp_rm_ru >= local_var:bp_rm_i } }
+				set_variable = { name = bp_rm_ru value = local_var:bp_rm_i }
+				set_variable = { name = bp_rm_ku value = $K$ }
+				set_variable = { name = bp_rm_pu value = var:$P$ }
+			}
+		}
+	}
+	else_if = { limit = { exists = var:$P$ } set_variable = { name = $S$ value = 0 } }
+}
+bp_rm_rank_held = {
+	if = {
+		limit = { local_var:bp_rm_many = 1 bp_rm_parent_held = { P = $P$ } }
+		change_local_variable = { name = bp_rm_i subtract = 10000000 }
+		change_variable = { name = $S$ add = 3 }
+	}
+	else_if = {
+		limit = { exists = local_var:bp_rm_by_stock local_var:bp_rm_by_stock = 1 }
+		bp_rm_market_first = yes
+		var:$P$ = { bp_rm_market_first = yes }
+		if = { limit = { bp_rm_goods_short = { P = $P$ } } change_local_variable = { name = bp_rm_i subtract = 5000000 } }
+	}
+}
+# Scope: location with the slot; local bp_rm_ln: the road that is there. Local bp_rm_ga: thousandths of gold a month the best type brings over it.
+bp_rm_gain = {
+	bp_rm_level_gives = yes
+	set_local_variable = { name = bp_rm_o1 value = local_var:bp_rm_r40 }
+	if = { limit = { local_var:bp_rm_ln > 0 } set_local_variable = { name = bp_rm_o1 value = { value = local_var:bp_rm_r20 subtract = local_var:bp_rm_lp min = 0.01 } } }
+	set_local_variable = { name = bp_rm_o2 value = local_var:bp_rm_new }
+	set_local_variable = { name = bp_rm_o3 value = local_var:bp_rm_lf }
+	set_local_variable = { name = bp_rm_o4 value = local_var:bp_rm_tf }
+	if = {
+		limit = { exists = var:$W$ }
+		set_local_variable = { name = bp_rm_i value = local_var:bp_rm_ru }
+		if = { limit = { var:$W$ = 1 } set_local_variable = { name = bp_rm_i value = local_var:bp_rm_rd } }
+		if = { limit = { local_var:bp_rm_o1 > local_var:bp_rm_i } set_local_variable = { name = bp_rm_o1 value = local_var:bp_rm_i } }
+		if = { limit = { local_var:bp_rm_o3 > var:$M$ } set_local_variable = { name = bp_rm_o3 value = var:$M$ } }
+	}
+	set_local_variable = { name = bp_rm_o1 value = { value = local_var:bp_rm_o1 subtract = local_var:bp_rm_o2 min = 0 multiply = var:$A$ } }
+	set_local_variable = { name = bp_rm_ga value = { value = local_var:bp_rm_o3 subtract = local_var:bp_rm_o4 min = 0 multiply = var:$B$ add = local_var:bp_rm_o1 } }
+	if = { limit = { var:$B$ > 0 bp_rm_hub_changed = yes } set_local_variable = { name = bp_rm_ga value = local_var:bp_rm_o1 } }
+}
+
+# Mode 3: the own places next to another own place with neither the best road between nor a route over it. Each pair is counted once; one whose road is being
+# built is in the list, for the work may come to nothing, but not in the number.
+bp_rm_gaps_find = {
+	set_variable = { name = bp_rm_sig_mode value = var:bp_api_road_mode }
+	if = {
+		limit = { var:bp_api_road_mode >= 3 }
+		if = {
+			limit = { NOT = { exists = var:bp_rmw_up } }
+			set_variable = { name = bp_rmw_up value = 0 }
+			if = { limit = { bp_rm_upgrades = yes } set_variable = { name = bp_rmw_up value = 1 } }
+		}
+		bp_rm_chunk = { DO = bp_rm_gaps_of COST = 60 NEXT = 21 }
+	}
+	else = { bp_rm_next = { PH = 21 } }
+}
+bp_rm_gaps_of = {
+	if = {
+		limit = { var:bp_rmw_k = 1 owner ?= scope:bp_rm_c has_variable = bp_rm_v }
+		save_scope_as = bp_rm_b
+		set_local_variable = { name = bp_rm_i value = 0 }
+		every_neighbor_location = {
+			limit = { bp_rm_gap_to = yes }
+			change_local_variable = { name = bp_rm_i add = 1 }
+			# Two places as near as each other both see the pair.
+			if = {
+				limit = { NAND = { has_variable = bp_rmw_gd var:bp_rm_v = scope:bp_rm_b.var:bp_rm_v } NOT = { bp_rm_works_last = { P = bp_rm_b } } }
+				scope:bp_rm_c = { change_variable = { name = bp_rmw_gap_n add = 1 } }
+				if = { limit = { OR = { has_road_to = scope:bp_rm_b bp_rm_works_to = { P = bp_rm_b } } } scope:bp_rm_c = { change_variable = { name = bp_rmw_gap_u add = 1 } } }
+			}
+		}
+		set_variable = { name = bp_rmw_gd value = 1 }
+		if = { limit = { local_var:bp_rm_i > 0 } scope:bp_rm_c = { add_to_variable_list = { name = bp_rmw_gaps target = scope:bp_rm_b } } }
+	}
+	# Lost since it was written: none of its pairs is counted (bp_rm_lost_out).
+	else_if = { limit = { has_variable = bp_rm_v NOT = { owner ?= scope:bp_rm_c } } remove_variable = bp_rm_v }
+}
+
+# The lists of the new plan for those of the old, whose places are no longer the country's.
+bp_rm_swap = {
+	every_in_list = {
+		variable = bp_rm_known
+		limit = { NOT = { owner ?= scope:bp_rm_c } }
+		save_scope_as = bp_rm_t
+		# One that is in the new plan too was lost while it counted: bp_rm_lost_out takes it off the numbers.
+		if = {
+			limit = { scope:bp_rm_c = { NAND = { has_variable_list = bp_rmw_known is_target_in_variable_list = { name = bp_rmw_known target = scope:bp_rm_t } } } }
+			bp_rm_place_gone = yes
+		}
+	}
+	bp_rm_list_is = { TO = bp_rm_known FROM = bp_rmw_known }
+	bp_rm_list_is = { TO = bp_rm_net FROM = bp_rmw_net }
+	bp_rm_list_is = { TO = bp_rm_gaps FROM = bp_rmw_gaps }
+	clear_variable_list = bp_rm_open
+	set_local_variable = { name = bp_rm_i value = 0 }
+	every_in_list = {
+		variable = bp_rm_net
+		limit = { OR = { exists = var:bp_rm_k exists = var:bp_rm_ku } }
+		change_local_variable = { name = bp_rm_i add = var:bp_rm_nn }
+		if = { limit = { scope:bp_rm_c = { bp_rm_upgrades = yes } } change_local_variable = { name = bp_rm_i add = var:bp_rm_nu } }
+		save_scope_as = bp_rm_t
+		scope:bp_rm_c = { add_to_variable_list = { name = bp_rm_open target = scope:bp_rm_t } }
+	}
+	set_variable = { name = bp_rm_total value = var:bp_rmw_total }
+	set_variable = { name = bp_rm_plan_lv value = var:bp_rm_sig_lv }
+	set_variable = { name = bp_rm_done value = { value = var:bp_rmw_total subtract = local_var:bp_rm_i } }
+	if = {
+		limit = { exists = var:bp_rmw_up }
+		set_variable = { name = bp_rm_gap_n value = var:bp_rmw_gap_n }
+		set_variable = { name = bp_rm_gap_u value = var:bp_rmw_gap_u }
+		set_variable = { name = bp_rm_sig_up value = var:bp_rmw_up }
+	}
+	set_variable = { name = bp_rm_fresh value = 1 days = 350 }
+	set_variable = { name = bp_rm_young value = 1 days = 90 }
+	change_variable = { name = bp_rmw_n add = { value = var:bp_rmw_total multiply = 15 add = var:bp_rmw_all_n } }
+	if = { limit = { exists = var:bp_debug } bp_rm_log_net = yes }
+	if = { limit = { var:bp_rmw_all_n > 0 } bp_rm_next = { PH = 22 } }
+	else = { bp_rm_next = { PH = 23 } }
+}
+bp_rm_list_is = {
+	clear_variable_list = $TO$
+	if = {
+		limit = { has_variable_list = $FROM$ }
+		every_in_list = {
+			variable = $FROM$
+			save_scope_as = bp_rm_t
+			scope:bp_rm_c = { add_to_variable_list = { name = $TO$ target = scope:bp_rm_t } }
+		}
+		clear_variable_list = $FROM$
+	}
+}
+
+# Scope: location. What the plan keeps on it.
+bp_rm_place_drop = {
+	bp_drop_setting = { V = bp_rm_hub }
+	bp_drop_setting = { V = bp_rm_price_again }
+	bp_drop_setting = { V = bp_rm_v }
+	bp_drop_setting = { V = bp_rm_q1 }
+	bp_drop_setting = { V = bp_rm_q2 }
+	bp_rm_slot_drop = { P = bp_rm_p1 A = bp_rm_a1 B = bp_rm_b1 L = bp_rm_l1 W = bp_rm_w1 M = bp_rm_m1 F = bp_rm_f1 }
+	bp_rm_slot_drop = { P = bp_rm_p2 A = bp_rm_a2 B = bp_rm_b2 L = bp_rm_l2 W = bp_rm_w2 M = bp_rm_m2 F = bp_rm_f2 }
+	bp_rm_slot_drop = { P = bp_rm_p3 A = bp_rm_a3 B = bp_rm_b3 L = bp_rm_l3 W = bp_rm_w3 M = bp_rm_m3 F = bp_rm_f3 }
+	bp_drop_setting = { V = bp_rm_k }
+	bp_drop_setting = { V = bp_rm_r }
+	bp_drop_setting = { V = bp_rm_ku }
+	bp_drop_setting = { V = bp_rm_ru }
+	bp_drop_setting = { V = bp_rm_nn }
+	bp_drop_setting = { V = bp_rm_nu }
+	bp_drop_setting = { V = bp_rm_pk }
+	bp_drop_setting = { V = bp_rm_pu }
+	bp_drop_setting = { V = bp_rm_s1 }
+	bp_drop_setting = { V = bp_rm_s2 }
+	bp_drop_setting = { V = bp_rm_s3 }
+	bp_drop_setting = { V = bp_rm_again }
+	bp_drop_setting = { V = bp_rm_o }
+	bp_drop_setting = { V = bp_rm_hd }
+}
+# Scope: location that is no more in the plan. What a new plan leaves as it is goes too.
+bp_rm_place_gone = {
+	bp_rm_place_drop = yes
+	bp_drop_setting = { V = bp_rm_g1 }
+	bp_drop_setting = { V = bp_rm_g2 }
+	bp_drop_setting = { V = bp_rm_e }
+	clear_variable_list = bp_rm_refused
+	clear_variable_list = bp_rm_wait_turn
+	clear_variable_list = bp_rm_gap_tried_new
+	clear_variable_list = bp_rm_gap_tried_old
+	bp_drop_setting = { V = bp_rm_wave }
+}
+bp_rm_slot_drop = {
+	if = {
+		limit = { exists = var:$A$ }
+		remove_variable = $A$
+		remove_variable = $B$
+		remove_variable = $L$
+		bp_drop_setting = { V = $P$ }
+		bp_drop_setting = { V = $W$ }
+		bp_drop_setting = { V = $M$ }
+		bp_drop_setting = { V = $F$ }
+	}
+}
+# Scope: location of the table. What the count left on it.
+bp_rm_wipe = {
+	bp_drop_setting = { V = bp_rmw_o }
+	bp_drop_setting = { V = bp_rmw_c }
+	bp_drop_setting = { V = bp_rmw_k }
+	bp_drop_setting = { V = bp_rmw_v }
+	bp_drop_setting = { V = bp_rmw_x }
+	bp_drop_setting = { V = bp_rmw_in }
+	bp_drop_setting = { V = bp_rmw_q }
+	bp_drop_setting = { V = bp_rmw_s }
+	bp_drop_setting = { V = bp_rmw_sf }
+	bp_drop_setting = { V = bp_rmw_mt }
+	bp_drop_setting = { V = bp_rmw_mc }
+	bp_drop_setting = { V = bp_rmw_dn }
+	bp_drop_setting = { V = bp_rmw_p1 }
+	bp_drop_setting = { V = bp_rmw_p2 }
+	bp_drop_setting = { V = bp_rmw_p3 }
+	bp_drop_setting = { V = bp_rmw_gv }
+	bp_drop_setting = { V = bp_rmw_g }
+	bp_drop_setting = { V = bp_rmw_gd }
+	bp_drop_setting = { V = bp_rmw_t }
+	bp_drop_setting = { V = bp_rmw_u }
+	bp_drop_setting = { V = bp_rmw_j1 }
+	bp_drop_setting = { V = bp_rmw_j2 }
+	bp_drop_setting = { V = bp_rmw_b1 }
+	bp_drop_setting = { V = bp_rmw_m1 }
+	bp_drop_setting = { V = bp_rmw_b2 }
+	bp_drop_setting = { V = bp_rmw_f1 }
+	bp_drop_setting = { V = bp_rmw_f2 }
+	bp_drop_setting = { V = bp_rmw_f3 }
+	clear_variable_map = bp_rmw_e
+}
+# Scope: country. Nothing of the count is left; the places of the table went before (bp_rm_wipe).
+bp_rm_end = {
+	every_in_list = {
+		variable = bp_rmw_mks
+		bp_drop_setting = { V = bp_rmw_mn }
+		bp_drop_setting = { V = bp_rmw_md }
+	}
+	every_in_list = { variable = bp_rmw_hs bp_drop_setting = { V = bp_rmw_h } }
+	clear_variable_list = bp_rmw_all
+	clear_variable_list = bp_rmw_mks
+	clear_variable_list = bp_rmw_hs
+	clear_variable_list = bp_rmw_lq
+	clear_variable_list = bp_rmw_ln
+	clear_variable_list = bp_rmw_l1
+	clear_variable_list = bp_rmw_l2
+	clear_variable_list = bp_rmw_known
+	clear_variable_list = bp_rmw_net
+	clear_variable_list = bp_rmw_gaps
+	clear_variable_list = bp_rmw_reg
+	bp_drop_setting = { V = bp_rmw_ph }
+	bp_drop_setting = { V = bp_rmw_ck }
+	bp_drop_setting = { V = bp_rmw_n }
+	bp_drop_setting = { V = bp_rmw_work }
+	bp_drop_setting = { V = bp_rmw_most }
+	bp_drop_setting = { V = bp_rmw_days }
+	bp_drop_setting = { V = bp_rmw_tick }
+	bp_drop_setting = { V = bp_rmw_wait }
+	bp_drop_setting = { V = bp_rmw_rest }
+	bp_drop_setting = { V = bp_rmw_why }
+	bp_drop_setting = { V = bp_rmw_ro }
+	bp_drop_setting = { V = bp_rmw_rp }
+	bp_drop_setting = { V = bp_rmw_rg }
+	bp_drop_setting = { V = bp_rmw_rm }
+	bp_drop_setting = { V = bp_rmw_all_n }
+	bp_drop_setting = { V = bp_rmw_gov }
+	bp_drop_setting = { V = bp_rmw_src }
+	bp_drop_setting = { V = bp_rmw_cen }
+	bp_drop_setting = { V = bp_rmw_sec1 }
+	bp_drop_setting = { V = bp_rmw_sec2 }
+	bp_drop_setting = { V = bp_rmw_sec3 }
+	bp_drop_setting = { V = bp_rmw_skip }
+	bp_drop_setting = { V = bp_rmw_told }
+	bp_drop_setting = { V = bp_rmw_total }
+	bp_drop_setting = { V = bp_rmw_gap_n }
+	bp_drop_setting = { V = bp_rmw_gap_u }
+	bp_drop_setting = { V = bp_rmw_up }
+	save_scope_as = bp_rm_me
+	if = { limit = { has_global_variable = bp_rm_busy global_var:bp_rm_busy = scope:bp_rm_me } remove_global_variable = bp_rm_busy }
+}
+# Scope: country. The plan and the count, all of it. The roads that lie and the marks of those being built stay (bp_road_effects.txt).
+bp_rm_forget = {
+	save_scope_as = bp_rm_c
+	if = { limit = { has_variable_list = bp_rm_rows } every_in_list = { variable = bp_rm_rows clear_variable_list = bp_rm_rl } }
+	every_in_list = { variable = bp_rmw_all bp_rm_wipe = yes }
+	every_in_list = { variable = bp_rmw_known bp_rm_place_gone = yes }
+	bp_rm_end = yes
+	every_in_list = { variable = bp_rm_known bp_rm_place_gone = yes }
+	if = { limit = { has_variable_list = bp_rm_trash } every_in_list = { variable = bp_rm_trash bp_rm_place_gone = yes } clear_variable_list = bp_rm_trash }
+	every_in_list = {
+		variable = bp_rm_rivers
+		clear_variable_map = bp_rm_rv
+		bp_drop_setting = { V = bp_rm_rr }
+		bp_drop_setting = { V = bp_rm_rn }
+	}
+	clear_variable_list = bp_rm_rows
+	clear_variable_list = bp_rm_rivers
+	clear_variable_list = bp_rm_known
+	clear_variable_list = bp_rm_net
+	clear_variable_list = bp_rm_open
+	clear_variable_list = bp_rm_gaps
+	bp_drop_setting = { V = bp_rm_ask }
+	bp_drop_setting = { V = bp_rm_read }
+	bp_drop_setting = { V = bp_rm_asked }
+	bp_drop_setting = { V = bp_rm_bad }
+	bp_drop_setting = { V = bp_rm_sig_lv }
+	bp_drop_setting = { V = bp_rm_sig_cap }
+	bp_drop_setting = { V = bp_rm_sig_src }
+	bp_drop_setting = { V = bp_rm_sig_mkt }
+	clear_variable_list = bp_rm_centres
+	bp_drop_setting = { V = bp_rm_sig_mode }
+	bp_drop_setting = { V = bp_rm_sig_up }
+	bp_drop_setting = { V = bp_rm_sig_n }
+	bp_drop_setting = { V = bp_rm_fresh }
+	bp_drop_setting = { V = bp_rm_young }
+	bp_drop_setting = { V = bp_rm_total }
+	bp_drop_setting = { V = bp_rm_done }
+	bp_drop_setting = { V = bp_rm_gap_n }
+	bp_drop_setting = { V = bp_rm_gap_u }
+	bp_drop_setting = { V = bp_rm_round }
+	bp_drop_setting = { V = bp_rm_idle }
+	bp_drop_setting = { V = bp_rm_hw }
+	bp_drop_setting = { V = bp_rm_old }
+	bp_drop_setting = { V = bp_rm_crowd }
+	bp_drop_setting = { V = bp_rm_wave }
+	bp_drop_setting = { V = bp_rm_plan_lv }
+	bp_drop_setting = { V = bp_rm_why }
+	bp_drop_setting = { V = bp_rm_kexp }
+	bp_drop_setting = { V = bp_rm_kup }
+	bp_drop_setting = { V = bp_rm_up_paid }
+	bp_drop_setting = { V = bp_rm_goods_months }
+	bp_rm_nx_drop = yes
+}
+bp_rm_nx_drop = {
+	bp_drop_setting = { V = bp_rm_nx }
+	bp_drop_setting = { V = bp_rm_nx_from }
+	bp_drop_setting = { V = bp_rm_nx_c }
+}
+
+# ---------------------------------------------------------------- the month
+
+# Root and scope: the player country, from bp_cycle_select instead of bp_cycle_road_pick, inside the roads' account (bp_base_open). Sections from the top of the list, best gain
+# by cost first; whether one pays is not asked, only which goes first. A section the gold does not reach stops the month: the
+# cheaper ones below it do not go before it, and the account saves for it. One that waits for goods, for work or for the game does not hold the
+# others back.
+bp_rm_month = {
+	save_scope_as = bp_rm_c
+	bp_rm_month_begin = yes
+	bp_rm_plan_due = yes
+	bp_rm_lost_out = yes
+	if = {
+		limit = { exists = var:bp_rm_total local_var:bp_rm_lb > 0 }
+		if = {
+			limit = { has_variable_list = bp_rm_open }
+			bp_rm_look_again = yes
+			# Some of the time is for the roads, however many chose again.
+			if = { limit = { local_var:bp_rm_ops > 200 } set_local_variable = { name = bp_rm_ops value = 200 } }
+			ordered_in_list = {
+				variable = bp_rm_open
+				limit = { var:bp_rm_hd ?= 0 }
+				order_by = var:bp_rm_o
+				max = 100000
+				check_range_bounds = no
+				# Not in the limit: that is asked for all of them before the first is done (GS-73).
+				if = { limit = { bp_rm_goes_on = yes bp_rm_has_time = yes } bp_rm_section = yes }
+				else_if = { limit = { bp_rm_goes_on = yes } change_local_variable = { name = bp_rm_late add = 1 } }
+			}
+			bp_rm_wait_goods = yes
+		}
+		# Only unfinished routes extend this pass. A busy mesh has its own order and must not hold back a route. After six quiet months the whole pass can try again.
+		# A later pass has its own number: it must not put the previous refusals back on hold.
+		if = {
+			limit = { OR = { local_var:bp_rm_late > 0 NOT = { bp_rm_has_time = yes } } }
+			if = { limit = { NOT = { exists = var:bp_rm_wave } } set_variable = { name = bp_rm_wave value = 0 } }
+			if = { limit = { NOT = { exists = var:bp_rm_crowd } } change_variable = { name = bp_rm_wave add = 1 } }
+			set_variable = { name = bp_rm_crowd value = var:bp_rm_wave days = 180 }
+		}
+		if = { limit = { var:bp_api_road_mode >= 3 } bp_rm_waits_long = yes }
+		bp_rm_type_new = yes
+		if = {
+			limit = { var:bp_api_road_mode >= 3 has_variable_list = bp_rm_gaps bp_rm_goes_on = yes local_var:bp_rm_new_type = 0 }
+			if = { limit = { NOT = { exists = var:bp_rm_round } } set_variable = { name = bp_rm_round value = 0 } }
+			change_variable = { name = bp_rm_round add = 1 }
+			bp_rm_ends_mark = yes
+			# And some for the mesh, whatever the routes took.
+			if = { limit = { local_var:bp_rm_ops > 200 } set_local_variable = { name = bp_rm_ops value = 200 } }
+			set_local_variable = { name = bp_rm_in_mesh value = 1 }
+			bp_rm_gaps_month = { KIND = bp_rm_gap_kind_1 V = bp_rm_g1 TRIED = bp_rm_gap_tried_new }
+			if = {
+				limit = { bp_rm_upgrades = yes NOT = { bp_rm_mesh_older = yes } bp_rm_goes_on = yes }
+				bp_rm_gaps_month = { KIND = bp_rm_gap_kind_2 V = bp_rm_g2 TRIED = bp_rm_gap_tried_old }
+			}
+			remove_local_variable = bp_rm_in_mesh
+			bp_rm_gaps_none = yes
+			bp_rm_gaps_idle = yes
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_rm_mqs }
+		every_in_list = { variable = bp_rm_mqs bp_drop_setting = { V = bp_rm_mq } }
+		clear_variable_list = bp_rm_mqs
+	}
+	bp_rm_goal = yes
+	if = {
+		limit = { has_variable_list = bp_rm_costed_at }
+		every_in_list = { variable = bp_rm_costed_at clear_variable_list = bp_rm_costed }
+		clear_variable_list = bp_rm_costed_at
+	}
+	bp_rm_reason = yes
+	change_variable = { name = bp_road_built add = local_var:bp_rm_started }
+	if = { limit = { exists = var:bp_debug } bp_rm_log_plan = yes }
+}
+
+bp_rm_month_begin = {
+	bp_road_straits_set = yes
+	bp_rm_straits_set = yes
+	set_local_variable = { name = bp_rm_lx value = 9 }
+	bp_rm_type_best = yes
+	set_local_variable = { name = bp_rm_lb value = local_var:bp_rm_lv }
+	# The next type down.
+	set_local_variable = { name = bp_rm_lx value = { value = local_var:bp_rm_lb subtract = 1 } }
+	bp_rm_type_best = yes
+	set_local_variable = { name = bp_rm_ld value = local_var:bp_rm_lv }
+	set_local_variable = { name = bp_rm_lv value = local_var:bp_rm_lb }
+	bp_rm_rules = yes
+	if = { limit = { NOT = { exists = var:bp_rm_kexp } } set_variable = { name = bp_rm_kexp value = 1 } }
+	if = { limit = { NOT = { exists = var:bp_rm_kup } } set_variable = { name = bp_rm_kup value = 1 } }
+	# Months of what is missing in a market that its stock must cover before one more road begins there. Internal.
+	if = { limit = { NOT = { exists = var:bp_rm_goods_months } } set_variable = { name = bp_rm_goods_months value = 12 } }
+	set_local_variable = { name = bp_rm_max value = var:bp_api_road_max }
+	set_local_variable = { name = bp_rm_months value = { value = var:bp_rm_goods_months min = var:bp_api_road_goods_months } }
+	set_local_variable = { name = bp_rm_started value = 0 }
+	set_local_variable = { name = bp_rm_stop value = 0 }
+	set_local_variable = { name = bp_rm_paid_all value = 0 }
+	set_local_variable = { name = bp_rm_want value = 0 }
+	set_local_variable = { name = bp_rm_want_n value = 0 }
+	set_local_variable = { name = bp_rm_wait_c value = 0 }
+	set_local_variable = { name = bp_rm_first_c value = 0 }
+	set_local_variable = { name = bp_rm_left_new value = 0 }
+	set_local_variable = { name = bp_rm_left_up value = 0 }
+	set_local_variable = { name = bp_rm_n1 value = 0 }
+	set_local_variable = { name = bp_rm_n2 value = 0 }
+	set_local_variable = { name = bp_rm_n3 value = 0 }
+	set_local_variable = { name = bp_rm_n4 value = 0 }
+	set_local_variable = { name = bp_rm_n5 value = 0 }
+	set_local_variable = { name = bp_rm_n6 value = 0 }
+	set_local_variable = { name = bp_rm_looking value = 0 }
+	set_local_variable = { name = bp_rm_gap_c value = 0 }
+	set_local_variable = { name = bp_rm_ops value = 0 }
+	set_local_variable = { name = bp_rm_late value = 0 }
+	# Older roads are to stay from now on: they are no gaps.
+	if = {
+		limit = { NOT = { bp_rm_upgrades = yes } exists = var:bp_rm_gap_u exists = var:bp_rm_gap_n }
+		change_variable = { name = bp_rm_gap_n subtract = var:bp_rm_gap_u }
+		set_variable = { name = bp_rm_gap_u value = 0 }
+		set_variable = { name = bp_rm_sig_up value = 0 }
+	}
+	bp_rm_nx_drop = yes
+	bp_rm_purse = yes
+	# In light debt, or while the treasury keeps falling, the roads wait as the other extras do (bp_debt_hold). The count goes on.
+	if = { limit = { bp_only_quick_earners = yes } set_local_variable = { name = bp_rm_stop value = 1 } }
+}
+# What may be spent now: bp_rd_budget the roads' account, or the gold above the reserve without one; bp_rd_room the gold above the reserve and the
+# other accounts (as in bp_road_try).
+bp_rm_purse = {
+	set_local_variable = { name = bp_rd_budget value = { value = gold subtract = var:bp_reserve } }
+	set_local_variable = { name = bp_rd_room value = local_var:bp_rd_budget }
+	if = {
+		limit = { exists = var:bp_bs_rsv0 exists = var:bp_bs_amt }
+		set_local_variable = { name = bp_rd_room value = { value = gold subtract = var:bp_bs_rsv0 add = var:bp_bs_amt } }
+	}
+}
+
+# Every place of the list once: one with a slot that changed chooses again; without a section left it leaves the list. bp_rm_o is its place in this month's order,
+# bp_rm_hd what it waits for. Kept short: a country can have thousands of them.
+bp_rm_look_again = {
+	every_in_list = {
+		variable = bp_rm_open
+		if = {
+			limit = { bp_rm_pick_stale = yes }
+			if = { limit = { bp_rm_has_time = yes } bp_rm_pick = yes change_local_variable = { name = bp_rm_ops add = 1 } }
+			else = { set_variable = { name = bp_rm_again value = 1 } }
+		}
+		if = {
+			limit = { NOR = { exists = var:bp_rm_k exists = var:bp_rm_ku } }
+			save_scope_as = bp_rm_t
+			scope:bp_rm_c = { add_to_variable_list = { name = bp_rm_gone target = scope:bp_rm_t } }
+		}
+		else = {
+			change_local_variable = { name = bp_rm_left_new add = var:bp_rm_nn }
+			change_local_variable = { name = bp_rm_left_up add = var:bp_rm_nu }
+			bp_rm_turn_one = yes
+		}
+	}
+	# Only re-evaluate a competing route when at least one destination was waiting.
+	if = {
+		limit = { local_var:bp_rm_n5 > 0 bp_rm_has_time = yes }
+		every_in_list = {
+			variable = bp_rm_open
+			limit = { var:bp_rm_hd ?= 5 bp_rm_slots_many = yes bp_rm_stock_can_differ = yes }
+			if = { limit = { bp_rm_has_time = yes } bp_rm_use_stock = yes }
+		}
+	}
+	if = { limit = { NOT = { bp_rm_upgrades = yes } } set_local_variable = { name = bp_rm_left_up value = 0 } }
+	if = {
+		limit = { has_variable_list = bp_rm_gone }
+		every_in_list = {
+			variable = bp_rm_gone
+			save_scope_as = bp_rm_t
+			bp_drop_setting = { V = bp_rm_o }
+			bp_drop_setting = { V = bp_rm_hd }
+			scope:bp_rm_c = { remove_list_variable = { name = bp_rm_open target = scope:bp_rm_t } }
+		}
+		clear_variable_list = bp_rm_gone
+	}
+	set_variable = { name = bp_rm_done value = { value = var:bp_rm_total subtract = local_var:bp_rm_left_new subtract = local_var:bp_rm_left_up } }
+}
+
+# Scope: location with slots. The better of its new road and its replacement is its place in the order; none of the two, and it has none.
+bp_rm_turn = {
+	bp_rm_turn_one = yes
+	# Only the preferred section was short. Rank the other ends against their own
+	# stocks before giving up on this destination. Revert to the usual order next month.
+	if = {
+		limit = {
+			var:bp_rm_hd ?= 5 bp_rm_slots_many = yes
+			bp_rm_stock_can_differ = yes
+			bp_rm_has_time = yes
+		}
+		bp_rm_use_stock = yes
+	}
+}
+bp_rm_use_stock = {
+	change_local_variable = { name = bp_rm_n5 subtract = 1 }
+	set_local_variable = { name = bp_rm_by_stock value = 1 }
+	bp_rm_pick = yes
+	set_local_variable = { name = bp_rm_by_stock value = 0 }
+	change_local_variable = { name = bp_rm_ops add = 1 }
+	set_variable = { name = bp_rm_price_again value = 1 }
+	bp_rm_turn_one = yes
+}
+bp_rm_turn_one = {
+	if = {
+		limit = {
+			exists = var:bp_rm_k
+			NAND = { exists = var:bp_rm_ku scope:bp_rm_c = { bp_rm_upgrades = yes } var:bp_rm_ru > { value = var:bp_rm_r multiply = scope:bp_rm_c.var:bp_rm_kup } }
+		}
+		set_variable = { name = bp_rm_o value = var:bp_rm_r }
+		bp_rm_waits_for = { P = bp_rm_pk }
+	}
+	else_if = {
+		limit = { exists = var:bp_rm_ku scope:bp_rm_c = { bp_rm_upgrades = yes } }
+		set_variable = { name = bp_rm_o value = { value = var:bp_rm_ru divide = scope:bp_rm_c.var:bp_rm_kup } }
+		bp_rm_waits_for = { P = bp_rm_pu }
+	}
+	else = {
+		bp_drop_setting = { V = bp_rm_o }
+		bp_drop_setting = { V = bp_rm_hd }
+	}
+}
+# Scope: location, $P$ the variable with the parent of its section: what keeps it from beginning now (bp_rm_hd), and one more in the count of those.
+bp_rm_waits_for = {
+	if = { limit = { OR = { bp_rm_market_new = yes var:$P$ = { bp_rm_market_new = yes } } } bp_rm_market_first = yes var:$P$ = { bp_rm_market_first = yes } }
+	if = {
+		limit = { has_variable = bp_rm_again }
+		set_variable = { name = bp_rm_hd value = 6 }
+		change_local_variable = { name = bp_rm_late add = 1 }
+	}
+	else_if = {
+		limit = { OR = { bp_loc_off = yes var:$P$ = { bp_loc_off = yes } } }
+		set_variable = { name = bp_rm_hd value = 1 }
+		change_local_variable = { name = bp_rm_n1 add = 1 }
+	}
+	else_if = {
+		limit = { OR = { has_variable = bp_front var:$P$ = { has_variable = bp_front } } }
+		set_variable = { name = bp_rm_hd value = 2 }
+		change_local_variable = { name = bp_rm_n2 add = 1 }
+	}
+	else_if = {
+		limit = { NAND = { bp_rm_end_free = yes var:$P$ = { bp_rm_end_free = yes } } }
+		set_variable = { name = bp_rm_hd value = 3 }
+		change_local_variable = { name = bp_rm_n3 add = 1 }
+	}
+	else_if = {
+		limit = { bp_rm_refused_by = { P = $P$ } }
+		set_variable = { name = bp_rm_hd value = 4 }
+		change_local_variable = { name = bp_rm_n4 add = 1 }
+	}
+	else_if = {
+		limit = { bp_rm_goods_short = { P = $P$ } }
+		set_variable = { name = bp_rm_hd value = 5 }
+		change_local_variable = { name = bp_rm_n5 add = 1 }
+	}
+	else = { set_variable = { name = bp_rm_hd value = 0 } }
+}
+# When nothing can begin or be saved for, the best of those that only wait for goods is the next: for the window and the account.
+bp_rm_wait_goods = {
+	if = {
+		limit = { local_var:bp_rm_first_c = 0 }
+		ordered_in_list = {
+			variable = bp_rm_open
+			limit = { var:bp_rm_hd ?= 5 }
+			order_by = var:bp_rm_o
+			max = 1
+			check_range_bounds = no
+			save_scope_as = bp_rm_b
+			bp_rm_section_one = yes
+			# It was counted when it was looked at.
+			change_local_variable = { name = bp_rm_n5 subtract = 1 }
+		}
+	}
+}
+
+# Places of the plan that are the country's no more: their sections, and those of the others that led to them, are neither built nor to build, and the pairs of the
+# mesh with them are none. Only when one was lost since the last month.
+bp_rm_lost_out = {
+	set_local_variable = { name = bp_rm_i2 value = 300 }
+	if = {
+		limit = { exists = var:bp_rm_total has_variable_list = bp_rm_known any_in_list = { variable = bp_rm_known NOT = { owner ?= scope:bp_rm_c } } }
+		if = {
+			limit = { exists = var:bp_rm_gap_n }
+			every_in_list = {
+				variable = bp_rm_known
+				limit = { has_variable = bp_rm_v NOT = { owner ?= scope:bp_rm_c } }
+				save_scope_as = bp_rm_t
+				# It still has its sections: the pairs with its neighbours of the plan were counted (bp_rm_gaps_of).
+				every_neighbor_location = {
+					limit = { bp_rm_lost_pair = yes }
+					save_scope_as = bp_rm_y
+					scope:bp_rm_c = {
+						change_variable = { name = bp_rm_gap_n subtract = 1 }
+						if = { limit = { scope:bp_rm_y = { OR = { has_road_to = scope:bp_rm_t bp_rm_works_to = { P = bp_rm_t } } } } change_variable = { name = bp_rm_gap_u subtract = 1 } }
+					}
+				}
+				# A pair of two lost places goes once.
+				remove_variable = bp_rm_v
+			}
+		}
+		# The sections of the lost places, then those of the others that led to them.
+		set_local_variable = { name = bp_rm_i value = 0 }
+		every_in_list = {
+			variable = bp_rm_net
+			limit = { NOT = { owner ?= scope:bp_rm_c } exists = var:bp_rm_p1 }
+			change_local_variable = { name = bp_rm_i add = 1 }
+		}
+		every_in_list = {
+			variable = bp_rm_net
+			limit = { NOT = { owner ?= scope:bp_rm_c } exists = var:bp_rm_p2 }
+			change_local_variable = { name = bp_rm_i add = 1 }
+		}
+		every_in_list = {
+			variable = bp_rm_net
+			limit = { NOT = { owner ?= scope:bp_rm_c } exists = var:bp_rm_p3 }
+			change_local_variable = { name = bp_rm_i add = 1 }
+		}
+		change_variable = { name = bp_rm_total subtract = local_var:bp_rm_i }
+		every_in_list = {
+			variable = bp_rm_net
+			limit = { owner ?= scope:bp_rm_c OR = { bp_rm_parent_lost = { P = bp_rm_p1 } bp_rm_parent_lost = { P = bp_rm_p2 } bp_rm_parent_lost = { P = bp_rm_p3 } } }
+			bp_rm_lost_slot = { P = bp_rm_p1 A = bp_rm_a1 B = bp_rm_b1 L = bp_rm_l1 W = bp_rm_w1 M = bp_rm_m1 F = bp_rm_f1 }
+			bp_rm_lost_slot = { P = bp_rm_p2 A = bp_rm_a2 B = bp_rm_b2 L = bp_rm_l2 W = bp_rm_w2 M = bp_rm_m2 F = bp_rm_f2 }
+			bp_rm_lost_slot = { P = bp_rm_p3 A = bp_rm_a3 B = bp_rm_b3 L = bp_rm_l3 W = bp_rm_w3 M = bp_rm_m3 F = bp_rm_f3 }
+			bp_rm_pick = yes
+		}
+		every_in_list = {
+			variable = bp_rm_known
+			limit = { NOT = { owner ?= scope:bp_rm_c } }
+			save_scope_as = bp_rm_t
+			scope:bp_rm_c = { add_to_variable_list = { name = bp_rm_gone target = scope:bp_rm_t } }
+		}
+		every_in_list = {
+			variable = bp_rm_gone
+			save_scope_as = bp_rm_t
+			scope:bp_rm_c = {
+				remove_list_variable = { name = bp_rm_known target = scope:bp_rm_t }
+				if = { limit = { has_variable_list = bp_rm_net is_target_in_variable_list = { name = bp_rm_net target = scope:bp_rm_t } } remove_list_variable = { name = bp_rm_net target = scope:bp_rm_t } }
+				if = { limit = { has_variable_list = bp_rm_open is_target_in_variable_list = { name = bp_rm_open target = scope:bp_rm_t } } remove_list_variable = { name = bp_rm_open target = scope:bp_rm_t } }
+				if = { limit = { has_variable_list = bp_rm_gaps is_target_in_variable_list = { name = bp_rm_gaps target = scope:bp_rm_t } } remove_list_variable = { name = bp_rm_gaps target = scope:bp_rm_t } }
+				add_to_variable_list = { name = bp_rm_trash target = scope:bp_rm_t }
+			}
+		}
+		clear_variable_list = bp_rm_gone
+		set_local_variable = { name = bp_rm_i2 value = 50 }
+		# With nothing left to build no other effect counts them.
+		set_variable = { name = bp_rm_done value = { value = var:bp_rm_done max = var:bp_rm_total } }
+	}
+	bp_rm_trash_out = yes
+}
+# What the plan kept on the lost places: nothing reads it, so 300 of them a month, and 50 (local bp_rm_i2) in a month that lost some. One that was won back and is in a plan again keeps it.
+bp_rm_trash_out = {
+	if = {
+		limit = { has_variable_list = bp_rm_trash }
+		set_local_variable = { name = bp_rm_i value = 0 }
+		every_in_list = {
+			variable = bp_rm_trash
+			if = {
+				limit = { local_var:bp_rm_i < local_var:bp_rm_i2 }
+				change_local_variable = { name = bp_rm_i add = 1 }
+				save_scope_as = bp_rm_t
+				if = {
+					limit = {
+						scope:bp_rm_c = {
+							NAND = { has_variable_list = bp_rm_known is_target_in_variable_list = { name = bp_rm_known target = scope:bp_rm_t } }
+							NAND = { has_variable_list = bp_rmw_known is_target_in_variable_list = { name = bp_rmw_known target = scope:bp_rm_t } }
+						}
+					}
+					bp_rm_place_gone = yes
+				}
+				scope:bp_rm_c = { add_to_variable_list = { name = bp_rm_gone target = scope:bp_rm_t } }
+			}
+		}
+		every_in_list = {
+			variable = bp_rm_gone
+			save_scope_as = bp_rm_t
+			scope:bp_rm_c = { remove_list_variable = { name = bp_rm_trash target = scope:bp_rm_t } }
+		}
+		clear_variable_list = bp_rm_gone
+	}
+}
+bp_rm_lost_slot = {
+	if = {
+		limit = { bp_rm_parent_lost = { P = $P$ } }
+		bp_rm_slot_drop = { P = $P$ A = $A$ B = $B$ L = $L$ W = $W$ M = $M$ F = $F$ }
+		scope:bp_rm_c = { change_variable = { name = bp_rm_total subtract = 1 } }
+	}
+}
+# No place of the mesh is left, so no pair is. The number falls too far when a work came to nothing and began again.
+bp_rm_gaps_none = {
+	if = {
+		limit = { exists = var:bp_rm_gap_n OR = { NOT = { has_variable_list = bp_rm_gaps } var:bp_rm_gap_n < 0 } }
+		set_variable = { name = bp_rm_gap_n value = 0 }
+		set_variable = { name = bp_rm_gap_u value = 0 }
+	}
+}
+
+# Scope: location of the list with bp_rm_hd 0: its section of this month, if the roads begun since then left it free and its market enough. When the game has just refused it and
+# there is another, that one, for as long as there is.
+bp_rm_section = {
+	save_scope_as = bp_rm_b
+	set_local_variable = { name = bp_rm_no value = 0 }
+	bp_rm_turn = yes
+	if = { limit = { var:bp_rm_hd = 0 } bp_rm_section_one = yes }
+	bp_rm_section_next = yes
+	bp_rm_section_next = yes
+}
+bp_rm_section_next = {
+	if = {
+		limit = { local_var:bp_rm_no = 1 bp_rm_slots_many = yes bp_rm_goes_on = yes bp_rm_has_time = yes }
+		set_local_variable = { name = bp_rm_no value = 0 }
+		bp_rm_pick = yes
+		change_local_variable = { name = bp_rm_ops add = 1 }
+		bp_rm_turn = yes
+		if = { limit = { var:bp_rm_hd ?= 0 } bp_rm_section_one = yes }
+		# All of them are refused, and were counted as they were.
+		else_if = { limit = { var:bp_rm_hd ?= 4 } change_local_variable = { name = bp_rm_n4 subtract = 1 } }
+	}
+}
+bp_rm_section_one = {
+	set_local_variable = { name = bp_rm_i value = 0 }
+	if = { limit = { exists = var:bp_rm_k var:bp_rm_o = var:bp_rm_r } set_local_variable = { name = bp_rm_i value = var:bp_rm_k } }
+	else_if = { limit = { exists = var:bp_rm_ku } set_local_variable = { name = bp_rm_i value = var:bp_rm_ku } }
+	bp_rm_section_k = { K = 1 P = bp_rm_p1 A = bp_rm_a1 B = bp_rm_b1 L = bp_rm_l1 W = bp_rm_w1 M = bp_rm_m1 }
+	bp_rm_section_k = { K = 2 P = bp_rm_p2 A = bp_rm_a2 B = bp_rm_b2 L = bp_rm_l2 W = bp_rm_w2 M = bp_rm_m2 }
+	bp_rm_section_k = { K = 3 P = bp_rm_p3 A = bp_rm_a3 B = bp_rm_b3 L = bp_rm_l3 W = bp_rm_w3 M = bp_rm_m3 }
+}
+bp_rm_section_k = {
+	if = {
+		limit = { local_var:bp_rm_i = $K$ exists = var:$P$ }
+		# Only one of them: bp_rm_i is written again below.
+		var:$P$ = { save_scope_as = bp_rm_a }
+		bp_rm_level_to = { B = bp_rm_a }
+		bp_rm_gain = { A = $A$ B = $B$ W = $W$ M = $M$ }
+		set_local_variable = { name = bp_rm_len value = var:$L$ }
+		bp_rm_try = yes
+		set_local_variable = { name = bp_rm_i value = 0 }
+	}
+}
+
+# scope:bp_rm_a, scope:bp_rm_b: the ends of a section, the first nearer to the origin; local bp_rm_len its length, bp_rm_ln the road there now, bp_rm_ga its gain. Why it does not start now is
+# counted (bp_rm_n1 left out by the player, _n2 the front, _n3 work at an end or a rank to come, _n4 refused by the game, _n5 goods, _n6 gold); else it
+# starts, or the account saves for it.
+bp_rm_try = {
+	set_local_variable = { name = bp_rm_lv value = local_var:bp_rm_lb }
+	set_local_variable = { name = bp_rm_hold value = 0 }
+	set_local_variable = { name = bp_rm_no value = 0 }
+	set_local_variable = { name = bp_road_started_ok value = 0 }
+	if = { limit = { OR = { scope:bp_rm_a = { bp_loc_off = yes } scope:bp_rm_b = { bp_loc_off = yes } } } set_local_variable = { name = bp_rm_hold value = 1 } change_local_variable = { name = bp_rm_n1 add = 1 } }
+	else_if = { limit = { OR = { scope:bp_rm_a = { has_variable = bp_front } scope:bp_rm_b = { has_variable = bp_front } } } set_local_variable = { name = bp_rm_hold value = 2 } change_local_variable = { name = bp_rm_n2 add = 1 } }
+	else_if = { limit = { NAND = { scope:bp_rm_a = { bp_rm_end_free = yes } scope:bp_rm_b = { bp_rm_end_free = yes } } } set_local_variable = { name = bp_rm_hold value = 3 } change_local_variable = { name = bp_rm_n3 add = 1 } }
+	else_if = { limit = { scope:bp_rm_b = { bp_rm_refused_from = { P = bp_rm_a } } } set_local_variable = { name = bp_rm_hold value = 4 } change_local_variable = { name = bp_rm_n4 add = 1 } }
+	else = {
+		bp_rm_goods_ends = yes
+		# Only a goods this type alone needs is missing: the next type down, when it is better than the road that lies there.
+		if = {
+			limit = { local_var:bp_rm_short = 2 }
+			set_local_variable = { name = bp_rm_lv value = local_var:bp_rm_ld }
+			if = { limit = { local_var:bp_rm_lv > local_var:bp_rm_ln } set_local_variable = { name = bp_rm_short value = 0 } }
+			else = { set_local_variable = { name = bp_rm_lv value = local_var:bp_rm_lb } }
+		}
+		bp_rm_price = yes
+		if = {
+			limit = { local_var:bp_rm_short > 0 }
+			set_local_variable = { name = bp_rm_hold value = 5 }
+			change_local_variable = { name = bp_rm_n5 add = 1 }
+			if = { limit = { local_var:bp_rm_wait_c = 0 local_var:bp_rm_first_c = 0 } bp_rm_nx_is = { C = bp_rm_wait_c } }
+		}
+		else = {
+			if = {
+				limit = { local_var:bp_rm_stop = 0 local_var:bp_rm_started < local_var:bp_rm_max }
+				if = {
+					limit = { OR = { local_var:bp_rm_est > local_var:bp_rd_budget local_var:bp_rm_bound > local_var:bp_rd_room } }
+					set_local_variable = { name = bp_rm_stop value = 1 }
+					change_local_variable = { name = bp_rm_n6 add = 1 }
+				}
+				else = { bp_rm_start = yes }
+			}
+			# Not begun: the next ones to buy, as many as a month may start.
+			if = {
+				limit = {
+					local_var:bp_rm_hold = 0 local_var:bp_rm_want_n < local_var:bp_rm_max
+					scope:bp_rm_a = { NAND = { has_variable_list = bp_rm_costed is_target_in_variable_list = { name = bp_rm_costed target = scope:bp_rm_b } } }
+				}
+				if = {
+					limit = { exists = local_var:bp_rm_in_mesh }
+					scope:bp_rm_b = {
+						if = { limit = { NOT = { has_variable_list = bp_rm_costed } } scope:bp_rm_c = { add_to_variable_list = { name = bp_rm_costed_at target = scope:bp_rm_b } } }
+						add_to_variable_list = { name = bp_rm_costed target = scope:bp_rm_a }
+					}
+				}
+				change_local_variable = { name = bp_rm_want_n add = 1 }
+				change_local_variable = { name = bp_rm_want add = local_var:bp_rm_est }
+				if = { limit = { local_var:bp_rm_first_c = 0 } bp_rm_nx_is = { C = bp_rm_first_c } }
+			}
+		}
+		# The next section again with the best type.
+		if = { limit = { NOT = { local_var:bp_rm_lv = local_var:bp_rm_lb } } set_local_variable = { name = bp_rm_lv value = local_var:bp_rm_lb } bp_rm_type_values = yes }
+	}
+}
+# Local bp_rm_est: the likely cost of a road of level bp_rm_lv, bp_rm_bound: what there has to be for it.
+bp_rm_price = {
+	bp_rm_type_values = yes
+	set_local_variable = { name = bp_rm_plain value = { value = local_var:bp_rm_len multiply = local_var:bp_rm_tg min = 0.01 } }
+	set_local_variable = { name = bp_rm_est value = { value = local_var:bp_rm_plain multiply = scope:bp_rm_c.var:bp_rm_kexp } }
+	if = {
+		limit = { local_var:bp_rm_ln > 0 }
+		# GU-128: replacements can cost the full price. A cheap new road does not prove that the first replacement is cheap too.
+		if = {
+			limit = { exists = scope:bp_rm_c.var:bp_rm_up_paid }
+			set_local_variable = { name = bp_rm_est value = { value = local_var:bp_rm_plain multiply = scope:bp_rm_c.var:bp_rm_up_paid } }
+		}
+		else = {
+			set_local_variable = { name = bp_rm_est value = { value = scope:bp_rm_c.var:bp_rm_kexp min = 1 multiply = scope:bp_rm_c.var:bp_rm_kup multiply = local_var:bp_rm_plain } }
+		}
+	}
+	set_local_variable = { name = bp_rm_bound value = { value = local_var:bp_rm_est multiply = 1.25 } }
+}
+# This one is the next: for the window, the account and the record. Its likely cost into local $C$.
+bp_rm_nx_is = {
+	set_local_variable = { name = $C$ value = local_var:bp_rm_est }
+	scope:bp_rm_c = {
+		set_variable = { name = bp_rm_nx value = scope:bp_rm_b }
+		set_variable = { name = bp_rm_nx_from value = scope:bp_rm_a }
+		set_variable = { name = bp_rm_nx_c value = local_var:bp_rm_est }
+	}
+	set_local_variable = { name = bp_rm_nx_l value = local_var:bp_rm_lv }
+	set_local_variable = { name = bp_rm_nx_n value = local_var:bp_rm_ln }
+	set_local_variable = { name = bp_rm_nx_g value = local_var:bp_rm_ga }
+	set_local_variable = { name = bp_rm_nx_s value = { value = local_var:bp_rm_ga divide = local_var:bp_rm_est } }
+}
+
+# Scope: location. Its market, if nobody looked at it yet this month.
+bp_rm_market_first = {
+	if = { limit = { bp_rm_market_new = yes } market = { bp_rm_market_look = yes } }
+}
+# Scope: market. What one more road of the best type finds there, into bp_rm_mq on its centre (bp_rm_market_at), until the end of the month's turn. Asked once a month, and again
+# when a road began there.
+bp_rm_market_look = {
+	save_scope_as = bp_rm_m
+	set_local_variable = { name = bp_rm_short value = 0 }
+	if = { limit = { scope:bp_rm_c.var:bp_api_road_goods_months >= 0 } bp_rm_goods_look = yes }
+	scope:bp_rm_m.location = {
+		save_scope_as = bp_rm_ml
+		if = { limit = { NOT = { has_variable = bp_rm_mq } } scope:bp_rm_c = { add_to_variable_list = { name = bp_rm_mqs target = scope:bp_rm_ml } } }
+		set_variable = { name = bp_rm_mq value = local_var:bp_rm_short }
+	}
+}
+# From bp_rm_goods_look, scope:bp_rm_m the market. With the roads begun there this month and this one, does the supply meet the demand, or the stock last bp_rm_months
+# months of what is missing? Stricter than the standard mode, where one road at a time is laid.
+bp_rm_goods_one = {
+	if = {
+		limit = { local_var:bp_rm_short = 0 }
+		goods:$G$ = { save_scope_as = bp_rm_g }
+		set_local_variable = { name = bp_rm_i2 value = 1 }
+		scope:bp_rm_m.location = { if = { limit = { has_variable = bp_rm_gn } change_local_variable = { name = bp_rm_i2 add = var:bp_rm_gn } } }
+		set_local_variable = {
+			name = bp_rm_i2
+			value = {
+				value = local_var:bp_rm_i2
+				multiply = $N$
+				add = "scope:bp_rm_m.goods_demand_in_market(scope:bp_rm_g)"
+				subtract = "scope:bp_rm_m.goods_supply_in_market(scope:bp_rm_g)"
+				multiply = local_var:bp_rm_months
+			}
+		}
+		if = {
+			limit = { local_var:bp_rm_i2 > 0 "scope:bp_rm_m.stockpile_in_market(scope:bp_rm_g)" < local_var:bp_rm_i2 }
+			set_local_variable = { name = bp_rm_short value = $S$ }
+		}
+	}
+}
+# scope:bp_rm_a, scope:bp_rm_b: local bp_rm_short, what their markets have for a road between them: 0 enough, 1 not, 2 not for the best type.
+bp_rm_goods_ends = {
+	scope:bp_rm_a = { bp_rm_market_first = yes }
+	scope:bp_rm_b = { bp_rm_market_first = yes }
+	set_local_variable = { name = bp_rm_short value = 0 }
+	if = { limit = { OR = { scope:bp_rm_a = { bp_rm_market_at = { N = 1 } } scope:bp_rm_b = { bp_rm_market_at = { N = 1 } } } } set_local_variable = { name = bp_rm_short value = 1 } }
+	else_if = { limit = { OR = { scope:bp_rm_a = { bp_rm_market_at = { N = 2 } } scope:bp_rm_b = { bp_rm_market_at = { N = 2 } } } } set_local_variable = { name = bp_rm_short value = 2 } }
+}
+# scope:$E$ = an end of a road just begun: its market has one more this month.
+bp_rm_goods_took = {
+	if = {
+		limit = { scope:$E$ = { exists = market } }
+		scope:$E$.market.location = { bp_road_book_goods = yes }
+		scope:$E$.market = { bp_rm_market_look = yes }
+	}
+}
+
+# The market at either end can supply the road. Same-day projects share this count.
+bp_road_book_goods = {
+	set_local_variable = { name = bp_rm_i2 value = 1 }
+	if = { limit = { has_variable = bp_rm_gn } change_local_variable = { name = bp_rm_i2 add = var:bp_rm_gn } }
+	set_variable = { name = bp_rm_gn value = local_var:bp_rm_i2 days = 2 }
+}
+
+# scope:bp_rm_a, scope:bp_rm_b; local bp_rm_lv, bp_rm_est, bp_rm_plain, bp_rm_ln. One road between the two neighbours. Local bp_rm_hold: 3 it began, 4 the game took no gold and no
+# work is to be seen.
+bp_rm_start = {
+	scope:bp_rm_a = { save_scope_as = bp_rd_from }
+	scope:bp_rm_b = { save_scope_as = bp_rd_to }
+	set_local_variable = { name = bp_rd_level value = local_var:bp_rm_lv }
+	set_local_variable = { name = bp_rd_distance value = local_var:bp_rm_len }
+	set_local_variable = { name = bp_rd_price_mod value = local_var:bp_rm_tm }
+	set_local_variable = { name = bp_rd_estimate value = local_var:bp_rm_plain }
+	set_local_variable = { name = bp_rd_expect value = local_var:bp_rm_est }
+	set_local_variable = { name = bp_rd_bound value = local_var:bp_rm_bound }
+	set_local_variable = { name = bp_rd_wait value = { value = local_var:bp_rm_len multiply = local_var:bp_rm_td add = 180 ceiling = yes min = 400 max = 10000 } }
+	set_local_variable = { name = bp_rd_cooldown value = 0 }
+	scope:bp_rm_c = {
+		set_local_variable = { name = bp_rd_gold_before value = gold }
+		if = { limit = { local_var:bp_rm_lv <= 4 } bp_road_build_selected = yes }
+		else_if = { limit = { exists = scope:bp_rm_ty } construct_road = { road_type = scope:bp_rm_ty from = scope:bp_rd_from to = scope:bp_rd_to } }
+		set_local_variable = { name = bp_rd_paid value = { value = local_var:bp_rd_gold_before subtract = gold } }
+		if = {
+			limit = { OR = { local_var:bp_rd_paid > 0 scope:bp_rm_a = { has_road_constructions = yes } scope:bp_rm_b = { has_road_constructions = yes } } }
+			set_local_variable = { name = bp_road_started_ok value = 1 }
+			set_local_variable = { name = bp_rm_hold value = 3 }
+			change_local_variable = { name = bp_rm_started add = 1 }
+			change_local_variable = { name = bp_rm_paid_all add = local_var:bp_rd_paid }
+			change_variable = { name = bp_sel_spent add = local_var:bp_rd_paid }
+			scope:bp_rm_b = {
+				bp_road_mark_drop = yes
+				bp_road_mark_started = yes
+				set_variable = { name = bp_road_from value = scope:bp_rm_a }
+				set_variable = { name = bp_road_lv value = local_var:bp_rm_lv }
+			}
+			bp_rm_goods_took = { E = bp_rm_a }
+			if = {
+				limit = { scope:bp_rm_b = { exists = market } NAND = { scope:bp_rm_a = { exists = market } scope:bp_rm_b.market = scope:bp_rm_a.market } }
+				bp_rm_goods_took = { E = bp_rm_b }
+			}
+			if = { limit = { local_var:bp_rd_paid > 0 } bp_rm_learn = yes }
+		}
+		else = {
+			set_local_variable = { name = bp_rm_hold value = 4 }
+			set_local_variable = { name = bp_rm_no value = 1 }
+			change_local_variable = { name = bp_rm_n4 add = 1 }
+			change_local_variable = { name = bp_rm_ops add = 2 }
+			scope:bp_rm_b = {
+				add_to_variable_list = { name = bp_rm_refused target = scope:bp_rm_a days = 90 }
+				# Others go first during a busy pass. The time on the pair only bounds a pass that never drains.
+				if = {
+					limit = { exists = scope:bp_rm_c.var:bp_rm_crowd NOT = { exists = local_var:bp_rm_in_mesh } }
+					if = {
+						limit = { NOT = { var:bp_rm_wave ?= scope:bp_rm_c.var:bp_rm_crowd } }
+						clear_variable_list = bp_rm_wait_turn
+						set_variable = { name = bp_rm_wave value = scope:bp_rm_c.var:bp_rm_crowd days = 1800 }
+					}
+					add_to_variable_list = { name = bp_rm_wait_turn target = scope:bp_rm_a days = 1800 }
+				}
+			}
+		}
+		if = {
+			limit = { exists = var:bp_debug }
+			set_local_variable = { name = bp_rd_kind value = 1 }
+			if = { limit = { local_var:bp_rm_ln > 0 } set_local_variable = { name = bp_rd_kind value = 2 } }
+			bp_road_payment_log = yes
+			remove_local_variable = bp_rd_kind
+		}
+		# Dearer than it was held for: no more this month, the reserve is not to be touched.
+		if = {
+			limit = { local_var:bp_rd_paid > { value = local_var:bp_rm_bound add = 0.01 } }
+			set_local_variable = { name = bp_rm_stop value = 1 }
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|road_payment_anomaly|[GetDateString]" }
+		}
+		bp_rm_purse = yes
+	}
+}
+# Scope: country. What was paid by the plain price moves the likely cost: up at once, down a third of the way.
+bp_rm_learn = {
+	set_local_variable = { name = bp_rm_i2 value = { value = local_var:bp_rd_paid divide = local_var:bp_rm_plain } }
+	if = {
+		limit = { local_var:bp_rm_ln > 0 }
+		if = {
+			limit = { NOT = { exists = var:bp_rm_up_paid } }
+			set_variable = { name = bp_rm_up_paid value = { value = var:bp_rm_kexp min = 1 multiply = var:bp_rm_kup } }
+		}
+		bp_rm_learn_one = { V = bp_rm_up_paid }
+	}
+	else = { bp_rm_learn_one = { V = bp_rm_kexp } }
+	# Keep the relative weight in bounds for the ordering only. The account and the reserve use the actual price learned above.
+	if = {
+		limit = { exists = var:bp_rm_up_paid }
+		set_variable = { name = bp_rm_kup value = { value = var:bp_rm_up_paid divide = var:bp_rm_kexp min = 0.1 max = 1.25 } }
+	}
+}
+bp_rm_learn_one = {
+	if = { limit = { local_var:bp_rm_i2 > var:$V$ } set_variable = { name = $V$ value = local_var:bp_rm_i2 } }
+	else = { change_variable = { name = $V$ subtract = { value = var:$V$ subtract = local_var:bp_rm_i2 divide = 3 } } }
+	if = { limit = { var:$V$ < 0.1 } set_variable = { name = $V$ value = 0.1 } }
+}
+
+# Local bp_rm_new_type 1: the plan was made for another type than the best one now, so the gaps would take the gold of routes it does not know yet. Not for ever: a count
+# takes two months, and when none has come after half a year (bp_rm_old, months in a row) the gaps go on.
+bp_rm_type_new = {
+	set_local_variable = { name = bp_rm_new_type value = 0 }
+	if = { limit = { var:bp_rm_plan_lv ?= local_var:bp_rm_lb } bp_drop_setting = { V = bp_rm_old } }
+	else = {
+		if = { limit = { NOT = { exists = var:bp_rm_old } } set_variable = { name = bp_rm_old value = 0 } }
+		change_variable = { name = bp_rm_old add = 1 }
+		if = { limit = { var:bp_rm_old <= 6 } set_local_variable = { name = bp_rm_new_type value = 1 } }
+	}
+}
+# After the routes. The gaps are not to begin before the routes at their ends (bp_rm_ends_mark), but no wait may stop them all: goods can be missing for years, so a
+# section that waits for them keeps no gap back; nor does one that waits for work at an end once no route has begun for half a year (bp_rm_hw, months in a row).
+bp_rm_waits_long = {
+	if = { limit = { OR = { local_var:bp_rm_started > 0 local_var:bp_rm_n3 = 0 } } bp_drop_setting = { V = bp_rm_hw } }
+	else_if = {
+		limit = { local_var:bp_rm_stop = 0 }
+		if = { limit = { NOT = { exists = var:bp_rm_hw } } set_variable = { name = bp_rm_hw value = 0 } }
+		change_variable = { name = bp_rm_hw add = 1 }
+	}
+	set_local_variable = { name = bp_rm_long value = 0 }
+	if = { limit = { exists = var:bp_rm_hw var:bp_rm_hw > 6 } set_local_variable = { name = bp_rm_long value = 1 } }
+}
+# The ends of the sections of the routes that can still begin, for this month (bp_rm_e = bp_rm_round). The gaps come last, so none begins there.
+bp_rm_ends_mark = {
+	every_in_list = {
+		variable = bp_rm_open
+		limit = { NOR = { bp_loc_off = yes has_variable = bp_front } NAND = { exists = var:bp_rm_hd OR = { var:bp_rm_hd = 5 AND = { var:bp_rm_hd = 3 local_var:bp_rm_long = 1 } } } }
+		if = { limit = { bp_rm_slot_waits = { P = bp_rm_p1 } } bp_rm_end_is = { P = bp_rm_p1 } }
+		if = { limit = { bp_rm_slot_waits = { P = bp_rm_p2 } } bp_rm_end_is = { P = bp_rm_p2 } }
+		if = { limit = { bp_rm_slot_waits = { P = bp_rm_p3 } } bp_rm_end_is = { P = bp_rm_p3 } }
+	}
+}
+bp_rm_end_is = {
+	set_variable = { name = bp_rm_e value = scope:bp_rm_c.var:bp_rm_round }
+	var:$P$ = { set_variable = { name = bp_rm_e value = scope:bp_rm_c.var:bp_rm_round } }
+}
+
+# Mode 3, after the routes: the 200 places that were looked at longest ago, of them the nearest first, until as many began and are saved for as a month may start.
+# $KIND$: the pairs without a road, or those with one of an older type, each with 200 of its own; $V$ the month a place was looked at (bp_rm_round). One road a place and
+# month, to its neighbour nearest to the origins. A place may wait longer than 90 days for another turn. Its refused neighbours ($TRIED$)
+# follow all those not yet tried, even when their 90 days have passed. New roads and replacements take turns separately.
+bp_rm_gaps_month = {
+	ordered_in_list = {
+		variable = bp_rm_gaps
+		limit = { owner ?= scope:bp_rm_c has_variable = bp_rm_v }
+		order_by = { value = var:bp_rm_v if = { limit = { has_variable = $V$ } subtract = { value = var:$V$ multiply = 10000 } } }
+		max = 200
+		check_range_bounds = no
+		if = {
+			limit = { bp_rm_goes_on = yes bp_rm_has_time = yes }
+			set_variable = { name = $V$ value = scope:bp_rm_c.var:bp_rm_round }
+			save_scope_as = bp_rm_b
+			set_local_variable = { name = bp_rm_i value = 0 }
+			if = {
+				limit = { bp_rm_end_free = yes NOT = { bp_rm_end_taken = yes } }
+				ordered_neighbor_location = {
+					limit = { bp_rm_gap_to = yes $KIND$ = yes bp_rm_gap_free = yes }
+					order_by = {
+						value = var:bp_rm_v
+						if = {
+							limit = { scope:bp_rm_b = { has_variable_list = $TRIED$ is_target_in_variable_list = { name = $TRIED$ target = prev } } }
+							subtract = 10000
+						}
+					}
+					max = 1
+					check_range_bounds = no
+					save_scope_as = bp_rm_a
+					set_local_variable = { name = bp_rm_i value = 1 }
+				}
+			}
+
+			if = {
+				limit = { local_var:bp_rm_i = 1 }
+				bp_rm_level_to = { B = bp_rm_a }
+				bp_rm_goods_ends = yes
+				# Only goods are missing, and the account knows already what it saves for: no need to reckon its cost.
+				if = {
+					limit = {
+						OR = { local_var:bp_rm_short = 1 AND = { local_var:bp_rm_short = 2 local_var:bp_rm_ld <= local_var:bp_rm_ln } }
+						OR = { local_var:bp_rm_wait_c > 0 local_var:bp_rm_first_c > 0 }
+					}
+					set_local_variable = { name = bp_rm_hold value = 5 }
+					set_local_variable = { name = bp_road_started_ok value = 0 }
+					change_local_variable = { name = bp_rm_n5 add = 1 }
+				}
+				else = {
+					bp_rm_gap_facts = yes
+					bp_rm_try = yes
+					if = {
+						limit = { local_var:bp_rm_no = 1 }
+						if = {
+							limit = { has_variable_list = $TRIED$ is_target_in_variable_list = { name = $TRIED$ target = scope:bp_rm_a } }
+							clear_variable_list = $TRIED$
+						}
+						add_to_variable_list = { name = $TRIED$ target = scope:bp_rm_a }
+					}
+				}
+				if = {
+					limit = { local_var:bp_road_started_ok = 1 }
+					scope:bp_rm_c = { bp_rm_gap_begun = { N = bp_rm_gap_n U = bp_rm_gap_u } }
+					# The new count has it already.
+					if = { limit = { has_variable = bp_rmw_gd scope:bp_rm_c = { exists = var:bp_rmw_gap_n } } scope:bp_rm_c = { bp_rm_gap_begun = { N = bp_rmw_gap_n U = bp_rmw_gap_u } } }
+				}
+				# Only gold is missing: it stays the first in the line.
+				else_if = { limit = { local_var:bp_rm_hold = 0 } remove_variable = $V$ }
+			}
+			else_if = {
+				limit = { NOT = { any_neighbor_location = { bp_rm_gap_to = yes } } }
+				save_scope_as = bp_rm_t
+				scope:bp_rm_c = { add_to_variable_list = { name = bp_rm_gone target = scope:bp_rm_t } }
+			}
+			else = {
+				bp_rm_gap_held = { KIND = $KIND$ }
+				# What a road of the mesh costs here, for bp_rm_goal.
+				if = {
+					limit = { local_var:bp_rm_gap_c = 0 any_neighbor_location = { bp_rm_gap_to = yes $KIND$ = yes } }
+					ordered_neighbor_location = { limit = { bp_rm_gap_to = yes $KIND$ = yes } order_by = var:bp_rm_v max = 1 check_range_bounds = no save_scope_as = bp_rm_a }
+					bp_rm_gap_facts = yes
+					bp_rm_price = yes
+					set_local_variable = { name = bp_rm_gap_c value = local_var:bp_rm_est }
+				}
+			}
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_rm_gone }
+		every_in_list = {
+			variable = bp_rm_gone
+			save_scope_as = bp_rm_t
+			scope:bp_rm_c = { remove_list_variable = { name = bp_rm_gaps target = scope:bp_rm_t } }
+		}
+		clear_variable_list = bp_rm_gone
+	}
+}
+# scope:bp_rm_b, scope:bp_rm_a: the ends of a pair of the mesh. Local bp_rm_ln the road there, bp_rm_len its length as the game prices it.
+bp_rm_gap_facts = {
+	bp_rm_level_to = { B = bp_rm_a }
+	bp_geo_ground = { V = bp_rm_gm }
+	scope:bp_rm_a = { bp_geo_ground = { V = bp_rm_gm } }
+	bp_geo_line = { A = bp_rm_a B = bp_rm_b L = bp_rm_li }
+	set_local_variable = { name = bp_rm_len value = { value = var:bp_rm_gm add = scope:bp_rm_a.var:bp_rm_gm multiply = local_var:bp_rm_li multiply = 0.1 min = 0.1 } }
+	remove_variable = bp_rm_gm
+	scope:bp_rm_a = { remove_variable = bp_rm_gm }
+	set_local_variable = { name = bp_rm_ga value = 0 }
+}
+# Scope: country, after bp_rm_try began a road of the mesh. With the best type, or when older roads are to stay, the pair is no more left; else it is, with an older road.
+bp_rm_gap_begun = {
+	if = {
+		limit = { bp_rm_upgrades = yes scope:bp_rm_b.var:bp_road_lv < local_var:bp_rm_lb }
+		if = { limit = { local_var:bp_rm_ln = 0 } change_variable = { name = $U$ add = 1 } }
+	}
+	else = {
+		change_variable = { name = $N$ subtract = 1 }
+		if = { limit = { local_var:bp_rm_ln > 0 } change_variable = { name = $U$ subtract = 1 } }
+	}
+}
+# After bp_rm_gaps_month. When a month finds no road to begin or to save for, and the mesh has more places than it looks at, there may be one among the others: local
+# bp_rm_looking. Not when it has gone round all of them like this (bp_rm_idle: for how many months).
+bp_rm_gaps_idle = {
+	if = {
+		limit = { local_var:bp_rm_started = 0 local_var:bp_rm_want_n = 0 local_var:bp_rm_wait_c = 0 bp_rm_has_time = yes }
+		if = { limit = { NOT = { exists = var:bp_rm_idle } } set_variable = { name = bp_rm_idle value = 0 } }
+		change_variable = { name = bp_rm_idle add = 1 }
+	}
+	else_if = { limit = { bp_rm_has_time = yes } bp_drop_setting = { V = bp_rm_idle } }
+	if = {
+		limit = { local_var:bp_rm_want_n = 0 local_var:bp_rm_wait_c = 0 has_variable_list = bp_rm_gaps }
+		set_local_variable = { name = bp_rm_i value = 0 }
+		every_in_list = { variable = bp_rm_gaps change_local_variable = { name = bp_rm_i add = 1 } }
+		set_local_variable = { name = bp_rm_i2 value = 200 }
+		if = { limit = { exists = var:bp_rm_idle } set_local_variable = { name = bp_rm_i2 value = { value = var:bp_rm_idle multiply = 200 } } }
+		if = { limit = { local_var:bp_rm_i > local_var:bp_rm_i2 } set_local_variable = { name = bp_rm_looking value = 1 } }
+	}
+}
+# scope:bp_rm_b, a place of the mesh where no road can begin now. Why, for the window and the record, as in bp_rm_try: work at an end, or a section of the routes that goes
+# first, comes before what no time ends.
+bp_rm_gap_held = {
+	if = { limit = { bp_loc_off = yes any_neighbor_location = { bp_rm_gap_to = yes $KIND$ = yes } } change_local_variable = { name = bp_rm_n1 add = 1 } }
+	else_if = { limit = { has_variable = bp_front any_neighbor_location = { bp_rm_gap_to = yes $KIND$ = yes } } change_local_variable = { name = bp_rm_n2 add = 1 } }
+	else_if = {
+		limit = {
+			any_neighbor_location = {
+				bp_rm_gap_to = yes
+				$KIND$ = yes
+				NOR = { bp_loc_off = yes has_variable = bp_front }
+				scope:bp_rm_b = { NOT = { bp_rm_refused_from = { P = bp_rm_gt } } }
+			}
+		}
+		change_local_variable = { name = bp_rm_n3 add = 1 }
+	}
+	else_if = {
+		limit = { any_neighbor_location = { bp_rm_gap_to = yes $KIND$ = yes NOR = { bp_loc_off = yes has_variable = bp_front } } }
+		change_local_variable = { name = bp_rm_n4 add = 1 }
+	}
+	else_if = { limit = { any_neighbor_location = { bp_rm_gap_to = yes $KIND$ = yes bp_loc_off = yes } } change_local_variable = { name = bp_rm_n1 add = 1 } }
+	else_if = { limit = { any_neighbor_location = { bp_rm_gap_to = yes $KIND$ = yes } } change_local_variable = { name = bp_rm_n2 add = 1 } }
+}
+
+# What the roads' account saves for: the next sections, as many as a month may start, and for the first of them what must be there before it starts. When all of them only wait
+# for goods: the first of those.
+bp_rm_goal = {
+	bp_drop_setting = { V = bp_bs_w_road_r }
+	bp_drop_setting = { V = bp_bs_f_road }
+	if = {
+		limit = { exists = var:bp_bs_on_road OR = { local_var:bp_rm_want_n > 0 local_var:bp_rm_wait_c > 0 } }
+		set_local_variable = { name = bp_rm_i value = local_var:bp_rm_first_c }
+		if = {
+			limit = { local_var:bp_rm_want_n = 0 }
+			set_local_variable = { name = bp_rm_i value = local_var:bp_rm_wait_c }
+			set_variable = { name = bp_bs_h_road value = 12 }
+		}
+		set_local_variable = { name = bp_rm_i2 value = { value = local_var:bp_rm_i multiply = 1.25 subtract = { value = local_var:bp_rd_room subtract = local_var:bp_rd_budget } } }
+		set_variable = { name = bp_bs_w_road value = { value = local_var:bp_rm_want min = local_var:bp_rm_i min = local_var:bp_rm_i2 } }
+		set_variable = { name = bp_bs_p_road value = local_var:bp_rm_i }
+		set_variable = { name = bp_bs_l_road value = var:bp_rm_nx }
+		set_variable = { name = bp_bs_f_road value = var:bp_rm_nx_from }
+	}
+	# None among the places of the mesh this month looked at: what is laid by stays for those of the next one.
+	else_if = {
+		limit = { exists = var:bp_bs_on_road local_var:bp_rm_looking = 1 local_var:bp_rm_gap_c > 0 }
+		set_variable = { name = bp_bs_w_road value = local_var:bp_rm_gap_c }
+	}
+}
+# For the window: 0 goes on, 1 saving gold, 2 goods, 3 work under way, 4 all built, 5 what is left cannot be built, 6 the plan is being made.
+bp_rm_reason = {
+	set_variable = { name = bp_rm_why value = 5 }
+	if = { limit = { local_var:bp_rm_lb > 0 NOT = { exists = var:bp_rm_total } } set_variable = { name = bp_rm_why value = 6 } }
+	# Another type than the plan was made for: what is still to do is not known.
+	else_if = { limit = { local_var:bp_rm_lb > 0 local_var:bp_rm_started = 0 NOT = { var:bp_rm_plan_lv ?= local_var:bp_rm_lb } } set_variable = { name = bp_rm_why value = 6 } }
+	# All built, whatever the treasury does.
+	else_if = {
+		limit = {
+			local_var:bp_rm_lb > 0
+			local_var:bp_rm_left_new = 0
+			local_var:bp_rm_left_up = 0
+			NAND = { var:bp_api_road_mode >= 3 OR = { has_variable_list = bp_rm_gaps NOT = { exists = var:bp_rm_gap_n } bp_rm_mesh_older = yes } }
+		}
+		set_variable = { name = bp_rm_why value = 4 }
+	}
+	else_if = { limit = { local_var:bp_rm_stop = 1 } set_variable = { name = bp_rm_why value = 1 } }
+	else_if = { limit = { OR = { local_var:bp_rm_started > 0 local_var:bp_rm_late > 0 } } set_variable = { name = bp_rm_why value = 0 } }
+	else_if = { limit = { local_var:bp_rm_n5 > 0 } set_variable = { name = bp_rm_why value = 2 } }
+	else_if = {
+		limit = {
+			OR = {
+				local_var:bp_rm_n3 > 0
+				AND = { var:bp_api_road_mode >= 3 has_variable_list = bp_rm_gaps any_in_list = { variable = bp_rm_gaps has_variable = bp_road_started } }
+			}
+		}
+		set_variable = { name = bp_rm_why value = 3 }
+	}
+	# The mesh is not counted yet, or not the older roads the player wants replaced now.
+	else_if = {
+		limit = { local_var:bp_rm_lb > 0 var:bp_api_road_mode >= 3 OR = { NOT = { exists = var:bp_rm_gap_n } bp_rm_mesh_older = yes } }
+		set_variable = { name = bp_rm_why value = 6 }
+	}
+	# Only a part of the mesh was looked at up to now.
+	else_if = { limit = { local_var:bp_rm_looking = 1 } set_variable = { name = bp_rm_why value = 0 } }
+}
+
+# ---------------------------------------------------------------- the record (docs/monthly-record.md)
+
+# Monthly in modes 2 and 3.
+bp_rm_log_plan = {
+	set_variable = { name = bp_rml_1 value = local_var:bp_rm_left_new }
+	set_variable = { name = bp_rml_2 value = local_var:bp_rm_left_up }
+	set_variable = { name = bp_rml_3 value = local_var:bp_rm_started }
+	set_variable = { name = bp_rml_4 value = local_var:bp_rm_paid_all }
+	set_variable = { name = bp_rml_5 value = local_var:bp_rd_budget }
+	set_variable = { name = bp_rml_6 value = 0 }
+	if = { limit = { exists = var:bp_bs_w_road } set_variable = { name = bp_rml_6 value = var:bp_bs_w_road } }
+	set_variable = { name = bp_rml_7 value = { value = local_var:bp_rm_first_c subtract = local_var:bp_rd_budget min = 0 } }
+	set_variable = { name = bp_rml_8 value = 0 }
+	set_variable = { name = bp_rml_9 value = 0 }
+	set_variable = { name = bp_rml_10 value = 0 }
+	set_variable = { name = bp_rml_11 value = 0 }
+	set_variable = { name = bp_rml_n1 value = local_var:bp_rm_n1 }
+	set_variable = { name = bp_rml_n2 value = local_var:bp_rm_n2 }
+	set_variable = { name = bp_rml_n3 value = local_var:bp_rm_n3 }
+	set_variable = { name = bp_rml_n4 value = local_var:bp_rm_n4 }
+	set_variable = { name = bp_rml_n5 value = local_var:bp_rm_n5 }
+	set_variable = { name = bp_rml_n6 value = local_var:bp_rm_n6 }
+	set_variable = { name = bp_rml_t value = 0 }
+	set_variable = { name = bp_rml_d value = 0 }
+	set_variable = { name = bp_rml_g value = 0 }
+	if = {
+		limit = { exists = var:bp_rm_total }
+		set_variable = { name = bp_rml_t value = var:bp_rm_total }
+		set_variable = { name = bp_rml_d value = var:bp_rm_done }
+		if = { limit = { var:bp_api_road_mode >= 3 exists = var:bp_rm_gap_n } set_variable = { name = bp_rml_g value = var:bp_rm_gap_n } }
+	}
+	debug_log = "BP|road_plan|[GetDateString]|mode=[THIS.Var('bp_api_road_mode').GetValue]|upgrade=[THIS.Var('bp_api_road_upgrade').GetValue]|total=[THIS.Var('bp_rml_t').GetValue]|done=[THIS.Var('bp_rml_d').GetValue]|left_new=[THIS.Var('bp_rml_1').GetValue]|left_up=[THIS.Var('bp_rml_2').GetValue]|gaps=[THIS.Var('bp_rml_g').GetValue]|started=[THIS.Var('bp_rml_3').GetValue]|paid=[THIS.Var('bp_rml_4').GetValue]|account=[THIS.Var('bp_rml_5').GetValue]|target=[THIS.Var('bp_rml_6').GetValue]|missing=[THIS.Var('bp_rml_7').GetValue]|why=[THIS.Var('bp_rm_why').GetValue]|n_money=[THIS.Var('bp_rml_n6').GetValue]|n_goods=[THIS.Var('bp_rml_n5').GetValue]|n_work=[THIS.Var('bp_rml_n3').GetValue]|n_refused=[THIS.Var('bp_rml_n4').GetValue]|n_front=[THIS.Var('bp_rml_n2').GetValue]|n_off=[THIS.Var('bp_rml_n1').GetValue]"
+	if = {
+		limit = { exists = var:bp_rm_nx }
+		set_variable = { name = bp_rml_8 value = local_var:bp_rm_nx_l }
+		set_variable = { name = bp_rml_9 value = 1 }
+		if = { limit = { local_var:bp_rm_nx_n > 0 } set_variable = { name = bp_rml_9 value = 2 } }
+		# Thousandths of gold a month, and the same through the likely cost.
+		set_variable = { name = bp_rml_10 value = local_var:bp_rm_nx_g }
+		set_variable = { name = bp_rml_11 value = local_var:bp_rm_nx_s }
+		debug_log = "BP|road_plan_next|[GetDateString]|from=[THIS.Var('bp_rm_nx_from').GetLocation.GetKey]|to=[THIS.Var('bp_rm_nx').GetLocation.GetKey]|level=[THIS.Var('bp_rml_8').GetValue]|kind=[THIS.Var('bp_rml_9').GetValue]|cost=[THIS.Var('bp_rm_nx_c').GetValue]|gain=[THIS.Var('bp_rml_10').GetValue]|rank=[THIS.Var('bp_rml_11').GetValue]"
+	}
+	remove_variable = bp_rml_1
+	remove_variable = bp_rml_2
+	remove_variable = bp_rml_3
+	remove_variable = bp_rml_4
+	remove_variable = bp_rml_5
+	remove_variable = bp_rml_6
+	remove_variable = bp_rml_7
+	remove_variable = bp_rml_8
+	remove_variable = bp_rml_9
+	remove_variable = bp_rml_10
+	remove_variable = bp_rml_11
+	remove_variable = bp_rml_n1
+	remove_variable = bp_rml_n2
+	remove_variable = bp_rml_n3
+	remove_variable = bp_rml_n4
+	remove_variable = bp_rml_n5
+	remove_variable = bp_rml_n6
+	remove_variable = bp_rml_t
+	remove_variable = bp_rml_d
+	remove_variable = bp_rml_g
+}
+# When a count is through; with bp_debug 2 a row for every section.
+bp_rm_log_net = {
+	set_local_variable = { name = bp_rm_i value = 0 }
+	set_local_variable = { name = bp_rm_i2 value = 0 }
+	every_in_list = {
+		variable = bp_rmw_all
+		if = { limit = { var:bp_rmw_k = 3 } change_local_variable = { name = bp_rm_i add = 1 } }
+		else_if = { limit = { OR = { var:bp_rmw_k = 2 var:bp_rmw_k = 5 } } change_local_variable = { name = bp_rm_i2 add = 1 } }
+	}
+	set_variable = { name = bp_rml_1 value = local_var:bp_rm_i }
+	set_variable = { name = bp_rml_2 value = local_var:bp_rm_i2 }
+	set_variable = { name = bp_rml_3 value = 0 }
+	set_variable = { name = bp_rml_4 value = 0 }
+	if = { limit = { exists = var:bp_rmw_src } set_variable = { name = bp_rml_3 value = var:bp_rmw_src } }
+	if = { limit = { exists = var:bp_rmw_cen } set_variable = { name = bp_rml_4 value = var:bp_rmw_cen } }
+	set_variable = { name = bp_rml_5 value = { value = var:bp_rmw_work add = var:bp_rmw_n } }
+	set_variable = { name = bp_rml_6 value = { value = var:bp_rmw_most min = var:bp_rmw_n } }
+	debug_log = "BP|road_net|[GetDateString]|reason=[THIS.Var('bp_rmw_why').GetValue]|places=[THIS.Var('bp_rmw_all_n').GetValue]|foreign=[THIS.Var('bp_rml_2').GetValue]|seas=[THIS.Var('bp_rml_1').GetValue]|sources=[THIS.Var('bp_rml_3').GetValue]|centres=[THIS.Var('bp_rml_4').GetValue]|days=[THIS.Var('bp_rmw_days').GetValue]|work=[THIS.Var('bp_rml_5').GetValue]|most=[THIS.Var('bp_rml_6').GetValue]|rings_p=[THIS.Var('bp_rmw_rp').GetValue]|rings_g=[THIS.Var('bp_rmw_rg').GetValue]|rings_m=[THIS.Var('bp_rmw_rm').GetValue]|sec_p=[THIS.Var('bp_rmw_sec1').GetValue]|sec_m=[THIS.Var('bp_rmw_sec2').GetValue]|sec_g=[THIS.Var('bp_rmw_sec3').GetValue]|river_read=[THIS.Var('bp_rmw_told').GetValue]|river_skipped=[THIS.Var('bp_rmw_skip').GetValue]|gaps=[THIS.Var('bp_rmw_gap_n').GetValue]|level=[THIS.Var('bp_rm_sig_lv').GetValue]|kexp=[THIS.Var('bp_rm_kexp').GetValue]|kup=[THIS.Var('bp_rm_kup').GetValue]"
+	remove_variable = bp_rml_1
+	remove_variable = bp_rml_2
+	remove_variable = bp_rml_3
+	remove_variable = bp_rml_4
+	remove_variable = bp_rml_5
+	remove_variable = bp_rml_6
+	if = {
+		limit = { bp_debug_detail = yes }
+		every_in_list = {
+			variable = bp_rm_net
+			bp_rm_log_sec = { K = 1 P = bp_rm_p1 A = bp_rm_a1 B = bp_rm_b1 L = bp_rm_l1 W = bp_rm_w1 F = bp_rm_f1 }
+			bp_rm_log_sec = { K = 2 P = bp_rm_p2 A = bp_rm_a2 B = bp_rm_b2 L = bp_rm_l2 W = bp_rm_w2 F = bp_rm_f2 }
+			bp_rm_log_sec = { K = 3 P = bp_rm_p3 A = bp_rm_a3 B = bp_rm_b3 L = bp_rm_l3 W = bp_rm_w3 F = bp_rm_f3 }
+		}
+	}
+}
+bp_rm_log_sec = {
+	if = {
+		limit = { exists = var:$P$ }
+		set_variable = { name = bp_rml_f value = var:$P$ }
+		set_variable = { name = bp_rml_k value = $K$ }
+		set_variable = { name = bp_rml_a value = var:$A$ }
+		set_variable = { name = bp_rml_b value = var:$B$ }
+		set_variable = { name = bp_rml_l value = var:$L$ }
+		set_variable = { name = bp_rml_w value = 0 }
+		if = { limit = { exists = var:$W$ } set_variable = { name = bp_rml_w value = var:$W$ } }
+		set_variable = { name = bp_rml_g value = 0 }
+		if = { limit = { exists = var:$F$ } set_variable = { name = bp_rml_g value = var:$F$ } }
+		set_variable = { name = bp_rml_r value = -1 }
+		if = { limit = { exists = var:bp_rm_k var:bp_rm_k = $K$ } set_variable = { name = bp_rml_r value = var:bp_rm_r } }
+		else_if = { limit = { exists = var:bp_rm_ku var:bp_rm_ku = $K$ } set_variable = { name = bp_rml_r value = var:bp_rm_ru } }
+		debug_log = "BP|road_sec|[GetDateString]|from=[THIS.Var('bp_rml_f').GetLocation.GetKey]|to=[THIS.GetLocation.GetKey]|slot=[THIS.Var('bp_rml_k').GetValue]|near=[THIS.Var('bp_rm_v').GetValue]|a=[THIS.Var('bp_rml_a').GetValue]|b=[THIS.Var('bp_rml_b').GetValue]|length=[THIS.Var('bp_rml_l').GetValue]|river=[THIS.Var('bp_rml_w').GetValue]|governor=[THIS.Var('bp_rml_g').GetValue]|rank=[THIS.Var('bp_rml_r').GetValue]"
+		remove_variable = bp_rml_f
+		remove_variable = bp_rml_k
+		remove_variable = bp_rml_a
+		remove_variable = bp_rml_b
+		remove_variable = bp_rml_l
+		remove_variable = bp_rml_w
+		remove_variable = bp_rml_g
+		remove_variable = bp_rml_r
+	}
+}
+# Any scope, from bp_rm_straits_set: a strait and the sea in it, on both shores.
+bp_rm_strait_pair = {
+	location:$A$ = { add_to_variable_map = { name = bp_rm_fs key = location:$B$ value = location:$SEA$ } }
+	location:$B$ = { add_to_variable_map = { name = bp_rm_fs key = location:$A$ value = location:$SEA$ } }
+}

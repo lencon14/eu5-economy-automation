@@ -60,12 +60,12 @@ Bu koşulları yukarıdan aşağıya kontrol edin (ilk eşleşen tüm yeni başl
 
 | Sistem | Tetiklenmemesinin yaygın nedeni |
 | --- | --- |
-| **Yol** | Modun başlattığı başka bir yol inşa halinde; `PE ≥ %75`; kendi yapı kârı `< 0,5`; yakınlık kazancı `< 1`; geri dönüş `control_payback_years` üstünde; kereste/tuğla/kum boş; boğaz geçişi |
-| **Şehirleşme** | `< 30b` nüfuslu herhangi bir kasabanız var (yeni kasabayı engeller); vilayet Kasaba/Şehir oranı dolu; hariç tutulan ham madde (altın/gümüş/demir/kereste/yün/baharat/cıva), dağ, düşük kontrol veya nehir yiyecek K.T.O.'su; pazar yiyeceği açığa düşecek; nakit eşiği (`1.200` / `4.400` / `16.000` veya `2×` / `1,5×` son maliyet) sağlanmadı |
-| **Yeni pazar** | Anahtar `Kapalı` veya `Önerileri göster`; bölgede `PE ≥ %50`; `6`'dan az il katılıyor; kazanç tahmin hatasını aşmıyor; geri dönüş `0,5 × control_payback_years` üstünde (birikimde); 1 yıl genel veya 5 yıl yer beklemesi; `> %50` ilerleme ve `≥ %10` halk isyanı |
-| **Pazar taşıma** | Anahtar `Kapalı` veya `Önerileri göster`; başkent pazarı; `Pazara göre → Taşı` altında hariç; 5 yıl pazar kilidi veya 1 yıl genel bekleme; 36 ay içinde ulaşabilen yeni pazar öncelik alıyor |
-| **Kabine** | Görev 1 yıllık durgunluk beklemesine girdi (Acil değil, asiler `< %75`); koltuk `Hariç` veya `Yalnızca bu görev`; mod vergilerinde zümre minimum vergide `%25`'e ulaştığı için `Zümreyi Yatıştır` atlandı |
-| **Deniz Devriye / İnşa** | Savaşta veya `Savaş hazırlığı` AÇIK; filo devredilmemiş (`Devret`); deniz `Önce` olmadan `Çok dalgalı`; denizci sınırı (`%50` yenilenme / `%50` yedek) doldu; oyuncu asker alımı ekranını elle açtı |
+| **Yol** | Standart: modun başka yolu inşa halinde, `MA ≥ 75%`, kâr `< 0.5`, kazanç `< 1`, geri dönüş aşıldı veya kereste/taş/kum boş. En İyi Güzergâhlar / Tüm Ağ: aylık sınır (`1–50`, vars. `5`) veya yenileme kapalı |
+| **Şehirleşme** | Eşzamanlı sınır (`1–4`, eyalet başına `1`) dolu; hariç kaynak (`altın/gümüş/demir/at`), mübaşir, `< 1` yapı yeri, net kayıp veya kıt ham madde (`< 12a`); 12a ort. yiyecek açığı veya stok `< 24a`; hesap `< 700 / 2,500 / 8,800` veya kasa `< 1,200 / 4,400 / 16,000` (veya `1.1×`) |
+| **Yeni Pazar** | `Kapalı` veya `Önerileri göster`; `MA ≥ 50%`; `< 6` il; kazanç hata payının altında; biriktirirken `0.5×` aşıldı; 1 yıl / 5 yıl bekleme; isyan `> 50%` ve `≥ 10%`; taşıma daha verimli |
+| **Pazar Taşıma** | `Kapalı` veya `Önerileri göster`; başkent pazarı; `Pazara göre → Taşı` içinde hariç; 5 yıl kilit veya 1 yıl genel bekleme; yeni pazar daha verimli |
+| **Kabine** | Görev 1 yıl durgunluk molasında (acil değil, isyan `< 75%`); koltuk `Hariç`, `Yalnız bu iş` veya **13+** (en çok 12 devredilen koltuk); en düşük vergide `%25`'e ulaştığından yatıştırma atlandı |
+| **Devriye / Gemi İnşası** | Savaş veya `Savaş Hazırlığı`; filo devredilmemiş; Doğrudan katkı için kendi limanlarda onarılmış filolar gerekir; `Dalgalı deniz` (`Öncelik` yok); denizci sınırı (`%50`/`%50`); alım penceresi elle açıldı |
 
 ## 5. Geri Döndürülebilirlik ve Kaldırma Matrisi
 

@@ -32,7 +32,7 @@ bp_ui_cls_public = {
 
 # Scope: building type; root = the player country. Every other type: expansion, new buildings and upgrades.
 bp_ui_cls_plain = {
-	NOR = { bp_ui_cls_control = yes bp_ui_cls_infra = yes bp_ui_cls_public = yes }
+	NOR = { bp_ui_cls_control = yes bp_ui_cls_infra = yes bp_ui_cls_public = yes bp_ui_rgo_cls_boost = yes }
 }
 
 # Scope: building type; root = the player country.
@@ -48,6 +48,17 @@ bp_ui_never_built = {
 bp_ui_builds_all = {
 	exists = var:bp_api_enabled
 	bp_builds_unmarked = yes
+}
+
+# Scope: country. #391: the MOD builds with the shorter payback of a treasury that keeps falling, and no line of the debt is there.
+bp_ui_ov_short_builds = {
+	bp_ui_builds_all = yes
+	bp_treasury_falls = yes
+	exists = var:bp_short_left
+	OR = {
+		exists = var:bp_api_debt_build
+		NOR = { exists = var:bp_in_debt exists = var:bp_in_debt_light }
+	}
 }
 
 # Scope: country. An account pays for buildings without profit.

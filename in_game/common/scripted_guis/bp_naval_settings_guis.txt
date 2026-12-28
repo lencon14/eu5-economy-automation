@@ -40,11 +40,25 @@ bp_ui_nv_why_4 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { exists = 
 bp_ui_nv_why_5 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { exists = var:bp_nv_reason var:bp_nv_reason = 1 NOT = { exists = var:bp_nv_worth } } } }
 # Given up: its open water wears ships down faster than the ports of the country repair them (bp_nv_sea_wear, #371).
 bp_ui_nv_why_6 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { exists = var:bp_nv_reason var:bp_nv_reason = 6 } } }
+# No gain, and raised all the same: every sea in reach is wanted (#387).
+bp_ui_nv_why_7 = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { exists = var:bp_nv_reason var:bp_nv_reason = 7 } } }
 # The same water, but the player put the sea first: why it takes so many ships.
 bp_ui_nv_rough_first = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { var:bp_nv_vain ?= 1 NOT = { exists = var:bp_nv_given } } } }
 # Only its calm zones can be held.
 bp_ui_nv_rough = { saved_scopes = { bp_l } is_shown = { scope:bp_l = { var:bp_nv_vain ?= 2 NOT = { var:bp_nv_reason ?= 4 } } } }
 # Why a sea below its target gets no fleet (#331): none of the MOD's ships, or fewer than hold it. Those under repair count.
+bp_ui_nv_direct_help = {
+	saved_scopes = { bp_l }
+	is_shown = {
+		bp_nvd_active = yes
+		exists = var:bp_nvd_stamp
+		scope:bp_l = {
+			NOT = { exists = var:bp_nv_choice }
+			var:bp_nvd_help_of ?= root
+			var:bp_nvd_help_month ?= root.var:bp_nvd_stamp
+		}
+	}
+}
 bp_ui_nv_no_fleet = {
 	saved_scopes = { bp_l }
 	is_shown = {
@@ -94,17 +108,20 @@ bp_ui_nv_improve_ports_toggle = {
 	effect = {
 		if = { limit = { exists = var:bp_nv_improve_ports } remove_variable = bp_nv_improve_ports }
 		else = { set_variable = { name = bp_nv_improve_ports value = 1 } }
+		bp_rf_sea_changed = yes
 	}
 }
 bp_ui_nv_patrol = { is_shown = { exists = var:bp_nv_patrol } }
 bp_ui_nv_patrol_toggle = {
 	effect = {
+		bp_rf_sea_changed = yes
 		if = {
 			limit = { exists = var:bp_nv_patrol }
 			remove_variable = bp_nv_patrol
 			bp_nvr_schedule = yes
 			bp_drop_setting = { V = bp_nvp_wait }
 			bp_nvp_return_all = yes
+			bp_nv_all_stop = yes
 			every_navy = { limit = { exists = var:bp_nv_dock } bp_nv_undock = yes }
 		}
 		else = {
@@ -118,6 +135,7 @@ bp_ui_nv_patrol_toggle = {
 bp_ui_nv_ships = { is_shown = { exists = var:bp_nv_ships } }
 bp_ui_nv_ships_toggle = {
 	effect = {
+		bp_rf_sea_changed = yes
 		bp_nv_switch_ships = yes
 		bp_nvr_schedule = yes
 		if = { limit = { exists = var:bp_nv_ships } bp_nvi_ask = yes }
@@ -125,7 +143,7 @@ bp_ui_nv_ships_toggle = {
 }
 bp_ui_nv_state_1 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 1 } }
 bp_ui_nv_state_2 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 2 } }
-bp_ui_nv_state_3 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 3 } }
+bp_ui_nv_state_3 = { is_shown = { exists = var:bp_nv_ships NOT = { exists = var:bp_nv_direct } var:bp_nv_state ?= 3 } }
 bp_ui_nv_state_4 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 4 } }
 bp_ui_nv_state_5 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 5 } }
 bp_ui_nv_state_6 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 6 } }
@@ -135,14 +153,76 @@ bp_ui_nv_state_9 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 9 
 bp_ui_nv_state_10 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 10 } }
 bp_ui_nv_state_11 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 11 } }
 bp_ui_nv_state_12 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 12 } }
+bp_ui_nv_state_13 = { is_shown = { exists = var:bp_nv_ships var:bp_nv_state ?= 13 } }
+# #400. Selecting a method does not turn on either naval automation or the patrol switch.
+bp_ui_nv_direct = { is_shown = { exists = var:bp_nv_direct } }
+bp_ui_nv_set_direct = {
+	effect = {
+		if = {
+			limit = { NOT = { exists = var:bp_nv_direct } }
+			set_variable = { name = bp_nv_direct value = 1 }
+			bp_nvd_change = yes
+		}
+	}
+}
+bp_ui_nv_set_physical = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_nv_direct }
+			remove_variable = bp_nv_direct
+			bp_nvd_change = yes
+		}
+	}
+}
+bp_ui_nv_direct_ready = {
+	is_shown = { bp_nvd_active = yes exists = var:bp_nvd_available var:bp_nvd_available > 0 }
+}
+bp_ui_nv_direct_idle = {
+	is_shown = { bp_nvd_active = yes NOT = { AND = { exists = var:bp_nvd_available var:bp_nvd_available > 0 } } }
+}
+bp_ui_nv_direct_last = {
+	is_shown = { bp_nvd_active = yes exists = var:bp_nvd_paid exists = var:bp_nvd_zones }
+}
+
+# Which seas (#387): every one the ports can patrol, or, without the variable, those that pay. No fleet leaves its patrol for the change.
+bp_ui_nv_all = { is_shown = { exists = var:bp_nv_all_seas } }
+bp_ui_nv_set_all = {
+	effect = {
+		if = {
+			limit = { NOT = { exists = var:bp_nv_all_seas } }
+			set_variable = { name = bp_nv_all_seas value = 1 }
+			bp_nv_change_demand = yes
+			if = { limit = { exists = var:bp_nv_patrol } bp_nvi_ask = yes }
+		}
+	}
+}
+bp_ui_nv_set_paying = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_nv_all_seas }
+			remove_variable = bp_nv_all_seas
+			bp_nv_all_stop = yes
+			bp_nv_note_all = yes
+			bp_nv_change_demand = yes
+		}
+	}
+}
+# What the seas without ships wait for (bp_nv_note_why). War has its own line on the page; 6 to 8 are said by bp_nv_state.
+bp_ui_nv_all_why_2 = { is_shown = { var:bp_nv_all_why ?= 2 } }
+bp_ui_nv_all_why_3 = { is_shown = { var:bp_nv_all_why ?= 3 } }
+bp_ui_nv_all_why_4 = { is_shown = { var:bp_nv_all_why ?= 4 } }
+bp_ui_nv_all_why_5 = { is_shown = { var:bp_nv_all_why ?= 5 } }
+bp_ui_nv_all_why_state = { is_shown = { exists = var:bp_nv_all_why var:bp_nv_all_why >= 6 var:bp_nv_all_why <= 8 } }
+bp_ui_nv_all_queue = { is_shown = { NOT = { exists = var:bp_nv_direct } var:bp_nv_all_why ?= 9 exists = var:bp_nv_periodic } }
+bp_ui_nv_all_timer = { is_shown = { NOT = { exists = var:bp_nv_direct } var:bp_nv_all_why ?= 9 NOT = { exists = var:bp_nv_periodic } } }
 bp_ui_nv_goal_dec = { is_valid = { exists = var:bp_nv_goal var:bp_nv_goal > 10 } effect = { set_variable = { name = bp_nv_goal value = { value = var:bp_nv_goal add = -5 min = 10 max = 100 } } bp_nv_change_demand = yes } }
 bp_ui_nv_goal_inc = { is_valid = { exists = var:bp_nv_goal var:bp_nv_goal < 100 } effect = { set_variable = { name = bp_nv_goal value = { value = var:bp_nv_goal add = 5 min = 10 max = 100 } } bp_nv_change_demand = yes } }
-bp_ui_nv_crew_budget_dec = { is_valid = { exists = var:bp_nv_crew_budget var:bp_nv_crew_budget > 0 } effect = { set_variable = { name = bp_nv_crew_budget value = { value = var:bp_nv_crew_budget add = -0.05 min = 0 max = 1 } } bp_nv_ships_status = yes } }
-bp_ui_nv_crew_budget_inc = { is_valid = { exists = var:bp_nv_crew_budget var:bp_nv_crew_budget < 1 } effect = { set_variable = { name = bp_nv_crew_budget value = { value = var:bp_nv_crew_budget add = 0.05 min = 0 max = 1 } } bp_nv_ships_status = yes } }
+bp_ui_nv_crew_budget_dec = { is_valid = { exists = var:bp_nv_crew_budget var:bp_nv_crew_budget > 0 } effect = { set_variable = { name = bp_nv_crew_budget value = { value = var:bp_nv_crew_budget add = -0.05 min = 0 max = 1 } } bp_rf_sea_changed = yes bp_nv_ships_status = yes } }
+bp_ui_nv_crew_budget_inc = { is_valid = { exists = var:bp_nv_crew_budget var:bp_nv_crew_budget < 1 } effect = { set_variable = { name = bp_nv_crew_budget value = { value = var:bp_nv_crew_budget add = 0.05 min = 0 max = 1 } } bp_rf_sea_changed = yes bp_nv_ships_status = yes } }
 bp_ui_nv_maint_dec = { is_valid = { exists = var:bp_nv_maint var:bp_nv_maint > 0.5 } effect = { set_variable = { name = bp_nv_maint value = { value = var:bp_nv_maint add = -0.05 min = 0.5 max = 1 } } bp_fin_sync_naval_floor = yes } }
 bp_ui_nv_maint_inc = { is_valid = { exists = var:bp_nv_maint var:bp_nv_maint < 1 } effect = { set_variable = { name = bp_nv_maint value = { value = var:bp_nv_maint add = 0.05 min = 0.5 max = 1 } } bp_fin_sync_naval_floor = yes } }
-bp_ui_nv_sailors_dec = { is_valid = { exists = var:bp_nv_sailors var:bp_nv_sailors > 0 } effect = { set_variable = { name = bp_nv_sailors value = { value = var:bp_nv_sailors add = -0.05 min = 0 max = 1 } } bp_nv_ships_status = yes } }
-bp_ui_nv_sailors_inc = { is_valid = { exists = var:bp_nv_sailors var:bp_nv_sailors < 1 } effect = { set_variable = { name = bp_nv_sailors value = { value = var:bp_nv_sailors add = 0.05 min = 0 max = 1 } } bp_nv_ships_status = yes } }
+bp_ui_nv_sailors_dec = { is_valid = { exists = var:bp_nv_sailors var:bp_nv_sailors > 0 } effect = { set_variable = { name = bp_nv_sailors value = { value = var:bp_nv_sailors add = -0.05 min = 0 max = 1 } } bp_rf_sea_changed = yes bp_nv_ships_status = yes } }
+bp_ui_nv_sailors_inc = { is_valid = { exists = var:bp_nv_sailors var:bp_nv_sailors < 1 } effect = { set_variable = { name = bp_nv_sailors value = { value = var:bp_nv_sailors add = 0.05 min = 0 max = 1 } } bp_rf_sea_changed = yes bp_nv_ships_status = yes } }
 bp_ui_nv_weak_dec = { is_valid = { exists = var:bp_nv_weak var:bp_nv_weak > 0 } effect = { set_variable = { name = bp_nv_weak value = { value = var:bp_nv_weak add = -0.1 min = 0 max = 0.9 } } } }
 bp_ui_nv_weak_inc = { is_valid = { exists = var:bp_nv_weak var:bp_nv_weak < 0.9 } effect = { set_variable = { name = bp_nv_weak value = { value = var:bp_nv_weak add = 0.1 min = 0 max = 0.9 } } } }
 bp_ui_nv_w_light_toggle = { effect = { bp_nv_toggle_weight = { W = bp_nv_w_light LAST = bp_nv_prev_light } } }
@@ -174,6 +254,7 @@ bp_ui_nv_admirals_toggle = {
 	effect = {
 		if = { limit = { exists = var:bp_nv_admirals } remove_variable = bp_nv_admirals }
 		else = { set_variable = { name = bp_nv_admirals value = 1 } }
+		bp_engine_handover = yes
 	}
 }
 bp_ui_nv_crown_first = { is_shown = { exists = var:bp_nv_crown_first } }

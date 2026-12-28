@@ -48,13 +48,29 @@ bp_tr_score_slot_0 = {
 		set_local_variable = { name = bp_tr_ma value = "variable_map(bp_tr_mktadj_0|scope:bp_tr_score_b)" }
 		change_local_variable = { name = bp_tr_total add = local_var:bp_tr_r }
 		set_local_variable = { name = bp_tr_d value = { value = local_var:bp_tr_penalty multiply = -1 } }
+		# local bp_tr_own: the right has amounts of its own for each good (bp_rights_read.txt).
 		if = {
+			limit = { local_var:bp_tr_own = 1 }
+			"variable_map(bp_tr_good_0|scope:bp_tr_score_b)" = { save_scope_as = bp_trx_g }
+			bp_trx_good_bonus = yes
+			if = { limit = { local_var:bp_trx_b > 0 } change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r } }
+			change_local_variable = { name = bp_tr_d add = local_var:bp_trx_b }
+		}
+		else_if = {
 			limit = { "variable_map(bp_tr_good_0|scope:bp_tr_score_b)" = { bp_tr_good_targets = yes } }
 			change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r }
 			change_local_variable = { name = bp_tr_d add = local_var:bp_tr_bonus }
 		}
 		change_local_variable = { name = bp_tr_b_delta add = { value = local_var:bp_tr_ra multiply = local_var:bp_tr_d } }
 		change_local_variable = { name = bp_tr_b_market_delta add = { value = local_var:bp_tr_ma multiply = local_var:bp_tr_d } }
+	}
+}
+
+# Root: site, scope:bp_tr_score_b is one building. Compare lost output at this market's prices, like the gain of its mine.
+bp_tr_loss_slot_0 = {
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_mktadj_0 KEY = scope:bp_tr_score_b } }
+		change_local_variable = { name = bp_tr_loss_sum add = "variable_map(bp_tr_mktadj_0|scope:bp_tr_score_b)" }
 	}
 }
 
@@ -108,13 +124,29 @@ bp_tr_score_slot_1 = {
 		set_local_variable = { name = bp_tr_ma value = "variable_map(bp_tr_mktadj_1|scope:bp_tr_score_b)" }
 		change_local_variable = { name = bp_tr_total add = local_var:bp_tr_r }
 		set_local_variable = { name = bp_tr_d value = { value = local_var:bp_tr_penalty multiply = -1 } }
+		# local bp_tr_own: the right has amounts of its own for each good (bp_rights_read.txt).
 		if = {
+			limit = { local_var:bp_tr_own = 1 }
+			"variable_map(bp_tr_good_1|scope:bp_tr_score_b)" = { save_scope_as = bp_trx_g }
+			bp_trx_good_bonus = yes
+			if = { limit = { local_var:bp_trx_b > 0 } change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r } }
+			change_local_variable = { name = bp_tr_d add = local_var:bp_trx_b }
+		}
+		else_if = {
 			limit = { "variable_map(bp_tr_good_1|scope:bp_tr_score_b)" = { bp_tr_good_targets = yes } }
 			change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r }
 			change_local_variable = { name = bp_tr_d add = local_var:bp_tr_bonus }
 		}
 		change_local_variable = { name = bp_tr_b_delta add = { value = local_var:bp_tr_ra multiply = local_var:bp_tr_d } }
 		change_local_variable = { name = bp_tr_b_market_delta add = { value = local_var:bp_tr_ma multiply = local_var:bp_tr_d } }
+	}
+}
+
+# Root: site, scope:bp_tr_score_b is one building. Compare lost output at this market's prices, like the gain of its mine.
+bp_tr_loss_slot_1 = {
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_mktadj_1 KEY = scope:bp_tr_score_b } }
+		change_local_variable = { name = bp_tr_loss_sum add = "variable_map(bp_tr_mktadj_1|scope:bp_tr_score_b)" }
 	}
 }
 
@@ -168,13 +200,29 @@ bp_tr_score_slot_2 = {
 		set_local_variable = { name = bp_tr_ma value = "variable_map(bp_tr_mktadj_2|scope:bp_tr_score_b)" }
 		change_local_variable = { name = bp_tr_total add = local_var:bp_tr_r }
 		set_local_variable = { name = bp_tr_d value = { value = local_var:bp_tr_penalty multiply = -1 } }
+		# local bp_tr_own: the right has amounts of its own for each good (bp_rights_read.txt).
 		if = {
+			limit = { local_var:bp_tr_own = 1 }
+			"variable_map(bp_tr_good_2|scope:bp_tr_score_b)" = { save_scope_as = bp_trx_g }
+			bp_trx_good_bonus = yes
+			if = { limit = { local_var:bp_trx_b > 0 } change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r } }
+			change_local_variable = { name = bp_tr_d add = local_var:bp_trx_b }
+		}
+		else_if = {
 			limit = { "variable_map(bp_tr_good_2|scope:bp_tr_score_b)" = { bp_tr_good_targets = yes } }
 			change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r }
 			change_local_variable = { name = bp_tr_d add = local_var:bp_tr_bonus }
 		}
 		change_local_variable = { name = bp_tr_b_delta add = { value = local_var:bp_tr_ra multiply = local_var:bp_tr_d } }
 		change_local_variable = { name = bp_tr_b_market_delta add = { value = local_var:bp_tr_ma multiply = local_var:bp_tr_d } }
+	}
+}
+
+# Root: site, scope:bp_tr_score_b is one building. Compare lost output at this market's prices, like the gain of its mine.
+bp_tr_loss_slot_2 = {
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_mktadj_2 KEY = scope:bp_tr_score_b } }
+		change_local_variable = { name = bp_tr_loss_sum add = "variable_map(bp_tr_mktadj_2|scope:bp_tr_score_b)" }
 	}
 }
 
@@ -228,13 +276,29 @@ bp_tr_score_slot_3 = {
 		set_local_variable = { name = bp_tr_ma value = "variable_map(bp_tr_mktadj_3|scope:bp_tr_score_b)" }
 		change_local_variable = { name = bp_tr_total add = local_var:bp_tr_r }
 		set_local_variable = { name = bp_tr_d value = { value = local_var:bp_tr_penalty multiply = -1 } }
+		# local bp_tr_own: the right has amounts of its own for each good (bp_rights_read.txt).
 		if = {
+			limit = { local_var:bp_tr_own = 1 }
+			"variable_map(bp_tr_good_3|scope:bp_tr_score_b)" = { save_scope_as = bp_trx_g }
+			bp_trx_good_bonus = yes
+			if = { limit = { local_var:bp_trx_b > 0 } change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r } }
+			change_local_variable = { name = bp_tr_d add = local_var:bp_trx_b }
+		}
+		else_if = {
 			limit = { "variable_map(bp_tr_good_3|scope:bp_tr_score_b)" = { bp_tr_good_targets = yes } }
 			change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r }
 			change_local_variable = { name = bp_tr_d add = local_var:bp_tr_bonus }
 		}
 		change_local_variable = { name = bp_tr_b_delta add = { value = local_var:bp_tr_ra multiply = local_var:bp_tr_d } }
 		change_local_variable = { name = bp_tr_b_market_delta add = { value = local_var:bp_tr_ma multiply = local_var:bp_tr_d } }
+	}
+}
+
+# Root: site, scope:bp_tr_score_b is one building. Compare lost output at this market's prices, like the gain of its mine.
+bp_tr_loss_slot_3 = {
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_mktadj_3 KEY = scope:bp_tr_score_b } }
+		change_local_variable = { name = bp_tr_loss_sum add = "variable_map(bp_tr_mktadj_3|scope:bp_tr_score_b)" }
 	}
 }
 
@@ -288,13 +352,29 @@ bp_tr_score_slot_4 = {
 		set_local_variable = { name = bp_tr_ma value = "variable_map(bp_tr_mktadj_4|scope:bp_tr_score_b)" }
 		change_local_variable = { name = bp_tr_total add = local_var:bp_tr_r }
 		set_local_variable = { name = bp_tr_d value = { value = local_var:bp_tr_penalty multiply = -1 } }
+		# local bp_tr_own: the right has amounts of its own for each good (bp_rights_read.txt).
 		if = {
+			limit = { local_var:bp_tr_own = 1 }
+			"variable_map(bp_tr_good_4|scope:bp_tr_score_b)" = { save_scope_as = bp_trx_g }
+			bp_trx_good_bonus = yes
+			if = { limit = { local_var:bp_trx_b > 0 } change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r } }
+			change_local_variable = { name = bp_tr_d add = local_var:bp_trx_b }
+		}
+		else_if = {
 			limit = { "variable_map(bp_tr_good_4|scope:bp_tr_score_b)" = { bp_tr_good_targets = yes } }
 			change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r }
 			change_local_variable = { name = bp_tr_d add = local_var:bp_tr_bonus }
 		}
 		change_local_variable = { name = bp_tr_b_delta add = { value = local_var:bp_tr_ra multiply = local_var:bp_tr_d } }
 		change_local_variable = { name = bp_tr_b_market_delta add = { value = local_var:bp_tr_ma multiply = local_var:bp_tr_d } }
+	}
+}
+
+# Root: site, scope:bp_tr_score_b is one building. Compare lost output at this market's prices, like the gain of its mine.
+bp_tr_loss_slot_4 = {
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_mktadj_4 KEY = scope:bp_tr_score_b } }
+		change_local_variable = { name = bp_tr_loss_sum add = "variable_map(bp_tr_mktadj_4|scope:bp_tr_score_b)" }
 	}
 }
 
@@ -348,13 +428,29 @@ bp_tr_score_slot_5 = {
 		set_local_variable = { name = bp_tr_ma value = "variable_map(bp_tr_mktadj_5|scope:bp_tr_score_b)" }
 		change_local_variable = { name = bp_tr_total add = local_var:bp_tr_r }
 		set_local_variable = { name = bp_tr_d value = { value = local_var:bp_tr_penalty multiply = -1 } }
+		# local bp_tr_own: the right has amounts of its own for each good (bp_rights_read.txt).
 		if = {
+			limit = { local_var:bp_tr_own = 1 }
+			"variable_map(bp_tr_good_5|scope:bp_tr_score_b)" = { save_scope_as = bp_trx_g }
+			bp_trx_good_bonus = yes
+			if = { limit = { local_var:bp_trx_b > 0 } change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r } }
+			change_local_variable = { name = bp_tr_d add = local_var:bp_trx_b }
+		}
+		else_if = {
 			limit = { "variable_map(bp_tr_good_5|scope:bp_tr_score_b)" = { bp_tr_good_targets = yes } }
 			change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r }
 			change_local_variable = { name = bp_tr_d add = local_var:bp_tr_bonus }
 		}
 		change_local_variable = { name = bp_tr_b_delta add = { value = local_var:bp_tr_ra multiply = local_var:bp_tr_d } }
 		change_local_variable = { name = bp_tr_b_market_delta add = { value = local_var:bp_tr_ma multiply = local_var:bp_tr_d } }
+	}
+}
+
+# Root: site, scope:bp_tr_score_b is one building. Compare lost output at this market's prices, like the gain of its mine.
+bp_tr_loss_slot_5 = {
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_mktadj_5 KEY = scope:bp_tr_score_b } }
+		change_local_variable = { name = bp_tr_loss_sum add = "variable_map(bp_tr_mktadj_5|scope:bp_tr_score_b)" }
 	}
 }
 
@@ -408,13 +504,29 @@ bp_tr_score_slot_6 = {
 		set_local_variable = { name = bp_tr_ma value = "variable_map(bp_tr_mktadj_6|scope:bp_tr_score_b)" }
 		change_local_variable = { name = bp_tr_total add = local_var:bp_tr_r }
 		set_local_variable = { name = bp_tr_d value = { value = local_var:bp_tr_penalty multiply = -1 } }
+		# local bp_tr_own: the right has amounts of its own for each good (bp_rights_read.txt).
 		if = {
+			limit = { local_var:bp_tr_own = 1 }
+			"variable_map(bp_tr_good_6|scope:bp_tr_score_b)" = { save_scope_as = bp_trx_g }
+			bp_trx_good_bonus = yes
+			if = { limit = { local_var:bp_trx_b > 0 } change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r } }
+			change_local_variable = { name = bp_tr_d add = local_var:bp_trx_b }
+		}
+		else_if = {
 			limit = { "variable_map(bp_tr_good_6|scope:bp_tr_score_b)" = { bp_tr_good_targets = yes } }
 			change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r }
 			change_local_variable = { name = bp_tr_d add = local_var:bp_tr_bonus }
 		}
 		change_local_variable = { name = bp_tr_b_delta add = { value = local_var:bp_tr_ra multiply = local_var:bp_tr_d } }
 		change_local_variable = { name = bp_tr_b_market_delta add = { value = local_var:bp_tr_ma multiply = local_var:bp_tr_d } }
+	}
+}
+
+# Root: site, scope:bp_tr_score_b is one building. Compare lost output at this market's prices, like the gain of its mine.
+bp_tr_loss_slot_6 = {
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_mktadj_6 KEY = scope:bp_tr_score_b } }
+		change_local_variable = { name = bp_tr_loss_sum add = "variable_map(bp_tr_mktadj_6|scope:bp_tr_score_b)" }
 	}
 }
 
@@ -468,13 +580,29 @@ bp_tr_score_slot_7 = {
 		set_local_variable = { name = bp_tr_ma value = "variable_map(bp_tr_mktadj_7|scope:bp_tr_score_b)" }
 		change_local_variable = { name = bp_tr_total add = local_var:bp_tr_r }
 		set_local_variable = { name = bp_tr_d value = { value = local_var:bp_tr_penalty multiply = -1 } }
+		# local bp_tr_own: the right has amounts of its own for each good (bp_rights_read.txt).
 		if = {
+			limit = { local_var:bp_tr_own = 1 }
+			"variable_map(bp_tr_good_7|scope:bp_tr_score_b)" = { save_scope_as = bp_trx_g }
+			bp_trx_good_bonus = yes
+			if = { limit = { local_var:bp_trx_b > 0 } change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r } }
+			change_local_variable = { name = bp_tr_d add = local_var:bp_trx_b }
+		}
+		else_if = {
 			limit = { "variable_map(bp_tr_good_7|scope:bp_tr_score_b)" = { bp_tr_good_targets = yes } }
 			change_local_variable = { name = bp_tr_target add = local_var:bp_tr_r }
 			change_local_variable = { name = bp_tr_d add = local_var:bp_tr_bonus }
 		}
 		change_local_variable = { name = bp_tr_b_delta add = { value = local_var:bp_tr_ra multiply = local_var:bp_tr_d } }
 		change_local_variable = { name = bp_tr_b_market_delta add = { value = local_var:bp_tr_ma multiply = local_var:bp_tr_d } }
+	}
+}
+
+# Root: site, scope:bp_tr_score_b is one building. Compare lost output at this market's prices, like the gain of its mine.
+bp_tr_loss_slot_7 = {
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_tr_mktadj_7 KEY = scope:bp_tr_score_b } }
+		change_local_variable = { name = bp_tr_loss_sum add = "variable_map(bp_tr_mktadj_7|scope:bp_tr_score_b)" }
 	}
 }
 

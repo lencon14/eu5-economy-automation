@@ -13,3 +13,7 @@ bp_nv_days_max = { value = "define:NAI|AI_DAYS_AT_SEA_ATTRITION_THRESHOLD" min =
 bp_nv_top = { value = "define:NEconomy|PATROL_THE_SEAS_THRESHOLD" min = 1 max = 100 }
 # The sailors a country can store, in months of what it raises.
 bp_nv_sail_months = { value = "define:NCountry|MAX_SAILORS_YEARS" multiply = 12 min = 1 }
+
+# A rule of the MOD. Every sea in reach (#387, bp_nv_all_seas): ships beyond those that hold the seas, as a share of what holds the
+# ones still below the target. 0 leaves one squadron for all of them: twenty seas then take 45 to 75 years instead of 20 to 30.
+bp_nv_all_lift = 0.75

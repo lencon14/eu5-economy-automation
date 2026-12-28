@@ -11,6 +11,34 @@
 #   it builds. They go only with the whole MOD (bp_ui_toggle);
 # - the fleets (bp_nv_stop, bp_nv_switch, bp_custom_after_load): what stays depends on which way was taken.
 
+# The first of a type. Do not accumulate a turn when the hand is off. A disabled goal is not a temporary absence of a site.
+bp_off_first = {
+	if = {
+		limit = {
+			OR = {
+				NOT = { exists = var:bp_api_first_enabled }
+				exists = var:bp_api_marked_only
+				AND = {
+					exists = var:bp_fn_aim
+					OR = {
+						AND = { has_variable_list = bp_api_new_types_off is_target_in_variable_list = { name = bp_api_new_types_off target = var:bp_fn_aim } }
+						AND = { has_variable_list = bp_api_types_off is_target_in_variable_list = { name = bp_api_types_off target = var:bp_fn_aim } }
+					}
+				}
+			}
+		}
+		if = {
+			limit = { OR = { NOT = { exists = var:bp_api_first_enabled } exists = var:bp_api_marked_only } }
+			set_variable = { name = bp_fn_wait value = 0 }
+		}
+		bp_drop_setting = { V = bp_fn_aim }
+		bp_drop_setting = { V = bp_fn_aim_miss }
+		bp_drop_setting = { V = bp_fn_aim_far }
+		bp_drop_setting = { V = bp_fn_pot_idle }
+		bp_fn_release = yes
+	}
+}
+
 # The trade orders: the round under way makes and raises nothing more, and the next one, begun now, cancels the MOD's.
 bp_off_orders = {
 	if = {
@@ -39,13 +67,16 @@ bp_off_rights = {
 	if = {
 		limit = {
 			OR = {
-				NAND = { exists = var:bp_api_enabled exists = var:bp_api_tr_enabled }
-				AND = { NOT = { exists = var:bp_api_tr_market_enabled } exists = var:bp_tr_best_family var:bp_tr_best_family = 1 }
+				NAND = { exists = var:bp_api_enabled bp_tr_any_auto = yes }
+				# The family of the right settled on is no longer automatic.
+				AND = { exists = var:bp_tr_best_site exists = var:bp_tr_best_family NOT = { bp_tr_number_auto = { N = var:bp_tr_best_family } } }
 			}
 			OR = { exists = var:bp_tr_commit_pending exists = var:bp_tr_auto_scan has_variable_list = bp_tr_commit_sites AND = { exists = var:bp_tr_streak var:bp_tr_streak > 0 } }
 		}
 		bp_tr_cancel_auto = yes
 	}
+	# The list of the window goes with the MOD; it is made again when it is seen.
+	if = { limit = { NOT = { exists = var:bp_api_enabled } } bp_tr_list_forget = yes bp_drop_setting = { V = bp_tr_list_wait } }
 }
 
 # New markets (#363): the look under way, the site saved for and the reasons in the window. A market being made goes on. bp_mv_hold stays until the
@@ -105,6 +136,30 @@ bp_off_market_move = {
 	else_if = {
 		limit = { OR = { exists = var:bp_mv_to exists = var:bp_mv_next } bp_market_move_advises = yes }
 		bp_mv_to_advice = yes
+	}
+}
+
+# The network of roads (#388): with the MOD or the roads off, in the standard mode, or in a country that is no longer the player's, the plan and the count under way
+# go. The roads that lie stay, and the marks of those being built (bp_road_marks_refresh).
+bp_off_road_net = {
+	if = {
+		limit = {
+			OR = { exists = var:bp_rm_sig_lv exists = var:bp_rmw_ph exists = var:bp_rm_why }
+			NOT = { bp_rm_kept = yes }
+		}
+		bp_rm_forget = yes
+	}
+	# From the mesh to the best routes: the pairs between the routes are left out from the next month on.
+	else_if = {
+		limit = { exists = var:bp_rm_sig_mode var:bp_rm_sig_mode >= 3 var:bp_api_road_mode = 2 }
+		# Back to the mesh: a new count, or its pairs would be missing for a year.
+		set_variable = { name = bp_rm_sig_mode value = 2 }
+		every_in_list = { variable = bp_rm_gaps bp_drop_setting = { V = bp_rm_g1 } bp_drop_setting = { V = bp_rm_g2 } }
+		clear_variable_list = bp_rm_gaps
+		bp_drop_setting = { V = bp_rm_gap_n }
+		bp_drop_setting = { V = bp_rm_gap_u }
+		bp_drop_setting = { V = bp_rm_idle }
+		bp_drop_setting = { V = bp_rm_hw }
 	}
 }
 
@@ -173,4 +228,9 @@ bp_off_court = {
 		limit = { NOT = { bp_court_account = yes } }
 		bp_court_settle = yes
 	}
+}
+
+# "The treasury keeps falling" (#391): with the MOD off nothing keeps it up to date, and back on the window would show the old one.
+bp_off_short = {
+	if = { limit = { NOT = { exists = var:bp_api_enabled } } bp_short_drop = yes }
 }

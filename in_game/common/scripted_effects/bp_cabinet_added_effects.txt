@@ -1,0 +1,555 @@
+﻿# #384 (docs/research/design-384-2026-12-27.md): the cabinet actions other mods add. There is no command that lists them, so the
+# MOD learns one when a seat does it: the country's own seats every month and when the page opens, the seats of the world once a
+# year. Each gets a number of 201 to 224 (tools/cabinet_table.py, ADDED) that works in the slots like the 81. It goes to another
+# action only when all are given, nothing chose it and nothing can be done with it (bp_cab_added_take). Nothing here names an
+# action or a mod.
+#   bp_cab_ax<k>   the action itself; not there: the game of today has no such action
+#   bp_cab_ak<k>   what the MOD can do with it, and the mark that the number is taken: 1 no target, 2 a province, 3 an area,
+#                  4 a location, 9 anything else (a religion, two targets, a name the MOD does not know): only the player begins it
+#   bp_cab_al<k>   for 2 to 4 the name of the target (1 to 11, FLAGS); for 9: 0 no name was seen, 99 seen and not for the MOD
+#   bp_cab_ap<k>   list: the places the game's own window took for it, each by one location. What a place needs cannot be read
+#                  from script, so the MOD takes no other
+#   bp_cab_ad<k>   list: places the player took off that one while a seat is still at work there
+#   bp_cab_ao<k>   a seat the MOD gave went on past its first months: the kind and the name are right
+#   bp_cab_ae<k>   list: before that, the places where such a seat was over at once. Two, or no place left: kind 9 with name 0
+#   bp_cab_hand_row_<n>, bp_cab_hand_prov_<n>   what a seat the player keeps was last seen at
+#   bp_cab_ar<k>   rests: it was over as soon as it had begun
+#   bp_cab_ax_seen the world was looked at (a year); bp_cab_ax_full how many found no number
+# While it runs: scope:bp_cb_deed the action, local_var:bp_cb_kind and bp_cb_flag as above, bp_cb_num its number (0 none),
+# scope:bp_cb_spot the location that stands for a place (local_var:bp_cb_got 1).
+# What goes number by number or name by name is generated (bp_generated_cabinet.txt); the names of the variables are given whole.
+
+# Root: the player country (scope:bp_country), once a month after bp_cab_seat_lists and before the records are compared.
+bp_cab_added_month = {
+	bp_cab_added_check = yes
+	bp_cab_added_ended = yes
+	bp_cab_added_look = yes
+	# From here on the MOD ends works itself: bp_cab_status is not to take them for ended by the game.
+	set_local_variable = { name = bp_cb_ours value = 1 }
+}
+# As above, and when the page of the cabinet opens. local_var:bp_cb_world 1: the seats of the world were looked at.
+bp_cab_added_look = {
+	set_local_variable = { name = bp_cb_world value = 0 }
+	bp_cab_added_own = yes
+	if = { limit = { NOT = { exists = var:bp_cab_ax_seen } } bp_cab_added_world = yes }
+}
+# Root: the player country. A number whose action is not in the game any more, or points at one of the game's own.
+bp_cab_added_check_one = {
+	if = {
+		limit = { exists = var:$AX$ }
+		if = { limit = { var:$AX$ = { bp_cab_known_action = yes } } remove_variable = $AX$ }
+	}
+	else_if = { limit = { has_variable = $AX$ } remove_variable = $AX$ }
+}
+
+# Root: the player country. What the game ended since the seats were last looked at, before anything drops the trace of it: the records
+# go when the window counts again (bp_cab_status). To ask twice changes nothing.
+bp_cab_added_settle = {
+	save_scope_as = bp_country
+	bp_cab_seat_lists = yes
+	bp_cab_added_ended = yes
+}
+# Scope: cabinet without an action, whose trace names the added one local_var:bp_cb_job at the place $PROV$; local_var:bp_cb_age the months the
+# MOD had it, 99 for a seat the player keeps. Not the MOD's doing (that record goes the same day) and not the country's
+# conditions: the game ended the work, and the place is done with. Over within its first two months: a work of the country rests for a
+# year. A work at a place that never lasted anywhere may ask for something the MOD cannot see, or that one place was finished before:
+# only a second place, or the last one, gives the action back to the player.
+bp_cab_added_over = {
+	set_local_variable = { name = bp_cb_what value = 0 }
+	# Losing the member and the action together is not evidence against the target.
+	set_local_variable = { name = bp_cb_vacated value = 0 }
+	if = { limit = { local_var:bp_cb_age < 2 NOT = { exists = cabinet_member } } set_local_variable = { name = bp_cb_vacated value = 1 } }
+	scope:bp_country = {
+		bp_cab_added_load = yes
+		if = {
+			limit = { local_var:bp_cb_vacated = 0 local_var:bp_cb_kind > 0 local_var:bp_cb_kind < 9 scope:bp_cb_deed = { is_available_for = scope:bp_country } }
+			if = {
+				limit = { local_var:bp_cb_kind = 1 }
+				if = {
+					limit = { local_var:bp_cb_age < 2 }
+					set_local_variable = { name = bp_cb_what value = 1 }
+					bp_cab_added_rest = yes
+				}
+			}
+			else_if = {
+				limit = { exists = var:$PROV$ }
+				set_local_variable = { name = bp_cb_what value = 2 }
+				var:$PROV$ = { save_scope_as = bp_cb_spot }
+				bp_cab_added_spot_out = yes
+				if = {
+					limit = { local_var:bp_cb_age < 2 bp_cab_added_proven = no }
+					set_local_variable = { name = bp_cb_fails value = 0 }
+					bp_cab_added_fail = yes
+					if = {
+						limit = { OR = { local_var:bp_cb_fails > 1 bp_cab_added_has_place = no } }
+						set_local_variable = { name = bp_cb_what value = 3 }
+						set_local_variable = { name = bp_cb_kind value = 9 }
+						set_local_variable = { name = bp_cb_flag value = 0 }
+						bp_cab_added_write = yes
+					}
+				}
+			}
+			if = {
+				limit = { exists = var:bp_debug local_var:bp_cb_what > 0 }
+				set_variable = { name = bp_cab_l1 value = local_var:bp_cb_job }
+				set_variable = { name = bp_cab_l2 value = local_var:bp_cb_age }
+				if = { limit = { local_var:bp_cb_what = 1 } debug_log = "BP|cab_added_end|[GetDateString]|id=[THIS.Var('bp_cab_l1').GetValue]|age=[THIS.Var('bp_cab_l2').GetValue]|what=rest" }
+				else_if = { limit = { local_var:bp_cb_what = 2 } debug_log = "BP|cab_added_end|[GetDateString]|id=[THIS.Var('bp_cab_l1').GetValue]|age=[THIS.Var('bp_cab_l2').GetValue]|what=place" }
+				else = { debug_log = "BP|cab_added_end|[GetDateString]|id=[THIS.Var('bp_cab_l1').GetValue]|age=[THIS.Var('bp_cab_l2').GetValue]|what=hand" }
+				remove_variable = bp_cab_l1
+				remove_variable = bp_cab_l2
+			}
+		}
+	}
+}
+# Root: the player country. $LIST$ also holds scope:bp_cb_spot; local_var:bp_cb_fails how many places it has then.
+bp_cab_added_fail_one = {
+	if = {
+		limit = { NOT = { AND = { has_variable_list = $LIST$ any_in_list = { variable = $LIST$ bp_cab_added_same = yes } } } }
+		add_to_variable_list = { name = $LIST$ target = scope:bp_cb_spot }
+	}
+	every_in_list = { variable = $LIST$ change_local_variable = { name = bp_cb_fails add = 1 } }
+}
+
+# Root: the player country. Its own seats, also those the player keeps: what they do is learned, and where.
+bp_cab_added_own = {
+	bp_cab_added_off_look = yes
+	# All the notes are written anew: bp_cab_added_ended has read them, and a seat the country lost would leave its own behind.
+	bp_cab_added_unsee = yes
+	set_local_variable = { name = bp_cb_i value = 0 }
+	every_cabinet = {
+		change_local_variable = { name = bp_cb_i add = 1 }
+		set_local_variable = { name = bp_cb_got value = 0 }
+		if = {
+			limit = { has_cabinet_action = yes exists = cabinet_action cabinet_action = { bp_cab_known_action = no } }
+			bp_cab_added_learn = yes
+			bp_cab_added_spot_add = yes
+		}
+		# A seat the player keeps has no record: where it was seen, so that the place can go when the game ends the work.
+		if = { limit = { local_var:bp_cb_got = 1 is_in_list = bp_cb_hand scope:bp_country = { exists = var:bp_api_cab_enabled } } bp_cab_added_seen = yes }
+	}
+}
+# Scope: cabinet. Its added action local_var:bp_cb_num at scope:bp_cb_spot is noted for the seat.
+bp_cab_added_seen_one = {
+	scope:bp_country = {
+		set_variable = { name = $ROW$ value = local_var:bp_cb_num }
+		set_variable = { name = $PROV$ value = scope:bp_cb_spot }
+	}
+}
+# Root: the player country. The seats of the world, each action once: a list of the country, as a temporary one lives on in a
+# chain of delayed events (GS-166).
+bp_cab_added_world = {
+	set_variable = { name = bp_cab_ax_seen value = 1 years = 1 }
+	bp_drop_setting = { V = bp_cab_ax_full }
+	clear_variable_list = bp_cb_seen
+	set_local_variable = { name = bp_cb_world value = 1 }
+	every_country = {
+		every_cabinet = {
+			limit = { has_cabinet_action = yes exists = cabinet_action }
+			cabinet_action = { save_scope_as = bp_cb_deed }
+			if = {
+				limit = { scope:bp_country = { NOT = { AND = { has_variable_list = bp_cb_seen is_target_in_variable_list = { name = bp_cb_seen target = scope:bp_cb_deed } } } } }
+				scope:bp_country = { add_to_variable_list = { name = bp_cb_seen target = scope:bp_cb_deed } }
+				# One the country cannot even see would take a number for nothing.
+				if = { limit = { scope:bp_cb_deed = { bp_cab_known_action = no is_visible_for = scope:bp_country } } bp_cab_added_learn = yes }
+			}
+		}
+	}
+	clear_variable_list = bp_cb_seen
+}
+
+# Scope: cabinet of any country, at work with an action that is none of the 81. A new one gets the first free number; of a known one
+# only what this seat shows is put right: a name not seen before, or a target that is not for the MOD, which stays so. One the MOD tried
+# in vain is the player's until a seat of the country shows it again: others show nothing new of it.
+bp_cab_added_learn = {
+	cabinet_action = { save_scope_as = bp_cb_deed }
+	bp_cab_added_find = yes
+	bp_cab_added_read = yes
+	scope:bp_country = {
+		if = {
+			limit = { local_var:bp_cb_num = 0 }
+			bp_cab_added_enter = yes
+			if = {
+				limit = { local_var:bp_cb_num > 0 exists = var:bp_debug }
+				set_variable = { name = bp_cab_l1 value = local_var:bp_cb_num }
+				set_variable = { name = bp_cab_l2 value = local_var:bp_cb_kind }
+				set_variable = { name = bp_cab_l3 value = local_var:bp_cb_flag }
+				set_variable = { name = bp_cab_l4 value = 1 }
+				if = { limit = { local_var:bp_cb_world = 1 } set_variable = { name = bp_cab_l4 value = 0 } }
+				debug_log = "BP|cab_learn|[GetDateString]|id=[THIS.Var('bp_cab_l1').GetValue]|kind=[THIS.Var('bp_cab_l2').GetValue]|flag=[THIS.Var('bp_cab_l3').GetValue]|own=[THIS.Var('bp_cab_l4').GetValue]"
+				remove_variable = bp_cab_l1
+				remove_variable = bp_cab_l2
+				remove_variable = bp_cab_l3
+				remove_variable = bp_cab_l4
+			}
+		}
+		else = {
+			set_local_variable = { name = bp_cb_job value = local_var:bp_cb_num }
+			if = {
+				limit = {
+					bp_cab_added_shut = no
+					OR = { local_var:bp_cb_kind = 1 local_var:bp_cb_flag > 0 }
+					OR = { local_var:bp_cb_world = 0 bp_cab_added_failed = no }
+				}
+				if = { limit = { bp_cab_added_failed = yes } bp_cab_added_forgive = yes }
+				bp_cab_added_write = yes
+			}
+			bp_cab_added_load = yes
+		}
+	}
+}
+# Root: the player country. The first number without a mark, or one more for which there is none.
+bp_cab_added_enter_one = {
+	set_variable = { name = $AX$ value = scope:bp_cb_deed }
+	set_variable = { name = $AK$ value = local_var:bp_cb_kind }
+	set_variable = { name = $AL$ value = local_var:bp_cb_flag }
+	set_local_variable = { name = bp_cb_num value = $K$ }
+}
+bp_cab_added_too_many = {
+	# For the country's own seat a number nobody chose and nothing can be done with goes to the new one.
+	if = { limit = { local_var:bp_cb_world = 0 } bp_cab_added_take = yes }
+	if = {
+		limit = { local_var:bp_cb_num = 0 }
+		if = { limit = { NOT = { exists = var:bp_cab_ax_full } } set_variable = { name = bp_cab_ax_full value = 1 } }
+		# The country's own seats are looked at every month: only the look at the world counts.
+		else_if = { limit = { local_var:bp_cb_world = 1 } change_variable = { name = bp_cab_ax_full add = 1 } }
+	}
+}
+# Nothing is left of the action the number had.
+bp_cab_added_free_one = {
+	clear_variable_list = $AP$
+	clear_variable_list = $AD$
+	clear_variable_list = $AE$
+	bp_drop_setting = { V = $AR$ }
+	bp_drop_setting = { V = $AO$ }
+}
+bp_cab_added_write_one = {
+	set_variable = { name = $AK$ value = local_var:bp_cb_kind }
+	set_variable = { name = $AL$ value = local_var:bp_cb_flag }
+}
+bp_cab_added_load_one = {
+	var:$AX$ = { save_scope_as = bp_cb_deed }
+	set_local_variable = { name = bp_cb_kind value = var:$AK$ }
+	set_local_variable = { name = bp_cb_flag value = var:$AL$ }
+}
+
+# Scope: the target of a seat, a place of the kind local_var:bp_cb_kind. One location stands for it (scope:bp_cb_spot).
+bp_cab_added_stand = {
+	if = {
+		limit = { local_var:bp_cb_kind = 2 scope_type = province }
+		if = { limit = { exists = province_capital } province_capital = { save_scope_as = bp_cb_spot } set_local_variable = { name = bp_cb_got value = 1 } }
+	}
+	else_if = {
+		limit = { local_var:bp_cb_kind = 3 scope_type = area }
+		random_location_in_area = {
+			limit = { owner ?= scope:bp_country }
+			save_scope_as = bp_cb_spot
+			set_local_variable = { name = bp_cb_got value = 1 }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_cb_kind = 4 scope_type = location }
+		save_scope_as = bp_cb_spot
+		set_local_variable = { name = bp_cb_got value = 1 }
+	}
+}
+# Scope: cabinet of the player country, after bp_cab_added_learn. The place it works at was taken by the game's window.
+bp_cab_added_spot_add = {
+	set_local_variable = { name = bp_cb_got value = 0 }
+	if = { limit = { local_var:bp_cb_num > 0 local_var:bp_cb_kind > 1 local_var:bp_cb_kind < 9 } bp_cab_added_at = yes }
+	if = { limit = { local_var:bp_cb_got = 1 } scope:bp_country = { bp_cab_added_spot_in = yes } }
+}
+# Root: the player country. local_var:bp_cb_job the number. Of the places of $OFF$ those stay where a seat still does its action: put
+# there again later, the place counts again.
+bp_cab_added_off_look_one = {
+	bp_cab_added_load = yes
+	clear_variable_list = bp_cb_still
+	every_cabinet = {
+		limit = { local_var:bp_cb_kind > 1 local_var:bp_cb_kind < 9 has_cabinet_action = yes cabinet_action = scope:bp_cb_deed }
+		set_local_variable = { name = bp_cb_got value = 0 }
+		bp_cab_added_at = yes
+		if = {
+			limit = { local_var:bp_cb_got = 1 scope:bp_country = { any_in_list = { variable = $OFF$ bp_cab_added_same = yes } } }
+			scope:bp_country = { add_to_variable_list = { name = bp_cb_still target = scope:bp_cb_spot } }
+		}
+	}
+	clear_variable_list = $OFF$
+	if = {
+		limit = { has_variable_list = bp_cb_still }
+		every_in_list = {
+			variable = bp_cb_still
+			save_scope_as = bp_cb_gone
+			scope:bp_country = { add_to_variable_list = { name = $OFF$ target = scope:bp_cb_gone } }
+		}
+		clear_variable_list = bp_cb_still
+	}
+}
+# Root: the player country. $LIST$ with and without the place of scope:bp_cb_spot: one location stands for all of it. $OFF$: the places
+# the player took off it.
+bp_cab_added_spot_in_one = {
+	if = {
+		limit = {
+			NOT = { AND = { has_variable_list = $LIST$ any_in_list = { variable = $LIST$ bp_cab_added_same = yes } } }
+			NOT = { AND = { has_variable_list = $OFF$ any_in_list = { variable = $OFF$ bp_cab_added_same = yes } } }
+		}
+		add_to_variable_list = { name = $LIST$ target = scope:bp_cb_spot }
+	}
+}
+bp_cab_added_spot_out_one = {
+	if = {
+		limit = { has_variable_list = $LIST$ }
+		while = {
+			limit = { has_variable_list = $LIST$ any_in_list = { variable = $LIST$ bp_cab_added_same = yes } }
+			count = 5
+			random_in_list = {
+				variable = $LIST$
+				limit = { bp_cab_added_same = yes }
+				save_scope_as = bp_cb_gone
+			}
+			remove_list_variable = { name = $LIST$ target = scope:bp_cb_gone }
+		}
+	}
+}
+# Of the places of $LIST$ the one with the most to work on, whatever the action does, which the MOD cannot read: the country's
+# people there by the control over them.
+bp_cab_added_pick_one = {
+	set_local_variable = { name = bp_cb_most value = -1 }
+	if = {
+		limit = { has_variable_list = $LIST$ }
+		every_in_list = {
+			variable = $LIST$
+			limit = { bp_cab_added_fits = yes }
+			save_scope_as = bp_cb_l
+			set_local_variable = { name = bp_cb_v value = 0 }
+			if = {
+				limit = { local_var:bp_cb_kind = 2 }
+				province = { every_location_in_province = { limit = { owner ?= scope:bp_country } bp_cab_added_worth = yes } }
+			}
+			else_if = {
+				limit = { local_var:bp_cb_kind = 3 }
+				area = { every_location_in_area = { limit = { owner ?= scope:bp_country } bp_cab_added_worth = yes } }
+			}
+			else = { bp_cab_added_worth = yes }
+			if = {
+				limit = { local_var:bp_cb_v > local_var:bp_cb_most }
+				set_local_variable = { name = bp_cb_most value = local_var:bp_cb_v }
+				set_local_variable = { name = bp_cb_got value = 1 }
+				scope:bp_cb_l = { save_scope_as = bp_cb_spot }
+			}
+		}
+	}
+}
+# Scope: location.
+bp_cab_added_worth = { change_local_variable = { name = bp_cb_v add = { value = population multiply = local_control } } }
+
+# Root: the player country. The added action local_var:bp_cb_want gets a seat: the country may begin it, no seat does it (whether
+# it may have more than one cannot be read), and there is a place for it.
+bp_cab_place_added = {
+	bp_cab_added_load = yes
+	set_local_variable = { name = bp_cb_got value = 0 }
+	if = {
+		limit = {
+			local_var:bp_cb_kind > 0
+			local_var:bp_cb_kind < 9
+			scope:bp_cb_deed = { is_available_for = scope:bp_country }
+			bp_cab_added_doing = no
+			OR = { local_var:bp_cb_pos = 0 bp_cab_added_rests = no }
+			any_cabinet = { bp_cab_seat_open = yes }
+		}
+		if = { limit = { local_var:bp_cb_kind = 1 } set_local_variable = { name = bp_cb_got value = 1 } }
+		else = {
+			bp_cab_added_pick = yes
+			if = {
+				limit = { local_var:bp_cb_got = 1 }
+				if = { limit = { local_var:bp_cb_kind = 2 } scope:bp_cb_spot.province = { save_scope_as = bp_cb_there } }
+				else_if = { limit = { local_var:bp_cb_kind = 3 } scope:bp_cb_spot.area = { save_scope_as = bp_cb_there } }
+				else = { scope:bp_cb_spot = { save_scope_as = bp_cb_there } }
+			}
+		}
+	}
+	if = {
+		limit = { local_var:bp_cb_got = 1 }
+		bp_cab_pick_seat = { ROW = local_var:bp_cb_want }
+		if = {
+			limit = { local_var:bp_cb_picked = 1 }
+			scope:bp_cb_seat = {
+				bp_cab_give_added = yes
+				cabinet_member = {
+					bp_cab_note = yes
+					save_scope_as = bp_cb_m
+					if = { limit = { local_var:bp_cb_kind > 1 } set_variable = { name = bp_cb_prov value = scope:bp_cb_spot } }
+				}
+				bp_cab_added_hold = yes
+			}
+			if = {
+				limit = { exists = var:bp_debug }
+				set_variable = { name = bp_cab_l1 value = local_var:bp_cb_want }
+				set_variable = { name = bp_cab_l2 value = local_var:bp_cb_kind }
+				debug_log = "BP|cab_added_give|[GetDateString]|id=[THIS.Var('bp_cab_l1').GetValue]|kind=[THIS.Var('bp_cab_l2').GetValue]"
+				remove_variable = bp_cab_l1
+				remove_variable = bp_cab_l2
+			}
+		}
+	}
+}
+
+# The cabinet page can see a different target before the next monthly review.
+# Synchronise the seat record while the action and its new target still exist.
+bp_cab_added_target = {
+	set_local_variable = { name = bp_cb_job value = scope:bp_cb_m.var:bp_cb_row }
+	scope:bp_country = { bp_cab_added_load = yes }
+	set_local_variable = { name = bp_cb_got value = 0 }
+	if = { limit = { local_var:bp_cb_kind > 1 local_var:bp_cb_kind < 9 } bp_cab_added_at = yes }
+	if = {
+		limit = {
+			local_var:bp_cb_got = 1
+			NOT = { AND = { exists = scope:bp_cb_m.var:bp_cb_prov scope:bp_cb_m.var:bp_cb_prov = { bp_cab_added_same = yes } } }
+		}
+		scope:bp_cb_m = { set_variable = { name = bp_cb_prov value = scope:bp_cb_spot } }
+	}
+}
+
+# Scope: cabinet, scope:bp_cb_m its member (or the country, for an empty seat), after its slot is known. A work with a term goes
+# on to its end; one only the player can begin keeps its seat while it is in the order, as the MOD could not bring it back. The record follows a
+# seat the player sent to another place, which the game's window took.
+bp_cab_added_hold = {
+	if = {
+		limit = { scope:bp_cb_m = { exists = var:bp_cb_row var:bp_cb_row > 200 } }
+		bp_cab_added_target = yes
+		if = {
+			limit = {
+				local_var:bp_cb_kind > 0
+				OR = {
+					scope:bp_cb_deed = { NOT = { is_fully_implemented_in = scope:bp_country } }
+					AND = {
+						local_var:bp_cb_kind = 9
+						OR = {
+							scope:bp_cb_m = { exists = var:bp_cb_slot NOT = { var:bp_cb_slot = 99 } }
+							AND = { NOT = { is_in_list = bp_cb_only } scope:bp_country = { bp_cab_added_ordered = yes } }
+						}
+					}
+				}
+			}
+			scope:bp_cb_m = { set_variable = { name = bp_cb_keep value = 1 } }
+		}
+		else = { scope:bp_cb_m = { bp_drop_setting = { V = bp_cb_keep } } }
+	}
+}
+# Root: the player country, once a month after bp_cab_mark_slots. The seats with somebody in them (the empty ones: bp_cab_empty_slot).
+# One the MOD gave is 0 to 5 months old in its first half year, one it took over is 6 at once: only the first proves the target.
+bp_cab_added_keep = {
+	every_cabinet = {
+		limit = { exists = cabinet_member.var:bp_cb_row cabinet_member = { var:bp_cb_row > 200 } }
+		cabinet_member = { save_scope_as = bp_cb_m }
+		bp_cab_added_hold = yes
+		if = {
+			limit = { local_var:bp_cb_kind > 1 local_var:bp_cb_kind < 9 scope:bp_cb_m = { exists = var:bp_cb_age var:bp_cb_age >= 2 var:bp_cb_age < 6 } }
+			scope:bp_country = { bp_cab_added_prove = yes bp_cab_added_forgive = yes }
+		}
+	}
+}
+
+# Scope: cabinet the MOD has no record of, scope:bp_cb_m its member (bp_cab_adopt_seat).
+bp_cab_added_adopt = {
+	scope:bp_country = { bp_cab_added_load = yes }
+	set_local_variable = { name = bp_cb_got value = 0 }
+	if = { limit = { local_var:bp_cb_kind > 1 local_var:bp_cb_kind < 9 } bp_cab_added_at = yes }
+	if = {
+		limit = { OR = { local_var:bp_cb_got = 1 local_var:bp_cb_kind = 1 local_var:bp_cb_kind = 9 } }
+		scope:bp_cb_m = {
+			bp_cab_note = yes
+			if = { limit = { local_var:bp_cb_got = 1 } set_variable = { name = bp_cb_prov value = scope:bp_cb_spot } }
+		}
+	}
+}
+
+# Scope: character. The ability the added action local_var:bp_cb_job uses.
+bp_cab_added_skill = {
+	set_local_variable = { name = bp_cb_skill value = { value = total_abilities divide = 3 } }
+	scope:bp_country = { bp_cab_added_load = yes }
+	if = {
+		limit = { local_var:bp_cb_kind > 0 }
+		if = { limit = { scope:bp_cb_deed = { cabinet_action_type = adm } } set_local_variable = { name = bp_cb_skill value = adm } }
+		else_if = { limit = { scope:bp_cb_deed = { cabinet_action_type = dip } } set_local_variable = { name = bp_cb_skill value = dip } }
+		else_if = { limit = { scope:bp_cb_deed = { cabinet_action_type = mil } } set_local_variable = { name = bp_cb_skill value = mil } }
+	}
+}
+
+# Root: the player country. What the window says of a slot with the added action local_var:bp_cb_want (bp_cab_slot_state): 12 not in the game
+# of today, 11 only the player begins it, 15 the MOD began it in vain, 13 it rests, 10 no place for it yet, 14 its places are not the
+# country's or left alone; 2, 3 and 4 as for the others.
+bp_cab_added_state = {
+	set_local_variable = { name = bp_cb_job value = local_var:bp_cb_want }
+	bp_cab_added_load = yes
+	set_local_variable = { name = bp_cb_st value = 2 }
+	if = { limit = { local_var:bp_cb_kind = 0 } set_local_variable = { name = bp_cb_st value = 12 } }
+	else_if = { limit = { bp_cab_added_doing = yes } set_local_variable = { name = bp_cb_st value = 3 } }
+	else_if = { limit = { scope:bp_cb_deed = { NOT = { is_available_for = scope:bp_country } } } set_local_variable = { name = bp_cb_st value = 4 } }
+	else_if = { limit = { local_var:bp_cb_kind = 9 bp_cab_added_failed = yes } set_local_variable = { name = bp_cb_st value = 15 } }
+	else_if = { limit = { local_var:bp_cb_kind = 9 } set_local_variable = { name = bp_cb_st value = 11 } }
+	else_if = { limit = { NOT = { local_var:bp_cb_pos = 0 } bp_cab_added_rests = yes } set_local_variable = { name = bp_cb_st value = 13 } }
+	else_if = { limit = { local_var:bp_cb_kind > 1 bp_cab_added_has_place = no } set_local_variable = { name = bp_cb_st value = 10 } }
+	else_if = { limit = { local_var:bp_cb_kind > 1 bp_cab_added_has_spot = no } set_local_variable = { name = bp_cb_st value = 14 } }
+}
+
+# Root: the player country, at the end of the month with bp_debug: one row of what is chosen of the added actions and why some of it has
+# no seat (docs/monthly-record.md). chosen = work + noseat + locked + nospot + hand + rest + gone + barred + failed.
+bp_cab_added_record = {
+	set_local_variable = { name = bp_cb_n1 value = 0 }
+	set_local_variable = { name = bp_cb_n2 value = 0 }
+	set_local_variable = { name = bp_cb_n3 value = 0 }
+	set_local_variable = { name = bp_cb_n4 value = 0 }
+	set_local_variable = { name = bp_cb_n5 value = 0 }
+	set_local_variable = { name = bp_cb_n6 value = 0 }
+	set_local_variable = { name = bp_cb_n7 value = 0 }
+	set_local_variable = { name = bp_cb_n8 value = 0 }
+	set_local_variable = { name = bp_cb_n9 value = 0 }
+	set_local_variable = { name = bp_cb_n10 value = 0 }
+	set_local_variable = { name = bp_cb_n11 value = 0 }
+	set_local_variable = { name = bp_cb_n12 value = 0 }
+	set_local_variable = { name = bp_cb_n13 value = 0 }
+	if = { limit = { exists = var:bp_cab_ax_full } set_local_variable = { name = bp_cb_n2 value = var:bp_cab_ax_full } }
+	bp_cab_added_count = yes
+	set_variable = { name = bp_cab_l1 value = local_var:bp_cb_n1 }
+	set_variable = { name = bp_cab_l2 value = local_var:bp_cb_n2 }
+	set_variable = { name = bp_cab_l3 value = local_var:bp_cb_n3 }
+	set_variable = { name = bp_cab_l4 value = local_var:bp_cb_n4 }
+	set_variable = { name = bp_cab_l5 value = local_var:bp_cb_n5 }
+	set_variable = { name = bp_cab_l6 value = local_var:bp_cb_n6 }
+	set_variable = { name = bp_cab_l7 value = local_var:bp_cb_n7 }
+	set_variable = { name = bp_cab_l8 value = local_var:bp_cb_n8 }
+	set_variable = { name = bp_cab_l9 value = local_var:bp_cb_n9 }
+	set_variable = { name = bp_cab_l10 value = local_var:bp_cb_n10 }
+	set_variable = { name = bp_cab_l11 value = local_var:bp_cb_n11 }
+	set_variable = { name = bp_cab_l12 value = local_var:bp_cb_world }
+	set_variable = { name = bp_cab_l13 value = local_var:bp_cb_n12 }
+	set_variable = { name = bp_cab_l14 value = local_var:bp_cb_n13 }
+	debug_log = "BP|cab_added|[GetDateString]|known=[THIS.Var('bp_cab_l1').GetValue]|full=[THIS.Var('bp_cab_l2').GetValue]|chosen=[THIS.Var('bp_cab_l3').GetValue]|work=[THIS.Var('bp_cab_l4').GetValue]|noseat=[THIS.Var('bp_cab_l5').GetValue]|locked=[THIS.Var('bp_cab_l6').GetValue]|nospot=[THIS.Var('bp_cab_l7').GetValue]|hand=[THIS.Var('bp_cab_l8').GetValue]|rest=[THIS.Var('bp_cab_l9').GetValue]|gone=[THIS.Var('bp_cab_l10').GetValue]|barred=[THIS.Var('bp_cab_l13').GetValue]|failed=[THIS.Var('bp_cab_l14').GetValue]|spots=[THIS.Var('bp_cab_l11').GetValue]|world=[THIS.Var('bp_cab_l12').GetValue]"
+	remove_variable = bp_cab_l1
+	remove_variable = bp_cab_l2
+	remove_variable = bp_cab_l3
+	remove_variable = bp_cab_l4
+	remove_variable = bp_cab_l5
+	remove_variable = bp_cab_l6
+	remove_variable = bp_cab_l7
+	remove_variable = bp_cab_l8
+	remove_variable = bp_cab_l9
+	remove_variable = bp_cab_l10
+	remove_variable = bp_cab_l11
+	remove_variable = bp_cab_l12
+	remove_variable = bp_cab_l13
+	remove_variable = bp_cab_l14
+}
+# local_var:bp_cb_st what one of them does (bp_cab_t<n>).
+bp_cab_added_tally = {
+	change_local_variable = { name = bp_cb_n3 add = 1 }
+	if = { limit = { OR = { local_var:bp_cb_st = 1 local_var:bp_cb_st = 3 local_var:bp_cb_st = 8 } } change_local_variable = { name = bp_cb_n4 add = 1 } }
+	else_if = { limit = { local_var:bp_cb_st = 4 } change_local_variable = { name = bp_cb_n6 add = 1 } }
+	else_if = { limit = { local_var:bp_cb_st = 10 } change_local_variable = { name = bp_cb_n7 add = 1 } }
+	else_if = { limit = { local_var:bp_cb_st = 11 } change_local_variable = { name = bp_cb_n8 add = 1 } }
+	else_if = { limit = { local_var:bp_cb_st = 13 } change_local_variable = { name = bp_cb_n9 add = 1 } }
+	else_if = { limit = { local_var:bp_cb_st = 12 } change_local_variable = { name = bp_cb_n10 add = 1 } }
+	else_if = { limit = { local_var:bp_cb_st = 14 } change_local_variable = { name = bp_cb_n12 add = 1 } }
+	else_if = { limit = { local_var:bp_cb_st = 15 } change_local_variable = { name = bp_cb_n13 add = 1 } }
+	else = { change_local_variable = { name = bp_cb_n5 add = 1 } }
+}

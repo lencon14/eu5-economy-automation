@@ -1,4 +1,4 @@
-﻿# Build Planner: test aids. Run only with the internal bp_debug_observe flag; not part of the public API.
+﻿# Build Planner: test aids and the monthly record. Run only with an internal flag set by hand (bp_debug, bp_debug_observe and others); not part of the public API.
 
 # Root: the player country. One log line per owned building, to see how realized profit,
 # staffing and goods access evolve month by month (expanded and untouched buildings alike).
@@ -574,4 +574,254 @@ bp_debug_trade_seen = {
 		remove_global_variable = bp_ts_v
 		remove_global_variable = bp_ts_p
 	}
+}
+
+# The monthly record (#393), beside BP|state. Root: the player country. Its places by rank, its roads (roads2: every road between two own places is met from both of
+# its ends, so half of it is the number; gravel2 the same for gravel roads), places with works, places whose province has no food, and its buildings.
+bp_debug_land_log = {
+	save_scope_as = bp_dl_c
+	set_local_variable = { name = bp_dl_locs value = 0 }
+	set_local_variable = { name = bp_dl_rural value = 0 }
+	set_local_variable = { name = bp_dl_extra_rank value = 0 }
+	set_local_variable = { name = bp_dl_town value = 0 }
+	set_local_variable = { name = bp_dl_city value = 0 }
+	set_local_variable = { name = bp_dl_mega value = 0 }
+	set_local_variable = { name = bp_dl_roads2 value = 0 }
+	set_local_variable = { name = bp_dl_gravel2 value = 0 }
+	set_local_variable = { name = bp_dl_roadwork value = 0 }
+	set_local_variable = { name = bp_dl_work value = 0 }
+	set_local_variable = { name = bp_dl_hungry value = 0 }
+	set_local_variable = { name = bp_dl_hungry_pop value = 0 }
+	set_local_variable = { name = bp_dl_levels value = 0 }
+	set_local_variable = { name = bp_dl_profit value = 0 }
+	set_local_variable = { name = bp_dl_losing value = 0 }
+	set_local_variable = { name = bp_dl_closed value = 0 }
+	set_local_variable = { name = bp_dl_centres value = 0 }
+	every_owned_location = {
+		save_scope_as = bp_dl_l
+		change_local_variable = { name = bp_dl_locs add = 1 }
+		if = { limit = { location_rank = location_rank:town } change_local_variable = { name = bp_dl_town add = 1 } }
+		else_if = { limit = { location_rank = location_rank:city } change_local_variable = { name = bp_dl_city add = 1 } }
+		else_if = { limit = { exists = location_rank:megalopolis location_rank = location_rank:megalopolis } change_local_variable = { name = bp_dl_mega add = 1 } }
+		else_if = { limit = { location_rank = location_rank:rural_settlement } change_local_variable = { name = bp_dl_rural add = 1 } }
+		else = { change_local_variable = { name = bp_dl_extra_rank add = 1 } }
+		if = { limit = { is_market_center = yes } change_local_variable = { name = bp_dl_centres add = 1 } }
+		if = { limit = { has_road_constructions = yes } change_local_variable = { name = bp_dl_roadwork add = 1 } }
+		if = { limit = { num_civil_constructions > 0 } change_local_variable = { name = bp_dl_work add = 1 } }
+		if = {
+			limit = { province = { province_food_percentage < 0.01 } }
+			change_local_variable = { name = bp_dl_hungry add = 1 }
+			change_local_variable = { name = bp_dl_hungry_pop add = population }
+		}
+		every_neighbor_location = {
+			limit = { owner ?= scope:bp_dl_c has_road_to = scope:bp_dl_l }
+			change_local_variable = { name = bp_dl_roads2 add = 1 }
+			if = { limit = { has_road_of_type_to = { target = scope:bp_dl_l type = road_type:gravel_road } } change_local_variable = { name = bp_dl_gravel2 add = 1 } }
+		}
+		every_buildings_in_location = {
+			limit = { owner ?= scope:bp_dl_c }
+			change_local_variable = { name = bp_dl_levels add = building_level }
+			change_local_variable = { name = bp_dl_profit add = building_profit }
+			if = { limit = { building_profit < 0 } change_local_variable = { name = bp_dl_losing add = 1 } }
+			if = { limit = { is_opened = no } change_local_variable = { name = bp_dl_closed add = 1 } }
+		}
+	}
+	set_variable = { name = bp_dl_locs value = local_var:bp_dl_locs }
+	set_variable = { name = bp_dl_rural value = local_var:bp_dl_rural }
+	set_variable = { name = bp_dl_extra_rank value = local_var:bp_dl_extra_rank }
+	set_variable = { name = bp_dl_town value = local_var:bp_dl_town }
+	set_variable = { name = bp_dl_city value = local_var:bp_dl_city }
+	set_variable = { name = bp_dl_mega value = local_var:bp_dl_mega }
+	set_variable = { name = bp_dl_roads2 value = local_var:bp_dl_roads2 }
+	set_variable = { name = bp_dl_gravel2 value = local_var:bp_dl_gravel2 }
+	set_variable = { name = bp_dl_roadwork value = local_var:bp_dl_roadwork }
+	set_variable = { name = bp_dl_work value = local_var:bp_dl_work }
+	set_variable = { name = bp_dl_hungry value = local_var:bp_dl_hungry }
+	set_variable = { name = bp_dl_hungry_pop value = local_var:bp_dl_hungry_pop }
+	set_variable = { name = bp_dl_levels value = local_var:bp_dl_levels }
+	set_variable = { name = bp_dl_profit value = local_var:bp_dl_profit }
+	set_variable = { name = bp_dl_losing value = local_var:bp_dl_losing }
+	set_variable = { name = bp_dl_closed value = local_var:bp_dl_closed }
+	set_variable = { name = bp_dl_centres value = local_var:bp_dl_centres }
+	debug_log = "BP|land|[GetDateString]|locs=[THIS.Var('bp_dl_locs').GetValue]|rural=[THIS.Var('bp_dl_rural').GetValue]|town=[THIS.Var('bp_dl_town').GetValue]|city=[THIS.Var('bp_dl_city').GetValue]|mega=[THIS.Var('bp_dl_mega').GetValue]|other_rank=[THIS.Var('bp_dl_extra_rank').GetValue]|roads2=[THIS.Var('bp_dl_roads2').GetValue]|gravel2=[THIS.Var('bp_dl_gravel2').GetValue]|roadwork=[THIS.Var('bp_dl_roadwork').GetValue]|work=[THIS.Var('bp_dl_work').GetValue]|hungry=[THIS.Var('bp_dl_hungry').GetValue]|hungry_pop=[THIS.Var('bp_dl_hungry_pop').GetValue]|levels=[THIS.Var('bp_dl_levels').GetValue]|profit=[THIS.Var('bp_dl_profit').GetValue]|losing=[THIS.Var('bp_dl_losing').GetValue]|closed=[THIS.Var('bp_dl_closed').GetValue]|centres=[THIS.Var('bp_dl_centres').GetValue]"
+	remove_variable = bp_dl_locs
+	remove_variable = bp_dl_rural
+	remove_variable = bp_dl_extra_rank
+	remove_variable = bp_dl_town
+	remove_variable = bp_dl_city
+	remove_variable = bp_dl_mega
+	remove_variable = bp_dl_roads2
+	remove_variable = bp_dl_gravel2
+	remove_variable = bp_dl_roadwork
+	remove_variable = bp_dl_work
+	remove_variable = bp_dl_hungry
+	remove_variable = bp_dl_hungry_pop
+	remove_variable = bp_dl_levels
+	remove_variable = bp_dl_profit
+	remove_variable = bp_dl_losing
+	remove_variable = bp_dl_closed
+	remove_variable = bp_dl_centres
+}
+
+# One row for every market the country has a place in: own = 1 when the centre is its own, run_out = 1 when the game expects the stock to run out.
+bp_debug_food_log = {
+	save_scope_as = bp_dl_c
+	every_market_present_in_country = {
+		save_scope_as = bp_dl_m
+		set_global_variable = { name = bp_dl_f_food value = market_food }
+		set_global_variable = { name = bp_dl_f_max value = market_max_food }
+		set_global_variable = { name = bp_dl_f_balance value = market_monthly_food_balance }
+		set_global_variable = { name = bp_dl_f_deficit value = market_food_deficit }
+		set_global_variable = { name = bp_dl_f_traded value = market_food_traded }
+		set_global_variable = { name = bp_dl_f_run_out value = 0 }
+		if = { limit = { is_projected_to_run_out_of_food_stockpile = yes } set_global_variable = { name = bp_dl_f_run_out value = 1 } }
+		set_global_variable = { name = bp_dl_f_own value = 0 }
+		if = {
+			limit = { scope:bp_dl_c = { any_owned_location = { is_market_center = yes market ?= scope:bp_dl_m } } }
+			set_global_variable = { name = bp_dl_f_own value = 1 }
+		}
+		debug_log = "BP|market_food|[GetDateString]|[THIS.GetMarket.GetCenterLocation.GetKey]|own=[GetGlobalVariable('bp_dl_f_own').GetValue]|food=[GetGlobalVariable('bp_dl_f_food').GetValue]|max=[GetGlobalVariable('bp_dl_f_max').GetValue]|balance=[GetGlobalVariable('bp_dl_f_balance').GetValue]|deficit=[GetGlobalVariable('bp_dl_f_deficit').GetValue]|traded=[GetGlobalVariable('bp_dl_f_traded').GetValue]|run_out=[GetGlobalVariable('bp_dl_f_run_out').GetValue]"
+		remove_global_variable = bp_dl_f_own
+		remove_global_variable = bp_dl_f_food
+		remove_global_variable = bp_dl_f_max
+		remove_global_variable = bp_dl_f_balance
+		remove_global_variable = bp_dl_f_deficit
+		remove_global_variable = bp_dl_f_traded
+		remove_global_variable = bp_dl_f_run_out
+	}
+}
+
+# Stability, war, the power of the crown and the estates (_p), what each estate thinks (_s), where that is heading (_t) and its tax as a share of the highest (_r; all
+# -1 for an estate the country does not have), and the rebels: how many, the furthest, what that one gained last month.
+bp_debug_power_log = {
+	set_variable = { name = bp_dl_stab value = stability }
+	set_variable = { name = bp_dl_wex value = war_exhaustion }
+	set_variable = { name = bp_dl_war value = 0 }
+	if = { limit = { at_war = yes } set_variable = { name = bp_dl_war value = 1 } }
+	set_variable = { name = bp_dl_civil_war value = 0 }
+	if = { limit = { in_civil_war = yes } set_variable = { name = bp_dl_civil_war value = 1 } }
+	set_variable = { name = bp_dl_crown_p value = "estate_power(estate_type:crown_estate)" }
+	set_variable = { name = bp_dl_nobles_p value = -1 }
+	set_variable = { name = bp_dl_nobles_s value = -1 }
+	set_variable = { name = bp_dl_nobles_t value = -1 }
+	set_variable = { name = bp_dl_nobles_r value = -1 }
+	if = {
+		limit = { country_has_estate = estate_type:nobles_estate }
+		set_variable = { name = bp_dl_nobles_p value = "estate_power(estate_type:nobles_estate)" }
+		"estate(estate_type:nobles_estate)" = {
+			set_local_variable = { name = bp_dl_es value = satisfaction }
+			set_local_variable = { name = bp_dl_et value = target_satisfaction }
+			set_local_variable = { name = bp_dl_er value = estate_tax_rate }
+		}
+		set_variable = { name = bp_dl_nobles_s value = local_var:bp_dl_es }
+		set_variable = { name = bp_dl_nobles_t value = local_var:bp_dl_et }
+		set_variable = { name = bp_dl_nobles_r value = local_var:bp_dl_er }
+	}
+	set_variable = { name = bp_dl_clergy_p value = -1 }
+	set_variable = { name = bp_dl_clergy_s value = -1 }
+	set_variable = { name = bp_dl_clergy_t value = -1 }
+	set_variable = { name = bp_dl_clergy_r value = -1 }
+	if = {
+		limit = { country_has_estate = estate_type:clergy_estate }
+		set_variable = { name = bp_dl_clergy_p value = "estate_power(estate_type:clergy_estate)" }
+		"estate(estate_type:clergy_estate)" = {
+			set_local_variable = { name = bp_dl_es value = satisfaction }
+			set_local_variable = { name = bp_dl_et value = target_satisfaction }
+			set_local_variable = { name = bp_dl_er value = estate_tax_rate }
+		}
+		set_variable = { name = bp_dl_clergy_s value = local_var:bp_dl_es }
+		set_variable = { name = bp_dl_clergy_t value = local_var:bp_dl_et }
+		set_variable = { name = bp_dl_clergy_r value = local_var:bp_dl_er }
+	}
+	set_variable = { name = bp_dl_burghers_p value = -1 }
+	set_variable = { name = bp_dl_burghers_s value = -1 }
+	set_variable = { name = bp_dl_burghers_t value = -1 }
+	set_variable = { name = bp_dl_burghers_r value = -1 }
+	if = {
+		limit = { country_has_estate = estate_type:burghers_estate }
+		set_variable = { name = bp_dl_burghers_p value = "estate_power(estate_type:burghers_estate)" }
+		"estate(estate_type:burghers_estate)" = {
+			set_local_variable = { name = bp_dl_es value = satisfaction }
+			set_local_variable = { name = bp_dl_et value = target_satisfaction }
+			set_local_variable = { name = bp_dl_er value = estate_tax_rate }
+		}
+		set_variable = { name = bp_dl_burghers_s value = local_var:bp_dl_es }
+		set_variable = { name = bp_dl_burghers_t value = local_var:bp_dl_et }
+		set_variable = { name = bp_dl_burghers_r value = local_var:bp_dl_er }
+	}
+	set_variable = { name = bp_dl_peasants_p value = -1 }
+	set_variable = { name = bp_dl_peasants_s value = -1 }
+	set_variable = { name = bp_dl_peasants_t value = -1 }
+	set_variable = { name = bp_dl_peasants_r value = -1 }
+	if = {
+		limit = { country_has_estate = estate_type:peasants_estate }
+		set_variable = { name = bp_dl_peasants_p value = "estate_power(estate_type:peasants_estate)" }
+		"estate(estate_type:peasants_estate)" = {
+			set_local_variable = { name = bp_dl_es value = satisfaction }
+			set_local_variable = { name = bp_dl_et value = target_satisfaction }
+			set_local_variable = { name = bp_dl_er value = estate_tax_rate }
+		}
+		set_variable = { name = bp_dl_peasants_s value = local_var:bp_dl_es }
+		set_variable = { name = bp_dl_peasants_t value = local_var:bp_dl_et }
+		set_variable = { name = bp_dl_peasants_r value = local_var:bp_dl_er }
+	}
+	set_variable = { name = bp_dl_tribes_p value = -1 }
+	set_variable = { name = bp_dl_tribes_s value = -1 }
+	set_variable = { name = bp_dl_tribes_t value = -1 }
+	set_variable = { name = bp_dl_tribes_r value = -1 }
+	if = {
+		limit = { country_has_estate = estate_type:tribes_estate }
+		set_variable = { name = bp_dl_tribes_p value = "estate_power(estate_type:tribes_estate)" }
+		"estate(estate_type:tribes_estate)" = {
+			set_local_variable = { name = bp_dl_es value = satisfaction }
+			set_local_variable = { name = bp_dl_et value = target_satisfaction }
+			set_local_variable = { name = bp_dl_er value = estate_tax_rate }
+		}
+		set_variable = { name = bp_dl_tribes_s value = local_var:bp_dl_es }
+		set_variable = { name = bp_dl_tribes_t value = local_var:bp_dl_et }
+		set_variable = { name = bp_dl_tribes_r value = local_var:bp_dl_er }
+	}
+	set_local_variable = { name = bp_dl_rebels value = 0 }
+	set_local_variable = { name = bp_dl_rebel value = 0 }
+	set_local_variable = { name = bp_dl_rebel_month value = 0 }
+	every_rebel = {
+		change_local_variable = { name = bp_dl_rebels add = 1 }
+		if = {
+			limit = { rebel_progress > local_var:bp_dl_rebel }
+			set_local_variable = { name = bp_dl_rebel value = rebel_progress }
+			set_local_variable = { name = bp_dl_rebel_month value = rebel_last_months_progress }
+		}
+	}
+	set_variable = { name = bp_dl_rebels value = local_var:bp_dl_rebels }
+	set_variable = { name = bp_dl_rebel value = local_var:bp_dl_rebel }
+	set_variable = { name = bp_dl_rebel_month value = local_var:bp_dl_rebel_month }
+	debug_log = "BP|power|[GetDateString]|stab=[THIS.Var('bp_dl_stab').GetValue]|wex=[THIS.Var('bp_dl_wex').GetValue]|war=[THIS.Var('bp_dl_war').GetValue]|civil_war=[THIS.Var('bp_dl_civil_war').GetValue]|crown_p=[THIS.Var('bp_dl_crown_p').GetValue]|nobles_p=[THIS.Var('bp_dl_nobles_p').GetValue]|nobles_s=[THIS.Var('bp_dl_nobles_s').GetValue]|nobles_t=[THIS.Var('bp_dl_nobles_t').GetValue]|nobles_r=[THIS.Var('bp_dl_nobles_r').GetValue]|clergy_p=[THIS.Var('bp_dl_clergy_p').GetValue]|clergy_s=[THIS.Var('bp_dl_clergy_s').GetValue]|clergy_t=[THIS.Var('bp_dl_clergy_t').GetValue]|clergy_r=[THIS.Var('bp_dl_clergy_r').GetValue]|burghers_p=[THIS.Var('bp_dl_burghers_p').GetValue]|burghers_s=[THIS.Var('bp_dl_burghers_s').GetValue]|burghers_t=[THIS.Var('bp_dl_burghers_t').GetValue]|burghers_r=[THIS.Var('bp_dl_burghers_r').GetValue]|peasants_p=[THIS.Var('bp_dl_peasants_p').GetValue]|peasants_s=[THIS.Var('bp_dl_peasants_s').GetValue]|peasants_t=[THIS.Var('bp_dl_peasants_t').GetValue]|peasants_r=[THIS.Var('bp_dl_peasants_r').GetValue]|tribes_p=[THIS.Var('bp_dl_tribes_p').GetValue]|tribes_s=[THIS.Var('bp_dl_tribes_s').GetValue]|tribes_t=[THIS.Var('bp_dl_tribes_t').GetValue]|tribes_r=[THIS.Var('bp_dl_tribes_r').GetValue]|rebels=[THIS.Var('bp_dl_rebels').GetValue]|rebel=[THIS.Var('bp_dl_rebel').GetValue]|rebel_month=[THIS.Var('bp_dl_rebel_month').GetValue]"
+	remove_variable = bp_dl_stab
+	remove_variable = bp_dl_wex
+	remove_variable = bp_dl_war
+	remove_variable = bp_dl_civil_war
+	remove_variable = bp_dl_crown_p
+	remove_variable = bp_dl_nobles_p
+	remove_variable = bp_dl_nobles_s
+	remove_variable = bp_dl_nobles_t
+	remove_variable = bp_dl_nobles_r
+	remove_variable = bp_dl_clergy_p
+	remove_variable = bp_dl_clergy_s
+	remove_variable = bp_dl_clergy_t
+	remove_variable = bp_dl_clergy_r
+	remove_variable = bp_dl_burghers_p
+	remove_variable = bp_dl_burghers_s
+	remove_variable = bp_dl_burghers_t
+	remove_variable = bp_dl_burghers_r
+	remove_variable = bp_dl_peasants_p
+	remove_variable = bp_dl_peasants_s
+	remove_variable = bp_dl_peasants_t
+	remove_variable = bp_dl_peasants_r
+	remove_variable = bp_dl_tribes_p
+	remove_variable = bp_dl_tribes_s
+	remove_variable = bp_dl_tribes_t
+	remove_variable = bp_dl_tribes_r
+	remove_variable = bp_dl_rebels
+	remove_variable = bp_dl_rebel
+	remove_variable = bp_dl_rebel_month
 }

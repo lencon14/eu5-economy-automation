@@ -20,7 +20,7 @@ types BpUiUrbanPage {
 				onclick = "[GetVariableSystem.Set('bp_ui_urban_sel', 'ranks')]"
 				onclick = "[GetVariableSystem.Clear('bp_ui_urban_list')]"
 			}
-			blockoverride "bp_row_sel" { visible = "[Not(Or3(GetVariableSystem.HasValue('bp_ui_urban_sel', 'roads'), GetVariableSystem.HasValue('bp_ui_urban_sel', 'rights'), GetVariableSystem.HasValue('bp_ui_urban_sel', 'market')))]" }
+			blockoverride "bp_row_sel" { visible = "[Or(Not(GetVariableSystem.Exists('bp_ui_urban_sel')), GetVariableSystem.HasValue('bp_ui_urban_sel', 'ranks'))]" }
 			blockoverride "bp_row_gear" {
 				bp_ui_gear = {
 					blockoverride "bp_gear" {
@@ -74,46 +74,162 @@ types BpUiUrbanPage {
 				onclick = "[GetVariableSystem.Clear('bp_ui_urban_list')]"
 			}
 			blockoverride "bp_row_sel" { visible = "[GetVariableSystem.HasValue('bp_ui_urban_sel', 'rights')]" }
-			blockoverride "bp_row_gear" {
-				bp_ui_gear = {
-					blockoverride "bp_gear" {
-						down = "[GetScriptedGui('bp_ui_tr_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-						onclick = "[GetScriptedGui('bp_ui_tr_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-						tooltip = "BP_UI_URBAN_RIGHTS_DESC"
-					}
-				}
-			}
 			blockoverride "bp_row_icon" { texture = "gfx/interface/icons/town_rights/town_rights.dds" }
-			blockoverride "bp_row_name" { text = "BP_UI_RIGHTS" }
+			blockoverride "bp_row_name" { text = "BP_UI_TR_COMMON" }
 			blockoverride "bp_row_status" {
 				bp_ui_status = {
 					blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_urban_st_rights_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
-					blockoverride "bp_is_off" { visible = "[Not(GetScriptedGui('bp_ui_urban_st_rights_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_is_advice" { visible = "[GetScriptedGui('bp_ui_urban_st_rights_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_urban_st_rights_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_urban_st_rights_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
 				}
 			}
 		}
 		bp_ui_row_sub = {
 			blockoverride "bp_row_click" {
-				onclick = "[GetVariableSystem.Set('bp_ui_urban_sel', 'market')]"
+				onclick = "[GetVariableSystem.Set('bp_ui_urban_sel', 'tr_ind')]"
 				onclick = "[GetVariableSystem.Clear('bp_ui_urban_list')]"
 			}
-			blockoverride "bp_row_sel" { visible = "[GetVariableSystem.HasValue('bp_ui_urban_sel', 'market')]" }
+			blockoverride "bp_row_sel" { visible = "[GetVariableSystem.HasValue('bp_ui_urban_sel', 'tr_ind')]" }
 			blockoverride "bp_row_gear" {
 				bp_ui_gear = {
 					blockoverride "bp_gear" {
-						enabled = "[GetScriptedGui('bp_ui_tr_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-						down = "[GetScriptedGui('bp_ui_tr_market_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-						onclick = "[GetScriptedGui('bp_ui_tr_market_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-						tooltip = "[SelectLocalization(GetScriptedGui('bp_ui_tr_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'BP_UI_TR_MARKET_DESC', 'BP_UI_URBAN_OFF_NOTE')]"
+						down = "[GetScriptedGui('bp_ui_tr_ind_is_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						onclick = "[GetScriptedGui('bp_ui_tr_ind_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						tooltip = "BP_UI_TR_D_IND"
+					}
+				}
+			}
+			blockoverride "bp_row_icon" { texture = "gfx/interface/icons/flat_icons/building_panel/all_buildings.dds" }
+			blockoverride "bp_row_name" { text = "BP_UI_TR_F_IND" }
+			blockoverride "bp_row_status" {
+				bp_ui_status = {
+					blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_urban_st_ind_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_is_advice" { visible = "[GetScriptedGui('bp_ui_urban_st_ind_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_urban_st_ind_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_urban_st_ind_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
+				}
+			}
+		}
+		bp_ui_row_sub = {
+			blockoverride "bp_row_click" {
+				onclick = "[GetVariableSystem.Set('bp_ui_urban_sel', 'tr_mkt')]"
+				onclick = "[GetVariableSystem.Clear('bp_ui_urban_list')]"
+			}
+			blockoverride "bp_row_sel" { visible = "[GetVariableSystem.HasValue('bp_ui_urban_sel', 'tr_mkt')]" }
+			blockoverride "bp_row_gear" {
+				bp_ui_gear = {
+					blockoverride "bp_gear" {
+						down = "[GetScriptedGui('bp_ui_tr_mkt_is_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						onclick = "[GetScriptedGui('bp_ui_tr_mkt_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						tooltip = "BP_UI_TR_D_MKT"
 					}
 				}
 			}
 			blockoverride "bp_row_icon" { texture = "gfx/interface/icons/flat_icons/market.dds" }
-			blockoverride "bp_row_name" { text = "BP_UI_MARKET_RIGHTS" }
+			blockoverride "bp_row_name" { text = "BP_UI_TR_F_MKT" }
 			blockoverride "bp_row_status" {
 				bp_ui_status = {
-					blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_urban_st_market_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
-					blockoverride "bp_is_off" { visible = "[Not(GetScriptedGui('bp_ui_urban_st_market_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_urban_st_mkt_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_is_advice" { visible = "[GetScriptedGui('bp_ui_urban_st_mkt_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_urban_st_mkt_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_urban_st_mkt_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
+				}
+			}
+		}
+		bp_ui_row_sub = {
+			blockoverride "bp_row_click" {
+				onclick = "[GetVariableSystem.Set('bp_ui_urban_sel', 'tr_rgo')]"
+				onclick = "[GetVariableSystem.Clear('bp_ui_urban_list')]"
+			}
+			blockoverride "bp_row_sel" { visible = "[GetVariableSystem.HasValue('bp_ui_urban_sel', 'tr_rgo')]" }
+			blockoverride "bp_row_gear" {
+				bp_ui_gear = {
+					blockoverride "bp_gear" {
+						down = "[GetScriptedGui('bp_ui_tr_rgo_is_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						onclick = "[GetScriptedGui('bp_ui_tr_rgo_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						tooltip = "BP_UI_TR_D_RGO"
+					}
+				}
+			}
+			blockoverride "bp_row_icon" { texture = "gfx/interface/icons/flat_icons/rgo_shovel.dds" }
+			blockoverride "bp_row_name" { text = "BP_UI_TR_F_RGO" }
+			blockoverride "bp_row_status" {
+				bp_ui_status = {
+					blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_urban_st_rgo_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_is_advice" { visible = "[GetScriptedGui('bp_ui_urban_st_rgo_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_urban_st_rgo_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_urban_st_rgo_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
+				}
+			}
+		}
+		bp_ui_row_sub = {
+			blockoverride "bp_row_click" {
+				onclick = "[GetVariableSystem.Set('bp_ui_urban_sel', 'tr_food')]"
+				onclick = "[GetVariableSystem.Clear('bp_ui_urban_list')]"
+			}
+			blockoverride "bp_row_sel" { visible = "[GetVariableSystem.HasValue('bp_ui_urban_sel', 'tr_food')]" }
+			blockoverride "bp_row_gear" {
+				bp_ui_gear = {
+					blockoverride "bp_gear" {
+						down = "[GetScriptedGui('bp_ui_tr_food_is_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						onclick = "[GetScriptedGui('bp_ui_tr_food_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						tooltip = "BP_UI_TR_D_FOOD"
+					}
+				}
+			}
+			blockoverride "bp_row_icon" { texture = "gfx/interface/icons/town_rights/granary_town.dds" }
+			blockoverride "bp_row_name" { text = "BP_UI_TR_F_FOOD" }
+			blockoverride "bp_row_status" {
+				bp_ui_status = {
+					blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_urban_st_food_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_is_advice" { visible = "[GetScriptedGui('bp_ui_urban_st_food_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_urban_st_food_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_urban_st_food_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
+				}
+			}
+		}
+		bp_ui_row_sub = {
+			blockoverride "bp_row_click" {
+				onclick = "[GetVariableSystem.Set('bp_ui_urban_sel', 'tr_edu')]"
+				onclick = "[GetVariableSystem.Clear('bp_ui_urban_list')]"
+			}
+			blockoverride "bp_row_sel" { visible = "[GetVariableSystem.HasValue('bp_ui_urban_sel', 'tr_edu')]" }
+			blockoverride "bp_row_gear" {
+				bp_ui_gear = {
+					blockoverride "bp_gear" {
+						down = "[GetScriptedGui('bp_ui_tr_edu_is_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						onclick = "[GetScriptedGui('bp_ui_tr_edu_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						tooltip = "BP_UI_TR_D_EDU"
+					}
+				}
+			}
+			blockoverride "bp_row_icon" { texture = "gfx/interface/icons/town_rights/studium_privileges.dds" }
+			blockoverride "bp_row_name" { text = "BP_UI_TR_F_EDU" }
+			blockoverride "bp_row_status" {
+				bp_ui_status = {
+					blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_urban_st_edu_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_is_advice" { visible = "[GetScriptedGui('bp_ui_urban_st_edu_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_urban_st_edu_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_urban_st_edu_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
+				}
+			}
+		}
+		bp_ui_row_sub = {
+			blockoverride "bp_row_click" {
+				onclick = "[GetVariableSystem.Set('bp_ui_urban_sel', 'tr_port')]"
+				onclick = "[GetVariableSystem.Clear('bp_ui_urban_list')]"
+			}
+			blockoverride "bp_row_sel" { visible = "[GetVariableSystem.HasValue('bp_ui_urban_sel', 'tr_port')]" }
+			blockoverride "bp_row_gear" {
+				bp_ui_gear = {
+					blockoverride "bp_gear" {
+						down = "[GetScriptedGui('bp_ui_tr_port_is_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						onclick = "[GetScriptedGui('bp_ui_tr_port_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						tooltip = "BP_UI_TR_D_PORT"
+					}
+				}
+			}
+			blockoverride "bp_row_icon" { texture = "gfx/interface/icons/town_rights/staple_port.dds" }
+			blockoverride "bp_row_name" { text = "BP_UI_TR_F_PORT" }
+			blockoverride "bp_row_status" {
+				bp_ui_status = {
+					blockoverride "bp_is_advice" { visible = "[GetScriptedGui('bp_ui_urban_st_port_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_is_off" { visible = "[Not(GetScriptedGui('bp_ui_urban_st_port_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
 				}
 			}
 		}
@@ -122,7 +238,7 @@ types BpUiUrbanPage {
 	### Middle
 
 	type bp_ui_urban_desc_ranks = bp_ui_desc {
-		blockoverride "bp_desc_on" { visible = "[Not(Or3(GetVariableSystem.HasValue('bp_ui_urban_sel', 'roads'), GetVariableSystem.HasValue('bp_ui_urban_sel', 'rights'), GetVariableSystem.HasValue('bp_ui_urban_sel', 'market')))]" }
+		blockoverride "bp_desc_on" { visible = "[Or(Not(GetVariableSystem.Exists('bp_ui_urban_sel')), GetVariableSystem.HasValue('bp_ui_urban_sel', 'ranks'))]" }
 		blockoverride "bp_desc_head" {
 			bp_ui_desc_head = {
 				blockoverride "header_color" { using = color_production_texture }
@@ -185,6 +301,40 @@ types BpUiUrbanPage {
 				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_urb_rgo_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_urb_rgo_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
 			}
 			bp_ui_hint = { blockoverride "bp_text" { text = "BP_UI_URBAN_RGO_HINT" } }
+			bp_ui_text = { blockoverride "bp_text" { text = "BP_URB_FULL" tooltip = "BP_URB_FULL_TT" } }
+			bp_ui_choices = {
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_urb_full_later').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_urb_full_later').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_urb_full_later').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_URB_FULL_TT" }
+					blockoverride "bp_choice_text" { text = "BP_URB_FULL_LATER" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_urb_full_same').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_urb_full_same').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_urb_full_same').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_URB_FULL_TT" }
+					blockoverride "bp_choice_text" { text = "BP_URB_FULL_SAME" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_urb_full_first').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_urb_full_first').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_urb_full_first').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_URB_FULL_TT" }
+					blockoverride "bp_choice_text" { text = "BP_URB_FULL_FIRST" }
+				}
+			}
+			bp_ui_hint = { blockoverride "bp_text" { text = "BP_UI_URBAN_FULL_HINT" } }
+			bp_ui_check = {
+				blockoverride "bp_check" {
+					down = "[GetScriptedGui('bp_ui_urb_guard').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					onclick = "[GetScriptedGui('bp_ui_urb_guard').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					tooltip = "BP_URB_GUARD_TT"
+				}
+				blockoverride "bp_check_label" { text = "BP_URB_GUARD" tooltip = "BP_URB_GUARD_TT" }
+			}
+			bp_ui_hint = { blockoverride "bp_text" { text = "BP_UI_URBAN_GUARD_HINT" } }
 			hbox = {
 				layoutpolicy_horizontal = expanding
 				bp_ui_small_button = {
@@ -209,7 +359,7 @@ types BpUiUrbanPage {
 					onclick = "[GetVariableSystem.Set('bp_ui_tab', 'balance')]"
 					onclick = "[GetVariableSystem.Set('bp_ui_bal_list', 'yes')]"
 				}
-				blockoverride "bp_link_text" { text = "BP_UI_LINK_BASE" }
+				blockoverride "bp_link_text" { text = "BP_UI_LINK_URBAN_SHARE" }
 			}
 			bp_ui_link = {
 				blockoverride "bp_link_click" {
@@ -237,7 +387,104 @@ types BpUiUrbanPage {
 			}
 		}
 		blockoverride "bp_desc_body" {
-			bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_ROAD_DESC" } }
+			# How the roads are laid (#388).
+			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_ROAD_MODE" } }
+			bp_ui_choices = {
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_road_mode_1').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_road_mode_1').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_road_set_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_ROAD_M1_TT" }
+					blockoverride "bp_choice_text" { text = "BP_UI_ROAD_M1" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_road_mode_2').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_road_mode_2').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_road_set_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_ROAD_M2_TT" }
+					blockoverride "bp_choice_text" { text = "BP_UI_ROAD_M2" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_road_mode_3').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_road_mode_3').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_road_set_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_ROAD_M3_TT" }
+					blockoverride "bp_choice_text" { text = "BP_UI_ROAD_M3" }
+				}
+			}
+			bp_ui_text = {
+				visible = "[GetScriptedGui('bp_ui_road_mode_1').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				blockoverride "bp_text" { text = "BP_UI_ROAD_DESC" }
+			}
+			bp_ui_text = {
+				visible = "[GetScriptedGui('bp_ui_road_mode_2').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				blockoverride "bp_text" { text = "BP_UI_ROAD_M2_DESC" }
+			}
+			bp_ui_text = {
+				visible = "[GetScriptedGui('bp_ui_road_mode_3').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				blockoverride "bp_text" { text = "BP_UI_ROAD_M3_DESC" }
+			}
+			vbox = {
+				visible = "[Not(GetScriptedGui('bp_ui_road_mode_1').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+				layoutpolicy_horizontal = expanding
+				spacing = 6
+				bp_ui_check = {
+					blockoverride "bp_check" {
+						onclick = "[GetScriptedGui('bp_ui_road_upgrade_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						tooltip = "BP_UI_ROAD_UPGRADE_TT"
+						down = "[GetScriptedGui('bp_ui_road_upgrade_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					}
+					blockoverride "bp_check_label" { text = "BP_UI_ROAD_UPGRADE" tooltip = "BP_UI_ROAD_UPGRADE_TT" }
+				}
+				bp_ui_number = {
+					blockoverride "bp_num_label" { text = "BP_UI_ROAD_MAX" tooltip = "BP_UI_ROAD_MAX_TT" }
+					blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_api_road_max').GetValue|0]" }
+					blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_road_max_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_road_max_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_road_max_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_road_max_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				}
+				vbox = {
+					visible = "[GetScriptedGui('bp_ui_rm_progress').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					layoutpolicy_horizontal = expanding
+					spacing = 6
+					bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_ROAD_PROGRESS" } }
+					bp_ui_text = {
+						visible = "[GetScriptedGui('bp_ui_rm_has_plan').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						blockoverride "bp_text" { text = "BP_UI_ROAD_DONE" }
+					}
+					bp_ui_text = {
+						visible = "[GetScriptedGui('bp_ui_rm_gaps_shown').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						blockoverride "bp_text" { text = "BP_UI_ROAD_GAPS" }
+					}
+					bp_ui_text = {
+						visible = "[GetScriptedGui('bp_ui_rm_why_1').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						blockoverride "bp_text" { text = "BP_UI_ROAD_WHY_1" }
+					}
+					bp_ui_text = {
+						visible = "[GetScriptedGui('bp_ui_rm_why_2').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						blockoverride "bp_text" { text = "BP_UI_ROAD_WHY_2" }
+					}
+					bp_ui_text = {
+						visible = "[GetScriptedGui('bp_ui_rm_why_3').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						blockoverride "bp_text" { text = "BP_UI_ROAD_WHY_3" }
+					}
+					bp_ui_text = {
+						visible = "[GetScriptedGui('bp_ui_rm_why_4').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						blockoverride "bp_text" { text = "BP_UI_ROAD_WHY_4" }
+					}
+					bp_ui_text = {
+						visible = "[GetScriptedGui('bp_ui_rm_why_5').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						blockoverride "bp_text" { text = "BP_UI_ROAD_WHY_5" }
+					}
+					bp_ui_text = {
+						visible = "[GetScriptedGui('bp_ui_rm_why_6').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						blockoverride "bp_text" { text = "BP_UI_ROAD_WHY_6" }
+					}
+					bp_ui_text = {
+						visible = "[GetScriptedGui('bp_ui_rm_next_shown').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						blockoverride "bp_text" { text = "BP_UI_ROAD_NEXT" }
+					}
+				}
+			}
 			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_LEFT_OUT" } }
 			bp_ui_hint = { blockoverride "bp_text" { text = "BP_UI_URBAN_HOW" } }
 			bp_ui_link = {
@@ -255,7 +502,7 @@ types BpUiUrbanPage {
 					onclick = "[GetVariableSystem.Set('bp_ui_tab', 'balance')]"
 					onclick = "[GetVariableSystem.Set('bp_ui_bal_list', 'yes')]"
 				}
-				blockoverride "bp_link_text" { text = "BP_UI_LINK_BASE" }
+				blockoverride "bp_link_text" { text = "BP_UI_LINK_ROAD_SHARE" }
 			}
 			bp_ui_link = {
 				blockoverride "bp_link_click" {
@@ -277,13 +524,70 @@ types BpUiUrbanPage {
 				blockoverride "bp_desc_status" {
 					bp_ui_status = {
 						blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_urban_st_rights_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
-						blockoverride "bp_is_off" { visible = "[Not(GetScriptedGui('bp_ui_urban_st_rights_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+						blockoverride "bp_is_advice" { visible = "[GetScriptedGui('bp_ui_urban_st_rights_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+						blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_urban_st_rights_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_urban_st_rights_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
 					}
 				}
 			}
 		}
 		blockoverride "bp_desc_body" {
 			bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_URBAN_RIGHTS_DESC" } }
+			bp_ui_hint = { visible = "[GetScriptedGui('bp_ui_tr_wait_right').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" blockoverride "bp_text" { text = "BP_UI_TR_WAIT_RIGHT" } }
+			bp_ui_hint = { visible = "[GetScriptedGui('bp_ui_tr_wait_rest').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" blockoverride "bp_text" { text = "BP_UI_TR_WAIT_REST" } }
+			bp_ui_hint = { visible = "[GetScriptedGui('bp_ui_tr_wait_pi').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" blockoverride "bp_text" { text = "BP_UI_TR_WAIT_PI" } }
+			bp_ui_hint = { blockoverride "bp_text" { text = "BP_UI_TR_MORE_NOTE" } }
+			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_ADJUST" } }
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_GC_CTL" tooltip = "BP_UI_TR_CTL_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_min_ctl').GetValue|%0]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_min_ctl_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_min_ctl_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_min_ctl_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_min_ctl_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_GC_MA" tooltip = "BP_UI_TR_MA_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_min_ma').GetValue|%0]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_min_ma_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_min_ma_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_min_ma_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_min_ma_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_PI" tooltip = "BP_UI_TR_PI_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_pi').GetValue|0]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_pi_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_pi_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_pi_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_pi_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_YEAR" tooltip = "BP_UI_TR_YEAR_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_per_year').GetValue|0]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_per_year_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_per_year_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_per_year_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_per_year_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_TR_ORDER" } }
+			bp_ui_choices = {
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[Not(GetScriptedGui('bp_ui_tr_turns_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_open" { visible = "[GetScriptedGui('bp_ui_tr_turns_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_set_score').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_ORDER_SCORE_TT" }
+					blockoverride "bp_choice_text" { text = "BP_UI_TR_ORDER_SCORE" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_turns_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_turns_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_set_turns').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_ORDER_TURNS_TT" }
+					blockoverride "bp_choice_text" { text = "BP_UI_TR_ORDER_TURNS" }
+				}
+			}
+			hbox = {
+				layoutpolicy_horizontal = expanding
+				bp_ui_small_button = {
+					size = { 280 28 }
+					onclick = "[GetScriptedGui('bp_ui_tr_reset').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					tooltip = "BP_UI_TR_RESET_TT"
+					blockoverride "bp_small_text" { text = "BP_UI_TR_RESET" }
+				}
+				expand = {}
+			}
 			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_LEFT_OUT" } }
 			bp_ui_hint = { blockoverride "bp_text" { text = "BP_UI_URBAN_HOW" } }
 			bp_ui_link = {
@@ -298,33 +602,355 @@ types BpUiUrbanPage {
 		}
 	}
 
-	type bp_ui_urban_desc_market = bp_ui_desc {
-		blockoverride "bp_desc_on" { visible = "[GetVariableSystem.HasValue('bp_ui_urban_sel', 'market')]" }
+	type bp_ui_urban_desc_tr_ind = bp_ui_desc {
+		blockoverride "bp_desc_on" { visible = "[GetVariableSystem.HasValue('bp_ui_urban_sel', 'tr_ind')]" }
 		blockoverride "bp_desc_head" {
 			bp_ui_desc_head = {
 				blockoverride "header_color" { using = color_production_texture }
-				blockoverride "bp_desc_icon" { texture = "gfx/interface/icons/flat_icons/market.dds" }
-				blockoverride "bp_desc_name" { text = "BP_UI_MARKET_RIGHTS" }
+				blockoverride "bp_desc_icon" { texture = "gfx/interface/icons/flat_icons/building_panel/all_buildings.dds" }
+				blockoverride "bp_desc_name" { text = "BP_UI_TR_F_IND" }
 				blockoverride "bp_desc_status" {
 					bp_ui_status = {
-						blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_urban_st_market_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
-						blockoverride "bp_is_off" { visible = "[Not(GetScriptedGui('bp_ui_urban_st_market_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+						blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_urban_st_ind_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+						blockoverride "bp_is_advice" { visible = "[GetScriptedGui('bp_ui_urban_st_ind_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+						blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_urban_st_ind_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_urban_st_ind_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
 					}
 				}
 			}
 		}
 		blockoverride "bp_desc_body" {
-			bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_TR_MARKET_DESC" } }
-			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_LEFT_OUT" } }
-			bp_ui_hint = { blockoverride "bp_text" { text = "BP_UI_URBAN_HOW" } }
-			bp_ui_link = {
-				blockoverride "bp_link_click" {
-					onclick = "[GetVariableSystem.Set('bp_ui_tab', 'places')]"
-					onclick = "[GetVariableSystem.Set('bp_ui_pl_sel', 'off')]"
-					onclick = "[GetVariableSystem.Set('bp_ui_pl_head', 'off')]"
-					onclick = "[GetVariableSystem.Clear('bp_ui_pl_list')]"
+			bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_TR_D_IND" } }
+			bp_ui_choices = {
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_ind_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_ind_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_ind_set_off').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_OFF_TT" }
+					blockoverride "bp_choice_text" { text = "BP_RESP_OFF" }
 				}
-				blockoverride "bp_link_text" { text = "BP_UI_LOCS_OFF" }
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_ind_is_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_ind_is_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_ind_set_advice').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_ADVICE_TT" }
+					blockoverride "bp_choice_text" { text = "BP_MARKET_ADVICE" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_ind_is_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_ind_is_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_ind_set_auto').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_AUTO_TT" }
+					blockoverride "bp_choice_text" { text = "BP_TYPE_AUTO" }
+				}
+			}
+			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_ADJUST" } }
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_IND_OUT" tooltip = "BP_UI_TR_IND_OUT_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_ind_out').GetValue|1]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_ind_out_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_ind_out_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_ind_out_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_ind_out_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_IND_SHARE" tooltip = "BP_UI_TR_IND_SHARE_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_ind_share').GetValue|%0]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_ind_share_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_ind_share_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_ind_share_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_ind_share_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_GAIN" tooltip = "BP_UI_TR_GAIN_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_ind_gain').GetValue|2]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_ind_gain_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_ind_gain_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_ind_gain_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_ind_gain_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_WEIGHT" tooltip = "BP_UI_TR_WEIGHT_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_w_ind').GetValue|2]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_w_ind_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_w_ind_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_w_ind_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_w_ind_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+		}
+	}
+
+	type bp_ui_urban_desc_tr_mkt = bp_ui_desc {
+		blockoverride "bp_desc_on" { visible = "[GetVariableSystem.HasValue('bp_ui_urban_sel', 'tr_mkt')]" }
+		blockoverride "bp_desc_head" {
+			bp_ui_desc_head = {
+				blockoverride "header_color" { using = color_production_texture }
+				blockoverride "bp_desc_icon" { texture = "gfx/interface/icons/flat_icons/market.dds" }
+				blockoverride "bp_desc_name" { text = "BP_UI_TR_F_MKT" }
+				blockoverride "bp_desc_status" {
+					bp_ui_status = {
+						blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_urban_st_mkt_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+						blockoverride "bp_is_advice" { visible = "[GetScriptedGui('bp_ui_urban_st_mkt_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+						blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_urban_st_mkt_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_urban_st_mkt_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
+					}
+				}
+			}
+		}
+		blockoverride "bp_desc_body" {
+			bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_TR_D_MKT" } }
+			bp_ui_choices = {
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_mkt_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_mkt_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_mkt_set_off').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_OFF_TT" }
+					blockoverride "bp_choice_text" { text = "BP_RESP_OFF" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_mkt_is_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_mkt_is_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_mkt_set_advice').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_ADVICE_TT" }
+					blockoverride "bp_choice_text" { text = "BP_MARKET_ADVICE" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_mkt_is_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_mkt_is_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_mkt_set_auto').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_AUTO_TT" }
+					blockoverride "bp_choice_text" { text = "BP_TYPE_AUTO" }
+				}
+			}
+			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_ADJUST" } }
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_MKT_GAIN" tooltip = "BP_UI_TR_MKT_GAIN_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_mkt_gain').GetValue|%0]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_mkt_gain_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_mkt_gain_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_mkt_gain_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_mkt_gain_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_GAIN" tooltip = "BP_UI_TR_GAIN_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_mkt_val').GetValue|2]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_mkt_val_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_mkt_val_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_mkt_val_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_mkt_val_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_WEIGHT" tooltip = "BP_UI_TR_WEIGHT_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_w_mkt').GetValue|2]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_w_mkt_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_w_mkt_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_w_mkt_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_w_mkt_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+		}
+	}
+
+	type bp_ui_urban_desc_tr_rgo = bp_ui_desc {
+		blockoverride "bp_desc_on" { visible = "[GetVariableSystem.HasValue('bp_ui_urban_sel', 'tr_rgo')]" }
+		blockoverride "bp_desc_head" {
+			bp_ui_desc_head = {
+				blockoverride "header_color" { using = color_production_texture }
+				blockoverride "bp_desc_icon" { texture = "gfx/interface/icons/flat_icons/rgo_shovel.dds" }
+				blockoverride "bp_desc_name" { text = "BP_UI_TR_F_RGO" }
+				blockoverride "bp_desc_status" {
+					bp_ui_status = {
+						blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_urban_st_rgo_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+						blockoverride "bp_is_advice" { visible = "[GetScriptedGui('bp_ui_urban_st_rgo_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+						blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_urban_st_rgo_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_urban_st_rgo_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
+					}
+				}
+			}
+		}
+		blockoverride "bp_desc_body" {
+			bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_TR_D_RGO" } }
+			bp_ui_choices = {
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_rgo_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_rgo_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_rgo_set_off').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_OFF_TT" }
+					blockoverride "bp_choice_text" { text = "BP_RESP_OFF" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_rgo_is_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_rgo_is_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_rgo_set_advice').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_ADVICE_TT" }
+					blockoverride "bp_choice_text" { text = "BP_MARKET_ADVICE" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_rgo_is_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_rgo_is_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_rgo_set_auto').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_AUTO_TT" }
+					blockoverride "bp_choice_text" { text = "BP_TYPE_AUTO" }
+				}
+			}
+			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_ADJUST" } }
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_RGO_FULL" tooltip = "BP_UI_TR_RGO_FULL_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_rgo_full').GetValue|%0]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_rgo_full_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_rgo_full_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_rgo_full_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_rgo_full_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_WEIGHT" tooltip = "BP_UI_TR_WEIGHT_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_w_rgo').GetValue|2]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_w_rgo_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_w_rgo_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_w_rgo_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_w_rgo_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+		}
+	}
+
+	type bp_ui_urban_desc_tr_food = bp_ui_desc {
+		blockoverride "bp_desc_on" { visible = "[GetVariableSystem.HasValue('bp_ui_urban_sel', 'tr_food')]" }
+		blockoverride "bp_desc_head" {
+			bp_ui_desc_head = {
+				blockoverride "header_color" { using = color_production_texture }
+				blockoverride "bp_desc_icon" { texture = "gfx/interface/icons/town_rights/granary_town.dds" }
+				blockoverride "bp_desc_name" { text = "BP_UI_TR_F_FOOD" }
+				blockoverride "bp_desc_status" {
+					bp_ui_status = {
+						blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_urban_st_food_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+						blockoverride "bp_is_advice" { visible = "[GetScriptedGui('bp_ui_urban_st_food_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+						blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_urban_st_food_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_urban_st_food_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
+					}
+				}
+			}
+		}
+		blockoverride "bp_desc_body" {
+			bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_TR_D_FOOD" } }
+			bp_ui_choices = {
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_food_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_food_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_food_set_off').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_OFF_TT" }
+					blockoverride "bp_choice_text" { text = "BP_RESP_OFF" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_food_is_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_food_is_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_food_set_advice').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_ADVICE_TT" }
+					blockoverride "bp_choice_text" { text = "BP_MARKET_ADVICE" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_food_is_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_food_is_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_food_set_auto').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_AUTO_TT" }
+					blockoverride "bp_choice_text" { text = "BP_TYPE_AUTO" }
+				}
+			}
+			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_ADJUST" } }
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_FOOD_STOCK" tooltip = "BP_UI_TR_FOOD_STOCK_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_food_stock').GetValue|%0]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_food_stock_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_food_stock_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_food_stock_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_food_stock_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_WEIGHT" tooltip = "BP_UI_TR_WEIGHT_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_w_food').GetValue|2]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_w_food_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_w_food_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_w_food_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_w_food_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+		}
+	}
+
+	type bp_ui_urban_desc_tr_edu = bp_ui_desc {
+		blockoverride "bp_desc_on" { visible = "[GetVariableSystem.HasValue('bp_ui_urban_sel', 'tr_edu')]" }
+		blockoverride "bp_desc_head" {
+			bp_ui_desc_head = {
+				blockoverride "header_color" { using = color_production_texture }
+				blockoverride "bp_desc_icon" { texture = "gfx/interface/icons/town_rights/studium_privileges.dds" }
+				blockoverride "bp_desc_name" { text = "BP_UI_TR_F_EDU" }
+				blockoverride "bp_desc_status" {
+					bp_ui_status = {
+						blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_urban_st_edu_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+						blockoverride "bp_is_advice" { visible = "[GetScriptedGui('bp_ui_urban_st_edu_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+						blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_urban_st_edu_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_urban_st_edu_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
+					}
+				}
+			}
+		}
+		blockoverride "bp_desc_body" {
+			bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_TR_D_EDU" } }
+			bp_ui_hint = { visible = "[GetScriptedGui('bp_ui_tr_edu_unpriced').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" blockoverride "bp_text" { text = "BP_UI_TR_EDU_WAIT" } }
+			bp_ui_choices = {
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_edu_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_edu_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_edu_set_off').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_OFF_TT" }
+					blockoverride "bp_choice_text" { text = "BP_RESP_OFF" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_edu_is_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_edu_is_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_edu_set_advice').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_ADVICE_TT" }
+					blockoverride "bp_choice_text" { text = "BP_MARKET_ADVICE" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_edu_is_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_edu_is_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_edu_set_auto').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_AUTO_TT" }
+					blockoverride "bp_choice_text" { text = "BP_TYPE_AUTO" }
+				}
+			}
+			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_ADJUST" } }
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_EDU_LIT" tooltip = "BP_UI_TR_EDU_LIT_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_edu_lit').GetValue|0]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_edu_lit_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_edu_lit_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_edu_lit_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_edu_lit_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_EDU_POP" tooltip = "BP_UI_TR_EDU_POP_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_edu_pop').GetValue|0]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_edu_pop_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_edu_pop_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_edu_pop_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_edu_pop_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_WEIGHT" tooltip = "BP_UI_TR_WEIGHT_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_w_edu').GetValue|2]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_w_edu_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_w_edu_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_w_edu_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_w_edu_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+		}
+	}
+
+	type bp_ui_urban_desc_tr_port = bp_ui_desc {
+		blockoverride "bp_desc_on" { visible = "[GetVariableSystem.HasValue('bp_ui_urban_sel', 'tr_port')]" }
+		blockoverride "bp_desc_head" {
+			bp_ui_desc_head = {
+				blockoverride "header_color" { using = color_production_texture }
+				blockoverride "bp_desc_icon" { texture = "gfx/interface/icons/town_rights/staple_port.dds" }
+				blockoverride "bp_desc_name" { text = "BP_UI_TR_F_PORT" }
+				blockoverride "bp_desc_status" {
+					bp_ui_status = {
+						blockoverride "bp_is_advice" { visible = "[GetScriptedGui('bp_ui_urban_st_port_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+						blockoverride "bp_is_off" { visible = "[Not(GetScriptedGui('bp_ui_urban_st_port_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					}
+				}
+			}
+		}
+		blockoverride "bp_desc_body" {
+			bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_TR_D_PORT" } }
+			bp_ui_choices = {
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_port_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_port_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_port_set_off').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_OFF_TT" }
+					blockoverride "bp_choice_text" { text = "BP_RESP_OFF" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_tr_port_is_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_tr_port_is_advice').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_tr_port_set_advice').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_UI_TR_ADVICE_TT" }
+					blockoverride "bp_choice_text" { text = "BP_MARKET_ADVICE" }
+				}
+			}
+			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_ADJUST" } }
+			bp_ui_number = {
+				blockoverride "bp_num_label" { text = "BP_UI_TR_PORT_FREE" tooltip = "BP_UI_TR_PORT_FREE_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_port_free').GetValue|%0]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_tr_port_free_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_port_free_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_tr_port_free_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_tr_port_free_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
 			}
 		}
 	}
@@ -335,27 +961,145 @@ types BpUiUrbanPage {
 		bp_ui_urban_desc_ranks = {}
 		bp_ui_urban_desc_roads = {}
 		bp_ui_urban_desc_rights = {}
-		bp_ui_urban_desc_market = {}
+		bp_ui_urban_desc_tr_ind = {}
+		bp_ui_urban_desc_tr_mkt = {}
+		bp_ui_urban_desc_tr_rgo = {}
+		bp_ui_urban_desc_tr_food = {}
+		bp_ui_urban_desc_tr_edu = {}
+		bp_ui_urban_desc_tr_port = {}
 	}
 
 	### Right
 
-	# One recommendation: its kind, the place, the right. The parent item gives the location.
-	type bp_ui_urban_advice_row = hbox {
+	# One town of the list: its name and slots, then its three best rights: family, right, score, grant.
+	type bp_ui_urban_town = vbox {
 		datacontext = "[Scope.GetLocation]"
-		layoutpolicy_horizontal = expanding
-		size = { -1 34 }
-		margin = { 8 0 }
-		spacing = 8
+		size = { 100% 112 }
+		margin = { 8 2 }
+		spacing = 0
+		ignoreinvisible = yes
 		using = bg_paper_card
-		bp_ui_urban_advice_kind = { block "bp_adv_kind" {} }
-		icon = {
-			size = { 26 26 }
-			alwaystransparent = yes
-			texture = "gfx/interface/icons/town_rights/town_rights.dds"
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			size = { -1 28 }
+			spacing = 8
+			icon = {
+				size = { 26 26 }
+				alwaystransparent = yes
+				texture = "[Location.GetRankIcon]"
+			}
+			bp_ui_urban_advice_text = { default_format = "#color_white" raw_text = "[Location.GetNameWithNoTooltip]" tooltip = "[Location.GetName]" }
+			icon = {
+				size = { 22 22 }
+				texture = "gfx/interface/icons/town_rights/town_rights.dds"
+				tooltip = "BP_UI_TR_SLOTS_TT"
+			}
+			text_single = { size = { 50 24 } autoresize = no fontsize_min = 10 align = left|nobaseline raw_text = "[GetDataModelSize(Location.GetTownRights)] / [Location.GetPossibleTownRights]" tooltip = "BP_UI_TR_SLOTS_TT" }
 		}
-		bp_ui_urban_advice_text = { raw_text = "[Location.GetNameWithNoTooltip]" tooltip = "[Location.GetName]" }
-		bp_ui_urban_advice_text = { block "bp_adv_right" {} }
+		hbox = {
+			visible = "[Location.MakeScope.Var('bp_tr_p1').IsSet]"
+			layoutpolicy_horizontal = expanding
+			size = { -1 26 }
+			spacing = 6
+			ignoreinvisible = yes
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m1').GetValue, '(CFixedPoint)0')]" text = "BP_UI_TR_F_IND" }
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m1').GetValue, '(CFixedPoint)1')]" text = "BP_UI_TR_F_MKT" }
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m1').GetValue, '(CFixedPoint)2')]" text = "BP_UI_TR_F_RGO" }
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m1').GetValue, '(CFixedPoint)3')]" text = "BP_UI_TR_F_FOOD" }
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m1').GetValue, '(CFixedPoint)4')]" text = "BP_UI_TR_F_EDU" }
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m1').GetValue, '(CFixedPoint)5')]" text = "BP_UI_TR_F_PORT" }
+			bp_ui_urban_advice_text = { raw_text = "[Location.MakeScope.Var('bp_tr_p1').GetTownRightsType.GetNameWithNoTooltip]" tooltip = "BP_UI_TR_WHAT_1" }
+			text_single = { visible = "[Not(LessThan_CFixedPoint(Location.MakeScope.Var('bp_tr_x1').GetValue, '(CFixedPoint)0'))]" size = { 60 24 } autoresize = no fontsize_min = 10 align = right|nobaseline raw_text = "[Location.MakeScope.Var('bp_tr_q1').GetValue|2]" tooltip = "BP_UI_TR_WHY_1" }
+			text_single = { visible = "[LessThan_CFixedPoint(Location.MakeScope.Var('bp_tr_x1').GetValue, '(CFixedPoint)0')]" size = { 60 24 } autoresize = no fontsize_min = 10 align = right|nobaseline default_format = "#color_gray" raw_text = "–" tooltip = "BP_UI_TR_UNSURE" }
+			bp_ui_small_button = {
+				visible = "[GetScriptedGui('bp_ui_tr_other_1').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]"
+				size = { 90 24 }
+				onclick = "[GrantLocationTownRights(Location.Self)]"
+				onclick = "[GetVariableSystem.Clear('bp_ui_win')]"
+				tooltip = "BP_UI_TR_OPEN_TT"
+				blockoverride "bp_small_text" { text = "BP_UI_TR_OPEN" }
+			}
+			bp_ui_small_button = {
+				visible = "[Not(GetScriptedGui('bp_ui_tr_other_1').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End))]"
+				size = { 90 24 }
+				enabled = "[GetScriptedGui('bp_ui_tr_grant_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]"
+				onclick = "[GetScriptedGui('bp_ui_tr_grant_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]"
+				tooltip = "BP_UI_TR_GRANT_TT"
+				blockoverride "bp_small_text" { text = "BP_UI_TR_GRANT" }
+			}
+		}
+		hbox = {
+			visible = "[Location.MakeScope.Var('bp_tr_p2').IsSet]"
+			layoutpolicy_horizontal = expanding
+			size = { -1 26 }
+			spacing = 6
+			ignoreinvisible = yes
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m2').GetValue, '(CFixedPoint)0')]" text = "BP_UI_TR_F_IND" }
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m2').GetValue, '(CFixedPoint)1')]" text = "BP_UI_TR_F_MKT" }
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m2').GetValue, '(CFixedPoint)2')]" text = "BP_UI_TR_F_RGO" }
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m2').GetValue, '(CFixedPoint)3')]" text = "BP_UI_TR_F_FOOD" }
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m2').GetValue, '(CFixedPoint)4')]" text = "BP_UI_TR_F_EDU" }
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m2').GetValue, '(CFixedPoint)5')]" text = "BP_UI_TR_F_PORT" }
+			bp_ui_urban_advice_text = { raw_text = "[Location.MakeScope.Var('bp_tr_p2').GetTownRightsType.GetNameWithNoTooltip]" tooltip = "BP_UI_TR_WHAT_2" }
+			text_single = { visible = "[Not(LessThan_CFixedPoint(Location.MakeScope.Var('bp_tr_x2').GetValue, '(CFixedPoint)0'))]" size = { 60 24 } autoresize = no fontsize_min = 10 align = right|nobaseline raw_text = "[Location.MakeScope.Var('bp_tr_q2').GetValue|2]" tooltip = "BP_UI_TR_WHY_2" }
+			text_single = { visible = "[LessThan_CFixedPoint(Location.MakeScope.Var('bp_tr_x2').GetValue, '(CFixedPoint)0')]" size = { 60 24 } autoresize = no fontsize_min = 10 align = right|nobaseline default_format = "#color_gray" raw_text = "–" tooltip = "BP_UI_TR_UNSURE" }
+			bp_ui_small_button = {
+				visible = "[GetScriptedGui('bp_ui_tr_other_2').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]"
+				size = { 90 24 }
+				onclick = "[GrantLocationTownRights(Location.Self)]"
+				onclick = "[GetVariableSystem.Clear('bp_ui_win')]"
+				tooltip = "BP_UI_TR_OPEN_TT"
+				blockoverride "bp_small_text" { text = "BP_UI_TR_OPEN" }
+			}
+			bp_ui_small_button = {
+				visible = "[Not(GetScriptedGui('bp_ui_tr_other_2').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End))]"
+				size = { 90 24 }
+				enabled = "[GetScriptedGui('bp_ui_tr_grant_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]"
+				onclick = "[GetScriptedGui('bp_ui_tr_grant_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]"
+				tooltip = "BP_UI_TR_GRANT_TT"
+				blockoverride "bp_small_text" { text = "BP_UI_TR_GRANT" }
+			}
+		}
+		hbox = {
+			visible = "[Location.MakeScope.Var('bp_tr_p3').IsSet]"
+			layoutpolicy_horizontal = expanding
+			size = { -1 26 }
+			spacing = 6
+			ignoreinvisible = yes
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m3').GetValue, '(CFixedPoint)0')]" text = "BP_UI_TR_F_IND" }
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m3').GetValue, '(CFixedPoint)1')]" text = "BP_UI_TR_F_MKT" }
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m3').GetValue, '(CFixedPoint)2')]" text = "BP_UI_TR_F_RGO" }
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m3').GetValue, '(CFixedPoint)3')]" text = "BP_UI_TR_F_FOOD" }
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m3').GetValue, '(CFixedPoint)4')]" text = "BP_UI_TR_F_EDU" }
+			bp_ui_urban_right_kind = { visible = "[EqualTo_CFixedPoint(Location.MakeScope.Var('bp_tr_m3').GetValue, '(CFixedPoint)5')]" text = "BP_UI_TR_F_PORT" }
+			bp_ui_urban_advice_text = { raw_text = "[Location.MakeScope.Var('bp_tr_p3').GetTownRightsType.GetNameWithNoTooltip]" tooltip = "BP_UI_TR_WHAT_3" }
+			text_single = { visible = "[Not(LessThan_CFixedPoint(Location.MakeScope.Var('bp_tr_x3').GetValue, '(CFixedPoint)0'))]" size = { 60 24 } autoresize = no fontsize_min = 10 align = right|nobaseline raw_text = "[Location.MakeScope.Var('bp_tr_q3').GetValue|2]" tooltip = "BP_UI_TR_WHY_3" }
+			text_single = { visible = "[LessThan_CFixedPoint(Location.MakeScope.Var('bp_tr_x3').GetValue, '(CFixedPoint)0')]" size = { 60 24 } autoresize = no fontsize_min = 10 align = right|nobaseline default_format = "#color_gray" raw_text = "–" tooltip = "BP_UI_TR_UNSURE" }
+			bp_ui_small_button = {
+				visible = "[GetScriptedGui('bp_ui_tr_other_3').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]"
+				size = { 90 24 }
+				onclick = "[GrantLocationTownRights(Location.Self)]"
+				onclick = "[GetVariableSystem.Clear('bp_ui_win')]"
+				tooltip = "BP_UI_TR_OPEN_TT"
+				blockoverride "bp_small_text" { text = "BP_UI_TR_OPEN" }
+			}
+			bp_ui_small_button = {
+				visible = "[Not(GetScriptedGui('bp_ui_tr_other_3').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End))]"
+				size = { 90 24 }
+				enabled = "[GetScriptedGui('bp_ui_tr_grant_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]"
+				onclick = "[GetScriptedGui('bp_ui_tr_grant_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]"
+				tooltip = "BP_UI_TR_GRANT_TT"
+				blockoverride "bp_small_text" { text = "BP_UI_TR_GRANT" }
+			}
+		}
+		expand = { layoutpolicy_vertical = growing }
+	}
+	type bp_ui_urban_right_kind = text_single {
+		size = { 110 24 }
+		autoresize = no
+		fontsize_min = 10
+		align = left|nobaseline
+		default_format = "#yellow_titles"
 	}
 
 	# An upgrade: two lines, and the button that opens the game's own screen.
@@ -401,91 +1145,52 @@ types BpUiUrbanPage {
 		align = left|nobaseline
 	}
 
-	# The right column: the places the MOD would give town rights to. It only reads.
+	# The right column: the towns with a right worth giving, under their divisions (bp_nest_effects.txt), then the upgrades.
 	type bp_ui_urban_advice = vbox {
 		using = layoutpolicy_expanding
+		ignoreinvisible = yes
 		margin_top = 8
 		spacing = 6
+		bp_ui_note = { blockoverride "bp_text_width" { max_width = 560 } blockoverride "bp_text" { text = "BP_UI_TR_LIST_HINT" } }
 		hbox = {
 			layoutpolicy_horizontal = expanding
 			spacing = 10
-			bp_ui_note = { blockoverride "bp_text_width" { max_width = 330 } blockoverride "bp_text" { text = "BP_ADVICE_HINT" } }
+			margin_right = 20
+			ignoreinvisible = yes
+			bp_ui_check = {
+				blockoverride "bp_check" {
+					down = "[GetScriptedGui('bp_ui_tr_free_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					onclick = "[GetScriptedGui('bp_ui_tr_free_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					tooltip = "BP_UI_TR_FREE_ONLY_TT"
+				}
+				blockoverride "bp_check_label" { text = "BP_UI_TR_FREE_ONLY" tooltip = "BP_UI_TR_FREE_ONLY_TT" }
+			}
 			bp_ui_small_button = {
-				size = { 240 30 }
-				enabled = "[GetScriptedGui('bp_ui_tr_can_recommend').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onclick = "[GetScriptedGui('bp_ui_tr_recommend').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				tooltip = "BP_TR_RECOMMEND_TT"
-				blockoverride "bp_small_text" { text = "BP_TR_RECOMMEND" }
+				size = { 150 28 }
+				enabled = "[GetScriptedGui('bp_ui_tr_again').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('bp_ui_tr_again').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				tooltip = "BP_UI_TR_AGAIN_TT"
+				blockoverride "bp_small_text" { text = "BP_UI_TR_AGAIN" }
 			}
 		}
+		hbox = {
+			visible = "[GetScriptedGui('bp_ui_nt_is_rt').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			layoutpolicy_horizontal = expanding
+			size = { -1 22 }
+			margin_right = 20
+			spacing = 8
+			expand = {}
+			text_single = { size = { 90 20 } autoresize = no fontsize_min = 10 align = right|nobaseline default_format = "#color_gray" text = "BP_UI_NT_N" tooltip = "BP_UI_NT_N_TT" }
+			text_single = { size = { 90 20 } autoresize = no fontsize_min = 10 align = right|nobaseline default_format = "#color_gray" text = "BP_UI_NT_FREE" tooltip = "BP_UI_NT_FREE_TT" }
+		}
+		bp_ui_note = { visible = "[GetScriptedGui('bp_ui_tr_reading').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" blockoverride "bp_text_width" { max_width = 560 } blockoverride "bp_text" { text = "BP_UI_TR_READING" } }
+		bp_ui_note = { visible = "[And3(GetScriptedGui('bp_ui_tr_list_there').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_tr_reading').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), And3(Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_nt_c1')), '(int32)0')), Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_tr_upgrade_ind_sites')), '(int32)0')), Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_tr_upgrade_market_sites')), '(int32)0'))))]" blockoverride "bp_text_width" { max_width = 560 } blockoverride "bp_text" { text = "BP_UI_URBAN_ADVICE_NONE" } }
 		bp_ui_scroll = {
 			blockoverride "bp_scroll_content" {
-				bp_ui_note = { visible = "[And(And4(Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_tr_recommend_sites')), '(int32)0')), Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_tr_market_recommend_sites')), '(int32)0')), Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_tr_rgo_recommend_sites')), '(int32)0')), Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_tr_food_recommend_sites')), '(int32)0'))), And4(Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_tr_education_recommend_sites')), '(int32)0')), Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_tr_port_recommend_sites')), '(int32)0')), Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_tr_upgrade_ind_sites')), '(int32)0')), Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_tr_upgrade_market_sites')), '(int32)0'))))]" blockoverride "bp_text_width" { max_width = 560 } blockoverride "bp_text" { text = "BP_UI_URBAN_ADVICE_NONE" } }
-				vbox = {
-					layoutpolicy_horizontal = expanding
-					spacing = 2
-					datamodel = "[GetPlayer.MakeScope.GetList('bp_tr_recommend_sites')]"
-					item = {
-						bp_ui_urban_advice_row = {
-							blockoverride "bp_adv_kind" { text = "BP_TR_INDUSTRY_ADVICE" tooltip = "BP_TR_INDUSTRY_ADVICE_TT" }
-							blockoverride "bp_adv_right" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_industry_recommend_type').GetTownRightsType.GetNameWithNoTooltip]" tooltip = "[GetPlayer.MakeScope.Var('bp_tr_industry_recommend_type').GetTownRightsType.GetName]" }
-						}
-					}
-				}
-				vbox = {
-					layoutpolicy_horizontal = expanding
-					spacing = 2
-					datamodel = "[GetPlayer.MakeScope.GetList('bp_tr_market_recommend_sites')]"
-					item = {
-						bp_ui_urban_advice_row = {
-							blockoverride "bp_adv_kind" { text = "BP_TR_MARKET_ADVICE" tooltip = "BP_TR_MARKET_ADVICE_TT" }
-							blockoverride "bp_adv_right" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_market_best_type').GetTownRightsType.GetNameWithNoTooltip]" tooltip = "[GetPlayer.MakeScope.Var('bp_tr_market_best_type').GetTownRightsType.GetName]" }
-						}
-					}
-				}
-				vbox = {
-					layoutpolicy_horizontal = expanding
-					spacing = 2
-					datamodel = "[GetPlayer.MakeScope.GetList('bp_tr_rgo_recommend_sites')]"
-					item = {
-						bp_ui_urban_advice_row = {
-							blockoverride "bp_adv_kind" { text = "BP_TR_RGO_ADVICE" tooltip = "BP_TR_RGO_ADVICE_TT" }
-							blockoverride "bp_adv_right" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_rgo_best_type').GetTownRightsType.GetNameWithNoTooltip]" tooltip = "[GetPlayer.MakeScope.Var('bp_tr_rgo_best_type').GetTownRightsType.GetName]" }
-						}
-					}
-				}
-				vbox = {
-					layoutpolicy_horizontal = expanding
-					spacing = 2
-					datamodel = "[GetPlayer.MakeScope.GetList('bp_tr_food_recommend_sites')]"
-					item = {
-						bp_ui_urban_advice_row = {
-							blockoverride "bp_adv_kind" { text = "BP_TR_FOOD_ADVICE" tooltip = "BP_TR_FOOD_ADVICE_TT" }
-							blockoverride "bp_adv_right" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_food_best_type').GetTownRightsType.GetNameWithNoTooltip]" tooltip = "[GetPlayer.MakeScope.Var('bp_tr_food_best_type').GetTownRightsType.GetName]" }
-						}
-					}
-				}
-				vbox = {
-					layoutpolicy_horizontal = expanding
-					spacing = 2
-					datamodel = "[GetPlayer.MakeScope.GetList('bp_tr_education_recommend_sites')]"
-					item = {
-						bp_ui_urban_advice_row = {
-							blockoverride "bp_adv_kind" { text = "BP_TR_EDUCATION_ADVICE" tooltip = "BP_TR_EDUCATION_ADVICE_TT" }
-							blockoverride "bp_adv_right" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_education_best_type').GetTownRightsType.GetNameWithNoTooltip]" tooltip = "[GetPlayer.MakeScope.Var('bp_tr_education_best_type').GetTownRightsType.GetName]" }
-						}
-					}
-				}
-				vbox = {
-					layoutpolicy_horizontal = expanding
-					spacing = 2
-					datamodel = "[GetPlayer.MakeScope.GetList('bp_tr_port_recommend_sites')]"
-					item = {
-						bp_ui_urban_advice_row = {
-							blockoverride "bp_adv_kind" { text = "BP_TR_PORT_ADVICE" tooltip = "BP_TR_PORT_ADVICE_TT" }
-							blockoverride "bp_adv_right" { raw_text = "[GetPlayer.MakeScope.Var('bp_tr_port_best_type').GetTownRightsType.GetNameWithNoTooltip]" tooltip = "[GetPlayer.MakeScope.Var('bp_tr_port_best_type').GetTownRightsType.GetName]" }
-						}
-					}
+				bp_ui_nest_marked = {
+					visible = "[GetScriptedGui('bp_ui_nt_is_rt').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					blockoverride "bp_nt_row_h" { addrow = 116 }
+					blockoverride "bp_nt_leaf" { widget = { size = { 100% 116 } bp_ui_urban_town = {} } }
 				}
 				vbox = {
 					layoutpolicy_horizontal = expanding
@@ -511,6 +1216,48 @@ types BpUiUrbanPage {
 		}
 	}
 
+	# The right column while the ranks are chosen (#394): each place that could get its next rank, and what holds it (bp_urban_reasons, once a month; the
+	# sentence: common/customizable_localization/bp_urban_texts.txt). It only reads.
+	type bp_ui_urban_why_row = hbox {
+		datacontext = "[Scope.GetLocation]"
+		layoutpolicy_horizontal = expanding
+		size = { -1 54 }
+		margin = { 8 0 }
+		using = bg_paper_card
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			spacing = 2
+			bp_ui_urban_advice_text = { default_format = "#yellow_titles" raw_text = "[Location.GetNameWithNoTooltip] → [Location.GetUpgradeRankName]" tooltip = "[Location.GetName]" }
+			bp_ui_urban_advice_text = { raw_text = "[Location.Custom('bp_urban_says')]" tooltip = "[Location.Custom('bp_urban_says')]" }
+		}
+	}
+	type bp_ui_urban_why = vbox {
+		using = layoutpolicy_expanding
+		margin_top = 8
+		spacing = 6
+		bp_ui_note = { blockoverride "bp_text_width" { max_width = 560 } blockoverride "bp_text" { text = "BP_UI_URBAN_WHY_NOTE" } }
+		bp_ui_scroll = {
+			blockoverride "bp_scroll_content" {
+				bp_ui_note = { visible = "[And(Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_urb_shown')), '(int32)0')), GetScriptedGui('bp_ui_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" blockoverride "bp_text_width" { max_width = 560 } blockoverride "bp_text" { text = "BP_UI_URBAN_WHY_NONE" } }
+				bp_ui_note = { visible = "[And(Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_urb_shown')), '(int32)0')), Not(GetScriptedGui('bp_ui_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" blockoverride "bp_text_width" { max_width = 560 } blockoverride "bp_text" { text = "BP_UI_STOPPED" } }
+				vbox = {
+					layoutpolicy_horizontal = expanding
+					spacing = 2
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_urb_shown')]"
+					item = { bp_ui_urban_why_row = {} }
+				}
+				bp_ui_note = { visible = "[GetScriptedGui('bp_ui_urban_why_more').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" blockoverride "bp_text_width" { max_width = 560 } blockoverride "bp_text" { text = "BP_UI_URBAN_WHY_MORE" } }
+			}
+		}
+	}
+	# The two lists share the right column: the reasons while the ranks are chosen, the recommended rights otherwise.
+	type bp_ui_urban_side = vbox {
+		using = layoutpolicy_expanding
+		ignoreinvisible = yes
+		bp_ui_urban_why = { visible = "[Or(Not(GetVariableSystem.Exists('bp_ui_urban_sel')), GetVariableSystem.HasValue('bp_ui_urban_sel', 'ranks'))]" }
+		bp_ui_urban_advice = { visible = "[Not(Or(Not(GetVariableSystem.Exists('bp_ui_urban_sel')), GetVariableSystem.HasValue('bp_ui_urban_sel', 'ranks')))]" }
+	}
+
 	### The two shapes of the page
 
 	type bp_ui_page_urban_wide = hbox {
@@ -533,13 +1280,13 @@ types BpUiUrbanPage {
 						blockoverride "bp_tab" {
 							down = yes
 							onclick = "[GetVariableSystem.Set('bp_ui_urban_list', 'yes')]"
-							tooltip = "BP_UI_URBAN_ADVICE_TT"
+							tooltip = "[SelectLocalization(Or(Not(GetVariableSystem.Exists('bp_ui_urban_sel')), GetVariableSystem.HasValue('bp_ui_urban_sel', 'ranks')), 'BP_UI_URBAN_WHY_TT', 'BP_UI_URBAN_ADVICE_TT')]"
 						}
-						blockoverride "bp_tab_text" { text = "BP_UI_URBAN_ADVICE" }
+						blockoverride "bp_tab_text" { text = "[SelectLocalization(Or(Not(GetVariableSystem.Exists('bp_ui_urban_sel')), GetVariableSystem.HasValue('bp_ui_urban_sel', 'ranks')), 'BP_UI_URBAN_WHY', 'BP_UI_URBAN_ADVICE')]" }
 					}
 				}
 			}
-			bp_ui_urban_advice = {}
+			bp_ui_urban_side = {}
 		}
 	}
 
@@ -568,9 +1315,9 @@ types BpUiUrbanPage {
 						blockoverride "bp_tab" {
 							down = "[GetVariableSystem.Exists('bp_ui_urban_list')]"
 							onclick = "[GetVariableSystem.Set('bp_ui_urban_list', 'yes')]"
-							tooltip = "BP_UI_URBAN_ADVICE_TT"
+							tooltip = "[SelectLocalization(Or(Not(GetVariableSystem.Exists('bp_ui_urban_sel')), GetVariableSystem.HasValue('bp_ui_urban_sel', 'ranks')), 'BP_UI_URBAN_WHY_TT', 'BP_UI_URBAN_ADVICE_TT')]"
 						}
-						blockoverride "bp_tab_text" { text = "BP_UI_URBAN_ADVICE" }
+						blockoverride "bp_tab_text" { text = "[SelectLocalization(Or(Not(GetVariableSystem.Exists('bp_ui_urban_sel')), GetVariableSystem.HasValue('bp_ui_urban_sel', 'ranks')), 'BP_UI_URBAN_WHY', 'BP_UI_URBAN_ADVICE')]" }
 					}
 				}
 			}
@@ -582,7 +1329,7 @@ types BpUiUrbanPage {
 					bp_ui_urban_descs = { blockoverride "bp_text_width" { max_width = 680 } }
 				}
 			}
-			bp_ui_urban_advice = { visible = "[GetVariableSystem.Exists('bp_ui_urban_list')]" }
+			bp_ui_urban_side = { visible = "[GetVariableSystem.Exists('bp_ui_urban_list')]" }
 		}
 	}
 }

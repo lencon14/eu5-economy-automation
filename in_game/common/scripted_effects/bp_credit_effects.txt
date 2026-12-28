@@ -1,7 +1,8 @@
 ﻿# docs/credit-plan.md (#65): borrowing and repaying by the MOD instead of the game's credit automation (8),
 # grand-design section 8. Root: the player country, on the monthly pulse, which comes after the month's
 # close (GK-26): gold now already has the closed month's income and expenses, and the next close is a month
-# away. Runs with the setting bp_credit_enabled (#134), or records only with bp_credit_record.
+# away. The closed months are noted always (#391); it borrows and repays with the setting bp_credit_enabled (#134), or logs
+# only with bp_credit_record.
 #
 # What the game does at the close whatever the automation (GN-95, GN-99): gold below 0 borrows estate loans
 # until gold is 0 or more; if the loan capacity is below one loan's size, the country goes bankrupt. The
@@ -17,13 +18,21 @@
 bp_credit_month = {
 	# The 50 of an earlier version goes before it is used once more.
 	bp_setup_once = yes
+	# This is the first monthly hand. An older country can have both reserve settings but lack the other inputs.
+	bp_settings_init = yes
 	set_local_variable = { name = bp_cr_bal value = monthly_balance }
 	bp_credit_note = yes
-	bp_credit_settle = yes
+	bp_short_update = yes
+	if = {
+		limit = { OR = { exists = var:bp_credit_enabled exists = var:bp_credit_record } }
+		bp_credit_settle = yes
+	}
+	# The navy and finances run next, before the construction window replies. A loan may also have matured at the close.
+	if = { limit = { exists = var:bp_api_reserve_months exists = var:bp_api_reserve_min } bp_compute_reserve = yes }
 }
 
 # The last 12 closed months (no trigger gives more than the last one): bp_cr_h1 the newest, bp_cr_avg their average,
-# bp_cr_months how many there are, bp_cr_bad how many of them were in deficit. bp_cr_months runs out when no month was noted for two (the credit was off): what is
+# bp_cr_months how many there are, bp_cr_bad how many of them were in deficit. bp_cr_months runs out when no month was noted for two (the MOD was off): what is
 # left then is from another time and goes. A balance of exactly 0 means that no month was closed yet.
 bp_credit_note = {
 	if = { limit = { NOT = { exists = var:bp_cr_months } } bp_credit_forget = yes }
@@ -91,6 +100,102 @@ bp_credit_forget = {
 	bp_drop_setting = { V = bp_cr_h12 }
 	bp_drop_setting = { V = bp_cr_avg }
 	bp_drop_setting = { V = bp_cr_bad }
+	bp_short_drop = yes
+}
+
+# #391 (docs/deficit-plan.md). Root: the player country, right after bp_credit_note. The state "the treasury keeps falling" lasts
+# while bp_short_loss exists. The lasting loss of three closed months is their mildest: one large month decides nothing (T203).
+# - In: three deficits, and the gold above the floor lasts less than bp_short_months of that loss. The floor is that of
+#   bp_apply_month_end_floor for the month just closed; bp_floor itself is still that of the month before.
+# - bp_short_loss: the largest lasting loss of the state. bp_short_left: the months the gold lasts at it, not at the milder one the
+#   savings leave. bp_short_saved: what the savings took off the four sliders they lower (bp_ec_cut, bp_econ_commit), measured once,
+#   with the first whole read after the state began; 0 after three months without one. The court and the
+#   military move by themselves and are not in it.
+# - Out: three months with a balance of at least bp_short_saved (without the savings no deficit), or bp_short_out_months left.
+# The finances (bp_fin_month, bp_fin_taxes, bp_fin_court) and the constructions (bp_only_quick_earners, bp_compute_phase) read it.
+bp_short_update = {
+	if = {
+		limit = {
+			exists = var:bp_cr_h1 exists = var:bp_cr_h2 exists = var:bp_cr_h3
+			exists = var:bp_api_reserve_min exists = var:bp_short_months exists = var:bp_short_out_months
+		}
+		set_local_variable = { name = bp_sh_loss value = { value = var:bp_cr_h1 min = var:bp_cr_h2 min = var:bp_cr_h3 multiply = -1 } }
+		set_local_variable = { name = bp_sh_least value = { value = var:bp_cr_h1 max = var:bp_cr_h2 max = var:bp_cr_h3 } }
+		set_local_variable = { name = bp_sh_free value = { value = gold subtract = var:bp_api_reserve_min } }
+		# Like the reserve, the months we can afford exclude the principal held for redemption. Paying it then changes neither.
+		if = { limit = { exists = var:bp_credit_enabled current_bonds > 0 } change_local_variable = { name = bp_sh_free subtract = current_bonds } }
+		if = { limit = { var:bp_cr_h1 < 0 } change_local_variable = { name = bp_sh_free add = var:bp_cr_h1 } }
+		if = {
+			limit = { exists = var:bp_short_loss }
+			if = {
+				limit = { NOT = { exists = var:bp_short_saved } }
+				# A whole read can still be from before the sliders took effect. Do not lock in zero on an unchanged positive reading.
+				if = {
+					limit = {
+						exists = var:bp_short_from exists = var:bp_ec_cut
+						NAND = { exists = var:bp_short_wait var:bp_short_from > 0 var:bp_ec_cut = var:bp_short_from }
+					}
+					set_variable = { name = bp_short_saved value = { value = var:bp_short_from subtract = var:bp_ec_cut min = 0 } }
+					remove_variable = bp_short_from
+				}
+				else_if = { limit = { NOT = { exists = var:bp_short_wait } } set_variable = { name = bp_short_saved value = 0 } }
+			}
+			if = { limit = { local_var:bp_sh_loss > var:bp_short_loss } set_variable = { name = bp_short_loss value = local_var:bp_sh_loss } }
+			set_variable = { name = bp_short_left value = { value = local_var:bp_sh_free divide = var:bp_short_loss min = 0 } }
+			# Nothing is saved while the player has that hand off. Not measured yet: only the months left end the state.
+			if = { limit = { NOT = { bp_fin_cuts_upkeep = yes } } set_local_variable = { name = bp_sh_need value = 0 } }
+			else_if = { limit = { exists = var:bp_short_saved } set_local_variable = { name = bp_sh_need value = var:bp_short_saved } }
+			if = {
+				limit = { OR = { AND = { exists = local_var:bp_sh_need local_var:bp_sh_least >= local_var:bp_sh_need } var:bp_short_left >= var:bp_short_out_months } }
+				bp_short_drop = yes
+			}
+		}
+		else_if = {
+			limit = {
+				local_var:bp_sh_loss > 0
+				local_var:bp_sh_free < { value = local_var:bp_sh_loss multiply = var:bp_short_months }
+			}
+			set_variable = { name = bp_short_loss value = local_var:bp_sh_loss }
+			set_variable = { name = bp_short_left value = { value = local_var:bp_sh_free divide = local_var:bp_sh_loss min = 0 } }
+			# 85 days: there two months later, gone after three.
+			if = {
+				limit = { exists = var:bp_ec_cut }
+				set_variable = { name = bp_short_from value = var:bp_ec_cut }
+				set_variable = { name = bp_short_wait value = 1 days = 85 }
+				# Do not use an economy view opened before the cuts went through. At the next close the
+				# old targets have had a full month, even if the GUI did not confirm the last slider.
+				if = { limit = { bp_fin_cuts_upkeep = yes } set_variable = { name = bp_short_pending value = 1 days = 25 } }
+				remove_variable = bp_ec_cut
+			}
+		}
+	}
+	if = {
+		limit = { exists = var:bp_debug }
+		set_variable = { name = bp_sh_lon value = 0 }
+		set_variable = { name = bp_sh_lleft value = 0 }
+		set_variable = { name = bp_sh_lloss value = 0 }
+		set_variable = { name = bp_sh_lsaved value = 0 }
+		if = {
+			limit = { exists = var:bp_short_loss exists = var:bp_short_left }
+			set_variable = { name = bp_sh_lon value = 1 }
+			set_variable = { name = bp_sh_lleft value = var:bp_short_left }
+			set_variable = { name = bp_sh_lloss value = var:bp_short_loss }
+		}
+		if = { limit = { exists = var:bp_short_saved } set_variable = { name = bp_sh_lsaved value = var:bp_short_saved } }
+		debug_log = "BP|short|[GetDateString]|on=[THIS.Var('bp_sh_lon').GetValue]|left=[THIS.Var('bp_sh_lleft').GetValue]|loss=[THIS.Var('bp_sh_lloss').GetValue]|saved=[THIS.Var('bp_sh_lsaved').GetValue]"
+		remove_variable = bp_sh_lon
+		remove_variable = bp_sh_lleft
+		remove_variable = bp_sh_lloss
+		remove_variable = bp_sh_lsaved
+	}
+}
+bp_short_drop = {
+	bp_drop_setting = { V = bp_short_loss }
+	bp_drop_setting = { V = bp_short_left }
+	bp_drop_setting = { V = bp_short_saved }
+	bp_drop_setting = { V = bp_short_from }
+	bp_drop_setting = { V = bp_short_wait }
+	bp_drop_setting = { V = bp_short_pending }
 }
 
 # local_var:bp_cr_line: the credit borrows while gold is below it (after a deficit, or with gold below 0).
@@ -125,10 +230,8 @@ bp_credit_line = {
 		if = {
 			limit = {
 				local_var:bp_cr_bal < 0
-				OR = {
-					country_loan_capacity < country_estate_loan_size
-					local_var:bp_cr_lend < { value = 0 subtract = gold subtract = local_var:bp_cr_bal }
-				}
+				# Even without a whole loan to spare, a single loss matters only when the next one would leave gold below zero.
+				local_var:bp_cr_lend < { value = 0 subtract = gold subtract = local_var:bp_cr_bal }
 			}
 			set_local_variable = { name = bp_cr_line value = { value = local_var:bp_cr_bal multiply = -2 } }
 		}
@@ -236,6 +339,11 @@ bp_credit_settle = {
 			}
 		}
 	}
+	# A loan or a redemption changes the treasury, not the income since the previous round. Use what actually moved.
+	if = {
+		limit = { exists = var:bp_pool_g_end exists = local_var:bp_cr_g0 }
+		change_variable = { name = bp_pool_g_end add = { value = gold subtract = local_var:bp_cr_g0 } }
+	}
 	if = {
 		limit = { exists = var:bp_debug }
 		set_variable = { name = bp_cr_lg0 value = local_var:bp_cr_g0 }
@@ -303,4 +411,10 @@ bp_credit_keep = {
 		if = { limit = { exists = local_var:bp_cr_other exists = local_var:bp_cr_keep local_var:bp_cr_other > local_var:bp_cr_keep } set_local_variable = { name = bp_cr_keep value = local_var:bp_cr_other } }
 	}
 	else = { set_local_variable = { name = bp_cr_keep value = gold } }
+	# #391: after a lasting deficit one good month must not spend the months that are left: below bp_short_tax_months the taxes rise.
+	if = {
+		limit = { exists = var:bp_short_loss exists = var:bp_short_tax_months exists = var:bp_api_reserve_min }
+		set_local_variable = { name = bp_cr_other value = { value = var:bp_short_loss multiply = var:bp_short_tax_months add = var:bp_api_reserve_min } }
+		if = { limit = { exists = local_var:bp_cr_other exists = local_var:bp_cr_keep local_var:bp_cr_other > local_var:bp_cr_keep } set_local_variable = { name = bp_cr_keep value = local_var:bp_cr_other } }
+	}
 }

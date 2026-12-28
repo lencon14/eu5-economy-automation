@@ -270,7 +270,7 @@ bp_nvi_rule = {
 			}
 			# The player took the patrols back in the settings window.
 			else_if = {
-				limit = { var:bp_nvi_phase >= 1 var:bp_nvi_phase <= 3 NOT = { exists = var:bp_nv_patrol } }
+				limit = { var:bp_nvi_phase >= 1 var:bp_nvi_phase <= 3 bp_nv_physical = no }
 				bp_nvi_give_up = { TO = 4 }
 			}
 			else_if = {
@@ -284,7 +284,7 @@ bp_nvi_rule = {
 					limit = {
 						OR = {
 							exists = var:bp_nvi_new
-							AND = { bp_nvp_missing_row = yes exists = var:bp_nv_patrol NOT = { exists = var:bp_nvi_reread } }
+							AND = { bp_nvp_missing_row = yes bp_nv_physical = yes NOT = { exists = var:bp_nvi_reread } }
 						}
 					}
 					bp_nvp_reset_seen = yes
@@ -490,6 +490,8 @@ bp_nvi_rule = {
 bp_nvi_on_entry = {
 	saved_scopes = { bp_ready }
 	effect = {
+		# A loaded save can have a different set of goods and materials. Rebuild the lists at the next settings read, keeping per-good choices.
+		bp_drop_setting = { V = bp_ui_all_done }
 		bp_nvi_forget = yes
 		# A save made during a visit keeps the seas it tried: they are tried again (review 13, Codex 10).
 		bp_nvi_clear_tried = yes

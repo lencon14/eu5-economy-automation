@@ -1,0 +1,142 @@
+﻿# #395. Country. The two consents do not confer control of regiments, fleets or the player's own ship orders.
+bp_rf_land_on = {
+	exists = var:bp_rf_army
+}
+bp_rf_sea_on = {
+	exists = var:bp_api_navy_enabled
+	exists = var:bp_nv_improve_ports
+	exists = var:bp_nv_ships
+	exists = var:bp_nv_patrol
+}
+bp_rf_open = {
+	bp_api_is_active = yes
+	bp_builds_unmarked = yes
+	exists = var:bp_api_np_max_builds var:bp_api_np_max_builds > 0
+	monthly_balance > 0
+	is_during_bankruptcy = no
+	bp_building_debt = no
+	NOT = { bp_only_quick_earners = yes }
+}
+bp_rf_fleet_active = {
+	bp_rf_sea_on = yes
+	bp_nv_peace = yes
+	exists = var:bp_nvo_have exists = var:bp_nv_wanted exists = var:bp_nv_reserved_power
+	any_navy = { bp_nv_fleet_lent = yes exists = var:bp_nv_f_plan var:bp_nv_f_plan > 0 }
+}
+bp_rf_fleet_ready = {
+	bp_rf_fleet_active = yes
+	exists = var:bp_nv_crew_budget var:bp_nv_crew_budget > 0
+	exists = var:bp_nv_sailors var:bp_nv_sailors < 1
+	exists = var:bp_nv_supply exists = var:bp_nv_mod_drain
+	exists = var:bp_nv_reserved_drain
+	exists = var:bp_nv_new_type exists = var:bp_nv_new_power var:bp_nv_new_power > 0
+	exists = var:bp_nv_new_crew var:bp_nv_new_crew > 0
+	exists = var:bp_nv_new_drain var:bp_nv_new_drain > 0
+	exists = var:bp_nv_new_upkeep exists = var:bp_nv_new_base var:bp_nv_new_base > 0
+	exists = var:bp_nv_new_kind var:bp_nv_new_kind > 0 var:bp_nv_new_kind < 4
+	NOT = { exists = var:bp_nv_unknown_drain }
+}
+# Scope: ranked sea. Without scheduled visits a host cannot detach ships for another sea.
+# A live patrol without a MOD post can still receive the unassigned demand, as in bp_nvo_choose_host.
+bp_rf_can_receive = {
+	save_temporary_scope_as = bp_rf_post
+	root = {
+		OR = {
+			exists = var:bp_nv_periodic
+			any_navy = {
+				bp_nvo_receiver = yes
+				OR = { NOT = { exists = var:bp_nvp_owner } var:bp_nv_post ?= scope:bp_rf_post }
+			}
+		}
+	}
+}
+# Recheck consent and finance at selection. Pending projects are checked again when they finish.
+bp_rf_land_wanted = {
+	bp_rf_land_on = yes
+	exists = var:bp_rf_land_gap var:bp_rf_land_gap > 0
+	NOT = { exists = var:bp_rf_arm_busy }
+	NOT = { exists = var:bp_rf_arm_started }
+}
+bp_rf_sea_wanted = {
+	bp_rf_sea_on = yes
+	bp_nv_peace = yes
+	exists = var:bp_rf_sea_gap
+	OR = { var:bp_rf_sea_gap > 0 AND = { exists = var:bp_rf_sea_stock var:bp_rf_sea_stock > 0 } }
+	NOT = { exists = var:bp_rf_sea_busy }
+	NOT = { exists = var:bp_nv_pending_dock }
+	NOT = { exists = var:bp_nv_port_started }
+}
+# Building type. GC-110: the figure is usable only when no percentage or owner-specific effect was mixed into it.
+bp_rf_land_type = {
+	save_temporary_scope_as = bp_rf_type
+	$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_rf_land is_target_in_variable_list = { name = bp_fx_rf_land target = scope:bp_rf_type } }
+	building_manpower_produced > 0
+}
+bp_rf_sea_type = {
+	save_temporary_scope_as = bp_rf_type
+	$C$ = { exists = var:bp_fx_have has_variable_list = bp_fx_rf_sea is_target_in_variable_list = { name = bp_fx_rf_sea target = scope:bp_rf_type } }
+	building_sailors_produced > 0
+}
+
+# A wharf has a separate construction switch. It may compete for sailors, but it must still
+# supply an actual local headcount and keep the player's infrastructure and fleet permissions.
+bp_rf_wharf = {
+	this = building_type:wharf
+	bp_role_infra = { C = $C$ }
+	$C$ = { exists = var:bp_api_infra_enabled bp_rf_sea_wanted = yes }
+	bp_rf_sea_type = { C = $C$ }
+}
+# Building type, scope:bp_country and scope:bp_t. Only the resource explicitly asked for.
+bp_rf_eligible = {
+	OR = {
+		NOT = { bp_role_infra = { C = scope:bp_country } }
+		bp_rf_wharf = { C = scope:bp_country }
+	}
+	OR = {
+		AND = { scope:bp_country = { bp_rf_land_wanted = yes } bp_rf_land_type = { C = scope:bp_country } }
+		AND = { scope:bp_country = { bp_rf_sea_wanted = yes bp_nv_sailor_priority = yes } bp_rf_sea_type = { C = scope:bp_country } }
+	}
+}
+# Country, at selection. The staged list does not survive a change of instructions.
+bp_rf_may_pick = {
+	NOT = { exists = var:bp_cadence_extra }
+	OR = { bp_rf_land_wanted = yes bp_rf_sea_wanted = yes }
+	bp_rf_open = yes
+	exists = var:bp_fx_have
+	NOT = { exists = var:bp_np_failed }
+	var:bp_np_built < var:bp_api_np_max_builds
+	var:bp_sel_n < { value = var:bp_api_max_builds subtract = var:bp_cadence_month_built }
+}
+# Country. These permits do not add to the player's independent public list.
+bp_rf_in_list = {
+	has_variable_list = bp_rf_types
+	is_target_in_variable_list = { name = bp_rf_types target = scope:bp_t }
+}
+# A country's own port. Keep the ordinary presence boost independent of the sailor request.
+bp_rf_active_port = {
+	exists = var:bp_nv_port_weight var:bp_nv_port_weight > 0
+}
+# Location. An otherwise useful building must be able to employ the next level.
+bp_rf_site = {
+	owner ?= scope:bp_country
+	controller ?= scope:bp_country
+	local_control >= 0.3
+	has_siege = no
+	num_civil_constructions = 0
+	NOT = { bp_loc_off = yes }
+	NOT = { has_variable = bp_front }
+	NOT = { has_variable = bp_picked }
+	NOT = { bp_type_excluded_here = { T = scope:bp_t } }
+	# A wharf must still be a new level on a coast, as in the ordinary infrastructure step.
+	OR = {
+		NOT = { scope:bp_t = building_type:wharf }
+		AND = { is_coastal = yes NOT = { has_building = scope:bp_t } }
+	}
+	NOT = {
+		any_buildings_in_location = {
+			owner ?= scope:bp_country building_type = { this = scope:bp_t }
+			building_employment_size_amount > 0
+			building_employed_amount < building_employment_size_amount
+		}
+	}
+}

@@ -10,7 +10,7 @@ glanceKey: "getting_started"
 
 # Automatización de la economía: Edificios, Métodos de producción, Mercados, Control
 
-La economía de EU5 es demasiado grande para llevarla a mano y demasiado importante para cederla a ciegas. Con «Automatización de la economía» eliges qué delegar: métodos de producción, ampliaciones rentables, carreteras, mercados, control, comercio, el presupuesto; cada parte se activa o desactiva aparte, con tus propios límites de dinero y amortización. Lo demás sigue siendo tuyo, y el mod desactivado devuelve lo que tomó.
+Elige qué delegar en EU5. Fija el presupuesto y el plazo de recuperación o excluye lugares y edificios. Las ampliaciones siguen el interruptor general.
 
 Para <strong>Europa Universalis V 1.4</strong>. No requiere ningún otro mod.
 
@@ -33,13 +33,13 @@ Para <strong>Europa Universalis V 1.4</strong>. No requiere ningún otro mod.
 - <strong>Mercados (desactivados por defecto):</strong> crea nuevos mercados, como mucho uno al año, cuando el beneficio justifica el coste (no donde avanza una rebelión); otro interruptor traslada un mercado a su pueblo más útil. O solo recomienda.
 - Guarda una reserva y no empieza nada nuevo con una deuda grande (más de 12 meses de superávit mensual, o con déficit).
 - <strong>Dinero por objetivo:</strong> parte del presupuesto mensual se reserva para carreteras, mercados, pueblos y control, para construir también proyectos grandes, no solo ampliaciones baratas.
-- <strong>Edificios públicos:</strong> parte del presupuesto mensual (5% cada una por defecto) se ahorra en cuentas de educación, comida, salud y fe, que pagan edificios sin beneficio, como bibliotecas y graneros, donde faltan.
+- <strong>Edificios públicos:</strong> parte del presupuesto mensual (5% cada una por defecto) se ahorra en cuentas de educación, comida, salud y fe, que pagan edificios sin beneficio, como bibliotecas y graneros, donde faltan. Planifica edificios para reponer el ejército regular y dotar de marineros a futuras patrullas.
 - <strong>Guerra:</strong> guarda más ducados en guerra y no construye cerca del frente.
-- <strong>Carreteras:</strong> construye la carretera cuya Proximidad aporta más base fiscal para su longitud.
+- <strong>Carreteras:</strong> Estándar / Mejores rutas / Malla completa.
 - <strong>Más tareas:</strong> aranceles de exportación según el objetivo, órdenes comerciales de materiales de construcción, el comercio de tus mercados (incluidos los de centro mercantil de otro país), cerrar, reabrir y subvencionar edificios, mantenimiento, tasas fiscales, acuñación y coste de la corte, préstamos y su devolución, y destruir niveles que ya no caben. Activada, cada una sustituye esa parte de la automatización del juego.
 - <strong>Preparación para la guerra:</strong> activada, los edificios que producen bienes que usan tus unidades y que faltan en el mercado tienen más prioridad ya antes de una guerra y, si el mod lleva el mantenimiento, el militar sigue tu porcentaje de guerra. El día en que empieza una guerra, se aplica al momento.
 - <strong>Gabinete (desactivado por defecto):</strong> reparte hasta 20 de las 81 acciones en tu orden, elige al miembro más apto y puede cubrir puestos vacíos. Tú decides puesto por puesto.
-- <strong>Presencia marítima (desactivada por defecto):</strong> muestra qué mares necesitan más barcos. Solo con las flotas que delegas y según lo que actives: las envía a patrullar, nombra almirantes, mejora barcos y construye otros dentro de tus límites de dinero y marineros. <strong>Para las patrullas y los barcos, el panel «Objetivos» o el de reclutamiento se abre solo unos segundos.</strong> Si te molesta, no los actives.
+- <strong>Presencia marítima (desactivada por defecto)</strong> «Patrulla naval» envía las flotas delegadas al mar. «Presencia directa» usa cada mes barcos reparados en puertos propios. Puedes delegar por separado almirantes, mejoras y construcción naval. <strong>Las patrullas y la construcción naval pueden abrir brevemente los paneles de objetivos o reclutamiento.</strong>
 
 <ZoomShot src="/screenshots/overview_spanish.jpg" alt="Página de resumen" caption="Página de resumen" />
 
@@ -50,14 +50,14 @@ La ventana de ajustes tiene nueve páginas (y «Corte», con el mod aparte Autom
 - <strong>Resumen:</strong> plantilla, quién hace ahora cada tarea, resultados del mes y de 12 meses, y ranuras personalizadas (guardar tus ajustes, recargarlos o exportarlos a otra partida).
 - <strong>Edificios:</strong> edificios nuevos, mejoras, control, canales y embarcaderos, monasterios, edificios públicos, métodos de producción, cierre, subvenciones y destrucción. Condiciones de obra (meses de amortización, inicios por mercado y mes, meses para el ascenso, frecuencia de evaluación) y orden de los candidatos. Ajustes por tipo y por edificio, y los últimos candidatos con su resultado.
 - <strong>ORR:</strong> qué se amplía, edificios de mejora, ajustes por materia prima.
-- <strong>Urbanización:</strong> ascenso a pueblo y ciudad y sus condiciones, carreteras, otorgar y recomendar derechos urbanos.
-- <strong>Finanzas:</strong> ducados que conservar, proporción para construir, proporciones para infraestructura básica, educación, comida, salud y fe, construir con déficit o deudas. Tasas fiscales, acuñación, coste de la corte, mantenimiento, préstamos y su devolución, preparación para la guerra.
+- <strong>Urbanización:</strong> ascenso a pueblo y ciudad y sus condiciones, carreteras, otorgar y recomendar derechos urbanos. Solo industria es automática al inicio.
+- <strong>Finanzas:</strong> ducados que conservar, proporción para construir, proporciones para carreteras, mercados, urbanización, control, educación, comida, salud y fe, construir con déficit o deudas. Tasas fiscales, acuñación, coste de la corte, mantenimiento, préstamos y su devolución, preparación para la guerra.
 - <strong>Comercio:</strong> mercados nuevos y traslado, comercio de los mercados, órdenes comerciales, aranceles de exportación. Ajustes por bien y por mercado.
 - <strong>Gabinete:</strong> quién decide cada puesto y orden de las tareas.
-- <strong>Presencia marítima:</strong> flotas delegadas, mares prioritarios, objetivo, clases de barco, límites de marineros y mantenimiento.
+- <strong>Presencia marítima:</strong> flotas delegadas, solo mares con ganancia o todos los que estén al alcance, mares prioritarios, objetivo, clases de barco, límites de marineros y mantenimiento.
 - <strong>Ubicaciones:</strong> la que desarrollar primero, otras a desarrollar (elegidas en el mapa o por tus condiciones, con un modo de mapa) y las excluidas del mod.
 
-También desactivado por defecto: edificios de mejora de ORR, puentes, edificios públicos por tipo, derechos de mercado, equilibrio de materiales y existencias.
+También desactivado por defecto: edificios de mejora de ORR, puentes, edificios públicos por tipo, inversión en soldadesca, equilibrio de materiales y existencias.
 
 ## Cuándo hace poco
 

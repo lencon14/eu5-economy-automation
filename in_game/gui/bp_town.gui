@@ -1,4 +1,4 @@
-﻿# Hidden opt-in/explicit recommendation urban-right reader.
+﻿# Hidden reader of the towns for the town rights (#385): a look of an automatic family, or the list of the settings window.
 widget = {
 	name = "bp_town_driver"
 	position = { -10000 0 }
@@ -27,7 +27,7 @@ widget = {
 			widget = {
 				size = { 0 0 }
 				datacontext = "[Scope.GetLocation]"
-				state = { name = bp_tr_pm_read on_finish = "[GetScriptedGui('bp_tr_record_site').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_slot', MakeScopeBool(GreaterThan_int32(Location.GetPossibleTownRights, GetDataModelSize(Location.GetTownRights)))).AddScope('bp_spare', MakeScopeBool(GreaterThan_int32(Location.GetPossibleTownRights, Add_int32(GetDataModelSize(Location.GetTownRights), '(int32)1')))).AddScope('bp_can', MakeScopeBool(ShowGrantLocationTownRights(Location.Self))).AddScope('bp_trade_total', MakeScopeValue(Location.GetMarket.GetTotalMerchantCapacity(GetPlayer.Self))).AddScope('bp_trade_free', MakeScopeValue(Location.GetMarket.GetAvailableTradeCapacity(GetPlayer.Self))).End)]" }
+				state = { name = bp_tr_pm_read on_finish = "[GetScriptedGui('bp_tr_record_site').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_slot', MakeScopeBool(GreaterThan_int32(Location.GetPossibleTownRights, GetDataModelSize(Location.GetTownRights)))).AddScope('bp_spare', MakeScopeBool(GreaterThan_int32(Location.GetPossibleTownRights, Add_int32(GetDataModelSize(Location.GetTownRights), '(int32)1')))).AddScope('bp_slot3', MakeScopeBool(GreaterThan_int32(Location.GetPossibleTownRights, Add_int32(GetDataModelSize(Location.GetTownRights), '(int32)2')))).AddScope('bp_slot4', MakeScopeBool(GreaterThan_int32(Location.GetPossibleTownRights, Add_int32(GetDataModelSize(Location.GetTownRights), '(int32)3')))).AddScope('bp_can', MakeScopeBool(ShowGrantLocationTownRights(Location.Self))).AddScope('bp_trade_total', MakeScopeValue(Location.GetMarket.GetTotalMerchantCapacity(GetPlayer.Self))).AddScope('bp_trade_free', MakeScopeValue(Location.GetMarket.GetMerchantAvailableCapacity(GetPlayer.Self))).End)]" }
 				widget = {
 					size = { 0 0 }
 					visible = "[GetScriptedGui('bp_tr_upgrade_read_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"

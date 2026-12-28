@@ -185,24 +185,58 @@ bp_tma_settle = {
 # switches land at other moments of the day). A market read as off at an earlier pass waits for the last one (T222:
 # Naples, capacity 1.2 and no trades, read off on 5.4, its round on 5.23).
 # As in the month's round, the shortage imports of all of them come before the general trades of any.
+bp_mt_check_partners = {
+	if = {
+		limit = { has_variable_list = $L$ }
+		every_in_list = {
+			variable = $L$
+			limit = { location = { bp_mt_shut = yes } }
+			root = { add_to_variable_list = { name = bp_mt_shut_now target = prev } }
+		}
+		if = {
+			limit = { has_variable_list = bp_mt_shut_now }
+			every_in_list = { variable = bp_mt_shut_now root = { remove_list_variable = { name = $L$ target = prev } } }
+			clear_variable_list = bp_mt_shut_now
+		}
+	}
+}
+
 bp_mt_first_rounds = {
 	if = {
-		limit = { has_variable_list = bp_mt_fr_wait }
+		limit = { OR = { has_variable_list = bp_mt_fr_wait has_variable_list = bp_mt_general_due } }
+		# A change of hands can take several game days. Keep a partner that
+		# closed since the monthly read out of both searches at settlement.
+		bp_mt_check_partners = { L = bp_mt_range }
+		bp_mt_check_partners = { L = bp_mt_far }
 		if = {
 			limit = { has_variable_list = bp_mt_markets }
 			every_in_list = {
 				variable = bp_mt_markets
-				limit = { root = { is_target_in_variable_list = { name = bp_mt_fr_wait target = prev } } }
+				limit = { root = { has_variable_list = bp_mt_fr_wait is_target_in_variable_list = { name = bp_mt_fr_wait target = prev } } }
 				save_scope_as = bp_tma_m
 				root = { bp_mt_first_imports = yes }
 			}
+			if = {
+				limit = { has_variable_list = bp_mt_general_due bp_mt_first_ok = yes }
+				save_scope_as = bp_mt_c
+				bp_mtg_ends_clear = yes
+				every_in_list = {
+					variable = bp_mt_general_due
+					limit = { root = { has_variable_list = bp_mt_ready is_target_in_variable_list = { name = bp_mt_ready target = prev } } }
+					save_scope_as = bp_mt_m
+					location = { save_scope_as = bp_mt_l }
+					root = { bp_mt_general_step = yes }
+				}
+			}
 			every_in_list = {
 				variable = bp_mt_markets
-				limit = { root = { is_target_in_variable_list = { name = bp_mt_fr_wait target = prev } } }
+				limit = { root = { has_variable_list = bp_mt_fr_wait is_target_in_variable_list = { name = bp_mt_fr_wait target = prev } } }
 				save_scope_as = bp_tma_m
 				root = { bp_mt_first_round = yes }
 			}
 		}
 		clear_variable_list = bp_mt_fr_wait
+		clear_variable_list = bp_mt_general_due
+		bp_mtg_ends_clear = yes
 	}
 }

@@ -4,11 +4,13 @@
 bp_nv_read_seas = {
 	clear_variable_list = bp_nv_ports
 	clear_variable_list = bp_nv_zones
+	clear_variable_list = bp_nv_doors
 	clear_variable_list = bp_nv_seas
 	clear_variable_list = bp_nv_ranked
 	set_variable = { name = bp_nv_n_ports value = 0 }
 	set_variable = { name = bp_nv_n_seas value = 0 }
 	set_variable = { name = bp_nv_wanted value = 0 }
+	set_variable = { name = bp_nv_short_hold value = 0 }
 	# bp_nv_first = 1 in the first plan of a month only, however often the plan is made: what is judged by comparing one month
 	# with the next (bp_nv_zone_wear, bp_nv_where, bp_nv_measure) looks once a month.
 	bp_nvr_clock = yes
@@ -27,7 +29,9 @@ bp_nv_read_seas = {
 			limit = { var:bp_nv_dock_site = { owner ?= scope:bp_nv_c num_civil_constructions > 0 } }
 			set_variable = { name = bp_nv_pending_dock value = 1 days = 40 }
 		}
-		else = { remove_variable = bp_nv_dock_site }
+		# A newly started level can take a moment to appear. Consume the hint, including old undated saves.
+		# The port scan below checks actual shipyard levels under construction on every subsequent reading.
+		remove_variable = bp_nv_dock_site
 	}
 	set_variable = { name = bp_nv_queue value = 0 }
 	set_variable = { name = bp_nv_decay value = { value = modifier:global_maritime_presence_decay min = 0 max = 1 } }
@@ -46,6 +50,9 @@ bp_nv_read_seas = {
 	set_variable = { name = bp_nv_sea_cost value = modifier:sea_cost_on_distance_from_capital }
 	set_variable = { name = bp_nv_save value = { value = var:bp_nv_sea_cost subtract = modifier:sea_cost_on_distance_from_capital_when_maritime min = 0 } }
 	set_variable = { name = bp_nv_port_cost value = modifier:port_cost_distance_from_capital }
+	set_variable = { name = bp_nv_shore_cost value = modifier:sea_land_transition_cost_distance_from_capital }
+	# A lake costs what a sea of our own does, whoever holds its shores (GN-117).
+	set_variable = { name = bp_nv_lake_cost value = modifier:sea_cost_on_distance_from_capital_when_maritime }
 	bp_nv_horizon = yes
 	bp_nv_land_reach = yes
 	every_port_in_country = {
@@ -67,12 +74,17 @@ bp_nv_read_seas = {
 				change_variable = { name = bp_nv_n_ports add = 1 }
 				add_to_variable_list = { name = bp_nv_ports target = scope:bp_nv_port }
 			}
-			# Leave with what reaches the port by land from the capital, a governor or another source. The live
-			# proximity can itself have come over the sea, and would be carried back over it a second time (#245).
-			set_variable = { name = bp_nv_entry value = { value = 1 add = modifier:local_port_cost_distance_impact min = 0.05 multiply = scope:bp_nv_c.var:bp_nv_port_cost divide = scope:bp_nv_c.var:bp_nv_eff } days = 62 }
 			sea_zone = {
 				bp_nv_zone = yes
 				# The objective picker offers nearby coastal water. Only visible zones within naval range enter.
+				every_neighbor_location = { limit = { bp_nv_water_ok = yes } bp_nv_zone = yes }
+			}
+		}
+		# Every sea in reach (#387): the waters before a port that is out of the building plan are patrolled too. No ship is built there.
+		else_if = {
+			limit = { scope:bp_nv_c = { exists = var:bp_nv_all_seas } bp_nv_own_port = yes sea_zone = { bp_nv_water_ok = yes } }
+			sea_zone = {
+				bp_nv_zone = yes
 				every_neighbor_location = { limit = { bp_nv_water_ok = yes } bp_nv_zone = yes }
 			}
 		}
@@ -92,12 +104,16 @@ bp_nv_read_seas = {
 		every_in_list = { variable = bp_nv_seas bp_nv_sea_wear = yes }
 		every_in_list = { variable = bp_nv_zones limit = { exists = var:bp_nv_head } bp_nv_zone_cost = yes }
 		bp_nv_cross_straits = yes
-		every_in_list = { variable = bp_nv_ports bp_nv_send_port = yes }
+		every_in_list = { variable = bp_nv_doors bp_nv_send_door = yes }
 		bp_nv_routes = yes
 		bp_nv_value_land = yes
-		every_in_list = { variable = bp_nv_ports limit = { exists = var:bp_nv_yield } bp_nv_credit_path = yes }
+		every_in_list = { variable = bp_nv_doors limit = { exists = var:bp_nv_yield exists = var:bp_nv_door } bp_nv_credit_path = yes }
 		set_variable = { name = bp_nv_surge value = 0 }
 		every_in_list = { variable = bp_nv_seas bp_nv_rank_sea = yes }
+		if = {
+			limit = { exists = var:bp_nv_all_seas var:bp_nv_surge < { value = var:bp_nv_short_hold multiply = bp_nv_all_lift } }
+			set_variable = { name = bp_nv_surge value = { value = var:bp_nv_short_hold multiply = bp_nv_all_lift } }
+		}
 		# What holds every paying sea, plus one squadron large enough to raise them one after another.
 		change_variable = { name = bp_nv_wanted add = var:bp_nv_surge }
 		every_in_list = {
@@ -118,6 +134,10 @@ bp_nv_read_seas = {
 			remove_variable = bp_nv_seen
 		}
 		every_in_list = {
+			variable = bp_nv_doors
+			remove_variable = bp_nv_is_door
+		}
+		every_in_list = {
 			variable = bp_nv_seas
 			province_definition = {
 				every_location_in_province_definition = { if = { limit = { exists = var:bp_nv_head } remove_variable = bp_nv_head } }
@@ -127,7 +147,26 @@ bp_nv_read_seas = {
 	# Only ports and sorted representatives survive for the UI. Never walk stale zones in a
 	# later preview: their links to the representatives belong exclusively to this calculation.
 	clear_variable_list = bp_nv_zones
+	clear_variable_list = bp_nv_doors
 	clear_variable_list = bp_nv_seas
+	bp_nt_again = { W = nv B = bp_nt_build_nv }
+}
+
+# Location, scope:bp_nv_c. Land the proximity of the country goes through: its own, that of its subjects and that of its
+# overlord (GN-248), as long as the one who owns it holds it. Of ours only the places we hold, like the ports.
+bp_nv_note_door = {
+	save_scope_as = bp_nv_p
+	set_variable = { name = bp_nv_is_door value = 1 days = 62 }
+	bp_drop_setting = { V = bp_nv_yield }
+	bp_drop_setting = { V = bp_nv_door }
+	# The calculation of the game gives no value for land that is not ours (GS-94). Nothing of an earlier month may stay.
+	if = {
+		limit = { NOT = { owner ?= scope:bp_nv_c } }
+		bp_drop_setting = { V = bp_nv_land }
+		bp_drop_setting = { V = bp_nv_land_up }
+		bp_drop_setting = { V = bp_nv_ford }
+	}
+	scope:bp_nv_c = { add_to_variable_list = { name = bp_nv_doors target = scope:bp_nv_p } }
 }
 
 # Scope: sea zone. Claim the province once and count *all* its zones, including ones outside the route search.
@@ -142,7 +181,8 @@ bp_nv_zone = {
 		set_variable = { name = bp_nv_ports_all value = 0 days = 62 }
 		set_variable = { name = bp_nv_ports_add value = 0 days = 62 }
 		every_neighbor_location = {
-			limit = { is_port = yes sea_zone ?= scope:bp_nv_z }
+			# is_port requires an owner (GS-153), whereas even an unowned harbour shares the divisor (GN-213).
+			limit = { is_land = yes OR = { is_port = yes NOT = { exists = owner } } sea_zone ?= scope:bp_nv_z }
 			save_scope_as = bp_nv_p
 			scope:bp_nv_z = { change_variable = { name = bp_nv_ports_all add = 1 } }
 			if = {
@@ -155,9 +195,15 @@ bp_nv_zone = {
 				scope:bp_nv_z = { change_variable = { name = bp_nv_ports_add add = local_var:bp_nv_port_part } }
 			}
 		}
+		every_neighbor_location = {
+			limit = { is_land = yes NOT = { exists = var:bp_nv_is_door } bp_nv_passes = yes }
+			bp_nv_note_door = yes
+		}
 		set_variable = { name = bp_nv_reach value = 0 days = 62 }
 		set_variable = { name = bp_nv_base value = 0 days = 62 }
 		bp_drop_setting = { V = bp_nv_via }
+		bp_drop_setting = { V = bp_nv_lift }
+		bp_drop_setting = { V = bp_nv_lift_sea }
 		if = {
 			limit = { NOT = { exists = var:bp_nv_head } }
 			# Keep the canonical zone independent of port order, ownership changes and the capital.
@@ -193,9 +239,9 @@ bp_nv_zone = {
 						scope:bp_nv_anchor = { change_variable = { name = bp_nv_div add = 1 } }
 					}
 				}
-				# What it divides by on the open sea is not known: all the zones.
+				# GN-148: at least one. The size above still counts every zone for wear.
 				scope:bp_nv_anchor = {
-					if = { limit = { var:bp_nv_div < 1 } set_variable = { name = bp_nv_div value = var:bp_nv_size days = 62 } }
+					if = { limit = { var:bp_nv_div < 1 } set_variable = { name = bp_nv_div value = 1 days = 62 } }
 				}
 			}
 		}
@@ -390,9 +436,9 @@ bp_nv_note_rules = {
 # Country. The best repair of its own ports, a month. The game sends a worn patrol to the best port near it (GN-203).
 bp_nv_best_repair = {
 	set_variable = { name = bp_nv_mend value = 0.01 days = 62 }
-	# Compared in the body, one port after another.
-	every_in_list = {
-		variable = bp_nv_ports
+	# The game repairs at controlled ports even when the player excluded their construction and recruitment.
+	every_port_in_country = {
+		limit = { bp_nv_own_port = yes }
 		set_local_variable = { name = bp_nv_mend_here value = modifier:local_repair_speed }
 		scope:bp_nv_c = { if = { limit = { local_var:bp_nv_mend_here > var:bp_nv_mend } set_variable = { name = bp_nv_mend value = local_var:bp_nv_mend_here days = 62 } } }
 	}
@@ -557,9 +603,9 @@ bp_nv_zone_cost = {
 }
 
 # Country. Multi-source relaxation over the visible coastal graph. Two projections share the same graph:
-# without a fleet, and with presence up to the target. Both start at what reaches each port by land and over straits.
-# Average the two endpoints' costs, as the engine's choice of endpoint is not established. A positive cost
-# prevents loops. Stop early if nothing improved. Eight sweeps bound the work in large empires.
+# without a fleet, and with presence up to the target. Both start at what reaches each coast by land and over straits.
+# A step costs what the sea it leaves costs, the one nearer the source, and nothing of the sea it enters (GN-117). A positive
+# cost prevents loops. Stop early if nothing improved. Eight sweeps bound the work in large empires.
 bp_nv_routes = {
 	set_local_variable = { name = bp_nv_changed value = 1 }
 	while = {
@@ -579,13 +625,13 @@ bp_nv_routes = {
 						var:bp_nv_reach < scope:bp_nv_from.var:bp_nv_reach
 					}
 				}
-				set_local_variable = { name = bp_nv_path0 value = { value = var:bp_nv_cost0 add = scope:bp_nv_from.var:bp_nv_cost0 multiply = -0.5 add = scope:bp_nv_from.var:bp_nv_base } }
+				set_local_variable = { name = bp_nv_path0 value = { value = scope:bp_nv_from.var:bp_nv_base subtract = scope:bp_nv_from.var:bp_nv_cost0 } }
 				if = {
 					limit = { local_var:bp_nv_path0 > var:bp_nv_base }
 					set_variable = { name = bp_nv_base value = local_var:bp_nv_path0 days = 62 }
 					set_local_variable = { name = bp_nv_changed value = 1 }
 				}
-				set_local_variable = { name = bp_nv_path1 value = { value = var:bp_nv_cost1 add = scope:bp_nv_from.var:bp_nv_cost1 multiply = -0.5 add = scope:bp_nv_from.var:bp_nv_reach } }
+				set_local_variable = { name = bp_nv_path1 value = { value = scope:bp_nv_from.var:bp_nv_reach subtract = scope:bp_nv_from.var:bp_nv_cost1 } }
 				if = {
 					limit = { local_var:bp_nv_path1 > var:bp_nv_reach }
 					set_variable = { name = bp_nv_reach value = local_var:bp_nv_path1 days = 62 }
@@ -618,14 +664,15 @@ bp_nv_land_reach = {
 	clear_local_variable_map = map
 }
 
-# A strait is a land route at the price of the sea under it (GN-117): the dearer, the less presence that sea has. The
-# land-only calculation leaves it out, so take the step here, once without a fleet (bp_nv_land) and once with the sea at
-# the target (bp_nv_land_up), with the land behind the far coast. An island between two coasts takes a second round.
+# A strait is a land route at the price of the sea under it (GN-117): the dearer, the less presence that sea has, and with the
+# speed and the ground of land. The land-only calculation leaves out straits and lakes (GS-94), so take those steps here, once without a fleet
+# (bp_nv_land) and once with the sea at the target (bp_nv_land_up), with the land behind the far coast. An island between two
+# coasts takes a second round.
 bp_nv_strait_zone = {
 	if = {
 		limit = {
-			location:$A$ = { owner ?= scope:bp_nv_c }
-			location:$B$ = { owner ?= scope:bp_nv_c }
+			location:$A$ = { bp_nv_passes = yes }
+			location:$B$ = { bp_nv_passes = yes }
 			location:$SEA$ = { bp_nv_water_ok = yes }
 		}
 		location:$SEA$ = { bp_nv_zone = yes }
@@ -642,14 +689,16 @@ bp_nv_cross_straits = {
 		limit = { local_var:bp_nv_changed > 0 }
 		count = 4
 		set_local_variable = { name = bp_nv_changed value = 0 }
+		# The lakes first: only a strait asks for another round, and it may begin on a shore that is reached over a lake.
+		bp_nv_cross_lakes = { OLD = bp_nv_land NEW = bp_nv_land_up MARK = bp_nv_ford }
 		bp_nv_strait_steps = yes
 	}
 }
 bp_nv_strait_step = {
 	if = {
 		limit = {
-			location:$A$ = { owner ?= scope:bp_nv_c }
-			location:$B$ = { owner ?= scope:bp_nv_c }
+			location:$A$ = { bp_nv_passes = yes }
+			location:$B$ = { bp_nv_passes = yes }
 			location:$SEA$ = { var:bp_nv_seen ?= scope:bp_nv_c exists = var:bp_nv_cost1 }
 		}
 		location:$SEA$ = { save_scope_as = bp_nv_ford_sea }
@@ -667,104 +716,270 @@ bp_nv_cross = {
 	set_local_variable = { name = bp_nv_over1 value = 0 }
 	set_local_variable = { name = bp_nv_far0 value = 0.1 }
 	set_local_variable = { name = bp_nv_far1 value = 0.1 }
-	if = { limit = { exists = scope:bp_nv_shore.var:bp_nv_land } set_local_variable = { name = bp_nv_over0 value = { value = scope:bp_nv_shore.var:bp_nv_land subtract = scope:bp_nv_ford_sea.var:bp_nv_cost0 } } }
-	if = { limit = { exists = scope:bp_nv_shore.var:bp_nv_land_up } set_local_variable = { name = bp_nv_over1 value = { value = scope:bp_nv_shore.var:bp_nv_land_up subtract = scope:bp_nv_ford_sea.var:bp_nv_cost1 } } }
+	# The speeds of a step on land, and the ground it leaves: no value of a ground can be read, so these are the ones of the game
+	# (in_game/common/topography, GN-118; bp_road_edge_cost has them too). What the sea costs is already divided by the speed at sea.
+	set_local_variable = { name = bp_nv_ground value = 0 }
+	scope:bp_nv_shore = {
+		if = { limit = { topography = mountains } set_local_variable = { name = bp_nv_ground value = { value = scope:bp_nv_c.modifier:mountains_proximity_impact add = 1 multiply = -0.5 } } }
+		else_if = { limit = { topography = hills } set_local_variable = { name = bp_nv_ground value = { value = scope:bp_nv_c.modifier:hills_proximity_impact add = 1 multiply = -0.25 } } }
+		else_if = { limit = { topography = wetlands } set_local_variable = { name = bp_nv_ground value = { value = scope:bp_nv_c.modifier:wetlands_proximity_impact add = 1 multiply = -0.25 } } }
+		else_if = {
+			limit = { topography = plateau NOT = { scope:bp_nv_far = { topography = plateau } } }
+			set_local_variable = { name = bp_nv_ground value = { value = scope:bp_nv_c.modifier:plateau_proximity_impact add = 1 multiply = -0.125 } }
+		}
+	}
+	set_local_variable = { name = bp_nv_slow value = { value = scope:bp_nv_c.var:bp_nv_eff add = scope:bp_nv_c.modifier:land_cost_on_distance_from_capital_speed_propagation add = scope:bp_nv_shore.modifier:local_distance_from_capital_speed_propagation min = 0.05 } }
+	set_local_variable = { name = bp_nv_slow value = { value = local_var:bp_nv_ground max = 0 add = 1 min = 0.25 multiply = local_var:bp_nv_slow } }
+	set_local_variable = { name = bp_nv_slow value = { value = scope:bp_nv_c.var:bp_nv_eff divide = local_var:bp_nv_slow } }
+	if = { limit = { exists = scope:bp_nv_shore.var:bp_nv_land } set_local_variable = { name = bp_nv_over0 value = { value = scope:bp_nv_ford_sea.var:bp_nv_cost0 multiply = local_var:bp_nv_slow multiply = -1 add = scope:bp_nv_shore.var:bp_nv_land } } }
+	if = { limit = { exists = scope:bp_nv_shore.var:bp_nv_land_up } set_local_variable = { name = bp_nv_over1 value = { value = scope:bp_nv_ford_sea.var:bp_nv_cost1 multiply = local_var:bp_nv_slow multiply = -1 add = scope:bp_nv_shore.var:bp_nv_land_up } } }
 	if = { limit = { exists = scope:bp_nv_far.var:bp_nv_land } change_local_variable = { name = bp_nv_far0 add = scope:bp_nv_far.var:bp_nv_land } }
 	if = { limit = { exists = scope:bp_nv_far.var:bp_nv_land_up } change_local_variable = { name = bp_nv_far1 add = scope:bp_nv_far.var:bp_nv_land_up } }
 	if = {
 		limit = { OR = { local_var:bp_nv_over0 > local_var:bp_nv_far0 local_var:bp_nv_over1 > local_var:bp_nv_far1 } }
 		set_local_variable = { name = bp_nv_changed value = 1 }
-		scope:bp_nv_c = {
-			clear_local_variable_map = map
-			prospective_proximity_calculation = { location = scope:bp_nv_far strength = 100 proximity_cache = no avoid_sea = yes rivers = yes frozen = yes distance = 0 }
-			if = {
-				limit = { has_local_variable_map = map }
-				every_key_in_local_variable_map = {
-					variable = map
-					limit = { owner ?= scope:bp_nv_c }
-					save_scope_as = bp_nv_at
-					set_local_variable = { name = bp_nv_walk value = { value = 100 subtract = "local_variable_map(map|scope:bp_nv_at)" min = 0 } }
-					set_local_variable = { name = bp_nv_try value = { value = local_var:bp_nv_over0 subtract = local_var:bp_nv_walk } }
-					if = {
-						limit = { local_var:bp_nv_try > 0 OR = { NOT = { exists = var:bp_nv_land } local_var:bp_nv_try > var:bp_nv_land } }
-						set_variable = { name = bp_nv_land value = local_var:bp_nv_try days = 62 }
-					}
-					set_local_variable = { name = bp_nv_try value = { value = local_var:bp_nv_over1 subtract = local_var:bp_nv_walk } }
-					if = {
-						limit = { local_var:bp_nv_try > 0 OR = { NOT = { exists = var:bp_nv_land_up } local_var:bp_nv_try > var:bp_nv_land_up } }
-						set_variable = { name = bp_nv_land_up value = local_var:bp_nv_try days = 62 }
-						# A strait whose sea a fleet does not make cheaper passes on what the strait before it gained
-						# (review 11, Codex 15, Antigravity A-2, #263). Two straits that both gain still give it to the last.
-						if = {
-							limit = {
-								exists = scope:bp_nv_shore.var:bp_nv_ford exists = scope:bp_nv_ford_sea.var:bp_nv_cost0
-								scope:bp_nv_ford_sea.var:bp_nv_cost1 >= scope:bp_nv_ford_sea.var:bp_nv_cost0
-							}
-							set_variable = { name = bp_nv_ford value = scope:bp_nv_shore.var:bp_nv_ford days = 62 }
-						}
-						else = { set_variable = { name = bp_nv_ford value = scope:bp_nv_ford_sea days = 62 } }
-					}
-				}
+		scope:bp_nv_ford_sea = { save_scope_as = bp_nv_credit }
+		# A strait whose sea a fleet does not make cheaper passes on what the strait before it gained
+		# (review 11, Codex 15, Antigravity A-2, #263). Two straits that both gain still give it to the last.
+		if = {
+			limit = {
+				exists = scope:bp_nv_shore.var:bp_nv_ford exists = scope:bp_nv_ford_sea.var:bp_nv_cost0
+				scope:bp_nv_ford_sea.var:bp_nv_cost1 >= scope:bp_nv_ford_sea.var:bp_nv_cost0
 			}
-			clear_local_variable_map = map
+			scope:bp_nv_shore.var:bp_nv_ford = { save_scope_as = bp_nv_credit }
+		}
+		bp_nv_spread = { OLD = bp_nv_land NEW = bp_nv_land_up MARK = bp_nv_ford }
+	}
+}
+# From scope:bp_nv_far, where bp_nv_over0 arrives without a fleet and bp_nv_over1 with the seas at the target, to the land of ours
+# beyond it. $MARK$ says whose doing the second is: scope:bp_nv_credit, if there is one.
+bp_nv_spread = {
+	scope:bp_nv_c = {
+		clear_local_variable_map = map
+		# As far as the strongest arrival can reach (review 11, Antigravity A-3, #263).
+		prospective_proximity_calculation = { location = scope:bp_nv_far strength = 100 proximity_cache = no avoid_sea = yes rivers = yes frozen = yes distance = 0 }
+		if = {
+			limit = { has_local_variable_map = map }
+			every_key_in_local_variable_map = {
+				variable = map
+				limit = { owner ?= scope:bp_nv_c }
+				save_scope_as = bp_nv_at
+				set_local_variable = { name = bp_nv_walk value = { value = 100 subtract = "local_variable_map(map|scope:bp_nv_at)" min = 0 } }
+				bp_nv_arrive = { OLD = $OLD$ NEW = $NEW$ MARK = $MARK$ }
+			}
+		}
+		clear_local_variable_map = map
+	}
+	# The coast of a subject is not in that table.
+	scope:bp_nv_far = {
+		if = {
+			limit = { NOT = { owner ?= scope:bp_nv_c } }
+			set_local_variable = { name = bp_nv_walk value = 0 }
+			bp_nv_arrive = { OLD = $OLD$ NEW = $NEW$ MARK = $MARK$ }
 		}
 	}
 }
+# Location, bp_nv_walk away from where bp_nv_over0 and bp_nv_over1 arrive.
+bp_nv_arrive = {
+	set_local_variable = { name = bp_nv_try value = { value = local_var:bp_nv_over0 subtract = local_var:bp_nv_walk } }
+	if = {
+		limit = { local_var:bp_nv_try > 0 OR = { NOT = { exists = var:$OLD$ } local_var:bp_nv_try > var:$OLD$ } }
+		set_variable = { name = $OLD$ value = local_var:bp_nv_try days = 62 }
+	}
+	set_local_variable = { name = bp_nv_try value = { value = local_var:bp_nv_over1 subtract = local_var:bp_nv_walk } }
+	if = {
+		limit = { local_var:bp_nv_try > 0 OR = { NOT = { exists = var:$NEW$ } local_var:bp_nv_try > var:$NEW$ } }
+		set_variable = { name = $NEW$ value = local_var:bp_nv_try days = 62 }
+		if = { limit = { exists = scope:bp_nv_credit } set_variable = { name = $MARK$ value = scope:bp_nv_credit days = 62 } }
+	}
+}
 
-# Scope: port. What leaves over the sea in each projection.
-bp_nv_send_port = {
-	# A tooltip can evaluate a local value before the persistent port value has been written.
-	set_local_variable = { name = bp_nv_send value = 0 }
-	set_local_variable = { name = bp_nv_send_up value = 0 }
-	if = {
-		limit = { exists = var:bp_nv_entry exists = var:bp_nv_land }
-		set_local_variable = { name = bp_nv_send value = { value = var:bp_nv_land subtract = var:bp_nv_entry min = 0 } }
-	}
-	if = {
-		limit = { exists = var:bp_nv_entry exists = var:bp_nv_land_up }
-		set_local_variable = { name = bp_nv_send_up value = { value = var:bp_nv_land_up subtract = var:bp_nv_entry min = 0 } }
-	}
-	sea_zone = {
-		if = {
-			limit = { exists = var:bp_nv_base local_var:bp_nv_send > var:bp_nv_base }
-			set_variable = { name = bp_nv_base value = local_var:bp_nv_send days = 62 }
+# Country. Over the lakes, from shore to shore, once for each of the two values a place carries ($OLD$, $NEW$). A lake lies between
+# land we own, is no sea and is never marked as coastal (GS-153). Its own water costs the same all year: ice would make the plan of
+# every winter another one. The land behind a shore follows for the four that gain most and more than a point.
+bp_nv_cross_lakes = {
+	clear_variable_list = bp_nv_lakes
+	clear_variable_list = bp_nv_shores
+	every_owned_location = {
+		limit = { is_adjacent_to_lake = yes exists = var:$NEW$ }
+		every_neighbor_location = {
+			limit = { is_land = no is_coastal = no NOT = { exists = var:bp_nv_is_lake } }
+			save_scope_as = bp_nv_lake
+			set_variable = { name = bp_nv_is_lake value = 1 days = 5 }
+			scope:bp_nv_c = { add_to_variable_list = { name = bp_nv_lakes target = scope:bp_nv_lake } }
 		}
-		if = {
-			limit = { exists = var:bp_nv_reach local_var:bp_nv_send_up > var:bp_nv_reach }
-			set_variable = { name = bp_nv_reach value = local_var:bp_nv_send_up days = 62 }
+	}
+	if = {
+		limit = { has_variable_list = bp_nv_lakes }
+		every_in_list = {
+			variable = bp_nv_lakes
+			remove_variable = bp_nv_is_lake
+			set_local_variable = { name = bp_nv_lake0 value = 0 }
+			set_local_variable = { name = bp_nv_lake1 value = 0 }
+			clear_saved_scope = bp_nv_credit
+			every_neighbor_location = {
+				limit = { owner ?= scope:bp_nv_c exists = var:$NEW$ }
+				set_local_variable = { name = bp_nv_step value = { value = scope:bp_nv_c.var:bp_nv_eff add = modifier:local_distance_from_capital_speed_propagation min = 0.05 } }
+				set_local_variable = { name = bp_nv_step value = { value = scope:bp_nv_c.var:bp_nv_lake_cost divide = local_var:bp_nv_step } }
+				if = {
+					limit = { exists = var:$OLD$ var:$OLD$ > { value = local_var:bp_nv_lake0 add = local_var:bp_nv_step } }
+					set_local_variable = { name = bp_nv_lake0 value = { value = var:$OLD$ subtract = local_var:bp_nv_step } }
+				}
+				if = {
+					limit = { var:$NEW$ > { value = local_var:bp_nv_lake1 add = local_var:bp_nv_step } }
+					set_local_variable = { name = bp_nv_lake1 value = { value = var:$NEW$ subtract = local_var:bp_nv_step } }
+					clear_saved_scope = bp_nv_credit
+					if = { limit = { exists = var:$MARK$ } var:$MARK$ = { save_scope_as = bp_nv_credit } }
+				}
+			}
+			set_local_variable = { name = bp_nv_over0 value = { value = scope:bp_nv_c.var:bp_nv_lake_cost divide = scope:bp_nv_c.var:bp_nv_eff multiply = -1 add = local_var:bp_nv_lake0 min = 0 } }
+			set_local_variable = { name = bp_nv_over1 value = { value = scope:bp_nv_c.var:bp_nv_lake_cost divide = scope:bp_nv_c.var:bp_nv_eff multiply = -1 add = local_var:bp_nv_lake1 min = 0 } }
+			every_neighbor_location = {
+				limit = { owner ?= scope:bp_nv_c }
+				save_scope_as = bp_nv_shore
+				set_local_variable = { name = bp_nv_more value = local_var:bp_nv_over1 }
+				if = { limit = { exists = var:$NEW$ } change_local_variable = { name = bp_nv_more subtract = var:$NEW$ } }
+				set_local_variable = { name = bp_nv_more0 value = local_var:bp_nv_over0 }
+				if = { limit = { exists = var:$OLD$ } change_local_variable = { name = bp_nv_more0 subtract = var:$OLD$ } }
+				if = { limit = { local_var:bp_nv_more0 > local_var:bp_nv_more } set_local_variable = { name = bp_nv_more value = local_var:bp_nv_more0 } }
+				set_local_variable = { name = bp_nv_walk value = 0 }
+				bp_nv_arrive = { OLD = $OLD$ NEW = $NEW$ MARK = $MARK$ }
+				if = {
+					limit = { local_var:bp_nv_more > 1 }
+					if = {
+						limit = { NOT = { exists = var:bp_nv_more } }
+						set_variable = { name = bp_nv_more value = local_var:bp_nv_more days = 5 }
+						scope:bp_nv_c = { add_to_variable_list = { name = bp_nv_shores target = scope:bp_nv_shore } }
+					}
+					else_if = { limit = { var:bp_nv_more < local_var:bp_nv_more } set_variable = { name = bp_nv_more value = local_var:bp_nv_more days = 5 } }
+				}
+			}
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_nv_shores }
+		ordered_in_list = {
+			variable = bp_nv_shores
+			order_by = var:bp_nv_more
+			max = 4
+			check_range_bounds = no
+			save_scope_as = bp_nv_far
+			set_local_variable = { name = bp_nv_over0 value = 0 }
+			if = { limit = { exists = var:$OLD$ } set_local_variable = { name = bp_nv_over0 value = var:$OLD$ } }
+			set_local_variable = { name = bp_nv_over1 value = 0 }
+			if = { limit = { exists = var:$NEW$ } set_local_variable = { name = bp_nv_over1 value = var:$NEW$ } }
+			clear_saved_scope = bp_nv_credit
+			if = { limit = { exists = var:$MARK$ } var:$MARK$ = { save_scope_as = bp_nv_credit } }
+			bp_nv_spread = { OLD = $OLD$ NEW = $NEW$ MARK = $MARK$ }
+		}
+		every_in_list = { variable = bp_nv_shores remove_variable = bp_nv_more }
+	}
+	clear_variable_list = bp_nv_lakes
+	clear_variable_list = bp_nv_shores
+}
+
+# Scope: sea zone, scope:bp_nv_shore a coast beside it. What the way between the two costs before the speed: the port count at the sea
+# its port lies on, the count of a bare shore at any other (GN-117).
+bp_nv_toll = {
+	save_scope_as = bp_nv_beside
+	set_local_variable = { name = bp_nv_toll value = scope:bp_nv_c.var:bp_nv_shore_cost }
+	if = {
+		limit = { scope:bp_nv_shore = { is_port = yes sea_zone ?= scope:bp_nv_beside } }
+		set_local_variable = { name = bp_nv_toll value = { value = 1 add = scope:bp_nv_shore.modifier:local_port_cost_distance_impact min = 0.05 multiply = scope:bp_nv_c.var:bp_nv_port_cost } }
+	}
+}
+# Scope: a coast the proximity goes through. What leaves over the sea in each projection: what reaches it by land from the capital, a
+# governor or another source. The live proximity can itself have come over the sea, and would be carried back over it a second time
+# (#245). The speed of the place counts on the way out only (GN-119).
+bp_nv_send_door = {
+	if = {
+		limit = { exists = var:bp_nv_land_up }
+		save_scope_as = bp_nv_shore
+		set_local_variable = { name = bp_nv_out_speed value = { value = scope:bp_nv_c.var:bp_nv_eff add = modifier:local_distance_from_capital_speed_propagation min = 0.05 } }
+		set_local_variable = { name = bp_nv_from0 value = 0 }
+		if = { limit = { exists = var:bp_nv_land } set_local_variable = { name = bp_nv_from0 value = var:bp_nv_land } }
+		set_local_variable = { name = bp_nv_from1 value = var:bp_nv_land_up }
+		every_neighbor_location = {
+			limit = { var:bp_nv_seen ?= scope:bp_nv_c exists = var:bp_nv_base exists = var:bp_nv_reach }
+			bp_nv_toll = yes
+			set_local_variable = { name = bp_nv_send value = { value = local_var:bp_nv_toll divide = local_var:bp_nv_out_speed multiply = -1 add = local_var:bp_nv_from0 } }
+			set_local_variable = { name = bp_nv_send_up value = { value = local_var:bp_nv_toll divide = local_var:bp_nv_out_speed multiply = -1 add = local_var:bp_nv_from1 } }
+			if = { limit = { local_var:bp_nv_send > var:bp_nv_base } set_variable = { name = bp_nv_base value = local_var:bp_nv_send days = 62 } }
+			if = {
+				limit = { local_var:bp_nv_send_up > var:bp_nv_reach }
+				set_variable = { name = bp_nv_reach value = local_var:bp_nv_send_up days = 62 }
+				# What a strait before this coast has already gained for the way (bp_nv_walk_path).
+				bp_drop_setting = { V = bp_nv_lift }
+				bp_drop_setting = { V = bp_nv_lift_sea }
+				if = {
+					limit = { exists = scope:bp_nv_shore.var:bp_nv_ford local_var:bp_nv_from1 > local_var:bp_nv_from0 }
+					set_variable = { name = bp_nv_lift value = { value = local_var:bp_nv_from1 subtract = local_var:bp_nv_from0 } days = 62 }
+					set_variable = { name = bp_nv_lift_sea value = scope:bp_nv_shore.var:bp_nv_ford days = 62 }
+				}
+			}
 		}
 	}
 }
 
 # Country. What the seas at their target would add to the taxable base, over the same seas without a fleet. Count
-# every owned location once, at its best port or strait, with the land beyond it. What arrives by land, over straits too,
+# every owned location once, at its best coast or strait, with the land beyond it. What arrives by land, over straits too,
 # is the floor of each projection, so a sea earns only what the land route cannot give.
 bp_nv_value_land = {
-	every_owned_location = {
-		set_variable = { name = bp_nv_old value = 0 days = 62 }
-		if = { limit = { exists = var:bp_nv_land } set_variable = { name = bp_nv_old value = var:bp_nv_land days = 62 } }
-		set_variable = { name = bp_nv_new value = var:bp_nv_old days = 62 }
-		if = { limit = { exists = var:bp_nv_land_up } set_variable = { name = bp_nv_new value = var:bp_nv_land_up days = 62 } }
-		bp_drop_setting = { V = bp_nv_gate }
-	}
+	every_owned_location = { bp_nv_floor = yes }
+	every_in_list = { variable = bp_nv_doors limit = { NOT = { owner ?= scope:bp_nv_c } } bp_nv_floor = yes }
 	every_in_list = {
-		variable = bp_nv_ports
-		save_scope_as = bp_nv_gate_port
-		bp_drop_setting = { V = bp_nv_yield }
-		set_variable = { name = bp_nv_in0 value = { value = sea_zone.var:bp_nv_base subtract = var:bp_nv_entry min = 0 } days = 62 }
-		set_variable = { name = bp_nv_in1 value = { value = sea_zone.var:bp_nv_reach subtract = var:bp_nv_entry min = 0 } days = 62 }
+		variable = bp_nv_doors
+		save_scope_as = bp_nv_shore
+		set_variable = { name = bp_nv_in0 value = 0 days = 62 }
+		set_variable = { name = bp_nv_in1 value = 0 days = 62 }
+		# The best way in from the seas beside it. The sea before the coast costs nothing: the step pays for the water it leaves.
+		every_neighbor_location = {
+			limit = { var:bp_nv_seen ?= scope:bp_nv_c exists = var:bp_nv_base exists = var:bp_nv_reach }
+			bp_nv_toll = yes
+			change_local_variable = { name = bp_nv_toll divide = scope:bp_nv_c.var:bp_nv_eff }
+			set_local_variable = { name = bp_nv_try value = { value = var:bp_nv_base subtract = local_var:bp_nv_toll } }
+			set_local_variable = { name = bp_nv_try_up value = { value = var:bp_nv_reach subtract = local_var:bp_nv_toll } }
+			scope:bp_nv_shore = {
+				if = { limit = { exists = var:bp_nv_in0 local_var:bp_nv_try > var:bp_nv_in0 } set_variable = { name = bp_nv_in0 value = local_var:bp_nv_try days = 62 } }
+				if = {
+					limit = { exists = var:bp_nv_in1 local_var:bp_nv_try_up > var:bp_nv_in1 }
+					set_variable = { name = bp_nv_in1 value = local_var:bp_nv_try_up days = 62 }
+					set_variable = { name = bp_nv_door value = scope:bp_nv_beside days = 62 }
+				}
+			}
+		}
 		if = { limit = { var:bp_nv_in0 > var:bp_nv_old } set_variable = { name = bp_nv_old value = var:bp_nv_in0 days = 62 } }
 		if = {
 			limit = { var:bp_nv_in1 > var:bp_nv_new }
 			set_variable = { name = bp_nv_new value = var:bp_nv_in1 days = 62 }
-			set_variable = { name = bp_nv_gate value = scope:bp_nv_gate_port days = 62 }
+			set_variable = { name = bp_nv_gate value = scope:bp_nv_shore days = 62 }
 		}
 	}
-	# The land beyond a port. The best arrivals first, and no port that the land behind an earlier one already serves
+	# An unchanged shorter crossing may already serve the hinterland of another port. Establish that floor in both
+	# projections, without using up the 24 improving entries. Shores reached over the land or a strait have their own pass.
+	if = {
+		limit = { has_variable_list = bp_nv_doors any_in_list = { variable = bp_nv_doors var:bp_nv_in1 > var:bp_nv_in0 exists = var:bp_nv_gate } }
+		clear_saved_scope = bp_nv_credit
+		ordered_in_list = {
+			variable = bp_nv_doors
+			limit = { exists = var:bp_nv_gate var:bp_nv_in0 > 0 var:bp_nv_in0 = var:bp_nv_in1 NOT = { exists = var:bp_nv_ford } }
+			order_by = var:bp_nv_in0
+			max = 24
+			check_range_bounds = no
+			if = {
+				limit = { var:bp_nv_in0 >= var:bp_nv_old }
+				save_scope_as = bp_nv_far
+				set_local_variable = { name = bp_nv_over0 value = var:bp_nv_in0 }
+				set_local_variable = { name = bp_nv_over1 value = var:bp_nv_in0 }
+				bp_nv_spread = { OLD = bp_nv_old NEW = bp_nv_new MARK = bp_nv_gate }
+			}
+		}
+	}
+	# The land beyond a coast. The best arrivals first, and no coast that the land behind an earlier one already serves
 	# better. The limit bounds the work in an empire of hundreds of ports. Where a strait brings the gain, the same land
 	# may have been held by ships into a port all along, and that is its floor (T329, Mestre).
 	ordered_in_list = {
-		variable = bp_nv_ports
+		variable = bp_nv_doors
 		limit = {
 			OR = {
 				AND = { var:bp_nv_in1 > var:bp_nv_in0 exists = var:bp_nv_gate }
@@ -774,34 +989,16 @@ bp_nv_value_land = {
 		order_by = var:bp_nv_in1
 		max = 24
 		check_range_bounds = no
-		save_scope_as = bp_nv_gate_port
+		save_scope_as = bp_nv_far
 		if = {
-			limit = { OR = { var:bp_nv_gate ?= scope:bp_nv_gate_port AND = { exists = var:bp_nv_ford var:bp_nv_in0 >= var:bp_nv_old } } }
-			scope:bp_nv_c = {
-				clear_local_variable_map = map
-				# As far as the strongest arrival can reach, like the straits (review 11, Antigravity A-3, #263).
-				prospective_proximity_calculation = { location = scope:bp_nv_gate_port strength = 100 proximity_cache = no avoid_sea = yes rivers = yes frozen = yes distance = 0 }
-				if = {
-					limit = { has_local_variable_map = map }
-					every_key_in_local_variable_map = {
-						variable = map
-						limit = { owner ?= scope:bp_nv_c exists = var:bp_nv_new NOT = { this = scope:bp_nv_gate_port } }
-						save_scope_as = bp_nv_at
-						set_local_variable = { name = bp_nv_walk value = { value = 100 subtract = "local_variable_map(map|scope:bp_nv_at)" min = 0 } }
-						set_local_variable = { name = bp_nv_try value = { value = scope:bp_nv_gate_port.var:bp_nv_in0 subtract = local_var:bp_nv_walk } }
-						if = { limit = { local_var:bp_nv_try > var:bp_nv_old } set_variable = { name = bp_nv_old value = local_var:bp_nv_try days = 62 } }
-						set_local_variable = { name = bp_nv_try value = { value = scope:bp_nv_gate_port.var:bp_nv_in1 subtract = local_var:bp_nv_walk } }
-						if = {
-							limit = { local_var:bp_nv_try > var:bp_nv_new }
-							set_variable = { name = bp_nv_new value = local_var:bp_nv_try days = 62 }
-							set_variable = { name = bp_nv_gate value = scope:bp_nv_gate_port days = 62 }
-						}
-					}
-				}
-				clear_local_variable_map = map
-			}
+			limit = { OR = { var:bp_nv_gate ?= scope:bp_nv_far AND = { exists = var:bp_nv_ford var:bp_nv_in0 >= var:bp_nv_old } } }
+			set_local_variable = { name = bp_nv_over0 value = var:bp_nv_in0 }
+			set_local_variable = { name = bp_nv_over1 value = var:bp_nv_in1 }
+			save_scope_as = bp_nv_credit
+			bp_nv_spread = { OLD = bp_nv_old NEW = bp_nv_new MARK = bp_nv_gate }
 		}
 	}
+	bp_nv_cross_lakes = { OLD = bp_nv_old NEW = bp_nv_new MARK = bp_nv_gate }
 	# Max control takes 0.75 of proximity / 100 (GN-12) and stays within 0..1 in each projection.
 	every_owned_location = {
 		if = {
@@ -821,16 +1018,29 @@ bp_nv_value_land = {
 				}
 			}
 		}
-		bp_drop_setting = { V = bp_nv_old }
-		bp_drop_setting = { V = bp_nv_new }
-		bp_drop_setting = { V = bp_nv_gate }
-		bp_drop_setting = { V = bp_nv_ford }
-		bp_drop_setting = { V = bp_nv_land_up }
+		bp_nv_drop_floor = yes
 	}
+	every_in_list = { variable = bp_nv_doors limit = { NOT = { owner ?= scope:bp_nv_c } } bp_nv_drop_floor = yes }
+}
+# Scope: a location of bp_nv_value_land. What the land route gives it in each projection.
+bp_nv_floor = {
+	set_variable = { name = bp_nv_old value = 0 days = 62 }
+	if = { limit = { exists = var:bp_nv_land } set_variable = { name = bp_nv_old value = var:bp_nv_land days = 62 } }
+	set_variable = { name = bp_nv_new value = var:bp_nv_old days = 62 }
+	if = { limit = { exists = var:bp_nv_land_up } set_variable = { name = bp_nv_new value = var:bp_nv_land_up days = 62 } }
+	bp_drop_setting = { V = bp_nv_gate }
+}
+bp_nv_drop_floor = {
+	bp_drop_setting = { V = bp_nv_old }
+	bp_drop_setting = { V = bp_nv_new }
+	bp_drop_setting = { V = bp_nv_gate }
+	bp_drop_setting = { V = bp_nv_ford }
+	bp_drop_setting = { V = bp_nv_land_up }
 }
 
-# Scope: port. Share its gain over the seas on its way, by what each one saves. An edge costs the mean of its two ends,
-# so the first and the last zone count half. A sea near the capital or a governor serves many ports and adds up.
+# Scope: a coast. Share its gain over the seas on its way, by what each one saves. The step pays for the sea it leaves, so the
+# last sea, the one before this coast, has no part in it, and the first has a full one (GN-117). A strait on the land route before
+# the first sea has its part too. A sea near the capital or a governor serves many ports and adds up.
 bp_nv_credit_path = {
 	set_local_variable = { name = bp_nv_saved value = 0 }
 	bp_nv_walk_path = { DO = bp_nv_path_sum }
@@ -841,7 +1051,7 @@ bp_nv_credit_path = {
 	}
 }
 bp_nv_walk_path = {
-	sea_zone = { save_scope_as = bp_nv_step }
+	var:bp_nv_door = { save_scope_as = bp_nv_step }
 	set_local_variable = { name = bp_nv_end_step value = 1 }
 	set_local_variable = { name = bp_nv_go value = 1 }
 	while = {
@@ -849,14 +1059,18 @@ bp_nv_walk_path = {
 		count = 60
 		scope:bp_nv_step = {
 			set_local_variable = { name = bp_nv_cut value = { value = var:bp_nv_cost0 subtract = var:bp_nv_cost1 min = 0 } }
-			if = {
-				limit = { OR = { local_var:bp_nv_end_step = 1 NOT = { exists = var:bp_nv_via } } }
-				change_local_variable = { name = bp_nv_cut multiply = 0.5 }
-			}
+			if = { limit = { local_var:bp_nv_end_step = 1 } set_local_variable = { name = bp_nv_cut value = 0 } }
 			set_local_variable = { name = bp_nv_end_step value = 0 }
 			$DO$ = yes
 			if = { limit = { exists = var:bp_nv_via } var:bp_nv_via = { save_scope_as = bp_nv_step } }
-			else = { set_local_variable = { name = bp_nv_go value = 0 } }
+			else = {
+				set_local_variable = { name = bp_nv_go value = 0 }
+				if = {
+					limit = { exists = var:bp_nv_lift_sea exists = var:bp_nv_lift }
+					set_local_variable = { name = bp_nv_cut value = var:bp_nv_lift }
+					var:bp_nv_lift_sea = { $DO$ = yes }
+				}
+			}
 		}
 	}
 }
@@ -1001,6 +1215,7 @@ bp_nv_rank_sea = {
 		limit = { scope:bp_nv_c = { exists = var:bp_nv_type_heavy var:bp_nv_w_heavy > 0 } }
 		bp_nv_buy_cost = { POWER = bp_nv_power_heavy COST = bp_nv_build_heavy FEE = bp_nv_upkeep_heavy }
 	}
+	bp_nv_all_force = yes
 	set_local_variable = { name = bp_nv_best_size value = 1 }
 	if = {
 		limit = { local_var:bp_nv_skip = 1 }
@@ -1046,6 +1261,7 @@ bp_nv_rank_sea = {
 			set_variable = { name = bp_nv_reason value = 2 days = 62 }
 			set_local_variable = { name = bp_nv_weight value = { value = var:bp_nv_trade divide = var:bp_nv_force } }
 		}
+		bp_nv_all_rank = yes
 		if = {
 			limit = { local_var:bp_nv_priority = 1 }
 			set_variable = { name = bp_nv_reason value = 3 days = 62 }
@@ -1061,6 +1277,11 @@ bp_nv_rank_sea = {
 			set_variable = { name = bp_nv_rank value = { value = local_var:bp_nv_weight divide = { value = local_var:bp_nv_weight add = 0.1 } } days = 62 }
 			if = { limit = { var:bp_nv_reason = 1 } change_variable = { name = bp_nv_rank add = 1 } }
 			if = { limit = { var:bp_nv_reason = 3 } change_variable = { name = bp_nv_rank add = 2 } }
+			if = {
+				limit = { scope:bp_nv_c = { exists = var:bp_nv_all_seas } }
+				set_variable = { name = bp_nv_rank value = { value = local_var:bp_nv_tier add = local_var:bp_nv_in_tier } days = 62 }
+				if = { limit = { local_var:bp_nv_priority = 1 } change_variable = { name = bp_nv_rank add = 1.5 } }
+			}
 		}
 		# No ships yet for a sea that is nearly full: the patrols of the game stay in port until it falls below 90 (bp_nv_top)
 		# (GN-157), and a ship is built within a year. A sea that rises by itself needs none by its forecast (#282).
@@ -1071,6 +1292,8 @@ bp_nv_rank_sea = {
 					# The game offered no patrol there: ships built for it would have nowhere to go (review 12). A sea
 					# that a fleet of the MOD already holds stays in, or a second fleet that failed to join would call
 					# the first one away too (bp_nvp_below_plan, #276).
+					# A port fleet never holds a physical post. Keep counting what prevents decay at the target.
+					scope:bp_nv_c = { exists = var:bp_nv_direct }
 					AND = { NOT = { exists = var:bp_nvp_crowded } NOT = { exists = var:bp_nvi_closed_sea } var:bp_nv_low < { value = bp_nv_top add = 5 } }
 					scope:bp_nv_c = { any_navy = { bp_nv_holds_sea = yes } }
 				}
@@ -1080,6 +1303,10 @@ bp_nv_rank_sea = {
 			scope:bp_nv_c = {
 				change_variable = { name = bp_nv_wanted add = scope:bp_nv_group.var:bp_nv_hold }
 				if = { limit = { local_var:bp_nv_extra > var:bp_nv_surge } set_variable = { name = bp_nv_surge value = local_var:bp_nv_extra } }
+				if = {
+					limit = { exists = var:bp_nv_all_seas scope:bp_nv_group = { bp_nv_needs_lift = yes } }
+					change_variable = { name = bp_nv_short_hold add = scope:bp_nv_group.var:bp_nv_hold }
+				}
 			}
 		}
 	}

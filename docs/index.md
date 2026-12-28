@@ -5,7 +5,7 @@ titleTemplate: "Buildings, Production Methods, Markets, Control"
 hero:
   name: "Economy Automation"
   text: "Buildings, Production Methods, Markets, Control"
-  tagline: "EU5's economy is too big to run by hand, and too important to hand over blindly. Economy Automation lets you choose what to delegate: production methods, profitable expansions, roads, markets, control, trade, the budget — each one on or off, with your own limits on money and payback. Everything else stays yours, and switching the mod off gives back what it took."
+  tagline: "Choose what to entrust to Economy Automation in EU5. Set spending limits, exclude locations or building types, and leave other decisions to yourself. Profit expansions follow the main switch."
   image:
     src: /thumbnail.png
     alt: "Economy Automation"
@@ -36,7 +36,7 @@ features:
     details: "Assign up to 20 ordered actions to delegated seats and fill vacant minister positions."
     link: "/guide/cabinet"
   - title: "Maritime Presence (off by default)"
-    details: "Maritime presence planning, delegated patrols, admirals, ship upgrades and shipbuilding."
+    details: "Maritime presence planning, fleet patrols or direct presence, admirals, ship upgrades and shipbuilding."
     link: "/guide/navy"
 ---
 
@@ -53,7 +53,7 @@ features:
     spec-lang="english"
     heading="Settings Window Explorer"
     subtitle="Click any tab to inspect the in-game interface — click the image to zoom fullscreen."
-    :tabs='[{"id": "overview", "label": "Overview", "caption": "Overview page of the settings window", "file": "overview_english.jpg"}, {"id": "buildings", "label": "Buildings", "caption": "Buildings page", "file": "buildings_english.jpg"}, {"id": "trade", "label": "Trade", "caption": "Trade page", "file": "trade_english.jpg"}, {"id": "navy", "label": "Maritime Presence", "caption": "Maritime Presence page", "file": "navy_english.jpg"}]'
+    :tabs='[{"id": "overview", "label": "Overview", "caption": "Overview", "file": "overview_english.jpg"}, {"id": "buildings", "label": "Buildings", "caption": "Buildings", "file": "buildings_english.jpg"}, {"id": "rgo", "label": "R.G.O.", "caption": "R.G.O.", "file": "rgo_english.jpg"}, {"id": "urban", "label": "Urbanization", "caption": "Urbanization", "file": "urban_english.jpg"}, {"id": "balance", "label": "Balance", "caption": "Balance", "file": "balance_english.jpg"}, {"id": "trade", "label": "Trade", "caption": "Trade", "file": "trade_english.jpg"}, {"id": "cabinet", "label": "Cabinet", "caption": "Cabinet", "file": "cabinet_english.jpg"}, {"id": "navy", "label": "Maritime Presence", "caption": "Maritime Presence", "file": "navy_english.jpg"}, {"id": "places", "label": "Places", "caption": "Places", "file": "places_english.jpg"}]'
   />
 </div>
 

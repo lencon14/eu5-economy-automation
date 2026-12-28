@@ -1,0 +1,26 @@
+﻿# #397. The last construction pass, separate from the state of ship orders.
+bp_rf_land_words = {
+	type = country
+	text = { localization_key = BP_UI_STOPPED trigger = { NOT = { exists = var:bp_api_enabled } } }
+	text = { localization_key = BP_RF_FUNDS trigger = { OR = { exists = var:bp_api_marked_only var:bp_api_np_max_builds ?= 0 } } }
+	text = { localization_key = BP_RF_READY trigger = { var:bp_rf_land_state ?= 1 } }
+	text = { localization_key = BP_RF_COMPARE trigger = { var:bp_rf_land_state ?= 2 } }
+	text = { localization_key = BP_RF_BUSY trigger = { var:bp_rf_land_state ?= 3 } }
+	text = { localization_key = BP_RF_FUNDS trigger = { var:bp_rf_land_state ?= 4 } }
+	text = { localization_key = BP_RF_CONFIRM trigger = { var:bp_rf_land_state ?= 6 } }
+	text = { localization_key = BP_RF_WAIT }
+}
+
+bp_rf_sea_words = {
+	type = country
+	text = { localization_key = BP_UI_STOPPED trigger = { NOT = { exists = var:bp_api_enabled } } }
+	text = { localization_key = BP_RF_NEEDS_SWITCHES trigger = { NOT = { bp_rf_sea_on = yes } } }
+	text = { localization_key = BP_RF_FUNDS trigger = { OR = { exists = var:bp_api_marked_only var:bp_api_np_max_builds ?= 0 } } }
+	text = { localization_key = BP_RF_READY trigger = { var:bp_rf_sea_state ?= 1 } }
+	text = { localization_key = BP_RF_COMPARE trigger = { var:bp_rf_sea_state ?= 2 } }
+	text = { localization_key = BP_RF_BUSY trigger = { var:bp_rf_sea_state ?= 3 } }
+	text = { localization_key = BP_RF_FUNDS trigger = { var:bp_rf_sea_state ?= 4 } }
+	text = { localization_key = BP_RF_FLEET trigger = { var:bp_rf_sea_state ?= 5 } }
+	text = { localization_key = BP_RF_CREW trigger = { var:bp_rf_sea_state ?= 7 } }
+	text = { localization_key = BP_RF_WAIT }
+}

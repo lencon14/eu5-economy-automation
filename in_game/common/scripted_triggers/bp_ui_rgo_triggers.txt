@@ -8,3 +8,20 @@ bp_ui_rgo_cls_boost = {
 		bp_re_type_written = yes
 	}
 }
+
+# Country. The page gear and the expansion badge use the same live decision.
+bp_ui_rgo_runs = {
+	exists = var:bp_api_enabled
+	OR = {
+		AND = {
+			bp_rgo_mod_enabled = yes
+			bp_builds_unmarked = yes
+			NOT = { is_system_automated = rgo }
+		}
+		AND = {
+			exists = var:bp_api_marked_only
+			exists = var:bp_ax_rgo_n
+			var:bp_ax_rgo_n > 0
+		}
+	}
+}

@@ -1,0 +1,128 @@
+﻿# Towns and cities (#390, docs/purpose-budgets-plan.md section 4): the numbers this MOD chose. Changed here and nowhere else.
+
+# Towns and cities save apart. The part of the urban share the towns get while both are short; one that is short alone gets all of it.
+bp_urb_town_part = { value = 0.75 }
+
+# What a town is worth against what the rural settlement loses (#394, docs/urban-plan.md "Third version"). All of it for a location, scope:bp_country.
+# The building levels a town has room for, of each kind of guild. Should the game not know its own value there (guild_max_level is never below 1), the same sum
+# by hand. The two levels more a mission gives rural settlements alone (building_caps.txt) go with the change.
+bp_urb_levels = {
+	value = guild_max_level
+	if = {
+		limit = { guild_max_level < 1 }
+		multiply = 0
+		add = { value = development multiply = 0.1 }
+		add = { value = population multiply = 0.05 }
+		add = 1
+		if = { limit = { market_access < 0.75 } multiply = { value = market_access add = 0.25 } }
+	}
+	else_if = {
+		limit = { location_rank = location_rank:rural_settlement has_variable = extra_levels_clothmaker_variable }
+		subtract = {
+			value = 2
+			if = { limit = { market_access < 0.75 } multiply = { value = market_access add = 0.25 } }
+		}
+	}
+	min = 1
+}
+# As far as its market is reached; one level is taken for 1 gold a month.
+bp_urb_worth = {
+	value = bp_urb_levels
+	multiply = market_access
+}
+# Below that a town has nothing to build.
+bp_urb_worth_least = { value = 1 }
+# The size of its R.G.O. before what the rank and the country make of it (the sum by hand where script reads nothing), and the size it may have in a town: the
+# larger one of a rural settlement is lost (bp_rank_rgo: the ranks' part, bp_ranks_read), and what the country has for one kind of place alone.
+bp_urb_rgo_base = {
+	value = modifier:local_max_rgo_size
+	if = {
+		limit = { modifier:local_max_rgo_size <= 0 }
+		multiply = 0
+		add = 2
+		add = { value = development multiply = 0.1 }
+		add = { value = population multiply = 0.025 }
+	}
+}
+bp_urb_town_cap = {
+	value = scope:bp_country.var:bp_rank_rgo
+	add = scope:bp_country.modifier:global_max_rgo_size_modifier_in_rural
+	subtract = scope:bp_country.modifier:global_max_rgo_size_modifier_in_non_rural
+	multiply = bp_urb_rgo_base
+	multiply = -1
+	add = max_rgo_workers
+	floor = yes
+	min = 0
+}
+# Of the people it may hold; from here on a place is near its limit (bp_urb_full).
+bp_urb_full_from = { value = 0.6 }
+# The market access below which a town goes behind the others that become cities.
+bp_urb_city_access = { value = 0.65 }
+# The looks at each place (bp_urban_look): the monthly stage takes so many, a larger country has them on the last days of the month before, so many a day.
+bp_urb_look_once = { value = 400 }
+# The 10th through the 27th give eighteen days. Even a world empire must finish before the next round starts.
+bp_urb_look_day = { value = num_locations divide = 18 ceiling = yes min = 650 }
+# Scope: the player country. The first of those days; the last is the 27th.
+bp_urb_look_from = {
+	value = num_locations
+	divide = bp_urb_look_day
+	ceiling = yes
+	multiply = -1
+	add = 28
+	min = 10
+}
+# Scope: the player country. The places with a reason for the window.
+bp_urb_told_n = {
+	value = 0
+	every_owned_location = { limit = { has_variable = bp_urb_rs } add = 1 }
+}
+
+# Scope: a place on the way to the monthly list (bp_urban_fit). Its order there: the goods of the market first (bp_urb_lv), then what bp_urban_value found (a city to come before a
+# megalopolis); what failed behind all of that, the longest ago first; last those their market cannot feed.
+bp_urb_order = {
+	value = var:bp_urb_lv
+	multiply = 1000
+	add = var:bp_urb_val
+	if = { limit = { bp_rank_to_town = no bp_rank_to_city = yes } add = 300 }
+	if = { limit = { has_variable = bp_urb_back } add = { value = bp_urb_since multiply = 1000 subtract = 160000 } }
+	if = { limit = { has_variable = bp_urb_hungry } subtract = 500000 }
+}
+# Scope: a location with bp_urb_back, scope:bp_country. Months since it was looked at and could not rise.
+bp_urb_since = {
+	value = scope:bp_country.var:bp_urb_looks
+	subtract = var:bp_urb_back
+	min = 0
+	max = 150
+}
+
+# Scope: the player country. Rank changes under way at a time: one, one more for every 100 locations, four at most.
+bp_urb_cap = {
+	value = num_locations
+	divide = 100
+	floor = yes
+	add = 1
+	max = 4
+}
+
+# Months without a rank change under way and without a place that could begin with goods, after which one in a market that has none begins.
+bp_urb_dry_months = { value = 12 }
+# Months in a row the window sees no rank change at a place whose start is noted: it was given up, and something else is built there.
+bp_urb_gone_months = { value = 6 }
+
+# Months a rank change has to stand still until it takes no room of the limit any more. More than a winter, in which works may rest.
+bp_urb_still_months = { value = 6 }
+# Scope: a location with a rank change under way. The months from which it does not either: twice the time of the rank (vanilla build_time 365, 730, 1825 days).
+bp_urb_work_most = {
+	value = 120
+	if = { limit = { location_rank = location_rank:town } subtract = 72 }
+	if = { limit = { location_rank = location_rank:rural_settlement } subtract = 96 }
+}
+
+# Months of saving within which the place the account is for takes no other building (bp_urb_next).
+bp_urb_save_months = { value = 12 }
+# Months a place may stay busy with other work while it is kept free for its turn; then it is passed over until it has a free month.
+bp_urb_wait_months = { value = 24 }
+# Months in which the refused places keep an account without a goal (bp_bs_urb_hold).
+bp_urb_rest_months = { value = 36 }
+# Months the food in store has to last after the change.
+bp_urb_food_months = { value = 24 }

@@ -33,24 +33,13 @@ bp_grow_location = {
 
 	effect = {
 		hidden_effect = {
-			# #105: the row's counts of this month and its step start empty when the place comes in (or goes).
-			scope:target = { if = { limit = { has_variable = bp_gl_n } remove_variable = bp_gl_n } if = { limit = { has_variable = bp_gl_paid } remove_variable = bp_gl_paid } if = { limit = { has_variable = bp_gl_why } remove_variable = bp_gl_why } }
 			scope:actor = {
 				if = {
-					limit = {
-						has_variable_list = bp_api_grow_locs
-						is_target_in_variable_list = { name = bp_api_grow_locs target = scope:target }
-					}
-					remove_list_variable = { name = bp_api_grow_locs target = scope:target }
+					limit = { has_variable_list = bp_api_grow_locs is_target_in_variable_list = { name = bp_api_grow_locs target = scope:target } }
+					bp_grow_locs_take = yes
 				}
-				else = {
-					add_to_variable_list = { name = bp_api_grow_locs target = scope:target }
-				}
-				set_variable = { name = bp_ui_grow_locs_n value = 0 }
-				if = {
-					limit = { has_variable_list = bp_api_grow_locs }
-					every_in_list = { variable = bp_api_grow_locs scope:actor = { change_variable = { name = bp_ui_grow_locs_n add = 1 } } }
-				}
+				else = { bp_grow_locs_put = yes }
+				bp_grow_locs_done = yes
 			}
 		}
 	}

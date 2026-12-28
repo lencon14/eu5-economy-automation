@@ -26,7 +26,7 @@ Les valeurs telles que l'entretien du commerce, l'inflation de frappe, les facte
 | Boucle | Fréquence | Ce qu'elle évalue | Condition clé |
 | --- | --- | --- | --- |
 | **Examen mensuel complet** | 1er de chaque mois | Toutes les étapes actives (techniques, bâtiments, O.C.R., contrôle, marchés, routes, améliorations, urbanisation, canaux/manufactures navales, bâtiments publics, douanes, ordres commerciaux, commerce des marchés, fermeture/subventions/destruction, finances, crédit, droits urbains, conseil, marine) | L'interrupteur principal `Construire et améliorer automatiquement` est **activé** |
-| **Évaluation des chantiers (supplémentaire)** | Quotidienne (`bp_api_cadence_mode = 1`, défaut) / À la fin des travaux (`2`) / Mensuelle (`0`) | Bâtiments rentables ordinaires uniquement (jamais les O.C.R. ni les projets à long terme) | **Jours 1 à 20 uniquement** ; `Trésorerie > seuil_à_garder + coût_typique` ET `reste_budget_mensuel ≥ coût_typique`. Effectif dès le mois suivant |
+| **Examen de construction (extra)** | Quotidien (`bp_api_cadence_mode = 1`, défaut) / Fin des travaux (`2`) / Mensuel seul (`0`) | Bâtiments rentables ordinaires seuls (jamais O.C.R. ni long terme) | **Jours 2–20 (après le 1er)** ; `trésorerie ≥ seuil + coût_typique` ET `budget_restant ≥ coût_typique`. Se déclenche aussi en cas d'annulation. Effet au mois suivant |
 | **Techniques de production** | Hebdomadaire (tous les 7 jours) + aussitôt à l'activation | Bâtiments possédés actifs, emplacement par emplacement | Fonctionne même avec une dette ou en guerre |
 | **Maintenance au début d'une guerre** | Immédiat (le jour où la guerre éclate / est rejointe) | La maintenance militaire passe à la part de **Guerre** configurée | Impôts, frappe et coût de la Cour restent mensuels |
 
@@ -45,6 +45,7 @@ Les valeurs telles que l'entretien du commerce, l'inflation de frappe, les facte
 | `Droits à l'exportation` | `Droits de douane` |
 | `Conseil` (`Travail du conseil` / `Sièges vacants à pourvoir`) | `Conseil` (et `Membres du conseil` tant que les sièges vacants sont pourvus) |
 | `Construction navale` (sous Présence maritime) | `Construction navale` |
+| `Amiraux` (Présence maritime) | `Remplacer les amiraux` et entraînement auto (toutes flottes) |
 
 ### Mode `Ce qui est construit = Marqués`
 
@@ -183,51 +184,51 @@ Rank = (Value / Price)
   - Partage le **même budget mensuel, la même main-d'œuvre et les mêmes plafonds** que les bâtiments. Le coût réel est estimé d'après les définitions actives (`GOODS_RGO_BASE_COST`, `GOODS_RGO_PRICE_SCALE`) avec marge de sécurité.
 - **Bâtiments améliorant les O.C.R.** (défaut OFF) : investissements dédiés (ex. scieries) évalués indépendamment de `Développement des O.C.R.` d'après la production réelle de l'O.C.R., l'effectif complet, la maintenance, l'offre et le retard de chantier.
 
-### Routes (défaut ON, max 1/mois)
+### Routes (défaut ON)
 
-Aucune route ne démarre tant qu'une route lancée par le mod est en construction.
+Trois modes (`bp_api_road_mode`) plus remplacement optionnel des anciennes routes (`bp_api_road_upgrade`, défaut ON) :
 
-- **Admissibilité** : `accès_au_marché < 75%`, profit propre des bâtiments `≥ 0,5`, et voisin terrestre (jamais par-dessus un détroit) à meilleur accès au marché.
-- **Coût de proximité d'une arête (`bp_road_edge_cost`)** :
-
-| Topographie de l'arête | Facteur de vitesse | Coût de proximité (`16 / vitesse`) |
-| --- | --- | --- |
-| Plaine (ou Plateau → Plateau) | `1,000` | `16,00` |
-| Plateau → hors Plateau | `0,875` | `≈ 18,29` |
-| Collines / Zones humides | `0,750` | `≈ 21,33` |
-| Montagnes | `0,500` | `32,00` |
-
-- **Gain et classement** : `gain = higher_proximity - edge_cost - lower_proximity` (doit être **`≥ 1`**). Classé par `gain × lower_tax_base / distance`.
-- **Amortissement et matériaux** : le coût attendu doit revenir dans `Investissements en Contrôle : amortissement (années)` (prolongation long terme incluse). Attend si le stock de bois, maçonnerie ou sable est vide (`bp_api_road_goods_months = 0`). Rétrograde le chemin de fer au type inférieur si l'acier manque ou est en pénurie.
-- **Financement** : payé par le compte Fondations dédié aux routes (si Fondations = `0`, exige `≥ 100 ducats` au-dessus du `seuil_à_garder`).
+- **Standard (`1`, défaut)** : une route à la fois ; pendant qu'une route du mod est en chantier, la suivante est choisie et épargnée.
+  - Conditions : `market_access < 75%`, profit propre `≥ 0.5`, voisin terrestre (hors détroit) avec meilleur accès au marché.
+  - Lit terrain, type de route et vitesses de propagation directement dans les règles actives (`bp_road_edge_cost`).
+  - Gain et classement : gain de proximité **`≥ 1`**, classé par `gain × lower_tax_base / distance`.
+  - Retour et matériaux : délai dans `Investissement dans le contrôle (ans)` (avec prolongation). Attend si bois/pierre/sable vides (`bp_api_road_goods_months = 0`). Sans acier, remplace le chemin de fer.
+  - Financement : compte **Routes** (si part = `0`, exige `≥ 100` ducats au-dessus du seuil).
+- **Meilleurs itinéraires (`2`)** : trace toutes les routes optimisant Proximité et Accès au marché, sans regarder la rentabilité.
+- **Maillage complet (`3`)** : d'abord Meilleurs itinéraires, puis chaque autre paire de lieux voisins, sans regarder la rentabilité.
+- **Limite mensuelle** (`bp_api_road_max`) : pour Meilleurs itinéraires et Maillage (défaut **`5`**, plage **`1–50`**).
 
 ### Améliorations (défaut ON, max 1/mois)
 
 Plus haut niveau d'abord ; **non évaluées au bénéfice**. Ne partent que si le prix tient au-dessus du `seuil_à_garder`, dans la part du budget de construction et dans le reste du budget du mois, sans pénurie des matériaux du type suivant. Les **Bâtiments défensifs** (Palissade → Château et au-delà) ne sont améliorés **que tant que `Préparation à la guerre` est activée**.
 
-### Urbanisation — Ville / Cité / Mégalopole (défaut ON, 1 à la fois)
+### Urbanisation — Ville / Cité / Mégalopole (défaut ON)
 
-| Étape | Seuil de population | Notes |
+Lance au plus **1 lieu / mois** ; plafond simultané **`1 + floor(lieux_possédés / 100)`** (max **`4`**, et **`1` par province**). Un chantier figé (**6 mois** sans progrès ou **2×** sa durée) ne compte plus. Le lieu suivant suspend les nouveaux bâtiments jusqu'à **`24 mois`**.
+
+| Étape | Population | Remarques |
 | --- | --- | --- |
-| Colonie rurale → **Ville** | **`10 000`** *(`5 000–50 000` ; exempté pour `Développer en premier`)* | Bloqué si **une** de vos villes a moins de `30 000` habitants, OU si les Villes+Cités de la province atteignent `ceil(province_locations / 5)` (doublé si moy. province `≥ 40k` ; `0` si moy. `< 10k`) |
-| Ville → **Cité** | **`30 000`** *(lu dynamiquement si un autre mod l'abaisse)* | — |
-| Cité → **Mégalopole** | **`400 000`** | Capitale agissant comme Cité au carrefour commercial uniquement |
+| Rural → **Ville** | **`5,000`** *(`5,000–50,000` ; `Développer en premier` exempté)* | Villes+Cités de la province `< ceil(lieux / 5)` (doublé si moy. `≥ 40k` ; `0` si `< 10k`) |
+| Ville → **Cité** | **`30,000`** *(dynamique si un mod l'abaisse)* | Classé par accès au marché (`< 65%` en dernier) |
+| Cité → **Mégalopole** | **`400,000`** | Capitale-Cité centre de marché uniquement ; attend si aucune Ville ne peut devenir Cité ou après **1 an** |
 
-- **Exclusions strictes** : or, argent, fer, bois, laine, épices, mercure ; montagnes ; contrôle sous le seuil (défaut `40%`) ; O.C.R. alimentaires au bord d'une rivière ; (sauf lieu prioritaire) colonies rurales avec un Bailli ou un bâtiment rentable réservé au rural. N'urbanise jamais si la nourriture du marché passerait en déficit.
-- **Seuil de trésorerie** (`free_treasury + urbanization_account`) :
+- **Classement des Villes** : niveaux de bâtiment disponibles (pop., dév., accès) moins ducats/mois perdus (`1` ducat = `1` niveau, poids O.C.R. `1`) + fleuve (`0.5`) + Port naturel (`1`) ; provinces en déficit alimentaire après. Défauts : `min_control = 0%`, `Proche de la capacité` (`≥ 60%`) = `Comme les autres`, `Garder les matières premières rares` = ON.
+- **Exclusions strictes** *(`Développer en premier` exempté)* : `or, argent, chevaux, fer` ; bailli ; `< 1` niveau libre ; perte nette ; matière première manquante (stock `< 12m`).
+- **Nourriture et matériaux** : moyenne **12 mois** positive et stock **`24 mois`**. Marchés ayant verre, pierre et bois d'abord (1 à la fois s'ils manquent).
+- **Comptes séparés Ville et Cité** (`trésorerie_libre + compte_correspondant`) :
 
-| Rang visé | Non payé depuis 10 ans | Payé dans les 10 dernières années |
+| Rang | Épargne du compte | Seuil total de trésorerie |
 | --- | --- | --- |
-| Ville | `max(1 200, 2 × dernier_coût)` | `1,5 × dernier_coût` |
-| Cité | `max(4 400, 2 × dernier_coût)` | `1,5 × dernier_coût` |
-| Mégalopole | `max(16 000, 2 × dernier_coût)` | `1,5 × dernier_coût` |
+| Ville | `max(700, 1.1 × last_cost)` *(moins si le jeu permet)* | `max(1,200, 1.1 × last_cost)` |
+| Cité | `max(2,500, 1.1 × last_cost)` | `max(4,400, 1.1 × last_cost)` |
+| Mégalopole | `max(8,800, 1.1 × last_cost)` | `max(16,000, 1.1 × last_cost)` |
 
 ### Canaux, manufactures navales et ponts (Canaux/Manuf. ON, Ponts OFF ; 1/mois)
 
 - **Canal à écluses** : Cité de `développement ≥ 20` au bord d'une rivière, d'un lac ou de la côte.
 - **Manufacture navale** : Ville côtière (classée selon distance à la capitale, accès au marché et qualité du port).
-- **Exigences** : `contrôle_local ≥ 30%` et prix `≤` part du budget de construction.
-- **Ponts** (défaut OFF) : construits dans les lieux au bord d'une rivière dotés d'une route lorsqu'ils sont activés.
+- **Ponts** (défaut OFF) : construits sur les rivières avec route si activés.
+- **Priorité et main-d'œuvre** : prioritaires si l'effectif prévu et les trajets raccourcis couvrent construction et entretien. Si le premier manque de bras, un autre projet doté passe avant.
 
 ### Comptes des bâtiments publics et bâtiments publics manuels
 
@@ -244,7 +245,7 @@ Formules exactes de score par lieu (`bp_np_stage_order`) :
 - Les constructions financées par ces comptes ne comptent **pas** dans `Bâtiments publics : Par mois` (défaut `1`, plage `0–10`) et continuent même à `Par mois = 0`.
 - Mettre un type sur `Exclu` bloque à la fois les constructions manuelles et celles des comptes.
 - **Monastères** (orthodoxes / monophysites) : payés en Influence religieuse en conservant `≥ keep_influence`, 1 à la fois, comptés dans `Par mois`.
-
+- **Construire pour les effectifs** (`bp_rf_army`, défaut OFF) : le mode auto utilise l'assiette fiscale et le coût estimé même avec `0` soldat régulier. **Facteur d'investissement** (`bp_rf_factor`, `0–3×`, défaut `1×` ; `0×` = armée actuelle). Un **effectif cible** (`bp_rf_target`, `0–5,000,000`) remplace la référence auto. Envisagé après **2 mois** de pénurie ; le recrutement reste manuel.
 ---
 
 ## 5. Trésorerie, budget mensuel, comptes par objet, dette et guerre {#finances}
@@ -271,14 +272,19 @@ Le reliquat non dépensé est reporté au mois suivant, jusqu'à **1 coût typiq
 
 ### Comptes par objet
 
-| Compte | Part par défaut | Plafond cible | Condition de pause |
-| --- | --- | --- | --- |
-| **Fondations** (Routes, Marchés, Urbanisation, Contrôle) | `20%` (`0–50%`) | `1,05 ×` prochaine cible | Divisé par 2 si excédent `< 5%` du revenu ; `0` (gelé) en déficit, banqueroute, dette lourde ou guerre sous la réserve |
-| **Éducation / Alimentation / Santé / Foi** | `5%` chacun (`0–30%`) | `1,05 ×` prochaine cible | Réduit si serré ; `0` en crise |
-| **Cour** *(uniquement avec Automatisation de la cour)* | `15%` (`0–30%`) | `1,05 × cau_api_court_want + 1` | N'épargne que tant que ce mod demande des fonds |
+Chaque poste épargne dans son compte indépendant sans transfert croisé. Les parts inutilisées restent au budget ordinaire. Les fonds reviennent au budget normal à l'arrêt ou après **`24 mois`** sans cible. L'épargne se met en pause en déficit, baisse continue, faillite, forte dette ou guerre sous le seuil (divisée par 2 si excédent `< 5%`).
 
-- **Plafond cumulé (`bp_api_frame_cap`)** : défaut **`60%`** (plage `30–90%`). Si les parts actives dépassent ce plafond, chaque compte est réduit proportionnellement de `cap / sum`.
-- **Priorité d'allocation des Fondations** : les comptes dont la cible est atteignable sous **12 mois** passent d'abord (cible la plus proche en premier, écart réduit de **15% par mois d'attente**), puis ceux sous **36 mois**. Le reste retourne aux bâtiments rentables ordinaires.
+| Compte | Croissance / Équilibré / Prudent (`0–50%`) | Plafond | Notes |
+| --- | --- | --- | --- |
+| **Routes** | `6%` / `5%` / `3%` | `1.05 ×` route suivante | Compte indépendant |
+| **Marchés** | `10%` / `7%` / `5%` | `1.05 ×` marché suivant | Nouveaux marchés & Déplacement |
+| **Urbanisation** | `10%` / `7%` / `5%` | `1.05 ×` étape suivante | Partagé **`3 : 1`** (Ville : Cité) |
+| **Contrôle** | `4%` / `3%` / `2%` | `1.05 ×` bailli suivant | Compte indépendant |
+| **Éducation / Nourriture / Santé / Foi** | `5%` chacun (`0–30%` ; Éduc. Équil. `10%`) | `1.05 ×` cible suivante | Réduit si serré ; `0` en crise |
+| **Cour** *(avec Court Automation)* | `15%` (`0–30%`) | `1.05 × cau_api_court_want + 1` | Épargne tant que le mod demande |
+
+- **Plafond combiné (`bp_api_frame_cap`)** : défaut **`60%`** (`30–90%`). Seuls les comptes actifs ce mois-ci comptent ; au-dessus, tous réduisent par `cap / sum`.
+- **Sans coupure temporelle** : chaque compte épargne jusqu'à sa cible `1.05×`.
 
 ### Prolongation long terme
 
@@ -324,7 +330,7 @@ Fixe le droit d'exportation de chaque bien à `0` ou au plafond douanier du pays
 | But du droit | Plafond appliqué quand | Réglage par défaut |
 | --- | --- | --- |
 | `Construction` | Pénurie sur un marché possédé, OU utilisé en construction avec stock `< 3` mois de demande | Matériaux de construction |
-| `Éviter les pénuries` | Pénurie sur un marché possédé | Nourriture |
+| `Revenus douaniers` | Demande d'exportation ≥ `1` sur au moins un marché propre | Tous les autres biens |
 | `Revenus douaniers` | Exporté depuis un marché possédé | Tous les autres biens |
 | `Exclu` | Jamais modifié par le mod | Sélection manuelle |
 
@@ -332,7 +338,7 @@ Fixe le droit d'exportation de chaque bien à `0` ou au plafond douanier du pays
 
 - **Ordres d'importation** : matériau de construction insuffisant hors importations et stock `< 1` mois de demande. Max **2 nouveaux ordres/passe**. Capacité ajustée de **±1/mois**. Annulé après **2 passes consécutives** sans pénurie ou sans échange (**repos 180 jours** après annulation faute d'échange).
 - **Pré-commande anticipée** (ON par défaut) : les chantiers lancés marquent leurs matériaux pendant **60 jours** ; traités en pénurie si `stock < max(5, 3 × demande)` et `offre_locale < 1,1 × demande + 1`.
-- **Profit minimum par défaut** : `bp_defines.txt` fixe à **`0`** le bénéfice minimum par défaut des nouveaux ordres commerciaux (jeu : `0,25`), quel que soit l'interrupteur.
+- **Profit min. par défaut** : avec ce mod seul, `bp_defines.txt` fixe **`0`** (vanille `0.25`) pour les nouveaux ordres ; un autre mod peut changer cette valeur.
 - **Ordres d'exportation** (défaut OFF) : excédent `> max(1, 0,1 × demande)`, stock `≥ 3` mois, capacité marchande libre `≥ 1`, max **2/mois**. Plancher de bénéfice `0,25` (2 échecs consécutifs → baisse de `1` ou annulation + **repos 180 jours**). Seuil nourriture : stock `≥ 50%` et solde positif/nul (annule `< 25%`). Seuil guerre (biens militaires) : stock `≥ 6` mois.
 
 ### Commerce des marchés (ON, mensuel)
@@ -389,7 +395,7 @@ Les deux utilisent un sélecteur à 3 positions : `Désactivé` / `Voir les cons
 | **Nouveau marché** | Dessert les zones avec `accès_au_marché < 50%`. Évalue jusqu'à **8 sites** (Ville/Cité ou `AM < 25%`, sans traité d'Attractivité commerciale). Gagne **`≥ 6` lieux** et dépasse l'erreur d'estimation | Est. `(250 + 5 × revenu_mensuel) × (1 + inflation) × max(0.10, AM)`. En épargne : amort. sous **`0,5 × amort_contrôle_ans`** (ou délai entier si l'or est déjà disponible) | Max **1/an**. Repos **5 ans** par site (levé si AM passe de `≥25%` à `<25%`). Bloqué si rébellion `> 50%` et `≥ 10%` pop., ou front |
 | **Déplacement de marché** | Examine vos marchés 1 par 1 (2–4 mois chacun). Déplace le centre vers la meilleure Ville/Cité possédée maximisant assiette × contrôle × AM en laissant **`≥ 6` lieux** | `800 × (1 + inflation)` épargné sur le compte Marchés (`2×` coût au-dessus de la réserve si Fondations = `0`). Doit amortir le prix + bâtiments perdus sous `amort_contrôle_ans` | Le marché de la capitale n'est **jamais** déplacé. Verrou **5 ans** après création/déplacement. Repos global **1 an** entre deux |
 
-Si les deux sont sur `Automatique`, le prochain nouveau marché épargne d'abord **uniquement s'il est atteignable sous 36 mois** (`bp_bs_far_reach`) ; sinon le déplacement avance.
+Si les deux sont sur `Automatique`, celui qui rapporte le plus par coût épargne en premier (sans limite de 36 mois), y compris pendant le délai d'un an. En épargnant pour un nouveau marché, le mod continue d'évaluer les autres zones. Un déplacement couvrant la zone passe avant.
 
 ### À développer en premier et Lieux à développer
 
@@ -397,9 +403,9 @@ Si les deux sont sur `Automatique`, le prochain nouveau marché épargne d'abord
 - Un lieu rural **À développer en premier** ne construit rien d'autre avant de devenir Ville (sauf mode `Marqués` ou dette).
 - Suspendu (marques conservées) lorsqu'une rébellion passée **`50%` de progression** regroupe **`≥ 10%`** de la population locale.
 
-### Droits urbains (ON ; Droits de marché OFF)
+### Droits urbains (6 groupes indépendants)
 
-Octroie des droits industriels jusqu'à **1/an** selon l'Influence politique (`≥ 95`), les droits existants, les emplacements, les lois et la réserve de la capitale. Ne révoque jamais un droit existant. Inclut des conseils en lecture seule sur les 6 catégories (industrie, marché, O.C.R., nourriture, éducation, port).
+**Industrie**, **Marchés**, **O.C.R.**, **Nourriture** et **Éducation** proposent `Automatique` / `Voir les conseils` / `Désactivé` ; **Ports** propose `Voir les conseils` / `Désactivé`. Seule **Industrie** démarre sur `Automatique`. Les octrois auto respectent Influence politique (`≥ 95`), lois, emplacements et réserve capitale, sans jamais révoquer, dans une limite annuelle commune **`1–4`** (défaut **`1`**). Les octrois manuels ne consomment pas ce quota.
 
 ---
 
@@ -407,9 +413,11 @@ Octroie des droits industriels jusqu'à **1/an** selon l'Influence politique (`�
 
 <FlowChartOps kind="cabinet" />
 
-### Conseil *(désactivé par défaut, jusqu'à 20 sur 81 actions)*
+### Conseil *(défaut OFF, jusqu'à 20 de 81 actions, max. 12 sièges délégués)*
 
-Ordre recommandé par défaut de 17 actions (`bp_cab_s1`–`bp_cab_s17`, les pays nomades omettent l'action 67) :
+Seuls les **12 premiers sièges** peuvent être délégués (13e+ restent manuels).
+
+Ordre recommandé de 17 actions (`bp_cab_s1`–`bp_cab_s17`, nomades sans l'action 67) :
 
 | # | Action | Début | Fin | Urgent | Sièges par défaut |
 | --- | --- | --- | --- | --- | --- |
@@ -437,15 +445,19 @@ Ordre recommandé par défaut de 17 actions (`bp_cab_s1`–`bp_cab_s17`, les pay
 - **Encourager la Migration (`by_32`)** : par défaut attire vers la Ville la plus proche de `30 000` habitants (repos 5 ans si bloquée ou inéligible) ; mode optionnel vers la plus grande place libre.
 - **Sièges vacants à pourvoir (ON)** : choisit le meilleur personnage selon l'aptitude utile + efficacité du conseil + traits. Engage un courtisan dès `PI ≥ 30` (max 1/mois). Option **Privilégier les personnages de la Couronne** (OFF).
 
-### Présence maritime *(désactivée par défaut, flottes confiées seulement)*
+### Présence maritime *(défaut OFF, flottes confiées seules)*
 
 <FlowChartOps kind="navy" />
 
-- **Cible** : `90` de présence sur un horizon de **60 mois** ; priorise les provinces maritimes par gain fiscal de contrôle → commerce des propres marchés → commerce étranger (si activé).
-- **Mers rudes** : ignore les mers où l'usure dépasse la réparation portuaire sauf si marquées **Priorité** (`Zones calmes` tient les secteurs calmes).
-- **Division des navires endommagés** : détache les navires dans une flotte séparée si un navire est **`< 50%`** d'état OU si la moyenne est **`< 90%`** (`0%` désactive la division). Pour les mers rudes, la flotte réparée repart **mi-mois** pour arriver le 1er.
-- **Amiraux** : Diplomatie en principal + traits de vitesse, maintenance et réparation en mer. Dirigeant et héritier **exclus** par défaut (`Autoriser` / `Privilégier` en option). Remplacement annuel optionnel dès un écart `≥` seuil (suggéré `20`, plage `10–50`).
-- **Construction navale et plafonds** : poids par défaut **`Vaisseau léger 100 / Galère 0 / Vaisseau lourd 0`** (secours galères optionnel ; jamais de transports). Max **`50%`** du renouvellement mensuel de marins pour les flottes confiées, **`50%`** de réserve de marins après construction/amélioration, **`100%`** de maintenance navale minimale en patrouille de paix. Patrouilles, commandes, améliorations et amiraux s'arrêtent en guerre ou avec `Préparation à la guerre`.
+- **Mode de patrouille** : **Patrouilles navales** (défaut) envoie vos flottes confiées en mer. **Présence directe** (`bp_nv_direct`) les laisse dans vos ports — chaque mois, les navires réparés ajoutent de la présence sans déplacement ni division.
+- **Mers à patrouiller** : **Seulement les mers rentables** (défaut) pèse gain contre coût. **Toutes les mers accessibles** (`bp_nv_all_seas`) porte toute mer non exclue jusqu'à la cible (seuil de départ ~`90` en patrouille navale ; cible choisie en présence directe).
+- **Objectif** : `90` sur **60 mois**.
+- **Mers agitées** : évitées sauf `Priorité` (`Zones calmes seules`).
+- **Scission d'avaries (Patrouilles navales)** : sépare si un navire `< 50%` OU moyenne `< 90%` (`0%` désactive). Départ mi-mois pour les mers agitées.
+- **Panneaux automatiques** : Patrouilles navales et Construction navale ouvrent brièvement Objectifs ou recrutement. Les visites périodiques attendent en pause (Mensuel / Annuel / Désactivé) ; après un réglage, elles peuvent démarrer même en pause une fois les panneaux fermés. Ouvrir le recrutement manuellement suspend les commandes jusqu'au prochain réglage auto.
+- **Amiraux** : Diplomatie puis vitesse, coût et réparation. Souverain et héritier exclus par défaut. Remplacement annuel optionnel (conseillé `20`, `10–50`). Suspend **Remplacer les amiraux** et l'entraînement auto du jeu (rétablis à l'arrêt).
+- **Améliorations et ports** : `Améliorations` (OFF) en paix, un navire à la fois. **`Priorité aux ports et marins`** (OFF) lance au plus 1 port/mois ; **`Navires à prévoir`** (`bp_rf_sea_share`, défaut `100%` ; `0%` = prochain navire seul).
+- **Construction navale et plafonds** : poids **`Léger 100 / Galère 0 / Lourd 0`** (galère optionnelle ; jamais de transports). Limites de **`50%`** de renouvellement mensuel, **`50%`** réserve de marins et **`100%`** entretien naval minimal. Guerre ou `Préparation à la guerre` suspendent tout.
 
 ---
 
@@ -455,39 +467,38 @@ Extrait directement du code actif du MOD.
 
 | Paramètre | Valeur | Source |
 | --- | --- | --- |
-| `bp_urb_w_ma` — Accès au marché | **`3`** | `bp_cycle_effects.txt:530` |
-| `bp_urb_w_prox` — Proximité | **`2`** | `bp_cycle_effects.txt:531` |
-| `bp_urb_w_river` — Urbanisation (fleuve) | **`1`** | `bp_cycle_effects.txt:532` |
-| `bp_urb_w_harbor` — Urbanisation (port) | **`2`** | `bp_cycle_effects.txt:533` |
-| `bp_urb_w_flat` — Urbanisation (plaine / terrain) | **`0.5`** | `bp_cycle_effects.txt:534` |
-| `bp_urb_w_rgo` — O.C.R. | **`1`** | `bp_cycle_effects.txt:535` |
-| `bp_urb_w_city` — Urbanisation (Ville → Cité) | **`2`** | `bp_cycle_effects.txt:536` |
-| `bp_urb_w_prov_food` — Urbanisation (nourriture de province) | **`1.5`** | `bp_cycle_effects.txt:537` |
-| `bp_urb_min_control` — Contrôle (min) | **`40%`** | `bp_cycle_effects.txt:538` |
-| `bp_urb_min_score` — Urbanisation (score min) | **`2`** | `bp_cycle_effects.txt:539` |
-| `road_cost_flat` — Proximité (route plane) | **`16.0`** | `bp_cycle_effects.txt:516` |
-| `road_cost_plateau` — Proximité (route plateau) | **`18.3`** | `bp_cycle_effects.txt:516` |
-| `road_cost_hills` — Proximité (collines / marais) | **`21.3`** | `bp_cycle_effects.txt:516` |
-| `road_cost_mountains` — Proximité (montagnes) | **`32.0`** | `bp_cycle_effects.txt:516` |
-| `bp_road_access_max` — Accès au marché (max route) | **`75%`** | `bp_cycle_effects.txt:509` |
-| `bp_road_gain_min` — Proximité (gain min route) | **`1`** | `bp_cycle_effects.txt:517` |
-| `bp_road_budget_min` — Trésorerie (min route sans compte) | **`100`** | `bp_cycle_effects.txt:520` |
+| `bp_api_version` — API | **`6`** | `bp_api_values.txt:4` |
+| `bp_api_road_share` — Urbanisation | **`6%`** | `bp_share_effects.txt:17` |
+| `bp_api_market_share` — Marché | **`10%`** | `bp_share_effects.txt:17` |
+| `bp_api_urban_share` — Urbanisation | **`10%`** | `bp_share_effects.txt:17` |
+| `bp_api_control_share` — Contrôle | **`4%`** | `bp_share_effects.txt:17` |
+| `bp_urb_min_pop` — Urbanisation (min) | **`5`** | `bp_cycle_effects.txt:540` |
+| `bp_urb_w_river` — Urbanisation (fleuve) | **`0.5`** | `bp_cycle_effects.txt:543` |
+| `bp_urb_w_harbor` — Urbanisation (port) | **`1`** | `bp_cycle_effects.txt:544` |
+| `bp_urb_w_rgo` — O.C.R. | **`1`** | `bp_cycle_effects.txt:542` |
+| `bp_urb_min_control` — Contrôle (min) | **`0%`** | `bp_cycle_effects.txt:541` |
+| `bp_urb_town_part` — Urbanisation (Ville → Cité) | **`75%`** | `bp_urban_values.txt:4` |
+| `bp_urb_city_access` — Accès au marché | **`65%`** | `bp_urban_values.txt:60` |
+| `bp_urb_rest_months` — Urbanisation | **`36`** | `bp_urban_values.txt:126` |
+| `bp_api_road_max` — Proximité (max route) | **`5`** | `bp_cycle_effects.txt:574` |
+| `bp_road_access_max` — Accès au marché (max route) | **`75%`** | `bp_cycle_effects.txt:526` |
+| `bp_road_gain_min` — Proximité (gain min route) | **`1`** | `bp_cycle_effects.txt:534` |
+| `bp_road_budget_min` — Trésorerie (min route sans compte) | **`100`** | `bp_cycle_effects.txt:537` |
 | `div_scale_coeff` — Bâtiments (coeff. saturation) | **`0.02`** | `bp_diversity_effects.txt:82` |
 | `div_scale_min` — Bâtiments (échelle min saturation) | **`3`** | `bp_diversity_effects.txt:83` |
 | `div_factor_min` — Bâtiments (plancher saturation) | **`0.4`** | `bp_diversity_effects.txt:101` |
 | `ctl_prox_coeff` — Contrôle / Proximité | **`0.0075`** | `bp_control_values.txt:14` |
-| `bp_bs_margin` — Trésorerie (marge cible compte) | **`5%`** | `bp_cycle_effects.txt:341` |
-| `bp_bs_bank_months` — Trésorerie (horizon prioritaire, mois) | **`12`** | `bp_cycle_effects.txt:304` |
-| `bp_bs_far_months` — Trésorerie (horizon lointain, mois) | **`36`** | `bp_cycle_effects.txt:338` |
-| `bp_phase_thin` — Trésorerie (excédent faible) | **`5%`** | `bp_cycle_effects.txt:368` |
-| `bp_phase_long_startup` — Trésorerie (facteur compte faible) | **`50%`** | `bp_cycle_effects.txt:371` |
-| `bp_fn_reads` — Bâtiments (lectures non enreg./mois) | **`24`** | `bp_cycle_effects.txt:499` |
-| `bp_fn_work` — Bâtiments (paires non enreg./mois) | **`600`** | `bp_cycle_effects.txt:500` |
-| `bp_fn_max` — Bâtiments (départs non enreg./mois) | **`1`** | `bp_cycle_effects.txt:501` |
-| `bp_fn_every` — Bâtiments (cadence non enreg., mois) | **`6`** | `bp_cycle_effects.txt:502` |
+| `bp_bs_margin` — Trésorerie (marge cible compte) | **`5%`** | `bp_cycle_effects.txt:356` |
+| `bp_bs_far_months` — Trésorerie (horizon lointain, mois) | **`36`** | `bp_cycle_effects.txt:353` |
+| `bp_phase_thin` — Trésorerie (excédent faible) | **`5%`** | `bp_cycle_effects.txt:385` |
+| `bp_phase_long_startup` — Trésorerie (facteur compte faible) | **`50%`** | `bp_cycle_effects.txt:388` |
+| `bp_fn_reads` — Bâtiments (lectures non enreg./mois) | **`24`** | `bp_cycle_effects.txt:516` |
+| `bp_fn_work` — Bâtiments (paires non enreg./mois) | **`600`** | `bp_cycle_effects.txt:517` |
+| `bp_fn_max` — Bâtiments (départs non enreg./mois) | **`1`** | `bp_cycle_effects.txt:518` |
+| `bp_fn_every` — Bâtiments (cadence non enreg., mois) | **`6`** | `bp_cycle_effects.txt:519` |
 | `order_min_profit` — Commerce (profit min ordre) | **`0`** | `bp_defines.txt:8` |
-| `bp_api_order_xfloor` — Commerce (plancher profit export) | **`0.25`** | `bp_cycle_effects.txt:330` |
-| `bp_api_order_xfood` — Commerce (stock export nourriture) | **`50%`** | `bp_cycle_effects.txt:332` |
-| `bp_api_order_xwar` — Commerce (stock export guerre, mois) | **`6`** | `bp_cycle_effects.txt:333` |
-| `bp_pm_short_min` — Technique de production (pénurie min) | **`5%`** | `bp_cycle_effects.txt:84` |
-| `bp_api_stock_months` — Marché (stock exempté, mois) | **`12`** | `bp_cycle_effects.txt:76` |
+| `bp_api_order_xfloor` — Commerce (plancher profit export) | **`0.25`** | `bp_cycle_effects.txt:345` |
+| `bp_api_order_xfood` — Commerce (stock export nourriture) | **`50%`** | `bp_cycle_effects.txt:347` |
+| `bp_api_order_xwar` — Commerce (stock export guerre, mois) | **`6`** | `bp_cycle_effects.txt:348` |
+| `bp_pm_short_min` — Technique de production (pénurie min) | **`5%`** | `bp_cycle_effects.txt:83` |
+| `bp_api_stock_months` — Marché (stock exempté, mois) | **`12`** | `bp_cycle_effects.txt:75` |

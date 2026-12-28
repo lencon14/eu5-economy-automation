@@ -8,12 +8,16 @@ bp_ui_window_request = {
 	is_shown = { exists = var:bp_ui_window_request }
 	effect = {
 		if = { limit = { exists = var:bp_ui_window_request } remove_variable = bp_ui_window_request }
-		clear_variable_list = bp_ui_pub_types
-		every_in_list = {
-			variable = bp_ui_types
-			limit = { bp_role_no_goods = { C = root } }
-			save_scope_as = bp_ui_pub_t
-			root = { add_to_variable_list = { name = bp_ui_pub_types target = scope:bp_ui_pub_t } }
+		bp_ui_classify_types = yes
+	}
+}
+bp_ui_refresh_types = {
+	is_shown = { exists = var:bp_ui_types_dirty }
+	effect = {
+		if = {
+			limit = { exists = var:bp_ui_types_dirty }
+			bp_ui_collect_types = yes
+			bp_ui_classify_types = yes
 		}
 	}
 }
@@ -38,7 +42,7 @@ bp_ui_st_new_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_new
 bp_ui_st_first_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_first_enabled } }
 bp_ui_st_upgrade_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_upgrade_enabled } }
 bp_ui_st_control_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_control_enabled } }
-bp_ui_st_infra_mod = { is_shown = { bp_ui_builds_all = yes exists = var:bp_api_infra_enabled } }
+bp_ui_st_infra_mod = { is_shown = { bp_ui_builds_all = yes OR = { exists = var:bp_api_infra_enabled var:bp_api_focus ?= { owner ?= root } } } }
 bp_ui_st_special_mod = {
 	is_shown = {
 		bp_ui_builds_all = yes
@@ -55,7 +59,11 @@ bp_ui_st_public_mod = {
 			AND = {
 				exists = var:bp_api_np_max_builds
 				var:bp_api_np_max_builds > 0
-				has_variable_list = bp_api_np_allowed
+				OR = {
+					has_variable_list = bp_api_np_allowed
+					bp_rf_land_on = yes
+					AND = { exists = var:bp_api_navy_enabled exists = var:bp_nv_improve_ports }
+				}
 			}
 			bp_ui_account_share = yes
 		}
@@ -89,11 +97,14 @@ bp_ui_st_ds_game = { is_shown = { is_system_automated = buildings is_system_auto
 
 # The gears on the page tabs: the MOD does something of that page.
 bp_ui_pg_buildings = { is_shown = { exists = var:bp_api_enabled } }
-bp_ui_pg_rgo = { is_shown = { exists = var:bp_api_enabled OR = { bp_rgo_mod_enabled = yes exists = var:bp_api_rgo_enhance } } }
+bp_ui_pg_rgo = { is_shown = { OR = { bp_ui_rgo_runs = yes AND = { bp_ui_builds_all = yes exists = var:bp_api_rgo_enhance } } } }
 bp_ui_pg_urban = {
 	is_shown = {
 		exists = var:bp_api_enabled
-		OR = { exists = var:bp_api_urban_enabled exists = var:bp_api_road_enabled exists = var:bp_api_tr_enabled }
+		OR = {
+			bp_tr_any_auto = yes
+			AND = { bp_builds_unmarked = yes OR = { exists = var:bp_api_urban_enabled exists = var:bp_api_road_enabled bp_focus_can_rise = yes } }
+		}
 	}
 }
 bp_ui_pg_balance = {
@@ -106,8 +117,8 @@ bp_ui_pg_trade = {
 	is_shown = {
 		exists = var:bp_api_enabled
 		OR = {
-			bp_market_new_auto = yes
-			bp_market_move_auto = yes
+			bp_market_new_makes = yes
+			bp_market_move_makes = yes
 			exists = var:bp_api_trade_enabled
 			exists = var:bp_api_order_enabled
 			exists = var:bp_api_tariff_enabled

@@ -4,7 +4,7 @@
     "sidebar_ref_group": "Teknik Referans",
     "page_ref_conditions": "Kesin Koşullar ve Formüller",
     "page_ref_troubleshooting": "Tanılama ve Sorun Giderme",
-    "page_ref_api": "Uyumluluk ve API (v5)",
+    "page_ref_api": "Uyumluluk ve API (v6)",
     "lang_strip_label": "Diller (A–Z)",
     "zoom_hint": "Büyütmek için tıklayın",
     "zoom_close": "Kapat",
@@ -13,7 +13,7 @@
     "showcase_heading": "Ayarlar Penceresi Gezgini",
     "showcase_subtitle": "Oyun içi arayüzü incelemek için herhangi bir sekmeye tıklayın — tam ekran büyütmek için görsele tıklayın.",
     "navy_warn_title": "Panel Otomasyonu Uyarısı",
-    "navy_warn_body": "Devriye oluşturma ve gemi inşası, oyunun Amaçlar veya asker alımı panellerini birkaç saniyeliğine açıp kapatır. Bu durum oyununuzu bölüyorsa devriyeleri ve gemi inşasını **KAPALI** bırakın.",
+    "navy_warn_body": "Filo devriyesi ve gemi inşası Askerî Hedefler veya alım penceresini kısaca açıp kapatır. Doğrudan katkı Hedefler'i açmaz. Rahatsız ediyorsa **KAPALI** bırakın.",
     "ref_box_title": "Teknik Referans",
     "ref_box_prefix": "Kesin koşullar, formüller, eşikler ve uç durumlar:",
     "ref_links": {
@@ -28,53 +28,146 @@
   },
   "glance": {
     "getting_started": [
-      { "cls": "is-cadence", "text": "Europa Universalis V 1.4" },
-      { "cls": "is-on", "text": "Başka mod gerekmez" },
-      { "cls": "is-on", "text": "Devam eden oyuna eklenebilir" },
-      { "cls": "is-off", "text": "Yalnızca tek oyunculu" }
+      {
+        "cls": "is-cadence",
+        "text": "Europa Universalis V 1.4"
+      },
+      {
+        "cls": "is-on",
+        "text": "Başka mod gerekmez"
+      },
+      {
+        "cls": "is-on",
+        "text": "Devam eden oyuna eklenebilir"
+      },
+      {
+        "cls": "is-off",
+        "text": "Yalnızca tek oyunculu"
+      }
     ],
     "overview_pm": [
-      { "cls": "is-on", "text": "Üretim yöntemleri: AÇIK" },
-      { "cls": "is-cadence", "text": "Haftalık yöntem kontrolü" },
-      { "cls": "is-cadence", "text": "Günlük inceleme (1–20. günler)" },
-      { "cls": "is-cadence", "text": "Aylık tam inceleme" }
+      {
+        "cls": "is-on",
+        "text": "Üretim yöntemleri: AÇIK"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Haftalık yöntem kontrolü"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Günlük inceleme (1–20. günler)"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Aylık tam inceleme"
+      }
     ],
     "construction": [
-      { "cls": "is-on", "text": "Genişletme ve Yeni: AÇIK" },
-      { "cls": "is-on", "text": "K.T.O.: AÇIK" },
-      { "cls": "is-off", "text": "K.T.O. Güçlendirme: KAPALI" },
-      { "cls": "is-off", "text": "Köprüler: KAPALI" },
-      { "cls": "is-cadence", "text": "Ayda en fazla 50 başlangıç" }
+      {
+        "cls": "is-on",
+        "text": "Genişletme ve Yeni: AÇIK"
+      },
+      {
+        "cls": "is-on",
+        "text": "K.T.O.: AÇIK"
+      },
+      {
+        "cls": "is-off",
+        "text": "K.T.O. Güçlendirme: KAPALI"
+      },
+      {
+        "cls": "is-off",
+        "text": "Köprüler: KAPALI"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Ayda en fazla 50 başlangıç"
+      }
     ],
     "territory": [
-      { "cls": "is-on", "text": "Mübaşirler: AÇIK" },
-      { "cls": "is-manual", "text": "Valiler: Yalnızca elle" },
-      { "cls": "is-off", "text": "Pazarlar: KAPALI" },
-      { "cls": "is-on", "text": "Kent Hakları: AÇIK" },
-      { "cls": "is-off", "text": "Pazar hakları: KAPALI" }
+      {
+        "cls": "is-on",
+        "text": "Mübaşirler: AÇIK"
+      },
+      {
+        "cls": "is-manual",
+        "text": "Valiler: Yalnızca elle"
+      },
+      {
+        "cls": "is-off",
+        "text": "Pazarlar: KAPALI"
+      },
+      {
+        "cls": "is-on",
+        "text": "Kent Hakları: AÇIK"
+      },
+      {
+        "cls": "is-off",
+        "text": "Kent hakları: 6 grup (Sanayi AÇIK)"
+      }
     ],
     "economy_trade": [
-      { "cls": "is-on", "text": "Ticaret ve Gümrük: AÇIK" },
-      { "cls": "is-on", "text": "Kapatma / Ödenek: AÇIK" },
-      { "cls": "is-on", "text": "Bakiye ve Kredi: AÇIK" },
-      { "cls": "is-cadence", "text": "Temel %20 + Kamu 4×%5" },
-      { "cls": "is-cadence", "text": "Anında savaş bakımı" }
+      {
+        "cls": "is-on",
+        "text": "Ticaret ve Gümrük: AÇIK"
+      },
+      {
+        "cls": "is-on",
+        "text": "Kapatma / Ödenek: AÇIK"
+      },
+      {
+        "cls": "is-on",
+        "text": "Bakiye ve Kredi: AÇIK"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "4 Amaç %30 + Kamu 4×%5"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Anında savaş bakımı"
+      }
     ],
     "cabinet": [
-      { "cls": "is-off", "text": "Varsayılan olarak KAPALI" },
-      { "cls": "is-cadence", "text": "81 eylemden en çok 20" },
-      { "cls": "is-cadence", "text": "Aylık inceleme" },
-      { "cls": "is-manual", "text": "Koltuk başına devir" }
+      {
+        "cls": "is-off",
+        "text": "Varsayılan olarak KAPALI"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "81 eylemden en çok 20"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Aylık inceleme"
+      },
+      {
+        "cls": "is-manual",
+        "text": "Koltuk başına devir"
+      }
     ],
     "navy": [
-      { "cls": "is-off", "text": "Varsayılan olarak KAPALI" },
-      { "cls": "is-manual", "text": "Yalnızca devredilen filolar" },
-      { "cls": "is-cadence", "text": "Aylık planlama" },
-      { "cls": "is-off", "text": "Devriye ve Gemi İnşası: KAPALI" }
+      {
+        "cls": "is-off",
+        "text": "Varsayılan olarak KAPALI"
+      },
+      {
+        "cls": "is-manual",
+        "text": "Yalnızca devredilen filolar"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Aylık planlama"
+      },
+      {
+        "cls": "is-off",
+        "text": "Filo devriyesi / Doğrudan katkı"
+      }
     ]
   },
   "templates": {
-    "title": "Bütçe Şablonu Karşılaştırması (9 Değer)",
+    "title": "Bütçe Şablonu Karşılaştırması (12 Değer)",
     "note": "Vurgulamak için bir şablona tıklayın. Uygulandıktan sonra tüm değerler düzenlenebilir.",
     "presets": [
       {
@@ -83,13 +176,66 @@
         "badge": "Varsayılan",
         "summary": "1 aylık Hazine yedeği tutarak agresif yatırım yapar.",
         "metrics": [
-          { "label": "En Uzun Geri Dönüş", "value": 60, "unit": " ay", "max": 60 },
-          { "label": "Hazine Yedeği", "value": 1, "unit": " ay", "max": 3 },
-          { "label": "İnşaat Bütçesi Payı", "value": 10, "unit": "%", "max": 10 },
-          { "label": "Temel Hesap Payı", "value": 20, "unit": "%", "max": 20 },
-          { "label": "Hazine Dışındaki Kâr", "value": 100, "unit": "%", "max": 100 },
-          { "label": "Eğitim Hesabı", "value": 5, "unit": "%", "max": 10 },
-          { "label": "Gıda / Sağlık / İnanç", "value": 5, "unit": "% her biri", "max": 10 }
+          {
+            "label": "En Uzun Geri Dönüş",
+            "value": 60,
+            "unit": " ay",
+            "max": 60
+          },
+          {
+            "label": "Hazine Yedeği",
+            "value": 1,
+            "unit": " ay",
+            "max": 3
+          },
+          {
+            "label": "İnşaat Bütçesi Payı",
+            "value": 10,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Yollar Hesabı",
+            "value": 6,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Pazarlar Hesabı",
+            "value": 10,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Şehirleşme Hesabı",
+            "value": 10,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Kontrol Hesabı",
+            "value": 4,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Hazine Dışındaki Kâr",
+            "value": 100,
+            "unit": "%",
+            "max": 100
+          },
+          {
+            "label": "Eğitim Hesabı",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Gıda / Sağlık / İnanç",
+            "value": 5,
+            "unit": "% her biri",
+            "max": 10
+          }
         ]
       },
       {
@@ -98,13 +244,66 @@
         "badge": "",
         "summary": "2 aylık yedek ve daha yüksek eğitim payıyla orta düzey geri dönüş eşiği.",
         "metrics": [
-          { "label": "En Uzun Geri Dönüş", "value": 48, "unit": " ay", "max": 60 },
-          { "label": "Hazine Yedeği", "value": 2, "unit": " ay", "max": 3 },
-          { "label": "İnşaat Bütçesi Payı", "value": 10, "unit": "%", "max": 10 },
-          { "label": "Temel Hesap Payı", "value": 15, "unit": "%", "max": 20 },
-          { "label": "Hazine Dışındaki Kâr", "value": 70, "unit": "%", "max": 100 },
-          { "label": "Eğitim Hesabı", "value": 10, "unit": "%", "max": 10 },
-          { "label": "Gıda / Sağlık / İnanç", "value": 5, "unit": "% her biri", "max": 10 }
+          {
+            "label": "En Uzun Geri Dönüş",
+            "value": 48,
+            "unit": " ay",
+            "max": 60
+          },
+          {
+            "label": "Hazine Yedeği",
+            "value": 2,
+            "unit": " ay",
+            "max": 3
+          },
+          {
+            "label": "İnşaat Bütçesi Payı",
+            "value": 10,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Yollar Hesabı",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Pazarlar Hesabı",
+            "value": 7,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Şehirleşme Hesabı",
+            "value": 7,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Kontrol Hesabı",
+            "value": 3,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Hazine Dışındaki Kâr",
+            "value": 70,
+            "unit": "%",
+            "max": 100
+          },
+          {
+            "label": "Eğitim Hesabı",
+            "value": 10,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Gıda / Sağlık / İnanç",
+            "value": 5,
+            "unit": "% her biri",
+            "max": 10
+          }
         ]
       },
       {
@@ -113,13 +312,66 @@
         "badge": "",
         "summary": "Hızlı geri dönüş, 3 aylık yedek; doğrudan Hazine'ye ulaşan geliri öne alır.",
         "metrics": [
-          { "label": "En Uzun Geri Dönüş", "value": 36, "unit": " ay", "max": 60 },
-          { "label": "Hazine Yedeği", "value": 3, "unit": " ay", "max": 3 },
-          { "label": "İnşaat Bütçesi Payı", "value": 5, "unit": "%", "max": 10 },
-          { "label": "Temel Hesap Payı", "value": 10, "unit": "%", "max": 20 },
-          { "label": "Hazine Dışındaki Kâr", "value": 30, "unit": "%", "max": 100 },
-          { "label": "Eğitim Hesabı", "value": 5, "unit": "%", "max": 10 },
-          { "label": "Gıda / Sağlık / İnanç", "value": 5, "unit": "% her biri", "max": 10 }
+          {
+            "label": "En Uzun Geri Dönüş",
+            "value": 36,
+            "unit": " ay",
+            "max": 60
+          },
+          {
+            "label": "Hazine Yedeği",
+            "value": 3,
+            "unit": " ay",
+            "max": 3
+          },
+          {
+            "label": "İnşaat Bütçesi Payı",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Yollar Hesabı",
+            "value": 3,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Pazarlar Hesabı",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Şehirleşme Hesabı",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Kontrol Hesabı",
+            "value": 2,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Hazine Dışındaki Kâr",
+            "value": 30,
+            "unit": "%",
+            "max": 100
+          },
+          {
+            "label": "Eğitim Hesabı",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Gıda / Sağlık / İnanç",
+            "value": 5,
+            "unit": "% her biri",
+            "max": 10
+          }
         ]
       }
     ]
@@ -196,12 +448,12 @@
         "link": "/guide/territory"
       },
       {
-        "name": "Yollar, Yükseltme, Şehirleşme, Kanal ve İskele",
+        "name": "Yollar (3 yöntem), Yükseltme, Şehirleşme, Kanal ve İskele",
         "status": "on",
         "statusLabel": "AÇIK (Köprü KAPALI)",
         "cadence": "Aylık",
         "vanilla": "—",
-        "note": "Uzun vadeli altyapı için Temel yatırım hesabı",
+        "note": "Standart / En İyi Güzergâhlar / Tüm Ağ; ayrı hesaplar",
         "link": "/guide/construction"
       },
       {
@@ -210,7 +462,7 @@
         "statusLabel": "AÇIK (4×%5)",
         "cadence": "Aylık",
         "vanilla": "—",
-        "note": "Eğitim / Gıda / Sağlık / İnanç; türe göre kapalı başlar",
+        "note": "Eğit./Yiy./Sağl./İnanç; İnsan gücü için inşa (KAPALI)",
         "link": "/guide/economy-and-trade"
       },
       {
@@ -252,10 +504,10 @@
       {
         "name": "Kent Hakları",
         "status": "on",
-        "statusLabel": "AÇIK (Pazar KAPALI)",
+        "statusLabel": "AÇIK (yalnız San.)",
         "cadence": "Yıllık",
         "vanilla": "—",
-        "note": "Siyasi Nüfuz dahilinde sanayi hakları verir",
+        "note": "6 grup: Sanayi oto; diğerleri öneri; Limanlarda oto yok",
         "link": "/guide/territory"
       },
       {
@@ -264,7 +516,7 @@
         "statusLabel": "KAPALI",
         "cadence": "Aylık",
         "vanilla": "Kabine ve Üyeler",
-        "note": "Devredilen koltuklara 81 eylemden en çok 20 sıralı görev",
+        "note": "81 eylemden en çok 20; maks. 12 devredilen koltuk",
         "link": "/guide/cabinet"
       },
       {
@@ -273,7 +525,7 @@
         "statusLabel": "KAPALI",
         "cadence": "Aylık",
         "vanilla": "Donanma yapımı",
-        "note": "Yalnızca devredilen filolar; devriye/inşada panel açar",
+        "note": "Filo devriyesi / Doğrudan katkı; Tüm denizler seç.",
         "link": "/guide/navy"
       }
     ]
@@ -366,23 +618,24 @@
     "urban": {
       "s1_tag": "BAŞLANGIÇ",
       "s1_title": "Kırsal",
-      "s1_sub": "Kilit KTO / dağ değil",
-      "s2_tag": "NAKİT ≥ 1.200d",
+      "s1_sub": "Altın/gümüş/at/demir hariç",
+      "s2_tag": "700 · 1,200d",
       "s2_title": "Kasaba",
-      "s2_sub": "<30b yok · ceil(N/5)",
-      "s3_tag": "NAKİT ≥ 4.400d",
+      "s2_sub": "4'e kadar · ceil(N/5)",
+      "s3_tag": "2,500 · 4,400d",
       "s3_title": "Şehir",
       "s3_sub": "Nüfus ≥ 30.000",
-      "s4_tag": "NAKİT ≥ 16.000d",
+      "s4_tag": "8,800 · 16,000d",
       "s4_title": "Megapol",
       "s4_sub": "≥400b · Başkent + Pzr",
-      "bar_tag": "YOL YAKINLIK KENAR MALİYETİ (DÜŞÜK DAHA İYİ · KAZANÇ ≥ 1 OLMALI)",
-      "bar1": "Düzlük / Yayla→Yayla",
-      "bar2": "Yayla → Diğer",
-      "bar3": "Tepe / Sulak Alan",
-      "bar4": "Dağlar",
-      "bar4_num": "32,0 (2× düz maliyet)",
-      "cap": "Şehirleşme merdiveni (10 yıllık nakit eşikleri) ve araziye göre yol yakınlık maliyetleri"
+      "road_tag": "YOL DÖŞEME YÖNTEMLERİ (bp_api_road_mode · YENİLEME)",
+      "r1_title": "Standart (1)",
+      "r1_sub": "Aynı anda 1 · Geri dönüş · Dinamik",
+      "r2_title": "En İyi Güzergâhlar (2)",
+      "r2_sub": "Opt. Yak./PE · 1–50/ay (5)",
+      "r3_title": "Tüm Ağ (3)",
+      "r3_sub": "En iyiler + tüm komşu çiftler",
+      "cap": "Şehirleşme basamakları (ayrı hesaplar) ve 3 yol yöntemi"
     },
     "budget": {
       "src_tag": "AY BAŞI",
@@ -394,9 +647,9 @@
       "pool_title": "Aylık Bütçe",
       "pool_s1": ">2× geçici gelir hariç",
       "pool_s2": "Devir ≤ 1 tipik maliyet",
-      "base_title": "Temel Hesap (vars. %20)",
-      "base_sub": "Yol · Pazar · Şehir · Kontrol",
-      "pub_title": "Kamu Hesap. (4×%5, t. %60)",
+      "base_title": "4 Amaç Hesabı (vars. %30)",
+      "base_sub": "Yol %6 · Pazar %10 · Şehir. %10 · Kontr. %4",
+      "pub_title": "Kamu Hesapları (4×%5, tavan %60)",
       "pub_sub": "Eğit·Gıda·Sağ·İnan (+Sry %15)",
       "prof_title": "Kârlı Yapılar ve K.T.O.",
       "prof_sub": "Aylık bütçenin kalanı",
@@ -504,7 +757,7 @@
       "m2_s2": "Başkent yok · ≥6 kalır",
       "m2_s3": "5y kilit · 1y genel",
       "bot_title": "İkisi de Otomatik mi? Ortak Pazar Hesabı",
-      "bot_sub": "Yeni pazar yalnızca 36 ayda ulaşılabiliyorsa önce biriktirir · Değilse taşıma ilerler · Sonrasında 365 gün bekleme",
+      "bot_sub": "Maliyet başına verimli olan önce · 1 yıllık beklemede de sürer",
       "cap": "Kontrol ve pazar planlama — Mübaşirler, elle Valiler, Yeni Pazarlar ve Taşıma"
     },
     "cabinet": {
@@ -534,9 +787,9 @@
       "b1_s1": "Vergi tabanı → Ticaret",
       "b1_s2": "Çok dalgalıyı atla",
       "b2_tag": "2 · DEVRİYE",
-      "b2_title": "Hedef 90",
-      "b2_s1": "60 aylık ufuk",
-      "b2_s2": "Yalnız devredilen",
+      "b2_title": "Devriye / Doğr.",
+      "b2_s1": "Hedef 90 (60a)",
+      "b2_s2": "Kazançlı / Tümü",
       "b3_tag": "3 · AYIR",
       "b3_title": "Hasar Eşiği",
       "b3_s1": "Gemi <%50 durum",

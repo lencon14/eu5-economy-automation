@@ -1,0 +1,39 @@
+﻿# #394 (docs/urban-plan.md "Third version"): what the page "Urbanization" says of a place. bp_urban_says: what holds it,
+# by the number bp_urban_look, or the pick, left there once a month (bp_urban_say) (the numbers it names: bp_urb_rs_a, bp_urb_rs_b).
+
+bp_urban_says = {
+	type = location
+	text = { localization_key = BP_URB_WHY_WORK trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 1 } }
+	text = { localization_key = BP_URB_WHY_OFF trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 2 } }
+	text = { localization_key = BP_URB_WHY_REFUSED trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 3 } }
+	text = { localization_key = BP_URB_WHY_FOOD trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 4 exists = var:bp_urb_rs_a } }
+	text = { localization_key = BP_URB_WHY_GOODS_NOW trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 5 exists = var:bp_urb_rs_a exists = var:bp_urb_rs_b var:bp_urb_rs_b < 0.1 } }
+	text = { localization_key = BP_URB_WHY_GOODS_YEARS trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 5 exists = var:bp_urb_rs_a exists = var:bp_urb_rs_b } }
+	text = { localization_key = BP_URB_WHY_GOODS_TURN trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 5 exists = var:bp_urb_rs_a } }
+	text = { localization_key = BP_URB_WHY_GOODS trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 5 } }
+	text = { localization_key = BP_URB_WHY_BUSY trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 6 } }
+	text = { localization_key = BP_URB_WHY_UNREAD trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 7 } }
+	text = { localization_key = BP_URB_WHY_READY_NOW trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 8 exists = var:bp_urb_rs_a exists = var:bp_urb_rs_b var:bp_urb_rs_b < 0.1 } }
+	text = { localization_key = BP_URB_WHY_READY_YEARS trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 8 exists = var:bp_urb_rs_a exists = var:bp_urb_rs_b } }
+	text = { localization_key = BP_URB_WHY_READY_TURN trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 8 exists = var:bp_urb_rs_a } }
+	text = { localization_key = BP_URB_WHY_READY trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 8 } }
+	text = { localization_key = BP_URB_WHY_RESTS trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 9 } }
+	text = { localization_key = BP_URB_WHY_LEFT trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 10 } }
+	text = { localization_key = BP_URB_WHY_PEOPLE trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 11 exists = var:bp_urb_rs_a exists = var:bp_urb_rs_b } }
+	text = { localization_key = BP_URB_WHY_KEPT trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 12 } }
+	text = { localization_key = BP_URB_WHY_BAILIFF trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 13 } }
+	text = { localization_key = BP_URB_WHY_CONTROL trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 14 exists = var:bp_urb_rs_b } }
+	text = { localization_key = BP_URB_WHY_SMALL_AT trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 15 exists = var:bp_urb_rs_a } }
+	text = { localization_key = BP_URB_WHY_SMALL trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 15 } }
+	text = { localization_key = BP_URB_WHY_FEW trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 16 } }
+	text = { localization_key = BP_URB_WHY_FULL trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 17 exists = var:bp_urb_rs_a exists = var:bp_urb_rs_b } }
+	text = { localization_key = BP_URB_WHY_LOSS_RGO trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 18 exists = var:bp_urb_rs_a exists = var:bp_urb_rs_b } }
+	text = { localization_key = BP_URB_WHY_LOSS_VIL trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 19 exists = var:bp_urb_rs_a } }
+	text = { localization_key = BP_URB_WHY_SUPPLY trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 20 exists = var:bp_urb_rs_a exists = var:bp_urb_rs_b var:bp_urb_rs_b >= 0.05 } }
+	text = { localization_key = BP_URB_WHY_SHORT trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 20 } }
+	text = { localization_key = BP_URB_WHY_PROVINCE trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 21 } }
+	text = { localization_key = BP_URB_WHY_MARKED trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 23 } }
+	text = { localization_key = BP_URB_WHY_CAP trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 24 exists = var:bp_urb_rs_a } }
+	text = { localization_key = BP_URB_WHY_READY trigger = { exists = var:bp_urb_rs var:bp_urb_rs = 24 } }
+	text = { localization_key = BP_URB_WHY_UNLISTED fallback = yes }
+}

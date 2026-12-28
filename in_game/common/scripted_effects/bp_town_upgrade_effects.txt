@@ -11,10 +11,12 @@ bp_tr_score_market_upgrade = {
 	set_local_variable = { name = bp_tr_upgrade_value value = { value = local_var:bp_tr_upgrade_gain multiply = location_potential_tax_base } }
 	if = {
 		limit = { local_var:bp_tr_upgrade_gain > 0 local_var:bp_tr_upgrade_value >= 0.5 }
+		# The place is chosen by the number of the list (bp_tr_score_market): with the control.
+		set_local_variable = { name = bp_tr_upgrade_even value = { value = local_var:bp_tr_upgrade_value multiply = local_control } }
 		scope:bp_country = {
 			if = {
-				limit = { local_var:bp_tr_upgrade_value > var:bp_tr_upgrade_market_best_score }
-				set_variable = { name = bp_tr_upgrade_market_best_score value = local_var:bp_tr_upgrade_value }
+				limit = { local_var:bp_tr_upgrade_even > var:bp_tr_upgrade_market_best_score }
+				set_variable = { name = bp_tr_upgrade_market_best_score value = local_var:bp_tr_upgrade_even }
 				set_variable = { name = bp_tr_upgrade_market_best_site value = scope:target }
 				set_variable = { name = bp_tr_upgrade_market_best_type value = scope:bp_tr_type }
 				set_variable = { name = bp_tr_upgrade_market_best_old value = scope:bp_tr_old_type }
@@ -22,7 +24,8 @@ bp_tr_score_market_upgrade = {
 		}
 	}
 }
+# A family that is off is not shown here either.
 bp_tr_upgrade_recommendations = {
-	if = { limit = { var:bp_tr_upgrade_ind_best_score > 0 } add_to_variable_list = { name = bp_tr_upgrade_ind_sites target = var:bp_tr_upgrade_ind_best_site } }
-	if = { limit = { var:bp_tr_upgrade_market_best_score > 0 } add_to_variable_list = { name = bp_tr_upgrade_market_sites target = var:bp_tr_upgrade_market_best_site } }
+	if = { limit = { var:bp_tr_upgrade_ind_best_score > 0 NOT = { exists = var:bp_api_tr_ind_off } } add_to_variable_list = { name = bp_tr_upgrade_ind_sites target = var:bp_tr_upgrade_ind_best_site } }
+	if = { limit = { var:bp_tr_upgrade_market_best_score > 0 NOT = { exists = var:bp_api_tr_mkt_off } } add_to_variable_list = { name = bp_tr_upgrade_market_sites target = var:bp_tr_upgrade_market_best_site } }
 }

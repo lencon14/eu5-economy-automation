@@ -1,58 +1,70 @@
-﻿# Generated from EU5 original definitions. Other families are advisory.
+﻿# Generated from EU5 original definitions.
+# Root: location; scope:bp_country is the owner. A family that is off is not looked at.
 bp_tr_family_evaluate = {
-	town_rights_type:market_charter = { save_scope_as = bp_tr_type }
-	if = {
-		limit = { scope:bp_country = { bp_tr_family_legal = yes } }
-		bp_tr_market_params = yes
-		bp_tr_score_market = yes
-	}
-	town_rights_type:royal_market_rights = { save_scope_as = bp_tr_type }
-	if = {
-		limit = { scope:bp_country = { bp_tr_family_legal = yes } }
-		bp_tr_market_params = yes
-		bp_tr_score_market = yes
-	}
+	bp_tr_market_pair = { LOW = market_charter HIGH = royal_market_rights }
 	town_rights_type:mining_charter = { save_scope_as = bp_tr_type }
 	if = {
-		limit = { scope:bp_country = { bp_tr_family_legal = yes } }
-		bp_tr_score_rgo_advice = yes
+		limit = { scope:bp_country = { NOT = { exists = var:bp_api_tr_rgo_off } bp_tr_family_legal = yes } }
+		bp_tr_family_params = yes
+		bp_tr_score_rgo = yes
 	}
 	town_rights_type:plantation_charter = { save_scope_as = bp_tr_type }
 	if = {
-		limit = { scope:bp_country = { bp_tr_family_legal = yes } }
-		bp_tr_score_rgo_advice = yes
+		limit = { scope:bp_country = { NOT = { exists = var:bp_api_tr_rgo_off } bp_tr_family_legal = yes } }
+		bp_tr_family_params = yes
+		bp_tr_score_rgo = yes
 	}
 	town_rights_type:granary_town = { save_scope_as = bp_tr_type }
 	if = {
-		limit = { scope:bp_country = { bp_tr_family_legal = yes } }
-		bp_tr_score_food_advice = yes
+		limit = { scope:bp_country = { NOT = { exists = var:bp_api_tr_food_off } bp_tr_family_legal = yes } }
+		bp_tr_family_params = yes
+		bp_tr_score_food = yes
 	}
 	town_rights_type:studium_privileges = { save_scope_as = bp_tr_type }
 	if = {
-		limit = { scope:bp_country = { bp_tr_family_legal = yes } }
-		bp_tr_score_education_advice = yes
-	}
-	town_rights_type:staple_port = { save_scope_as = bp_tr_type }
-	if = {
-		limit = { scope:bp_country = { bp_tr_family_legal = yes } }
-		bp_tr_score_port_advice = yes
+		limit = { scope:bp_country = { NOT = { exists = var:bp_api_tr_edu_off } bp_tr_family_legal = yes } }
+		bp_tr_family_params = yes
+		bp_tr_score_education = yes
 	}
 	town_rights_type:royal_staple_rights = { save_scope_as = bp_tr_type }
 	if = {
-		limit = { scope:bp_country = { bp_tr_family_legal = yes } }
-		bp_tr_score_port_advice = yes
+		limit = { scope:bp_country = { NOT = { exists = var:bp_api_tr_port_off } bp_tr_family_legal = yes } }
+		bp_tr_family_params = yes
+		bp_tr_score_port = yes
+	}
+	town_rights_type:staple_port = { save_scope_as = bp_tr_type }
+	if = {
+		limit = { scope:bp_country = { NOT = { exists = var:bp_api_tr_port_off } bp_tr_family_legal = yes } }
+		bp_tr_family_params = yes
+		bp_tr_score_port = yes
 	}
 }
 
-# Root: target location. Only the calibrated market family can spend.
-bp_tr_market_grant = {
+# Root: target location. The caller checks live conditions and payment.
+bp_tr_family_grant = {
 	if = { limit = { scope:bp_tr_type = { this = town_rights_type:market_charter } } grant_town_rights = town_rights_type:market_charter }
 	if = { limit = { scope:bp_tr_type = { this = town_rights_type:royal_market_rights } } grant_town_rights = town_rights_type:royal_market_rights }
+	if = { limit = { scope:bp_tr_type = { this = town_rights_type:mining_charter } } grant_town_rights = town_rights_type:mining_charter }
+	if = { limit = { scope:bp_tr_type = { this = town_rights_type:plantation_charter } } grant_town_rights = town_rights_type:plantation_charter }
+	if = { limit = { scope:bp_tr_type = { this = town_rights_type:granary_town } } grant_town_rights = town_rights_type:granary_town }
+	if = { limit = { scope:bp_tr_type = { this = town_rights_type:studium_privileges } } grant_town_rights = town_rights_type:studium_privileges }
+	if = { limit = { scope:bp_tr_type = { this = town_rights_type:royal_staple_rights } } grant_town_rights = town_rights_type:royal_staple_rights }
+	if = { limit = { scope:bp_tr_type = { this = town_rights_type:staple_port } } grant_town_rights = town_rights_type:staple_port }
 }
 
-# Root: location, selected type. Read original access modifier.
-bp_tr_market_params = {
+# Root: location, selected type. The amounts the family is weighed by, as the original has them.
+bp_tr_family_params = {
 	set_local_variable = { name = bp_tr_access_bonus value = 0 }
+	set_local_variable = { name = bp_tr_keep_bonus value = 0 }
+	set_local_variable = { name = bp_tr_lit_bonus value = 0 }
+	set_local_variable = { name = bp_tr_raw_bonus value = 0 }
+	set_local_variable = { name = bp_tr_fam_penalty value = 0 }
 	if = { limit = { scope:bp_tr_type = { this = town_rights_type:market_charter } } set_local_variable = { name = bp_tr_access_bonus value = 0.1 } }
 	if = { limit = { scope:bp_tr_type = { this = town_rights_type:royal_market_rights } } set_local_variable = { name = bp_tr_access_bonus value = 0.15 } }
+	if = { limit = { scope:bp_tr_type = { this = town_rights_type:mining_charter } } set_local_variable = { name = bp_tr_raw_bonus value = 0.1 } set_local_variable = { name = bp_tr_fam_penalty value = 0.05 } }
+	if = { limit = { scope:bp_tr_type = { this = town_rights_type:plantation_charter } } set_local_variable = { name = bp_tr_raw_bonus value = 0.1 } set_local_variable = { name = bp_tr_fam_penalty value = 0.05 } }
+	if = { limit = { scope:bp_tr_type = { this = town_rights_type:granary_town } } set_local_variable = { name = bp_tr_keep_bonus value = 0.25 } }
+	if = { limit = { scope:bp_tr_type = { this = town_rights_type:studium_privileges } } set_local_variable = { name = bp_tr_lit_bonus value = 0.05 } set_local_variable = { name = bp_tr_fam_penalty value = 0.05 } }
+	# What another MOD makes of it.
+	bp_trx_family_own = yes
 }

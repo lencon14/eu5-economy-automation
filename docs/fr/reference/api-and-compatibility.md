@@ -4,11 +4,11 @@ aside: false
 pageClass: "ea-book ea-ch-ref-api"
 chapterGroup: "Référence technique"
 chapterCode: "R3"
-chapterLead: "Compatibilité et API (v5)"
-refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 5"}, {"cls": "is-on", "text": "Lecture dynamique des defines"}, {"cls": "is-on", "text": "Compatible Automatisation de la cour"}]
+chapterLead: "Compatibilité et API (v6)"
+refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 6"}, {"cls": "is-on", "text": "Lecture dynamique des defines"}, {"cls": "is-on", "text": "Compatible Automatisation de la cour"}]
 ---
 
-# Compatibilité et API externe (v5)
+# Compatibilité et API externe (v6)
 
 
 ## 1. Lecture dynamique des règles et compatibilité
@@ -28,7 +28,7 @@ Lorsque le mod compagnon **Automatisation de la cour** est actif :
 - Un compte dédié **Cour** (défaut **`15%`**, plage `0–30%`) s'ajoute à Fondations, Éducation, Alimentation, Santé et Foi, soumis au même `Plafond des comptes` (`60%`).
 - Le compte Cour n'épargne que tant qu'Automatisation de la cour demande des fonds (`cau_api_court_want`) et ne paie que pour ce mod via `bp_api_court_budget`.
 
-## 3. Référence de l'API externe (`bp_api_version = 5`)
+## 3. Référence de l'API externe (`bp_api_version = 6`)
 
 Les noms `bp_api_*` publiés sont garantis stables d'une version à l'autre (jamais renommés ni supprimés sans préavis). Les symboles `bp_` non listés sont internes et peuvent changer librement.
 
@@ -42,9 +42,10 @@ Les noms `bp_api_*` publiés sont garantis stables d'une version à l'autre (jam
 
 | Variable | Signification |
 | --- | --- |
-| `bp_api_version` *(script value)* | Version actuelle de l'API (`5`) |
+| `bp_api_version` *(script value)* | Version actuelle de l'API (`6`) |
+| `bp_api_base_sum` *(script value)* | Somme des parts `routes`, `marchés`, `urbanisation` et `contrôle` |
 | `bp_api_last_built` | Constructions lancées lors du dernier examen |
-| `bp_api_last_spent` | Ducats dépensés lors du dernier examen (comptes Fondations et publics inclus) |
+| `bp_api_last_spent` | Ducats dépensés lors du dernier examen (comptes par objet et publics inclus) |
 | `bp_api_court_on` | `1` lorsque le compte Cour est actif |
 | `bp_api_court_bank` | Solde actuel épargné sur le compte Cour |
 | `bp_api_court_budget` | Montant que Automatisation de la cour peut dépenser maintenant (`0` en dette/pénurie) |
@@ -55,12 +56,16 @@ Les noms `bp_api_*` publiés sont garantis stables d'une version à l'autre (jam
 | --- | --- | --- |
 | `bp_api_enabled` | Non défini (OFF) | Interrupteur principal (sa présence active le mod) |
 | `bp_api_marked_only` | Non défini (OFF) | Mode expansion automatique `Marqués` |
-| `bp_api_cadence_mode` | `1` (Quotidienne) | `0` mensuelle, `1` quotidienne jours 1–20, `2` à la fin des travaux |
+| `bp_api_cadence_mode` | `1` (Quotidien) | `0` mensuel, `1` quotidien jours 1–20, `2` à la fin des travaux |
 | `bp_api_max_payback_months` | `60` | Amortissement de base en mois (`12–240`) |
 | `bp_api_reserve_months` | `1` | Mois de revenu gardés en Trésorerie (`0–24`) |
 | `bp_api_reserve_min` | `50` | Plancher minimal d'or en ducats |
 | `bp_api_non_treasury_weight` | `1` | Poids du bénéfice hors Trésorerie (`0–1`, classement seul) |
-| `bp_api_base_share` | `0.2` | Part du budget mensuel versée aux comptes Fondations |
+| `bp_api_road_share` | `0.06` | Part du compte Routes (`0–0.5`, défaut Croissance) |
+| `bp_api_market_share` | `0.1` | Part du compte Marchés (`0–0.5`, défaut Croissance) |
+| `bp_api_urban_share` | `0.1` | Part du compte Urbanisation (`0–0.5`, défaut Croissance) |
+| `bp_api_control_share` | `0.04` | Part du compte Contrôle (`0–0.5`, défaut Croissance) |
+| `bp_api_base_share` | `0.2` | Ancienne part combinée, maintenue synchronisée |
 | `bp_api_edu_share` / `_food_` / `_health_` / `_faith_` | `0.05` | Parts des comptes publics (`0–0.3`) |
 | `bp_api_frame_cap` | `0.6` | Plafond cumulé des comptes hors bénéfice (`0.3–0.9`) |
 | `bp_api_stock_months` | `12` | Mois de stock exemptant une pénurie |
@@ -70,6 +75,18 @@ Les noms `bp_api_*` publiés sont garantis stables d'une version à l'autre (jam
 | `bp_api_market_enabled` / `bp_api_market_move_enabled` | Non défini (OFF) | `2` = conseils seuls, autre valeur = automatique |
 | `bp_api_cab_enabled` | Non défini (OFF) | Activer l'automatisation du Conseil |
 | `bp_api_navy_enabled` | Non défini (OFF) | Activer le module Présence maritime |
+| `bp_api_road_mode` | `1` (Standard) | `1` Standard, `2` Meilleurs itinéraires, `3` Maillage complet |
+| `bp_api_road_max` | `5` | Limite mensuelle pour Meilleurs itinéraires / Maillage (`1–50`) |
+| `bp_api_road_upgrade` | `1` | Remplacer les anciennes routes (`0` = nouveaux tronçons seuls) |
+| `bp_api_tr_turns` | `1` | Limite annuelle partagée des droits urbains auto (`1–4`) |
+| `bp_api_tr_ind_off` / `_mkt_off` / `_port_off` | Non défini | Désactiver / changer mode Industrie, Marchés ou Ports |
+| `bp_api_tr_rgo_enabled` / `_off`, `_food_enabled` / `_off`, `_edu_enabled` / `_off` | Non défini (Conseil) | Activer auto ou désactiver O.C.R., Nourriture ou Éducation |
+| `bp_nv_direct` | Non défini (Patrouilles) | Utiliser la Présence directe depuis les ports propres |
+| `bp_nv_all_seas` | Non défini (Rentables) | Porter toutes les mers accessibles jusqu'à l'objectif |
+| `bp_rf_army` | Non défini (OFF) | Construire pour la réserve de soldats de l'armée régulière |
+| `bp_rf_target` | `0` (Auto) | Effectif cible explicite (`0–5,000,000`) |
+| `bp_rf_factor` | `1` | Multiplicateur automatique d'investissement (`0–3×`) |
+| `bp_rf_sea_share` | `1` | Part de flotte manquante planifiée en ports/marins (`0–1`) |
 
 ### Listes de classification dynamique des effets (`bp_fx_*`)
 

@@ -213,27 +213,19 @@ const d = computed(() => t.value.diagrams)
         </div>
       </div>
       <div class="ea-dg-card">
-        <div class="ea-dg-tag">{{ d.urban.bar_tag }}</div>
-        <div class="ea-dg-bars">
-          <div class="ea-dg-bar-row">
-            <span class="ea-dg-bar-label">{{ d.urban.bar1 }}</span>
-            <div class="ea-dg-bar-track"><div class="ea-dg-bar-fill is-good" style="width: 50%" /></div>
-            <span class="ea-dg-bar-val">16.0</span>
+        <div class="ea-dg-tag">{{ d.urban.road_tag }}</div>
+        <div class="ea-dg-grid-3">
+          <div class="ea-dg-card is-gold is-center">
+            <div class="ea-dg-title">{{ d.urban.r1_title }}</div>
+            <div class="ea-dg-lines"><span>{{ d.urban.r1_sub }}</span></div>
           </div>
-          <div class="ea-dg-bar-row">
-            <span class="ea-dg-bar-label">{{ d.urban.bar2 }}</span>
-            <div class="ea-dg-bar-track"><div class="ea-dg-bar-fill is-mid" style="width: 57.2%" /></div>
-            <span class="ea-dg-bar-val">18.3</span>
+          <div class="ea-dg-card is-blue is-center">
+            <div class="ea-dg-title">{{ d.urban.r2_title }}</div>
+            <div class="ea-dg-lines"><span>{{ d.urban.r2_sub }}</span></div>
           </div>
-          <div class="ea-dg-bar-row">
-            <span class="ea-dg-bar-label">{{ d.urban.bar3 }}</span>
-            <div class="ea-dg-bar-track"><div class="ea-dg-bar-fill is-warn" style="width: 66.6%" /></div>
-            <span class="ea-dg-bar-val">21.3</span>
-          </div>
-          <div class="ea-dg-bar-row">
-            <span class="ea-dg-bar-label">{{ d.urban.bar4 }}</span>
-            <div class="ea-dg-bar-track"><div class="ea-dg-bar-fill is-high" style="width: 100%" /></div>
-            <span class="ea-dg-bar-val">{{ d.urban.bar4_num }}</span>
+          <div class="ea-dg-card is-green is-center">
+            <div class="ea-dg-title">{{ d.urban.r3_title }}</div>
+            <div class="ea-dg-lines"><span>{{ d.urban.r3_sub }}</span></div>
           </div>
         </div>
       </div>

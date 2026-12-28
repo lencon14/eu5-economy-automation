@@ -1,6 +1,7 @@
 ﻿# #135, #290 (docs/cabinet-plan.md, game-spec/CABINET.md): the MOD gives the cabinet its work. Runs with bp_api_cab_enabled
 # (settings window, default off); the game's own cabinet automation rests while it does (bp_engine_take). The player puts
-# any of the 81 actions into twenty slots (bp_cab_s1..s20, the numbers of tools/cabinet_table.py, 0 none); the seats go to
+# any of the 81 actions into twenty slots (bp_cab_s1..s20, the numbers of tools/cabinet_table.py, 0 none), and any that another mod
+# adds (201 to 224, bp_cabinet_added_effects.txt); the seats go to
 # the slots in order. A seat may be left to the MOD (default), kept by the player (bp_cab_m<n> = 1) or have one work of
 # its own (bp_cab_m<n> = 2, bp_cab_f<n>). What goes action by action is generated (bp_generated_cabinet.txt).
 #
@@ -92,6 +93,8 @@ bp_cab_month = {
 	set_local_variable = { name = bp_cb_cap value = 99 }
 	bp_cab_wishes = yes
 	bp_cab_seat_lists = yes
+	# While the records are still there: what the actions of other mods do, and which of them the game ended (#384).
+	bp_cab_added_month = yes
 	# Before the records are compared: an old one of an area has no place yet.
 	bp_cab_old_areas = yes
 	bp_cab_seat_resume = yes
@@ -101,9 +104,11 @@ bp_cab_month = {
 	bp_cab_seat_resume = yes
 	bp_cab_prune_departures = yes
 	bp_cab_only_ready = yes
+	bp_cab_study_stage = yes
 	bp_cab_rests_over = yes
 	bp_cab_wip_over = yes
 	bp_cab_mark_slots = yes
+	bp_cab_added_keep = yes
 	bp_cab_mark_rush = yes
 	bp_cab_review = yes
 	bp_cab_review_empty = yes
@@ -114,7 +119,10 @@ bp_cab_month = {
 	bp_cab_round = yes
 	bp_cab_lands_end = yes
 	bp_cab_hire = yes
+	# The seats at the places the player took off a list are stopped: one he gives there from now on counts again (#384).
+	bp_cab_added_off_look = yes
 	bp_cab_status = yes
+	if = { limit = { exists = var:bp_debug } bp_cab_added_record = yes }
 	# The list the player has open says what can begin now.
 	if = { limit = { exists = var:bp_cab_edit } bp_cab_scan = yes }
 }
@@ -135,6 +143,7 @@ bp_cab_slot_left = {
 bp_cab_changed = {
 	bp_cab_untold = yes
 	bp_cab_status = yes
+	bp_cab_study_stage = yes
 }
 
 # #150. Character allegiance follows the game's Crown estate. Recheck the pool for each vacancy.
@@ -189,6 +198,7 @@ bp_cab_hire = {
 			max = 1
 			check_range_bounds = no
 			bp_cab_inherited_role = yes
+			if = { limit = { has_cabinet_action = no is_in_list = bp_cb_only } bp_cab_vacancy_job = yes }
 			bp_cab_seat_faith = yes
 			bp_cab_fill_one = yes
 			if = { limit = { NOT = { exists = cabinet_member } } add_to_list = bp_cb_nobody }
@@ -217,6 +227,7 @@ bp_cab_seat_faith = {
 		limit = { local_var:bp_cb_job = 57 exists = interaction_target:target_religion }
 		interaction_target:target_religion = { save_scope_as = bp_cb_rite }
 	}
+	else_if = { limit = { local_var:bp_cb_job > 200 } bp_cab_added_faith = yes }
 }
 
 # Root: the player country. Which of the three control actions this country may begin now (GH-131): 0 none, 1
@@ -337,6 +348,11 @@ bp_cab_seat_resume = {
 			bp_cab_seat_load = yes
 			bp_cab_seat_place = yes
 			if = { limit = { NOT = { bp_cab_seat_ours = yes } } bp_cab_seat_drop = yes }
+			else_if = {
+				limit = { scope:bp_cb_m = { var:bp_cb_row > 200 } }
+				bp_cab_added_target = yes
+				bp_cab_seat_store = yes
+			}
 			scope:bp_country = { bp_cab_forget = yes }
 		}
 	}
@@ -513,6 +529,7 @@ bp_cab_trim = {
 		change_local_variable = { name = bp_cb_n add = 1 }
 	}
 	bp_cab_count_empty_all = { ROW = $ROW$ }
+	if = { limit = { local_var:bp_cb_c = 11 local_var:bp_cb_n > var:bp_cab_dev_seats } bp_cab_trim_vacant_dev = yes }
 	while = {
 		limit = { local_var:bp_cb_n > var:$SEATS$ }
 		count = 20
@@ -1003,6 +1020,8 @@ bp_cab_place_dev = {
 				limit = { exists = cabinet_member cabinet_member = { exists = var:bp_cb_row var:bp_cb_row = 11 exists = var:bp_cb_slot var:bp_cb_slot > 0 } }
 				change_local_variable = { name = bp_cb_n add = 1 }
 			}
+			bp_cab_count_empty_all = { ROW = 11 }
+			if = { limit = { local_var:bp_cb_n > var:bp_cab_dev_seats } bp_cab_trim_vacant_dev = yes }
 			while = {
 				limit = {
 					local_var:bp_cb_n > var:bp_cab_dev_seats
@@ -1682,12 +1701,19 @@ bp_cab_status = {
 	# The records are compared with what the seats do now, before they are shown or kept (review 14).
 	set_local_variable = { name = bp_cb_pos value = 99 }
 	bp_cab_seat_lists = yes
+	# A record of a seat without work goes now. What the game ended is read first, but not after the MOD's own stops of the month (#384).
+	if = { limit = { NOT = { has_local_variable = bp_cb_ours } } bp_cab_added_ended = yes }
 	bp_cab_old_areas = yes
 	bp_cab_seat_resume = yes
 	set_variable = { name = bp_cab_mine value = 0 }
 	set_variable = { name = bp_cab_empty value = 0 }
 	every_cabinet = {
 		limit = { exists = cabinet_member }
+		if = {
+			limit = { exists = cabinet_member.var:bp_cb_row cabinet_member = { var:bp_cb_row > 200 } has_cabinet_action = yes }
+			cabinet_member = { save_scope_as = bp_cb_m }
+			bp_cab_added_target = yes
+		}
 		if = { limit = { exists = cabinet_member.var:bp_cb_row } scope:bp_country = { change_variable = { name = bp_cab_mine add = 1 } } }
 		if = { limit = { has_cabinet_action = no } scope:bp_country = { change_variable = { name = bp_cab_empty add = 1 } } }
 	}
@@ -1709,7 +1735,7 @@ bp_cab_status = {
 
 # The MOD lets go of seat number $N$, which keeps its work.
 bp_cab_leave_seat = {
-	save_scope_as = bp_country
+	bp_cab_added_settle = yes
 	set_local_variable = { name = bp_cb_i value = 0 }
 	every_cabinet = {
 		change_local_variable = { name = bp_cb_i add = 1 }
@@ -1720,11 +1746,14 @@ bp_cab_leave_seat = {
 
 # Root: the player country. The MOD lets go of the cabinet: the seats keep their work.
 bp_cab_release = {
+	bp_drop_setting = { V = bp_cbi_ask }
+	clear_variable_list = bp_cbi_sites
 	# Include living former members from saves that predate the holder list.
 	every_character = { limit = { exists = var:bp_cb_row } bp_cab_forget = yes }
 	clear_variable_list = bp_cb_holders
 	save_scope_as = bp_country
 	bp_cab_seat_drop_all = yes
+	bp_cab_added_unsee = yes
 }
 
 # Only the named occupants of current seats can carry an assignment across two reviews.
@@ -1925,4 +1954,86 @@ bp_ui_cab_to_hand = {
 		limit = { is_system_automated = cabinet }
 		set_automated_system = { system = cabinet activate = no }
 	}
+}
+
+# Player country. Each line is on the active side of its stop even in older saved settings.
+bp_cab_check_lines = {
+	if = {
+		limit = { var:bp_cab_gov_rush >= var:bp_cab_gov_stop }
+		set_variable = { name = bp_cab_gov_rush value = { value = var:bp_cab_gov_stop subtract = 2 min = 0 } }
+	}
+	if = {
+		limit = { var:bp_cab_war_rush <= var:bp_cab_war_stop }
+		set_variable = { name = bp_cab_war_rush value = { value = var:bp_cab_war_stop add = 1 max = 21 } }
+	}
+	while = {
+		limit = { var:bp_cab_stb_rush >= var:bp_cab_stb_stop }
+		count = 12
+		change_variable = { name = bp_cab_stb_rush subtract = 5 }
+	}
+}
+
+# Only when study is requested. The active institutions depend on the current game.
+# Keep the previous snapshot usable while the next one is drawn.
+bp_cab_study_stage = {
+	if = {
+		limit = {
+			exists = var:bp_api_cab_enabled
+			bp_cab_wants_72 = yes
+			NOT = { exists = var:bp_cbi_ask }
+			cabinet_action:study_institutions = { is_available_for = scope:bp_country }
+		}
+		clear_variable_list = bp_cbi_sites
+		every_owned_location = {
+			limit = {
+				population > 0
+				NOT = { bp_loc_off = yes }
+				province ?= { has_possible_institution_spawn = yes any_location_in_province = { integration_level = core count = all } }
+			}
+			clear_variable_list = bp_cbi_next
+			bp_drop_setting = { V = bp_cbi_seen }
+			root = { add_to_variable_list = { name = bp_cbi_sites target = prev } }
+		}
+		if = { limit = { has_variable_list = bp_cbi_sites } set_variable = { name = bp_cbi_ask value = 1 days = 45 } }
+	}
+}
+
+# Root: an owned location. The value, location and institution come from one row.
+bp_cab_study_observe = {
+	if = {
+		limit = {
+			exists = scope:bp_cbi_i
+			owner ?= scope:bp_cbi_country
+			scope:bp_cbi_country = { exists = var:bp_cbi_ask NOT = { has_embraced_institution = scope:bp_cbi_i } }
+			NOT = { has_institution = scope:bp_cbi_i }
+			scope:bp_cbi_progress > 0
+			scope:bp_cbi_progress < 99
+			NAND = { has_variable_list = bp_cbi_next is_target_in_variable_list = { name = bp_cbi_next target = scope:bp_cbi_i } }
+		}
+		add_to_variable_list = { name = bp_cbi_next target = scope:bp_cbi_i days = 45 }
+	}
+}
+
+bp_cab_study_finish = {
+	if = {
+		limit = { exists = var:bp_cbi_ask has_variable_list = bp_cbi_sites }
+		every_in_list = {
+			variable = bp_cbi_sites
+			limit = { owner ?= root exists = var:bp_cbi_seen }
+			clear_variable_list = bp_cbi_moving
+			if = {
+				limit = { has_variable_list = bp_cbi_next }
+				save_scope_as = bp_cbi_loc
+				every_in_list = {
+					variable = bp_cbi_next
+					scope:bp_cbi_loc = { add_to_variable_list = { name = bp_cbi_moving target = prev days = 80 } }
+				}
+				clear_variable_list = bp_cbi_next
+			}
+			set_variable = { name = bp_cbi_read value = 1 days = 80 }
+			remove_variable = bp_cbi_seen
+		}
+	}
+	clear_variable_list = bp_cbi_sites
+	bp_drop_setting = { V = bp_cbi_ask }
 }

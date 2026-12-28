@@ -7,7 +7,7 @@ An economy automation mod for **Europa Universalis V 1.4**.
 - **Manual & Full Specification (11 languages — English + A–Z)**: [https://lencon14.github.io/eu5-economy-automation/](https://lencon14.github.io/eu5-economy-automation/)
 - **Technical Reference & Formulas (English)**: [https://lencon14.github.io/eu5-economy-automation/reference/conditions-and-formulas](https://lencon14.github.io/eu5-economy-automation/reference/conditions-and-formulas)
 - **Diagnostics & Troubleshooting (English)**: [https://lencon14.github.io/eu5-economy-automation/reference/troubleshooting](https://lencon14.github.io/eu5-economy-automation/reference/troubleshooting)
-- **Compatibility & External API (v5)**: [https://lencon14.github.io/eu5-economy-automation/reference/api-and-compatibility](https://lencon14.github.io/eu5-economy-automation/reference/api-and-compatibility)
+- **Compatibility & External API (v6)**: [https://lencon14.github.io/eu5-economy-automation/reference/api-and-compatibility](https://lencon14.github.io/eu5-economy-automation/reference/api-and-compatibility)
 - **Steam Workshop**: [https://steamcommunity.com/sharedfiles/filedetails/?id=3850941163](https://steamcommunity.com/sharedfiles/filedetails/?id=3850941163)
 
 ![Economy Automation overview](docs/public/screenshots/overview_english.jpg)

@@ -1,0 +1,840 @@
+﻿# #395. Country. Recruits are people here, thousands of people in game values.
+# The settings are independent of the month-to-month cap for entrusted ships.
+bp_rf_settings = {
+	# Format 27 used a fraction of existing regulars. It is not an investment factor.
+	if = {
+		limit = { exists = var:bp_rf_army_share }
+		remove_variable = bp_rf_army_share
+		bp_rf_land_changed = yes
+	}
+	if = { limit = { NOT = { exists = var:bp_rf_target } } set_variable = { name = bp_rf_target value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_rf_factor } } set_variable = { name = bp_rf_factor value = 1 } }
+	if = { limit = { NOT = { exists = var:bp_rf_sea_share } } set_variable = { name = bp_rf_sea_share value = 1 } }
+	set_variable = { name = bp_rf_target value = { value = var:bp_rf_target min = 0 max = 5000000 } }
+	set_variable = { name = bp_rf_factor value = { value = var:bp_rf_factor min = 0 max = 3 } }
+	set_variable = { name = bp_rf_sea_share value = { value = var:bp_rf_sea_share min = 0 max = 1 } }
+}
+
+# Only the selection of public works uses this month's estimates. No reservations on the treasury.
+bp_rf_clear = {
+	clear_variable_list = bp_rf_types
+	bp_drop_setting = { V = bp_rf_arm_started }
+	bp_drop_setting = { V = bp_rf_arm_busy }
+	bp_drop_setting = { V = bp_rf_land_gap }
+	bp_drop_setting = { V = bp_rf_land_display }
+	bp_drop_setting = { V = bp_rf_land_goal }
+	bp_drop_setting = { V = bp_rf_land_free }
+	bp_drop_setting = { V = bp_rf_land_cap }
+	bp_drop_setting = { V = bp_rf_land_cap_goal }
+	bp_drop_setting = { V = bp_rf_land_state }
+	bp_rf_clear_sea = yes
+}
+bp_rf_clear_sea = {
+	bp_drop_setting = { V = bp_rf_ship_started }
+	bp_drop_setting = { V = bp_rf_sea_busy }
+	bp_drop_setting = { V = bp_rf_sea_gap }
+	bp_drop_setting = { V = bp_rf_sea_goal }
+	bp_drop_setting = { V = bp_rf_sea_free }
+	bp_drop_setting = { V = bp_rf_sea_stock }
+	bp_drop_setting = { V = bp_rf_sea_expect }
+	bp_drop_setting = { V = bp_rf_sea_net }
+	bp_drop_setting = { V = bp_rf_sea_priority }
+	bp_drop_setting = { V = bp_rf_sea_hulls }
+	bp_drop_setting = { V = bp_rf_sea_paid }
+	bp_drop_setting = { V = bp_rf_sea_spare }
+	bp_drop_setting = { V = bp_rf_sea_state }
+}
+bp_rf_plan = {
+	bp_rf_clear = yes
+	if = {
+		limit = { OR = { bp_rf_land_on = yes bp_rf_sea_on = yes } }
+		save_scope_as = bp_country
+		bp_rf_settings = yes
+		bp_rf_check_site = { SITE = bp_rf_land_site TYPE = bp_rf_land_project WAIT = bp_rf_land_settling }
+		bp_rf_check_site = { SITE = bp_rf_sea_site TYPE = bp_rf_sea_project WAIT = bp_rf_sea_settling }
+		if = { limit = { bp_rf_land_on = yes } bp_rf_land_plan = yes }
+		if = { limit = { bp_rf_sea_on = yes } bp_rf_sea_plan = yes }
+		if = {
+			limit = { OR = { bp_rf_land_wanted = yes bp_rf_sea_wanted = yes exists = var:bp_nv_pending_dock } }
+			bp_rf_watch_projects = yes
+		}
+		if = {
+			limit = { NOT = { bp_rf_open = yes } }
+			if = { limit = { bp_rf_land_wanted = yes } set_variable = { name = bp_rf_land_state value = 4 } }
+			if = { limit = { bp_rf_sea_wanted = yes } set_variable = { name = bp_rf_sea_state value = 4 } }
+		}
+	}
+}
+# GN-85, GN-251..254. This is a construction plan, in people per month. It neither
+# orders a regiment nor reads the country's population-based expected army size.
+bp_rf_land_estimate = {
+	# The last gross income and expense are not exposed as separate triggers. The cap
+	# represents years of income. Do not add the current net increase to that gross amount.
+	set_local_variable = { name = bp_rf_regulars value = { value = regular_army_size multiply = 1000 min = 0 } }
+	set_local_variable = { name = bp_rf_net_men value = { value = monthly_manpower multiply = 1000 min = 0 } }
+	set_variable = { name = bp_rf_land_free value = {
+		value = max_manpower multiply = 1000 divide = bp_rf_land_months min = local_var:bp_rf_net_men
+	} }
+	set_local_variable = { name = bp_rf_used_men value = 0 }
+	if = {
+		limit = { local_var:bp_rf_regulars > 0 }
+		set_local_variable = { name = bp_rf_used_men value = {
+			value = var:bp_rf_land_free subtract = local_var:bp_rf_net_men min = 0
+		} }
+		# At the cap the displayed change may be zero even in a small peacetime army.
+		if = {
+			limit = { manpower >= max_manpower local_var:bp_rf_net_men = 0 }
+			set_local_variable = { name = bp_rf_used_men value = {
+				value = local_var:bp_rf_regulars multiply = bp_rf_planned_upkeep max = var:bp_rf_land_free
+			} }
+		}
+	}
+	if = {
+		limit = { var:bp_rf_target > 0 }
+		# A fixed strength takes precedence over the national investment reference. Price the
+		# existing part at its measured use and only the unraised part at the infantry rate.
+		set_local_variable = { name = bp_rf_service value = local_var:bp_rf_used_men }
+		if = {
+			limit = { var:bp_rf_target < local_var:bp_rf_regulars }
+			set_local_variable = { name = bp_rf_service value = {
+				value = local_var:bp_rf_used_men multiply = var:bp_rf_target divide = local_var:bp_rf_regulars
+			} }
+		}
+		else = {
+			change_local_variable = { name = bp_rf_service add = {
+				value = var:bp_rf_target subtract = local_var:bp_rf_regulars multiply = bp_rf_planned_upkeep
+			} }
+		}
+		set_variable = { name = bp_rf_land_goal value = {
+			value = var:bp_rf_target divide = bp_rf_army_months add = local_var:bp_rf_service
+		} }
+	}
+	else = {
+		# The investment factor scales the forward estimate before the shortage test.
+		# Zero leaves only the present army's upkeep and recovery. No population quota.
+		set_local_variable = { name = bp_rf_ahead value = 0 }
+		if = {
+			limit = { country_tax_base > 0 var:bp_rf_factor > 0 }
+			set_local_variable = { name = bp_rf_ahead value = {
+				value = country_tax_base multiply = bp_rf_men_per_tax
+				min = { value = local_var:bp_rf_used_men divide = bp_rf_spend_share multiply = 1.25 }
+				multiply = var:bp_rf_factor
+			} }
+		}
+		set_variable = { name = bp_rf_land_goal value = {
+			value = local_var:bp_rf_regulars divide = bp_rf_army_months add = local_var:bp_rf_used_men min = local_var:bp_rf_ahead
+		} }
+	}
+	set_variable = { name = bp_rf_land_cap value = { value = max_manpower multiply = 1000 } }
+	set_variable = { name = bp_rf_land_cap_goal value = { value = var:bp_rf_land_goal multiply = bp_rf_land_months } }
+	set_variable = { name = bp_rf_land_display value = { value = var:bp_rf_land_goal subtract = var:bp_rf_land_free min = 0 } }
+}
+# The window can refresh the figures while paused. Only a monthly assessment may open a bid or advance history.
+bp_rf_land_plan = {
+	bp_rf_land_estimate = yes
+	set_variable = { name = bp_rf_land_gap value = var:bp_rf_land_display }
+	set_variable = { name = bp_rf_land_state value = 1 }
+	if = {
+		limit = { exists = var:bp_rf_land_gap var:bp_rf_land_gap > 0 }
+		set_variable = { name = bp_rf_land_state value = 2 }
+		if = {
+			limit = { NOT = { exists = var:bp_rf_land_previous } }
+			set_variable = { name = bp_rf_land_state value = 6 }
+			set_variable = { name = bp_rf_arm_busy value = 1 }
+		}
+		set_variable = { name = bp_rf_land_previous value = 1 days = 45 }
+	}
+	else = { bp_drop_setting = { V = bp_rf_land_previous } }
+}
+# The admiral and the ship readings may change after staging. Refresh once at selection, without advancing
+# the land history or opening a new permit. A switch change has already invalidated the earlier request.
+bp_rf_refresh_sea = {
+	if = {
+		limit = { NOT = { exists = var:bp_cadence_extra } exists = var:bp_rf_sea_state }
+		bp_rf_clear_sea = yes
+		if = {
+			limit = { bp_rf_sea_on = yes }
+			bp_rf_sea_plan = yes
+			if = {
+				limit = { OR = { bp_rf_sea_wanted = yes exists = var:bp_nv_pending_dock } }
+				bp_rf_watch_sea = yes
+			}
+			if = { limit = { bp_rf_sea_wanted = yes NOT = { bp_rf_open = yes } } set_variable = { name = bp_rf_sea_state value = 4 } }
+		}
+	}
+}
+# A sustained request for the hull selected by the yard. The existing monthly order and the current plan must agree.
+bp_rf_sea_plan = {
+	set_variable = { name = bp_rf_sea_state value = 5 }
+	set_variable = { name = bp_rf_sea_hulls value = 0 }
+	set_variable = { name = bp_rf_sea_gap value = 0 }
+	set_variable = { name = bp_rf_sea_goal value = 0 }
+	set_variable = { name = bp_rf_sea_free value = 0 }
+	if = {
+		# The yard deliberately drops the design when there are enough ships, including those on order.
+		limit = { bp_rf_fleet_active = yes var:bp_nv_wanted <= { value = var:bp_nvo_have add = var:bp_nv_reserved_power } }
+		set_variable = { name = bp_rf_sea_state value = 1 }
+		if = { limit = { exists = var:bp_nv_supply } set_variable = { name = bp_rf_sea_free value = { value = var:bp_nv_supply multiply = 1000 } } }
+	}
+	else_if = {
+		limit = { bp_rf_fleet_ready = yes }
+		set_variable = { name = bp_rf_sea_free value = { value = var:bp_nv_supply multiply = 1000 } }
+		set_variable = { name = bp_rf_sea_state value = 1 }
+		set_local_variable = { name = bp_rf_force value = var:bp_nv_wanted }
+		if = { limit = { exists = var:bp_nvo_month_cap } set_local_variable = { name = bp_rf_force value = { value = local_var:bp_rf_force max = var:bp_nvo_month_cap } } }
+		set_local_variable = { name = bp_rf_need value = { value = local_var:bp_rf_force subtract = var:bp_nvo_have subtract = var:bp_nv_reserved_power min = 0 } }
+		if = {
+			limit = { NOT = { exists = var:bp_nv_periodic } local_var:bp_rf_need > 0 }
+			set_local_variable = { name = bp_rf_reachable value = 0 }
+			if = {
+				limit = { has_variable_list = bp_nv_ranked }
+				every_in_list = {
+					variable = bp_nv_ranked
+					limit = { exists = var:bp_nv_counted exists = var:bp_nv_aim exists = var:bp_nvo_here_power bp_rf_can_receive = yes }
+					# Each host sea counts once, even when more than one patrol is there. Its orders are already in here_power.
+					change_local_variable = { name = bp_rf_reachable add = { value = var:bp_nv_aim subtract = var:bp_nvo_here_power min = 0 } }
+				}
+			}
+			if = { limit = { local_var:bp_rf_reachable <= 0 } set_variable = { name = bp_rf_sea_state value = 5 } }
+			set_local_variable = { name = bp_rf_need value = { value = local_var:bp_rf_need max = local_var:bp_rf_reachable } }
+		}
+		set_local_variable = { name = bp_rf_n value = { value = local_var:bp_rf_need divide = var:bp_nv_new_power add = 0.5 floor = yes } }
+		if = {
+			limit = { local_var:bp_rf_n > 0 }
+			set_variable = { name = bp_rf_sea_hulls value = { value = local_var:bp_rf_n multiply = var:bp_rf_sea_share ceiling = yes min = 1 max = local_var:bp_rf_n } }
+			bp_rf_ship_needs = yes
+		}
+	}
+}
+bp_rf_ship_needs = {
+	# D and R charge only the MOD's fleets and pending orders. The monthly flow of the whole country is for waiting, never for that charge.
+	set_local_variable = { name = bp_rf_charged value = { value = var:bp_nv_mod_drain multiply = 1000 add = { value = var:bp_nv_reserved_drain multiply = 1000 } } }
+	set_local_variable = { name = bp_rf_one value = { value = var:bp_nv_new_drain multiply = 1000 } }
+	set_local_variable = { name = bp_rf_crew value = { value = var:bp_nv_new_crew multiply = 1000 } }
+	set_variable = { name = bp_rf_sea_goal value = { value = var:bp_rf_sea_hulls multiply = local_var:bp_rf_one add = local_var:bp_rf_charged divide = var:bp_nv_crew_budget } }
+	# Even at full stock, at least one crew must fit above the reserve.
+	set_local_variable = { name = bp_rf_store value = { value = local_var:bp_rf_crew divide = { value = 1 subtract = var:bp_nv_sailors } divide = bp_nv_sail_months } }
+	set_variable = { name = bp_rf_sea_goal value = { value = var:bp_rf_sea_goal min = local_var:bp_rf_store } }
+	set_variable = { name = bp_rf_sea_gap value = { value = var:bp_rf_sea_goal subtract = var:bp_rf_sea_free min = 0 } }
+	set_variable = { name = bp_rf_sea_spare value = { value = var:bp_rf_sea_free multiply = var:bp_nv_crew_budget subtract = local_var:bp_rf_charged } }
+	# Count what could already be ordered before paying for a building. No double charge for paid hulls.
+	set_variable = { name = bp_rf_sea_paid value = { value = var:bp_rf_sea_spare divide = local_var:bp_rf_one floor = yes min = 0 max = var:bp_rf_sea_hulls } }
+	set_variable = { name = bp_rf_sea_stock value = { value = max_sailors multiply = var:bp_nv_sailors add = var:bp_nv_new_crew subtract = sailors multiply = 1000 min = 0 } }
+	set_variable = { name = bp_rf_sea_expect value = { value = monthly_sailors multiply = 1000 min = 0 } }
+	if = {
+		limit = { var:bp_rf_sea_gap > 0 }
+		set_variable = { name = bp_rf_sea_state value = 2 }
+	}
+	else_if = {
+		# A temporary shortage is tested site by site against construction time and the higher reserve at completion.
+		limit = { var:bp_rf_sea_stock > 0 }
+		set_variable = { name = bp_rf_sea_state value = 7 }
+	}
+	bp_rf_value_of_seas = yes
+}
+
+# The tax estimate in bp_nv_net has already paid for ships. Only count the unmet part of a sea, not every profitable coast.
+bp_rf_value_of_seas = {
+	set_variable = { name = bp_rf_sea_net value = 0 }
+	if = { limit = { exists = var:bp_nv_all_seas } set_variable = { name = bp_rf_sea_priority value = 1 } }
+	else_if = {
+		limit = { has_variable_list = bp_nv_ranked }
+		every_in_list = {
+			variable = bp_nv_ranked
+			limit = { exists = var:bp_nv_counted exists = var:bp_nv_aim var:bp_nv_aim > 0 bp_rf_can_receive = yes }
+			set_local_variable = { name = bp_rf_open_power value = var:bp_nv_aim }
+			if = { limit = { exists = var:bp_nvo_here_power } change_local_variable = { name = bp_rf_open_power subtract = var:bp_nvo_here_power } }
+			if = {
+				limit = { local_var:bp_rf_open_power > 0 }
+				if = { limit = { exists = var:bp_nv_reason var:bp_nv_reason = 3 } root = { set_variable = { name = bp_rf_sea_priority value = 1 } } }
+				if = {
+					limit = { exists = var:bp_nv_net var:bp_nv_net > 0 }
+					set_local_variable = { name = bp_rf_extra value = { value = var:bp_nv_net multiply = local_var:bp_rf_open_power divide = var:bp_nv_aim } }
+					root = { change_variable = { name = bp_rf_sea_net add = local_var:bp_rf_extra } }
+				}
+			}
+		}
+	}
+}
+
+# Country. A second project must not bid for the same shortfall before the first one has produced any recruits.
+# A newly placed level may not have a building object yet. Use the successful project's site until the month after completion.
+bp_rf_watch_projects = {
+	if = {
+		limit = {
+			bp_rf_land_wanted = yes
+			OR = {
+				exists = var:bp_rf_land_settling
+				AND = { exists = var:bp_rf_land_site var:bp_rf_land_site = { owner ?= root num_civil_constructions > 0 } }
+				any_owned_location = {
+					num_civil_constructions > 0
+					any_buildings_in_location = {
+						owner ?= root building_levels_under_construction > 0 building_type = { bp_rf_land_type = { C = root } bp_role_no_goods = { C = root } }
+					}
+				}
+			}
+		}
+		set_variable = { name = bp_rf_arm_busy value = 1 }
+		set_variable = { name = bp_rf_land_state value = 3 }
+	}
+	bp_rf_watch_sea = yes
+}
+bp_rf_watch_sea = {
+	if = {
+		limit = {
+			exists = var:bp_rf_sea_hulls var:bp_rf_sea_hulls > 0
+			OR = { var:bp_rf_sea_gap > 0 AND = { exists = var:bp_rf_sea_stock var:bp_rf_sea_stock > 0 } }
+			OR = {
+				exists = var:bp_rf_sea_settling
+				exists = var:bp_nv_pending_dock
+				AND = { exists = var:bp_rf_sea_site var:bp_rf_sea_site = { owner ?= root num_civil_constructions > 0 } }
+				any_owned_location = {
+					num_civil_constructions > 0
+					any_buildings_in_location = {
+						owner ?= root building_levels_under_construction > 0 building_type = { bp_rf_sea_type = { C = root } bp_role_no_goods = { C = root } }
+					}
+				}
+			}
+		}
+		set_variable = { name = bp_rf_sea_busy value = 1 }
+		set_variable = { name = bp_rf_sea_state value = 3 }
+	}
+}
+bp_rf_check_site = {
+	if = {
+		limit = { exists = var:$SITE$ }
+		# Another project at the same place must not delay the whole country. The general monthly scan
+		# still catches in-progress types when an earlier save did not record a type.
+		if = {
+			limit = { var:$SITE$ = { NOT = { owner ?= root } } }
+			remove_variable = $SITE$
+		}
+		else_if = {
+			limit = {
+				NOT = {
+					AND = {
+						exists = var:$TYPE$
+						var:$SITE$ = {
+							num_civil_constructions > 0
+							any_buildings_in_location = {
+								owner ?= root building_type = { this = root.var:$TYPE$ }
+								building_levels_under_construction > 0
+							}
+						}
+					}
+				}
+			}
+			remove_variable = $SITE$
+			set_variable = { name = $WAIT$ value = 1 days = 25 }
+		}
+	}
+	if = { limit = { NOT = { exists = var:$SITE$ } } bp_drop_setting = { V = $TYPE$ } }
+}
+# Additional permits are local to this turn. A type on the player's list, a dedicated project or an account is never staged twice.
+bp_rf_prepare = {
+	if = {
+		limit = {
+			exists = var:bp_fx_have
+			OR = { bp_rf_land_wanted = yes bp_rf_sea_wanted = yes }
+			bp_rf_open = yes
+		}
+		every_buildable_building_type = {
+			limit = {
+				OR = {
+					AND = { root = { bp_rf_land_wanted = yes } bp_rf_land_type = { C = root } }
+					AND = { root = { bp_rf_sea_wanted = yes } bp_rf_sea_type = { C = root } }
+				}
+				bp_role_no_goods = { C = root }
+				NOR = {
+					bp_type_is_off = yes
+					bp_role_excluded = { C = root }
+					bp_role_permitted = { C = root }
+					bp_role_by_hand = { C = root }
+					bp_building_type_has_special_price = yes
+					AND = { bp_role_infra = { C = root } NOT = { bp_rf_wharf = { C = root } } }
+					bp_public_type_council = yes
+					bp_nv_shore_type = yes
+					bp_role_shore = { C = root }
+					bp_role_fort = { C = root }
+					bp_role_control = { C = root }
+					bp_role_boost = { C = root }
+					bp_role_education = { C = root }
+					bp_role_food_production = { C = root }
+					bp_role_storage = { C = root }
+					bp_role_health = { C = root }
+					bp_role_faith = { C = root }
+				}
+				bp_role_has_place = { C = root }
+			}
+			save_scope_as = bp_rf_cand
+			root = {
+				if = {
+					limit = { NOT = { building_type_is_obsolete = scope:bp_rf_cand } }
+					add_to_variable_list = { name = bp_rf_types target = scope:bp_rf_cand }
+					change_local_variable = { name = bp_np_allowed_n add = 1 }
+				}
+			}
+		}
+	}
+}
+
+# One extra comparison of the same permitted, priced projects, after the account deposits.
+# bp_public_pick_one only remembers a candidate in this pass. The upgrade pass compares before either spends.
+bp_rf_compare = {
+	set_local_variable = { name = bp_rf_best value = 0 }
+	set_local_variable = { name = bp_rf_arm value = 0 }
+	set_local_variable = { name = bp_rf_ship value = 0 }
+	if = {
+		limit = {
+			NOT = { exists = var:bp_cadence_extra } exists = var:bp_fx_have
+			OR = { bp_rf_land_wanted = yes bp_rf_sea_wanted = yes } bp_rf_open = yes
+		}
+		set_local_variable = { name = bp_rf_secondary value = 1 }
+	}
+	if = {
+		limit = { bp_rf_may_pick = yes }
+		set_local_variable = { name = bp_rf_look value = 1 }
+		set_local_variable = { name = bp_rf_upgrade value = 0 }
+		set_local_variable = { name = bp_rf_room value = { value = monthly_balance multiply = 0.5 subtract = var:bp_np_upkeep_sum } }
+		if = {
+			limit = { exists = var:bp_idle_balance_ema var:bp_idle_balance_ema < monthly_balance }
+			set_local_variable = { name = bp_rf_room value = { value = var:bp_idle_balance_ema multiply = 0.5 subtract = var:bp_np_upkeep_sum } }
+		}
+		if = { limit = { exists = var:bp_ctl_pending_upkeep } change_local_variable = { name = bp_rf_room subtract = var:bp_ctl_pending_upkeep } }
+		if = { limit = { exists = var:bp_ctl_pending_unknown var:bp_ctl_pending_unknown > 0 } set_local_variable = { name = bp_rf_room value = 0 } }
+		if = {
+			limit = { local_var:bp_rf_room <= 0 }
+			if = { limit = { bp_rf_land_wanted = yes } set_variable = { name = bp_rf_land_state value = 4 } }
+			if = { limit = { bp_rf_sea_wanted = yes } set_variable = { name = bp_rf_sea_state value = 4 } }
+		}
+		if = {
+			limit = { has_variable_list = bp_np_locs local_var:bp_rf_room > 0 }
+			bp_public_pick_one = yes
+			set_local_variable = { name = bp_rf_best value = local_var:bp_np_best }
+		}
+	}
+}
+# Country, after the upgrade choice. Neither the stage nor a bid authorizes a payment on its own.
+bp_rf_settle = {
+	if = {
+		limit = { exists = local_var:bp_rf_look }
+		# An unrelated upgrade may have taken a monthly or market slot, cash or a second currency.
+		# Repeat the comparison on the remaining budget, including the money needed to order the ships.
+		if = {
+			limit = { local_var:bp_rf_best > 0 local_var:bp_rf_upgrade = 0 exists = var:bp_upg_built var:bp_upg_built > 0 }
+			bp_rf_compare = yes
+		}
+		if = {
+			limit = {
+				local_var:bp_rf_best > 0 local_var:bp_rf_upgrade = 0
+				bp_rf_may_pick = yes
+				OR = {
+					AND = { local_var:bp_rf_arm = 1 bp_rf_land_wanted = yes }
+					AND = { local_var:bp_rf_ship = 1 bp_rf_sea_wanted = yes bp_nv_sailor_priority = yes }
+				}
+			}
+			bp_public_build = yes
+		}
+		remove_local_variable = bp_rf_look
+	}
+}
+# Location, type in bp_t. Compare the effective part of one level above its predecessor, never the full replacement.
+bp_rf_evaluate = {
+	set_local_variable = { name = bp_rf_score value = 0 }
+	set_local_variable = { name = bp_rf_land_gain value = 0 }
+	set_local_variable = { name = bp_rf_sea_gain value = 0 }
+	if = {
+		limit = {
+			local_var:bp_rf_cost > 0 local_var:bp_rf_room > 0
+			bp_rf_site = yes
+			scope:bp_t = { bp_rf_eligible = yes }
+			OR = {
+				NOT = { scope:bp_t = building_type:wharf }
+				scope:bp_country = { local_var:bp_rf_cost <= { value = gold multiply = var:bp_api_build_share } }
+			}
+		}
+		bp_rf_check_inputs = yes
+		# The same estimates of market prices and maintenance as the control step. A missing reading cannot be priced as free.
+		if = {
+			limit = {
+				local_var:bp_ctl_param_ok = 1 local_var:bp_ctl_inputs_ok = 1
+				OR = { local_var:bp_ctl_input_cost > 0 local_var:bp_ctl_free = 1 }
+				exists = scope:bp_country.var:bp_ctl_upkeep_factor
+			}
+			set_local_variable = { name = bp_rf_months value = { value = local_var:bp_ctl_labor_months min = 1 } }
+			# The balance already includes the old level. Never treat a cheaper replacement as cash income.
+			set_local_variable = { name = bp_rf_fee value = {
+				value = local_var:bp_rf_quote subtract = { value = local_var:bp_rf_old_base divide = 5 } min = 0 multiply = 2
+				min = { value = local_var:bp_ctl_input_cost subtract = local_var:bp_rf_old_cost min = 0 multiply = scope:bp_country.var:bp_ctl_upkeep_factor }
+			} }
+			if = {
+				limit = { local_var:bp_rf_input_ok = 1 local_var:bp_rf_fee <= local_var:bp_rf_room }
+				bp_rf_gain = yes
+			}
+		}
+	}
+}
+# Location, used both to rotate the next reading and at the final comparison. An incomplete bill is not a free one.
+bp_rf_check_inputs = {
+	set_local_variable = { name = bp_rf_input_ok value = 0 }
+	set_local_variable = { name = bp_rf_old_base value = 0 }
+	set_local_variable = { name = bp_rf_old_cost value = 0 }
+	bp_control_parameters = yes
+	if = {
+		limit = {
+			local_var:bp_ctl_param_ok = 1 local_var:bp_ctl_inputs_ok = 1
+			scope:bp_country = { NAND = { has_variable_list = bp_fx_basket_bad is_target_in_variable_list = { name = bp_fx_basket_bad target = scope:bp_t } } }
+		}
+		set_local_variable = { name = bp_rf_input_ok value = 1 }
+		scope:bp_country = { clear_variable_map = bp_rf_bill }
+		if = {
+			limit = {
+				exists = local_var:bp_rf_replaces local_var:bp_rf_replaces = 1
+				scope:bp_ub = {
+					is_opened = yes building_employment_size_amount > 0
+					building_employed_amount >= building_employment_size_amount
+				}
+			}
+			# GC-83. Read the predecessor's actual methods only, one level at a time.
+			scope:bp_ub_t = { save_scope_as = bp_fx_t }
+			scope:bp_country = {
+				if = { limit = { bp_basket_read = yes } bp_fx_basket_rows = { DO = bp_rf_old_input } }
+			}
+		}
+		bp_control_ware_each = { DO = bp_rf_input }
+		scope:bp_country = { clear_variable_map = bp_rf_bill }
+	}
+}
+# Country. Count a current input only up to the observed demand and only in a supplied market.
+# The signed quantities accumulate per good, so two methods cannot spend the same credit.
+bp_rf_old_input = {
+	if = {
+		limit = {
+			local_var:bp_fx_q > 0
+			scope:bp_ub = { any_production_method_of_building = { this = scope:bp_fx_m } }
+			scope:bp_ctl_input_market = {
+				"goods_supply_in_market(scope:bp_fx_g)" >= "goods_demand_in_market(scope:bp_fx_g)"
+			}
+		}
+		set_local_variable = { name = bp_rf_old_q value = 0 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_rf_bill KEY = scope:bp_fx_g } }
+			set_local_variable = { name = bp_rf_old_q value = "variable_map(bp_rf_bill|scope:bp_fx_g)" }
+			remove_from_variable_map = { name = bp_rf_bill key = scope:bp_fx_g }
+		}
+		scope:bp_ctl_input_market = {
+			set_local_variable = { name = bp_rf_take value = { value = "goods_demand_in_market(scope:bp_fx_g)" add = local_var:bp_rf_old_q min = 0 max = local_var:bp_fx_q } }
+		}
+		change_local_variable = { name = bp_rf_old_q subtract = local_var:bp_rf_take }
+		add_to_variable_map = { name = bp_rf_bill key = scope:bp_fx_g value = local_var:bp_rf_old_q }
+		scope:bp_fx_g = {
+			bp_good_price_read = yes
+			change_local_variable = { name = bp_rf_old_base add = { value = local_var:bp_rf_take multiply = local_var:bp_gp_price } }
+			change_local_variable = { name = bp_rf_old_cost add = { value = local_var:bp_rf_take multiply = "price_in_market(scope:bp_ctl_input_market)" min = 0 } }
+		}
+	}
+}
+# Country. Check the net change in operating demand, separately from construction materials.
+bp_rf_input = {
+	set_local_variable = { name = bp_rf_more value = local_var:bp_fx_q }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_rf_bill KEY = scope:bp_fx_g } }
+		change_local_variable = { name = bp_rf_more add = "variable_map(bp_rf_bill|scope:bp_fx_g)" }
+		remove_from_variable_map = { name = bp_rf_bill key = scope:bp_fx_g }
+	}
+	add_to_variable_map = { name = bp_rf_bill key = scope:bp_fx_g value = local_var:bp_rf_more }
+	if = {
+		limit = {
+			local_var:bp_rf_more > 0
+			scope:bp_ctl_input_market = {
+				"goods_supply_in_market(scope:bp_fx_g)" < { value = "goods_demand_in_market(scope:bp_fx_g)" add = local_var:bp_rf_more }
+			}
+		}
+		# #398. A balanced market can already have a large stock. Let it cover the extra
+		# upkeep only. An existing shortage, an unread good or zero stock months still vetoes it.
+		set_local_variable = { name = bp_rf_covered value = 0 }
+		if = {
+			limit = { exists = var:bp_api_stock_months var:bp_api_stock_months > 0 }
+			set_local_variable = { name = bp_rf_stock_term value = var:bp_api_stock_months }
+			scope:bp_ctl_input_market = {
+				if = {
+					limit = { "goods_supply_in_market(scope:bp_fx_g)" >= "goods_demand_in_market(scope:bp_fx_g)" }
+					set_local_variable = { name = bp_rf_draw value = {
+						value = "goods_demand_in_market(scope:bp_fx_g)" add = local_var:bp_rf_more
+						subtract = "goods_supply_in_market(scope:bp_fx_g)" multiply = local_var:bp_rf_stock_term
+					} }
+					if = {
+						limit = { "stockpile_in_market(scope:bp_fx_g)" >= local_var:bp_rf_draw }
+						set_local_variable = { name = bp_rf_covered value = 1 }
+					}
+				}
+			}
+		}
+		if = { limit = { local_var:bp_rf_covered = 0 } set_local_variable = { name = bp_rf_input_ok value = 0 } }
+	}
+}
+# Location. A share of the outstanding requirement per lifetime cost, discounted for time until completion.
+# A single building that grants both resources still costs one slot, one payment and one workforce.
+bp_rf_gain = {
+	set_local_variable = { name = bp_rf_gain value = 0 }
+	set_local_variable = { name = bp_rf_horizon value = { value = scope:bp_country.var:bp_long_eff multiply = 12 min = 48 max = 480 } }
+	set_local_variable = { name = bp_rf_work value = { value = local_var:bp_rf_horizon subtract = local_var:bp_rf_months min = 0 } }
+	set_local_variable = { name = bp_rf_price value = { value = local_var:bp_rf_cost add = { value = local_var:bp_rf_fee multiply = local_var:bp_rf_work } } }
+	if = {
+		limit = {
+			scope:bp_country = { bp_rf_land_wanted = yes }
+			scope:bp_t = { bp_rf_land_type = { C = scope:bp_country } }
+		}
+		scope:bp_t = { set_local_variable = { name = bp_rf_land_gain value = { value = building_manpower_produced multiply = 1000 } } }
+		if = {
+			limit = { local_var:bp_rf_replaces = 1 }
+			scope:bp_ub_t = { change_local_variable = { name = bp_rf_land_gain subtract = { value = building_manpower_produced multiply = 1000 } } }
+		}
+		set_local_variable = { name = bp_rf_land_gain value = { value = local_var:bp_rf_land_gain min = 0 multiply = local_control max = scope:bp_country.var:bp_rf_land_gap } }
+		change_local_variable = { name = bp_rf_gain add = { value = local_var:bp_rf_land_gain divide = scope:bp_country.var:bp_rf_land_gap } }
+	}
+	if = {
+		limit = {
+			scope:bp_country = { bp_rf_sea_wanted = yes bp_nv_sailor_priority = yes }
+			scope:bp_t = { bp_rf_sea_type = { C = scope:bp_country } }
+		}
+		scope:bp_t = { set_local_variable = { name = bp_rf_sea_gain value = { value = building_sailors_produced multiply = 1000 } } }
+		if = {
+			limit = { local_var:bp_rf_replaces = 1 }
+			scope:bp_ub_t = { change_local_variable = { name = bp_rf_sea_gain subtract = { value = building_sailors_produced multiply = 1000 } } }
+		}
+		set_local_variable = { name = bp_rf_sea_gain value = { value = local_var:bp_rf_sea_gain min = 0 multiply = local_control } }
+		if = { limit = { local_var:bp_rf_sea_gain > 0 } scope:bp_country = { bp_rf_sea_value = yes } }
+	}
+	if = {
+		limit = { local_var:bp_rf_gain > 0 local_var:bp_rf_work > 0 local_var:bp_rf_price > 0 }
+		set_local_variable = { name = bp_rf_score value = { value = local_var:bp_rf_gain multiply = local_var:bp_rf_work multiply = 1000 divide = local_var:bp_rf_price } }
+	}
+}
+# Country. Clear the time-specific calculation on every bid, including an upgrade of a different type.
+bp_rf_sea_value = {
+	set_local_variable = { name = bp_rf_help value = 0 }
+	set_local_variable = { name = bp_rf_after value = { value = var:bp_rf_sea_spare add = { value = local_var:bp_rf_sea_gain multiply = var:bp_nv_crew_budget } } }
+	set_local_variable = { name = bp_rf_flow value = { value = var:bp_nv_new_drain multiply = 1000 } }
+	set_local_variable = { name = bp_rf_count value = { value = local_var:bp_rf_after divide = local_var:bp_rf_flow floor = yes min = 0 max = var:bp_rf_sea_hulls } }
+	set_local_variable = { name = bp_rf_increase value = { value = local_var:bp_rf_count subtract = var:bp_rf_sea_paid min = 0 } }
+	if = {
+		limit = { var:bp_rf_sea_gap > 0 }
+		# Credit partial progress too: some countries need several buildings for even one ship.
+		set_local_variable = { name = bp_rf_help value = { value = local_var:bp_rf_sea_gain divide = var:bp_rf_sea_gap max = 1 } }
+		if = {
+			limit = { local_var:bp_rf_increase > 0 }
+			change_local_variable = { name = bp_rf_help add = { value = local_var:bp_rf_increase divide = var:bp_rf_sea_hulls } }
+		}
+	}
+	else_if = {
+		# Stock only: will we actually get a crew sooner after storage and thus the reserve both rise?
+		limit = { var:bp_rf_sea_stock > 0 }
+		set_local_variable = { name = bp_rf_short value = { value = var:bp_rf_sea_stock subtract = { value = var:bp_rf_sea_expect multiply = local_var:bp_rf_months } } }
+		if = {
+			limit = { local_var:bp_rf_short > { value = var:bp_rf_sea_expect multiply = bp_nv_sail_months multiply = var:bp_nv_sailors } }
+			set_local_variable = { name = bp_rf_after_wait value = { value = local_var:bp_rf_short add = { value = local_var:bp_rf_sea_gain multiply = bp_nv_sail_months multiply = var:bp_nv_sailors } divide = { value = var:bp_rf_sea_expect add = local_var:bp_rf_sea_gain } } }
+			if = {
+				limit = { local_var:bp_rf_after_wait < local_var:bp_rf_work }
+				set_local_variable = { name = bp_rf_help value = { value = 1 subtract = { value = local_var:bp_rf_after_wait divide = local_var:bp_rf_work } } }
+			}
+		}
+	}
+	# The reserve is never spent. Avoid delaying hulls already supportable. Account for those under way, too.
+	set_local_variable = { name = bp_rf_extra_cash value = { value = gold subtract = var:bp_reserve subtract = local_var:bp_rf_cost subtract = 1 } }
+	set_local_variable = { name = bp_rf_pay_n value = { value = var:bp_rf_sea_paid add = 1 max = var:bp_rf_sea_hulls } }
+	set_local_variable = { name = bp_rf_future_fee value = { value = var:bp_nv_reserved_drain divide = var:bp_nv_new_drain add = local_var:bp_rf_count min = 1 multiply = var:bp_nv_new_upkeep } }
+	if = {
+		limit = {
+			local_var:bp_rf_help > 0
+			local_var:bp_rf_extra_cash >= 0
+			OR = {
+				var:bp_rf_sea_paid = 0
+				local_var:bp_rf_extra_cash >= { value = var:bp_nv_new_base multiply = local_var:bp_rf_pay_n }
+			}
+			local_var:bp_rf_room > { value = local_var:bp_rf_fee add = { value = local_var:bp_rf_future_fee multiply = 0.5 } }
+			OR = {
+				exists = var:bp_rf_sea_priority
+				var:bp_rf_sea_net >= { value = local_var:bp_rf_price multiply = local_var:bp_rf_horizon divide = { value = local_var:bp_rf_work min = 1 } }
+			}
+		}
+		change_local_variable = { name = bp_rf_gain add = local_var:bp_rf_help }
+	}
+	else = { set_local_variable = { name = bp_rf_sea_gain value = 0 } }
+}
+# Keep the reason with the winning project. Settlement runs through the usual construction and upgrade effects.
+bp_rf_best_reason = {
+	set_local_variable = { name = bp_rf_arm value = 0 }
+	set_local_variable = { name = bp_rf_ship value = 0 }
+	if = { limit = { local_var:bp_rf_land_gain > 0 } set_local_variable = { name = bp_rf_arm value = 1 } }
+	if = { limit = { local_var:bp_rf_sea_gain > 0 } set_local_variable = { name = bp_rf_ship value = 1 } }
+}
+# Location. Remember successful project starts. A rejected request must not claim the next month's capacity.
+bp_rf_started = {
+	save_scope_as = bp_rf_site
+	scope:bp_country = {
+		if = {
+			limit = { local_var:bp_rf_arm = 1 }
+			set_variable = { name = bp_rf_land_site value = scope:bp_rf_site }
+			set_variable = { name = bp_rf_land_project value = scope:$T$ }
+			set_variable = { name = bp_rf_land_state value = 3 }
+			set_variable = { name = bp_rf_arm_started value = 1 }
+		}
+		if = {
+			limit = { local_var:bp_rf_ship = 1 }
+			set_variable = { name = bp_rf_sea_site value = scope:bp_rf_site }
+			set_variable = { name = bp_rf_sea_project value = scope:$T$ }
+			set_variable = { name = bp_rf_ship_started value = 1 }
+			set_variable = { name = bp_rf_sea_state value = 3 }
+			set_variable = { name = bp_rf_sea_busy value = 1 }
+			set_variable = { name = bp_nv_port_started value = 1 }
+		}
+	}
+}
+
+# Location of an upgrade. Civil slots and the cost of the next type were checked by bp_cycle_upgrade_pick.
+# Reuse its people only for the same workforce. Never subtract a percentage as if it were a headcount.
+bp_rf_offer_upgrade = {
+	set_local_variable = { name = bp_rf_replaces value = 1 }
+	set_local_variable = { name = bp_rf_cost value = "variable_map(bp_upg_cost|scope:bp_ub_t)" }
+	set_local_variable = { name = bp_rf_quote value = 0 }
+	set_local_variable = { name = bp_rf_workers value = 0 }
+	scope:bp_t = { set_local_variable = { name = bp_rf_workers value = employment_size } }
+	if = {
+		limit = {
+			root = {
+				bp_map_has_key = { MAP = bp_fx_pop KEY = scope:bp_t }
+				bp_map_has_key = { MAP = bp_fx_pop KEY = scope:bp_ub_t }
+			}
+		}
+		root = { "variable_map(bp_fx_pop|scope:bp_t)" = { save_scope_as = bp_rf_job } }
+		if = {
+			limit = { root = { "variable_map(bp_fx_pop|scope:bp_ub_t)" = scope:bp_rf_job } }
+			scope:bp_ub_t = { change_local_variable = { name = bp_rf_workers subtract = employment_size } }
+		}
+	}
+	if = {
+		limit = {
+			scope:bp_ub = { building_employed_amount >= building_employment_size_amount }
+			"location_unemployed_population_for_building_type(scope:bp_t)" >= local_var:bp_rf_workers
+			root = { bp_map_has_key = { MAP = bp_fx_ub KEY = scope:bp_t } }
+		}
+		root = { set_local_variable = { name = bp_rf_quote value = { value = "variable_map(bp_fx_ub|scope:bp_t)" divide = 5 } } }
+		bp_rf_evaluate = yes
+		if = {
+			limit = { local_var:bp_rf_score > local_var:bp_rf_best }
+			bp_rf_best_reason = yes
+			set_local_variable = { name = bp_rf_best value = local_var:bp_rf_score }
+			set_local_variable = { name = bp_rf_best_fee value = local_var:bp_rf_fee }
+			set_local_variable = { name = bp_rf_upgrade value = 1 }
+			set_local_variable = { name = bp_rf_upgrade_b value = scope:bp_ub }
+		}
+	}
+}
+
+# Country. A producer can already be on its way to filling some of the gap. Count each project once.
+# Do not add expected workers to the actual reserves or to the order budget.
+bp_rf_expected_output = {
+	set_local_variable = { name = bp_rf_land_due value = 0 }
+	set_local_variable = { name = bp_rf_sea_due value = 0 }
+	if = {
+		limit = {
+			NOT = { exists = var:bp_cadence_extra } exists = var:bp_fx_have
+			OR = { bp_rf_land_wanted = yes bp_rf_sea_wanted = yes }
+		}
+		every_owned_location = {
+			limit = { num_civil_constructions > 0 controller ?= root }
+			save_scope_as = bp_rf_maker
+			every_buildings_in_location = {
+				limit = {
+					owner ?= root building_levels_under_construction > 0
+					building_type = {
+						OR = { bp_rf_land_type = { C = root } bp_rf_sea_type = { C = root } }
+						NOT = { bp_role_no_goods = { C = root } }
+					}
+				}
+				set_local_variable = { name = bp_rf_levels value = building_levels_under_construction }
+				building_type = { save_scope_as = bp_rf_output }
+				scope:bp_rf_maker = { bp_rf_credit_output = { T = bp_rf_output } }
+			}
+		}
+		if = {
+			limit = { bp_rf_land_wanted = yes local_var:bp_rf_land_due >= var:bp_rf_land_gap }
+			set_variable = { name = bp_rf_arm_busy value = 1 }
+			set_variable = { name = bp_rf_land_state value = 3 }
+		}
+		if = {
+			limit = { bp_rf_sea_wanted = yes var:bp_rf_sea_gap > 0 local_var:bp_rf_sea_due >= var:bp_rf_sea_gap }
+			set_variable = { name = bp_rf_sea_busy value = 1 }
+			set_variable = { name = bp_rf_sea_state value = 3 }
+		}
+	}
+}
+# Location. A successful order for a producer in this round adds one level.
+bp_rf_credit_pick = {
+	set_local_variable = { name = bp_rf_levels value = 1 }
+	bp_rf_credit_output = { T = bp_pick_type }
+}
+# Location. The observed gap stays intact for the status line and is measured again next month.
+bp_rf_credit_output = {
+	set_local_variable = { name = bp_rf_effective value = { value = local_control multiply = local_var:bp_rf_levels } }
+	scope:$T$ = {
+		if = {
+			limit = { bp_rf_land_type = { C = root } }
+			change_local_variable = { name = bp_rf_land_due add = { value = building_manpower_produced multiply = 1000 multiply = local_var:bp_rf_effective } }
+		}
+		if = {
+			limit = { bp_rf_sea_type = { C = root } }
+			change_local_variable = { name = bp_rf_sea_due add = { value = building_sailors_produced multiply = 1000 multiply = local_var:bp_rf_effective } }
+		}
+	}
+}
+
+# Location, scope:bp_t. Only change the order among profitable candidates that passed their usual checks.
+# One full target is the ceiling, even for a dual-purpose building. The effect of a level beyond the gap is worth nothing here.
+bp_rf_producer = {
+	set_local_variable = { name = bp_rf_side value = 0 }
+	if = {
+		limit = {
+			root = { bp_rf_land_wanted = yes var:bp_rf_land_goal > 0 }
+			scope:bp_t = { bp_rf_land_type = { C = root } }
+		}
+		if = { limit = { NOT = { exists = local_var:bp_rf_land_due } } set_local_variable = { name = bp_rf_land_due value = 0 } }
+		scope:bp_t = { set_local_variable = { name = bp_rf_one_land value = { value = building_manpower_produced multiply = 1000 } } }
+		set_local_variable = { name = bp_rf_side value = { value = local_var:bp_rf_one_land multiply = local_control max = { value = root.var:bp_rf_land_gap subtract = local_var:bp_rf_land_due min = 0 } divide = root.var:bp_rf_land_goal } }
+	}
+	if = {
+		limit = {
+			root = { bp_rf_sea_wanted = yes var:bp_rf_sea_gap > 0 var:bp_rf_sea_goal > 0 }
+			scope:bp_t = { bp_rf_sea_type = { C = root } }
+		}
+		if = { limit = { NOT = { exists = local_var:bp_rf_sea_due } } set_local_variable = { name = bp_rf_sea_due value = 0 } }
+		scope:bp_t = { set_local_variable = { name = bp_rf_one_sea value = { value = building_sailors_produced multiply = 1000 } } }
+		change_local_variable = { name = bp_rf_side add = { value = local_var:bp_rf_one_sea multiply = local_control max = { value = root.var:bp_rf_sea_gap subtract = local_var:bp_rf_sea_due min = 0 } divide = root.var:bp_rf_sea_goal } }
+	}
+	change_local_variable = { name = bp_ratio multiply = { value = local_var:bp_rf_side max = 1 add = 1 } }
+}
+
+# Country, after settlement. Figures are the measured need, state and starts include this month's decisions.
+bp_rf_report = {
+	if = {
+		limit = { exists = var:bp_rf_land_state }
+		debug_log = "BP|rf_army|[GetDateString]|goal=[THIS.Var('bp_rf_land_goal').GetValue]|free=[THIS.Var('bp_rf_land_free').GetValue]|gap=[THIS.Var('bp_rf_land_gap').GetValue]|state=[THIS.Var('bp_rf_land_state').GetValue]|started=[THIS.Var('bp_rf_arm_started').IsSet]"
+	}
+	if = {
+		limit = { exists = var:bp_rf_sea_state }
+		debug_log = "BP|rf_navy|[GetDateString]|goal=[THIS.Var('bp_rf_sea_goal').GetValue]|free=[THIS.Var('bp_rf_sea_free').GetValue]|gap=[THIS.Var('bp_rf_sea_gap').GetValue]|state=[THIS.Var('bp_rf_sea_state').GetValue]|ships=[THIS.Var('bp_rf_sea_hulls').GetValue]|started=[THIS.Var('bp_rf_ship_started').IsSet]"
+	}
+}
+
+# A changed preference cannot authorize an old bid. Physical construction sites remain under observation.
+bp_rf_land_changed = {
+	bp_drop_setting = { V = bp_rf_land_previous }
+	bp_drop_setting = { V = bp_rf_land_state }
+	bp_drop_setting = { V = bp_rf_land_gap }
+	bp_drop_setting = { V = bp_rf_land_display }
+}
+bp_rf_sea_changed = {
+	bp_drop_setting = { V = bp_rf_sea_state }
+	bp_drop_setting = { V = bp_rf_sea_gap }
+}

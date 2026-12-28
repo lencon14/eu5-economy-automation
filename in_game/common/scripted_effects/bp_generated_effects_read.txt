@@ -351,6 +351,26 @@ bp_fx_clear_keys = {
 	clear_variable_map = bp_fxj_ps
 	clear_variable_map = bp_fxg_ps
 	clear_variable_map = bp_fxe_lm
+	clear_variable_map = bp_fxgrp_fc
+	clear_variable_map = bp_fxgrp_cs
+}
+bp_fx_group_fc = {
+	if = {
+		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 NOT = { bp_map_has_key = { MAP = bp_fxgrp_fc KEY = scope:bp_fx_t } } }
+		bp_fx_two_digits = yes
+		bp_fx_flag_number = { F = bp_fx_tail }
+		set_local_variable = { name = bp_fx_tail_n value = { value = local_var:bp_fx_n multiply = 10 add = local_var:bp_fx_o } }
+		add_to_variable_map = { name = bp_fxgrp_fc key = scope:bp_fx_t value = local_var:bp_fx_tail_n }
+	}
+}
+bp_fx_group_cs = {
+	if = {
+		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 NOT = { bp_map_has_key = { MAP = bp_fxgrp_cs KEY = scope:bp_fx_t } } }
+		bp_fx_two_digits = yes
+		bp_fx_flag_number = { F = bp_fx_tail }
+		set_local_variable = { name = bp_fx_tail_n value = { value = local_var:bp_fx_n multiply = 10 add = local_var:bp_fx_o } }
+		add_to_variable_map = { name = bp_fxgrp_cs key = scope:bp_fx_t value = local_var:bp_fx_tail_n }
+	}
 }
 bp_fx_clear_amounts = {
 	clear_variable_map = bp_fxa_lm
@@ -5032,7 +5052,13 @@ bp_fx_number_fc = {
 						}
 					}
 					if = {
-						limit = { bp_map_has_key = { MAP = bp_fxd_fc KEY = scope:bp_fx_t } }
+						limit = { bp_map_has_key = { MAP = bp_fxgrp_fc KEY = scope:bp_fx_t } }
+						set_local_variable = { name = bp_fx_y value = "variable_map(bp_fxgrp_fc|scope:bp_fx_t)" }
+						change_local_variable = { name = bp_fx_x multiply = 1000 }
+						change_local_variable = { name = bp_fx_x add = local_var:bp_fx_y }
+					}
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_fxd_fc KEY = scope:bp_fx_t } NOT = { bp_map_has_key = { MAP = bp_fxgrp_fc KEY = scope:bp_fx_t } } }
 						set_local_variable = { name = bp_fx_y value = "variable_map(bp_fxd_fc|scope:bp_fx_t)" }
 						change_local_variable = { name = bp_fx_x add = { value = local_var:bp_fx_y divide = 100 } }
 					}
@@ -5456,7 +5482,13 @@ bp_fx_number_cs = {
 						}
 					}
 					if = {
-						limit = { bp_map_has_key = { MAP = bp_fxd_cs KEY = scope:bp_fx_t } }
+						limit = { bp_map_has_key = { MAP = bp_fxgrp_cs KEY = scope:bp_fx_t } }
+						set_local_variable = { name = bp_fx_y value = "variable_map(bp_fxgrp_cs|scope:bp_fx_t)" }
+						change_local_variable = { name = bp_fx_x multiply = 1000 }
+						change_local_variable = { name = bp_fx_x add = local_var:bp_fx_y }
+					}
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_fxd_cs KEY = scope:bp_fx_t } NOT = { bp_map_has_key = { MAP = bp_fxgrp_cs KEY = scope:bp_fx_t } } }
 						set_local_variable = { name = bp_fx_y value = "variable_map(bp_fxd_cs|scope:bp_fx_t)" }
 						change_local_variable = { name = bp_fx_x add = { value = local_var:bp_fx_y divide = 100 } }
 					}
@@ -8726,8 +8758,9 @@ bp_fx_yield_here = {
 		change_local_variable = { name = bp_fx_x add = "variable_map(bp_fxa_rw|scope:bp_fx_t)" }
 	}
 }
-# What a type uses up: bp_fx_un how many goods, bp_fx_ug<n> which, bp_fx_uq<n> how much, bp_fx_um<n> the method, bp_fx_uh<n> the first method of its slot. Only
-# one method of a slot is at work: bp_fx_two has the types with a choice. bp_fxq_* while it reads, with the number of the slot in bp_fxq_us<n>.
+# What a type uses up: bp_fx_un how many goods, bp_fx_ug<n> which, bp_fx_uq<n> how much, bp_fx_um<n> the method, bp_fx_uh<n> the method of its slot that came
+# first, a name for the slot. The game sends the rows from the last to the first of the file (T396). Only one method of a slot is at work: bp_fx_two has the
+# types with a choice. bp_fxq_* while it reads, with the number of the slot in bp_fxq_us<n>.
 bp_fx_basket_clear = {
 	clear_variable_map = bp_fx_un
 	clear_variable_map = bp_fx_ub
@@ -9219,121 +9252,17 @@ bp_fx_basket_all = {
 		}
 	}
 }
-# The same from the last to the first, with scope:bp_fx_m the method and scope:bp_fx_h the first of its slot.
+# The same as they came, so the last method of the file is the first, with scope:bp_fx_m the method and scope:bp_fx_h the name of its slot.
 bp_fx_basket_rows = {
 	if = {
 		limit = { bp_map_has_key = { MAP = bp_fx_un KEY = scope:bp_fx_t } }
 		set_local_variable = { name = bp_fx_many value = "variable_map(bp_fx_un|scope:bp_fx_t)" }
 		if = {
-			limit = { local_var:bp_fx_many >= 16 }
-			"variable_map(bp_fx_ug16|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
-			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq16|scope:bp_fx_t)" }
-			"variable_map(bp_fx_um16|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
-			"variable_map(bp_fx_uh16|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
-			$DO$ = yes
-		}
-		if = {
-			limit = { local_var:bp_fx_many >= 15 }
-			"variable_map(bp_fx_ug15|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
-			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq15|scope:bp_fx_t)" }
-			"variable_map(bp_fx_um15|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
-			"variable_map(bp_fx_uh15|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
-			$DO$ = yes
-		}
-		if = {
-			limit = { local_var:bp_fx_many >= 14 }
-			"variable_map(bp_fx_ug14|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
-			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq14|scope:bp_fx_t)" }
-			"variable_map(bp_fx_um14|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
-			"variable_map(bp_fx_uh14|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
-			$DO$ = yes
-		}
-		if = {
-			limit = { local_var:bp_fx_many >= 13 }
-			"variable_map(bp_fx_ug13|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
-			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq13|scope:bp_fx_t)" }
-			"variable_map(bp_fx_um13|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
-			"variable_map(bp_fx_uh13|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
-			$DO$ = yes
-		}
-		if = {
-			limit = { local_var:bp_fx_many >= 12 }
-			"variable_map(bp_fx_ug12|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
-			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq12|scope:bp_fx_t)" }
-			"variable_map(bp_fx_um12|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
-			"variable_map(bp_fx_uh12|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
-			$DO$ = yes
-		}
-		if = {
-			limit = { local_var:bp_fx_many >= 11 }
-			"variable_map(bp_fx_ug11|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
-			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq11|scope:bp_fx_t)" }
-			"variable_map(bp_fx_um11|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
-			"variable_map(bp_fx_uh11|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
-			$DO$ = yes
-		}
-		if = {
-			limit = { local_var:bp_fx_many >= 10 }
-			"variable_map(bp_fx_ug10|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
-			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq10|scope:bp_fx_t)" }
-			"variable_map(bp_fx_um10|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
-			"variable_map(bp_fx_uh10|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
-			$DO$ = yes
-		}
-		if = {
-			limit = { local_var:bp_fx_many >= 9 }
-			"variable_map(bp_fx_ug9|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
-			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq9|scope:bp_fx_t)" }
-			"variable_map(bp_fx_um9|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
-			"variable_map(bp_fx_uh9|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
-			$DO$ = yes
-		}
-		if = {
-			limit = { local_var:bp_fx_many >= 8 }
-			"variable_map(bp_fx_ug8|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
-			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq8|scope:bp_fx_t)" }
-			"variable_map(bp_fx_um8|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
-			"variable_map(bp_fx_uh8|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
-			$DO$ = yes
-		}
-		if = {
-			limit = { local_var:bp_fx_many >= 7 }
-			"variable_map(bp_fx_ug7|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
-			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq7|scope:bp_fx_t)" }
-			"variable_map(bp_fx_um7|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
-			"variable_map(bp_fx_uh7|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
-			$DO$ = yes
-		}
-		if = {
-			limit = { local_var:bp_fx_many >= 6 }
-			"variable_map(bp_fx_ug6|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
-			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq6|scope:bp_fx_t)" }
-			"variable_map(bp_fx_um6|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
-			"variable_map(bp_fx_uh6|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
-			$DO$ = yes
-		}
-		if = {
-			limit = { local_var:bp_fx_many >= 5 }
-			"variable_map(bp_fx_ug5|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
-			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq5|scope:bp_fx_t)" }
-			"variable_map(bp_fx_um5|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
-			"variable_map(bp_fx_uh5|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
-			$DO$ = yes
-		}
-		if = {
-			limit = { local_var:bp_fx_many >= 4 }
-			"variable_map(bp_fx_ug4|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
-			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq4|scope:bp_fx_t)" }
-			"variable_map(bp_fx_um4|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
-			"variable_map(bp_fx_uh4|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
-			$DO$ = yes
-		}
-		if = {
-			limit = { local_var:bp_fx_many >= 3 }
-			"variable_map(bp_fx_ug3|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
-			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq3|scope:bp_fx_t)" }
-			"variable_map(bp_fx_um3|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
-			"variable_map(bp_fx_uh3|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			limit = { local_var:bp_fx_many >= 1 }
+			"variable_map(bp_fx_ug1|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq1|scope:bp_fx_t)" }
+			"variable_map(bp_fx_um1|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh1|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
 			$DO$ = yes
 		}
 		if = {
@@ -9345,9 +9274,216 @@ bp_fx_basket_rows = {
 			$DO$ = yes
 		}
 		if = {
+			limit = { local_var:bp_fx_many >= 3 }
+			"variable_map(bp_fx_ug3|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq3|scope:bp_fx_t)" }
+			"variable_map(bp_fx_um3|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh3|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 4 }
+			"variable_map(bp_fx_ug4|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq4|scope:bp_fx_t)" }
+			"variable_map(bp_fx_um4|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh4|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 5 }
+			"variable_map(bp_fx_ug5|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq5|scope:bp_fx_t)" }
+			"variable_map(bp_fx_um5|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh5|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 6 }
+			"variable_map(bp_fx_ug6|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq6|scope:bp_fx_t)" }
+			"variable_map(bp_fx_um6|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh6|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 7 }
+			"variable_map(bp_fx_ug7|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq7|scope:bp_fx_t)" }
+			"variable_map(bp_fx_um7|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh7|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 8 }
+			"variable_map(bp_fx_ug8|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq8|scope:bp_fx_t)" }
+			"variable_map(bp_fx_um8|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh8|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 9 }
+			"variable_map(bp_fx_ug9|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq9|scope:bp_fx_t)" }
+			"variable_map(bp_fx_um9|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh9|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 10 }
+			"variable_map(bp_fx_ug10|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq10|scope:bp_fx_t)" }
+			"variable_map(bp_fx_um10|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh10|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 11 }
+			"variable_map(bp_fx_ug11|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq11|scope:bp_fx_t)" }
+			"variable_map(bp_fx_um11|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh11|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 12 }
+			"variable_map(bp_fx_ug12|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq12|scope:bp_fx_t)" }
+			"variable_map(bp_fx_um12|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh12|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 13 }
+			"variable_map(bp_fx_ug13|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq13|scope:bp_fx_t)" }
+			"variable_map(bp_fx_um13|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh13|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 14 }
+			"variable_map(bp_fx_ug14|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq14|scope:bp_fx_t)" }
+			"variable_map(bp_fx_um14|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh14|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 15 }
+			"variable_map(bp_fx_ug15|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq15|scope:bp_fx_t)" }
+			"variable_map(bp_fx_um15|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh15|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 16 }
+			"variable_map(bp_fx_ug16|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq16|scope:bp_fx_t)" }
+			"variable_map(bp_fx_um16|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh16|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+	}
+}
+# The methods alone, the first of the file before the others.
+bp_fx_basket_back = {
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_fx_un KEY = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_many value = "variable_map(bp_fx_un|scope:bp_fx_t)" }
+		if = {
+			limit = { local_var:bp_fx_many >= 16 }
+			"variable_map(bp_fx_um16|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh16|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 15 }
+			"variable_map(bp_fx_um15|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh15|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 14 }
+			"variable_map(bp_fx_um14|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh14|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 13 }
+			"variable_map(bp_fx_um13|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh13|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 12 }
+			"variable_map(bp_fx_um12|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh12|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 11 }
+			"variable_map(bp_fx_um11|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh11|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 10 }
+			"variable_map(bp_fx_um10|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh10|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 9 }
+			"variable_map(bp_fx_um9|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh9|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 8 }
+			"variable_map(bp_fx_um8|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh8|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 7 }
+			"variable_map(bp_fx_um7|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh7|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 6 }
+			"variable_map(bp_fx_um6|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh6|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 5 }
+			"variable_map(bp_fx_um5|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh5|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 4 }
+			"variable_map(bp_fx_um4|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh4|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 3 }
+			"variable_map(bp_fx_um3|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh3|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 2 }
+			"variable_map(bp_fx_um2|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
+			"variable_map(bp_fx_uh2|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
+			$DO$ = yes
+		}
+		if = {
 			limit = { local_var:bp_fx_many >= 1 }
-			"variable_map(bp_fx_ug1|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
-			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_uq1|scope:bp_fx_t)" }
 			"variable_map(bp_fx_um1|scope:bp_fx_t)" = { save_scope_as = bp_fx_m }
 			"variable_map(bp_fx_uh1|scope:bp_fx_t)" = { save_scope_as = bp_fx_h }
 			$DO$ = yes

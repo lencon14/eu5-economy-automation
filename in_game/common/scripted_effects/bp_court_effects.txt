@@ -74,6 +74,7 @@ bp_court_deposit = {
 			set_local_variable = { name = bp_court_res value = { value = var:bp_court_bank subtract = local_var:bp_court_b0 } }
 			# The old part of the account is in the reserve already (bp_apply_month_end_floor).
 			change_variable = { name = bp_reserve add = local_var:bp_court_res }
+			bp_frame_deposited = { D = local_var:bp_court_res }
 			change_variable = { name = bp_month_left subtract = local_var:bp_court_res }
 			if = { limit = { var:bp_month_left < 0 } set_variable = { name = bp_month_left value = 0 } }
 			if = {
@@ -86,8 +87,8 @@ bp_court_deposit = {
 }
 
 # At the end of the monthly round, once the MOD has paid for its own constructions: what the court may pay until the next one.
-# The account, at most the gold above the reserve without it; nothing with a debt this MOD counts (bp_compute_reserve) or in
-# bankruptcy.
+# The account, at most the gold above the reserve without it; nothing with a debt this MOD counts (bp_compute_reserve), while
+# the treasury keeps falling (bp_short_update) or in bankruptcy.
 bp_court_publish = {
 	if = {
 		limit = { NOT = { exists = var:bp_cadence_extra } bp_court_account = yes }
@@ -97,16 +98,25 @@ bp_court_publish = {
 		if = {
 			limit = { exists = var:bp_court_bank }
 			set_variable = { name = bp_api_court_bank value = var:bp_court_bank }
-			if = {
-				limit = {
-					exists = var:bp_reserve
-					NOT = { OR = { exists = var:bp_in_debt exists = var:bp_in_debt_light is_during_bankruptcy = yes } }
-				}
-				set_variable = { name = bp_api_court_budget value = { value = gold subtract = var:bp_reserve add = var:bp_court_bank } }
-				if = { limit = { var:bp_api_court_budget > var:bp_court_bank } set_variable = { name = bp_api_court_budget value = var:bp_court_bank } }
-				if = { limit = { var:bp_api_court_budget < 0 } set_variable = { name = bp_api_court_budget value = 0 } }
-			}
+			set_variable = { name = bp_api_court_budget value = var:bp_court_bank }
+			bp_court_trim = yes
 		}
 		if = { limit = { exists = var:bp_debug } debug_log = "BP|court|[GetDateString]|bank=[THIS.Var('bp_api_court_bank').GetValue]|budget=[THIS.Var('bp_api_court_budget').GetValue]" }
+	}
+}
+
+# Country. Until the next full round the court can only lose room. The last close or a loan can leave it less than its account.
+bp_court_trim = {
+	if = {
+		limit = { exists = var:bp_api_court_budget var:bp_api_court_budget > 0 }
+		if = {
+			limit = {
+				bp_court_account = yes exists = var:bp_court_bank exists = var:bp_reserve
+				NOT = { OR = { exists = var:bp_in_debt bp_only_quick_earners = yes is_during_bankruptcy = yes } }
+			}
+			set_local_variable = { name = bp_court_room value = { value = gold subtract = var:bp_reserve add = var:bp_court_bank min = 0 max = var:bp_court_bank } }
+			if = { limit = { var:bp_api_court_budget > local_var:bp_court_room } set_variable = { name = bp_api_court_budget value = local_var:bp_court_room } }
+		}
+		else = { set_variable = { name = bp_api_court_budget value = 0 } }
 	}
 }

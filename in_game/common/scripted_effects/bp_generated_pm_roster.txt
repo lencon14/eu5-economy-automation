@@ -86,216 +86,575 @@ bp_pmr_clear = {
 	clear_variable_map = bp_pmr_s40
 }
 
-# Scope: the player country. scope:bp_pmr_t a type, scope:bp_pmr_m a method of it, local bp_pmr_sl its slot. One more row.
+bp_pmz_clear = {
+	clear_variable_map = bp_pmz_n
+	clear_variable_map = bp_pmz_slots
+	clear_variable_map = bp_pmz_m1
+	clear_variable_map = bp_pmz_s1
+	clear_variable_map = bp_pmz_m2
+	clear_variable_map = bp_pmz_s2
+	clear_variable_map = bp_pmz_m3
+	clear_variable_map = bp_pmz_s3
+	clear_variable_map = bp_pmz_m4
+	clear_variable_map = bp_pmz_s4
+	clear_variable_map = bp_pmz_m5
+	clear_variable_map = bp_pmz_s5
+	clear_variable_map = bp_pmz_m6
+	clear_variable_map = bp_pmz_s6
+	clear_variable_map = bp_pmz_m7
+	clear_variable_map = bp_pmz_s7
+	clear_variable_map = bp_pmz_m8
+	clear_variable_map = bp_pmz_s8
+	clear_variable_map = bp_pmz_m9
+	clear_variable_map = bp_pmz_s9
+	clear_variable_map = bp_pmz_m10
+	clear_variable_map = bp_pmz_s10
+	clear_variable_map = bp_pmz_m11
+	clear_variable_map = bp_pmz_s11
+	clear_variable_map = bp_pmz_m12
+	clear_variable_map = bp_pmz_s12
+	clear_variable_map = bp_pmz_m13
+	clear_variable_map = bp_pmz_s13
+	clear_variable_map = bp_pmz_m14
+	clear_variable_map = bp_pmz_s14
+	clear_variable_map = bp_pmz_m15
+	clear_variable_map = bp_pmz_s15
+	clear_variable_map = bp_pmz_m16
+	clear_variable_map = bp_pmz_s16
+	clear_variable_map = bp_pmz_m17
+	clear_variable_map = bp_pmz_s17
+	clear_variable_map = bp_pmz_m18
+	clear_variable_map = bp_pmz_s18
+	clear_variable_map = bp_pmz_m19
+	clear_variable_map = bp_pmz_s19
+	clear_variable_map = bp_pmz_m20
+	clear_variable_map = bp_pmz_s20
+	clear_variable_map = bp_pmz_m21
+	clear_variable_map = bp_pmz_s21
+	clear_variable_map = bp_pmz_m22
+	clear_variable_map = bp_pmz_s22
+	clear_variable_map = bp_pmz_m23
+	clear_variable_map = bp_pmz_s23
+	clear_variable_map = bp_pmz_m24
+	clear_variable_map = bp_pmz_s24
+	clear_variable_map = bp_pmz_m25
+	clear_variable_map = bp_pmz_s25
+	clear_variable_map = bp_pmz_m26
+	clear_variable_map = bp_pmz_s26
+	clear_variable_map = bp_pmz_m27
+	clear_variable_map = bp_pmz_s27
+	clear_variable_map = bp_pmz_m28
+	clear_variable_map = bp_pmz_s28
+	clear_variable_map = bp_pmz_m29
+	clear_variable_map = bp_pmz_s29
+	clear_variable_map = bp_pmz_m30
+	clear_variable_map = bp_pmz_s30
+	clear_variable_map = bp_pmz_m31
+	clear_variable_map = bp_pmz_s31
+	clear_variable_map = bp_pmz_m32
+	clear_variable_map = bp_pmz_s32
+	clear_variable_map = bp_pmz_m33
+	clear_variable_map = bp_pmz_s33
+	clear_variable_map = bp_pmz_m34
+	clear_variable_map = bp_pmz_s34
+	clear_variable_map = bp_pmz_m35
+	clear_variable_map = bp_pmz_s35
+	clear_variable_map = bp_pmz_m36
+	clear_variable_map = bp_pmz_s36
+	clear_variable_map = bp_pmz_m37
+	clear_variable_map = bp_pmz_s37
+	clear_variable_map = bp_pmz_m38
+	clear_variable_map = bp_pmz_s38
+	clear_variable_map = bp_pmz_m39
+	clear_variable_map = bp_pmz_s39
+	clear_variable_map = bp_pmz_m40
+	clear_variable_map = bp_pmz_s40
+}
+
+# Publish all rows together, including changes in slot count and removed types.
+bp_pmr_publish = {
+	bp_pmr_clear = yes
+	save_scope_as = bp_pmz_c
+	if = {
+		limit = { has_variable_map = bp_pmz_n }
+		every_key_in_variable_map = {
+			variable = bp_pmz_n
+			save_scope_as = bp_pmz_t
+			scope:bp_pmz_c = {
+				set_local_variable = { name = bp_pmz_count value = "variable_map(bp_pmz_n|scope:bp_pmz_t)" }
+				add_to_variable_map = { name = bp_pmr_n key = scope:bp_pmz_t value = local_var:bp_pmz_count }
+				add_to_variable_map = { name = bp_pmr_slots key = scope:bp_pmz_t value = "variable_map(bp_pmz_slots|scope:bp_pmz_t)" }
+				if = {
+					limit = { local_var:bp_pmz_count >= 1 }
+					if = {
+						limit = { local_var:bp_pmz_count >= 1 }
+						"variable_map(bp_pmz_m1|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m1 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s1 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s1|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 2 }
+						"variable_map(bp_pmz_m2|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m2 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s2 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s2|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 3 }
+						"variable_map(bp_pmz_m3|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m3 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s3 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s3|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 4 }
+						"variable_map(bp_pmz_m4|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m4 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s4 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s4|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 5 }
+						"variable_map(bp_pmz_m5|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m5 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s5 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s5|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 6 }
+						"variable_map(bp_pmz_m6|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m6 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s6 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s6|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 7 }
+						"variable_map(bp_pmz_m7|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m7 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s7 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s7|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 8 }
+						"variable_map(bp_pmz_m8|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m8 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s8 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s8|scope:bp_pmz_t)" }
+					}
+				}
+				if = {
+					limit = { local_var:bp_pmz_count >= 9 }
+					if = {
+						limit = { local_var:bp_pmz_count >= 9 }
+						"variable_map(bp_pmz_m9|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m9 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s9 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s9|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 10 }
+						"variable_map(bp_pmz_m10|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m10 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s10 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s10|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 11 }
+						"variable_map(bp_pmz_m11|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m11 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s11 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s11|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 12 }
+						"variable_map(bp_pmz_m12|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m12 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s12 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s12|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 13 }
+						"variable_map(bp_pmz_m13|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m13 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s13 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s13|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 14 }
+						"variable_map(bp_pmz_m14|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m14 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s14 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s14|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 15 }
+						"variable_map(bp_pmz_m15|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m15 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s15 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s15|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 16 }
+						"variable_map(bp_pmz_m16|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m16 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s16 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s16|scope:bp_pmz_t)" }
+					}
+				}
+				if = {
+					limit = { local_var:bp_pmz_count >= 17 }
+					if = {
+						limit = { local_var:bp_pmz_count >= 17 }
+						"variable_map(bp_pmz_m17|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m17 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s17 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s17|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 18 }
+						"variable_map(bp_pmz_m18|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m18 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s18 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s18|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 19 }
+						"variable_map(bp_pmz_m19|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m19 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s19 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s19|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 20 }
+						"variable_map(bp_pmz_m20|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m20 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s20 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s20|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 21 }
+						"variable_map(bp_pmz_m21|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m21 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s21 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s21|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 22 }
+						"variable_map(bp_pmz_m22|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m22 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s22 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s22|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 23 }
+						"variable_map(bp_pmz_m23|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m23 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s23 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s23|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 24 }
+						"variable_map(bp_pmz_m24|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m24 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s24 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s24|scope:bp_pmz_t)" }
+					}
+				}
+				if = {
+					limit = { local_var:bp_pmz_count >= 25 }
+					if = {
+						limit = { local_var:bp_pmz_count >= 25 }
+						"variable_map(bp_pmz_m25|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m25 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s25 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s25|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 26 }
+						"variable_map(bp_pmz_m26|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m26 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s26 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s26|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 27 }
+						"variable_map(bp_pmz_m27|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m27 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s27 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s27|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 28 }
+						"variable_map(bp_pmz_m28|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m28 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s28 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s28|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 29 }
+						"variable_map(bp_pmz_m29|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m29 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s29 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s29|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 30 }
+						"variable_map(bp_pmz_m30|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m30 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s30 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s30|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 31 }
+						"variable_map(bp_pmz_m31|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m31 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s31 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s31|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 32 }
+						"variable_map(bp_pmz_m32|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m32 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s32 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s32|scope:bp_pmz_t)" }
+					}
+				}
+				if = {
+					limit = { local_var:bp_pmz_count >= 33 }
+					if = {
+						limit = { local_var:bp_pmz_count >= 33 }
+						"variable_map(bp_pmz_m33|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m33 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s33 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s33|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 34 }
+						"variable_map(bp_pmz_m34|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m34 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s34 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s34|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 35 }
+						"variable_map(bp_pmz_m35|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m35 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s35 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s35|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 36 }
+						"variable_map(bp_pmz_m36|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m36 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s36 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s36|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 37 }
+						"variable_map(bp_pmz_m37|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m37 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s37 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s37|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 38 }
+						"variable_map(bp_pmz_m38|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m38 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s38 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s38|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 39 }
+						"variable_map(bp_pmz_m39|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m39 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s39 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s39|scope:bp_pmz_t)" }
+					}
+					if = {
+						limit = { local_var:bp_pmz_count >= 40 }
+						"variable_map(bp_pmz_m40|scope:bp_pmz_t)" = { save_scope_as = bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_m40 key = scope:bp_pmz_t value = scope:bp_pmz_m }
+						add_to_variable_map = { name = bp_pmr_s40 key = scope:bp_pmz_t value = "variable_map(bp_pmz_s40|scope:bp_pmz_t)" }
+					}
+				}
+			}
+		}
+	}
+	bp_pmz_clear = yes
+}
+
+# Collect the next reading separately. scope:bp_pmr_t a type, scope:bp_pmr_m a method of it, local bp_pmr_sl its slot.
 bp_pmr_put = {
 	set_local_variable = { name = bp_pmr_k value = 1 }
 	if = {
-		limit = { bp_map_has_key = { MAP = bp_pmr_n KEY = scope:bp_pmr_t } }
-		set_local_variable = { name = bp_pmr_k value = { value = "variable_map(bp_pmr_n|scope:bp_pmr_t)" add = 1 } }
+		limit = { bp_map_has_key = { MAP = bp_pmz_n KEY = scope:bp_pmr_t } }
+		set_local_variable = { name = bp_pmr_k value = { value = "variable_map(bp_pmz_n|scope:bp_pmr_t)" add = 1 } }
 	}
 	if = {
 		limit = { local_var:bp_pmr_k <= 40 }
-		if = { limit = { local_var:bp_pmr_k > 1 } remove_from_variable_map = { name = bp_pmr_n key = scope:bp_pmr_t } }
-		add_to_variable_map = { name = bp_pmr_n key = scope:bp_pmr_t value = local_var:bp_pmr_k }
+		if = { limit = { local_var:bp_pmr_k > 1 } remove_from_variable_map = { name = bp_pmz_n key = scope:bp_pmr_t } }
+		add_to_variable_map = { name = bp_pmz_n key = scope:bp_pmr_t value = local_var:bp_pmr_k }
 		if = {
 			limit = { local_var:bp_pmr_k = 1 }
-			add_to_variable_map = { name = bp_pmr_m1 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s1 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m1 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s1 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 2 }
-			add_to_variable_map = { name = bp_pmr_m2 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s2 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m2 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s2 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 3 }
-			add_to_variable_map = { name = bp_pmr_m3 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s3 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m3 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s3 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 4 }
-			add_to_variable_map = { name = bp_pmr_m4 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s4 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m4 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s4 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 5 }
-			add_to_variable_map = { name = bp_pmr_m5 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s5 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m5 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s5 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 6 }
-			add_to_variable_map = { name = bp_pmr_m6 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s6 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m6 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s6 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 7 }
-			add_to_variable_map = { name = bp_pmr_m7 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s7 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m7 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s7 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 8 }
-			add_to_variable_map = { name = bp_pmr_m8 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s8 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m8 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s8 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 9 }
-			add_to_variable_map = { name = bp_pmr_m9 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s9 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m9 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s9 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 10 }
-			add_to_variable_map = { name = bp_pmr_m10 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s10 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m10 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s10 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 11 }
-			add_to_variable_map = { name = bp_pmr_m11 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s11 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m11 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s11 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 12 }
-			add_to_variable_map = { name = bp_pmr_m12 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s12 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m12 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s12 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 13 }
-			add_to_variable_map = { name = bp_pmr_m13 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s13 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m13 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s13 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 14 }
-			add_to_variable_map = { name = bp_pmr_m14 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s14 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m14 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s14 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 15 }
-			add_to_variable_map = { name = bp_pmr_m15 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s15 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m15 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s15 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 16 }
-			add_to_variable_map = { name = bp_pmr_m16 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s16 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m16 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s16 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 17 }
-			add_to_variable_map = { name = bp_pmr_m17 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s17 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m17 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s17 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 18 }
-			add_to_variable_map = { name = bp_pmr_m18 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s18 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m18 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s18 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 19 }
-			add_to_variable_map = { name = bp_pmr_m19 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s19 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m19 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s19 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 20 }
-			add_to_variable_map = { name = bp_pmr_m20 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s20 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m20 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s20 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 21 }
-			add_to_variable_map = { name = bp_pmr_m21 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s21 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m21 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s21 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 22 }
-			add_to_variable_map = { name = bp_pmr_m22 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s22 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m22 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s22 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 23 }
-			add_to_variable_map = { name = bp_pmr_m23 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s23 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m23 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s23 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 24 }
-			add_to_variable_map = { name = bp_pmr_m24 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s24 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m24 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s24 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 25 }
-			add_to_variable_map = { name = bp_pmr_m25 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s25 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m25 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s25 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 26 }
-			add_to_variable_map = { name = bp_pmr_m26 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s26 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m26 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s26 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 27 }
-			add_to_variable_map = { name = bp_pmr_m27 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s27 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m27 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s27 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 28 }
-			add_to_variable_map = { name = bp_pmr_m28 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s28 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m28 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s28 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 29 }
-			add_to_variable_map = { name = bp_pmr_m29 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s29 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m29 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s29 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 30 }
-			add_to_variable_map = { name = bp_pmr_m30 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s30 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m30 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s30 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 31 }
-			add_to_variable_map = { name = bp_pmr_m31 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s31 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m31 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s31 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 32 }
-			add_to_variable_map = { name = bp_pmr_m32 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s32 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m32 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s32 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 33 }
-			add_to_variable_map = { name = bp_pmr_m33 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s33 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m33 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s33 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 34 }
-			add_to_variable_map = { name = bp_pmr_m34 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s34 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m34 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s34 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 35 }
-			add_to_variable_map = { name = bp_pmr_m35 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s35 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m35 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s35 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 36 }
-			add_to_variable_map = { name = bp_pmr_m36 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s36 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m36 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s36 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 37 }
-			add_to_variable_map = { name = bp_pmr_m37 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s37 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m37 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s37 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 38 }
-			add_to_variable_map = { name = bp_pmr_m38 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s38 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m38 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s38 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 39 }
-			add_to_variable_map = { name = bp_pmr_m39 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s39 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m39 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s39 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 		else_if = {
 			limit = { local_var:bp_pmr_k = 40 }
-			add_to_variable_map = { name = bp_pmr_m40 key = scope:bp_pmr_t value = scope:bp_pmr_m }
-			add_to_variable_map = { name = bp_pmr_s40 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
+			add_to_variable_map = { name = bp_pmz_m40 key = scope:bp_pmr_t value = scope:bp_pmr_m }
+			add_to_variable_map = { name = bp_pmz_s40 key = scope:bp_pmr_t value = local_var:bp_pmr_sl }
 		}
 	}
 }

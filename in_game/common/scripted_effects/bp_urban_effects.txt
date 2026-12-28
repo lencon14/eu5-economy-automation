@@ -1,0 +1,497 @@
+﻿# Which places may become towns and cities (#394, docs/urban-plan.md "Third version"): one look at each place a month. It leaves there the reason why its next
+# rank does not come (bp_urb_rs), or that nothing holds it (bp_urb_fit) and its place in the order (bp_urb_val). The list, the pick and the window read these
+# alone, so the window shows what the MOD went by. A large country takes the looks of the coming month on its last days (bp_urban.1), some each day.
+
+# Root and scope:bp_country = the player country. Up to $MOST$ of its places that were not looked at in this round. bp_urb_ahead: the round has begun.
+bp_urban_look_some = {
+	if = {
+		limit = { NOT = { exists = var:bp_urb_ahead } }
+		if = { limit = { NOT = { exists = var:bp_urb_round } } set_variable = { name = bp_urb_round value = 0 } }
+		change_variable = { name = bp_urb_round add = 1 }
+		set_variable = { name = bp_urb_ahead value = 1 days = 25 }
+	}
+	set_local_variable = { name = bp_wln value = $MOST$ }
+	# The first list after switching on may have only part of the country. The player's first choice always has a place in it.
+	if = {
+		limit = {
+			exists = var:bp_api_focus
+			var:bp_api_focus = { owner ?= root NAND = { has_variable = bp_urb_looked var:bp_urb_looked = root.var:bp_urb_round } }
+		}
+		var:bp_api_focus = {
+			change_local_variable = { name = bp_wln subtract = 1 }
+			set_variable = { name = bp_urb_looked value = root.var:bp_urb_round }
+			bp_urban_look = yes
+		}
+	}
+	every_owned_location = {
+		limit = { NAND = { has_variable = bp_urb_looked var:bp_urb_looked = root.var:bp_urb_round } }
+		if = {
+			limit = { local_var:bp_wln > 0 }
+			change_local_variable = { name = bp_wln subtract = 1 }
+			set_variable = { name = bp_urb_looked value = root.var:bp_urb_round }
+			bp_urban_look = yes
+		}
+	}
+}
+# Root: the player country, in the monthly stage: the looks still missing (all of them in a country of up to bp_urb_look_once places; a larger one has them from
+# the days before, its first month goes by part of them). While Also urbanize is off, the place to grow alone. Then bp_urb_fits: the places nothing holds.
+bp_urban_look_month = {
+	clear_variable_list = bp_urb_fits
+	if = {
+		limit = { exists = var:bp_api_urban_enabled }
+		# The player may have chosen a place after the last look ruled it out. The pick checks listed places again, but would never see this one.
+		if = {
+			limit = { exists = var:bp_urb_ahead exists = var:bp_api_focus var:bp_api_focus = { owner ?= root bp_urban_fits = no } }
+			var:bp_api_focus = { bp_drop_setting = { V = bp_urb_looked } }
+		}
+		bp_urban_look_some = { MOST = bp_urb_look_once }
+		bp_drop_setting = { V = bp_urb_ahead }
+		every_owned_location = {
+			limit = { bp_urban_fits = yes }
+			root = { add_to_variable_list = { name = bp_urb_fits target = prev } }
+		}
+	}
+	else = {
+		var:bp_api_focus = {
+			bp_urban_look = yes
+			if = { limit = { bp_urban_fits = yes } root = { add_to_variable_list = { name = bp_urb_fits target = prev } } }
+		}
+	}
+}
+
+# Scope: an own location. The first reason that holds, in the order of the plan, or none: local bp_wrs, and bp_wra and bp_wrb what the sentence names.
+bp_urban_look = {
+	bp_drop_setting = { V = bp_urb_fit }
+	if = {
+		limit = { bp_urban_begun_here = no }
+		set_local_variable = { name = bp_wrs value = 0 }
+		set_local_variable = { name = bp_wra value = 0 }
+		set_local_variable = { name = bp_wrb value = -1 }
+		set_local_variable = { name = bp_wtr value = 100000 }
+		if = {
+			limit = { location_rank = location_rank:rural_settlement }
+			# The place to grow: only the game's own rules count.
+			if = { limit = { bp_is_focus = yes } bp_urban_look_numbers = yes }
+			else = { bp_urban_look_rural = yes }
+		}
+		else_if = {
+			limit = { bp_urban_permitted = no }
+			set_local_variable = { name = bp_wrs value = -1 }
+			if = {
+				limit = { location_rank = location_rank:town }
+				set_local_variable = { name = bp_wrs value = 11 }
+				set_local_variable = { name = bp_wra value = population }
+				set_local_variable = { name = bp_wrb value = bp_city_people }
+				set_local_variable = { name = bp_wtr value = 0 }
+			}
+		}
+		# From a rank of another mod to a town.
+		else_if = { limit = { bp_rank_to_town = yes } bp_urban_look_numbers = yes }
+		if = {
+			limit = { local_var:bp_wrs = 0 }
+			bp_urban_loss = yes
+			bp_urban_value = yes
+			set_variable = { name = bp_urb_val value = local_var:bp_ws days = 45 }
+			set_variable = { name = bp_urb_eats value = local_var:bp_wloss days = 45 }
+			set_variable = { name = bp_urb_fit value = location_rank days = 45 }
+		}
+		else_if = {
+			limit = { local_var:bp_wrs > 0 }
+			bp_urban_held = yes
+			bp_urban_say = yes
+		}
+		else = { bp_urban_say_nothing = yes }
+	}
+}
+bp_urban_look_rural = {
+	if = {
+		limit = { bp_urban_stays_people = yes }
+		set_local_variable = { name = bp_wrs value = 11 }
+		set_local_variable = { name = bp_wra value = population }
+		set_local_variable = { name = bp_wrb value = root.var:bp_urb_min_pop }
+		set_local_variable = { name = bp_wtr value = 0 }
+	}
+	else_if = { limit = { bp_urban_stays_kept = yes } set_local_variable = { name = bp_wrs value = 12 } }
+	else = {
+		bp_urban_look_buildings = yes
+		# #117 (review 5, V-A-03): a Bailiff, which the control step builds for its control, not its profit. T275: a rural settlement made a town lost it, max
+		# control 0.87 -> 0.72.
+		if = { limit = { local_var:bp_wbl = 1 } set_local_variable = { name = bp_wrs value = 13 } }
+		else_if = {
+			limit = { bp_urban_stays_control = yes }
+			set_local_variable = { name = bp_wrs value = 14 }
+			set_local_variable = { name = bp_wra value = local_control }
+			set_local_variable = { name = bp_wrb value = root.var:bp_urb_min_control }
+		}
+		else = {
+			set_local_variable = { name = bp_wsv value = bp_urb_worth }
+			if = {
+				limit = { local_var:bp_wsv < bp_urb_worth_least }
+				set_local_variable = { name = bp_wrs value = 15 }
+				set_local_variable = { name = bp_wra value = market_access }
+			}
+			else = { bp_urban_look_land = yes }
+		}
+	}
+}
+bp_urban_look_land = {
+	bp_urban_province = yes
+	if = { limit = { local_var:bp_wpm = 0 } set_local_variable = { name = bp_wrs value = 16 } }
+	else_if = {
+		limit = { local_var:bp_wpt >= local_var:bp_wpm }
+		set_local_variable = { name = bp_wrs value = 17 }
+		set_local_variable = { name = bp_wra value = local_var:bp_wpt }
+		set_local_variable = { name = bp_wrb value = local_var:bp_wpm }
+	}
+	else = {
+		bp_urban_look_loss = yes
+		if = {
+			limit = { local_var:bp_wll >= local_var:bp_wsv }
+			# The larger part gives the sentence; the gold it names is that of both, before the player's weight.
+			set_local_variable = { name = bp_wrs value = 18 }
+			set_local_variable = { name = bp_wrb value = local_var:bp_wlo }
+			if = {
+				limit = { local_var:bp_wvl > local_var:bp_wlr }
+				set_local_variable = { name = bp_wrs value = 19 }
+				set_local_variable = { name = bp_wrb value = -1 }
+			}
+			set_local_variable = { name = bp_wra value = { value = local_var:bp_wlr add = local_var:bp_wvl } }
+		}
+		else_if = { limit = { root = { var:bp_urb_supply_guard = 1 } exists = market exists = raw_material } bp_urban_look_supply = yes }
+	}
+}
+# All the numbers of a place, whatever holds it: the place to grow, and the record.
+bp_urban_look_numbers = {
+	bp_urban_look_buildings = yes
+	set_local_variable = { name = bp_wsv value = bp_urb_worth }
+	bp_urban_province = yes
+	bp_urban_look_loss = yes
+}
+# Local bp_wvl: what the rural-only buildings bring together; one that loses money takes nothing away. bp_wbl: 1 with a Bailiff.
+bp_urban_look_buildings = {
+	set_local_variable = { name = bp_wvl value = 0 }
+	set_local_variable = { name = bp_wbl value = 0 }
+	every_buildings_in_location = {
+		limit = {
+			OR = { building_profit > 0 building_type = building_type:bailiff }
+			building_type = { bp_type_is_rural_now = { C = scope:bp_country } }
+		}
+		if = { limit = { building_profit > 0 } change_local_variable = { name = bp_wvl add = building_profit } }
+		if = { limit = { building_type = building_type:bailiff } set_local_variable = { name = bp_wbl value = 1 } }
+	}
+}
+# After bp_urban_look_buildings: local bp_wcap the size a town's R.G.O. may have, bp_wlo the levels above it, bp_wlr their gold a month, bp_wll that and the
+# rural-only buildings as the player weighs them.
+bp_urban_look_loss = {
+	set_local_variable = { name = bp_wcap value = bp_urb_town_cap }
+	set_local_variable = { name = bp_wlo value = { value = rgo_level subtract = local_var:bp_wcap min = 0 } }
+	set_local_variable = { name = bp_wlr value = { value = local_var:bp_wlo multiply = rgo_profit min = 0 } }
+	set_local_variable = { name = bp_wll value = { value = local_var:bp_wlr add = local_var:bp_wvl multiply = scope:bp_country.var:bp_urb_w_rgo } }
+}
+# After bp_urban_look_loss, or with bp_wcap set: local bp_wq, how much less of its raw material the market gets: the workers who no longer have a place, not
+# the empty levels. The one place that says how much.
+bp_urban_less = {
+	set_local_variable = { name = bp_wq value = 0 }
+	if = {
+		limit = { rgo_workers > local_var:bp_wcap }
+		set_local_variable = { name = bp_wq value = { value = rgo_workers subtract = local_var:bp_wcap divide = rgo_workers multiply = raw_material_output } }
+	}
+}
+# A raw material the market is short of, or would be with a town here. Short already is enough: a town could dig no more later. What goes with the towns being
+# built there or just finished counts too (bp_urb_outs): no two use the same surplus. A stock that lasts bp_api_stock_months at that shortfall is enough, as in
+# the table of the markets (bp_link_market); 0 months: no stock is. Only goods that constructions, buildings, roads or units use; what the people alone buy
+# is counted in gold (bp_urban_look_loss).
+bp_urban_look_supply = {
+	bp_urban_less = yes
+	raw_material = { save_scope_as = bp_ug_g }
+	market = { save_scope_as = bp_ug_m }
+	scope:bp_ug_m = { set_local_variable = { name = bp_wo value = { value = "goods_supply_in_market(scope:bp_ug_g)" subtract = "goods_demand_in_market(scope:bp_ug_g)" } } }
+	if = {
+		limit = { root = { has_variable_list = bp_urb_outs } }
+		root = {
+			every_in_list = {
+				variable = bp_urb_outs
+				limit = { has_variable = bp_urb_out market ?= scope:bp_ug_m raw_material ?= scope:bp_ug_g }
+				change_local_variable = { name = bp_wo subtract = var:bp_urb_out }
+			}
+		}
+	}
+	if = {
+		limit = { local_var:bp_wo < local_var:bp_wq }
+		scope:bp_ug_m = { set_local_variable = { name = bp_wst value = "stockpile_in_market(scope:bp_ug_g)" } }
+		if = {
+			limit = {
+				NAND = {
+					root = { var:bp_api_stock_months > 0 }
+					local_var:bp_wst >= { value = local_var:bp_wq subtract = local_var:bp_wo multiply = root.var:bp_api_stock_months }
+				}
+				scope:bp_ug_g = { bp_goods_works_need = { M = scope:bp_ug_m } }
+			}
+			set_local_variable = { name = bp_wrs value = 20 }
+			set_local_variable = { name = bp_wra value = local_var:bp_wq }
+			set_local_variable = { name = bp_wrb value = { value = local_var:bp_wo min = 0 } }
+		}
+	}
+}
+
+# Scope: an own location. Local bp_wpm: how many towns and cities its province bears, bp_wpt: how many it has, bp_wpf: the food left over there. Counted once
+# for each province; anew after ten days, and after a start there (bp_urban_begin).
+bp_urban_province = {
+	if = {
+		limit = { province = { NOT = { has_variable = bp_up_now } } }
+		province = { bp_urban_province_note = yes }
+	}
+	province = {
+		set_local_variable = { name = bp_wpm value = var:bp_up_most }
+		set_local_variable = { name = bp_wpt value = var:bp_up_towns }
+		set_local_variable = { name = bp_wpf value = var:bp_up_food }
+	}
+}
+# Scope: province. At most one town or city in five locations, two where they average 40,000 people, none below 10,000. One being built counts.
+bp_urban_province_note = {
+	set_local_variable = { name = bp_upn value = 0 }
+	set_local_variable = { name = bp_upp value = 0 }
+	set_local_variable = { name = bp_upt value = 0 }
+	set_local_variable = { name = bp_upf value = 0 }
+	every_location_in_province = {
+		change_local_variable = { name = bp_upn add = 1 }
+		change_local_variable = { name = bp_upp add = population }
+		# food_consumption reads negative.
+		change_local_variable = { name = bp_upf add = { value = food_production add = food_consumption } }
+		if = {
+			limit = { OR = { NOT = { location_rank = location_rank:rural_settlement } bp_urban_begun_here = yes } }
+			change_local_variable = { name = bp_upt add = 1 }
+		}
+	}
+	set_local_variable = { name = bp_upm value = { value = local_var:bp_upn divide = 5 ceiling = yes } }
+	if = {
+		limit = { local_var:bp_upp >= { value = local_var:bp_upn multiply = 40 } }
+		change_local_variable = { name = bp_upm multiply = 2 }
+	}
+	else_if = {
+		limit = { local_var:bp_upp < { value = local_var:bp_upn multiply = 10 } }
+		set_local_variable = { name = bp_upm value = 0 }
+	}
+	set_variable = { name = bp_up_most value = local_var:bp_upm }
+	set_variable = { name = bp_up_towns value = local_var:bp_upt }
+	set_variable = { name = bp_up_food value = local_var:bp_upf }
+	set_variable = { name = bp_up_now value = 1 days = 10 }
+}
+
+# Scope: an own location that does not rise, with local bp_wrs: what holds it whatever the rule says comes first. 6 other work without end, 9 the game turned
+# it down lately, 10 the front or left out of the MOD's hands.
+bp_urban_held = {
+	set_local_variable = { name = bp_whd value = 0 }
+	if = { limit = { has_variable = bp_urb_skip num_civil_constructions > 0 } set_local_variable = { name = bp_whd value = 6 } }
+	else_if = { limit = { OR = { has_variable = bp_urb_tried bp_urban_barred = yes } } set_local_variable = { name = bp_whd value = 9 } }
+	else_if = { limit = { OR = { has_variable = bp_front bp_loc_off = yes } } set_local_variable = { name = bp_whd value = 10 } }
+	if = {
+		limit = { local_var:bp_whd > 0 }
+		set_local_variable = { name = bp_wrs value = local_var:bp_whd }
+		set_local_variable = { name = bp_wra value = 0 }
+		set_local_variable = { name = bp_wrb value = -1 }
+		set_local_variable = { name = bp_wtr value = 300000 }
+		if = { limit = { local_var:bp_whd = 6 } set_local_variable = { name = bp_wtr value = 400000 } }
+	}
+}
+# Scope: an own location. The reason in local bp_wrs, bp_wra and bp_wrb, for the window (custom localization bp_urban_says) and the record; bp_urb_tr: where it
+# comes in the list of the window.
+bp_urban_say = {
+	set_variable = { name = bp_urb_rs value = local_var:bp_wrs }
+	set_variable = { name = bp_urb_tr value = local_var:bp_wtr }
+	if = { limit = { local_var:bp_wra > 0 } set_variable = { name = bp_urb_rs_a value = local_var:bp_wra } }
+	else_if = { limit = { has_variable = bp_urb_rs_a } remove_variable = bp_urb_rs_a }
+	if = { limit = { local_var:bp_wrb >= 0 } set_variable = { name = bp_urb_rs_b value = local_var:bp_wrb } }
+	else_if = { limit = { has_variable = bp_urb_rs_b } remove_variable = bp_urb_rs_b }
+}
+bp_urban_say_nothing = {
+	bp_drop_setting = { V = bp_urb_rs }
+	bp_drop_setting = { V = bp_urb_rs_a }
+	bp_drop_setting = { V = bp_urb_rs_b }
+}
+# Scope: an own location that fits (bp_urb_fit), root and scope:bp_country = the player country, at the end of the month's pick: what became of it
+# (bp_urb_why, bp_urban_note_why), or why it was not on the list.
+bp_urban_say_fit = {
+	set_local_variable = { name = bp_wrs value = 22 }
+	set_local_variable = { name = bp_wra value = 0 }
+	set_local_variable = { name = bp_wrb value = -1 }
+	set_local_variable = { name = bp_wtr value = 300000 }
+	if = {
+		limit = { has_variable = bp_urb_why }
+		if = { limit = { var:bp_urb_why = 1 } set_local_variable = { name = bp_wrs value = 3 } }
+		else_if = {
+			limit = { var:bp_urb_why = 3 }
+			set_local_variable = { name = bp_wrs value = 4 }
+			if = { limit = { has_variable = bp_urb_eats } set_local_variable = { name = bp_wra value = var:bp_urb_eats } }
+		}
+		# One began in its province this month.
+		else_if = { limit = { NOT = { bp_is_focus = yes } bp_urban_province_busy = yes } set_local_variable = { name = bp_wrs value = 21 } }
+		else_if = {
+			limit = { var:bp_urb_why = 5 }
+			set_local_variable = { name = bp_wrs value = 6 }
+			set_local_variable = { name = bp_wtr value = 400000 }
+		}
+		else_if = { limit = { var:bp_urb_why = 6 } set_local_variable = { name = bp_wrs value = 7 } }
+		else = { bp_urban_say_turn = yes }
+	}
+	else = {
+		bp_urban_held = yes
+		if = {
+			limit = { local_var:bp_wrs = 22 }
+			if = { limit = { NOT = { bp_is_focus = yes } bp_urban_province_busy = yes } set_local_variable = { name = bp_wrs value = 21 } }
+			else_if = {
+				limit = { has_variable = bp_urb_hungry has_variable = bp_urb_eats }
+				set_local_variable = { name = bp_wrs value = 4 }
+				set_local_variable = { name = bp_wra value = var:bp_urb_eats }
+			}
+		}
+	}
+	bp_urban_say = yes
+}
+# It waits for its turn (bp_wra) and the gold (bp_wrb, the years until then): 8, or 5 where its market lacks the building materials too. With the gold there, or
+# without an account: 24 while as many are being built as may be.
+bp_urban_say_turn = {
+	set_local_variable = { name = bp_wrs value = 8 }
+	if = { limit = { var:bp_urb_why = 4 } set_local_variable = { name = bp_wrs value = 5 } }
+	set_local_variable = { name = bp_wtr value = 500000 }
+	if = {
+		limit = { has_variable = bp_urb_turn }
+		set_local_variable = { name = bp_wra value = var:bp_urb_turn }
+		set_local_variable = { name = bp_wtr value = { value = 800000 subtract = { value = var:bp_urb_turn multiply = 6000 } } }
+	}
+	if = { limit = { has_variable = bp_urb_years } set_local_variable = { name = bp_wrb value = var:bp_urb_years } }
+	if = {
+		limit = {
+			local_var:bp_wrb < 0.1
+			root = { bp_urban_full = yes }
+			NAND = { bp_is_focus = yes root = { var:bp_urb_under <= bp_urb_cap } }
+		}
+		set_local_variable = { name = bp_wrs value = 24 }
+		set_local_variable = { name = bp_wrb value = root.var:bp_urb_under }
+	}
+}
+# Root and scope:bp_country = the player country, at the end of the month's cycle: the reasons only the pick knows, beside those of the looks, and the list of
+# the window: what is being built, then the turns, then what waits for something, then the rest by their people.
+bp_urban_reasons = {
+	clear_variable_list = bp_urb_shown
+	# Nothing rises: 2 while Also urbanize is off (but the place to grow), 23 while only the marked ones are built.
+	if = {
+		limit = { OR = { NOT = { exists = var:bp_api_urban_enabled } bp_builds_unmarked = no } }
+		every_owned_location = {
+			set_local_variable = { name = bp_wof value = 0 }
+			if = {
+				limit = { OR = { location_rank = location_rank:rural_settlement location_rank = location_rank:town } bp_urban_begun_here = no }
+				set_local_variable = { name = bp_wof value = -1 }
+				if = { limit = { root = { NOT = { exists = var:bp_api_urban_enabled } } NOT = { bp_is_focus = yes } } set_local_variable = { name = bp_wof value = 2 } }
+				else_if = { limit = { root = { bp_builds_unmarked = no } } set_local_variable = { name = bp_wof value = 23 } }
+			}
+			if = {
+				limit = { local_var:bp_wof > 0 NAND = { has_variable = bp_urb_rs var:bp_urb_rs = local_var:bp_wof } }
+				set_variable = { name = bp_urb_rs value = local_var:bp_wof }
+				set_variable = { name = bp_urb_tr value = 100000 }
+				bp_drop_setting = { V = bp_urb_rs_a }
+				bp_drop_setting = { V = bp_urb_rs_b }
+			}
+			else_if = { limit = { local_var:bp_wof = 0 } bp_urban_say_nothing = yes }
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_urb_fits bp_builds_unmarked = yes }
+		every_in_list = {
+			variable = bp_urb_fits
+			limit = { owner ?= root bp_urban_fits = yes bp_urban_begun_here = no OR = { root = { exists = var:bp_api_urban_enabled } bp_is_focus = yes } }
+			bp_urban_say_fit = yes
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_urb_works }
+		every_in_list = {
+			variable = bp_urb_works
+			limit = { owner ?= root bp_urban_begun_here = yes }
+			set_local_variable = { name = bp_wrs value = 1 }
+			set_local_variable = { name = bp_wra value = 0 }
+			set_local_variable = { name = bp_wrb value = -1 }
+			set_local_variable = { name = bp_wtr value = 900000 }
+			bp_urban_say = yes
+		}
+	}
+	bp_drop_setting = { V = bp_urb_shown_more }
+	set_local_variable = { name = bp_wsn value = bp_urb_told_n }
+	if = {
+		limit = { local_var:bp_wsn > 0 }
+		ordered_owned_location = {
+			limit = { has_variable = bp_urb_rs }
+			order_by = { value = population max = 5000 add = var:bp_urb_tr }
+			max = 200
+			check_range_bounds = no
+			root = { add_to_variable_list = { name = bp_urb_shown target = prev } }
+		}
+	}
+	if = { limit = { local_var:bp_wsn > 200 } set_variable = { name = bp_urb_shown_more value = { value = local_var:bp_wsn subtract = 200 } } }
+}
+
+# Root: the player country, in the monthly stage. bp_urb_mks: one own place for each market the country has a place in.
+bp_urban_markets = {
+	clear_variable_list = bp_urb_mks
+	every_owned_location = {
+		if = {
+			limit = { exists = market NOT = { market.location = { var:bp_mk_c ?= root } } }
+			market.location = { set_variable = { name = bp_mk_c value = root days = 5 } }
+			root = { add_to_variable_list = { name = bp_urb_mks target = prev } }
+		}
+	}
+	if = { limit = { has_variable_list = bp_urb_mks } every_in_list = { variable = bp_urb_mks market.location = { bp_drop_setting = { V = bp_mk_c } } } }
+}
+# Root: the player country, after bp_urban_food_note and bp_urban_works. bp_mf_room on the location of each market: how much more food a rank change there may
+# take. A place that would take more goes behind all others (bp_urban_fit): the pick would refuse it (bp_urban_score), and a crowd of them kept the good ones
+# from being looked at.
+bp_urban_rooms = {
+	every_in_list = {
+		variable = bp_urb_mks
+		market = { save_scope_as = bp_wm_m }
+		bp_urban_room = yes
+		market.location = { set_variable = { name = bp_mf_room value = local_var:bp_wroomf days = 25 } }
+	}
+}
+# scope:bp_wm_m a market, root = the player country: local bp_wroomf. The market keeps its food (docs/purpose-budgets-plan.md 4-5): the balance of the last 12
+# months (bp_mf_avg; until there are 12, this month's) covers what a change takes and what the others take that are being built there or were finished within a
+# year (bp_urb_eaters). A winter below 0 does not stop it, a market below 0 the year round does. And what is in store lasts bp_urb_food_months.
+bp_urban_room = {
+	set_local_variable = { name = bp_wothers value = 0 }
+	root = {
+		if = {
+			limit = { has_variable_list = bp_urb_eaters }
+			every_in_list = {
+				variable = bp_urb_eaters
+				limit = { market ?= scope:bp_wm_m }
+				if = { limit = { has_variable = bp_urb_lost } change_local_variable = { name = bp_wothers add = var:bp_urb_lost } }
+				if = { limit = { has_variable = bp_urb_lost_past } change_local_variable = { name = bp_wothers add = var:bp_urb_lost_past } }
+			}
+		}
+	}
+	scope:bp_wm_m = {
+		set_local_variable = { name = bp_wmkt value = market_monthly_food_balance }
+		set_local_variable = { name = bp_wst0 value = market_food }
+	}
+	set_local_variable = { name = bp_wmean value = local_var:bp_wmkt }
+	scope:bp_wm_m.location = { if = { limit = { has_variable = bp_mf_avg } set_local_variable = { name = bp_wmean value = var:bp_mf_avg } } }
+	set_local_variable = { name = bp_wroomf value = { value = local_var:bp_wmean subtract = local_var:bp_wothers } }
+	set_local_variable = { name = bp_wrs2 value = { value = local_var:bp_wst0 divide = bp_urb_food_months add = local_var:bp_wmkt subtract = local_var:bp_wothers } }
+	if = { limit = { local_var:bp_wrs2 < local_var:bp_wroomf } set_local_variable = { name = bp_wroomf value = local_var:bp_wrs2 } }
+	if = { limit = { scope:bp_wm_m = { is_projected_to_run_out_of_food_stockpile = yes } } set_local_variable = { name = bp_wroomf value = -100000 } }
+}
+
+# Root and scope:bp_country = the player country, once a year (bp_urban.2). bp_urb_inputs: the goods some production method takes, as the running game has them.
+# is_demanded_in_market_by_buildings says yes only while the market is short already.
+bp_urban_inputs_read = {
+	clear_variable_list = bp_urb_inputs
+	every_production_method = {
+		every_required_goods = {
+			save_scope_as = bp_ur_g
+			if = {
+				limit = { scope:bp_country = { NAND = { has_variable_list = bp_urb_inputs is_target_in_variable_list = { name = bp_urb_inputs target = scope:bp_ur_g } } } }
+				scope:bp_country = { add_to_variable_list = { name = bp_urb_inputs target = scope:bp_ur_g } }
+			}
+		}
+	}
+}

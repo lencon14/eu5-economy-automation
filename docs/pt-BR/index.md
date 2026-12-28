@@ -5,7 +5,7 @@ titleTemplate: "Edificações, Métodos de Produção, Mercados, Controle"
 hero:
   name: "Automatização da Economia"
   text: "Edificações, Métodos de Produção, Mercados, Controle"
-  tagline: "A economia de EU5 é grande demais para administrar à mão e importante demais para entregar às cegas. Com a “Automatização da Economia”, você escolhe o que delegar: métodos de produção, ampliações lucrativas, estradas, mercados, controle, comércio, o orçamento — cada um ligado ou desligado à parte, com seus próprios limites de dinheiro e de retorno. Todo o resto continua seu, e desligar o mod devolve o que ele assumiu."
+  tagline: "Escolha o que delegar em EU5. Defina orçamento e prazo de retorno, exclua locais ou tipos de edificações. As expansões seguem o interruptor geral."
   image:
     src: /thumbnail.png
     alt: "Automatização da Economia"
@@ -36,7 +36,7 @@ features:
     details: "Até 20 ações ordenadas para assentos delegados e preenchimento de cargos vagos."
     link: "/pt-BR/guide/cabinet"
   - title: "Presença Marítima (desligada por padrão)"
-    details: "Planejamento de presença marítima, patrulhas delegadas, almirantes, melhorias e construção naval."
+    details: "Planejamento de presença marítima, patrulhas ou presença direta, almirantes, melhorias e construção naval."
     link: "/pt-BR/guide/navy"
 ---
 
@@ -53,7 +53,7 @@ features:
     spec-lang="braz_por"
     heading="Explorador da Janela de Configurações"
     subtitle="Clique em qualquer aba para inspecionar a interface do jogo — clique na imagem para ampliar em tela cheia."
-    :tabs='[{"id": "overview", "label": "Visão geral", "caption": "Página de visão geral", "file": "overview_braz_por.jpg"}, {"id": "buildings", "label": "Edificações", "caption": "Página de edificações", "file": "buildings_braz_por.jpg"}, {"id": "trade", "label": "Comércio", "caption": "Página de comércio", "file": "trade_braz_por.jpg"}, {"id": "navy", "label": "Presença Marítima", "caption": "Página de presença marítima", "file": "navy_braz_por.jpg"}]'
+    :tabs='[{"id": "overview", "label": "Visão geral", "caption": "Visão geral", "file": "overview_braz_por.jpg"}, {"id": "buildings", "label": "Edificações", "caption": "Edificações", "file": "buildings_braz_por.jpg"}, {"id": "rgo", "label": "O.C.R.", "caption": "O.C.R.", "file": "rgo_braz_por.jpg"}, {"id": "urban", "label": "Urbanização", "caption": "Urbanização", "file": "urban_braz_por.jpg"}, {"id": "balance", "label": "Finanças", "caption": "Finanças", "file": "balance_braz_por.jpg"}, {"id": "trade", "label": "Comércio", "caption": "Comércio", "file": "trade_braz_por.jpg"}, {"id": "cabinet", "label": "Conselho de Ministros", "caption": "Conselho de Ministros", "file": "cabinet_braz_por.jpg"}, {"id": "navy", "label": "Presença Marítima", "caption": "Presença Marítima", "file": "navy_braz_por.jpg"}, {"id": "places", "label": "Locais", "caption": "Locais", "file": "places_braz_por.jpg"}]'
   />
 </div>
 

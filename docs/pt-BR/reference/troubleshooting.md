@@ -60,12 +60,12 @@ Confira estas condições de cima para baixo (a primeira que valer trava todos o
 
 | Sistema | Motivo comum para não disparar |
 | --- | --- |
-| **Estrada** | Outra estrada iniciada pelo mod está em obra; `market_access ≥ 75%`; lucro próprio `< 0.5`; ganho de proximidade `< 1`; retorno acima de `control_payback_years`; madeira/alvenaria/areia vazios; estreito |
-| **Urbanização** | Alguma Vila própria `< 30k` hab. (bloqueia novas Vilas); cota da província cheia; matéria-prima excluída (ouro/prata/ferro/madeira/lã/especiarias/mercúrio), montanha, controle baixo ou O.C.R. de alimento no rio; alimento do mercado entraria em déficit; trava de ouro (`1.200` / `4.400` / `16.000` ou `2×` / `1.5×` último custo) |
-| **Novo Mercado** | Chave em `Desligado` ou `Ver recomendações`; região já tem `MA ≥ 50%`; entram menos de `6` locais; ganho não vence erro da estimativa; retorno passa de `0.5 × control_payback_years` (ao poupar); pausa global de 1 ano ou local de 5 anos; rebelião `> 50%` e `≥ 10%` pop |
-| **Realocação de Mercado** | Chave em `Desligado` ou `Ver recomendações`; mercado da capital; excluído em `Por mercado → Realocar`; trava de 5 anos ou global de 1 ano; novo mercado alcançável em até 36 meses tem prioridade |
-| **Conselho de Ministros** | Tarefa em pausa de 1 ano por estagnação (não Urgente, rebelião `< 75%`); assento em `Excluído` ou `Só esta tarefa`; `Apaziguar Estamento` pulada porque estamento chega a `25%` com imposto mínimo |
-| **Patrulha / Navios** | Guerra ou `Preparação para a guerra` ON; frota sem `Delegar`; mar marcado `Mar muito bravo` sem `Priorizar`; limite de marinheiros (`50%` rep. / `50%` res.) atingido; jogador abriu tela de recrutamento |
+| **Estrada** | Padrão: outra estrada do mod em obra, `MA ≥ 75%`, lucro `< 0.5`, ganho `< 1`, retorno acima de `control_payback_years` ou falta madeira/alvenaria/areia. Melhores rotas/Malha completa: limite mensal (`1–50`, padrão `5`) atingido ou substituição desligada |
+| **Urbanização** | Limite simultâneo (`1–4`, `1`/província) cheio; recurso excluído (`ouro/prata/ferro/cavalos`), oficial de justiça, `< 1` espaço de edificação, perda líquida ou insumo em falta (`< 12m`); média de comida 12m em déficit ou estoque `< 24m`; conta Vila/Cidade abaixo de `700 / 2,500 / 8,800` ou caixa abaixo de `1,200 / 4,400 / 16,000` (ou `1.1×`) |
+| **Novo Mercado** | Chave em `Desativado` ou `Ver recomendações`; `MA ≥ 50%`; `< 6` locais; ganho não supera margem de erro; retorno `> 0.5×` ao poupar; espera 1 ano / 5 anos; rebelião `> 50%` e `≥ 10%` pop.; realocação com maior receita/preço |
+| **Realocação de Mercado** | Chave em `Desativado` ou `Ver recomendações`; mercado da capital; excluído em `Por Mercado → Mover`; trava de 5 anos ou espera global de 1 ano; novo mercado com maior receita/preço |
+| **Conselho** | Tarefa em pausa de 1 ano (sem urgência, rebelião `< 75%`); assento em `Excluído`, `Só esta tarefa` ou assento **13+** (limite de 12 assentos delegáveis); `Apaziguar` pulado por atingir `25%` no imposto mínimo |
+| **Patrulha / Construção Naval** | Guerra ou `Preparação para guerra`; frota não delegada; Presença direta exige frotas reparadas nos portos próprios; mar `Áspero` sem `Prioridade`; teto de marinheiros (`50%` / `50%`); tela de recrutamento aberta à mão (aguarda próxima abertura automática) |
 
 ## 5. Matriz de Reversibilidade e Remoção
 

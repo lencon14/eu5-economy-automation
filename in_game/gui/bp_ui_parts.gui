@@ -89,6 +89,36 @@ types BpUiParts {
 		blockoverride "bp_badge_text" { default_format = "#color_yellow" text = "BP_RESP_ADVICE" }
 	}
 
+	# Tax settings have individual switches even with the master switch off.
+	type bp_ui_auto_tax_flags = vbox {
+		name = "bp_ui_auto_tax_flags"
+		size = { 0 0 }
+		# As in the short tax check (#97), only request the economy list when the badge needs it.
+		visible = "[Not(Or(GetScriptedGui('bp_ui_st_fin_tax_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_sys_finances').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]"
+		datacontext = "[GetEconomyView]"
+		datamodel = "[EconomyView.GetTaxRateSettings]"
+		item = {
+			widget = {
+				size = { 0 0 }
+				visible = "[TaxRateSetting.IsUsingAutoTaxRate]"
+			}
+		}
+	}
+
+	# If the MOD does not run the markets, check their actual switches.
+	type bp_ui_auto_market_flags = widget {
+		name = "bp_ui_auto_market_flags"
+		size = { 0 0 }
+		datamodel = "[GetPlayer.MakeScope.GetList('bp_ui_markets')]"
+		item = {
+			widget = {
+				size = { 0 0 }
+				datacontext = "[Scope.GetMarket]"
+				visible = "[IsMarketAutomated(Market.Self)]"
+			}
+		}
+	}
+
 	# The badge of one feature. Exactly one of bp_is_mod, bp_is_game, bp_is_advice and bp_is_off (visible) is true.
 	type bp_ui_status = widget {
 		size = { 72 24 }
@@ -287,6 +317,24 @@ types BpUiParts {
 		margin_left = 8
 		bp_ui_hint = {}
 		expand = {}
+	}
+
+	# What the one share of the base became (#389), for a player who had set it by hand, until it is closed.
+	type bp_ui_shares_note = vbox {
+		visible = "[GetScriptedGui('bp_ui_shares_note').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
+		using = bg_dark_paper_card
+		margin = { 12 8 }
+		spacing = 6
+		bp_ui_text = { default_format = "#color_yellow" blockoverride "bp_text" { text = "BP_UI_SHARES_NOTE" } }
+		bp_ui_text = { visible = "[GetScriptedGui('bp_ui_shares_note_market').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" blockoverride "bp_text" { text = "BP_UI_SHARES_NOTE_MARKET" } }
+		bp_ui_small_button = {
+			size = { 120 26 }
+			onclick = "[GetScriptedGui('bp_ui_shares_note_close').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			tooltip = "BP_UI_SHARES_NOTE_TT"
+			blockoverride "bp_small_text" { text = "BP_CLOSE_TT" }
+		}
 	}
 
 	# The head of a part of an explanation or of a list. bp_section_text: text.

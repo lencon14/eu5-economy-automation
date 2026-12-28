@@ -3,17 +3,17 @@
 # Root: the player country. Open while a cycle waits for engine values; the hidden driver is visible only then.
 bp_cycle_gate = {
 	is_shown = {
-		exists = var:bp_cycle_pending
+		bp_api_is_active = yes exists = var:bp_cycle_pending
 	}
 }
 
 # The two drivers of one reader take turns, one wave each (common/scripted_effects/bp_ack_effects.txt).
 bp_cycle_gate_a = {
-	is_shown = { exists = var:bp_cycle_pending NOT = { exists = var:bp_cycle_phase_b } }
+	is_shown = { bp_api_is_active = yes exists = var:bp_cycle_pending NOT = { exists = var:bp_cycle_phase_b } }
 }
 
 bp_cycle_gate_b = {
-	is_shown = { exists = var:bp_cycle_pending exists = var:bp_cycle_phase_b }
+	is_shown = { bp_api_is_active = yes exists = var:bp_cycle_pending exists = var:bp_cycle_phase_b }
 }
 
 # Root: a location with candidates. scope:bp_country, scope:bp_type (building type), and the
@@ -23,7 +23,7 @@ bp_cycle_gate_b = {
 # location, thousands a month), bp_ptype (the pop type the building employs).
 # (BuildingType.GetBuildTime is an int and could not be handed over: MakeScopeValue returned null.)
 bp_cycle_record = {
-	saved_scopes = { bp_country bp_type bp_cost bp_can bp_value bp_drop bp_tax bp_income bp_promo bp_ptype bp_upkeep bp_limit_used bp_limit_max }
+	saved_scopes = { bp_country bp_type bp_replaces bp_cost bp_can bp_value bp_drop bp_tax bp_income bp_promo bp_ptype bp_upkeep bp_limit_used bp_limit_max }
 	effect = {
 		# The driver repeats reads until the count is complete; later repeats are ignored.
 		# #117 (review 5, V-D-28): only during a round and only at an own location, as the other records here.
@@ -44,13 +44,14 @@ bp_cycle_record = {
 			# Preserve the signed existing job balance and the shared promotion pool.
 			bp_labor_prepare = yes
 			if = {
-				limit = { scope:bp_can = yes }
+				# The game's own upgrade label uses GetRemainingUpgradeLevels. Only the dedicated step may consume an older level.
+				limit = { scope:bp_replaces = no scope:bp_can = yes }
 				add_to_variable_map = { name = bp_gui_can key = scope:bp_type value = scope:bp_type }
 			}
 			# #107 (review 5, V-A-05): a no while the treasury was short of the cost (GC-02, GC-55), told apart at the
 			# read as the public step does (bp_cycle_record_public_x). Read by the control gate.
 			else_if = {
-				limit = { scope:bp_cost > 0 scope:bp_country = { gold < scope:bp_cost } }
+				limit = { scope:bp_replaces = no scope:bp_cost > 0 scope:bp_country = { gold < scope:bp_cost } }
 				add_to_variable_map = { name = bp_gui_short key = scope:bp_type value = scope:bp_type }
 			}
 			scope:bp_country = { change_variable = { name = bp_cycle_recorded add = 1 } }
@@ -135,6 +136,10 @@ bp_econ_record = {
 		set_variable = { name = bp_ecn_navy value = 0 }
 		set_variable = { name = bp_ecn_fort value = 0 }
 		set_variable = { name = bp_ecn_maint value = 0 }
+		bp_drop_setting = { V = bp_ecn_early }
+		if = { limit = { exists = var:bp_short_pending } set_variable = { name = bp_ecn_early value = 1 } }
+		set_variable = { name = bp_ecn_cut value = 0 }
+		set_variable = { name = bp_ecn_place value = 0 }
 		set_variable = { name = bp_ecn_n value = 0 }
 		set_variable = { name = bp_ecn_open value = 1 }
 		# #117 (review 5, V-D-04): the mercenaries go to a staging value too and are copied with the maintenance
@@ -166,9 +171,10 @@ bp_econ_record = {
 	}
 }
 
-# #59: one maintenance slider's expense, summed by kind (bp_ec_maint is all sliders together).
+# #59: one maintenance slider's expense, summed by kind (bp_ec_maint is all sliders together). #391: those the savings lower
+# (bp_fin_month): bp_ms_cut the cultural and the diplomatic one, bp_ms_place the colonial and the exploration one, by their place.
 bp_ms_record = {
-	saved_scopes = { bp_ms_exp bp_ms_army bp_ms_navy bp_ms_fort }
+	saved_scopes = { bp_ms_exp bp_ms_army bp_ms_navy bp_ms_fort bp_ms_cut bp_ms_place }
 	effect = {
 		if = {
 			limit = { exists = scope:bp_ms_exp }
@@ -186,6 +192,14 @@ bp_ms_record = {
 				limit = { scope:bp_ms_fort = yes }
 				change_variable = { name = bp_ecn_fort add = scope:bp_ms_exp }
 			}
+			else_if = {
+				limit = { scope:bp_ms_cut = yes }
+				change_variable = { name = bp_ecn_cut add = scope:bp_ms_exp }
+			}
+			else_if = {
+				limit = { scope:bp_ms_place = yes }
+				change_variable = { name = bp_ecn_place add = scope:bp_ms_exp }
+			}
 		}
 	}
 }
@@ -195,7 +209,24 @@ bp_cycle_check = {
 	effect = {
 		# #59: the maintenance sums read by the driver's slider state are kept only when whole.
 		if = { limit = { exists = var:bp_ecn_open } bp_econ_commit = yes }
+		# A click may have been queued before a direct API switch. Never select from an inactive country.
 		if = {
+			limit = { exists = var:bp_cycle_pending bp_api_is_active = no }
+			if = { limit = { is_human = yes } bp_api_stop = yes }
+			else = { remove_variable = bp_cycle_pending }
+		}
+		# A save taken while the earlier single-account build was reading: migrate first and ask anew.
+		# The month's history and deposits must not run twice. The stage gives the replacement read a new sequence.
+		else_if = {
+			limit = { exists = var:bp_cycle_pending NOT = { exists = var:bp_cycle_with_shares } }
+			remove_variable = bp_cycle_pending
+			bp_drop_setting = { V = bp_cycle_read_open }
+			bp_drop_setting = { V = bp_cycle_read_window }
+			bp_settings_init = yes
+			set_local_variable = { name = bp_cycle_restage value = 1 }
+			bp_cycle_stage = yes
+		}
+		else_if = {
 			limit = { exists = var:bp_cycle_pending OR = { NOT = { exists = var:bp_cycle_seq } AND = { exists = scope:bp_seq var:bp_cycle_seq = scope:bp_seq } } }
 			if = {
 				limit = { var:bp_con_recorded < var:bp_con_listed }
@@ -282,7 +313,7 @@ bp_cycle_check = {
 # scope:bp_cost / scope:bp_can = cost and CanUpgradeToBuilding for the next type here, scope:bp_lvl =
 # its level. Kept in location maps keyed by the current type (docs/upgrade-plan.md).
 bp_cycle_record_upg = {
-	saved_scopes = { bp_country bp_type bp_next bp_cost bp_can bp_lvl bp_estate_only bp_foreign }
+	saved_scopes = { bp_country bp_type bp_old bp_next bp_cost bp_can bp_lvl bp_estate_only bp_foreign }
 	effect = {
 		if = {
 			limit = { NOT = { bp_map_has_key = { MAP = bp_upg_next KEY = scope:bp_type } } }
@@ -299,6 +330,8 @@ bp_cycle_record_upg = {
 			if = {
 				limit = {
 					scope:bp_can = yes
+					# The game consumes its first uncovered predecessor. Respect the permission on that exact type.
+					scope:bp_old ?= scope:bp_type
 					scope:bp_estate_only = no
 					scope:bp_foreign = no
 				}
@@ -311,7 +344,7 @@ bp_cycle_record_upg = {
 
 # Root: a staged public location; type can be absent at the site.
 bp_cycle_record_np = {
-	saved_scopes = { bp_country bp_type bp_cost bp_can bp_upkeep bp_estate_only bp_foreign bp_limit_used bp_limit_max bp_promo bp_trade_total bp_trade_free }
+	saved_scopes = { bp_country bp_type bp_replaces bp_cost bp_can bp_upkeep bp_estate_only bp_foreign bp_limit_used bp_limit_max bp_promo bp_trade_total bp_trade_free }
 	effect = {
 		if = {
 			limit = {
@@ -333,7 +366,17 @@ bp_cycle_record_np = {
 				bp_worth_no_gold = yes
 			}
 			if = {
-				limit = { scope:bp_can = yes scope:bp_estate_only = no scope:bp_foreign = no }
+				# A replacement belongs to the upgrade step, even when only influence is paid.
+				limit = { scope:bp_replaces = yes }
+				add_to_variable_map = { name = bp_npx_no key = scope:bp_type value = scope:bp_type }
+				# Let other places use the next reading. This remains available to the upgrade step.
+				if = {
+					limit = { NAND = { has_variable_list = bp_np_full is_target_in_variable_list = { name = bp_np_full target = scope:bp_type } } }
+					add_to_variable_list = { name = bp_np_full target = scope:bp_type days = 365 }
+				}
+			}
+			else_if = {
+				limit = { scope:bp_replaces = no scope:bp_can = yes scope:bp_estate_only = no scope:bp_foreign = no }
 				add_to_variable_map = { name = bp_npx_ok key = scope:bp_type value = scope:bp_type }
 			}
 			else_if = {
@@ -379,18 +422,22 @@ bp_cycle_record_np = {
 	}
 }
 
-# Root: a rural settlement in list bp_urb_cands; scope:bp_can = Location.CanUpgradeRank.
+# Root: a place in list bp_urb_cands; scope:bp_can = Location.CanUpgradeRank.
 bp_cycle_record_urb = {
 	saved_scopes = { bp_country bp_can }
 	effect = {
 		if = {
-			limit = { NOT = { has_variable = bp_urb_read } }
-			set_variable = { name = bp_urb_read value = 1 days = 60 }
-			if = {
+			limit = { NOT = { has_variable = bp_urb_read } NOT = { has_variable = bp_urb_busy } }
+			scope:bp_country = { bp_urban_costs_now = yes }
+			# #389: an answer while something is being built here says nothing of the price or the rules: it counts as no answer (#390).
+			if = { limit = { num_civil_constructions = 0 } set_variable = { name = bp_urb_read value = 1 days = 60 } }
+			if = { limit = { num_civil_constructions > 0 } set_variable = { name = bp_urb_busy value = 1 days = 60 } }
+			else_if = {
 				# The window asks for the next rank only; a rank of another mod may be further up (#373).
 				limit = { OR = { scope:bp_can = yes bp_rank_open_more = yes } }
 				set_variable = { name = bp_urb_ok value = 1 days = 60 }
 				if = { limit = { has_variable = bp_urb_cannot } remove_variable = bp_urb_cannot }
+				bp_urban_seen_note = yes
 			}
 			# #107 (review 5, V-A-01): the game refuses the rank with the gold there (population, its rules). The place
 			# to grow stops holding its other buildings back until the next read (bp_focus_waits). A no for the gold
@@ -406,17 +453,41 @@ bp_cycle_record_urb = {
 						bp_urban_barred = yes
 						scope:bp_country = {
 							gold >= 1200
-							OR = { NOT = { exists = var:bp_urb_cost_1 } gold >= { value = var:bp_urb_cost_1 multiply = 2 } }
+							gold >= { value = local_var:bp_wcost_1 multiply = 2 }
 						}
-						scope:bp_country = {
-							exists = var:bp_bs_w_foc
-							exists = var:bp_bs_r_urb
-							var:bp_bs_r_urb >= var:bp_bs_w_foc
-							gold >= var:bp_bs_w_foc
+						AND = {
+							bp_rank_to_town = yes
+							scope:bp_country = {
+								exists = var:bp_bs_w_foc
+								exists = var:bp_bs_r_urb
+								var:bp_bs_r_urb >= var:bp_bs_w_foc
+								gold >= var:bp_bs_w_foc
+							}
+						}
+						AND = {
+							bp_rank_to_town = no
+							scope:bp_country = {
+								exists = var:bp_bs_w_foc
+								exists = var:bp_bs_r_city
+								var:bp_bs_r_city >= var:bp_bs_w_foc
+								gold >= var:bp_bs_w_foc
+							}
 						}
 					}
 				}
 				set_variable = { name = bp_urb_cannot value = 1 days = 60 }
+			}
+			# #389: a no with the gold there that was enough before, by no rule: the rank is dearer now.
+			if = {
+				limit = {
+					num_civil_constructions = 0
+					NOT = { has_variable = bp_urb_ok }
+					bp_urban_seen_holds = yes
+					bp_urban_rules_refuse = no
+					bp_urban_barred = no
+				}
+				bp_urban_seen_now = yes
+				if = { limit = { local_var:bp_usn <= scope:bp_country.gold } bp_urban_seen_drop = yes }
 			}
 			scope:bp_country = { change_variable = { name = bp_urb_recorded add = 1 } }
 		}
@@ -443,6 +514,25 @@ bp_cycle_record_stall = {
 			}
 			add_to_variable_list = { name = bp_stall_done target = scope:bp_bld }
 			change_variable = { name = bp_con_stalled add = 1 }
+		}
+	}
+}
+
+# Root: a place in list bp_urb_works. scope:bp_stall = Construction.IsStalled of its rank change. bp_urb_still: the months in a row it stood still. Never waited
+# for: a month without a read counts for nothing.
+bp_cycle_record_rank_work = {
+	saved_scopes = { bp_country bp_stall }
+	effect = {
+		if = {
+			limit = { scope:bp_country = { exists = var:bp_cycle_pending } NOT = { has_variable = bp_urb_still_now } bp_urban_begun_here = yes }
+			set_variable = { name = bp_urb_still_now value = 1 days = 20 }
+			if = { limit = { has_variable = bp_urb_work_n } set_variable = { name = bp_urb_work_r value = var:bp_urb_work_n } }
+			if = {
+				limit = { scope:bp_stall = yes }
+				if = { limit = { NOT = { has_variable = bp_urb_still } } set_variable = { name = bp_urb_still value = 0 } }
+				change_variable = { name = bp_urb_still add = 1 }
+			}
+			else_if = { limit = { has_variable = bp_urb_still } remove_variable = bp_urb_still }
 		}
 	}
 }
@@ -552,7 +642,7 @@ bp_cycle_record_axr = {
 
 # Special-price public build (#42). Shown while a chosen location and type wait for the GUI build.
 bp_sp_allowed = {
-	saved_scopes = { bp_t bp_site }
+	saved_scopes = { bp_t bp_site bp_used bp_max }
 	is_shown = {
 		save_temporary_scope_as = bp_country
 		exists = scope:bp_t exists = scope:bp_site
@@ -562,9 +652,21 @@ bp_sp_allowed = {
 		exists = var:bp_np_built var:bp_np_built <= var:bp_api_np_max_builds
 		exists = var:bp_api_max_builds var:bp_api_max_builds > 0
 		exists = var:bp_cadence_month_built var:bp_cadence_month_built <= var:bp_api_max_builds
+		# The reservation itself is already one of the starts charged to this market.
+		exists = var:bp_sp_market
+		bp_map_has_key = { MAP = bp_market_picks KEY = var:bp_sp_market }
+		"variable_map(bp_market_picks|var:bp_sp_market)" <= var:bp_max_per_market
+		OR = {
+			NOT = { exists = var:bp_api_respect_building_limit }
+			AND = { exists = scope:bp_used exists = scope:bp_max scope:bp_max >= { value = scope:bp_used add = 1 } }
+		}
 		bp_special_price_can_spend = yes
 		scope:bp_site = {
 			owner ?= root
+			market ?= root.var:bp_sp_market
+			num_civil_constructions = 0
+			NOT = { has_variable = bp_front }
+			NOT = { bp_rank_comes = yes }
 			NOT = { bp_type_excluded_here = { T = scope:bp_t } }
 		}
 	}
@@ -584,7 +686,15 @@ bp_sp_gate = {
 # mark goes first, so a second show of the widget cannot build twice. Success: one more construction in
 # the location, religious influence went down, gold did not.
 bp_sp_submitted = {
-	effect = { if = { limit = { exists = var:bp_sp_wait } set_variable = { name = bp_sp_submitted value = 1 } } }
+	effect = {
+		if = {
+			limit = { exists = var:bp_sp_wait NOT = { exists = var:bp_sp_submitted } }
+			# Other sites may have spent gold since the reservation. Compare this order with the instant before the press.
+			set_variable = { name = bp_sp_gold_before value = gold }
+			set_variable = { name = bp_sp_ri_before value = religious_influence }
+			set_variable = { name = bp_sp_submitted value = 1 }
+		}
+	}
 }
 bp_sp_confirm = {
 	effect = { bp_sp_settle = yes }
@@ -775,6 +885,7 @@ bp_fin_done = {
 			bp_fin_look = yes
 			if = {
 				limit = { local_var:bp_lk_miss = 0 }
+				if = { limit = { NOT = { exists = var:bp_fin_military_only } } bp_drop_setting = { V = bp_short_pending } }
 				remove_variable = bp_fin_show
 				bp_drop_setting = { V = bp_fin_military_only }
 				bp_drop_setting = { V = bp_fin_again }
@@ -978,3 +1089,21 @@ bp_tax_auto_back_cossacks = {
 	}
 }
 
+# The current game's institutions for the study action, including those added by other mods.
+bp_cbi_gate = {
+	is_shown = { exists = var:bp_cbi_ask }
+	effect = { bp_cab_study_finish = yes }
+}
+bp_cbi_site = {
+	saved_scopes = { bp_cbi_country }
+	effect = {
+		if = {
+			limit = { owner ?= scope:bp_cbi_country scope:bp_cbi_country = { exists = var:bp_cbi_ask } }
+			set_variable = { name = bp_cbi_seen value = 1 days = 45 }
+		}
+	}
+}
+bp_cbi_row = {
+	saved_scopes = { bp_cbi_country bp_cbi_i bp_cbi_progress }
+	effect = { bp_cab_study_observe = yes }
+}

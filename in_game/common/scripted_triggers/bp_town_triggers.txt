@@ -1,11 +1,111 @@
-﻿# Root: country. Initial grant model only supports the calibrated unmodified
-# price. Unknown discounts/surcharges remain recommendation-only.
+﻿# #385: town rights by family. 0 industry, 1 market, 2 R.G.O., 3 food, 4 education, 5 port. Each family is automatic (its own mark), off
+# (bp_api_tr_<family>_off) or shown as a recommendation (neither). Scope of all of them: the player country.
+bp_tr_ind_auto = { exists = var:bp_api_tr_enabled NOT = { exists = var:bp_api_tr_ind_off } }
+bp_tr_mkt_auto = { exists = var:bp_api_tr_market_enabled NOT = { exists = var:bp_api_tr_mkt_off } }
+bp_tr_rgo_auto = { exists = var:bp_api_tr_rgo_enabled NOT = { exists = var:bp_api_tr_rgo_off } }
+bp_tr_food_auto = { exists = var:bp_api_tr_food_enabled NOT = { exists = var:bp_api_tr_food_off } }
+bp_tr_edu_auto = { exists = var:bp_api_tr_edu_enabled NOT = { exists = var:bp_api_tr_edu_off } }
+bp_tr_any_auto = {
+	OR = { bp_tr_ind_auto = yes bp_tr_other_auto = yes }
+}
+# These are given in towns without buildings of the country too; only industry needs its own buildings alone.
+bp_tr_other_auto = {
+	OR = { bp_tr_mkt_auto = yes bp_tr_rgo_auto = yes bp_tr_food_auto = yes bp_tr_edu_auto = yes }
+}
+# N: the number of a family. Never the port: its right adds no trade capacity by itself, only more levels of marketplaces to build (T399).
+bp_tr_number_auto = {
+	OR = {
+		AND = { $N$ = 0 bp_tr_ind_auto = yes }
+		AND = { $N$ = 1 bp_tr_mkt_auto = yes }
+		AND = { $N$ = 2 bp_tr_rgo_auto = yes }
+		AND = { $N$ = 3 bp_tr_food_auto = yes }
+		AND = { $N$ = 4 bp_tr_edu_auto = yes }
+	}
+}
+# N: an automatic family the look found a place for.
+bp_tr_number_ready = {
+	OR = {
+		AND = { $N$ = 0 bp_tr_ind_auto = yes exists = var:bp_tr_ind_best_site }
+		AND = { $N$ = 1 bp_tr_mkt_auto = yes exists = var:bp_tr_market_best_site }
+		AND = { $N$ = 2 bp_tr_rgo_auto = yes exists = var:bp_tr_rgo_best_site }
+		AND = { $N$ = 3 bp_tr_food_auto = yes exists = var:bp_tr_food_best_site }
+		AND = { $N$ = 4 bp_tr_edu_auto = yes exists = var:bp_tr_education_best_site }
+	}
+}
+
+bp_tr_resting = {
+	OR = {
+		exists = var:bp_tr_cooldown
+		AND = { exists = var:bp_tr_per_year bp_tr_year_used >= var:bp_tr_per_year }
+	}
+}
+# The MOD may give one by itself this month. A price another MOD changed is paid as it is (GU-129: a change shows in the price from the next day).
 bp_tr_can_spend = {
 	bp_api_is_active = yes
-	exists = var:bp_api_tr_enabled
-	NOT = { exists = var:bp_tr_cooldown }
+	# The numbers and the marks of an earlier version are put in order first (bp_setup_once).
+	exists = var:bp_tr_modes_done
+	bp_tr_any_auto = yes
+	bp_tr_resting = no
 	modifier:can_grant_town_rights = yes
-	modifier:grant_town_rights_cost_modifier = 0
-	political_influence >= 95
+	political_influence >= var:bp_tr_pi
 	can_pay_price = price:grant_town_rights
+}
+
+# Scope: location. A free slot, or the look for the list of the window, which shows full towns as well.
+bp_tr_slot_ok = {
+	OR = {
+		has_max_town_rights = no
+		owner ?= { exists = var:bp_tr_list_scan }
+	}
+}
+# Scope: location, root = the player country.
+bp_tr_ctl_ok = { local_control >= root.var:bp_tr_min_ctl }
+bp_tr_ma_ok = { market_access >= root.var:bp_tr_min_ma }
+# Scope: location. Every open building is the country's: only then what a lower efficiency costs is known, and industry is weighed.
+bp_tr_own_only = {
+	NOT = { any_buildings_in_location = { is_opened = yes NOT = { owner ?= root } } }
+	any_buildings_in_location = { owner ?= root is_opened = yes }
+}
+# Scope: location. The window read every method of every building.
+bp_tr_read_whole = {
+	var:bp_tr_industry_safe = 1
+	var:bp_tr_bad_site = 0
+	var:bp_tr_site_done_n = var:bp_tr_site_n
+	has_variable_list = bp_tr_site_buildings
+}
+# Scope: the player country, scope:bp_l a town of the list. P: one of its three rights, N: which. The button of the window; the grant asks again.
+bp_tr_hand_ok = {
+	bp_api_is_active = yes
+	modifier:can_grant_town_rights = yes
+	can_pay_price = price:grant_town_rights
+	NOR = { exists = var:bp_tr_hand_site exists = var:bp_tr_pending }
+	scope:bp_l = {
+		owner ?= root
+		NOT = { bp_loc_off = yes }
+		has_max_town_rights = no
+		exists = var:bp_tr_fit
+		var:bp_tr_fit >= $N$
+		exists = var:$P$
+		NOT = { has_town_rights = var:$P$ }
+		var:$P$ = { bp_tr_known_type = yes }
+	}
+}
+# Scope: the player country, scope:bp_l a town of the list. P: one of its three rights, one the MOD does not know: its button opens the game's own window.
+bp_tr_hand_other = {
+	scope:bp_l = { exists = var:$P$ NOT = { var:$P$ = { bp_tr_known_type = yes } } }
+}
+
+# Scope: the player country. The page of the rights has no list, and nothing is under way that a look would drop.
+bp_tr_list_wanted = { bp_api_is_active = yes NOR = { exists = var:bp_tr_list_ready exists = var:bp_tr_pending exists = var:bp_tr_commit_pending exists = var:bp_tr_hand_site } }
+
+# What was read of the rights (bp_rights_read.txt). Scope: the player country. scope:T is weighed by it.
+bp_trx_is_own = { has_variable_list = bp_trx_own is_target_in_variable_list = { name = bp_trx_own target = scope:$T$ } }
+# scope:bp_trx_t is in the map M.
+bp_trx_read = { has_variable_map = $M$ is_key_in_variable_map = { name = $M$ target = scope:bp_trx_t } }
+# scope:target the town, scope:bp_tr_type a right the MOD does not know. The game's own: what its definition asks for. Of another MOD: nobody can say here.
+bp_trx_more_legal = {
+	OR = {
+		NOT = { scope:bp_tr_type = { bp_trx_game_type = yes } }
+		bp_trx_game_legal = yes
+	}
 }

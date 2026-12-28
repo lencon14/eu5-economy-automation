@@ -19,6 +19,150 @@
 # The game's own utility looks one step down and no stockpile (GB-46, GR-52, GR-53); this keeps two steps and
 # the stockpile. No weights are made up here.
 
+# A market cannot hold variables (GS-57). Carry its history by the saved market, even if
+# the former centre has joined another market (GS-93). Stage all departures before arrivals
+# so two markets may exchange centres in the same month. Keep map names literal (GS-141).
+bp_link_move_pace = {
+	every_in_list = {
+		variable = bp_lk_old
+		limit = { has_variable = bp_lk_pm_market NOT = { var:bp_lk_pm_market ?= { location ?= prev } } }
+		if = {
+			limit = { var:bp_lk_pm_market ?= { exists = location } }
+			save_scope_as = bp_lk_from
+			save_scope_as = bp_lk_to
+			bp_link_pack_pace = yes
+			root = { add_to_variable_list = { name = bp_lk_departing target = scope:bp_lk_from } }
+		}
+		else = { bp_link_clear_pace = yes remove_variable = bp_lk_pm_market }
+	}
+	if = {
+		limit = { has_variable_list = bp_lk_departing }
+		every_in_list = {
+			variable = bp_lk_departing
+			save_scope_as = bp_lk_from
+			var:bp_lk_pm_market = { location = { save_scope_as = bp_lk_to } }
+			scope:bp_lk_to = { bp_link_clear_pace = yes }
+			bp_link_unpack_pace = yes
+			remove_variable = bp_lk_pm_market
+		}
+		clear_variable_list = bp_lk_departing
+	}
+}
+
+bp_link_clear_pace = {
+	clear_variable_map = bp_pm_wshort
+	clear_variable_map = bp_pm_rel_r
+	clear_variable_map = bp_pm_rel_c
+	clear_variable_map = bp_pm_rel_d
+	clear_variable_map = bp_pm_rel_a
+}
+
+bp_link_pack_pace = {
+	if = {
+		limit = { has_variable_map = bp_pm_wshort }
+		every_key_in_variable_map = {
+			variable = bp_pm_wshort
+			save_scope_as = bp_lk_key
+			scope:bp_lk_from = { set_local_variable = { name = bp_lk_val value = "variable_map(bp_pm_wshort|scope:bp_lk_key)" } }
+			scope:bp_lk_to = { add_to_variable_map = { name = bp_lk_pack_wshort key = scope:bp_lk_key value = local_var:bp_lk_val } }
+		}
+		clear_variable_map = bp_pm_wshort
+	}
+	if = {
+		limit = { has_variable_map = bp_pm_rel_r }
+		every_key_in_variable_map = {
+			variable = bp_pm_rel_r
+			save_scope_as = bp_lk_key
+			scope:bp_lk_from = { set_local_variable = { name = bp_lk_val value = "variable_map(bp_pm_rel_r|scope:bp_lk_key)" } }
+			scope:bp_lk_to = { add_to_variable_map = { name = bp_lk_pack_rel_r key = scope:bp_lk_key value = local_var:bp_lk_val } }
+		}
+		clear_variable_map = bp_pm_rel_r
+	}
+	if = {
+		limit = { has_variable_map = bp_pm_rel_c }
+		every_key_in_variable_map = {
+			variable = bp_pm_rel_c
+			save_scope_as = bp_lk_key
+			scope:bp_lk_from = { set_local_variable = { name = bp_lk_val value = "variable_map(bp_pm_rel_c|scope:bp_lk_key)" } }
+			scope:bp_lk_to = { add_to_variable_map = { name = bp_lk_pack_rel_c key = scope:bp_lk_key value = local_var:bp_lk_val } }
+		}
+		clear_variable_map = bp_pm_rel_c
+	}
+	if = {
+		limit = { has_variable_map = bp_pm_rel_d }
+		every_key_in_variable_map = {
+			variable = bp_pm_rel_d
+			save_scope_as = bp_lk_key
+			scope:bp_lk_from = { set_local_variable = { name = bp_lk_val value = "variable_map(bp_pm_rel_d|scope:bp_lk_key)" } }
+			scope:bp_lk_to = { add_to_variable_map = { name = bp_lk_pack_rel_d key = scope:bp_lk_key value = local_var:bp_lk_val } }
+		}
+		clear_variable_map = bp_pm_rel_d
+	}
+	if = {
+		limit = { has_variable_map = bp_pm_rel_a }
+		every_key_in_variable_map = {
+			variable = bp_pm_rel_a
+			save_scope_as = bp_lk_key
+			scope:bp_lk_from = { set_local_variable = { name = bp_lk_val value = "variable_map(bp_pm_rel_a|scope:bp_lk_key)" } }
+			scope:bp_lk_to = { add_to_variable_map = { name = bp_lk_pack_rel_a key = scope:bp_lk_key value = local_var:bp_lk_val } }
+		}
+		clear_variable_map = bp_pm_rel_a
+	}
+}
+
+bp_link_unpack_pace = {
+	if = {
+		limit = { has_variable_map = bp_lk_pack_wshort }
+		every_key_in_variable_map = {
+			variable = bp_lk_pack_wshort
+			save_scope_as = bp_lk_key
+			scope:bp_lk_from = { set_local_variable = { name = bp_lk_val value = "variable_map(bp_lk_pack_wshort|scope:bp_lk_key)" } }
+			scope:bp_lk_to = { add_to_variable_map = { name = bp_pm_wshort key = scope:bp_lk_key value = local_var:bp_lk_val } }
+		}
+		clear_variable_map = bp_lk_pack_wshort
+	}
+	if = {
+		limit = { has_variable_map = bp_lk_pack_rel_r }
+		every_key_in_variable_map = {
+			variable = bp_lk_pack_rel_r
+			save_scope_as = bp_lk_key
+			scope:bp_lk_from = { set_local_variable = { name = bp_lk_val value = "variable_map(bp_lk_pack_rel_r|scope:bp_lk_key)" } }
+			scope:bp_lk_to = { add_to_variable_map = { name = bp_pm_rel_r key = scope:bp_lk_key value = local_var:bp_lk_val } }
+		}
+		clear_variable_map = bp_lk_pack_rel_r
+	}
+	if = {
+		limit = { has_variable_map = bp_lk_pack_rel_c }
+		every_key_in_variable_map = {
+			variable = bp_lk_pack_rel_c
+			save_scope_as = bp_lk_key
+			scope:bp_lk_from = { set_local_variable = { name = bp_lk_val value = "variable_map(bp_lk_pack_rel_c|scope:bp_lk_key)" } }
+			scope:bp_lk_to = { add_to_variable_map = { name = bp_pm_rel_c key = scope:bp_lk_key value = local_var:bp_lk_val } }
+		}
+		clear_variable_map = bp_lk_pack_rel_c
+	}
+	if = {
+		limit = { has_variable_map = bp_lk_pack_rel_d }
+		every_key_in_variable_map = {
+			variable = bp_lk_pack_rel_d
+			save_scope_as = bp_lk_key
+			scope:bp_lk_from = { set_local_variable = { name = bp_lk_val value = "variable_map(bp_lk_pack_rel_d|scope:bp_lk_key)" } }
+			scope:bp_lk_to = { add_to_variable_map = { name = bp_pm_rel_d key = scope:bp_lk_key value = local_var:bp_lk_val } }
+		}
+		clear_variable_map = bp_lk_pack_rel_d
+	}
+	if = {
+		limit = { has_variable_map = bp_lk_pack_rel_a }
+		every_key_in_variable_map = {
+			variable = bp_lk_pack_rel_a
+			save_scope_as = bp_lk_key
+			scope:bp_lk_from = { set_local_variable = { name = bp_lk_val value = "variable_map(bp_lk_pack_rel_a|scope:bp_lk_key)" } }
+			scope:bp_lk_to = { add_to_variable_map = { name = bp_pm_rel_a key = scope:bp_lk_key value = local_var:bp_lk_val } }
+		}
+		clear_variable_map = bp_lk_pack_rel_a
+	}
+}
+
 # Root: the player country, once a month.
 bp_link_build = {
 	save_scope_as = bp_lk_c
@@ -38,6 +182,7 @@ bp_link_build = {
 		limit = { has_variable_list = bp_lk_abroad }
 		every_in_list = { variable = bp_lk_abroad scope:bp_lk_c = { add_to_variable_list = { name = bp_lk_old target = prev } } }
 	}
+	if = { limit = { has_variable_list = bp_lk_old } bp_link_move_pace = yes }
 	clear_variable_list = bp_lk_centers
 	set_variable = { name = bp_lk_markets value = 0 }
 	every_owned_location = {
@@ -220,6 +365,7 @@ bp_link_list_abroad = {
 # Scope: a market's centre location; root the player country. Clears the maps and fills the market's own
 # columns for every goods with demand or supply there.
 bp_link_market = {
+	set_variable = { name = bp_lk_pm_market value = market }
 	save_scope_as = bp_lk_l
 	market = { save_scope_as = bp_lk_m }
 	clear_variable_map = bp_lk_d

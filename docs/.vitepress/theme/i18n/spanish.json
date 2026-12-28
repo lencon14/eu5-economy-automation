@@ -4,7 +4,7 @@
     "sidebar_ref_group": "Referencia técnica",
     "page_ref_conditions": "Condiciones y fórmulas exactas",
     "page_ref_troubleshooting": "Diagnóstico y solución",
-    "page_ref_api": "Compatibilidad y API (v5)",
+    "page_ref_api": "Compatibilidad y API (v6)",
     "lang_strip_label": "Idiomas (A–Z)",
     "zoom_hint": "Clic para ampliar",
     "zoom_close": "Cerrar",
@@ -13,7 +13,7 @@
     "showcase_heading": "Explorador de la ventana de ajustes",
     "showcase_subtitle": "Pulsa cualquier pestaña para ver la interfaz del juego — pulsa la imagen para ampliar a pantalla completa.",
     "navy_warn_title": "Aviso de automatización de paneles",
-    "navy_warn_body": "Crear patrullas y pedir barcos abre y cierra brevemente el panel «Objetivos» o el de reclutamiento durante unos segundos. Deja las patrullas y la construcción naval en **Desactivado** si te interrumpe.",
+    "navy_warn_body": "Patrulla naval y construcción naval abren brevemente Objetivos militares o reclutamiento. Presencia directa no abre Objetivos. Déjalo **desactivado** si te interrumpe.",
     "ref_box_title": "Referencia técnica",
     "ref_box_prefix": "Condiciones exactas, fórmulas, umbrales y casos límite:",
     "ref_links": {
@@ -28,53 +28,146 @@
   },
   "glance": {
     "getting_started": [
-      { "cls": "is-cadence", "text": "Europa Universalis V 1.4" },
-      { "cls": "is-on", "text": "Sin dependencias" },
-      { "cls": "is-on", "text": "Añadible en partida" },
-      { "cls": "is-off", "text": "Solo un jugador" }
+      {
+        "cls": "is-cadence",
+        "text": "Europa Universalis V 1.4"
+      },
+      {
+        "cls": "is-on",
+        "text": "Sin dependencias"
+      },
+      {
+        "cls": "is-on",
+        "text": "Añadible en partida"
+      },
+      {
+        "cls": "is-off",
+        "text": "Solo un jugador"
+      }
     ],
     "overview_pm": [
-      { "cls": "is-on", "text": "Métodos de producción: SÍ" },
-      { "cls": "is-cadence", "text": "Revisión semanal de MP" },
-      { "cls": "is-cadence", "text": "Revisión diaria (días 1–20)" },
-      { "cls": "is-cadence", "text": "Revisión mensual completa" }
+      {
+        "cls": "is-on",
+        "text": "Métodos de producción: SÍ"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Revisión semanal de MP"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Revisión diaria (días 1–20)"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Revisión mensual completa"
+      }
     ],
     "construction": [
-      { "cls": "is-on", "text": "Ampliación y nuevos: SÍ" },
-      { "cls": "is-on", "text": "ORR: SÍ" },
-      { "cls": "is-off", "text": "Mejora de ORR: NO" },
-      { "cls": "is-off", "text": "Puentes: NO" },
-      { "cls": "is-cadence", "text": "Hasta 50 inicios / mes" }
+      {
+        "cls": "is-on",
+        "text": "Ampliación y nuevos: SÍ"
+      },
+      {
+        "cls": "is-on",
+        "text": "ORR: SÍ"
+      },
+      {
+        "cls": "is-off",
+        "text": "Mejora de ORR: NO"
+      },
+      {
+        "cls": "is-off",
+        "text": "Puentes: NO"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Hasta 50 inicios / mes"
+      }
     ],
     "territory": [
-      { "cls": "is-on", "text": "Alguaciles: SÍ" },
-      { "cls": "is-manual", "text": "Gobernadores: solo manual" },
-      { "cls": "is-off", "text": "Mercados: NO" },
-      { "cls": "is-on", "text": "Derechos urbanos: SÍ" },
-      { "cls": "is-off", "text": "Derechos de mercado: NO" }
+      {
+        "cls": "is-on",
+        "text": "Alguaciles: SÍ"
+      },
+      {
+        "cls": "is-manual",
+        "text": "Gobernadores: solo manual"
+      },
+      {
+        "cls": "is-off",
+        "text": "Mercados: NO"
+      },
+      {
+        "cls": "is-on",
+        "text": "Derechos urbanos: SÍ"
+      },
+      {
+        "cls": "is-off",
+        "text": "Derechos urbanos: 6 grupos (Ind. ON)"
+      }
     ],
     "economy_trade": [
-      { "cls": "is-on", "text": "Comercio y aranceles: SÍ" },
-      { "cls": "is-on", "text": "Cierre / subvenciones: SÍ" },
-      { "cls": "is-on", "text": "Balance y crédito: SÍ" },
-      { "cls": "is-cadence", "text": "Básica 20% + Públ. 4×5%" },
-      { "cls": "is-cadence", "text": "Mantenimiento bélico ya" }
+      {
+        "cls": "is-on",
+        "text": "Comercio y aranceles: SÍ"
+      },
+      {
+        "cls": "is-on",
+        "text": "Cierre / subvenciones: SÍ"
+      },
+      {
+        "cls": "is-on",
+        "text": "Balance y crédito: SÍ"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "4 Obj. 30% + Públ. 4×5%"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Mantenimiento bélico ya"
+      }
     ],
     "cabinet": [
-      { "cls": "is-off", "text": "Desactivado por defecto" },
-      { "cls": "is-cadence", "text": "Hasta 20 de 81 acciones" },
-      { "cls": "is-cadence", "text": "Revisión mensual" },
-      { "cls": "is-manual", "text": "Delegación por puesto" }
+      {
+        "cls": "is-off",
+        "text": "Desactivado por defecto"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Hasta 20 de 81 acciones"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Revisión mensual"
+      },
+      {
+        "cls": "is-manual",
+        "text": "Delegación por puesto"
+      }
     ],
     "navy": [
-      { "cls": "is-off", "text": "Desactivado por defecto" },
-      { "cls": "is-manual", "text": "Solo flotas delegadas" },
-      { "cls": "is-cadence", "text": "Planificación mensual" },
-      { "cls": "is-off", "text": "Patrullas y barcos: NO" }
+      {
+        "cls": "is-off",
+        "text": "Desactivado por defecto"
+      },
+      {
+        "cls": "is-manual",
+        "text": "Solo flotas delegadas"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Planificación mensual"
+      },
+      {
+        "cls": "is-off",
+        "text": "Patrulla / Presencia directa"
+      }
     ]
   },
   "templates": {
-    "title": "Comparativa de plantillas (9 valores)",
+    "title": "Comparativa de plantillas (12 valores)",
     "note": "Pulsa una plantilla para resaltarla. Todos los valores siguen editables tras aplicarla.",
     "presets": [
       {
@@ -83,13 +176,66 @@
         "badge": "Predeterminado",
         "summary": "Invierte con fuerza manteniendo un colchón de 1 mes en la Tesorería.",
         "metrics": [
-          { "label": "Amortización máxima", "value": 60, "unit": " m", "max": 60 },
-          { "label": "Reserva de Tesorería", "value": 1, "unit": " m", "max": 3 },
-          { "label": "Proporción de construcción", "value": 10, "unit": "%", "max": 10 },
-          { "label": "Infraestructura básica", "value": 20, "unit": "%", "max": 20 },
-          { "label": "Benef. fuera de Tesorería", "value": 100, "unit": "%", "max": 100 },
-          { "label": "Cuenta de educación", "value": 5, "unit": "%", "max": 10 },
-          { "label": "Comida / Salud / Fe", "value": 5, "unit": "% c/u", "max": 10 }
+          {
+            "label": "Amortización máxima",
+            "value": 60,
+            "unit": " m",
+            "max": 60
+          },
+          {
+            "label": "Reserva de Tesorería",
+            "value": 1,
+            "unit": " m",
+            "max": 3
+          },
+          {
+            "label": "Proporción de construcción",
+            "value": 10,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Cuenta Carreteras",
+            "value": 6,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Cuenta Mercados",
+            "value": 10,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Cuenta Urbanización",
+            "value": 10,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Cuenta Control",
+            "value": 4,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Benef. fuera de Tesorería",
+            "value": 100,
+            "unit": "%",
+            "max": 100
+          },
+          {
+            "label": "Cuenta de educación",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Comida / Salud / Fe",
+            "value": 5,
+            "unit": "% c/u",
+            "max": 10
+          }
         ]
       },
       {
@@ -98,13 +244,66 @@
         "badge": "",
         "summary": "Amortización moderada, reserva de 2 meses y mayor cuota de educación.",
         "metrics": [
-          { "label": "Amortización máxima", "value": 48, "unit": " m", "max": 60 },
-          { "label": "Reserva de Tesorería", "value": 2, "unit": " m", "max": 3 },
-          { "label": "Proporción de construcción", "value": 10, "unit": "%", "max": 10 },
-          { "label": "Infraestructura básica", "value": 15, "unit": "%", "max": 20 },
-          { "label": "Benef. fuera de Tesorería", "value": 70, "unit": "%", "max": 100 },
-          { "label": "Cuenta de educación", "value": 10, "unit": "%", "max": 10 },
-          { "label": "Comida / Salud / Fe", "value": 5, "unit": "% c/u", "max": 10 }
+          {
+            "label": "Amortización máxima",
+            "value": 48,
+            "unit": " m",
+            "max": 60
+          },
+          {
+            "label": "Reserva de Tesorería",
+            "value": 2,
+            "unit": " m",
+            "max": 3
+          },
+          {
+            "label": "Proporción de construcción",
+            "value": 10,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Cuenta Carreteras",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Cuenta Mercados",
+            "value": 7,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Cuenta Urbanización",
+            "value": 7,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Cuenta Control",
+            "value": 3,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Benef. fuera de Tesorería",
+            "value": 70,
+            "unit": "%",
+            "max": 100
+          },
+          {
+            "label": "Cuenta de educación",
+            "value": 10,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Comida / Salud / Fe",
+            "value": 5,
+            "unit": "% c/u",
+            "max": 10
+          }
         ]
       },
       {
@@ -113,13 +312,66 @@
         "badge": "",
         "summary": "Amortización rápida, reserva de 3 meses y prioridad a ingresos directos.",
         "metrics": [
-          { "label": "Amortización máxima", "value": 36, "unit": " m", "max": 60 },
-          { "label": "Reserva de Tesorería", "value": 3, "unit": " m", "max": 3 },
-          { "label": "Proporción de construcción", "value": 5, "unit": "%", "max": 10 },
-          { "label": "Infraestructura básica", "value": 10, "unit": "%", "max": 20 },
-          { "label": "Benef. fuera de Tesorería", "value": 30, "unit": "%", "max": 100 },
-          { "label": "Cuenta de educación", "value": 5, "unit": "%", "max": 10 },
-          { "label": "Comida / Salud / Fe", "value": 5, "unit": "% c/u", "max": 10 }
+          {
+            "label": "Amortización máxima",
+            "value": 36,
+            "unit": " m",
+            "max": 60
+          },
+          {
+            "label": "Reserva de Tesorería",
+            "value": 3,
+            "unit": " m",
+            "max": 3
+          },
+          {
+            "label": "Proporción de construcción",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Cuenta Carreteras",
+            "value": 3,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Cuenta Mercados",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Cuenta Urbanización",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Cuenta Control",
+            "value": 2,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Benef. fuera de Tesorería",
+            "value": 30,
+            "unit": "%",
+            "max": 100
+          },
+          {
+            "label": "Cuenta de educación",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Comida / Salud / Fe",
+            "value": 5,
+            "unit": "% c/u",
+            "max": 10
+          }
         ]
       }
     ]
@@ -196,12 +448,12 @@
         "link": "/guide/territory"
       },
       {
-        "name": "Carreteras, mejoras, urbanización, canales y embarcaderos",
+        "name": "Carreteras (3 modos), Mejoras, Urbanización, Canales y Embarcaderos",
         "status": "on",
         "statusLabel": "SÍ (Puentes NO)",
         "cadence": "Mensual",
         "vanilla": "—",
-        "note": "Cuenta de infraestructura básica para largo plazo",
+        "note": "Estándar / Mejores rutas / Malla; cuentas Pueblo y Ciudad",
         "link": "/guide/construction"
       },
       {
@@ -210,7 +462,7 @@
         "statusLabel": "SÍ (4×5%)",
         "cadence": "Mensual",
         "vanilla": "—",
-        "note": "Educación / Comida / Salud / Fe; lista por tipo en No permitido",
+        "note": "Educ./Com./Salud/Fe; Construir para soldadesca (OFF)",
         "link": "/guide/economy-and-trade"
       },
       {
@@ -252,10 +504,10 @@
       {
         "name": "Derechos urbanos",
         "status": "on",
-        "statusLabel": "SÍ (Mercado NO)",
+        "statusLabel": "ON (solo Ind.)",
         "cadence": "Anual",
         "vanilla": "—",
-        "note": "Concede derechos industriales dentro de la influencia política",
+        "note": "6 grupos: Industria auto; otros recomend.; Puertos sin auto",
         "link": "/guide/territory"
       },
       {
@@ -264,7 +516,7 @@
         "statusLabel": "NO",
         "cadence": "Mensual",
         "vanilla": "Gabinete y miembros",
-        "note": "Hasta 20 de 81 acciones en orden en puestos delegados",
+        "note": "Hasta 20 de 81 acciones; máx. 12 asientos delegados",
         "link": "/guide/cabinet"
       },
       {
@@ -273,7 +525,7 @@
         "statusLabel": "NO",
         "cadence": "Mensual",
         "vanilla": "Construcción de armadas",
-        "note": "Solo flotas delegadas; abre paneles para patrullas/barcos",
+        "note": "Patrulla naval o Presencia directa; Todos los mares opc.",
         "link": "/guide/navy"
       }
     ]
@@ -366,23 +618,24 @@
     "urban": {
       "s1_tag": "INICIO",
       "s1_title": "Rural",
-      "s1_sub": "Sin ORR clave / montaña",
-      "s2_tag": "ORO ≥ 1200 d",
+      "s1_sub": "Sin oro/plata/caballos/hierro",
+      "s2_tag": "700 · 1,200d",
       "s2_title": "Pueblo",
-      "s2_sub": "No <30k · ceil(N/5)",
-      "s3_tag": "ORO ≥ 4400 d",
+      "s2_sub": "Hasta 4 · ceil(N/5)",
+      "s3_tag": "2,500 · 4,400d",
       "s3_title": "Ciudad",
       "s3_sub": "Pob. ≥ 30 000",
-      "s4_tag": "ORO ≥ 16 000 d",
+      "s4_tag": "8,800 · 16,000d",
       "s4_title": "Megalópolis",
       "s4_sub": "≥400k · Cap. + mercado",
-      "bar_tag": "COSTE DE PROXIMIDAD DE CARRETERA (MENOR = MEJOR · GANANCIA ≥ 1)",
-      "bar1": "Llano / Meseta→Meseta",
-      "bar2": "Meseta → Otro",
-      "bar3": "Colinas / Humedales",
-      "bar4": "Montañas",
-      "bar4_num": "32,0 (2× llano)",
-      "cap": "Escalera de urbanización (topes de oro de 10 años) y coste por topografía"
+      "road_tag": "MODOS DE CARRETERA (bp_api_road_mode · REEMPLAZO)",
+      "r1_title": "Estándar (1)",
+      "r1_sub": "1 a la vez · Retorno · Veloc. juego",
+      "r2_title": "Mejores rutas (2)",
+      "r2_sub": "Ópt. Prox./MA · 1–50/mes (5)",
+      "r3_title": "Malla completa (3)",
+      "r3_sub": "Mejores + pares vecinos",
+      "cap": "Escalera de urbanización (cuentas separadas) y 3 modos de carretera"
     },
     "budget": {
       "src_tag": "INICIO DE MES",
@@ -394,9 +647,9 @@
       "pool_title": "Presupuesto mensual",
       "pool_s1": "Sin extra >2× habitual",
       "pool_s2": "Arrastre ≤ 1 coste típico",
-      "base_title": "Infraestr. básica (20%)",
-      "base_sub": "Rutas · Merc · Urb · Ctrl",
-      "pub_title": "Públicas (4×5%, tope 60%)",
+      "base_title": "4 cuentas por objetivo (def. 30%)",
+      "base_sub": "Carreteras 6% · Merc. 10% · Urb. 10% · Contr. 4%",
+      "pub_title": "Cuentas públicas (4×5%, tope 60%)",
       "pub_sub": "Edu · Com. · Salud · Fe (+Corte 15%)",
       "prof_title": "Edificios rentables y ORR",
       "prof_sub": "Resto del pres. mensual",
@@ -504,7 +757,7 @@
       "m2_s2": "No capital · ≥6 quedan",
       "m2_s3": "Bloq. 5a · 1a global",
       "bot_title": "¿Ambos en automático? Cuenta de mercados compartida",
-      "bot_sub": "El mercado nuevo ahorra antes solo si es alcanzable en 36 m · Si no, sigue el traslado · Espera de 365 días tras ambos",
+      "bot_sub": "Mayor ingreso/precio ahorra primero · Sigue en espera de 1 año",
       "cap": "Control y mercados — Alguaciles, Gobernadores manuales, nuevos mercados y traslado"
     },
     "cabinet": {
@@ -534,9 +787,9 @@
       "b1_s1": "Base fiscal → Comercio",
       "b1_s2": "Omite mar muy brava",
       "b2_tag": "2 · PATRULLA",
-      "b2_title": "Objetivo 90",
-      "b2_s1": "Horizonte de 60 meses",
-      "b2_s2": "Solo delegadas",
+      "b2_title": "Patrulla / Directa",
+      "b2_s1": "Meta 90 (60m)",
+      "b2_s2": "Ganancia / Todos",
       "b3_tag": "3 · DIVIDIR",
       "b3_title": "Filtro de daño",
       "b3_s1": "Barco <50% fuerza",
@@ -556,11 +809,11 @@
   },
   "quick_tables": {
     "overview_pm": "### De un vistazo: frecuencia y métodos de producción\n\n| Sistema / regla | Frecuencia / umbral | Notas |\n| --- | --- | --- |\n| **Revisión mensual completa** | Día 1 de cada mes | Ejecuta los módulos activos y desactiva su automatización del juego |\n| **Revisión diaria extra** | Días 1–20 (`bp_api_cadence_mode = 1`) | Solo edificios rentables ordinarios; requiere `tesorería > reserva + coste típico` |\n| **Revisión de métodos (MP)** | Cada 7 días + al activar | Ranura por ranura; activa también con deuda y en guerra |\n| **Umbral de cambio de MP** | `> max(0.02, 10% × max(|mejor|, |actual|))` | Incluye edificios con beneficio `0` y métodos bloqueados del juego |\n| **Filtro de escasez de insumos** | Escasez `> 5%` Y existencias `< 12 m` | Edificios parados pueden usar insumos escasos no agotados |\n| **Freno de 6 tablas** | Escaseó en las últimas 6 tablas mensuales | Máx. 1 cambio al inicio, luego según suministro sobrante |",
-    "construction": "### De un vistazo: edificios, carreteras, urbanización y canales\n\n| Elemento | Umbral / fórmula exacta | Límite |\n| --- | --- | --- |\n| **Ampliación de edificios** | Rentable, completo, `≥ 3 m` de registros, amortiz. plena `≥ precio` | `6/mkt`, `1/ubic.`, `50/mes` |\n| **Trabajadores y ascenso** | `desempleados + ascensos_en(24 m) ≥ plantilla` | `0` = solo desempleados hoy |\n| **Saturación en cola** | `max(0.4, escala / (escala + cola))` (`escala ≥ 3`) | Solo afecta al orden |\n| **Edificios nuevos (probados)** | Mismo mercado, mayor control primero (`peso ctrl > 0`) | Hasta `3` otras ubicaciones |\n| **Primer edificio en mercado** | Otro mercado con `0` propios, producto escaso, valor `0.5×` | `1/tipo`, `3/mes`, espera `3 m` |\n| **Carreteras** | `AM < 75%`, beneficio `≥ 0.5`, coste `16 / 18.3 / 21.3 / 32`, mejora `≥ 1` | `1/mes`, nunca por estrechos |\n| **Pueblo / Ciudad / Megalópolis** | Pob. `30k` / `400k`; oro `1,200 / 4,400 / 16,000d` (10 a.) | No Pueblo si otro `< 30k` |\n| **Canales / Embarcaderos / Puentes** | Canal: Ciudad `des. ≥ 20`; Embarcadero: Pueblo costero; `control ≥ 30%` | `1/mes`; Puentes en NO |",
+    "construction": "### De un vistazo: edificios, carreteras, urbanización y canales\n\n| Elemento | Umbral / fórmula exacta | Límite |\n| --- | --- | --- |\n| **Ampliación de edificios** | Rentable, completo, `≥ 3 m` de registros, amortiz. plena `≥ precio` | `6/mkt`, `1/ubic.`, `50/mes` |\n| **Trabajadores y ascenso** | `desempleados + ascensos_en(24 m) ≥ plantilla` | `0` = solo desempleados hoy |\n| **Saturación en cola** | `max(0.4, escala / (escala + cola))` (`escala ≥ 3`) | Solo afecta al orden |\n| **Edificios nuevos (probados)** | Mismo mercado, mayor control primero (`peso ctrl > 0`) | Hasta `3` otras ubicaciones |\n| **Primer edificio en mercado** | Otro mercado con `0` propios, producto escaso, valor `0.5×` | `1/tipo`, `3/mes`, espera `3 m` |\n| **Carreteras** | `AM < 75%`, beneficio `≥ 0.5`, coste `1–50/mo (def. 5)`, mejora `≥ 1` | `1/mes`, nunca por estrechos |\n| **Pueblo / Ciudad / Megalópolis** | Pob. `30k` / `400k`; oro `700/2,500/8,800d → 1,200/4,400/16,000d` (10 a.) | No Pueblo si otro `< 30k` |\n| **Canales / Embarcaderos / Puentes** | Canal: Ciudad `des. ≥ 20`; Embarcadero: Pueblo costero; `control ≥ 30%` | `1/mes`; Puentes en NO |",
     "territory": "### De un vistazo: control, mercados, ubicaciones prioritarias y derechos urbanos\n\n| Elemento | Inicio | Condiciones clave | Límite / espera |\n| --- | --- | --- | --- |\n| **Alguaciles (control)** | SÍ | `ΔBaseFiscal − Manten.`, manten. `≤ 50%` superávit, amortiz. `≤ 20 a.` | Máx. `1/mes` |\n| **Gobernadores locales / navales** | **Manual** | Nunca los construye el mod; los existentes cuentan | Decide el jugador |\n| **Mercados nuevos** | NO (3 opc.) | `AM < 50%`, 8 sitios, `≥ 6` ub., amortiz. `0.5×` al ahorrar | `1/año`, `5 a.` sitio, reb. |\n| **Traslado de mercados** | NO (3 opc.) | `800 × (1 + infl.)`, nunca capital, quedan `≥ 6` ub. | `5 a.` bloq., `1 a.` global |\n| **Desarrollar primero / a desarrollar** | Ninguna | Orden `× 1.5`; rural prioritaria espera a ser Pueblo | `1` puesto/mes c/u |\n| **Derechos urbanos** | SÍ (Mkt NO) | Derechos industriales, `IP ≥ 95`, respeta reserva capital | Máx. `1/año` |",
-    "finances": "### De un vistazo: reserva, cuentas por objetivo, deuda y guerra\n\n| Regla | Valor / fórmula | Pausa / límite |\n| --- | --- | --- |\n| **Ducados que conservar** | `max(50d, ingresos × 1 m, 50d + déficit)` | Nunca se gastan |\n| **Presupuesto del mes** | `entrada nueva (sin extra >2×) + 10% saldo viejo − básica` | Arrastre `≤ 1` coste típico |\n| **Infraestructura básica** | `20%` (Carreteras · Mercados · Urbanización · Control) | `1.05×` obj.; `0` en crisis |\n| **Cuentas públicas** | `4 × 5%` (Educación · Comida · Salud · Fe) + Corte `15%` | Tope total **`60%`** (`30–90%`) |\n| **Extensión largo plazo** | `+12 m/mes` si `año < 1800`, sin deuda, superávit | Máx. `+180 m` (`+15 a.`) |\n| **Deuda moderada** | `deuda ≤ 12 × superávit` Y `balance > 0` | Amortiz. `36 m`; edif./ORR |\n| **Deuda grave / déficit** | `deuda > 12 × superávit` O `(deuda > 0 y balance ≤ 0)` | Para obras; MP siguen |\n| **Reserva y frente de guerra** | `1.5× manten. mil. + 6× déficit`; dist. `≤ 50` o asedio/ocup. | Sin obras en el frente |",
+    "finances": "### De un vistazo: reserva, cuentas por objetivo, deuda y guerra\n\n| Regla | Valor / fórmula | Pausa / límite |\n| --- | --- | --- |\n| **Ducados que conservar** | `max(50d, ingresos × 1 m, 50d + déficit)` | Nunca se gastan |\n| **Presupuesto del mes** | `entrada nueva (sin extra >2×) + 10% saldo viejo − básica` | Arrastre `≤ 1` coste típico |\n| **Infraestructura básica** | `6% / 10% / 10% / 4%` (Carreteras · Mercados · Urbanización · Control) | `1.05×` obj.; `0` en crisis |\n| **Cuentas públicas** | `4 × 5%` (Educación · Comida · Salud · Fe) + Corte `15%` | Tope total **`60%`** (`30–90%`) |\n| **Extensión largo plazo** | `+12 m/mes` si `año < 1800`, sin deuda, superávit | Máx. `+180 m` (`+15 a.`) |\n| **Deuda moderada** | `deuda ≤ 12 × superávit` Y `balance > 0` | Amortiz. `36 m`; edif./ORR |\n| **Deuda grave / déficit** | `deuda > 12 × superávit` O `(deuda > 0 y balance ≤ 0)` | Para obras; MP siguen |\n| **Reserva y frente de guerra** | `1.5× manten. mil. + 6× déficit`; dist. `≤ 50` o asedio/ocup. | Sin obras en el frente |",
     "trade_ops": "### De un vistazo: aranceles, órdenes, operación, balance y crédito\n\n| Sistema | Inicio | Regla principal |\n| --- | --- | --- |\n| **Aranceles de exportación** | SÍ | `0%` o máximo: Construcción (`< 3 m`), Escasez (comida), Ingresos, Excluido |\n| **Órdenes comerciales (imp.)** | SÍ | Materiales `< 1 m` stock; anticipo `60 d`; máx. `2/vez`; espera `180 d` |\n| **Comercio de mercados** | SÍ | Propios + capital + `≥ 0.1` cap.; `3` import./mes + arbitraje |\n| **Cierre y reapertura** | SÍ | Cerrar: `3 m` pérdida (`3/mes`); Reabrir: `≥ 3 m` cerrado + escasez |\n| **Subvenciones / destrucción** | SÍ | Subv. `≤ 25%` superávit; Destruir exceso `1/mes` (no en guerra) |\n| **Tasas / acuñación / corte** | SÍ | Tasa `50/40/0%` (paso `5%`); Acuñ. tope `0%/mes` (`1 a.`); Corte `55→65` PG |\n| **Militar / crédito auto** | SÍ | Mil. `50%` Paz / `75%` Alerta / `100%` Guerra (ya); Crédito: últ. y 12 m `< 0` |",
-    "settings_defaults": "### De un vistazo: valores recomendados y rangos ajustables\n\n| Ajuste | Inicio (Crecimiento) | Rango | Equilibrado / Prudente |\n| --- | --- | --- | --- |\n| **Amortización máxima (meses)** | `60` | `12–240` (paso `12`) | `48` / `36` |\n| **Ducados que conservar (meses)** | `1` | `0–24` | `2` / `3` |\n| **Mínimo de Ducados que conservar** | `50` | `50–10,000` | `50` / `50` |\n| **Proporción de construcción** | `10%` | `5–50%` (paso `5%`) | `10%` / `5%` |\n| **Infraestructura básica** | `20%` | `0–50%` (paso `5%`) | `15%` / `10%` |\n| **Beneficios fuera de la Tesorería** | `100%` | `0–100%` (paso `10%`) | `70%` / `30%` |\n| **Educación / Comida / Salud / Fe** | `5%` c/u | `0–30%` (paso `5%`) | Edu `10%` / `5%` (resto `5%`) |\n| **Tope de las cuentas** | `60%` | `30–90%` (paso `5%`) | `60%` / `60%` |\n| **Inicios por mercado y mes** | `6` | `1–20` | `6` / `6` |\n| **Meses previstos para el ascenso** | `24` | `0–120` (paso `6`) | `24` / `24` |\n| **Control: amortización (años)** | `20` | `5–100` (paso `5`) | `20` / `20` |\n| **Edificios públicos / mes** | `1` | `0–10` | `1` / `1` |",
+    "settings_defaults": "### De un vistazo: valores recomendados y rangos ajustables\n\n| Ajuste | Inicio (Crecimiento) | Rango | Equilibrado / Prudente |\n| --- | --- | --- | --- |\n| **Amortización máxima (meses)** | `60` | `12–240` (paso `12`) | `48` / `36` |\n| **Ducados que conservar (meses)** | `1` | `0–24` | `2` / `3` |\n| **Mínimo de Ducados que conservar** | `50` | `50–10,000` | `50` / `50` |\n| **Proporción de construcción** | `10%` | `5–50%` (paso `5%`) | `10%` / `5%` |\n| **Infraestructura básica** | `6% / 10% / 10% / 4%` | `0–50%` (paso `5%`) | `5/7/7/3%` / `3/5/5/2%` |\n| **Beneficios fuera de la Tesorería** | `100%` | `0–100%` (paso `10%`) | `70%` / `30%` |\n| **Educación / Comida / Salud / Fe** | `5%` c/u | `0–30%` (paso `5%`) | Edu `10%` / `5%` (resto `5%`) |\n| **Tope de las cuentas** | `60%` | `30–90%` (paso `5%`) | `60%` / `60%` |\n| **Inicios por mercado y mes** | `6` | `1–20` | `6` / `6` |\n| **Meses previstos para el ascenso** | `24` | `0–120` (paso `6`) | `24` / `24` |\n| **Control: amortización (años)** | `20` | `5–100` (paso `5`) | `20` / `20` |\n| **Edificios públicos / mes** | `1` | `0–10` | `1` / `1` |",
     "cabinet": "### De un vistazo: orden recomendado de 17 tareas\n\n| # | Acción | Inicio | Fin | Urgente / tope |\n| --- | --- | --- | --- | --- |\n| 1 | Reforzar Gobierno | `< 52` *(tribus `< 36`)* | `56` *(tribus `44`)* | Urgente `30` *(tribus `20`)* |\n| 2 | Estabilizar país | `< 0` | `2` | Urgente `-25` |\n| 3 | Esfuerzo de recuperación | Prosperidad `≤ -10%` | `0%` | Tope `2` puestos |\n| 4 | Confrontación con los rebeldes | Progreso `≥ 50%` | `40%` | Sin descanso `≥ 75%` |\n| 5 | Estamento apaciguado | Satisfacción `< 45%` | `50%` | `< 25%` a tasa mín. si mod |\n| 6 | Integrar provincia | Conquistada | Integrada | Tope `10` puestos |\n| 7 | Aumentar el control provincial | `máx − ctrl ≥ 10%` | Máximo | Tope `1` *(país)* |\n| 8 | Colonizar Tribus | `≥ 1,000` | `< 500` | Omitido en nómadas |\n| 9 | Asimilar comunidades en nuestra cultura | No núcleo | Núcleo / `95%` | Tope `1` puesto |\n| 10 | Convertir provincia | Bajo objetivo | `95%` | Tope `2` puestos |\n| 11 | Reducir Agotamiento bélico | `3` guerra / `6` paz | `< 2` | Urgente `8` |\n| 12 | Reducir inflación | `≥ 2%` | `1%` | Descanso `1 a.` |\n| 13–17 | Preocup. / Inst. / Urban. / Dipl. / Desarr. | Disponible | — | Desarr. tope `10` |",
     "navy": "### De un vistazo: valores y límites de presencia marítima\n\n| Ajuste / regla | Inicio | Notas |\n| --- | --- | --- |\n| **Objetivo / horizonte** | `90` / `60 m` | Horizonte fijo; ordena base fiscal → comercio |\n| **Desacoplar barcos dañados** | Barco `< 50%` / Media `< 90%` | `0%` desactiva; calma = total, brava = mitad de mes |\n| **Relevar almirantes (diferencia)** | `0` (nunca) | Rango `10–50` (sugerido `20`); sin rey ni heredero |\n| **Pesos de barco** | Ligero `100` / Galera `0` / Pesado `0` | Galeras opcionales; nunca transportes |\n| **Límites de marineros** | `50%` reposición / `50%` reserva | Solo para flotas delegadas |\n| **Manten. mín. armada (patrulla)** | `100%` | En paz con patrulla delegada y manten. del mod |\n| **Guerra / preparación** | Suspender todo | Retira flotas de patrullas; pausa obras, mejoras y almirantes |"
   }

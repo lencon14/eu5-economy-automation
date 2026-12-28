@@ -69,6 +69,10 @@ bp_cadence_account_hands = {
 		set_variable = { name = bp_sp_reported value = 1 }
 	}
 	if = { limit = { exists = var:bp_np_built } change_variable = { name = bp_month_report_public add = var:bp_np_built } }
+	# A replacement ordered for recruits takes a public slot, but is counted once in the upgrade row.
+	if = { limit = { exists = local_var:bp_rf_used_public } change_variable = { name = bp_month_report_public subtract = 1 } }
+	# A council consumes a public slot but is already in the control row.
+	if = { limit = { exists = local_var:bp_ctl_used_public } change_variable = { name = bp_month_report_public subtract = 1 } }
 	# #111 (review 5, V-B-04): with the builds the four accounts paid.
 	if = { limit = { exists = var:bp_np_frame_built } change_variable = { name = bp_month_report_public add = var:bp_np_frame_built } }
 	if = { limit = { exists = var:bp_ctl_built } change_variable = { name = bp_month_report_ctl add = var:bp_ctl_built } }
@@ -105,8 +109,9 @@ bp_cadence_tick = {
 			}
 			NOT = { exists = var:bp_cycle_pending }
 			NOT = { exists = var:bp_cadence_extra }
-			# #73-29: with the base account the market and focus savings are held in it, not by stopping rounds.
-			OR = { exists = var:bp_bs_on AND = { NOT = { exists = var:bp_mkt_saving } NOT = { exists = var:bp_foc_saving } } }
+			# #73-29: with an account of their own the market and focus savings are held in it, not by stopping rounds.
+			OR = { exists = var:bp_bs_on_mkt NOT = { exists = var:bp_mkt_saving } }
+			OR = { exists = var:bp_bs_on_urb exists = var:bp_bs_on_city NOT = { exists = var:bp_foc_saving } }
 			exists = var:bp_cadence_month_built
 			var:bp_cadence_month_built < var:bp_api_max_builds
 			# #56 (#73-39/40 load): with the month's budget binding (bp_econ_strict), a round with less left than

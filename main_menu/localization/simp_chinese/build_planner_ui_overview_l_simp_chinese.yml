@@ -11,14 +11,20 @@
  BP_UI_OV_HEAVY_WHEN: "$BP_UI_OV_L_RESTART$结余为正，且债务不超过[GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0]个月的盈余时。"
  BP_UI_OV_LIGHT: "目前有债务：将债务金额留在国库，只开工[GetPlayer.MakeScope.Var('bp_horizon').GetValue|0]个月内能回本的盈利建筑。"
  BP_UI_OV_LIGHT_WHEN: "$BP_UI_OV_L_AGAIN$债务还清时。若出现赤字，或债务超过[GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0]个月的盈余，将停止开工新建设。"
+ BP_UI_OV_SHORT: "上个月有赤字。按这段时间最大的持续赤字计算，国库约[GetPlayer.MakeScope.Var('bp_short_left').GetValue|0]个月后就会降到最低保留杜卡特。"
+ BP_UI_OV_SHORT_PAUSE: "上个月没有赤字。按这段时间最大的持续赤字计算，国库约[GetPlayer.MakeScope.Var('bp_short_left').GetValue|0]个月后就会降到最低保留杜卡特。"
+ BP_UI_OV_SHORT_LOW: "再有一个月的大额赤字，国库就会降到最低保留杜卡特附近或以下。"
+ BP_UI_OV_SHORT_BUILD: "只启动能在期限内回本的工程。长线投资、建筑升级、造船和舰船改良暂缓。"
+ BP_UI_OV_SHORT_NONE: "目前不开工以盈利为目的的新建设。"
+ BP_UI_OV_SHORT_UPKEEP: "$BP_UI_FIN_OTHER$已设为游戏的节约值。"
  BP_UI_OV_NUMBERS: "上次判断时的债务：[GetPlayer.MakeScope.Var('bp_debt_total').GetValue|0]杜卡特。上个月的结余：[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_balance')|0]杜卡特（[GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0]个月的盈余为[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_debt_limit')|0]）。"
  BP_UI_OV_NUMBERS_TT: "向外国和各阶层借的金额。由模组处理“$BP_UI_CREDIT$”期间，政府债券不计入此处（其金额另外留在国库）。"
  BP_UI_OV_LAST_REVIEW: "这是上次判断时的状态，下次判断时会重新检查。"
  BP_UI_OV_LINK_DEBT: "$BP_DEBT$：$BP_RESP_OFF$（$BP_UI_PG_BALANCE$）"
 
  # Templates and slots
- BP_UI_OV_TPL_HINT: "花钱的谨慎程度。选择后会填入九个数值，之后可分别修改。"
- BP_UI_OV_TPL_CUSTOM_TT: "模板的九个数值之一已在“$BP_UI_PG_BALANCE$”或“$BP_UI_PG_BUILDINGS$”页中被修改。选择模板即可回到其数值。"
+ BP_UI_OV_TPL_HINT: "花钱的谨慎程度。选择后会填入十二个数值，之后可分别修改。"
+ BP_UI_OV_TPL_CUSTOM_TT: "模板的十二个数值之一已在“$BP_UI_PG_BALANCE$”或“$BP_UI_PG_BUILDINGS$”页中被修改。选择模板即可回到其数值。"
  BP_UI_OV_CUSTOM: "自定义"
 
  # The state of every feature

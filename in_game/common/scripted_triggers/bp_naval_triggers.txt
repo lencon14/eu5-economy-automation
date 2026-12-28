@@ -12,6 +12,20 @@ bp_nv_port_ok = {
 	NOT = { bp_loc_off = yes }
 }
 
+# Location, scope:bp_nv_c. Proximity goes through it (GN-248): ours, a subject's or our overlord's, in the hands of its owner. An
+# international organization that passes control on is left out: no trigger tells.
+bp_nv_passes = {
+	controller ?= owner
+	owner ?= {
+		save_temporary_scope_as = bp_nv_check_owner
+		OR = {
+			this = scope:bp_nv_c
+			is_subject_of = scope:bp_nv_c
+			scope:bp_nv_c = { is_subject_of = scope:bp_nv_check_owner }
+		}
+	}
+}
+
 # Scope: sea zone. No orders into ice, inland lakes, unknown seas or seas beyond range.
 bp_nv_water_ok = {
 	is_land = no
@@ -65,12 +79,15 @@ bp_nv_pays_duty = {
 }
 # Country. The MOD builds the ships: both switches, in war too. The game's own ship building is off meanwhile.
 bp_nv_builds_ships = { exists = var:bp_api_navy_enabled exists = var:bp_nv_ships }
+bp_nv_names_admirals = { exists = var:bp_api_navy_enabled exists = var:bp_nv_admirals }
 bp_nv_can_pay = {
 	NOT = { exists = var:bp_cycle_pending }
 	bp_nv_pay_reserve = yes
 }
 bp_nv_pay_reserve = {
 	bp_nv_peace = yes
+	# #391: the treasury keeps falling: ships and their upgrades wait as the other steps do.
+	NOT = { bp_treasury_falls = yes }
 	is_during_bankruptcy = no
 	exists = var:bp_reserve
 	OR = {
@@ -378,7 +395,7 @@ bp_nv_invest_ports = {
 	bp_builds_unmarked = yes
 	var:bp_api_np_max_builds > 0
 	monthly_balance > 0
-	num_loans = 0
+	bp_building_debt = no
 }
 bp_nv_shipyard_type = {
 	OR = {
@@ -395,6 +412,12 @@ bp_nv_shore_type = {
 		this = building_type:coastal_fort
 		this = building_type:naval_battery
 	}
+}
+# Scope: ranked sea. The player's exclusion list can change while the page is open.
+bp_nv_goal_sea = {
+	exists = var:bp_nv_low
+	save_temporary_scope_as = bp_nv_status_z
+	root = { NAND = { has_variable_list = bp_api_nv_skip is_target_in_variable_list = { name = bp_api_nv_skip target = scope:bp_nv_status_z } } }
 }
 # Scope: port, scope:bp_t the proposed building. Keep existing lines for the upgrade system.
 bp_nv_public_site = {
@@ -484,6 +507,7 @@ bp_nv_yard_funded = {
 bp_nv_ship_money = {
 	NOT = { exists = var:bp_nv_reserve_dirty }
 	bp_nv_peace = yes
+	NOT = { bp_treasury_falls = yes }
 	is_during_bankruptcy = no
 	exists = var:bp_reserve exists = var:bp_api_reserve_min
 	exists = var:bp_nv_new_type
@@ -526,18 +550,13 @@ bp_nv_possible_shortage = {
 	exists = var:bp_nv_new_drain var:bp_nv_new_drain > 0
 	exists = var:bp_nv_new_crew exists = var:bp_nv_sailors
 	exists = var:bp_nv_new_kind var:bp_nv_new_kind > 0
-	OR = {
-		bp_nv_crew_fits = no
-		# If the stock recovers in a few months, wait for people instead of erecting another dock.
-		AND = {
-			sailors < { value = max_sailors multiply = var:bp_nv_sailors add = var:bp_nv_new_crew }
-			sailors < { value = max_sailors multiply = var:bp_nv_sailors add = var:bp_nv_new_crew subtract = { value = monthly_sailors multiply = 6 } }
-		}
-	}
+	# Include future crews. The selection compares waiting with the real time to build at each site.
+	bp_rf_sea_wanted = yes
 }
 bp_nv_sailor_priority = {
 	bp_nv_possible_shortage = yes
 	bp_nv_ship_money = yes
+	bp_rf_fleet_ready = yes
 	NOT = { exists = var:bp_nv_port_started }
 	NOT = { exists = var:bp_nv_pending_dock }
 }
@@ -579,6 +598,8 @@ bp_nv_way_open = {
 # Sea in the list of the settings window: in the plan and below the target. In a war no fleet is on patrol at all, and
 # the lack of ships is not the reason.
 bp_nv_row_short = {
+	# Direct presence does not allocate a fleet to each sea.
+	NOT = { exists = root.var:bp_nv_direct }
 	root = { bp_nv_peace = yes }
 	exists = var:bp_nv_reason var:bp_nv_reason > 0
 	exists = var:bp_nv_low exists = var:bp_nvo_here_power exists = var:bp_nv_hold var:bp_nv_hold > 0

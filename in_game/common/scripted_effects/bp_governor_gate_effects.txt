@@ -57,7 +57,7 @@ bp_control_evaluate = {
 				AND = {
 					scope:bp_t = { bp_public_type_council = yes }
 					OR = {
-						scope:bp_country = { OR = { NOT = { has_variable_list = bp_api_np_allowed } NOT = { is_target_in_variable_list = { name = bp_api_np_allowed target = scope:bp_t } } var:bp_np_built >= var:bp_api_np_max_builds building_type_is_obsolete = scope:bp_t } }
+						scope:bp_country = { OR = { NOT = { has_variable_list = bp_api_np_allowed } NOT = { is_target_in_variable_list = { name = bp_api_np_allowed target = scope:bp_t } } var:bp_api_np_max_builds <= 0 building_type_is_obsolete = scope:bp_t } }
 						max_control >= 1
 						any_buildings_in_location = { building_type = { bp_public_type_council = yes } }
 					}
@@ -67,7 +67,7 @@ bp_control_evaluate = {
 		set_local_variable = { name = bp_ce_reason value = 2 }
 	}
 	# Also when the closing hand has opened a building for the same room since the candidates were chosen (bp_control_unstaffed).
-	else_if = { limit = { OR = { num_civil_constructions > 0 bp_control_unstaffed = yes } } set_local_variable = { name = bp_ce_reason value = 3 } }
+	else_if = { limit = { OR = { num_civil_constructions > 0 has_variable = bp_picked bp_rank_comes = yes bp_control_unstaffed = yes } } set_local_variable = { name = bp_ce_reason value = 3 } }
 	else_if = { limit = { NOT = { bp_location_limit_allows = yes } } set_local_variable = { name = bp_ce_reason value = 4 } }
 	else_if = { limit = { bp_stock_runs_out = yes } set_local_variable = { name = bp_ce_reason value = 6 } }
 	else_if = {
@@ -116,25 +116,41 @@ bp_control_evaluate = {
 	if = {
 		# A site the GUI refused for the gold is never built from here (construct_building does not stop on a short
 		# purse), whatever its price in a special currency.
-		limit = { local_var:bp_ce_reason = 9 OR = { local_var:bp_ce_cost > local_var:bp_ce_cap local_var:bp_ce_short = 1 } }
+		limit = {
+			local_var:bp_ce_reason = 9
+			OR = {
+				local_var:bp_ce_cost > local_var:bp_ce_cap local_var:bp_ce_short = 1
+				# Keep the savings goal when only the public slot is taken for this month.
+				AND = {
+					scope:bp_t = { bp_public_type_council = yes }
+					scope:bp_country = { exists = var:bp_api_np_max_builds var:bp_np_built >= var:bp_api_np_max_builds }
+				}
+			}
+		}
 		set_local_variable = { name = bp_ce_reason value = 5 }
 		set_local_variable = { name = bp_ce_wr value = 0 }
 		if = { limit = { local_var:bp_ce_cost > 0 } set_local_variable = { name = bp_ce_wr value = { value = local_var:bp_ce_net divide = local_var:bp_ce_cost } } }
+		# As the pick does (bp_cycle_control_pick).
+		if = { limit = { scope:bp_t = { bp_public_type_council = yes bp_public_type_first = yes } } change_local_variable = { name = bp_ce_wr add = 1000 } }
+		save_scope_as = bp_ce_l
 		scope:bp_country = {
 			if = {
 				limit = {
-					exists = var:bp_bs_on
+					exists = var:bp_bs_on_ctl
 					OR = { NOT = { exists = var:bp_bs_w_ctl_r } var:bp_bs_w_ctl_r < local_var:bp_ce_wr }
 				}
 				set_variable = { name = bp_bs_w_ctl value = local_var:bp_ce_cost }
+				set_variable = { name = bp_bs_p_ctl value = local_var:bp_ce_cost }
+				set_variable = { name = bp_bs_l_ctl value = scope:bp_ce_l }
+				set_variable = { name = bp_bs_n_ctl value = scope:bp_t }
 				set_variable = { name = bp_bs_w_ctl_r value = local_var:bp_ce_wr }
 			}
 		}
 	}
 	# #356: worth building but for the upkeep room: its account waits instead of going back (bp_bs_idle).
 	else_if = {
-		limit = { local_var:bp_ce_reason = 10 scope:bp_country = { exists = var:bp_bs_on } }
-		scope:bp_country = { set_variable = { name = bp_bs_hold_ctl value = 1 } }
+		limit = { local_var:bp_ce_reason = 10 scope:bp_country = { exists = var:bp_bs_on_ctl } }
+		scope:bp_country = { set_variable = { name = bp_bs_hold_ctl value = 15 } }
 	}
 	if = {
 		limit = { scope:bp_country = { exists = var:bp_debug_t6 } }

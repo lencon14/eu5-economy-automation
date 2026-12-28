@@ -60,12 +60,12 @@ Comprueba estas condiciones de arriba abajo (la primera que se cumpla detiene la
 
 | Sistema | Razón habitual por la que no se activó |
 | --- | --- |
-| **Carretera** | Hay otra carretera del mod en construcción; `acceso_mercantil ≥ 75%`; beneficio propio `< 0.5`; ganancia de proximidad `< 1`; no amortiza en `años_control`; faltan madera, mampostería o arena; cruce de estrecho |
-| **Urbanización** | Algún Pueblo propio tiene `< 30k` hab. (bloquea nuevos Pueblos); proporción de Pueblos/Ciudades de la provincia llena; materia prima excluida (oro/plata/hierro/madera/lana/especias/mercurio), montaña, poco control u ORR fluvial de comida; la comida del mercado entraría en déficit; falta el tope de oro (`1,200` / `4,400` / `16,000` o `2×` / `1.5×` último coste) |
-| **Mercado nuevo** | Está en `Desactivado` o `Ver recomendaciones`; la zona ya tiene `AM ≥ 50%`; entran menos de `6` ubicaciones; no supera el error estimado; no amortiza en `0.5 × años_control` (al ahorrar); espera global de 1 año o de sitio de 5 años; rebelión `> 50%` y `≥ 10%` pob. |
-| **Traslado de mercado** | Está en `Desactivado` o `Ver recomendaciones`; es el mercado de la capital; excluido en `Por mercado → Trasladar`; bloqueo de 5 años o espera global de 1 año; un mercado nuevo alcanzable en 36 meses tiene prioridad |
-| **Gabinete** | La tarea entró en descanso de 1 año (no urgente, rebeldes `< 75%`); puesto en `Excluido` o `Solo esta tarea`; `Estamento apaciguado` omitido porque el estamento alcanza el `25%` a tasa mínima |
-| **Patrulla / barcos** | En guerra o con `Preparación para la guerra` activa; flota no delegada (`Delegar`); mar marcada como `Mar muy brava` sin `Prioridad`; límite de marineros (`50%` reposición / `50%` reserva); el jugador abrió el panel de reclutamiento |
+| **Carretera** | Estándar: otra carretera del mod en obra, `MA ≥ 75%`, beneficio `< 0.5`, ganancia `< 1`, retorno excedido o sin madera/piedra/arena. Mejores rutas / Malla completa: límite mensual (`1–50`, def. `5`) o reemplazo desactivado |
+| **Urbanización** | Límite simultáneo (`1–4`, `1`/provincia) lleno; recurso excluido (`oro/plata/hierro/caballos`), alguacil, `< 1` nivel libre, pérdida neta o materia prima escasa (`< 12m`); comida media 12m negativa o reserva `< 24m`; cuenta `< 700 / 2,500 / 8,800` o caja `< 1,200 / 4,400 / 16,000` (o `1.1×`) |
+| **Nuevo mercado** | `Desactivado` o `Recomendaciones`; `MA ≥ 50%`; `< 6` ubicaciones; ganancia bajo margen de error; retorno `> 0.5×` ahorrando; espera 1 año / 5 años; rebelión `> 50%` y `≥ 10%`; traslado más rentable |
+| **Traslado de mercado** | `Desactivado` o `Recomendaciones`; mercado capital; excluido en `Por mercado → Trasladar`; bloqueo 5 años o 1 año global; nuevo mercado más rentable |
+| **Gabinete** | Tarea en pausa de 1 año (no urgente, rebelión `< 75%`); asiento en `Excluido`, `Solo esta tarea` o asiento **13+** (máx. 12 delegables); `Apaciguar` omitido (`25%` al impuesto mínimo) |
+| **Patrulla / Construcción naval** | Guerra o `Preparación para la guerra`; flota no delegada; Presencia directa requiere flotas reparadas en puertos propios; mar `Agitado` sin `Prioridad`; tope de marineros (`50%`/`50%`); reclutamiento abierto a mano |
 
 ## 5. Matriz de reversibilidad y desinstalación
 

@@ -1,7 +1,7 @@
 ﻿# Build Planner: on_action hooks (appended to vanilla on_actions, nothing overridden).
 
 monthly_country_pulse = {
-	on_actions = { bp_on_monthly_credit bp_on_monthly_navy bp_on_monthly_fin bp_on_monthly_tax_back bp_on_monthly_trade_back bp_on_monthly_ops_back bp_on_monthly_market_move bp_on_monthly bp_on_monthly_cab bp_on_monthly_admirals bp_on_monthly_patrol bp_on_monthly_leave bp_on_monthly_methods bp_on_monthly_observe bp_on_monthly_t6 bp_on_monthly_state bp_on_monthly_town_rights bp_on_monthly_order bp_on_monthly_link }
+	on_actions = { bp_on_monthly_credit bp_on_monthly_navy bp_on_monthly_fin bp_on_monthly_tax_back bp_on_monthly_trade_back bp_on_monthly_ops_back bp_on_monthly_market_move bp_on_monthly_road_net bp_on_monthly bp_on_monthly_cab bp_on_monthly_admirals bp_on_monthly_patrol bp_on_monthly_leave bp_on_monthly_observe bp_on_monthly_t6 bp_on_monthly_state bp_on_monthly_town_rights bp_on_monthly_order bp_on_monthly_link bp_on_monthly_methods bp_on_monthly_housekeeping }
 }
 
 on_building_construction_ended = {
@@ -77,6 +77,12 @@ bp_on_monthly_market_move = {
 		bp_off_market_new = yes
 		bp_off_market_move = yes
 	}
+}
+
+# #388: what the network of roads left behind when it went off by a way that does not say so (the country is no longer the player's).
+bp_on_monthly_road_net = {
+	trigger = { OR = { exists = var:bp_rm_sig_lv exists = var:bp_rmw_ph exists = var:bp_rm_why } NOT = { bp_rm_kept = yes } }
+	effect = { bp_off_road_net = yes }
 }
 
 bp_on_monthly_tax_back = {
@@ -188,7 +194,7 @@ bp_on_monthly_methods = {
 		bp_settings_init = yes
 		if = {
 			limit = { exists = var:bp_api_methods_enabled }
-			bp_methods_stage = yes
+			bp_methods_kick = yes
 		}
 	}
 }
@@ -240,16 +246,27 @@ bp_on_monthly_observe = {
 	}
 }
 
-# Test aid (#56): monthly state of the country (internal bp_debug_state flag only).
+# The monthly record (docs/monthly-record.md, #393): the country's state with bp_debug or bp_debug_state, the land, the food and the powers with bp_debug, and
+# the building and trade rows of the test aid #56 with bp_debug_state. Also while the MOD is off, so a run without it can be compared.
 bp_on_monthly_state = {
 	trigger = {
 		is_human = yes
-		exists = var:bp_debug_state
+		OR = { exists = var:bp_debug exists = var:bp_debug_state }
 	}
 	effect = {
 		bp_debug_state_log = yes
-		bp_debug_track_log = yes
-		bp_debug_trade_seen = yes
+		if = {
+			limit = { exists = var:bp_debug }
+			bp_debug_land_log = yes
+			bp_debug_food_log = yes
+			bp_debug_power_log = yes
+			if = { limit = { is_human = yes exists = var:bp_tr_modes_done } bp_tr_month_log = yes }
+		}
+		if = {
+			limit = { exists = var:bp_debug_state }
+			bp_debug_track_log = yes
+			bp_debug_trade_seen = yes
+		}
 	}
 }
 
@@ -264,11 +281,12 @@ bp_on_monthly_t6 = {
 	}
 }
 
-# Independent opt-in; ordinary cycles incur no urban-right scan.
+# A look at the towns while a family of rights is automatic; ordinary cycles incur no urban-right scan.
 bp_on_monthly_town_rights = {
-	trigger = { bp_tr_can_spend = yes NOT = { exists = var:bp_tr_pending } NOT = { exists = var:bp_tr_scan_cooldown } NOT = { exists = var:bp_tr_commit_pending } }
+	trigger = { bp_tr_can_spend = yes NOR = { exists = var:bp_tr_pending exists = var:bp_tr_scan_cooldown exists = var:bp_tr_commit_pending exists = var:bp_tr_hand_site } }
 	effect = {
-		set_variable = { name = bp_tr_scan_cooldown value = 1 days = 90 }
+		bp_tr_scan_rest = yes
+		bp_drop_setting = { V = bp_tr_list_scan }
 		set_variable = { name = bp_tr_auto_scan value = 1 }
 		bp_tr_stage = yes
 	}
@@ -348,12 +366,10 @@ bp_on_monthly_link = {
 }
 
 # #65 credit (docs/credit-plan.md), before the monthly cycle so the borrowed gold's hold is in this
-# month's reserve. Acts only with the credit setting bp_credit_enabled; bp_credit_record records only.
+# month's reserve. Every month: the finances and the constructions read the record of the closed months (#391). It borrows
+# and repays only with the credit setting (bp_credit_month).
 bp_on_monthly_credit = {
-	trigger = {
-		bp_api_is_active = yes
-		OR = { exists = var:bp_credit_enabled exists = var:bp_credit_record }
-	}
+	trigger = { bp_api_is_active = yes }
 	effect = { bp_credit_month = yes }
 }
 
@@ -381,8 +397,12 @@ bp_on_monthly_admirals = {
 	effect = {
 		bp_admiral_month = yes
 		bp_admiral_year = yes
-		# A newly filled command changes the forecast. Update the suggestion and its estimate.
-		if = { limit = { local_var:bp_ad_changed = 1 } bp_nv_plan = yes }
+		# A newly filled command also changes orders not yet sent. Keep the cap, bookings and orders of this month.
+		if = {
+			limit = { local_var:bp_ad_changed = 1 }
+			bp_nv_plan = yes
+			if = { limit = { exists = var:bp_nvo_due } bp_nvo_count_left = yes }
+		}
 	}
 }
 
@@ -403,6 +423,7 @@ bp_on_monthly_navy = {
 		bp_drop_setting = { V = bp_nv_window_used }
 		bp_drop_setting = { V = bp_nv_cost_window }
 		bp_drop_setting = { V = bp_nv_retry_sample }
+		bp_nvd_month = yes
 		bp_nvo_month = yes
 		# As long as the reading that uses it (bp_nv_watch_duty) at least.
 		if = { limit = { exists = var:bp_nv_sample_duty exists = var:bp_nv_upgrade } set_variable = { name = bp_nv_refit_due value = 1 days = 31 } }
@@ -411,6 +432,42 @@ bp_on_monthly_navy = {
 
 # Ordinary assignment never opens a view. Only the dedicated opt-in schedule can request a refresh.
 bp_on_monthly_patrol = {
-	trigger = { bp_api_is_active = yes exists = var:bp_api_navy_enabled OR = { exists = var:bp_nv_patrol exists = var:bp_nv_ships } }
+	trigger = { bp_api_is_active = yes exists = var:bp_api_navy_enabled OR = { bp_nv_physical = yes exists = var:bp_nv_ships } }
 	effect = { bp_nvr_pulse = yes }
+}
+
+# Result rows are for this month only. A direct change of the public country variable bypasses the settings window.
+bp_on_monthly_housekeeping = {
+	trigger = { is_human = yes }
+	effect = {
+		if = {
+			limit = { NOT = { exists = var:bp_api_enabled } }
+			if = {
+				# The previous release had no master marker. Its tax controls, court promise and balance
+				# must also be returned when a caller removed the raw switch between versions.
+				limit = {
+					OR = {
+						exists = var:bp_ran_master exists = var:bp_cycle_pending bp_engine_has_released_record = yes
+						exists = var:bp_tax_auto_off exists = var:bp_fin_taken exists = var:bp_pool_g_end
+						exists = var:bp_api_court_on exists = var:bp_api_court_budget exists = var:bp_api_court_bank
+					}
+				}
+				bp_api_stop = yes
+			}
+			if = {
+				limit = { exists = var:bp_month_report_built }
+				bp_cadence_reset_month = yes
+				remove_variable = bp_month_report_built
+				remove_variable = bp_month_report_spent
+				bp_drop_setting = { V = bp_cadence_month_built }
+			}
+			bp_drop_setting = { V = bp_frame_put }
+		}
+		# While logging, bp_tr_month_log consumes these at the same monthly boundary.
+		if = {
+			limit = { NOT = { exists = var:bp_debug } }
+			bp_drop_setting = { V = bp_tr_granted }
+			if = { limit = { exists = var:bp_tr_scan_months } change_variable = { name = bp_tr_scan_months add = 1 } }
+		}
+	}
 }

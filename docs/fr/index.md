@@ -5,7 +5,7 @@ titleTemplate: "Bâtiments, Techniques de production, Marchés, Contrôle"
 hero:
   name: "Automatisation de l'économie"
   text: "Bâtiments, Techniques de production, Marchés, Contrôle"
-  tagline: "L'économie d'EU5 est trop vaste pour la gérer à la main, trop importante pour la confier à l'aveugle. « Automatisation de l'économie » vous laisse choisir quoi déléguer : techniques de production, agrandissements rentables, routes, marchés, contrôle, commerce, budget — chacun activable à part, avec vos limites de dépense et d'amortissement. Le reste est à vous ; désactivé, le mod rend ce qu'il a pris."
+  tagline: "Dans EU5, choisissez ce que vous confiez au mod. Fixez le budget et le délai de rentabilité, excluez des lieux ou des bâtiments. Les agrandissements suivent le réglage général."
   image:
     src: /thumbnail.png
     alt: "Automatisation de l'économie"
@@ -36,7 +36,7 @@ features:
     details: "Jusqu'à 20 actions ordonnées pour les sièges confiés et remplacement des postes vacants."
     link: "/fr/guide/cabinet"
   - title: "Présence maritime (désactivée par défaut)"
-    details: "Planification de présence maritime, patrouilles confiées, amiraux, améliorations et construction navale."
+    details: "Planification de présence maritime, patrouilles navales ou présence directe, amiraux, améliorations et construction navale."
     link: "/fr/guide/navy"
 ---
 
@@ -53,7 +53,7 @@ features:
     spec-lang="french"
     heading="Explorateur de la fenêtre des réglages"
     subtitle="Cliquez sur un onglet pour voir l&#x27;interface en jeu — cliquez sur l&#x27;image pour zoomer en plein écran."
-    :tabs='[{"id": "overview", "label": "Aperçu", "caption": "Page d&#39;aperçu des paramètres", "file": "overview_french.jpg"}, {"id": "buildings", "label": "Bâtiments", "caption": "Page Bâtiments", "file": "buildings_french.jpg"}, {"id": "trade", "label": "Commerce", "caption": "Page Commerce", "file": "trade_french.jpg"}, {"id": "navy", "label": "Présence maritime", "caption": "Page Présence maritime", "file": "navy_french.jpg"}]'
+    :tabs='[{"id": "overview", "label": "Aperçu", "caption": "Aperçu", "file": "overview_french.jpg"}, {"id": "buildings", "label": "Bâtiments", "caption": "Bâtiments", "file": "buildings_french.jpg"}, {"id": "rgo", "label": "O.C.R.", "caption": "O.C.R.", "file": "rgo_french.jpg"}, {"id": "urban", "label": "Urbanisation", "caption": "Urbanisation", "file": "urban_french.jpg"}, {"id": "balance", "label": "Finances", "caption": "Finances", "file": "balance_french.jpg"}, {"id": "trade", "label": "Commerce", "caption": "Commerce", "file": "trade_french.jpg"}, {"id": "cabinet", "label": "Conseil", "caption": "Conseil", "file": "cabinet_french.jpg"}, {"id": "navy", "label": "Présence maritime", "caption": "Présence maritime", "file": "navy_french.jpg"}, {"id": "places", "label": "Lieux", "caption": "Lieux", "file": "places_french.jpg"}]'
   />
 </div>
 

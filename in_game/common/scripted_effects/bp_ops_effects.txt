@@ -124,6 +124,7 @@ bp_ops_scan = {
 	set_local_variable = { name = bp_op_ctl_shut value = 0 }
 	if = {
 		limit = { bp_ops_acting = yes }
+		if = { limit = { has_variable_list = bp_op_candidates } bp_op_rank_close = yes }
 		bp_op_pick_open = yes
 		if = {
 			limit = {
@@ -140,6 +141,16 @@ bp_ops_scan = {
 	clear_variable_list = bp_op_shut
 	# After the walk over the buildings: the level taken may be the building's last.
 	if = { limit = { local_var:bp_ds_go = 1 } bp_ds_take = yes }
+	# Remember actual requests for one scan, including a window the game never answered.
+	clear_variable_list = bp_op_open_prior
+	if = {
+		limit = { has_variable_list = bp_op_open_list }
+		every_in_list = {
+			variable = bp_op_open_list
+			save_scope_as = bp_op_b
+			root = { add_to_variable_list = { name = bp_op_open_prior target = scope:bp_op_b days = 45 } }
+		}
+	}
 	if = {
 		limit = { exists = var:bp_debug }
 		debug_log = "BP|ops_done|[GetDateString]|seen=[THIS.Var('bp_op_seen').GetValue]|arm_a=[THIS.Var('bp_op_a_n').GetValue]|arm_f=[THIS.Var('bp_op_f_n').GetValue]|arm_c=[THIS.Var('bp_op_cc_n').GetValue]"
@@ -166,9 +177,8 @@ bp_op_gap_check = {
 	set_variable = { name = bp_op_last value = local_var:bp_op_now }
 }
 
-# Root: the player country, before the review. Every own building in the MOD's hands that is subsidised (bp_op_subs_on,
-# while the subsidy hand is on) or closed (bp_op_shut), whoever did it. One left out by the player is not listed: only
-# what the MOD itself did there is taken back, from the MOD's own lists.
+# Count all open subsidies while the hand is on, including the cost of buildings outside its remit.
+# The closed list only covers buildings the MOD may manage. Its own lists also allow it to undo its work.
 bp_op_collect = {
 	clear_variable_list = bp_op_subs_on
 	clear_variable_list = bp_op_shut
@@ -181,10 +191,9 @@ bp_op_collect = {
 				owner ?= scope:bp_op_c
 				building_level > 0
 				OR = {
-					is_opened = no
-					AND = { is_subsidized = yes local_var:bp_op_subs_m = 1 }
+					AND = { is_opened = no NOT = { bp_bld_left_out = yes } }
+					AND = { is_opened = yes is_subsidized = yes local_var:bp_op_subs_m = 1 }
 				}
-				NOT = { bp_bld_left_out = yes }
 			}
 			save_scope_as = bp_op_b
 			if = {
@@ -725,7 +734,7 @@ bp_op_sub_review = {
 		limit = {
 			OR = {
 				NOT = { var:bp_api_ops_subsidy = 1 }
-				AND = { exists = var:bp_ec_balance var:bp_ec_balance < 0 }
+				monthly_balance < 0
 			}
 		}
 		set_local_variable = { name = bp_op_sub_all value = 1 }
@@ -761,7 +770,8 @@ bp_op_sub_review = {
 			save_scope_as = bp_op_sb
 			if = {
 				limit = { root = { NAND = { has_variable_list = bp_op_sub_list is_target_in_variable_list = { name = bp_op_sub_list target = scope:bp_op_sb } } } }
-				bp_op_sub_judge = yes
+				if = { limit = { bp_bld_left_out = yes } bp_op_sub_count = yes }
+				else = { bp_op_sub_judge = yes }
 			}
 		}
 	}
@@ -778,10 +788,8 @@ bp_op_sub_review = {
 		}
 	}
 	set_variable = { name = bp_op_sub_room value = 0 }
-	# The closed month's balance; before the economy view has been read (the first month after a load, T105: all 77
-	# candidates came then, with no room), the running month's estimate.
+	# Use the same closed month for removals and grants, even before the economy window answers.
 	set_local_variable = { name = bp_op_bal value = monthly_balance }
-	if = { limit = { exists = var:bp_ec_balance NOT = { var:bp_ec_balance = 0 } } set_local_variable = { name = bp_op_bal value = var:bp_ec_balance } }
 	if = {
 		limit = { local_var:bp_op_sub_all = 0 local_var:bp_op_bal > 0 }
 		set_variable = { name = bp_op_sub_room value = { value = local_var:bp_op_bal multiply = var:bp_op_sub_share subtract = var:bp_op_sub_cost } }
@@ -827,12 +835,14 @@ bp_op_sub_judge = {
 			remove_global_variable = bp_op_lt
 		}
 	}
-	else = {
-		set_local_variable = { name = bp_op_sc value = { value = 0 subtract = building_potential_profit } }
-		root = {
-			change_variable = { name = bp_op_sub_cost add = local_var:bp_op_sc }
-			change_variable = { name = bp_op_sub_n add = 1 }
-		}
+	else = { bp_op_sub_count = yes }
+}
+
+bp_op_sub_count = {
+	set_local_variable = { name = bp_op_sc value = { value = 0 subtract = building_potential_profit min = 0 } }
+	root = {
+		change_variable = { name = bp_op_sub_cost add = local_var:bp_op_sc }
+		change_variable = { name = bp_op_sub_n add = 1 }
 	}
 }
 
@@ -874,7 +884,6 @@ bp_op_pick_close = {
 	if = {
 		limit = {
 			local_var:bp_op_keep = 0
-			root.var:bp_op_close_n < 3
 			NOT = { bp_op_close_refused = yes }
 			# Also one whose reason is there now: bp_op_use_read has just put the mark.
 			NOT = { bp_op_held = yes }
@@ -885,11 +894,26 @@ bp_op_pick_close = {
 			}
 		}
 		save_scope_as = bp_op_b
+		root = { add_to_variable_list = { name = bp_op_candidates target = scope:bp_op_b } }
+		change_local_variable = { name = bp_op_ctl_shut add = local_var:bp_op_ctl_own }
+	}
+}
+
+# Only the three largest current losses get a request and a per-level record.
+bp_op_rank_close = {
+	ordered_in_list = {
+		variable = bp_op_candidates
+		order_by = { value = 0 subtract = building_profit }
+		max = 3
+		check_range_bounds = no
+		save_scope_as = bp_op_b
+		building_type = { save_scope_as = bp_op_t }
+		location = { save_scope_as = bp_op_l }
+		bp_op_loss_read = yes
 		root = {
 			add_to_variable_list = { name = bp_op_close_list target = scope:bp_op_b }
 			change_variable = { name = bp_op_close_n add = 1 }
 		}
-		change_local_variable = { name = bp_op_ctl_shut add = local_var:bp_op_ctl_own }
 		# What one level loses, for the day somebody asks whether to open it (bp_op_loss_read). One the window does not close loses it again at the next scan.
 		set_local_variable = { name = bp_op_loss_1 value = { value = local_var:bp_op_loss divide = building_level } }
 		scope:bp_op_l = {
@@ -900,6 +924,7 @@ bp_op_pick_close = {
 			add_to_variable_map = { name = bp_op_loss key = scope:bp_op_t value = local_var:bp_op_loss_1 }
 		}
 	}
+	clear_variable_list = bp_op_candidates
 }
 
 # Root: the player country. The closed buildings in the MOD's hands that may open again, whoever closed them (bp_op_shut;
@@ -966,6 +991,11 @@ bp_op_open_judge = {
 	bp_op_shut_read = yes
 	set_local_variable = { name = bp_op_want value = 0 }
 	if = {
+		# Giving an excluded building back must not reserve a control opening here.
+		limit = { bp_bld_left_out = yes }
+		set_local_variable = { name = bp_op_want value = 1 }
+	}
+	else_if = {
 		limit = { local_var:bp_op_arm = 1 }
 		set_local_variable = { name = bp_op_jobs value = 0 }
 		bp_op_jobs_here = { P = burghers }
@@ -1384,4 +1414,5 @@ bp_ui_collect_ops = {
 			}
 		}
 	}
+	bp_nt_build_op = yes
 }

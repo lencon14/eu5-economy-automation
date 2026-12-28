@@ -24,6 +24,7 @@ bp_re_stage = {
 				limit = {
 					exists = raw_material exists = market
 					num_civil_constructions = 0
+					NOT = { bp_rank_comes = yes }
 					raw_material_output > 0 rgo_profit > 0 rgo_workers > 0
 					local_control >= 0.5 market_access >= 0.5
 				}
@@ -92,23 +93,15 @@ bp_re_consider = {
 				limit = { local_var:bp_re_valid = 1 local_var:bp_re_inputs_ok = 1 }
 				root = { change_variable = { name = bp_re_mapped add = 1 } }
 				scope:bp_type = { set_local_variable = { name = bp_re_need value = employment_size } }
-				set_local_variable = { name = bp_re_labor_upper value = { value = "unemployed_pops_of_pop_type_in_location(pop_type:laborers)" add = { value = "unemployed_pops_of_pop_type_in_location(pop_type:peasants)" min = 0 } } }
-				# Another mod's may be worked by others.
-				if = {
-					limit = { scope:bp_type = { NOT = { bp_public_type_known = yes } } }
-					set_local_variable = { name = bp_re_labor_upper value = { value = "location_unemployed_population_for_building_type(scope:bp_type)" add = { value = "unemployed_pops_of_pop_type_in_location(pop_type:peasants)" min = 0 } } }
-				}
+				# Even a known type can employ a different profession. The later labour gate accounts for promotions and open jobs.
+				set_local_variable = { name = bp_re_labor_upper value = { value = "location_unemployed_population_for_building_type(scope:bp_type)" add = { value = "unemployed_pops_of_pop_type_in_location(pop_type:peasants)" min = 0 } } }
 				if = {
 					limit = {
 						NOT = { bp_type_excluded_here = { T = scope:bp_type } }
 						local_var:bp_re_need > 0
 						local_var:bp_re_labor_upper >= local_var:bp_re_need
 						NOT = { any_buildings_in_location = { building_type = scope:bp_type OR = { NOT = { owner ?= root } bp_building_is_off_here = yes } } }
-						# Its place's own rules. One the game wrote for a single good is offered as before: the window says no where it must.
-						OR = {
-							AND = { scope:bp_type = { bp_public_type_known = yes } root = { NOT = { bp_map_has_key = { MAP = bp_fxa_rw KEY = scope:bp_type } } } }
-							bp_place_takes_type = { T = scope:bp_type C = root }
-						}
+						bp_place_takes_type = { T = scope:bp_type C = root }
 					}
 					root = { change_variable = { name = bp_re_labor_possible add = 1 } }
 					bp_re_stage_here = yes
@@ -322,7 +315,8 @@ bp_re_compute_value = {
 			# Reserve full original maintenance goods at market prices plus
 			# twice the quote as a conservative separate bound.
 			set_local_variable = { name = bp_re_maintenance value = { value = "variable_map(bp_upkeep|scope:bp_t)" multiply = 2 min = 0 add = local_var:bp_re_input_cost } }
-			set_local_variable = { name = bp_value value = { value = local_var:bp_re_raw_gain subtract = local_var:bp_re_state_gain multiply = root.var:bp_api_non_treasury_weight add = local_var:bp_re_state_gain subtract = local_var:bp_re_maintenance } }
+			# Payback is independent of the treasury preference. bp_get_value applies the preference to rank alone.
+			set_local_variable = { name = bp_value value = { value = local_var:bp_re_raw_gain subtract = local_var:bp_re_maintenance } }
 		}
 	}
 	# Nothing it could be built for: no share of the output counts, for the rank and the record either.

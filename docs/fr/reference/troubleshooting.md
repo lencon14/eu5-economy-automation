@@ -60,12 +60,12 @@ Vérifiez ces conditions de haut en bas (la première correspondance arrête tou
 
 | Système | Raison fréquente d'absence d'action |
 | --- | --- |
-| **Route** | Une autre route lancée par le mod est en cours ; `accès_au_marché ≥ 75%` ; profit propre `< 0,5` ; gain de proximité `< 1` ; amortissement `> amort_contrôle_ans` ; bois/maçonnerie/sable vide ; détroit |
-| **Urbanisation** | Une Ville possédée `< 30k` hab. (bloque toute nouvelle Ville) ; ratio Villes/Cités de la province plein ; matière exclue (or/argent/fer/bois/laine/épices/mercure), montagne, faible contrôle ou O.C.R. alimentaire fluviale ; nourriture du marché passerait en déficit ; seuil d'or (`1 200` / `4 400` / `16 000` ou `2×` / `1,5×` dernier coût) non atteint |
-| **Nouveau marché** | Sur `Désactivé` ou `Voir les conseils` ; région déjà à `AM ≥ 50%` ; moins de `6` lieux rejoignent ; gain sous l'erreur d'estimation ; amortissement `> 0,5 × amort_contrôle_ans` (en épargne) ; repos 1 an global ou 5 ans site ; rébellion `> 50%` et `≥ 10%` pop. |
-| **Déplacement de marché** | Sur `Désactivé` ou `Voir les conseils` ; marché de la capitale ; exclu sous `Par marché → Déplacer` ; verrou 5 ans ou repos 1 an global ; un nouveau marché atteignable sous 36 mois passe avant |
-| **Conseil** | Repos d'un an atteint (non Urgent, rébellion `< 75%`) ; siège sur `Exclu` ou `Cette tâche seule` ; `Apaiser l'Ordre` ignoré car l'ordre atteint `25%` à l'impôt minimal |
-| **Patrouille / Navires** | En guerre ou `Préparation à la guerre` activée ; flotte non confiée (`Confier`) ; mer marquée `Mer trop rude` sans `Priorité` ; plafond de marins (`50%` renouv. / `50%` réserve) atteint ; écran de recrutement ouvert par le joueur |
+| **Route** | Standard : autre route du mod en cours, `MA ≥ 75%`, profit `< 0.5`, gain `< 1`, délai dépassé ou bois/pierre/sable vides. Meilleurs itinéraires / Maillage : limite mensuelle (`1–50`, défaut `5`) atteinte ou remplacement coupé |
+| **Urbanisation** | Plafond simultané (`1–4`, `1`/province) plein ; ressource exclue (`or/argent/fer/chevaux`), bailli, `< 1` niveau dispo, perte nette ou matière première en pénurie (`< 12m`) ; nourriture moyenne 12m déficitaire ou stock `< 24m` ; compte Ville/Cité `< 700 / 2,500 / 8,800` ou trésorerie `< 1,200 / 4,400 / 16,000` (ou `1.1×`) |
+| **Nouveau marché** | Bouton sur `Désactivé` ou `Voir les conseils` ; `MA ≥ 50%` ; `< 6` lieux ; gain sous la marge d'erreur ; délai `> 0.5×` en épargne ; attente 1 an / 5 ans ; rébellion `> 50%` et `≥ 10%` pop. ; déplacement plus rentable |
+| **Déplacement de marché** | Bouton sur `Désactivé` ou `Voir les conseils` ; marché de la capitale ; exclu dans `Par marché → Déplacer` ; blocage 5 ans ou délai global 1 an ; nouveau marché plus rentable |
+| **Conseil** | Tâche en pause 1 an (non urgente, rébellion `< 75%`) ; siège en `Exclu`, `Cette tâche seule` ou siège **13+** (12 sièges déléguables max) ; `Apaiser` ignoré si l'ordre atteint `25%` à l'impôt minimal |
+| **Patrouille / Construction navale** | Guerre ou `Préparation à la guerre` ; flotte non confiée ; Présence directe exige des flottes réparées dans vos ports ; mer `Agitée` sans `Priorité` ; plafond marins (`50%` / `50%`) ; recrutement ouvert manuellement (attend le prochain réglage auto) |
 
 ## 5. Matrice de réversibilité et désinstallation
 

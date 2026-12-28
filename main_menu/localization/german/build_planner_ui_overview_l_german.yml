@@ -11,14 +11,20 @@
  BP_UI_OV_HEAVY_WHEN: "$BP_UI_OV_L_RESTART$ Sobald ein Überschuss besteht und die Schulden höchstens [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] Monate des Überschusses betragen."
  BP_UI_OV_LIGHT: "Schulden: Ihr Betrag bleibt in der Staatskasse, und nur rentable Gebäude, die sich in [GetPlayer.MakeScope.Var('bp_horizon').GetValue|0] Monaten amortisieren, werden begonnen."
  BP_UI_OV_LIGHT_WHEN: "$BP_UI_OV_L_AGAIN$ Sobald die Schulden bezahlt sind. Bei einem Defizit oder Schulden über [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] Monaten des Überschusses wird nichts Neues gebaut."
+ BP_UI_OV_SHORT: "Im letzten Monat gab es ein Defizit. Beim größten anhaltenden Defizit dieser Zeit wäre in etwa [GetPlayer.MakeScope.Var('bp_short_left').GetValue|0] Monaten nur noch das mindestens zu behaltende Geld in der Staatskasse."
+ BP_UI_OV_SHORT_PAUSE: "Im letzten Monat gab es kein Defizit. Beim größten anhaltenden Defizit dieser Zeit wäre in etwa [GetPlayer.MakeScope.Var('bp_short_left').GetValue|0] Monaten nur noch das mindestens zu behaltende Geld in der Staatskasse."
+ BP_UI_OV_SHORT_LOW: "Ein weiteres großes Defizit brächte die Staatskasse nahe an das mindestens zu behaltende Geld oder darunter."
+ BP_UI_OV_SHORT_BUILD: "Nur rechtzeitig rentable Vorhaben beginnen. Langfristige Investitionen, Gebäudeausbau, Schiffbau und Umbauten warten."
+ BP_UI_OV_SHORT_NONE: "Neue Bauten für Gewinn werden nicht begonnen."
+ BP_UI_OV_SHORT_UPKEEP: "$BP_UI_FIN_OTHER$ steht auf den Sparwerten des Spiels."
  BP_UI_OV_NUMBERS: "Schulden bei der letzten Prüfung: [GetPlayer.MakeScope.Var('bp_debt_total').GetValue|0] Geld. Saldo des Vormonats: [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_balance')|0] Geld ([GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] Monate seines Überschusses: [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_debt_limit')|0])."
  BP_UI_OV_NUMBERS_TT: "Im Ausland und bei den Ständen geliehenes Geld. Solange der Mod den Kredit verwaltet („$BP_UI_CREDIT$“), zählen seine Regierungsanleihen hier nicht mit: Ihr Betrag wird gesondert in der Staatskasse behalten."
  BP_UI_OV_LAST_REVIEW: "Das ist der Stand der letzten Prüfung. Die nächste Prüfung sieht ihn neu an."
  BP_UI_OV_LINK_DEBT: "$BP_DEBT$: $BP_RESP_OFF$ ($BP_UI_PG_BALANCE$)"
 
  # Templates and slots
- BP_UI_OV_TPL_HINT: "Wie vorsichtig mit Geld umgegangen wird. Eine Vorlage trägt neun Werte ein; jeder lässt sich später ändern."
- BP_UI_OV_TPL_CUSTOM_TT: "Einer der neun Vorlagenwerte wurde auf der Seite „$BP_UI_PG_BALANCE$“ oder „$BP_UI_PG_BUILDINGS$“ geändert. Eine Vorlage wählen, um zu ihren Werten zurückzukehren."
+ BP_UI_OV_TPL_HINT: "Wie vorsichtig mit Geld umgegangen wird. Eine Vorlage trägt zwölf Werte ein; jeder lässt sich später ändern."
+ BP_UI_OV_TPL_CUSTOM_TT: "Einer der zwölf Vorlagenwerte wurde auf der Seite „$BP_UI_PG_BALANCE$“ oder „$BP_UI_PG_BUILDINGS$“ geändert. Eine Vorlage wählen, um zu ihren Werten zurückzukehren."
  BP_UI_OV_CUSTOM: "Eigene Plätze"
 
  # The state of every feature

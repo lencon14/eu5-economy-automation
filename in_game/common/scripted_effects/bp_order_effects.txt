@@ -86,6 +86,12 @@ bp_order_halt_adopted = {
 				}
 			}
 			bp_order_halt_split = yes
+			# No export can start or expand between the decision and the window after it is off.
+			if = {
+				limit = { scope:bp_ord_hc = { NOT = { var:bp_api_order_export = 1 } } }
+				clear_variable_map = bp_ox_do_create
+				clear_variable_map = bp_ox_do_inc
+			}
 		}
 	}
 }
@@ -387,12 +393,21 @@ bp_order_carry_list = {
 
 bp_order_stage = {
 	bp_order_follow_markets = yes
+	# A full round sees all construction marks. Supersede any separate late reading.
+	bp_oq_finish = yes
+	if = {
+		limit = { has_variable_list = bp_oq_queue }
+		every_in_list = { variable = bp_oq_queue clear_variable_list = bp_oq_new }
+		clear_variable_list = bp_oq_queue
+	}
 	clear_variable_list = bp_ord_mk
 	if = {
 		limit = { bp_order_running = yes }
+		if = { limit = { NOT = { exists = var:bp_ui_all_done } } bp_ui_collect_goods = yes }
 		every_market_present_in_country = {
 			every_location_in_market = {
 				limit = { is_market_center = yes }
+				bp_drop_setting = { V = bp_ord_away }
 				root = { add_to_variable_list = { name = bp_ord_mk target = prev } }
 			}
 		}
@@ -408,6 +423,8 @@ bp_order_stage = {
 					is_market_center = yes
 					NOT = { root = { is_target_in_variable_list = { name = bp_ord_mk target = prev } } }
 				}
+				# No own location left. Close our own orders here and return the others as they are.
+				set_variable = { name = bp_ord_away value = 1 }
 				root = { add_to_variable_list = { name = bp_ord_mk target = prev } }
 			}
 		}
@@ -500,7 +517,8 @@ bp_order_note_goods = {
 		set_local_variable = { name = st value = scope:bp_stock }
 		set_local_variable = { name = gap value = local_var:d }
 		change_local_variable = { name = gap subtract = scope:bp_s }
-		change_local_variable = { name = gap add = scope:bp_imp }
+		bp_order_net_import = yes
+		change_local_variable = { name = gap add = local_var:bp_oq_import }
 		set_local_variable = { name = floor value = local_var:d }
 		change_local_variable = { name = floor multiply = 0.05 }
 		if = { limit = { local_var:floor < 0.5 } set_local_variable = { name = floor value = 0.5 } }
@@ -520,17 +538,9 @@ bp_order_note_goods = {
 			is_target_in_variable_list = { name = bp_ord_pre target = scope:bp_ord_g }
 			scope:bp_ord_pc = { NOT = { exists = var:bp_api_order_pre_off } }
 		}
-		set_local_variable = { name = pd value = scope:bp_d }
-		set_local_variable = { name = pk value = local_var:pd }
-		change_local_variable = { name = pk multiply = 3 }
-		if = { limit = { local_var:pk < 5 } set_local_variable = { name = pk value = 5 } }
-		set_local_variable = { name = ps value = scope:bp_s }
-		change_local_variable = { name = ps subtract = scope:bp_imp }
-		set_local_variable = { name = pl value = local_var:pd }
-		change_local_variable = { name = pl multiply = 1.1 }
-		change_local_variable = { name = pl add = 1 }
+		bp_order_pre_test = yes
 		if = {
-			limit = { scope:bp_stock < local_var:pk local_var:ps < local_var:pl }
+			limit = { local_var:bp_oq_needed = 1 }
 			add_to_variable_map = { name = bp_ord_short key = scope:bp_ord_g value = scope:bp_ord_g }
 			if = {
 				limit = { scope:bp_ord_pc = { exists = var:bp_debug } }
@@ -570,7 +580,8 @@ bp_order_note_goods = {
 		set_local_variable = { name = d value = scope:bp_d }
 		set_local_variable = { name = gap value = local_var:d }
 		change_local_variable = { name = gap subtract = scope:bp_s }
-		change_local_variable = { name = gap add = scope:bp_imp }
+		bp_order_net_import = yes
+		change_local_variable = { name = gap add = local_var:bp_oq_import }
 		set_local_variable = { name = floor value = { value = local_var:d multiply = 0.05 } }
 		if = { limit = { local_var:floor < 0.5 } set_local_variable = { name = floor value = 0.5 } }
 		if = {
@@ -718,7 +729,7 @@ bp_order_decide_goods = {
 		}
 		else_if = {
 			# The switch or the mod is off, or the player took the goods off the order list (user 2026-12-10) or the import list.
-			limit = { scope:bp_ord_c = { bp_ord_left_out = { G = bp_ord_g } } }
+			limit = { OR = { exists = var:bp_ord_away scope:bp_ord_c = { bp_ord_left_out = { G = bp_ord_g } } } }
 			# #81: a player's order the MOD took (bp_ord_pl) is given back as it is, not cancelled.
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_ord_pl KEY = scope:bp_ord_g } }
@@ -843,6 +854,7 @@ bp_order_decide_goods = {
 				limit = {
 					bp_map_has_key = { MAP = bp_ord_short KEY = scope:bp_ord_g }
 					bp_map_has_key = { MAP = bp_ord_full KEY = scope:bp_ord_g }
+					NOT = { bp_map_has_key = { MAP = bp_mtr_ig KEY = scope:bp_ord_g } }
 					NOT = { bp_map_has_key = { MAP = bp_ord_big KEY = scope:bp_ord_g } }
 				}
 				add_to_variable_map = { name = bp_ord_do_inc key = scope:bp_ord_g value = scope:bp_ord_g }
@@ -860,7 +872,12 @@ bp_order_decide_goods = {
 	# Create: only when no order of the player has the goods.
 	else_if = {
 		limit = {
+			NOT = { exists = var:bp_ord_away }
 			scope:bp_ord_c = { NOT = { bp_ord_left_out = { G = bp_ord_g } } }
+			# GD-43: an import can displace other trades, but this market must
+			# have enough total capacity for any volume at all.
+			market = { "merchant_capacity(scope:bp_ord_c)" > 0.1 }
+			NOT = { bp_map_has_key = { MAP = bp_mtr_ig KEY = scope:bp_ord_g } }
 			bp_map_has_key = { MAP = bp_ord_short KEY = scope:bp_ord_g }
 			bp_map_has_key = { MAP = bp_ord_sug KEY = scope:bp_ord_g }
 			bp_ord_way_free = { M = bp_ord_many }
@@ -1102,7 +1119,7 @@ bp_order_xdecide_goods = {
 	set_local_variable = { name = xwar value = 0 }
 	if = {
 		limit = {
-			local_var:xfood = 0
+			local_var:xfood < 2
 			scope:bp_ord_g = { bp_goods_units_use = yes }
 			scope:bp_ord_c = {
 				bp_war_demand_on = yes
@@ -1118,7 +1135,7 @@ bp_order_xdecide_goods = {
 			limit = { NOT = { bp_map_has_key = { MAP = bp_ox_wok KEY = scope:bp_ord_g } } }
 			set_local_variable = { name = xwar value = 1 }
 		}
-		set_local_variable = { name = xfood value = local_var:xwar }
+		if = { limit = { local_var:xwar > local_var:xfood } set_local_variable = { name = xfood value = local_var:xwar } }
 		# Test aid (T167: copper exported at war): the war gate passed (stock covers the months, no market short).
 		if = {
 			limit = { local_var:xwar = 0 bp_map_has_key = { MAP = bp_ox_surp KEY = scope:bp_ord_g } }
@@ -1202,6 +1219,7 @@ bp_order_xdecide_goods = {
 			# #129: nor a goods whose export is banned in this market (a law, a policy; several orders are merged first).
 			limit = {
 				OR = {
+					exists = var:bp_ord_away
 					scope:bp_ord_c = { bp_ox_left_out = { G = bp_ord_g } }
 					AND = {
 						bp_ban_xorder = yes
@@ -1214,7 +1232,7 @@ bp_order_xdecide_goods = {
 			if = {
 				limit = {
 					bp_map_has_key = { MAP = bp_ox_pl KEY = scope:bp_ord_g }
-					scope:bp_ord_c = { bp_ox_left_out = { G = bp_ord_g } }
+					OR = { exists = var:bp_ord_away scope:bp_ord_c = { bp_ox_left_out = { G = bp_ord_g } } }
 				}
 				bp_order_xforget = yes
 				bp_order_log = { E = 13 W = 2 }
@@ -1403,12 +1421,10 @@ bp_order_xdecide_goods = {
 	# Create: only when no order of the player has the goods.
 	else_if = {
 		limit = {
+			NOT = { exists = var:bp_ord_away }
 			scope:bp_ord_c = { NOT = { bp_ox_left_out = { G = bp_ord_g } } }
-			# In place of an order of several goods: what an export of the MOD's needs to go on, since that order's sales go.
-			OR = {
-				bp_map_has_key = { MAP = bp_ox_surp KEY = scope:bp_ord_g }
-				AND = { bp_map_has_key = { MAP = bp_ox_many KEY = scope:bp_ord_g } bp_map_has_key = { MAP = bp_ox_keep KEY = scope:bp_ord_g } }
-			}
+			# A new order for one of several goods must have the stocks to start on its own.
+			bp_map_has_key = { MAP = bp_ox_surp KEY = scope:bp_ord_g }
 			bp_map_has_key = { MAP = bp_ox_sug KEY = scope:bp_ord_g }
 			bp_ord_way_free = { M = bp_ox_many }
 			NOT = { bp_map_has_key = { MAP = bp_ord_short KEY = scope:bp_ord_g } }
@@ -1416,12 +1432,9 @@ bp_order_xdecide_goods = {
 			NOT = { bp_ban_xorder = yes }
 		}
 		# Held by the food or war gate (xfood > 0): nothing is made. A war hold is logged as E = 18 (W = 1 too little
-		# stock, 2 short in a market of the country) so a test can see the gate work. An export that goes on is held only at 2.
+		# stock, 2 short in a market of the country) so a test can see the gate work.
 		if = {
-			limit = {
-				local_var:xfood > 0
-				NAND = { local_var:xfood = 1 bp_map_has_key = { MAP = bp_ox_many KEY = scope:bp_ord_g } }
-			}
+			limit = { local_var:xfood > 0 }
 			if = {
 				limit = { local_var:xwar = 1 }
 				bp_order_log = { E = 18 W = 1 }
@@ -1431,9 +1444,10 @@ bp_order_xdecide_goods = {
 				bp_order_log = { E = 18 W = 2 }
 			}
 		}
-		# In place of an order of several goods, on the capacity that one gives up: beside the two a month.
+		# A parent order may free less than one. Count only room already there.
 		else_if = {
-			limit = { bp_map_has_key = { MAP = bp_ox_many KEY = scope:bp_ord_g } }
+			limit = { local_var:xfree >= 1 bp_map_has_key = { MAP = bp_ox_many KEY = scope:bp_ord_g } }
+			change_local_variable = { name = xfree subtract = 1 }
 			add_to_variable_map = { name = bp_ox_do_create key = scope:bp_ord_g value = scope:bp_ord_g }
 			add_to_variable_map = { name = bp_ox_try key = scope:bp_ord_g value = scope:bp_ord_g days = 75 }
 			bp_order_log = { E = 11 W = 1 }
@@ -1614,6 +1628,10 @@ bp_order_look_over = {
 }
 bp_order_end = {
 	bp_order_look_over = yes
+	if = {
+		limit = { has_variable_list = bp_ord_mk }
+		every_in_list = { variable = bp_ord_mk limit = { exists = var:bp_ord_away } remove_variable = bp_ord_away }
+	}
 	if = { limit = { exists = var:bp_ord_pending } remove_variable = bp_ord_pending }
 	if = { limit = { exists = var:bp_ord_guard } remove_variable = bp_ord_guard }
 	bp_drop_setting = { V = bp_ord_begun }
@@ -1707,6 +1725,7 @@ bp_order_push_check = {
 	save_temporary_scope_as = bp_pc
 	market = { save_temporary_scope_as = bp_pm }
 	clear_variable_map = bp_ord_tcn
+	clear_variable_map = bp_ord_regular
 	# #87 sums for the cause of a push: capacity of the mod's orders here (bp_pmc) and of the other trades (bp_poc).
 	set_local_variable = { name = bp_pmc value = 0 }
 	set_local_variable = { name = bp_poc value = 0 }
@@ -1735,6 +1754,7 @@ bp_order_push_check = {
 					if = {
 						limit = { bp_map_has_key = { MAP = bp_ord_tcn KEY = scope:bp_pg } }
 						change_local_variable = { name = bp_ptc add = "variable_map(bp_ord_tcn|scope:bp_pg)" }
+						remove_from_variable_map = { name = bp_ord_tcn key = scope:bp_pg }
 					}
 					add_to_variable_map = { name = bp_ord_tcn key = scope:bp_pg value = local_var:bp_ptc }
 				}
@@ -1746,6 +1766,26 @@ bp_order_push_check = {
 			limit = { to_market = scope:bp_pm }
 			traded_goods = { save_temporary_scope_as = bp_pg }
 			save_temporary_scope_as = bp_pt
+			# Goods already carried by our regular imports are still supply when
+			# judging a separate order. Do not strip them out together with the order.
+			if = {
+				limit = {
+					trade_volume > 0
+					OR = {
+						is_locked = no
+						scope:bp_pc = { has_variable_list = bp_ord_lockt is_target_in_variable_list = { name = bp_ord_lockt target = scope:bp_pt } }
+					}
+				}
+				set_local_variable = { name = bp_oq_vol value = trade_volume }
+				scope:bp_pc = {
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_ord_regular KEY = scope:bp_pg } }
+						change_local_variable = { name = bp_oq_vol add = "variable_map(bp_ord_regular|scope:bp_pg)" }
+						remove_from_variable_map = { name = bp_ord_regular key = scope:bp_pg }
+					}
+					add_to_variable_map = { name = bp_ord_regular key = scope:bp_pg value = local_var:bp_oq_vol days = 45 }
+				}
+			}
 			# #85 protect (bp_api_order_protect, off by default; consult 2026-12-13, Codex §6): an import into this
 			# market, carried by any market's capacity (T168b: the horses into Barcelona used Bordeaux's), of a goods
 			# short for constructions here last round (bp_ord_short) and not locked, is locked (an order's trade reads as
@@ -1755,10 +1795,7 @@ bp_order_push_check = {
 			if = {
 				limit = {
 					is_locked = no
-					root = { exists = var:bp_api_order_protect }
-					# Review 2026-12-15 (3 C #3): never in a round that runs with the orders off (it only takes locks away).
-					root = { exists = var:bp_ord_mode var:bp_ord_mode = 1 }
-					scope:bp_pc = { bp_map_has_key = { MAP = bp_ord_short KEY = scope:bp_pg } }
+					bp_ord_protects = yes
 				}
 				set_locked = yes
 				scope:bp_pc = { add_to_variable_list = { name = bp_ord_lockt target = scope:bp_pt } }
@@ -1777,12 +1814,7 @@ bp_order_push_check = {
 				limit = {
 					is_locked = yes
 					scope:bp_pc = { has_variable_list = bp_ord_lockt is_target_in_variable_list = { name = bp_ord_lockt target = scope:bp_pt } }
-					OR = {
-						root = { NOT = { exists = var:bp_api_order_protect } }
-						# Review 2026-12-15 (Fable #7): the orders switch or the MOD went off (this round's mode).
-						root = { exists = var:bp_ord_mode var:bp_ord_mode = 0 }
-						scope:bp_pc = { NOT = { bp_map_has_key = { MAP = bp_ord_short KEY = scope:bp_pg } } }
-					}
+					NOT = { bp_ord_protects = yes }
 				}
 				set_locked = no
 				scope:bp_pc = { remove_list_variable = { name = bp_ord_lockt target = scope:bp_pt } }
@@ -1930,12 +1962,37 @@ bp_order_push_check = {
 	}
 }
 
-# #85 Location scope, right after a construct_building of the MOD; $T$ = the building type's scope name. With the
-# orders on, every construction goods of the type is kept 60 days on the market's center location (bp_ord_pre) so
-# the order round can import it before the construction's demand shows (bp_order_note_goods).
+# A regular trade of the country, even one temporarily protected by the MOD, is not an order.
+bp_order_net_import = {
+	set_local_variable = { name = bp_oq_import value = scope:bp_imp }
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_ord_regular KEY = scope:bp_ord_g } }
+		change_local_variable = { name = bp_oq_import subtract = "variable_map(bp_ord_regular|scope:bp_ord_g)" }
+		if = { limit = { local_var:bp_oq_import < 0 } set_local_variable = { name = bp_oq_import value = 0 } }
+	}
+}
+
+bp_order_pre_test = {
+	set_local_variable = { name = pd value = scope:bp_d }
+	set_local_variable = { name = pk value = local_var:pd }
+	change_local_variable = { name = pk multiply = 3 }
+	if = { limit = { local_var:pk < 5 } set_local_variable = { name = pk value = 5 } }
+	set_local_variable = { name = ps value = scope:bp_s }
+	bp_order_net_import = yes
+	change_local_variable = { name = ps subtract = local_var:bp_oq_import }
+	set_local_variable = { name = pl value = local_var:pd }
+	change_local_variable = { name = pl multiply = 1.1 }
+	change_local_variable = { name = pl add = 1 }
+	set_local_variable = { name = bp_oq_needed value = 0 }
+	if = { limit = { scope:bp_stock < local_var:pk local_var:ps < local_var:pl } set_local_variable = { name = bp_oq_needed value = 1 } }
+}
+
+# #85 Location scope, right after a construct_building of the MOD. The materials of $T$ stay
+# marked at the market centre for 60 days, even before construction demand shows.
 bp_order_pre_mark = {
 	if = {
 		limit = { owner ?= { exists = var:bp_api_order_enabled NOT = { exists = var:bp_api_order_pre_off } } }
+		owner = { save_temporary_scope_as = bp_oq_country }
 		market = {
 			every_location_in_market = {
 				limit = { is_market_center = yes }
@@ -1953,9 +2010,114 @@ bp_order_pre_mark = {
 							remove_list_variable = { name = bp_ord_pre target = scope:bp_op_g }
 						}
 						add_to_variable_list = { name = bp_ord_pre target = scope:bp_op_g days = 60 }
+						bp_oq_enqueue = yes
 					}
 				}
 			}
 		}
+	}
+}
+
+# A new construction can come after this month's order read. Only its materials are
+# suggested again. This pass has no cancellations, month counters or export actions.
+bp_oq_enqueue = {
+	if = {
+		limit = {
+			scope:bp_oq_country = {
+				exists = var:bp_ord_created var:bp_ord_created < 2
+				bp_order_running = yes
+				NOT = { bp_ord_left_out = { G = bp_op_g } }
+			}
+			NOT = { bp_map_has_key = { MAP = bp_ord_try KEY = scope:bp_op_g } }
+			NOT = { bp_map_has_key = { MAP = bp_ord_mine KEY = scope:bp_op_g } }
+		}
+		if = {
+			limit = { NAND = { has_variable_list = bp_oq_new is_target_in_variable_list = { name = bp_oq_new target = scope:bp_op_g } } }
+			add_to_variable_list = { name = bp_oq_new target = scope:bp_op_g days = 60 }
+		}
+		scope:bp_oq_country = {
+			if = {
+				limit = { NAND = { has_variable_list = bp_oq_queue is_target_in_variable_list = { name = bp_oq_queue target = scope:bp_op_c } } }
+				add_to_variable_list = { name = bp_oq_queue target = scope:bp_op_c days = 60 }
+			}
+		}
+	}
+}
+
+# Root: player country. Freeze the set of goods. A start while the window is
+# reading goes in the next set. A full round can supersede either at any time.
+bp_oq_begin = {
+	if = {
+		limit = { has_variable_list = bp_oq_queue NOT = { has_variable_list = bp_oq_active } NOT = { exists = var:bp_ord_pending } }
+		every_in_list = {
+			variable = bp_oq_queue
+			save_scope_as = bp_oq_centre
+			clear_variable_list = bp_oq_goods
+			clear_variable_map = bp_oq_create
+			if = {
+				limit = { has_variable_list = bp_oq_new is_market_center = yes }
+				every_in_list = {
+					variable = bp_oq_new
+					scope:bp_oq_centre = { add_to_variable_list = { name = bp_oq_goods target = prev days = 60 } }
+				}
+				root = { add_to_variable_list = { name = bp_oq_active target = scope:bp_oq_centre days = 60 } }
+			}
+			clear_variable_list = bp_oq_new
+		}
+		clear_variable_list = bp_oq_queue
+	}
+}
+
+# Root: centre location, from a quick suggestion the game says can be created.
+bp_oq_read = {
+	if = {
+		limit = {
+			bp_oq_permitted = yes
+			scope:bp_ord_pc = { exists = var:bp_ord_created var:bp_ord_created < 2 }
+			market = { "merchant_capacity(scope:bp_ord_pc)" > 0.1 }
+			NOT = { bp_map_has_key = { MAP = bp_ord_try KEY = scope:bp_ord_g } }
+			NOT = { bp_map_has_key = { MAP = bp_ord_mine KEY = scope:bp_ord_g } }
+			NOT = { bp_map_has_key = { MAP = bp_ord_any KEY = scope:bp_ord_g } }
+			NOT = { bp_map_has_key = { MAP = bp_ord_cool KEY = scope:bp_ord_g } }
+			NOT = { bp_map_has_key = { MAP = bp_ox_try KEY = scope:bp_ord_g } }
+			NOT = { bp_map_has_key = { MAP = bp_mtr_ig KEY = scope:bp_ord_g } }
+			NOT = { bp_map_has_key = { MAP = bp_oq_create KEY = scope:bp_ord_g } }
+		}
+		bp_order_pre_test = yes
+		if = {
+			limit = { local_var:bp_oq_needed = 1 }
+			add_to_variable_map = { name = bp_oq_create key = scope:bp_ord_g value = scope:bp_ord_g days = 30 }
+			add_to_variable_map = { name = bp_ord_try key = scope:bp_ord_g value = scope:bp_ord_g days = 75 }
+			if = { limit = { NOT = { bp_map_has_key = { MAP = bp_ord_short KEY = scope:bp_ord_g } } } add_to_variable_map = { name = bp_ord_short key = scope:bp_ord_g value = scope:bp_ord_g } }
+			if = { limit = { has_variable_list = bp_ord_cseen is_target_in_variable_list = { name = bp_ord_cseen target = scope:bp_ord_g } } remove_list_variable = { name = bp_ord_cseen target = scope:bp_ord_g } }
+			add_to_variable_list = { name = bp_ord_cseen target = scope:bp_ord_g days = 180 }
+			save_scope_as = bp_oq_centre
+			set_variable = { name = bp_ord_mkt value = market }
+			scope:bp_ord_pc = {
+				change_variable = { name = bp_ord_created add = 1 }
+				if = {
+					limit = { NAND = { has_variable_list = bp_ord_rec_mk is_target_in_variable_list = { name = bp_ord_rec_mk target = scope:bp_oq_centre } } }
+					add_to_variable_list = { name = bp_ord_rec_mk target = scope:bp_oq_centre }
+				}
+			}
+			if = {
+				limit = { scope:bp_ord_pc = { exists = var:bp_debug } }
+				set_variable = { name = bp_oq_log value = scope:bp_ord_g }
+				debug_log = "BP|ord_late|[GetDateString]|[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|[THIS.Var('bp_oq_log').GetGoods.GetKey]"
+				remove_variable = bp_oq_log
+			}
+		}
+	}
+}
+
+bp_oq_finish = {
+	if = {
+		limit = { has_variable_list = bp_oq_active }
+		every_in_list = {
+			variable = bp_oq_active
+			clear_variable_list = bp_oq_goods
+			clear_variable_map = bp_oq_create
+		}
+		clear_variable_list = bp_oq_active
 	}
 }

@@ -26,25 +26,54 @@ bp_health_pick_rec = {
 	remove_variable = bp_hl_log_dis
 }
 
-# #86 (frames-plan「100% の割り振り」): the frames' shares (base, education, food, health, faith #89) add up to at most
-# bp_api_frame_cap of the month's pool, so the profit share (what they leave) never goes to 0. Over the cap every
-# frame's deposit is scaled down by the same factor (bp_frame_scale). Root: the player country; before the deposits.
+# #86 (frames-plan「100% の割り振り」): the shares of the accounts that get a deposit this month (#389: neither off, nor without a goal, nor
+# full) add up to at most bp_api_frame_cap of the month's pool, so the profit share (what they leave) never goes to 0. Over the cap every
+# deposit is scaled down by the same factor (bp_frame_scale; the sum is bp_frame_sum). Root: the player country; in the monthly round, before
+# the deposits and after bp_*_want_set.
 bp_frame_scale_set = {
 	set_local_variable = { name = bp_fs_sum value = 0 }
-	if = { limit = { exists = var:bp_api_base_share var:bp_api_base_share > 0 } change_local_variable = { name = bp_fs_sum add = var:bp_api_base_share } }
-	if = { limit = { exists = var:bp_api_edu_share var:bp_api_edu_share > 0 } change_local_variable = { name = bp_fs_sum add = var:bp_api_edu_share } }
-	if = { limit = { exists = var:bp_api_food_share var:bp_api_food_share > 0 } change_local_variable = { name = bp_fs_sum add = var:bp_api_food_share } }
-	if = { limit = { exists = var:bp_api_health_share var:bp_api_health_share > 0 } change_local_variable = { name = bp_fs_sum add = var:bp_api_health_share } }
-	if = { limit = { exists = var:bp_api_faith_share var:bp_api_faith_share > 0 } change_local_variable = { name = bp_fs_sum add = var:bp_api_faith_share } }
-	# Only while the court asks for money: otherwise its share is nobody's, and the others keep all of theirs.
-	if = { limit = { bp_court_saves = yes } change_local_variable = { name = bp_fs_sum add = var:bp_api_court_share } }
+	if = {
+		limit = { var:bp_pool > 0 exists = var:bp_phase_long var:bp_phase_long > 0 }
+		bp_bs_scale_add = { R = bp_bs_r_road W = bp_bs_w_road M = bp_bs_on_road S = bp_api_road_share }
+		bp_bs_scale_add = { R = bp_bs_r_mkt W = bp_bs_w_mkt M = bp_bs_on_mkt S = bp_api_market_share }
+		bp_bs_scale_add = { R = bp_bs_r_urb W = bp_bs_w_urb M = bp_bs_on_urb S = bp_bs_s_urb }
+		bp_bs_scale_add = { R = bp_bs_r_city W = bp_bs_w_city M = bp_bs_on_city S = bp_bs_s_city }
+		bp_bs_scale_add = { R = bp_bs_r_ctl W = bp_bs_w_ctl M = bp_bs_on_ctl S = bp_api_control_share }
+		bp_edu_scale_add = yes
+		bp_food_scale_add = yes
+		bp_health_scale_add = yes
+		bp_faith_scale_add = yes
+		# Only while the court asks for money and has less than it asks for.
+		if = {
+			limit = { bp_court_saves = yes OR = { NOT = { exists = var:bp_court_bank } var:bp_court_bank < { value = var:cau_api_court_want multiply = 1.05 add = 1 } } }
+			change_local_variable = { name = bp_fs_sum add = var:bp_api_court_share }
+		}
+	}
+	set_variable = { name = bp_frame_sum value = local_var:bp_fs_sum }
 	set_variable = { name = bp_frame_scale value = 1 }
 	if = {
 		limit = { exists = var:bp_api_frame_cap local_var:bp_fs_sum > var:bp_api_frame_cap }
 		set_variable = { name = bp_frame_scale value = { value = var:bp_api_frame_cap divide = local_var:bp_fs_sum } }
 		# Only over the cap, once a month at most: logged without the debug switch, like the accounts' lines.
-		set_variable = { name = bp_fs_log_sum value = local_var:bp_fs_sum }
-		debug_log = "BP|frame_cap|[GetDateString]|sum=[THIS.Var('bp_fs_log_sum').GetValue]|cap=[THIS.Var('bp_api_frame_cap').GetValue]|scale=[THIS.Var('bp_frame_scale').GetValue]|pool=[THIS.Var('bp_pool').GetValue]|long=[THIS.Var('bp_phase_long').GetValue]"
-		remove_variable = bp_fs_log_sum
+		debug_log = "BP|frame_cap|[GetDateString]|sum=[THIS.Var('bp_frame_sum').GetValue]|cap=[THIS.Var('bp_api_frame_cap').GetValue]|scale=[THIS.Var('bp_frame_scale').GetValue]|pool=[THIS.Var('bp_pool').GetValue]|long=[THIS.Var('bp_phase_long').GetValue]"
+	}
+	# The shares use the original pool, but money already paid to a priority start cannot be deposited.
+	if = {
+		limit = { exists = local_var:bp_pl_ordinary local_var:bp_pl_ordinary > 0 local_var:bp_fs_sum > 0 }
+		set_local_variable = { name = bp_fs_due value = { value = var:bp_pool multiply = local_var:bp_fs_sum multiply = var:bp_phase_long } }
+		set_local_variable = { name = bp_fs_left value = { value = var:bp_pool subtract = local_var:bp_pl_ordinary min = 0 } }
+		if = {
+			limit = { local_var:bp_fs_due > 0 local_var:bp_fs_left < { value = local_var:bp_fs_due multiply = var:bp_frame_scale } }
+			set_variable = { name = bp_frame_scale value = { value = local_var:bp_fs_left divide = local_var:bp_fs_due } }
+		}
+	}
+	set_variable = { name = bp_frame_put value = 0 }
+}
+
+# Country. The window shows actual deposits, after each account has stopped at its own goal. Transfers of old balances do not count.
+bp_frame_deposited = {
+	if = {
+		limit = { exists = var:bp_frame_put exists = var:bp_pool var:bp_pool > 0 $D$ > 0 }
+		change_variable = { name = bp_frame_put add = { value = $D$ divide = var:bp_pool } }
 	}
 }

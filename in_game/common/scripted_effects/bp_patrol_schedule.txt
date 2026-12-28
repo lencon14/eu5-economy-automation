@@ -16,7 +16,7 @@ bp_nvr_clock = {
 bp_nvr_schedule = {
 	bp_nvr_reset = yes
 	if = {
-		limit = { exists = var:bp_nv_periodic OR = { exists = var:bp_nv_patrol exists = var:bp_nv_ships } exists = var:bp_api_navy_enabled }
+		limit = { exists = var:bp_nv_periodic OR = { bp_nv_physical = yes exists = var:bp_nv_ships } exists = var:bp_api_navy_enabled }
 		bp_nvr_clock = yes
 		set_variable = { name = bp_nvr_step value = local_var:bp_nvr_interval }
 		set_variable = { name = bp_nvr_next value = { value = local_var:bp_nvr_now add = var:bp_nvr_step } }

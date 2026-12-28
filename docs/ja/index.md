@@ -5,7 +5,7 @@ titleTemplate: "建造物・生産方法・市場・支配度"
 hero:
   name: "経済の自動化"
   text: "建造物・生産方法・市場・支配度"
-  tagline: "EU5 の経済は、手で回すには大きすぎ、何も考えずに任せるには大事すぎます。この MOD では、何を任せるかを選べます。生産方法、黒字の建造物の増築、街道、市場、支配度、交易、予算。どれも一つずつオン・オフでき、お金と回収の限度も自分で決めます。残りはあなたのもの。MOD を切れば、取ったものは元に戻ります。"
+  tagline: "EU5 で建設や交易などを選んで任せられます。予算、回収の条件、除外先も決められます。増築は全体スイッチに連動し、種類や場所で絞れます。"
   image:
     src: /thumbnail.png
     alt: "経済の自動化"
@@ -36,7 +36,7 @@ features:
     details: "任せた席に81の内閣行動から選んだ最大20の仕事を順に割り当て、空席を補充します。"
     link: "/ja/guide/cabinet"
   - title: "海洋プレゼンス（最初はオフ）"
-    details: "海域の計画、委任した艦隊の巡視、提督の任命、アップグレード、造船を行います。"
+    details: "海域の計画、通常巡視または直接加算、提督の任命、アップグレード、造船を行います。"
     link: "/ja/guide/navy"
 ---
 
@@ -53,7 +53,7 @@ features:
     spec-lang="japanese"
     heading="設定ウィンドウを見る"
     subtitle="各タブをクリックしてゲーム内 UI を確認できます。画像クリックで拡大表示します。"
-    :tabs='[{"id": "overview", "label": "概要", "caption": "設定ウィンドウの概要ページ", "file": "overview_japanese.jpg"}, {"id": "buildings", "label": "建造物", "caption": "建造物ページ", "file": "buildings_japanese.jpg"}, {"id": "trade", "label": "交易", "caption": "交易ページ", "file": "trade_japanese.jpg"}, {"id": "navy", "label": "海洋プレゼンス", "caption": "海洋プレゼンスページ", "file": "navy_japanese.jpg"}]'
+    :tabs='[{"id": "overview", "label": "概要", "caption": "概要", "file": "overview_japanese.jpg"}, {"id": "buildings", "label": "建造物", "caption": "建造物", "file": "buildings_japanese.jpg"}, {"id": "trade", "label": "交易", "caption": "交易", "file": "trade_japanese.jpg"}, {"id": "navy", "label": "海洋プレゼンス", "caption": "海洋プレゼンス", "file": "navy_japanese.jpg"}]'
   />
 </div>
 

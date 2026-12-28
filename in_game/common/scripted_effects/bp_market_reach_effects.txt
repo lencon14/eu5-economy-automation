@@ -193,6 +193,86 @@ bp_mr_pull_rules = {
 	set_local_variable = { name = bp_mr_k_second value = bp_lrm_second }
 }
 
+# Three parts the network of roads uses as well (bp_road_net_effects.txt).
+# Scope: location. The ground of a place in the length of a step, into its variable $V$.
+bp_geo_ground = {
+	# movement_cost of common/topography + common/vegetation (1.4.10); script cannot read them. Water has no vegetation: 1.
+	set_variable = { name = $V$ value = 1 }
+	if = { limit = { topography = mountains } set_variable = { name = $V$ value = 2 } }
+	else_if = { limit = { OR = { topography = hills topography = wetlands } } set_variable = { name = $V$ value = 1.5 } }
+	else_if = { limit = { topography = plateau } set_variable = { name = $V$ value = 1.25 } }
+	else_if = { limit = { topography = narrows } set_variable = { name = $V$ value = 1.2 } }
+	if = { limit = { is_land = yes vegetation = jungle } change_variable = { name = $V$ add = 2 } }
+	else_if = { limit = { is_land = yes vegetation = forest } change_variable = { name = $V$ add = 1.5 } }
+	else_if = { limit = { is_land = yes vegetation = woods } change_variable = { name = $V$ add = 1.25 } }
+	else_if = { limit = { is_land = yes OR = { vegetation = farmland vegetation = desert } } change_variable = { name = $V$ add = 1.1 } }
+	else = { change_variable = { name = $V$ add = 1 } }
+}
+# Any scope. The straight line between scope:$A$ and scope:$B$ (names of scopes) into the local variable $L$. An argument inside quotes is
+# mangled (GS-141): the two go by scopes of their own.
+bp_geo_line = {
+	scope:$A$ = { save_scope_as = bp_geo_a }
+	scope:$B$ = { save_scope_as = bp_geo_b }
+	# distance_to is the straight line only where no port lies between (GS-117): else the square root by hand (Newton).
+	set_local_variable = { name = bp_geo_sq value = "scope:bp_geo_a.distance_to_squared(scope:bp_geo_b)" }
+	set_local_variable = { name = $L$ value = 0 }
+	if = { limit = { scope:bp_geo_a = { is_land = yes } scope:bp_geo_b = { is_land = yes } } set_local_variable = { name = $L$ value = "scope:bp_geo_a.distance_to(scope:bp_geo_b)" } }
+	set_local_variable = { name = bp_geo_dd value = { value = local_var:$L$ multiply = local_var:$L$ subtract = local_var:bp_geo_sq } }
+	if = {
+		limit = {
+			OR = {
+				local_var:bp_geo_dd > { value = local_var:bp_geo_sq multiply = 0.01 }
+				local_var:bp_geo_dd < { value = local_var:bp_geo_sq multiply = -0.01 }
+			}
+		}
+		set_local_variable = { name = $L$ value = { value = local_var:bp_geo_sq divide = 40 add = 10 } }
+		while = {
+			count = 6
+			set_local_variable = { name = $L$ value = { value = local_var:bp_geo_sq divide = local_var:$L$ add = local_var:$L$ multiply = 0.5 } }
+		}
+	}
+}
+
+# Any scope, after bp_geo_line and bp_mr_step_rules: what the step between the two costs a market when water is at one end at least, into the
+# local variable $E$. $L$: the line (local), $M$: the ground of a place (its variable).
+bp_geo_wet = {
+	if = {
+		limit = { scope:bp_geo_a = { is_land = no } scope:bp_geo_b = { is_land = no } }
+		# Both next to a coast, or else open sea.
+		set_local_variable = { name = bp_geo_f value = local_var:bp_mr_k_open }
+		if = { limit = { scope:bp_geo_a = { is_coastal = yes } scope:bp_geo_b = { is_coastal = yes } } set_local_variable = { name = bp_geo_f value = local_var:bp_mr_k_coast } }
+		set_local_variable = { name = $E$ value = { value = scope:bp_geo_a.var:$M$ add = scope:bp_geo_b.var:$M$ multiply = local_var:$L$ multiply = local_var:bp_mr_k_land multiply = local_var:bp_geo_f } }
+	}
+	else = {
+		# Land and water: half, without the terrain, and 0.1 without a port on that water, or up to 0.02 with one. Any port will
+		# do for a lake; land with no owner has none.
+		set_local_variable = { name = bp_geo_f value = local_var:bp_mr_k_noport }
+		if = {
+			limit = { scope:bp_geo_b = { is_land = yes } }
+			scope:bp_geo_b = { save_scope_as = bp_geo_g }
+			scope:bp_geo_a = { save_scope_as = bp_geo_h }
+		}
+		else = {
+			scope:bp_geo_a = { save_scope_as = bp_geo_g }
+			scope:bp_geo_b = { save_scope_as = bp_geo_h }
+		}
+		scope:bp_geo_g = {
+			if = {
+				limit = {
+					exists = owner
+					is_port = yes
+					OR = {
+						sea_zone ?= scope:bp_geo_h
+						scope:bp_geo_h = { OR = { topography = lakes topography = high_lakes topography = salt_pans } }
+					}
+				}
+				set_local_variable = { name = bp_geo_f value = { value = 1 subtract = modifier:harbor_suitability multiply = local_var:bp_mr_k_port min = 0 } }
+			}
+		}
+		set_local_variable = { name = $E$ value = { value = local_var:$L$ multiply = local_var:bp_mr_k_shore add = local_var:bp_geo_f } }
+	}
+}
+
 # Scope: country. The values of every place of the table, and the centres they belong to (list bp_mr_cen).
 bp_mr_places = {
 	save_scope_as = bp_mr_c
@@ -206,17 +286,7 @@ bp_mr_places = {
 		set_variable = { name = bp_mr_md value = modifier:local_market_access }
 		set_variable = { name = bp_mr_ac value = market_access }
 		set_variable = { name = bp_mr_x value = { value = local_var:bp_mr_k_base subtract = market_access add = var:bp_mr_md min = 0 max = local_var:bp_mr_k_base } }
-		# movement_cost of common/topography + common/vegetation (1.4.10); script cannot read them. Water has no vegetation: 1.
-		set_variable = { name = bp_mr_mt value = 1 }
-		if = { limit = { topography = mountains } set_variable = { name = bp_mr_mt value = 2 } }
-		else_if = { limit = { OR = { topography = hills topography = wetlands } } set_variable = { name = bp_mr_mt value = 1.5 } }
-		else_if = { limit = { topography = plateau } set_variable = { name = bp_mr_mt value = 1.25 } }
-		else_if = { limit = { topography = narrows } set_variable = { name = bp_mr_mt value = 1.2 } }
-		if = { limit = { is_land = yes vegetation = jungle } change_variable = { name = bp_mr_mt add = 2 } }
-		else_if = { limit = { is_land = yes vegetation = forest } change_variable = { name = bp_mr_mt add = 1.5 } }
-		else_if = { limit = { is_land = yes vegetation = woods } change_variable = { name = bp_mr_mt add = 1.25 } }
-		else_if = { limit = { is_land = yes OR = { vegetation = farmland vegetation = desert } } change_variable = { name = bp_mr_mt add = 1.1 } }
-		else = { change_variable = { name = bp_mr_mt add = 1 } }
+		bp_geo_ground = { V = bp_mr_mt }
 		# Exact only where the game did not cut the access at 0 or 1.
 		set_variable = { name = bp_mr_kn value = 0 }
 		if = { limit = { is_market_center = yes } set_variable = { name = bp_mr_kn value = 1 } set_variable = { name = bp_mr_x value = 0 } }
@@ -254,9 +324,7 @@ bp_mr_places = {
 bp_mr_steps = {
 	save_scope_as = bp_mr_c
 	bp_mr_step_rules = yes
-	set_local_variable = { name = bp_mr_sq value = 0 }
 	set_local_variable = { name = bp_mr_dist value = 0 }
-	set_local_variable = { name = bp_mr_dd value = 0 }
 	set_local_variable = { name = bp_mr_e value = 0 }
 	set_local_variable = { name = bp_mr_f value = 1 }
 	set_local_variable = { name = bp_mr_r value = 0 }
@@ -286,24 +354,7 @@ bp_mr_steps = {
 		every_neighbor_location = {
 			limit = { has_variable = bp_mr_u NOT = { has_variable = bp_mr_dn } }
 			save_scope_as = bp_mr_b
-			# distance_to is the straight line only where no port lies between (GS-117): else the square root by hand (Newton).
-			set_local_variable = { name = bp_mr_sq value = "scope:bp_mr_a.distance_to_squared(scope:bp_mr_b)" }
-			set_local_variable = { name = bp_mr_dist value = 0 }
-			if = { limit = { is_land = yes scope:bp_mr_a = { is_land = yes } } set_local_variable = { name = bp_mr_dist value = "scope:bp_mr_a.distance_to(scope:bp_mr_b)" } }
-			set_local_variable = { name = bp_mr_dd value = { value = local_var:bp_mr_dist multiply = local_var:bp_mr_dist subtract = local_var:bp_mr_sq } }
-			if = {
-				limit = {
-					OR = {
-						local_var:bp_mr_dd > { value = local_var:bp_mr_sq multiply = 0.01 }
-						local_var:bp_mr_dd < { value = local_var:bp_mr_sq multiply = -0.01 }
-					}
-				}
-				set_local_variable = { name = bp_mr_dist value = { value = local_var:bp_mr_sq divide = 40 add = 10 } }
-				while = {
-					count = 6
-					set_local_variable = { name = bp_mr_dist value = { value = local_var:bp_mr_sq divide = local_var:bp_mr_dist add = local_var:bp_mr_dist multiply = 0.5 } }
-				}
-			}
+			bp_geo_line = { A = bp_mr_a B = bp_mr_b L = bp_mr_dist }
 			set_local_variable = { name = bp_mr_r value = 0 }
 			set_local_variable = { name = bp_mr_f value = 1 }
 			if = {
@@ -321,42 +372,7 @@ bp_mr_steps = {
 					set_local_variable = { name = bp_mr_r value = 1 }
 				}
 			}
-			else_if = {
-				limit = { is_land = no scope:bp_mr_a = { is_land = no } }
-				# Both next to a coast, or else open sea.
-				set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_open }
-				if = { limit = { is_coastal = yes scope:bp_mr_a = { is_coastal = yes } } set_local_variable = { name = bp_mr_f value = local_var:bp_mr_k_coast } }
-				set_local_variable = { name = bp_mr_e value = { value = var:bp_mr_mt add = scope:bp_mr_a.var:bp_mr_mt multiply = local_var:bp_mr_dist multiply = local_var:bp_mr_k_land multiply = local_var:bp_mr_f } }
-				set_local_variable = { name = bp_mr_f value = 1 }
-			}
-			else = {
-				# Land and water: half, without the terrain, and 0.1 without a port on that water, or up to 0.02 with one. Any port will
-				# do for a lake; land with no owner has none.
-				set_local_variable = { name = bp_mr_dd value = local_var:bp_mr_k_noport }
-				if = {
-					limit = { is_land = yes }
-					scope:bp_mr_b = { save_scope_as = bp_mr_g }
-					scope:bp_mr_a = { save_scope_as = bp_mr_h }
-				}
-				else = {
-					scope:bp_mr_a = { save_scope_as = bp_mr_g }
-					scope:bp_mr_b = { save_scope_as = bp_mr_h }
-				}
-				scope:bp_mr_g = {
-					if = {
-						limit = {
-							exists = owner
-							is_port = yes
-							OR = {
-								sea_zone ?= scope:bp_mr_h
-								scope:bp_mr_h = { OR = { topography = lakes topography = high_lakes topography = salt_pans } }
-							}
-						}
-						set_local_variable = { name = bp_mr_dd value = { value = 1 subtract = modifier:harbor_suitability multiply = local_var:bp_mr_k_port min = 0 } }
-					}
-				}
-				set_local_variable = { name = bp_mr_e value = { value = local_var:bp_mr_dist multiply = local_var:bp_mr_k_shore add = local_var:bp_mr_dd } }
-			}
+			else = { bp_geo_wet = { M = bp_mr_mt L = bp_mr_dist E = bp_mr_e } }
 			# A river runs along the step when either end has the other in its list.
 			if = {
 				limit = {

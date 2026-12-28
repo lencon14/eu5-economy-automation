@@ -5,7 +5,7 @@ titleTemplate: "Сооружения, Методы производства, Р�
 hero:
   name: "Автоматизация экономики"
   text: "Сооружения, Методы производства, Рынки"
-  tagline: "Экономику EU5 не потянуть вручную и нельзя отдать вслепую. Выбирайте, что поручить моду: методы производства, прибыльные расширения, дороги, рынки, контроль, торговлю, бюджет; каждое отдельно, с вашими лимитами денег и окупаемости. Остальное ваше; выключенный мод вернёт взятое."
+  tagline: "Выберите, что поручить моду в EU5. Задайте бюджет, срок окупаемости и исключения. Расширения зависят от общего переключателя."
   image:
     src: /thumbnail.png
     alt: "Автоматизация экономики"
@@ -36,7 +36,7 @@ features:
     details: "До 20 упорядоченных действий для отданных мест и заполнение пустых должностей."
     link: "/ru/guide/cabinet"
   - title: "Морское присутствие (по умолчанию выкл.)"
-    details: "Планирование морского присутствия, патрули, адмиралы, улучшения и постройка кораблей."
+    details: "Планирование морского присутствия, морской патруль или напрямую, адмиралы, улучшения и постройка кораблей."
     link: "/ru/guide/navy"
 ---
 
@@ -53,7 +53,7 @@ features:
     spec-lang="russian"
     heading="Обзор окна настроек"
     subtitle="Выберите вкладку для просмотра интерфейса — нажмите на изображение, чтобы открыть его во весь экран."
-    :tabs='[{"id": "overview", "label": "Обзор", "caption": "Страница обзора", "file": "overview_russian.jpg"}, {"id": "buildings", "label": "Сооружения", "caption": "Страница сооружений", "file": "buildings_russian.jpg"}, {"id": "trade", "label": "Торговля", "caption": "Страница торговли", "file": "trade_russian.jpg"}, {"id": "navy", "label": "Морское присутствие", "caption": "Страница морского присутствия", "file": "navy_russian.jpg"}]'
+    :tabs='[{"id": "overview", "label": "Обзор", "caption": "Обзор", "file": "overview_russian.jpg"}, {"id": "buildings", "label": "Сооружения", "caption": "Сооружения", "file": "buildings_russian.jpg"}, {"id": "rgo", "label": "Добыча ресурсов", "caption": "Добыча ресурсов", "file": "rgo_russian.jpg"}, {"id": "urban", "label": "Урбанизация", "caption": "Урбанизация", "file": "urban_russian.jpg"}, {"id": "balance", "label": "Финансы", "caption": "Финансы", "file": "balance_russian.jpg"}, {"id": "trade", "label": "Торговля", "caption": "Торговля", "file": "trade_russian.jpg"}, {"id": "cabinet", "label": "Совет", "caption": "Совет", "file": "cabinet_russian.jpg"}, {"id": "navy", "label": "Морское присутствие", "caption": "Морское присутствие", "file": "navy_russian.jpg"}, {"id": "places", "label": "Районы", "caption": "Районы", "file": "places_russian.jpg"}]'
   />
 </div>
 

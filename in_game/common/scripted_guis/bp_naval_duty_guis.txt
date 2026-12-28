@@ -179,7 +179,7 @@ bp_nv_end_duty_sample = {
 				# A partial sample cannot distinguish an empty patrol from missing rows.
 				# Only a complete roster refreshes or withdraws the patrol floor.
 				if = {
-					limit = { bp_nv_peace = yes exists = var:bp_nv_duty_count OR = { var:bp_nv_duty_count > 0 AND = { exists = var:bp_nv_patrol any_navy = { exists = var:bp_nv_dock } } } }
+					limit = { bp_nv_peace = yes exists = var:bp_nv_duty_count OR = { var:bp_nv_duty_count > 0 AND = { bp_nvd_active = yes exists = var:bp_nvd_available var:bp_nvd_available > 0 } AND = { exists = var:bp_nv_patrol any_navy = { exists = var:bp_nv_dock } } } }
 					set_variable = { name = bp_nv_maint_request value = 1 days = 40 }
 				}
 				else = { bp_drop_setting = { V = bp_nv_maint_request } }
@@ -248,6 +248,7 @@ bp_nv_end_duty_sample = {
 				}
 			}
 			bp_nvr_sampled = yes
+			if = { limit = { exists = var:bp_nv_all_more exists = var:bp_nv_crew_current } bp_nv_all_go_on = yes }
 			if = {
 				limit = { exists = var:bp_nv_crew_current }
 				bp_nvs_split_weak = yes

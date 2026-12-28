@@ -21,6 +21,11 @@ bp_labor_prepare = {
 	set_local_variable = { name = bp_labor_horizon value = { value = scope:bp_promo multiply = local_var:bp_labor_months } }
 	if = { limit = { local_var:bp_labor_horizon < 0 } set_local_variable = { name = bp_labor_horizon value = 0 } }
 	set_local_variable = { name = bp_labor_peasants value = "unemployed_pops_of_pop_type_in_location(pop_type:peasants)" }
+	# A place may have many small peasant groups, none of which can supply promotions (GV-34).
+	if = {
+		limit = { local_var:bp_labor_horizon > 0 local_var:bp_labor_peasants > 0 NOT = { bp_labor_can_promote = yes } }
+		set_local_variable = { name = bp_labor_horizon value = 0 }
+	}
 	bp_labor_other_claims = yes
 	set_local_variable = { name = bp_labor_pool value = { value = local_var:bp_labor_peasants subtract = local_var:bp_labor_claims } }
 	if = { limit = { local_var:bp_labor_pool < 0 } set_local_variable = { name = bp_labor_pool value = 0 } }

@@ -720,7 +720,7 @@ types BpUiBuildingsPage {
 					onclick = "[GetVariableSystem.Set('bp_ui_tab', 'balance')]"
 					onclick = "[GetVariableSystem.Set('bp_ui_bal_list', 'yes')]"
 				}
-				blockoverride "bp_link_text" { text = "BP_UI_LINK_BASE" }
+				blockoverride "bp_link_text" { text = "BP_UI_LINK_CONTROL_SHARE" }
 			}
 		}
 	}
@@ -819,6 +819,44 @@ types BpUiBuildingsPage {
 		}
 		blockoverride "bp_desc_body" {
 			bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_PUBLIC_LIMIT_DESC" } }
+			bp_ui_check = {
+				blockoverride "bp_check" { down = "[GetScriptedGui('bp_ui_rf_army').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_rf_army_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" tooltip = "BP_RF_ARMY_TT" }
+				blockoverride "bp_check_label" { text = "BP_RF_ARMY" tooltip = "BP_RF_ARMY_TT" }
+			}
+			bp_ui_number = {
+				visible = "[GetScriptedGui('bp_ui_rf_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				blockoverride "bp_num_label" { text = "BP_RF_TARGET" tooltip = "BP_RF_TARGET_TT" }
+				blockoverride "bp_num_box" { size = { 96 24 } }
+				blockoverride "bp_num_value" { size = { 94 22 } autoresize = no fontsize_min = 10 text = "BP_TYPE_AUTO" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_rf_target_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_rf_target_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_rf_target_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_rf_target_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_number = {
+				visible = "[GetScriptedGui('bp_ui_rf_fixed').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				blockoverride "bp_num_label" { text = "BP_RF_TARGET" tooltip = "BP_RF_TARGET_TT" }
+				blockoverride "bp_num_box" { size = { 96 24 } }
+				blockoverride "bp_num_value" { size = { 94 22 } autoresize = no fontsize_min = 10 raw_text = "[GetPlayer.MakeScope.Var('bp_rf_target').GetValue|0]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_rf_target_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_rf_target_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_rf_target_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_rf_target_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_number = {
+				visible = "[GetScriptedGui('bp_ui_rf_auto').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				blockoverride "bp_num_label" { text = "BP_RF_FACTOR" tooltip = "BP_RF_FACTOR_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_rf_factor').GetValue|1]×" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_rf_factor_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_rf_factor_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_rf_factor_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_rf_factor_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+
+			bp_ui_small_button = {
+				visible = "[GetScriptedGui('bp_ui_rf_fixed').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				size = { 160 26 }
+				blockoverride "bp_small_text" { text = "BP_TYPE_AUTO" }
+				tooltip = "BP_RF_FACTOR_TT"
+				onclick = "[GetScriptedGui('bp_ui_rf_use_auto').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			}
+			bp_ui_hint = { visible = "[GetScriptedGui('bp_ui_rf_army').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" blockoverride "bp_text" { raw_text = "[GetPlayer.Custom('bp_rf_land_words')]" } }
+			bp_ui_hint = { visible = "[GetPlayer.MakeScope.Var('bp_rf_land_display').IsSet]" blockoverride "bp_text" { text = "BP_RF_LAND_NUM" } }
+			bp_ui_hint = { visible = "[And(GetPlayer.MakeScope.Var('bp_rf_land_display').IsSet,GetPlayer.MakeScope.Var('bp_rf_land_cap_goal').IsSet)]" blockoverride "bp_text" { text = "BP_RF_LAND_CAP" } }
 			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_LEFT_OUT" } }
 			bp_ui_hint = { visible = "[Not(GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_n_public'), '(CFixedPoint)0'))]" blockoverride "bp_text" { text = "BP_UI_LEFT_NONE" } }
 			vbox = {
@@ -1305,7 +1343,7 @@ types BpUiBuildingsPage {
 		}
 		bp_ui_b_type_gear = {
 			position = { -300 0 }
-			blockoverride "bp_tg_shown" { visible = "[And(GetScriptedGui('bp_ui_type_hands_shown').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_type', BuildingType.MakeScope).End), GetScriptedGui('bp_ui_new_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+			blockoverride "bp_tg_shown" { visible = "[And(GetScriptedGui('bp_ui_type_hands_shown').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_type', BuildingType.MakeScope).End), Or(GetScriptedGui('bp_ui_new_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_first_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
 			blockoverride "bp_tg_on" { visible = "[GetScriptedGui('bp_ui_type_new_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_type', BuildingType.MakeScope).End)]" }
 			blockoverride "bp_tg_off" { visible = "[Not(GetScriptedGui('bp_ui_type_new_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_type', BuildingType.MakeScope).End))]" }
 			blockoverride "bp_tg_click" { onclick = "[GetScriptedGui('bp_ui_type_new_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_type', BuildingType.MakeScope).End)]" tooltip = "BP_UI_TYPE_NEW_TT" }
@@ -1506,54 +1544,53 @@ types BpUiBuildingsPage {
 					bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_B_OPS" } }
 					bp_ui_note = { blockoverride "bp_text_width" { max_width = 560 } blockoverride "bp_text" { text = "BP_OPSB_TT" } }
 					bp_ui_note = { visible = "[Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_ui_opsb')), '(int32)0'))]" blockoverride "bp_text_width" { max_width = 560 } blockoverride "bp_text" { text = "BP_UI_LIST_NONE" } }
-					fixedgridbox = {
-						addcolumn = 100%
-						addrow = 36
-						datamodel = "[GetPlayer.MakeScope.GetList('bp_ui_opsb')]"
-						item = {
-							widget = {
-								size = { 100% 36 }
-								hbox = {
-									size = { 100% 34 }
-									datacontext = "[Scope.GetBuilding]"
-									margin = { 6 0 }
-									spacing = 6
-									ignoreinvisible = yes
-									using = bg_paper_card
-									icon = {
-										size = { 28 28 }
-										texture = "[GetBuildingIcon(Building.GetType.Self)]"
-									}
-									text_single = {
-										layoutpolicy_horizontal = expanding
-										size = { -1 24 }
-										autoresize = no
-										fontsize_min = 10
-										align = left|nobaseline
-										raw_text = "[Building.GetLocation.GetName] – [Building.GetName]"
-										tooltip = "BP_UI_BLD_NAME"
-									}
-									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_closed').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_CLOSED" }
-									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_subs').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_SUBS" }
-									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_loss').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_LOSS" }
-									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_1').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_1" }
-									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_2').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_2" }
-									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_3').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_3" }
-									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_4').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_4" }
-									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_5').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_5" }
-									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_6').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_6" }
-									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_7').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_7" }
-									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_8').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_8" }
-									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_9').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_9" }
-									button_regular = {
-										size = { 120 26 }
-										onclick = "[GetScriptedGui('bp_ui_opsb_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]"
-										tooltip = "BP_UI_OPSB_BUTTON_TT"
-										bp_ui_state_text = { visible = "[Not(GetScriptedGui('bp_ui_opsb_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End))]" text = "BP_TYPE_AUTO" }
-										bp_ui_state_text = { visible = "[GetScriptedGui('bp_ui_opsb_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" default_format = "#R" text = "BP_UI_EXCLUDED" }
-									}
+					bp_ui_nest = {
+						visible = "[GetScriptedGui('bp_ui_nt_is_op').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+						blockoverride "bp_nt_row_h" { addrow = 36 }
+						blockoverride "bp_nt_leaf" {
+						widget = {
+							size = { 100% 36 }
+							hbox = {
+								size = { 100% 34 }
+								datacontext = "[Scope.GetBuilding]"
+								margin = { 6 0 }
+								spacing = 6
+								ignoreinvisible = yes
+								using = bg_paper_card
+								icon = {
+									size = { 28 28 }
+									texture = "[GetBuildingIcon(Building.GetType.Self)]"
+								}
+								text_single = {
+									layoutpolicy_horizontal = expanding
+									size = { -1 24 }
+									autoresize = no
+									fontsize_min = 10
+									align = left|nobaseline
+									raw_text = "[Building.GetLocation.GetName] – [Building.GetName]"
+									tooltip = "BP_UI_BLD_NAME"
+								}
+								bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_closed').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_CLOSED" }
+								bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_subs').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_SUBS" }
+								bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_loss').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_LOSS" }
+								bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_1').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_1" }
+								bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_2').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_2" }
+								bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_3').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_3" }
+								bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_4').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_4" }
+								bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_5').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_5" }
+								bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_6').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_6" }
+								bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_7').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_7" }
+								bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_8').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_8" }
+								bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_opsb_kept_9').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_OPSB_KEPT" tooltip = "BP_OPSB_KEPT_9" }
+								button_regular = {
+									size = { 120 26 }
+									onclick = "[GetScriptedGui('bp_ui_opsb_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]"
+									tooltip = "BP_UI_OPSB_BUTTON_TT"
+									bp_ui_state_text = { visible = "[Not(GetScriptedGui('bp_ui_opsb_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End))]" text = "BP_TYPE_AUTO" }
+									bp_ui_state_text = { visible = "[GetScriptedGui('bp_ui_opsb_is_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" default_format = "#R" text = "BP_UI_EXCLUDED" }
 								}
 							}
+						}
 						}
 					}
 				}
@@ -1692,10 +1729,13 @@ types BpUiBuildingsPage {
 									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_why_3').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_WHY_3" tooltip = "BP_WHY_TT" }
 									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_why_4').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_WHY_4" tooltip = "BP_WHY_TT" }
 									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_why_5').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_WHY_5" tooltip = "BP_WHY_TT" }
+									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_why_unread').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_WHY_UNREAD" tooltip = "BP_WHY_TT" }
 									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_why_6').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_WHY_6" tooltip = "BP_WHY_TT" }
 									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_why_7').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_WHY_7" tooltip = "BP_WHY_TT" }
 									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_why_8').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" default_format = "#G" text = "BP_WHY_8" tooltip = "BP_WHY_TT" }
 									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_why_9').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_WHY_9" tooltip = "BP_LIMIT_TT" }
+									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_why_front').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_GL_FRONT" tooltip = "BP_GL_FRONT_TT" }
+									bp_ui_b_why = { visible = "[GetScriptedGui('bp_ui_why_rank').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]" text = "BP_WHY_RANK" tooltip = "BP_UI_URBAN_RANKS_DESC" }
 									button_regular = {
 										size = { 120 26 }
 										onclick = "[GetScriptedGui('bp_ui_bld_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]"

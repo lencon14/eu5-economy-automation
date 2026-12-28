@@ -89,3 +89,12 @@ bp_ui_credit_margin = {
 	value = 0
 	if = { limit = { exists = var:bp_credit_margin } add = var:bp_credit_margin }
 }
+
+# #389: the shares of roads, markets, urbanization and control that are switched on, together.
+bp_ui_shares_on = {
+	value = 0
+	if = { limit = { exists = var:bp_api_road_enabled exists = var:bp_api_road_share } add = var:bp_api_road_share }
+	if = { limit = { OR = { bp_market_new_auto = yes bp_market_move_auto = yes } exists = var:bp_api_market_share } add = var:bp_api_market_share }
+	if = { limit = { OR = { exists = var:bp_api_urban_enabled bp_focus_can_rise = yes } exists = var:bp_api_urban_share } add = var:bp_api_urban_share }
+	if = { limit = { exists = var:bp_api_control_enabled exists = var:bp_api_control_share } add = var:bp_api_control_share }
+}

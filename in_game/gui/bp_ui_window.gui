@@ -95,6 +95,11 @@ widget = {
 	visible = "[GetPlayer.Exists]"
 	widget = {
 		size = { 0 0 }
+		visible = "[And3(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), GetScriptedGui('bp_ui_refresh_types').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_ui_refresh_types').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
 		visible = "[And5(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'buildings'), Not(GetVariableSystem.HasValue('bp_ui_b_head', 'types')), GetScriptedGui('bp_ui_ds_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_ui_cands_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
 	}
@@ -117,6 +122,36 @@ widget = {
 		visible = "[And3(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'cabinet'))]"
 		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_ui_cab_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
 		state = { name = _hide on_start = "[GetScriptedGui('bp_ui_cab_list_close').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	# The nested lists (bp_nest_effects.txt) are made when they come up: the places to grow, those left out, the seas by region.
+	widget = {
+		size = { 0 0 }
+		visible = "[And4(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'places'), Or(Not(GetVariableSystem.Exists('bp_ui_pl_head')), GetVariableSystem.HasValue('bp_ui_pl_head', 'grow')))]"
+		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_ui_nt_open_gr').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And4(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'places'), GetVariableSystem.HasValue('bp_ui_pl_head', 'off'))]"
+		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_ui_nt_open_of').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And5(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'navy'), GetVariableSystem.HasValue('bp_ui_nv_head', 'seas'), GetVariableSystem.Exists('bp_ui_nv_nest'))]"
+		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_ui_nt_open_nv').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	# The town rights: read when there is no list, or made again from what was read when another list took its place.
+	widget = {
+		size = { 0 0 }
+		visible = "[And4(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'urban'), GetScriptedGui('bp_ui_tr_list_needed').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+		# At once, or once no number was pressed for a turn (bp_tr_list_turn): several presses, one look.
+		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_ui_tr_list_turn').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_ui_tr_turn_a }
+		state = { name = bp_ui_tr_turn_a duration = 0.7 on_finish = "[GetScriptedGui('bp_ui_tr_list_turn').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_ui_tr_turn_b }
+		state = { name = bp_ui_tr_turn_b duration = 0.7 on_finish = "[GetScriptedGui('bp_ui_tr_list_turn').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_ui_tr_turn_a }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And5(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'urban'), GetScriptedGui('bp_ui_tr_list_there').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_nt_is_rt').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]"
+		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_ui_nt_open_rt').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
 	}
 	# The fleets and seas of the page "Maritime Presence" (bp_ui_page_navy.gui).
 	bp_ui_nv_open = {}
@@ -342,7 +377,8 @@ widget = {
 								widget = {
 									layoutpolicy_horizontal = expanding
 									size = { -1 44 }
-									text_single = { visible = "[And(GetScriptedGui('bp_ui_status_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#G" text = "BP_UI_STATUS_ON" tooltip = "BP_UI_STATUS_ON" }
+									text_single = { visible = "[And3(GetScriptedGui('bp_ui_status_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), Not(GetScriptedGui('bp_ui_ov_short_none').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#G" text = "BP_UI_STATUS_ON" tooltip = "BP_UI_STATUS_ON" }
+									text_single = { visible = "[GetScriptedGui('bp_ui_ov_short_none').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#color_yellow" text = "BP_UI_OV_SHORT_NONE" tooltip = "BP_UI_OV_SHORT_NONE" }
 									text_single = { visible = "[And(GetScriptedGui('bp_ui_status_marked').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#G" text = "BP_STATUS_MARKED" tooltip = "BP_STATUS_MARKED" }
 									text_single = { visible = "[And(GetScriptedGui('bp_ui_status_marked_none').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#yellow_titles" text = "BP_UI_STATUS_MARKED_NONE" tooltip = "BP_UI_STATUS_MARKED_NONE" }
 									text_single = { visible = "[GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#R" text = "BP_UI_STATUS_DEBT" tooltip = "BP_UI_STATUS_DEBT_TT" }
@@ -419,7 +455,8 @@ widget = {
 								widget = {
 									layoutpolicy_horizontal = expanding
 									size = { -1 44 }
-									text_single = { visible = "[And(GetScriptedGui('bp_ui_status_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#G" text = "BP_UI_STATUS_ON" tooltip = "BP_UI_STATUS_ON" }
+									text_single = { visible = "[And3(GetScriptedGui('bp_ui_status_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), Not(GetScriptedGui('bp_ui_ov_short_none').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#G" text = "BP_UI_STATUS_ON" tooltip = "BP_UI_STATUS_ON" }
+									text_single = { visible = "[GetScriptedGui('bp_ui_ov_short_none').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#color_yellow" text = "BP_UI_OV_SHORT_NONE" tooltip = "BP_UI_OV_SHORT_NONE" }
 									text_single = { visible = "[And(GetScriptedGui('bp_ui_status_marked').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#G" text = "BP_STATUS_MARKED" tooltip = "BP_STATUS_MARKED" }
 									text_single = { visible = "[And(GetScriptedGui('bp_ui_status_marked_none').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#yellow_titles" text = "BP_UI_STATUS_MARKED_NONE" tooltip = "BP_UI_STATUS_MARKED_NONE" }
 									text_single = { visible = "[GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#R" text = "BP_UI_STATUS_DEBT" tooltip = "BP_UI_STATUS_DEBT_TT" }

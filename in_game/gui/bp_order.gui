@@ -13,7 +13,7 @@ widget = {
 
 	widget = {
 		size = { 0 0 }
-		visible = "[GetScriptedGui('bp_ord_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		visible = "[And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_ord_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 		state = { name = _show duration = 0.3 on_start = "[GetScriptedGui('bp_ord_reread').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" on_finish = "[PdxGuiTriggerAllAnimations('bp_ord_read')]" next = bp_ord_s1 }
 		state = { name = bp_ord_s1 duration = 0.5 on_finish = "[GetScriptedGui('bp_ord_decide').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_ord_s2 }
 		state = { name = bp_ord_s2 duration = 0.3 on_finish = "[PdxGuiTriggerAllAnimations('bp_ord_act')]" next = bp_ord_s3 }
@@ -25,7 +25,7 @@ widget = {
 	# of this loop is left in the round's own steps above.
 	widget = {
 		size = { 0 0 }
-		visible = "[GetScriptedGui('bp_ord_relook_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		visible = "[And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_ord_relook_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 		state = { name = _show duration = 0.4 on_finish = "[GetScriptedGui('bp_ord_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" on_finish = "[PdxGuiTriggerAllAnimations('bp_ord_after')]" next = bp_ord_r2 }
 		state = { name = bp_ord_r1 duration = 0.4 on_finish = "[GetScriptedGui('bp_ord_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" on_finish = "[PdxGuiTriggerAllAnimations('bp_ord_after')]" next = bp_ord_r2 }
 		state = { name = bp_ord_r2 duration = 0.3 on_finish = "[GetScriptedGui('bp_ord_relooked').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_ord_r1 }
@@ -35,7 +35,7 @@ widget = {
 	# It asks again and again: the next month may come in the very moment this one is staged again, and then this is not hidden either.
 	widget = {
 		size = { 0 0 }
-		visible = "[GetScriptedGui('bp_ord_lost_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		visible = "[And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_ord_lost_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 		state = { name = _show duration = 3 on_finish = "[GetScriptedGui('bp_ord_lost_gate').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_ord_lost }
 		state = { name = bp_ord_lost duration = 3 on_finish = "[GetScriptedGui('bp_ord_lost_gate').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_ord_lost }
 	}
@@ -43,14 +43,14 @@ widget = {
 	# A round that read nothing is staged again after a moment (bp_ord_again, set by bp_order_finish).
 	widget = {
 		size = { 0 0 }
-		visible = "[GetScriptedGui('bp_ord_again_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		visible = "[And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_ord_again_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 		state = { name = _show duration = 0.5 on_finish = "[GetScriptedGui('bp_ord_restage').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
 	}
 
 	# Lists are built into widgets only while a read is pending (#54: a list kept all month cost every frame).
 	widget = {
 		size = { 0 0 }
-		visible = "[GetScriptedGui('bp_ord_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		visible = "[And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_ord_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 		widget = {
 			size = { 0 0 }
 			datamodel = "[GetPlayer.MakeScope.GetList('bp_ord_mk')]"
@@ -229,6 +229,47 @@ widget = {
 											}
 										}
 									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	# One short pass for the new construction materials that missed the normal read.
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_oq_queue_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+		state = { name = _show duration = 0.15 on_finish = "[GetScriptedGui('bp_oq_queue_gate').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_oq_active_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+		state = { name = _show duration = 0.4 on_finish = "[PdxGuiTriggerAllAnimations('bp_oq_read_items')]" next = bp_oq_apply }
+		state = { name = bp_oq_apply duration = 0.3 on_finish = "[PdxGuiTriggerAllAnimations('bp_oq_create_items')]" next = bp_oq_clear }
+		state = { name = bp_oq_clear duration = 0.3 on_finish = "[GetScriptedGui('bp_oq_active_gate').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+		widget = {
+			size = { 0 0 }
+			datamodel = "[GetPlayer.MakeScope.GetList('bp_oq_active')]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					datacontext = "[Scope.GetLocation]"
+					widget = {
+						size = { 0 0 }
+						datacontext = "[GetQuickTradeOrders(Location.GetMarket.Self)]"
+						datamodel = "[QuickTradeOrders.GetQuickImportSuggestions]"
+						item = {
+							widget = {
+								size = { 0 0 }
+								visible = "[QuickOrderItem.CanCreate]"
+								state = { name = bp_oq_read_items on_finish = "[GetScriptedGui('bp_oq_record').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', QuickOrderItem.GetGoods.MakeScope).AddScope('bp_d', MakeScopeValue(Location.GetMarket.GetDemand(QuickOrderItem.GetGoods.Self))).AddScope('bp_s', MakeScopeValue(Location.GetMarket.GetSupply(QuickOrderItem.GetGoods.Self))).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(QuickOrderItem.GetGoods.Self))).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(QuickOrderItem.GetGoods.Self).GetStockpile)).End)]" }
+								widget = {
+									size = { 0 0 }
+									visible = "[GetScriptedGui('bp_oq_act').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', QuickOrderItem.GetGoods.MakeScope).End)]"
+									state = { name = bp_oq_create_items on_finish = "[QuickOrderItem.Create]" }
 								}
 							}
 						}

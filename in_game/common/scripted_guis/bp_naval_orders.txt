@@ -20,8 +20,24 @@ bp_nvo_quote = {
 	saved_scopes = { bp_type bp_port bp_quote bp_key bp_can }
 	effect = {
 		if = {
-			# Ignore a stale row callback from the previous month or a paused read.
-			limit = { bp_nvo_candidate = yes exists = var:bp_nv_cost_checked NOT = { exists = var:bp_nvo_wait } }
+			# The previous port's callback may arrive after the ticket has moved. It cannot answer,
+			# refuse or cancel a different port's request, even when the design is identical.
+			limit = {
+				bp_nvo_candidate = yes exists = var:bp_nv_cost_checked NOT = { exists = var:bp_nvo_wait }
+				exists = scope:bp_port var:bp_nv_ticket_port ?= scope:bp_port
+			}
+			# Read the port while the ticket still names the row that answered. A refusal can advance or clear it.
+			if = {
+				limit = { exists = var:bp_debug }
+				debug_log = "BP|yard_quote|[GetDateString]|port=[THIS.Var('bp_nv_ticket_port').GetLocation.GetKey]|host=[THIS.Var('bp_nvo_host').GetUnit.GetID]|sailors=[THIS.Var('bp_nv_mod_drain').GetValue|5]|reserved=[THIS.Var('bp_reserve').GetValue]|left=[THIS.Var('bp_nvo_left').GetValue]"
+			}
+			# A refusal from the requested port is an answer. A stale callback from another port is not.
+			if = {
+				limit = { var:bp_nvo_type ?= scope:bp_type var:bp_nv_ticket_port ?= scope:bp_port }
+				set_variable = { name = bp_nvo_saw_row value = 1 days = 32 }
+				bp_drop_setting = { V = bp_nvo_missing_rows }
+				bp_drop_setting = { V = bp_nvr_yard_retry }
+			}
 			# With the key free the row tells the price of one ship: the estimate of the next plans uses it.
 			if = {
 				limit = { scope:bp_key = yes exists = scope:bp_type var:bp_nvo_type ?= scope:bp_type exists = scope:bp_quote scope:bp_quote > 0 }
@@ -30,6 +46,7 @@ bp_nvo_quote = {
 			if = {
 				limit = { scope:bp_key = yes scope:bp_can = yes bp_nvo_exact = yes }
 				bp_drop_setting = { V = bp_nvo_submitted }
+				bp_drop_setting = { V = bp_nvo_same_day }
 				set_variable = { name = bp_nvo_send value = 1 }
 				set_variable = { name = bp_nvo_port value = scope:bp_port }
 				set_variable = { name = bp_nvo_queue value = scope:bp_port.num_navy_constructions }
@@ -49,7 +66,7 @@ bp_nvo_quote = {
 			}
 			# This port alone says no. The others still get their turn.
 			else_if = {
-				limit = { scope:bp_key = yes scope:bp_can = no var:bp_nv_ticket_port ?= scope:bp_port }
+				limit = { scope:bp_key = yes scope:bp_can = no var:bp_nvo_type ?= scope:bp_type var:bp_nv_ticket_port ?= scope:bp_port }
 				scope:bp_port = { set_variable = { name = bp_nvo_refused value = 1 days = 32 } }
 				set_variable = { name = bp_nvo_gap value = 1 days = 8 }
 				bp_nvo_next = yes
@@ -63,7 +80,6 @@ bp_nvo_quote = {
 				limit = { exists = var:bp_debug }
 				set_variable = { name = bp_nvo_keys value = 0 }
 				if = { limit = { scope:bp_key = yes } set_variable = { name = bp_nvo_keys value = 1 } }
-				debug_log = "BP|yard_quote|[GetDateString]|port=[THIS.Var('bp_nv_ticket_port').GetLocation.GetKey]|host=[THIS.Var('bp_nvo_host').GetUnit.GetID]|sailors=[THIS.Var('bp_nv_mod_drain').GetValue|5]|reserved=[THIS.Var('bp_reserve').GetValue]|left=[THIS.Var('bp_nvo_left').GetValue]"
 				debug_log = "BP|yard_offer|[GetDateString]|key=[THIS.Var('bp_nvo_keys').GetValue]|go=[THIS.Var('bp_nvo_send').IsSet]"
 			}
 		}
@@ -83,8 +99,28 @@ bp_nvo_commit = {
 # With the click itself, and before it: an order that went out must not pass for one that did not, or it would be paid for
 # twice. The check can even come first; then the order is put on the books here.
 bp_nvo_pressed = {
+	saved_scopes = { bp_type bp_port bp_quote }
 	effect = {
-		if = { limit = { exists = var:bp_nvo_wait } set_variable = { name = bp_nvo_submitted value = 1 } }
+		# Keep the amount checked by bp_nvo_commit at the click. The earlier quote can be a different price.
+		if = {
+			limit = {
+				exists = var:bp_nvo_open_quote exists = scope:bp_quote scope:bp_quote > 0
+				var:bp_nvo_port ?= scope:bp_port var:bp_nvo_quote_type ?= scope:bp_type
+			}
+			set_variable = { name = bp_nvo_quoted_gold value = scope:bp_quote }
+		}
+		if = {
+			limit = { exists = var:bp_nvo_wait }
+			set_variable = { name = bp_nvo_submitted value = 1 }
+			# Use the stock just before the click only if neither account nor the port changed after the quote.
+			if = {
+				limit = {
+					exists = var:bp_nvo_gold gold = var:bp_nvo_gold exists = var:bp_nvo_sailors sailors = var:bp_nvo_sailors
+					exists = var:bp_nvo_queue var:bp_nvo_port ?= { num_navy_constructions = root.var:bp_nvo_queue }
+				}
+				set_variable = { name = bp_nvo_same_day value = 1 days = 1 }
+			}
+		}
 		else_if = {
 			limit = { exists = var:bp_nvo_open_quote exists = var:bp_nvo_port exists = var:bp_nvo_quote_power exists = var:bp_nvo_quote_drain }
 			remove_variable = bp_nvo_open_quote
@@ -148,6 +184,18 @@ bp_nvo_close_request = {
 			var:bp_nv_ticket_port ?= { set_variable = { name = bp_nvo_refused value = 1 days = 32 } }
 			set_variable = { name = bp_nvo_gap value = 1 days = 8 }
 			bp_nvo_next = yes
+			# No eligible port answered in this round, even with the screen free. Keep trying the current rows until
+			# a visit replaces them. Do not open any panel here or override a disabled periodic visit.
+			if = {
+				limit = {
+					exists = var:bp_nvo_ready NOT = { exists = var:bp_nvo_saw_row }
+					NOT = { exists = var:bp_nv_yard } NOT = { exists = var:bp_nvo_due }
+				}
+				set_variable = { name = bp_nvo_missing_rows value = 1 }
+				if = { limit = { exists = var:bp_nv_periodic exists = var:bp_nvr_next } bp_nvr_retry = { MARK = bp_nvr_yard_retry } }
+				bp_nv_ships_status = yes
+				if = { limit = { exists = var:bp_debug } debug_log = "BP|yard_rows_missing|[GetDateString]" }
+			}
 		}
 	}
 }

@@ -5,7 +5,7 @@ titleTemplate: "건물, 생산 방식, 시장, 지배"
 hero:
   name: "경제 자동화"
   text: "건물, 생산 방식, 시장, 지배"
-  tagline: "EU5의 경제는 일일이 손으로 다루기엔 너무 크고, 아무렇게나 맡기기엔 너무 중요합니다. “경제 자동화”에서는 무엇을 맡길지 직접 고릅니다. 생산 방식, 수익이 나는 확장, 도로, 시장, 지배, 교역, 예산. 하나하나 켜고 끌 수 있고, 돈과 회수 기간의 한도도 직접 정합니다. 나머지는 모두 당신의 몫이며, 모드를 끄면 가져간 것을 돌려줍니다."
+  tagline: "EU5에서 맡길 일을 고릅니다. 예산과 회수 기간을 정하고 지점이나 건물 종류를 제외할 수 있습니다. 증축은 전체 설정을 따릅니다."
   image:
     src: /thumbnail.png
     alt: "경제 자동화"
@@ -36,7 +36,7 @@ features:
     details: "위임한 좌석에 최대 20개의 내각 행동을 순서대로 배정하고 공석을 채웁니다."
     link: "/ko/guide/cabinet"
   - title: "해상 장악력(처음에는 꺼짐)"
-    details: "해상 장악력 계획, 위임 함대 순찰, 제독 임명, 함선 업그레이드 및 건조."
+    details: "해상 장악력 계획, 함대 순찰 또는 직접 적용, 제독 임명, 함선 업그레이드 및 건조."
     link: "/ko/guide/navy"
 ---
 
@@ -53,7 +53,7 @@ features:
     spec-lang="korean"
     heading="설정 창 살펴보기"
     subtitle="탭을 클릭해 게임 내 화면을 확인하고, 이미지를 클릭해 전체 화면으로 확대하세요."
-    :tabs='[{"id": "overview", "label": "개요", "caption": "설정 창 개요 페이지", "file": "overview_korean.jpg"}, {"id": "buildings", "label": "건물", "caption": "건물 페이지", "file": "buildings_korean.jpg"}, {"id": "trade", "label": "교역", "caption": "교역 페이지", "file": "trade_korean.jpg"}, {"id": "navy", "label": "해상 장악력", "caption": "해상 장악력 페이지", "file": "navy_korean.jpg"}]'
+    :tabs='[{"id": "overview", "label": "개요", "caption": "개요", "file": "overview_korean.jpg"}, {"id": "buildings", "label": "건물", "caption": "건물", "file": "buildings_korean.jpg"}, {"id": "rgo", "label": "R.G.O.", "caption": "R.G.O.", "file": "rgo_korean.jpg"}, {"id": "urban", "label": "도시화", "caption": "도시화", "file": "urban_korean.jpg"}, {"id": "balance", "label": "재정", "caption": "재정", "file": "balance_korean.jpg"}, {"id": "trade", "label": "교역", "caption": "교역", "file": "trade_korean.jpg"}, {"id": "cabinet", "label": "내각", "caption": "내각", "file": "cabinet_korean.jpg"}, {"id": "navy", "label": "해상 장악력", "caption": "해상 장악력", "file": "navy_korean.jpg"}, {"id": "places", "label": "지점", "caption": "지점", "file": "places_korean.jpg"}]'
   />
 </div>
 

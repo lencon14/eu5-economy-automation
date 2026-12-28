@@ -119,7 +119,7 @@ types BpUiNavyPage {
 						down = "[And(GetScriptedGui('bp_ui_nv_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_nv_patrol').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 						enabled = "[GetScriptedGui('bp_ui_nv_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
 						onclick = "[GetScriptedGui('bp_ui_nv_patrol_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-						tooltip = "[SelectLocalization(GetScriptedGui('bp_ui_nv_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'BP_UI_NAVY_PATROL_DESC', 'BP_UI_NAVY_OFF_NOTE')]"
+						tooltip = "[SelectLocalization(GetScriptedGui('bp_ui_nv_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'BP_NV_PATROL_METHODS_TT', 'BP_UI_NAVY_OFF_NOTE')]"
 					}
 				}
 			}
@@ -246,19 +246,73 @@ types BpUiNavyPage {
 			spacing = 6
 			using = bg_dark_paper_card
 			bp_ui_nv_fact = {
+				visible = "[Not(GetScriptedGui('bp_ui_nv_direct').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 				tooltip = "BP_NV_FLEETS_TT"
 				blockoverride "bp_fact_label" { text = "BP_NV_ASSIGNED" }
 				blockoverride "bp_fact_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_nv_planned').GetValue|0] / [GetPlayer.MakeScope.Var('bp_nv_cap').GetValue|0]" }
 			}
+			bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_direct_ready').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" tooltip = "BP_NV_DIRECT_TT" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_DIRECT_READY" } }
+			bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_direct_idle').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" tooltip = "BP_NV_DIRECT_TT" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_DIRECT_IDLE" } }
+			bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_direct_last').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" tooltip = "BP_NV_DIRECT_TT" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_DIRECT_LAST" } }
 			bp_ui_nv_fact = {
 				blockoverride "bp_fact_label" { text = "BP_NV_TOTAL" }
 				blockoverride "bp_fact_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_nv_count').GetValue|0]" }
 			}
 			bp_ui_nv_fact = {
-				visible = "[GetPlayer.MakeScope.Var('bp_nvp_active_count').IsSet]"
+				visible = "[And(Not(GetScriptedGui('bp_ui_nv_direct').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), GetPlayer.MakeScope.Var('bp_nvp_active_count').IsSet)]"
 				tooltip = "BP_NV_FLEETS_TT"
 				blockoverride "bp_fact_label" { text = "MILITARY_OBJECTIVE_TYPE_NAME_patrol_the_seas" }
 				blockoverride "bp_fact_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_nvp_active_count').GetValue|0]" }
+			}
+			# Every sea in reach (#387): how far they are, and what the rest waits for (bp_nv_note_all).
+			bp_ui_nv_fact = {
+				visible = "[GetPlayer.MakeScope.Var('bp_nv_all_n').IsSet]"
+				tooltip = "BP_NV_ALL_REACHED_TT"
+				blockoverride "bp_fact_label" { text = "BP_NV_ALL_REACHED" }
+				blockoverride "bp_fact_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_nv_all_ok').GetValue|0] / [GetPlayer.MakeScope.Var('bp_nv_all_n').GetValue|0]" }
+			}
+			bp_ui_nv_fact = {
+				visible = "[And(GetPlayer.MakeScope.Var('bp_nv_all_up').IsSet, GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('bp_nv_all_up').GetValue, '(CFixedPoint)0'))]"
+				blockoverride "bp_fact_label" { text = "BP_NV_ALL_UP" }
+				blockoverride "bp_fact_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_nv_all_up').GetValue|0]" }
+			}
+			bp_ui_nv_fact = {
+				visible = "[And(GetPlayer.MakeScope.Var('bp_nv_all_due').IsSet, GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('bp_nv_all_due').GetValue, '(CFixedPoint)0'))]"
+				blockoverride "bp_fact_label" { text = "BP_NV_ALL_DUE" }
+				blockoverride "bp_fact_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_nv_all_due').GetValue|0]" }
+			}
+			bp_ui_nv_fact = {
+				visible = "[And(GetPlayer.MakeScope.Var('bp_nv_all_wait').IsSet, GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('bp_nv_all_wait').GetValue, '(CFixedPoint)0'))]"
+				blockoverride "bp_fact_label" { text = "BP_NV_ALL_WAIT" }
+				blockoverride "bp_fact_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_nv_all_wait').GetValue|0]" }
+			}
+			bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_all_why_2').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_ALL_WHY_PATROL" } }
+			bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_all_why_3').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_ALL_WHY_LEND" } }
+			bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_all_why_4').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_ALL_WHY_PAY" } }
+			bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_all_why_5').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_ALL_WHY_SHIPS" } }
+			bp_ui_text = { visible = "[And(GetScriptedGui('bp_ui_nv_all_why_state').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_nv_state_1').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_STATE_1" } }
+			bp_ui_text = { visible = "[And(GetScriptedGui('bp_ui_nv_all_why_state').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_nv_state_3').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_STATE_3" } }
+			bp_ui_text = { visible = "[And(GetScriptedGui('bp_ui_nv_all_why_state').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_nv_state_5').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_STATE_5" } }
+			bp_ui_text = { visible = "[And(GetScriptedGui('bp_ui_nv_all_why_state').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_nv_state_6').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_STATE_6" } }
+			bp_ui_text = { visible = "[And(GetScriptedGui('bp_ui_nv_all_why_state').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_nv_state_7').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_STATE_7" } }
+			bp_ui_text = { visible = "[And(GetScriptedGui('bp_ui_nv_all_why_state').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_nv_state_8').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_STATE_8" } }
+			bp_ui_text = { visible = "[And(GetScriptedGui('bp_ui_nv_all_why_state').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_nv_state_9').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_STATE_9" } }
+			bp_ui_text = { visible = "[And(GetScriptedGui('bp_ui_nv_all_why_state').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_nv_state_11').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_STATE_11" } }
+			bp_ui_text = { visible = "[And(GetScriptedGui('bp_ui_nv_all_why_state').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_nv_state_12').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_STATE_12" } }
+			bp_ui_text = { visible = "[And(GetScriptedGui('bp_ui_nv_all_why_state').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_nv_state_13').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_STATE_13" } }
+			bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_all_queue').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_ALL_WHY_QUEUE" } }
+			bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_all_timer').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_ALL_WHY_TIMER" } }
+			bp_ui_nv_fact = {
+				visible = "[And(GetPlayer.MakeScope.Var('bp_nv_all_rough').IsSet, GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('bp_nv_all_rough').GetValue, '(CFixedPoint)0'))]"
+				tooltip = "BP_NV_WHY_6_TT"
+				blockoverride "bp_fact_label" { text = "BP_NV_WHY_6" }
+				blockoverride "bp_fact_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_nv_all_rough').GetValue|0]" }
+			}
+			bp_ui_nv_fact = {
+				visible = "[And(GetPlayer.MakeScope.Var('bp_nv_all_shut').IsSet, GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('bp_nv_all_shut').GetValue, '(CFixedPoint)0'))]"
+				tooltip = "BP_NV_ALL_SHUT_TT"
+				blockoverride "bp_fact_label" { text = "BP_NV_ALL_SHUT" }
+				blockoverride "bp_fact_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_nv_all_shut').GetValue|0]" }
 			}
 			bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_war').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" default_format = "#color_yellow" blockoverride "bp_text_width" { max_width = 440 } blockoverride "bp_text" { text = "BP_NV_STATE_4" } }
 			bp_ui_small_button = {
@@ -310,9 +364,50 @@ types BpUiNavyPage {
 		}
 		blockoverride "bp_desc_body" {
 			bp_ui_text = { visible = "[Not(GetScriptedGui('bp_ui_nv_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" default_format = "#color_yellow" blockoverride "bp_text" { text = "BP_UI_NAVY_OFF_NOTE" } }
-			bp_ui_text = { blockoverride "bp_text" { text = "BP_UI_NAVY_PATROL_DESC" } }
-			bp_ui_text = { visible = "[And3(GetScriptedGui('bp_ui_nv_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetPlayer.MakeScope.Var('bp_nv_patrol').IsSet, GetPlayer.MakeScope.Var('bp_nvi_no_editor').IsSet)]" default_format = "#color_yellow" blockoverride "bp_text" { text = "BP_NV_NO_EDITOR" } }
-			bp_ui_text = { visible = "[And3(GetScriptedGui('bp_ui_nv_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetPlayer.MakeScope.Var('bp_nv_patrol').IsSet, GetPlayer.MakeScope.Var('bp_nvp_wait').IsSet)]" default_format = "#color_yellow" blockoverride "bp_text" { text = "BP_NV_REINFORCE_WAIT" } }
+			# #400. A separate choice from the sea list; it grants no permissions.
+			bp_ui_text = { tooltip = "BP_NV_DIRECT_TT" blockoverride "bp_text" { text = "BP_NV_METHOD" } }
+			bp_ui_choices = {
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[Not(GetScriptedGui('bp_ui_nv_direct').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_open" { visible = "[GetScriptedGui('bp_ui_nv_direct').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_nv_set_physical').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_NV_PHYSICAL_TT" }
+					blockoverride "bp_choice_text" { text = "BP_NV_PHYSICAL" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_nv_direct').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_nv_direct').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_nv_set_direct').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_NV_DIRECT_TT" }
+					blockoverride "bp_choice_text" { text = "BP_NV_DIRECT" }
+				}
+			}
+			bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_direct_ready').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" tooltip = "BP_NV_DIRECT_TT" blockoverride "bp_text" { text = "BP_NV_DIRECT_READY" } }
+			bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_direct_idle').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" tooltip = "BP_NV_DIRECT_TT" blockoverride "bp_text" { text = "BP_NV_DIRECT_IDLE" } }
+			bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_direct_last').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" tooltip = "BP_NV_DIRECT_TT" blockoverride "bp_text" { text = "BP_NV_DIRECT_LAST" } }
+			# Every sea in reach, or only those that pay (#387).
+			bp_ui_text = { tooltip = "BP_NV_AIM_ALL_TT" blockoverride "bp_text" { text = "BP_NV_AIM_MODE" } }
+			bp_ui_choices = {
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[Not(GetScriptedGui('bp_ui_nv_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_open" { visible = "[GetScriptedGui('bp_ui_nv_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_nv_set_paying').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_NV_AIM_PAYING_TT" }
+					blockoverride "bp_choice_text" { text = "BP_NV_AIM_PAYING" }
+				}
+				bp_ui_choice = {
+					blockoverride "bp_choice_on" { visible = "[GetScriptedGui('bp_ui_nv_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_open" { visible = "[Not(GetScriptedGui('bp_ui_nv_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_choice_click" { onclick = "[GetScriptedGui('bp_ui_nv_set_all').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_choice_tt" { tooltip = "BP_NV_AIM_ALL_TT" }
+					blockoverride "bp_choice_text" { text = "BP_NV_AIM_ALL" }
+				}
+			}
+			bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" default_format = "#color_yellow" blockoverride "bp_text" { text = "BP_NV_ALL_NOTE" } }
+			bp_ui_text = { visible = "[Not(GetScriptedGui('bp_ui_nv_direct').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" blockoverride "bp_text" { text = "BP_UI_NAVY_PATROL_DESC" } }
+			bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_direct').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" tooltip = "BP_NV_DIRECT_TT" blockoverride "bp_text" { text = "BP_NV_DIRECT_DESC" } }
+			bp_ui_text = { visible = "[And3(GetScriptedGui('bp_ui_nv_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), And(GetPlayer.MakeScope.Var('bp_nv_patrol').IsSet, Not(GetScriptedGui('bp_ui_nv_direct').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))), GetPlayer.MakeScope.Var('bp_nvi_no_editor').IsSet)]" default_format = "#color_yellow" blockoverride "bp_text" { text = "BP_NV_NO_EDITOR" } }
+			bp_ui_text = { visible = "[And3(GetScriptedGui('bp_ui_nv_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), And(GetPlayer.MakeScope.Var('bp_nv_patrol').IsSet, Not(GetScriptedGui('bp_ui_nv_direct').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))), GetPlayer.MakeScope.Var('bp_nvp_wait').IsSet)]" default_format = "#color_yellow" blockoverride "bp_text" { text = "BP_NV_REINFORCE_WAIT" } }
 			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_UI_LEFT_OUT" } }
 			bp_ui_hint = { visible = "[Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_api_nv_skip')), '(int32)0'))]" blockoverride "bp_text" { text = "BP_UI_LEFT_NONE" } }
 			vbox = {
@@ -417,6 +512,7 @@ types BpUiNavyPage {
 				bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_state_10').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" blockoverride "bp_text" { text = "BP_NV_STATE_10" } }
 				bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_state_11').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" blockoverride "bp_text" { text = "BP_NV_STATE_11" } }
 				bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_state_12').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" blockoverride "bp_text" { text = "BP_NV_STATE_12" } }
+				bp_ui_text = { visible = "[GetScriptedGui('bp_ui_nv_state_13').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" blockoverride "bp_text" { text = "BP_NV_STATE_13" } }
 			}
 			# Worked out by the review, so only there while it is on.
 			vbox = {
@@ -502,6 +598,16 @@ types BpUiNavyPage {
 				blockoverride "bp_check" { down = "[GetScriptedGui('bp_ui_nv_improve_ports').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_nv_improve_ports_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" tooltip = "BP_NV_IMPROVE_PORTS_TT" }
 				blockoverride "bp_check_label" { text = "BP_NV_IMPROVE_PORTS" tooltip = "BP_NV_IMPROVE_PORTS_TT" }
 			}
+			bp_ui_number = {
+				visible = "[GetScriptedGui('bp_ui_nv_improve_ports').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				blockoverride "bp_num_label" { text = "BP_RF_SEA_SHARE" tooltip = "BP_RF_SEA_SHARE_TT" }
+				blockoverride "bp_num_value" { raw_text = "[GetPlayer.MakeScope.Var('bp_rf_sea_share').GetValue|%0]" }
+				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_rf_sea_share_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_rf_sea_share_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_rf_sea_share_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_rf_sea_share_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+			bp_ui_hint = { blockoverride "bp_text" { raw_text = "[GetPlayer.Custom('bp_rf_sea_words')]" } }
+			bp_ui_hint = { visible = "[And(GetPlayer.MakeScope.Var('bp_rf_sea_state').IsSet, GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('bp_rf_sea_hulls').GetValue, '(CFixedPoint)0'))]" blockoverride "bp_text" { text = "BP_RF_SEA_NUM" } }
+			bp_ui_hint = { visible = "[GetScriptedGui('bp_ui_nv_improve_ports').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" blockoverride "bp_text" { text = "BP_RF_SEA_NOTE" } }
 			bp_ui_section = { blockoverride "bp_section_text" { text = "BP_NV_MIX" } }
 			bp_ui_hint = { blockoverride "bp_text" { text = "BP_NV_MIX_HINT" } }
 			hbox = {
@@ -947,8 +1053,9 @@ types BpUiNavyPage {
 				size = { -1 48 }
 				bp_ui_nv_cell = { position = { 0 1 } fontsize_min = 10 raw_text = "[Location.GetProvinceDefinition.GetNameWithNoTooltip]" tooltip = "[Location.GetProvinceDefinition.GetNameWithNoTooltip]" }
 				bp_ui_nv_cell = { visible = "[And(Location.MakeScope.Var('bp_nv_choice').IsSet, Not(GetScriptedGui('bp_ui_nv_few_ships').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)))]" position = { 0 24 } default_format = "#color_gray" raw_text = "[Location.MakeScope.Var('bp_nv_choice').GetUnit.GetNameWithNoTooltip]" tooltip = "BP_NV_FLEETS_TT" }
-				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_no_fleet').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" position = { 0 24 } default_format = "#color_gray" text = "BP_NV_NO_FLEET" tooltip = "BP_NV_SHORT_TT" }
-				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_few_ships').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" position = { 0 24 } default_format = "#color_gray" text = "BP_NV_FEW_SHIPS" tooltip = "BP_NV_SHORT_ROW_TT" }
+				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_direct_help').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" position = { 0 24 } default_format = "#color_gray" text = "BP_NV_DIRECT" tooltip = "BP_NV_DIRECT_TT" }
+				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_no_fleet').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" position = { 0 24 } default_format = "#color_gray" text = "BP_NV_NO_FLEET" tooltip = "[SelectLocalization(GetScriptedGui('bp_ui_nv_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'BP_NV_SHORT_ALL_TT', 'BP_NV_SHORT_TT')]" }
+				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_few_ships').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" position = { 0 24 } default_format = "#color_gray" text = "BP_NV_FEW_SHIPS" tooltip = "[SelectLocalization(GetScriptedGui('bp_ui_nv_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'BP_NV_SHORT_ALL_ROW_TT', 'BP_NV_SHORT_ROW_TT')]" }
 			}
 			bp_ui_nv_cell = { size = { 60 24 } align = center|nobaseline raw_text = "[Location.MakeScope.Var('bp_nv_low').GetValue|1]" tooltip = "BP_NV_LOW_TT" }
 			widget = {
@@ -959,13 +1066,14 @@ types BpUiNavyPage {
 			}
 			widget = {
 				size = { 100 24 }
-				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_why_0').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" text = "BP_NV_WHY_0" tooltip = "BP_NV_REASON_ROW_TT" }
-				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_why_1').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" text = "BP_NV_WHY_1" tooltip = "BP_NV_REASON_ROW_TT" }
-				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_why_2').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" text = "BP_NV_WHY_2" tooltip = "BP_NV_REASON_ROW_TT" }
-				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_why_3').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" text = "BP_NV_WHY_3" tooltip = "BP_NV_REASON_ROW_TT" }
-				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_why_4').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" text = "BP_NV_WHY_4" tooltip = "BP_NV_REASON_ROW_TT" }
-				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_why_5').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" text = "BP_NV_WHY_5" tooltip = "BP_NV_REASON_ROW_TT" }
+				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_why_0').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" text = "BP_NV_WHY_0" tooltip = "[SelectLocalization(GetScriptedGui('bp_ui_nv_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'BP_NV_REASON_ALL_ROW_TT', 'BP_NV_REASON_ROW_TT')]" }
+				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_why_1').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" text = "BP_NV_WHY_1" tooltip = "[SelectLocalization(GetScriptedGui('bp_ui_nv_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'BP_NV_REASON_ALL_ROW_TT', 'BP_NV_REASON_ROW_TT')]" }
+				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_why_2').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" text = "BP_NV_WHY_2" tooltip = "[SelectLocalization(GetScriptedGui('bp_ui_nv_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'BP_NV_REASON_ALL_ROW_TT', 'BP_NV_REASON_ROW_TT')]" }
+				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_why_3').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" text = "BP_NV_WHY_3" tooltip = "[SelectLocalization(GetScriptedGui('bp_ui_nv_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'BP_NV_REASON_ALL_ROW_TT', 'BP_NV_REASON_ROW_TT')]" }
+				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_why_4').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" text = "BP_NV_WHY_4" tooltip = "[SelectLocalization(GetScriptedGui('bp_ui_nv_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'BP_NV_REASON_ALL_ROW_TT', 'BP_NV_REASON_ROW_TT')]" }
+				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_why_5').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" text = "BP_NV_WHY_5" tooltip = "[SelectLocalization(GetScriptedGui('bp_ui_nv_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'BP_NV_REASON_ALL_ROW_TT', 'BP_NV_REASON_ROW_TT')]" }
 				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_why_6').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" text = "BP_NV_WHY_6" tooltip = "BP_NV_WHY_6_TT" }
+				bp_ui_nv_cell = { visible = "[GetScriptedGui('bp_ui_nv_why_7').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_l', Location.MakeScope).End)]" text = "BP_NV_WHY_7" tooltip = "BP_NV_WHY_7_TT" }
 			}
 			widget = {
 				size = { 56 28 }
@@ -1004,6 +1112,14 @@ types BpUiNavyPage {
 		ignoreinvisible = yes
 		spacing = 4
 		bp_ui_note = { blockoverride "bp_text_width" { max_width = 560 } blockoverride "bp_text" { text = "BP_NV_AREA_HINT" } }
+		bp_ui_check = {
+			blockoverride "bp_check" {
+				down = "[GetVariableSystem.Exists('bp_ui_nv_nest')]"
+				onclick = "[GetVariableSystem.Toggle('bp_ui_nv_nest')]"
+				tooltip = "BP_UI_NT_BY_AREA_TT"
+			}
+			blockoverride "bp_check_label" { text = "BP_UI_NT_BY_AREA" tooltip = "BP_UI_NT_BY_AREA_TT" }
+		}
 		hbox = {
 			visible = "[GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_nv_ranked')), '(int32)0')]"
 			layoutpolicy_horizontal = expanding
@@ -1014,18 +1130,25 @@ types BpUiNavyPage {
 			bp_ui_nv_col = { layoutpolicy_horizontal = expanding size = { -1 20 } align = left|nobaseline text = "BP_UI_NAVY_COL_SEA" tooltip = "BP_NV_AREAS_TT" }
 			bp_ui_nv_col = { size = { 60 20 } text = "BP_NV_LOW" tooltip = "BP_NV_LOW_TT" }
 			bp_ui_nv_col = { size = { 84 20 } text = "BP_NV_NEED" tooltip = "BP_NV_NEED_TT" }
-			bp_ui_nv_col = { size = { 100 20 } align = left|nobaseline text = "BP_NV_REASON" tooltip = "BP_NV_REASON_TT" }
+			bp_ui_nv_col = { size = { 100 20 } align = left|nobaseline text = "BP_NV_REASON" tooltip = "[SelectLocalization(GetScriptedGui('bp_ui_nv_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'BP_NV_REASON_ALL_TT', 'BP_NV_REASON_TT')]" }
 			bp_ui_nv_col = { size = { 56 20 } text = "BP_NV_PRIORITY" tooltip = "BP_NV_PRIORITY_TT" }
 			bp_ui_nv_col = { size = { 72 20 } text = "BP_UI_EXCLUDED" tooltip = "BP_NV_SKIP_TT" }
 		}
 		bp_ui_note = { visible = "[Not(GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('bp_nv_ranked')), '(int32)0'))]" blockoverride "bp_text_width" { max_width = 560 } blockoverride "bp_text" { text = "BP_UI_LIST_NONE" } }
 		bp_ui_scroll = {
 			blockoverride "bp_scroll_content" {
+				# In the order of the fleets, or under the regions they lie in (bp_ui_nv_nest).
 				vbox = {
+					visible = "[Not(GetVariableSystem.Exists('bp_ui_nv_nest'))]"
 					layoutpolicy_horizontal = expanding
 					spacing = 2
 					datamodel = "[GetPlayer.MakeScope.GetList('bp_nv_ranked')]"
 					item = { bp_ui_nv_sea_row = {} }
+				}
+				bp_ui_nest = {
+					visible = "[And(GetVariableSystem.Exists('bp_ui_nv_nest'), GetScriptedGui('bp_ui_nt_is_nv').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+					blockoverride "bp_nt_row_h" { addrow = 52 }
+					blockoverride "bp_nt_leaf" { widget = { size = { 100% 52 } hbox = { size = { 100% 50 } bp_ui_nv_sea_row = {} } } }
 				}
 			}
 		}

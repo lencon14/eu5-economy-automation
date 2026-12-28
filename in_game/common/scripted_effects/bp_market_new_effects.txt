@@ -4,8 +4,9 @@
 # bp_mn_on says that the look under way is for a new market). One look at a time, a new market and a move in turn.
 #
 # An area: one badly served place (scope:bp_mn_a), what lies within four steps of it, and the sites there. It ends with one answer
-# (bp_mn_why on that place) or with a site worth its price (bp_mn_to on the country). Then the gold is saved for it, no other area is looked
-# at, and in the month it could be paid the site is counted once more: only a count of that month makes a market. When a market
+# (bp_mn_why on that place) or with a site worth its price (bp_mn_to on the country). Then the gold is saved for it, and in the month it
+# could be paid the site is counted once more: only a count of that month makes a market. Without an account for the markets no other area is
+# looked at meanwhile; with one the search goes on, and a site with more tax for its price takes over (#389; the other gets 13). When a market
 # that may move could serve the place, that one is looked at first, and a move that will serve it goes first. Only a move the MOD makes itself
 # ("automatic"): what it only recommends may never come, so nothing waits for it.
 #
@@ -15,29 +16,29 @@
 # Marks on places, all of them gone by themselves with their days:
 #   bp_mn_why    on the place an area is named after: 1 a market gains nothing, 2 within the error, 3 not worth its price, 4 it would be
 #                too small, 5 a move serves it, 6 the savings do not get to its price, 7 no place can hold one, 8 its sites wait (front,
-#                rebels, trade treaty), 10 being made, 15 recommended. With bp_mn_site and bp_mn_mon (gold a month).
+#                rebels, trade treaty), 10 being made, 13 after a better one, 15 recommended. With bp_mn_site and bp_mn_mon (gold a month).
 #   bp_mn_an     on every badly served place of the area: the place it is named after. bp_mn_seen the year of its last look.
 #   bp_mn_lost   five years: a site that was counted and lost; the others come first in the next look.
 #   bp_mn_asked  two years, on a centre: it was looked at for a new market's sake (bp_mv_next).
 #   bp_mn_code   what the window says (bp_mn_codes) of the areas in the list bp_mn_rows, with bp_mn_pr (the price) and bp_mn_back (years);
 #                bp_mn_small lists those too small for a count.
 
-# The next area, or the site saved for once it could be paid. local bp_mv_did = 1: a look began.
+# The site saved for, once it could be paid. local bp_mv_did = 1: a look began.
+bp_mn_begin_pay = {
+	bp_mn_price = yes
+	if = {
+		limit = { exists = var:bp_mn_at bp_market_new_may_pay = yes }
+		var:bp_mn_at = { save_scope_as = bp_mn_a }
+		set_variable = { name = bp_mv_only value = 1 }
+		bp_mn_near = yes
+		var:bp_mn_to = { set_variable = { name = bp_mv_rk value = 1 } }
+		add_to_variable_list = { name = bp_mv_cand target = var:bp_mn_to }
+		bp_mn_open = yes
+	}
+}
+# The next area. local bp_mv_did = 1: a look began.
 bp_mn_begin = {
 	if = {
-		limit = { exists = var:bp_mn_to }
-		bp_mn_price = yes
-		if = {
-			limit = { exists = var:bp_mn_at bp_market_new_may_pay = yes }
-			var:bp_mn_at = { save_scope_as = bp_mn_a }
-			bp_mn_near = yes
-			set_variable = { name = bp_mv_only value = 1 }
-			var:bp_mn_to = { set_variable = { name = bp_mv_rk value = 1 } }
-			add_to_variable_list = { name = bp_mv_cand target = var:bp_mn_to }
-			bp_mn_open = yes
-		}
-	}
-	else_if = {
 		limit = { NOT = { any_owned_location = { has_market_construction = yes } } }
 		bp_mn_scan = yes
 		while = {
@@ -98,6 +99,11 @@ bp_mn_scan = {
 			else = { change_local_variable = { name = bp_mn_s add = 500000 } }
 			if = {
 				limit = { scope:bp_country = { bp_market_new_makes = yes } bp_market_area_advised = yes }
+				change_local_variable = { name = bp_mn_s add = { value = var:bp_mn_mon multiply = 1000 add = 1000000 } }
+			}
+			# #389: as one that had to wait for a better site.
+			else_if = {
+				limit = { has_variable = bp_mn_why has_variable = bp_mn_mon var:bp_mn_why = 13 }
 				change_local_variable = { name = bp_mn_s add = { value = var:bp_mn_mon multiply = 1000 add = 1000000 } }
 			}
 			set_variable = { name = bp_mn_sm value = local_var:bp_mn_s }
@@ -199,7 +205,7 @@ bp_mn_near = {
 			else = { change_local_variable = { name = bp_mn_d add = { value = 1 subtract = market_access multiply = location_potential_tax_base multiply = local_control } } }
 		}
 		if = {
-			limit = { NOT = { exists = scope:bp_country.var:bp_mn_to } bp_market_new_site = yes }
+			limit = { NOT = { exists = scope:bp_country.var:bp_mv_only } bp_market_new_site = yes }
 			bp_mn_held = yes
 			if = {
 				limit = { local_var:bp_mn_hold = 1 }
@@ -327,8 +333,64 @@ bp_mn_note = {
 	if = { limit = { var:bp_mr_gain > 0 } change_variable = { name = bp_mr_base add = var:bp_mr_gain } }
 	if = {
 		limit = { var:bp_mr_n > bp_lrm_small }
+		# Apply each site's own price to its gain before ranking. If all are
+		# rejected, retain the largest gain for the reason shown in the window.
+		bp_mv_worth = yes
+		scope:bp_mr_src = { save_scope_as = bp_mv_t }
+		set_local_variable = { name = bp_mv_g value = local_var:bp_mn_s }
+		bp_mn_judge = yes
+		set_local_variable = { name = bp_mn_fit value = 0 }
 		if = {
-			limit = { OR = { NOT = { exists = var:bp_mv_bg } local_var:bp_mn_s > var:bp_mv_bg } }
+			limit = {
+				local_var:bp_mn_s > { value = var:bp_mr_base multiply = local_var:bp_mv_pc }
+				OR = {
+					local_var:bp_mn_go = 1
+					AND = {
+						local_var:bp_mn_go = 2
+						OR = {
+							bp_market_new_advises = yes
+							exists = var:bp_mv_only
+							AND = {
+								NOT = { exists = var:bp_mn_to }
+								NOT = { exists = var:bp_mkt_wait }
+								NOT = { exists = var:bp_mkt_move_save }
+								gold >= { value = local_var:bp_mv_c divide = 0.9 add = var:bp_reserve }
+							}
+						}
+					}
+				}
+			}
+			set_local_variable = { name = bp_mn_fit value = 2 }
+		}
+		else_if = {
+			# A cash-only site is still the one to reconsider when funds return.
+			limit = { local_var:bp_mn_go = 2 local_var:bp_mn_s > { value = var:bp_mr_base multiply = local_var:bp_mv_pc } }
+			set_local_variable = { name = bp_mn_fit value = 1 }
+		}
+		if = {
+			limit = {
+				OR = {
+					NOT = { exists = var:bp_mv_bg }
+					NOT = { exists = var:bp_mn_fits }
+					local_var:bp_mn_fit > var:bp_mn_fits
+					AND = {
+						local_var:bp_mn_fit = var:bp_mn_fits
+						OR = {
+							AND = { NOT = { local_var:bp_mn_fit = 1 } local_var:bp_mn_s > var:bp_mv_bg }
+							AND = {
+								local_var:bp_mn_fit = 1
+								OR = {
+									local_var:bp_mv_c < { value = var:bp_mv_bt.market_access min = 0.1 multiply = var:bp_mn_base }
+									# A cheaper site already won above. For the tie the engine needs an ordered
+									# comparison: equality to a value block would open a scope here (T400).
+									AND = { local_var:bp_mv_c <= { value = var:bp_mv_bt.market_access min = 0.1 multiply = var:bp_mn_base } local_var:bp_mn_s > var:bp_mv_bg }
+								}
+							}
+						}
+					}
+				}
+			}
+			set_variable = { name = bp_mn_fits value = local_var:bp_mn_fit }
 			set_variable = { name = bp_mv_bg value = local_var:bp_mn_s }
 			set_variable = { name = bp_mv_bb value = var:bp_mr_base }
 			set_variable = { name = bp_mv_bt value = scope:bp_mr_src }
@@ -368,6 +430,16 @@ bp_mn_finish = {
 		save_scope_as = bp_mn_a
 		save_scope_as = bp_mv_t
 	}
+	# local bp_mn_own: 0 the look was for another area than that of the site saved for, 1 there is no such site, 2 it was for that one.
+	set_local_variable = { name = bp_mn_own value = 1 }
+	if = {
+		limit = { exists = var:bp_mn_to }
+		set_local_variable = { name = bp_mn_own value = 0 }
+		if = {
+			limit = { OR = { exists = var:bp_mv_only AND = { exists = var:bp_mn_at var:bp_mn_at = scope:bp_mn_a } } }
+			set_local_variable = { name = bp_mn_own value = 2 }
+		}
+	}
 	set_local_variable = { name = bp_mn_few value = 0 }
 	set_local_variable = { name = bp_mn_hold value = 0 }
 	set_local_variable = { name = bp_mn_go value = 0 }
@@ -405,7 +477,7 @@ bp_mn_finish = {
 		limit = { local_var:bp_mv_wy = 0 scope:bp_mv_t = { bp_market_new_site = no } }
 		# It changed since the list was made: the area is looked at again.
 		set_local_variable = { name = bp_mv_wy value = -1 }
-		if = { limit = { exists = var:bp_mv_only } bp_mn_drop_target = yes }
+		if = { limit = { local_var:bp_mn_own = 2 } bp_mn_drop_target = yes }
 	}
 	if = {
 		limit = { local_var:bp_mv_wy = 0 }
@@ -417,6 +489,21 @@ bp_mn_finish = {
 		limit = { local_var:bp_mv_wy = 0 bp_market_new_advises = yes }
 		set_local_variable = { name = bp_mv_wy value = 15 }
 	}
+	# #389: another site is saved for: the one with more tax for its price stays, the other comes later (13; a hundredth more is none: two
+	# areas may have the same site). One not worth saving for never takes its gold (3).
+	if = {
+		limit = { local_var:bp_mv_wy = 0 local_var:bp_mn_own = 0 }
+		bp_mn_price = yes
+		if = { limit = { local_var:bp_mn_go = 2 } set_local_variable = { name = bp_mv_wy value = 3 } }
+		else_if = {
+			limit = { exists = var:bp_mn_mon var:bp_mn_cost > 0 local_var:bp_mv_m <= { value = var:bp_mn_mon multiply = local_var:bp_mv_c divide = var:bp_mn_cost multiply = 1.01 } }
+			set_local_variable = { name = bp_mv_wy value = 13 }
+		}
+		else = {
+			bp_mn_give_way = yes
+			set_local_variable = { name = bp_mn_own value = 1 }
+		}
+	}
 	if = {
 		limit = { local_var:bp_mv_wy = 0 }
 		set_variable = { name = bp_mn_to value = scope:bp_mv_t }
@@ -425,12 +512,12 @@ bp_mn_finish = {
 		bp_mn_price = yes
 		if = {
 			# #363: gold the account saved for a move goes only to a market worth saving for itself, or any passable place would take it every year.
-			limit = { bp_market_new_may_pay = yes OR = { local_var:bp_mn_go = 1 exists = var:bp_mv_only NOT = { exists = var:bp_mkt_move_save } } }
+			limit = { bp_market_new_may_pay = yes OR = { local_var:bp_mn_go = 1 local_var:bp_mn_own = 2 NOT = { exists = var:bp_mkt_move_save } } }
 			bp_mn_pay = yes
 		}
 		# Not worth saving for, and the gold is not there: as not worth its price, until it is (bp_market_area_open).
 		else_if = {
-			limit = { local_var:bp_mn_go = 2 NOT = { exists = var:bp_mv_only } }
+			limit = { local_var:bp_mn_go = 2 local_var:bp_mn_own = 1 }
 			set_local_variable = { name = bp_mv_wy value = 3 }
 		}
 	}
@@ -439,7 +526,7 @@ bp_mn_finish = {
 		every_in_list = {
 			variable = bp_mv_done
 			if = {
-				limit = { this = scope:bp_mv_t OR = { local_var:bp_mv_wy = 0 local_var:bp_mv_wy = 10 local_var:bp_mv_wy = 15 } }
+				limit = { this = scope:bp_mv_t OR = { local_var:bp_mv_wy = 0 local_var:bp_mv_wy = 10 local_var:bp_mv_wy = 13 local_var:bp_mv_wy = 15 } }
 				if = { limit = { has_variable = bp_mn_lost } remove_variable = bp_mn_lost }
 			}
 			else = { set_variable = { name = bp_mn_lost value = 1 days = 1825 } }
@@ -449,8 +536,24 @@ bp_mn_finish = {
 	# The places around it share the answer that a site saved for may still get (bp_mn_plan).
 	else_if = { limit = { local_var:bp_mv_wy = 0 } bp_mn_members = yes }
 	bp_mn_log_area = yes
-	if = { limit = { local_var:bp_mv_wy > 0 } bp_mn_drop_target = yes }
+	if = { limit = { local_var:bp_mv_wy > 0 local_var:bp_mn_own > 0 } bp_mn_drop_target = yes }
 	bp_mv_end_look = yes
+}
+# The site saved for gives way to scope:bp_mv_t of the area scope:bp_mn_a: its own area gets 13.
+bp_mn_give_way = {
+	scope:bp_mn_a = { save_scope_as = bp_mn_a1 }
+	scope:bp_mv_t = { save_scope_as = bp_mn_t1 }
+	set_local_variable = { name = bp_mn_m1 value = local_var:bp_mv_m }
+	set_local_variable = { name = bp_mv_wy value = 13 }
+	set_local_variable = { name = bp_mv_m value = var:bp_mn_mon }
+	var:bp_mn_at = { save_scope_as = bp_mn_a }
+	var:bp_mn_to = { save_scope_as = bp_mv_t }
+	bp_mn_tell = yes
+	bp_mn_drop_target = yes
+	set_local_variable = { name = bp_mv_wy value = 0 }
+	set_local_variable = { name = bp_mv_m value = local_var:bp_mn_m1 }
+	scope:bp_mn_a1 = { save_scope_as = bp_mn_a }
+	scope:bp_mn_t1 = { save_scope_as = bp_mv_t }
 }
 # scope:bp_mn_a: var:$G$ at var:$T$ would be worth the price: the answer is $Y$.
 bp_mn_instead = {
@@ -517,6 +620,16 @@ bp_mn_row = {
 
 # What the site saved for costs now (bp_mn_cost: (250 + 5 x monthly income) x inflation x its access, at least 0.1; §97, GU-109) and what must lie
 # there above the reserve: a market may take nine tenths of it (#73-10). bp_mn_now: what is there.
+# The long half of the horizon allows spending what is already there, never fresh deposits.
+bp_mn_deposit_check = {
+	set_variable = { name = bp_mn_base value = { value = monthly_income_total min = 0 multiply = var:bp_lv_market_scaled add = var:bp_lv_market_gold multiply = { value = 1 add = inflation } } }
+	bp_mn_price = yes
+	if = {
+		limit = { var:bp_mn_cost > { value = var:bp_mn_mon multiply = 6 multiply = var:bp_long_eff } }
+		bp_mn_unsave = yes
+	}
+}
+
 bp_mn_price = {
 	set_variable = { name = bp_mn_cost value = { value = var:bp_mn_to.market_access min = 0.1 multiply = var:bp_mn_base } }
 	set_variable = { name = bp_mn_need value = { value = var:bp_mn_cost divide = 0.9 } }
@@ -581,8 +694,8 @@ bp_mn_drop_target = {
 	bp_drop_setting = { V = bp_mkt_saving }
 }
 
-# Once a month before and after the looks: is the site saved for still worth it, and may the gold be saved for it now (bp_mkt_saving: a move waits,
-# bp_market_move_held)? What can no longer be, gets its answer, and the next look takes another area: a site that is never paid must
+# Once a month before and after the looks: is the site saved for still worth it, and is the gold saved for it now (bp_mkt_saving: a move waits,
+# bp_market_move_held) or for a better move (bp_market_new_waits)? With an account also in the year after a market: only the start waits. What can no longer be, gets its answer, and the next look takes another area: a site that is never paid must
 # not hold the others and the moves back.
 bp_mn_plan = {
 	bp_drop_setting = { V = bp_mkt_saving }
@@ -595,22 +708,25 @@ bp_mn_plan = {
 		set_local_variable = { name = bp_mv_m value = var:bp_mn_mon }
 		var:bp_mn_at = { save_scope_as = bp_mn_a }
 		var:bp_mn_to = { save_scope_as = bp_mv_t }
-		# What is saved for a move brings no market into reach: it would take that gold in the month the move could pay.
-		set_local_variable = { name = bp_mmiss value = var:bp_mn_need }
-		if = { limit = { exists = var:bp_bs_margin } change_local_variable = { name = bp_mmiss multiply = { value = 1 add = var:bp_bs_margin } } }
-		if = { limit = { exists = var:bp_bs_r_mkt NOT = { exists = var:bp_mkt_move_save } } change_local_variable = { name = bp_mmiss subtract = var:bp_bs_r_mkt } }
-		if = { limit = { var:bp_mn_cost > { value = var:bp_mn_mon multiply = 12 multiply = var:bp_long_eff } } set_local_variable = { name = bp_mv_wy value = 3 } }
+		if = {
+			limit = {
+				OR = {
+					var:bp_mn_cost > { value = var:bp_mn_mon multiply = 12 multiply = var:bp_long_eff }
+					AND = {
+						var:bp_mn_cost > { value = var:bp_mn_mon multiply = 6 multiply = var:bp_long_eff }
+						var:bp_mn_need > var:bp_mn_now
+					}
+				}
+			}
+			set_local_variable = { name = bp_mv_wy value = 3 }
+		}
 		else_if = { limit = { scope:bp_mv_t = { bp_market_new_site_waits = yes } } set_local_variable = { name = bp_mv_wy value = 8 } }
 		else_if = { limit = { scope:bp_mn_a = { bp_market_move_serves = yes } } set_local_variable = { name = bp_mv_wy value = 5 } }
-		else_if = {
-			limit = { exists = var:bp_bs_on exists = var:bp_bs_far_reach local_var:bp_mmiss > var:bp_bs_far_reach var:bp_mn_now < var:bp_mn_need }
-			set_local_variable = { name = bp_mv_wy value = 6 }
-		}
-		# Without the account (or before its first deposit) the treasury itself has to get there, in the same months: a price it does not get to
-		# would hold the other areas back for ever, and the steps that wait while a market is saved for (bp_cycle_select).
+		# Without an account the treasury itself has to get there, in bp_bs_far_months: a price it does not get to would hold the other areas
+		# back for ever, and the steps that wait while a market is saved for (bp_cycle_select). With one nothing is too far (#389).
 		else_if = {
 			limit = {
-				NAND = { exists = var:bp_bs_on exists = var:bp_bs_far_reach }
+				NOT = { exists = var:bp_bs_on_mkt }
 				exists = var:bp_bs_far_months
 				var:bp_mn_need > { value = monthly_balance min = 0 multiply = var:bp_bs_far_months add = var:bp_mn_now }
 			}
@@ -620,10 +736,11 @@ bp_mn_plan = {
 			limit = { local_var:bp_mv_wy > 0 }
 			if = { limit = { exists = var:bp_mn_on exists = var:bp_mv_only } bp_mv_end_look = yes }
 			bp_mn_tell = yes
+			bp_mn_unsave = yes
 			bp_mn_drop_target = yes
 		}
 		else_if = {
-			limit = { NOT = { exists = var:bp_mkt_wait } bp_market_new_waits = no }
+			limit = { OR = { exists = var:bp_bs_on_mkt NOT = { exists = var:bp_mkt_wait } } bp_market_new_waits = no }
 			set_variable = { name = bp_mkt_saving value = 1 }
 		}
 	}
@@ -648,28 +765,47 @@ bp_mn_to_advice = {
 # What the next deposit was to save for the site (bp_mn_save), before bp_mn_drop_target.
 bp_mn_unsave = {
 	if = {
-		limit = { exists = var:bp_mkt_saving }
-		bp_drop_setting = { V = bp_bs_w_mkt }
-		bp_drop_setting = { V = bp_bs_w_mkt_r }
+		limit = {
+			OR = {
+				AND = { exists = var:bp_bs_n_mkt var:bp_bs_n_mkt = 1 }
+				AND = { NOT = { exists = var:bp_bs_n_mkt } exists = var:bp_mkt_saving }
+			}
+		}
+		bp_bs_unsave_mkt = yes
 	}
+}
+bp_bs_unsave_mkt = {
+	bp_drop_setting = { V = bp_bs_w_mkt }
+	bp_drop_setting = { V = bp_bs_p_mkt }
+	bp_drop_setting = { V = bp_bs_l_mkt }
+	bp_drop_setting = { V = bp_bs_n_mkt }
+	bp_drop_setting = { V = bp_bs_h_mkt }
+	# What the window says of it, until the next month.
+	bp_drop_setting = { V = bp_bs_say_mkt }
+	bp_drop_setting = { V = bp_bs_y_mkt }
 }
 
 # What the account saves up to (#56, #73-10) while the site is saved for.
 bp_mn_save = {
 	if = {
-		limit = { exists = var:bp_mkt_saving exists = var:bp_mn_need exists = var:bp_bs_on }
+		limit = { exists = var:bp_mkt_saving exists = var:bp_mn_need exists = var:bp_bs_on_mkt }
 		set_variable = { name = bp_bs_w_mkt value = var:bp_mn_need }
-		# #83: its return for the "best return first" order (bp_road_rate_set's unit: weighted monthly gain / cost).
-		set_variable = { name = bp_bs_w_mkt_r value = { value = var:bp_mn_mon divide = var:bp_mn_need } }
-		if = {
-			limit = { OR = { NOT = { exists = var:bp_bs_want } var:bp_bs_want < var:bp_mn_need } }
-			set_variable = { name = bp_bs_want value = var:bp_mn_need }
-		}
+		set_variable = { name = bp_bs_p_mkt value = var:bp_mn_cost }
+		set_variable = { name = bp_bs_l_mkt value = var:bp_mn_to }
+		set_variable = { name = bp_bs_n_mkt value = 1 }
+		bp_bs_hold_mkt = { NOW = bp_mn_now NEED = bp_mn_need }
 	}
+}
+# What holds the start with the gold there, for the record: the year after a market, one being made, else the count before it is paid.
+bp_bs_hold_mkt = {
+	if = { limit = { exists = var:bp_mkt_wait } set_variable = { name = bp_bs_h_mkt value = 13 } }
+	else_if = { limit = { any_owned_location = { has_market_construction = yes } } set_variable = { name = bp_bs_h_mkt value = 5 } }
+	else_if = { limit = { exists = var:$NOW$ var:$NOW$ >= var:$NEED$ } set_variable = { name = bp_bs_h_mkt value = 14 } }
 }
 
 # What the window says of the areas (list bp_mn_rows), one reason each: bp_mn_code, the texts BP_MKN_WHY_<code>. bp_mn_few: how many are too
-# small for a count. bp_mn_state (bp_mn_begin; 3: a market is saved for or made, the other areas come after it) says what is left.
+# small for a count. bp_mn_state says what is left (bp_mn_begin). 3: the other areas come after this market: while one is made, or saved for without
+# an account (with one they are looked at meanwhile, #389); not while a look at one still goes on.
 bp_mn_codes = {
 	save_scope_as = bp_country
 	if = {
@@ -759,9 +895,17 @@ bp_mn_codes = {
 		}
 	}
 	if = {
-		limit = { OR = { exists = var:bp_mn_to any_owned_location = { has_market_construction = yes } } }
+		limit = {
+			OR = {
+				AND = { exists = var:bp_mn_to NOT = { exists = var:bp_bs_on_mkt } }
+				any_owned_location = { has_market_construction = yes }
+			}
+			NAND = { exists = var:bp_mn_on NOT = { exists = var:bp_mv_only } }
+		}
 		set_variable = { name = bp_mn_state value = 3 }
 	}
+	# No longer: their turn comes (until the next bp_mn_begin says what is left).
+	else_if = { limit = { exists = var:bp_mn_state var:bp_mn_state = 3 } set_variable = { name = bp_mn_state value = 2 } }
 }
 
 # Scope: a location.
@@ -771,17 +915,27 @@ bp_mn_uncode = {
 	if = { limit = { has_variable = bp_mn_back } remove_variable = bp_mn_back }
 }
 
-# New markets went off: what the places remember stays with its days.
+# The visible row and its answer expire together, so switching on can rebuild both.
+bp_mn_forget_answer = {
+	bp_mn_uncode = yes
+	bp_drop_setting = { V = bp_mn_why }
+	bp_drop_setting = { V = bp_mn_site }
+	bp_drop_setting = { V = bp_mn_mon }
+}
 bp_mn_forget = {
 	if = {
 		limit = { has_variable_list = bp_mn_rows }
 		every_in_list = {
 			variable = bp_mn_rows
-			bp_mn_uncode = yes
+			bp_mn_forget_answer = yes
 		}
 		clear_variable_list = bp_mn_rows
 	}
-	if = { limit = { has_variable_list = bp_mn_small } clear_variable_list = bp_mn_small }
+	if = {
+		limit = { has_variable_list = bp_mn_small }
+		every_in_list = { variable = bp_mn_small bp_mn_forget_answer = yes }
+		clear_variable_list = bp_mn_small
+	}
 	bp_mn_unsave = yes
 	bp_mn_drop_target = yes
 	bp_drop_setting = { V = bp_mn_few }

@@ -1,0 +1,87 @@
+﻿# Road types for the network of roads (bp_road_net_effects.txt). Made by tools/gen-road-values.py; do not edit by hand.
+# scope:bp_rm_c = the player country in all of them. A level above those of the unchanged game stands for a type of another mod.
+
+# Local bp_rm_lv: the level of the best type the country can build, not above local bp_rm_lx, 0 for none; scope:bp_rm_ty: that type,
+# when it is none of these (only with bp_rm_lx above all of them).
+bp_rm_type_best = {
+	set_local_variable = { name = bp_rm_lv value = 0 }
+	if = { limit = { local_var:bp_rm_lx >= 4 road_type:railroad = { is_available_for = scope:bp_rm_c } } set_local_variable = { name = bp_rm_lv value = 4 } }
+	else_if = { limit = { local_var:bp_rm_lx >= 3 road_type:modern_road = { is_available_for = scope:bp_rm_c } } set_local_variable = { name = bp_rm_lv value = 3 } }
+	else_if = { limit = { local_var:bp_rm_lx >= 2 road_type:paved_road = { is_available_for = scope:bp_rm_c } } set_local_variable = { name = bp_rm_lv value = 2 } }
+	else_if = { limit = { local_var:bp_rm_lx >= 1 road_type:gravel_road = { is_available_for = scope:bp_rm_c } } set_local_variable = { name = bp_rm_lv value = 1 } }
+	if = {
+		limit = { local_var:bp_rm_lx > 4 }
+		if = { limit = { exists = scope:bp_rm_ty } clear_saved_scope = bp_rm_ty }
+		every_road_type = { limit = { is_latest_road_type_for = scope:bp_rm_c NOR = { this = road_type:railroad this = road_type:modern_road this = road_type:paved_road this = road_type:gravel_road } } save_scope_as = bp_rm_ty }
+		if = { limit = { exists = scope:bp_rm_ty } set_local_variable = { name = bp_rm_lv value = 5 } }
+	}
+}
+
+# Of level bp_rm_lv, into local variables: bp_rm_tp its proximity, bp_rm_tf its factor for the market, bp_rm_tg gold and bp_rm_td days for
+# each unit of length.
+bp_rm_type_values = {
+	if = {
+		limit = { local_var:bp_rm_lv >= 4 }
+		set_local_variable = { name = bp_rm_tp value = 15 }
+		set_local_variable = { name = bp_rm_tf value = 0.6 }
+		set_local_variable = { name = bp_rm_tm value = scope:bp_rm_c.modifier:build_railroad_cost_modifier }
+		set_local_variable = { name = bp_rm_tg value = { value = local_var:bp_rm_tm add = 1 min = 0 multiply = 100 } }
+		set_local_variable = { name = bp_rm_td value = 50 }
+	}
+	else_if = {
+		limit = { local_var:bp_rm_lv >= 3 }
+		set_local_variable = { name = bp_rm_tp value = 10 }
+		set_local_variable = { name = bp_rm_tf value = 0.7 }
+		set_local_variable = { name = bp_rm_tm value = scope:bp_rm_c.modifier:build_modern_road_cost_modifier }
+		set_local_variable = { name = bp_rm_tg value = { value = local_var:bp_rm_tm add = 1 min = 0 multiply = 50 } }
+		set_local_variable = { name = bp_rm_td value = 25 }
+	}
+	else_if = {
+		limit = { local_var:bp_rm_lv >= 2 }
+		set_local_variable = { name = bp_rm_tp value = 5 }
+		set_local_variable = { name = bp_rm_tf value = 0.8 }
+		set_local_variable = { name = bp_rm_tm value = scope:bp_rm_c.modifier:build_paved_road_cost_modifier }
+		set_local_variable = { name = bp_rm_tg value = { value = local_var:bp_rm_tm add = 1 min = 0 multiply = 25 } }
+		set_local_variable = { name = bp_rm_td value = 20 }
+	}
+	else = {
+		set_local_variable = { name = bp_rm_tp value = 0 }
+		set_local_variable = { name = bp_rm_tf value = 0.9 }
+		set_local_variable = { name = bp_rm_tm value = scope:bp_rm_c.modifier:build_gravel_road_cost_modifier }
+		set_local_variable = { name = bp_rm_tg value = { value = local_var:bp_rm_tm add = 1 min = 0 multiply = 10 } }
+		set_local_variable = { name = bp_rm_td value = 15 }
+	}
+}
+
+# Scope: location. Local bp_rm_ln: the level of the road from here to scope:$B$, 0 for none.
+bp_rm_level_to = {
+	set_local_variable = { name = bp_rm_ln value = 0 }
+	if = {
+		limit = { has_road_to = scope:$B$ }
+		set_local_variable = { name = bp_rm_ln value = 1 }
+		if = { limit = { has_road_of_type_to = { target = scope:$B$ type = road_type:railroad } } set_local_variable = { name = bp_rm_ln value = 4 } }
+		else_if = { limit = { has_road_of_type_to = { target = scope:$B$ type = road_type:modern_road } } set_local_variable = { name = bp_rm_ln value = 3 } }
+		else_if = { limit = { has_road_of_type_to = { target = scope:$B$ type = road_type:paved_road } } set_local_variable = { name = bp_rm_ln value = 2 } }
+		else_if = { limit = { has_road_of_type_to = { target = scope:$B$ type = road_type:gravel_road } } set_local_variable = { name = bp_rm_ln value = 1 } }
+		else_if = { limit = { has_latest_road_to = scope:$B$ } set_local_variable = { name = bp_rm_ln value = 5 } }
+	}
+}
+
+# What a road of level bp_rm_ln gives: local bp_rm_lp its proximity, bp_rm_lf its factor for the market.
+bp_rm_level_gives = {
+	set_local_variable = { name = bp_rm_lp value = 0 }
+	set_local_variable = { name = bp_rm_lf value = 1 }
+	if = { limit = { local_var:bp_rm_ln >= 4 } set_local_variable = { name = bp_rm_lp value = 15 } set_local_variable = { name = bp_rm_lf value = 0.6 } }
+	else_if = { limit = { local_var:bp_rm_ln >= 3 } set_local_variable = { name = bp_rm_lp value = 10 } set_local_variable = { name = bp_rm_lf value = 0.7 } }
+	else_if = { limit = { local_var:bp_rm_ln >= 2 } set_local_variable = { name = bp_rm_lp value = 5 } set_local_variable = { name = bp_rm_lf value = 0.8 } }
+	else_if = { limit = { local_var:bp_rm_ln >= 1 } set_local_variable = { name = bp_rm_lp value = 0 } set_local_variable = { name = bp_rm_lf value = 0.9 } }
+}
+
+# scope:bp_rm_m, a market (bp_rm_market_look). Local bp_rm_short, 0 before: 1 one of the goods all types need for one more road is missing, 2 only one the
+# best type alone needs (local bp_rm_lb its level).
+bp_rm_goods_look = {
+	bp_rm_goods_one = { G = lumber N = 0.5 S = 1 }
+	bp_rm_goods_one = { G = masonry N = 1 S = 1 }
+	bp_rm_goods_one = { G = sand N = 0.25 S = 1 }
+	if = { limit = { local_var:bp_rm_lb = 4 local_var:bp_rm_short = 0 } bp_rm_goods_one = { G = steel N = 1 S = 2 } }
+}

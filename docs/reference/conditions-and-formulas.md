@@ -26,7 +26,7 @@ Values such as trade upkeep, minting inflation, market access distance factors, 
 | Loop | Frequency | What it evaluates | Key gating condition |
 | --- | --- | --- | --- |
 | **Monthly full review** | 1st of every month | All enabled steps (PMs, buildings, R.G.O.s, control, markets, roads, upgrades, urbanization, canals/wharfs, public buildings, tariffs, trade orders, market trade, close/subsidize/demolish, balance, credit, Urban Rights, cabinet, navy) | Master switch `Build and improve automatically` is **ON** |
-| **Construction Review (extra)** | Daily (`bp_api_cadence_mode = 1`, default) / On completion (`2`) / Monthly only (`0`) | Ordinary profitable buildings only (never R.G.O.s or long-term projects) | **Days 2–20 (after day-1 monthly review)**; `treasury ≥ gold_to_keep + typical_cost` AND `remaining_monthly_budget ≥ typical_cost`. Applies from next month |
+| **Construction Review (extra)** | Daily (`bp_api_cadence_mode = 1`, default) / When work ends (`2`) / Monthly only (`0`) | Ordinary profitable buildings only (never R.G.O.s or long-term projects) | **Days 2–20 (after day-1 monthly review)**; `treasury ≥ gold_to_keep + typical_cost` AND `remaining_monthly_budget ≥ typical_cost`. When work ends also fires on cancellation. Applies from next month |
 | **Production Methods** | Weekly (every 7 days) + immediately on enable | Working owned buildings, slot by slot | Runs even during debt or war |
 | **War-start maintenance** | Instant (day war starts / joined) | Military maintenance jumps to configured **War** share | Taxes, minting, and court cost still update monthly |
 
@@ -46,6 +46,7 @@ Every monthly review (and immediately when a setting is toggled) switches off th
 | `Market Trade` | Per-market `Trade` automation for managed markets |
 | `Cabinet` (`Cabinet` / `Filling Empty Seats`) | `Cabinet` (and `Cabinet Members` while filling seats) |
 | `Shipbuilding` (under Maritime Presence) | `Navy construction` |
+| `Admirals` (under Maritime Presence) | `Replace Admirals` & automatic admiral training (all fleets) |
 
 ### `What to build = Marked` Mode
 
@@ -184,44 +185,44 @@ Rank = (Value / Price)
   - Competes in the **same monthly budget, labor, and start-cap pool** as buildings. Real cost is estimated from live defines (`GOODS_RGO_BASE_COST`, `GOODS_RGO_PRICE_SCALE`) with a safety margin.
 - **R.G.O. Enhancement Buildings** (default OFF): dedicated investments (e.g. Lumbermills) evaluated independently of `R.G.O. Expansion` by real R.G.O. output, full staffing, upkeep, supply, and construction delay.
 
-### Roads (default ON, max 1/month)
+### Roads (default ON)
 
-No road starts while a mod-started road is still under construction.
+Three laying modes (`bp_api_road_mode`), plus optional older road replacement (`bp_api_road_upgrade`, default ON):
 
-- **Eligibility**: `market_access < 75%`, own building profit `≥ 0.5`, and a land neighbour (never across a strait) with higher market access.
-- **Proximity edge cost (`bp_road_edge_cost`)**:
-
-| Topography of edge | Speed factor | Road proximity cost (`16 / speed`) |
-| --- | --- | --- |
-| Flatland (or Plateau → Plateau) | `1.000` | `16.00` |
-| Plateau → non-Plateau | `0.875` | `≈ 18.29` |
-| Hills / Wetlands | `0.750` | `≈ 21.33` |
-| Mountains | `0.500` | `32.00` |
-
-- **Gain & Rank**: `gain = higher_proximity - edge_cost - lower_proximity` (must be **`≥ 1`**). Ranked by `gain × lower_tax_base / distance`.
-- **Payback & Materials**: expected cost must pay back within `Investments in Control: payback (years)` (including long-term extension). Waits when lumber, masonry, or sand stockpile is empty (`bp_api_road_goods_months = 0`). Downgrades railroad to the next lower road type if steel is missing or short.
-- **Funding**: paid from the Base road account (if Base share = `0`, requires `≥ 100 ducats` above `gold_to_keep`).
+- **Standard (`1`, default)**: one road at a time; while a mod-started road is under construction, the next one is selected and saved for.
+  - Eligibility: `market_access < 75%`, own building profit `≥ 0.5`, and a land neighbour (never across a strait) with higher market access.
+  - Uses live terrain, road type, and propagation speeds from active game rules (`bp_road_edge_cost`).
+  - Gain & Rank: proximity gain must be **`≥ 1`**. Ranked by `gain × lower_tax_base / distance`.
+  - Payback & Materials: expected cost must pay back within `Investments in Control: payback (years)` (including long-term extension). Waits when lumber, masonry, or sand stockpile is empty (`bp_api_road_goods_months = 0`). Downgrades railroad to the next lower road type if steel is missing or short.
+  - Funding: paid from the **Roads** account (if Roads share = `0`, requires `≥ 100 ducats` above `gold_to_keep`).
+- **Best Routes (`2`)**: lays every road on the routes that give the best Proximity (from capital, governors, and other sources) and Market Access (from market centers), ignoring payback.
+- **Whole Mesh (`3`)**: lays Best Routes first, then a road between every remaining pair of neighbouring owned locations, ignoring payback.
+- **Monthly limit** (`bp_api_road_max`): applies to Best Routes and Whole Mesh (default **`5`**, range **`1–50`**).
 
 ### Upgrades (default ON, max 1/month)
 
 Highest level first; **not valued by profit**. Starts only if cost fits above `gold_to_keep`, within construction budget share, and within remaining monthly budget, and the next type's construction materials are not short. **Defensive buildings** (Stockade → Castle and beyond) upgrade **only while `War Preparation` is ON**.
 
-### Urbanization — Town / City / Megalopolis (default ON, 1 at a time)
+### Urbanization — Town / City / Megalopolis (default ON)
+
+Starts at most **1 location / month**; concurrent upgrades capped at **`1 + floor(owned_locations / 100)`** (max **`4`**), and **`1` per province**. A stalled upgrade (**6 months** without progress, or **2×** its normal build time) stops counting toward the cap. The place whose turn is near pauses new buildings for up to **`24 months`**.
 
 | Step | Population gate | Notes |
 | --- | --- | --- |
-| Rural → **Town** | **`10,000`** *(`5,000–50,000`; `Grow First` exempt)* | Blocked if **any** owned Town is below `30,000` people, OR province Towns+Cities `≥ ceil(province_locations / 5)` (doubled when province avg pop `≥ 40k`; `0` when avg pop `< 10k`) |
-| Town → **City** | **`30,000`** *(read dynamically if another mod lowers it)* | — |
-| City → **Megalopolis** | **`400,000`** | Capital acting as City at Market Center only |
+| Rural → **Town** | **`5,000`** *(`5,000–50,000`; `Grow First` exempt)* | Province Towns+Cities `< ceil(province_locations / 5)` (doubled when province avg pop `≥ 40k`; `0` when avg pop `< 10k`) |
+| Town → **City** | **`30,000`** *(read dynamically if another mod lowers it)* | Ranked by market access (`< 65%` sorted after others) |
+| City → **Megalopolis** | **`400,000`** | Capital acting as City at Market Center only; waits until no Town can become a City or none could start for **1 year** |
 
-- **Hard exclusions**: gold, silver, iron, lumber, wool, spices, mercury; mountains; control below threshold (default `40%`); river food RGOs; (except Grow First) rural settlements with a Bailiff or a profitable rural-only building. Never urbanizes when market food would enter deficit.
-- **Cash gate** (`free_treasury + urbanization_account`):
+- **Town ranking**: building level capacity room (population, development, market access) minus monthly ducats lost (`1` ducat = `1` level, default R.G.O. weight `1`) + river (`0.5`) + Natural Harbor (`1`); food-deficit provinces sort after others. Defaults: `min_control = 0%`, `Near population capacity` (`≥ 60%`) = `As the others`, `Keep raw goods the market lacks` = ON.
+- **Hard exclusions** *(`Grow First` exempt)*: `gold, silver, horses, iron`; Bailiff present; `< 1` building level room in Town; net loss; raw good lacked by market (used by construction/buildings/roads/units with `< 12m` stock).
+- **Food & materials**: market food must cover the loss by its **12-month average**, with stockpile lasting **`24 months`**. Markets holding glass, masonry, and lumber go first (then ≥ half, then the rest; markets short of them upgrade one at a time).
+- **Separate Town & City accounts** (cash gates use `free_treasury + matching account`):
 
-| Target rank | Not paid in last 10 years | Paid within last 10 years |
+| Target rank | Account savings threshold | Total cash gate |
 | --- | --- | --- |
-| Town | `max(1,200, 2 × last_cost)` | `1.5 × last_cost` |
-| City | `max(4,400, 2 × last_cost)` | `1.5 × last_cost` |
-| Megalopolis | `max(16,000, 2 × last_cost)` | `1.5 × last_cost` |
+| Town | `max(700, 1.1 × last_cost)` *(less if game allows lower)* | `max(1,200, 1.1 × last_cost)` |
+| City | `max(2,500, 1.1 × last_cost)` | `max(4,400, 1.1 × last_cost)` |
+| Megalopolis | `max(8,800, 1.1 × last_cost)` | `max(16,000, 1.1 × last_cost)` |
 
 ### Canals, Wharfs & Bridges (Canals/Wharfs ON, Bridges OFF; 1/month)
 
@@ -229,6 +230,7 @@ Highest level first; **not valued by profit**. Starts only if cost fits above `g
 - **Wharf**: coastal Town (ranked by distance to capital, market access, harbor quality).
 - **Requirements**: `local_control ≥ 30%` and price `≤` construction budget share.
 - **Bridges** (default OFF): built at river locations with a road when enabled.
+- **Priority & staffing**: projects take priority when expected staffing and shorter routes add enough tax base to cover construction and upkeep. If the top choice has no workers in prospect, another staffed option comes first. Focus locations keep their priority.
 
 ### Public Building Accounts & Manual Public Buildings
 
@@ -244,6 +246,7 @@ Exact location scoring formulas (`bp_np_stage_order`):
 
 - Account-funded builds do **not** count toward `Public Buildings: Per month` (default `1`, range `0–10`) and continue even when `Per month = 0`.
 - Setting a type to `Excluded` blocks both manual and account-funded builds.
+- **Build for manpower** (`bp_rf_army`, default OFF): automatic mode uses tax base and estimated manpower costs even with `0` regular troops. **Investment factor** (`bp_rf_factor`, range `0–3×`, default `1×` = game reference; `0×` = current army only). An explicit **troop count** (`bp_rf_target`, `0–5,000,000`) overrides the automatic reference. Construction is considered after **2 months** of shortage, subject to workers, supplies, exclusions, and budget. Recruitment remains manual.
 - **Monasteries** (Orthodox / Miaphysite): paid in Religious Influence keeping `≥ keep_influence`, 1 at a time, counted toward `Per month`.
 
 ---
@@ -272,14 +275,19 @@ Unspent monthly budget carries over to the next month up to **1 typical construc
 
 ### Purpose Accounts
 
-| Account | Default share | Target cap | Pause condition |
+Each purpose saves into its own independent account with no cross-borrowing. Unused shares (step off, no target, or account full) stay in the ordinary building budget. Funds return to ordinary treasury when a step is switched off or after **`24 months`** without a target. Saving pauses when in deficit, while treasury keeps falling, in bankruptcy, in heavy debt, or at war below reserve (halved when surplus `< 5%` of income).
+
+| Account | Growth / Balanced / Cautious (`0–50%`) | Target cap | Notes |
 | --- | --- | --- | --- |
-| **Base** (Roads, Markets, Urbanization, Control) | `20%` (`0–50%`) | `1.05 ×` next target | Halved if surplus `< 5%` of income; `0` (frozen) in deficit, bankruptcy, heavy debt, or war below reserve |
-| **Education / Food / Health / Faith** | `5%` each (`0–30%`) | `1.05 ×` next target | Reduced when tight; `0` in crisis |
+| **Roads** | `6%` / `5%` / `3%` | `1.05 ×` next road | Independent account |
+| **Markets** | `10%` / `7%` / `5%` | `1.05 ×` next market | Shared by New Markets & Relocation |
+| **Urbanization** | `10%` / `7%` / `5%` | `1.05 ×` next upgrade | Split **`3 : 1`** (Town : City) when both are short |
+| **Control** | `4%` / `3%` / `2%` | `1.05 ×` next Bailiff | Independent account |
+| **Education / Food / Health / Faith** | `5%` each (`0–30%`; Balanced Edu `10%`) | `1.05 ×` next target | Reduced when tight; `0` in crisis |
 | **Court** *(only with Court Automation mod)* | `15%` (`0–30%`) | `1.05 × cau_api_court_want + 1` | Only saves while that mod requests funds |
 
-- **Combined cap (`bp_api_frame_cap`)**: default **`60%`** (range `30–90%`). If enabled shares exceed the cap, every account scales proportionally by `cap / sum`.
-- **Base allocation priority**: accounts whose target is reachable within **12 months** go first (nearest target first, with remaining gap reduced by **15% per month waited**), then targets within **36 months**. Any leftover returns to ordinary profit buildings.
+- **Combined cap (`bp_api_frame_cap`)**: default **`60%`** (range `30–90%`). Only accounts actively saving this month count; if their sum exceeds the cap, every active account scales proportionally by `cap / sum`.
+- **No time cutoff**: each independent account saves until its `1.05×` target is reached, however long that takes.
 
 ### Long-Term Investment Extension
 
@@ -326,14 +334,14 @@ Sets each good's export tariff to `0` or the country tariff cap (`max_tariff`):
 | --- | --- | --- |
 | `Construction` | Short in own-centered market, OR used in construction with stockpile `< 3` months demand | Construction materials |
 | `Prevent shortages` | Short in own-centered market | Food |
-| `Tariff revenue` | Exported from an own market | All other goods |
+| `Tariff revenue` | Export demand reaches `1` in at least one own-centered market | All other goods |
 | `Excluded` | Never touched by the mod | Manual selection only |
 
 ### Trade Orders (ON, monthly)
 
 - **Import orders**: construction good, insufficient without imports, stockpile `< 1` month demand. Max **2 new orders/run**. Capacity adjusts **±1/month**. Cancelled after **2 consecutive runs** with no shortage or no trade (**180-day** cooldown after no-trade cancel).
 - **Pre-order lookahead** (ON by default): started buildings mark their construction materials for **60 days**; treated as short when `stockpile < max(5, 3 × demand)` and `local_supply < 1.1 × demand + 1`.
-- **Default min profit**: `bp_defines.txt` sets new Trade Order default minimum profit to **`0`** (vanilla `0.25`) regardless of toggle.
+- **Default min profit**: with this mod alone, `bp_defines.txt` sets new Trade Order default minimum profit to **`0`** (vanilla `0.25`) regardless of toggle; another mod can override this default.
 - **Export orders** (default OFF): surplus `> max(1, 0.1 × demand)`, stockpile `≥ 3` months, free merchant capacity `≥ 1`, max **2/month**. Min profit floor `0.25` (2 consecutive misses → shrink by `1` or cancel + `180-day` cooldown). Food gate: stockpile `≥ 50%` and non-negative balance (cancels `< 25%`). War military-goods gate: stockpile `≥ 6` months.
 
 ### Market Trade (ON, monthly)
@@ -390,7 +398,7 @@ Both use a 3-way switch: `Off` / `Show Recommendations` / `Automatic`.
 | **New Market** | Serves regions with `market_access < 50%`. Evaluates up to **8 sites** (Town/City or `MA < 25%`, no Market Attraction treaty). Gains **`≥ 6` locations** and beats estimate error | Est. `(250 + 5 × monthly_income) × (1 + inflation) × max(0.10, MA)`. When saving: payback within **`0.5 × control_payback_years`** (or full years if cash already held) | Max **1/year**. **5-year** site cooldown (waived if MA drops from `≥25%` to `<25%`). Blocked if rebellion `> 50%` progress & `≥ 10%` pop, or frontline |
 | **Market Relocation** | Evaluates own markets 1 by 1 (2–4 months each). Moves centre to best own Town/City gaining tax base × control × MA, leaving **`≥ 6` locations** | `800 × (1 + inflation)` saved in Market account (`2×` cost above reserve if Base share = `0`). Must repay price + lost buildings within `control_payback_years` | Capital market **never** moved. **5-year** lock after create/move. **1-year** global cooldown between any create/move |
 
-When both are set to `Automatic`, the next new market saves first **only if reachable within 36 months of saving** (`bp_bs_far_reach`); otherwise relocation proceeds.
+When both are set to `Automatic`, the one that adds more income for its price saves first regardless of duration, and saving continues during the 1-year cooldown after a create or move. While saving for a new market, the mod keeps evaluating other areas and switches when another adds more value for its price. Where relocating a market will serve an area, relocation goes before a new market there.
 
 ### Grow First & Places to Grow
 
@@ -398,9 +406,9 @@ When both are set to `Automatic`, the next new market saves first **only if reac
 - Rural **Grow First** builds nothing else there until upgraded to Town (unless in `Marked` mode or in debt).
 - Paused (marks retained) while a rebellion past **`50%` progress** has **`≥ 10%`** local pop support.
 
-### Urban Rights (ON; Market Rights OFF)
+### Urban Rights (6 independent groups)
 
-Grants industrial rights up to **1/year** within Political Influence (`≥ 95`), existing rights, slots, laws, and capital reserve. Never revokes existing rights. Includes a read-only recommender across all 6 categories (industrial, market, RGO, food, education, port).
+Each group is configured independently: **Industry**, **Markets**, **R.G.O.s**, **Food**, and **Education** offer `Automatic` / `Show Recommendations` / `Off`; **Ports** offers `Show Recommendations` / `Off`. Initially **only Industry is `Automatic`** and all other groups show recommendations. Automatic grants spend Political Influence (`≥ 95`), respect laws, slots, and capital reserve, never revoke existing rights, and share a yearly limit of **`1–4`** (default **`1`**). Manual grants made via the game panel do not consume the automatic quota.
 
 ---
 
@@ -408,7 +416,9 @@ Grants industrial rights up to **1/year** within Political Influence (`≥ 95`),
 
 <FlowChartOps kind="cabinet" />
 
-### Cabinet *(default OFF, up to 20 of 81 actions)*
+### Cabinet *(default OFF, up to 20 of 81 actions, max 12 delegated seats)*
+
+Only the first **12 seats** can be delegated (13th+ seats remain manual).
 
 Default 17-action priority order (`bp_cab_s1`–`bp_cab_s17`, nomadic countries omit action 67):
 
@@ -442,11 +452,15 @@ Default 17-action priority order (`bp_cab_s1`–`bp_cab_s17`, nomadic countries 
 
 <FlowChartOps kind="navy" />
 
-- **Target**: `90` presence over a **60-month** horizon; prioritizes sea provinces by control tax-base gain → own-market trade → foreign trade (if enabled).
+- **Patrol method**: **Fleet patrols** (default) sends delegated fleets to sea. **Direct presence** (`bp_nv_direct`) keeps delegated fleets stationed in home ports — each month, fully repaired ships add presence to priority waters up to the target without moving or splitting ships.
+- **Seas to patrol**: **Only seas that pay** (default) ranks sea provinces by control tax-base gain → own-market trade → foreign trade (if enabled) and weighs gain against cost. **Every sea in reach** (`bp_nv_all_seas`) raises and holds every non-excluded sea to target (Fleet patrols cap at the game's departure threshold, normally `90`; Direct presence uses your chosen target).
+- **Target**: `90` presence over a **60-month** horizon.
 - **Rough seas**: skips seas where attrition exceeds port repair unless marked **Priority** (`Calm waters only` keeps calm zones).
-- **Damaged ship split**: detaches ships into a separate fleet if any ship is **`< 50%`** strength OR fleet average is **`< 90%`** (`0%` disables splitting). Repaired fleets for rough seas launch **mid-month** to arrive by the 1st.
-- **Admirals**: Diplomacy primary + speed, upkeep, and sea repair traits. Ruler & heir **excluded** by default (`Include` / `Prioritize` opt-in). Optional annual replacement when score gap `≥` threshold (suggested `20`, range `10–50`).
-- **Shipbuilding & caps**: default weights **`Light 100 / Galley 0 / Heavy 0`** (optional galley fallback when light unavailable; never transports). Max **`50%`** monthly sailor regen for delegated fleets, **`50%`** sailor reserve after build/upgrade, **`100%`** minimum navy maintenance during peace patrols. All patrols, orders, upgrades, and admiral changes pause during war or `War Preparation`.
+- **Damaged ship split (Fleet patrols)**: detaches ships into a separate fleet if any ship is **`< 50%`** strength OR fleet average is **`< 90%`** (`0%` disables splitting). Repaired fleets for rough seas launch **mid-month** to arrive by the 1st.
+- **Panels that open automatically**: Fleet patrols and Shipbuilding briefly open Objectives or the recruitment panel. Scheduled refreshes wait while paused (Monthly / Yearly / Off); after a settings change, a visit can start even on manual pause once settings and side panels close. Opening recruitment manually suspends orders until the next automatic setup.
+- **Admirals**: Diplomacy primary + speed, upkeep, and sea repair traits. Ruler & heir **excluded** by default (`Include` / `Prioritize` opt-in). Optional annual replacement when score gap `≥` threshold (suggested `20`, range `10–50`). Suspends vanilla **Replace Admirals** and automatic admiral training for all fleets (restored on OFF).
+- **Upgrades & ports**: `Ship Upgrades` (OFF) upgrades one ship at a time in own ports in peace. **`Prioritize ports and sailors`** (OFF) starts at most one port building/month; **`Ships to plan for`** (`bp_rf_sea_share`, default `100%`; `0%` = next ship only) sets how much of the missing fleet to plan for when building facilities.
+- **Shipbuilding & caps**: default weights **`Light 100 / Galley 0 / Heavy 0`** (optional galley fallback when light unavailable; never transports). Max **`50%`** monthly sailor regen for delegated fleets, **`50%`** sailor reserve after build/upgrade, **`100%`** minimum navy maintenance during peace patrols. All patrols, direct presence distribution, orders, upgrades, and admiral changes pause during war or `War Preparation`.
 
 ---
 
@@ -456,39 +470,38 @@ Extracted directly from the active MOD code.
 
 | Parameter | Value | Source |
 | --- | --- | --- |
-| `bp_urb_w_ma` — Market Access | **`3`** | `bp_cycle_effects.txt:530` |
-| `bp_urb_w_prox` — Proximity | **`2`** | `bp_cycle_effects.txt:531` |
-| `bp_urb_w_river` — Urbanization (river) | **`1`** | `bp_cycle_effects.txt:532` |
-| `bp_urb_w_harbor` — Urbanization (harbor) | **`2`** | `bp_cycle_effects.txt:533` |
-| `bp_urb_w_flat` — Urbanization (flatland / terrain) | **`0.5`** | `bp_cycle_effects.txt:534` |
-| `bp_urb_w_rgo` — R.G.O. | **`1`** | `bp_cycle_effects.txt:535` |
-| `bp_urb_w_city` — Urbanization (Town → City) | **`2`** | `bp_cycle_effects.txt:536` |
-| `bp_urb_w_prov_food` — Urbanization (province food) | **`1.5`** | `bp_cycle_effects.txt:537` |
-| `bp_urb_min_control` — Control (min) | **`40%`** | `bp_cycle_effects.txt:538` |
-| `bp_urb_min_score` — Urbanization (min score) | **`2`** | `bp_cycle_effects.txt:539` |
-| `road_cost_flat` — Proximity (flat road) | **`16.0`** | `bp_cycle_effects.txt:516` |
-| `road_cost_plateau` — Proximity (plateau road) | **`18.3`** | `bp_cycle_effects.txt:516` |
-| `road_cost_hills` — Proximity (hills / wetlands) | **`21.3`** | `bp_cycle_effects.txt:516` |
-| `road_cost_mountains` — Proximity (mountains) | **`32.0`** | `bp_cycle_effects.txt:516` |
-| `bp_road_access_max` — Market Access (road max) | **`75%`** | `bp_cycle_effects.txt:509` |
-| `bp_road_gain_min` — Proximity (road min gain) | **`1`** | `bp_cycle_effects.txt:517` |
-| `bp_road_budget_min` — Treasury (road min no acct) | **`100`** | `bp_cycle_effects.txt:520` |
+| `bp_api_version` — API | **`6`** | `bp_api_values.txt:4` |
+| `bp_api_road_share` — Urbanization | **`6%`** | `bp_share_effects.txt:17` |
+| `bp_api_market_share` — Market | **`10%`** | `bp_share_effects.txt:17` |
+| `bp_api_urban_share` — Urbanization | **`10%`** | `bp_share_effects.txt:17` |
+| `bp_api_control_share` — Control | **`4%`** | `bp_share_effects.txt:17` |
+| `bp_urb_min_pop` — Urbanization (min) | **`5`** | `bp_cycle_effects.txt:540` |
+| `bp_urb_w_river` — Urbanization (river) | **`0.5`** | `bp_cycle_effects.txt:543` |
+| `bp_urb_w_harbor` — Urbanization (harbor) | **`1`** | `bp_cycle_effects.txt:544` |
+| `bp_urb_w_rgo` — R.G.O. | **`1`** | `bp_cycle_effects.txt:542` |
+| `bp_urb_min_control` — Control (min) | **`0%`** | `bp_cycle_effects.txt:541` |
+| `bp_urb_town_part` — Urbanization (Town → City) | **`75%`** | `bp_urban_values.txt:4` |
+| `bp_urb_city_access` — Market Access | **`65%`** | `bp_urban_values.txt:60` |
+| `bp_urb_rest_months` — Urbanization | **`36`** | `bp_urban_values.txt:126` |
+| `bp_api_road_max` — Proximity (road max) | **`5`** | `bp_cycle_effects.txt:574` |
+| `bp_road_access_max` — Market Access (road max) | **`75%`** | `bp_cycle_effects.txt:526` |
+| `bp_road_gain_min` — Proximity (road min gain) | **`1`** | `bp_cycle_effects.txt:534` |
+| `bp_road_budget_min` — Treasury (road min no acct) | **`100`** | `bp_cycle_effects.txt:537` |
 | `div_scale_coeff` — Buildings (saturation coeff) | **`0.02`** | `bp_diversity_effects.txt:82` |
 | `div_scale_min` — Buildings (saturation scale min) | **`3`** | `bp_diversity_effects.txt:83` |
 | `div_factor_min` — Buildings (saturation floor) | **`0.4`** | `bp_diversity_effects.txt:101` |
 | `ctl_prox_coeff` — Control / Proximity | **`0.0075`** | `bp_control_values.txt:14` |
-| `bp_bs_margin` — Treasury (account target margin) | **`5%`** | `bp_cycle_effects.txt:341` |
-| `bp_bs_bank_months` — Treasury (priority horizon mo) | **`12`** | `bp_cycle_effects.txt:304` |
-| `bp_bs_far_months` — Treasury (far horizon mo) | **`36`** | `bp_cycle_effects.txt:338` |
-| `bp_phase_thin` — Treasury (thin surplus) | **`5%`** | `bp_cycle_effects.txt:368` |
-| `bp_phase_long_startup` — Treasury (thin acct factor) | **`50%`** | `bp_cycle_effects.txt:371` |
-| `bp_fn_reads` — Buildings (unrecorded reads/mo) | **`24`** | `bp_cycle_effects.txt:499` |
-| `bp_fn_work` — Buildings (unrecorded pairs/mo) | **`600`** | `bp_cycle_effects.txt:500` |
-| `bp_fn_max` — Buildings (unrecorded starts/mo) | **`1`** | `bp_cycle_effects.txt:501` |
-| `bp_fn_every` — Buildings (unrecorded cadence mo) | **`6`** | `bp_cycle_effects.txt:502` |
+| `bp_bs_margin` — Treasury (account target margin) | **`5%`** | `bp_cycle_effects.txt:356` |
+| `bp_bs_far_months` — Treasury (far horizon mo) | **`36`** | `bp_cycle_effects.txt:353` |
+| `bp_phase_thin` — Treasury (thin surplus) | **`5%`** | `bp_cycle_effects.txt:385` |
+| `bp_phase_long_startup` — Treasury (thin acct factor) | **`50%`** | `bp_cycle_effects.txt:388` |
+| `bp_fn_reads` — Buildings (unrecorded reads/mo) | **`24`** | `bp_cycle_effects.txt:516` |
+| `bp_fn_work` — Buildings (unrecorded pairs/mo) | **`600`** | `bp_cycle_effects.txt:517` |
+| `bp_fn_max` — Buildings (unrecorded starts/mo) | **`1`** | `bp_cycle_effects.txt:518` |
+| `bp_fn_every` — Buildings (unrecorded cadence mo) | **`6`** | `bp_cycle_effects.txt:519` |
 | `order_min_profit` — Trade (order min profit) | **`0`** | `bp_defines.txt:8` |
-| `bp_api_order_xfloor` — Trade (export profit floor) | **`0.25`** | `bp_cycle_effects.txt:330` |
-| `bp_api_order_xfood` — Trade (food export stock) | **`50%`** | `bp_cycle_effects.txt:332` |
-| `bp_api_order_xwar` — Trade (war export stock mo) | **`6`** | `bp_cycle_effects.txt:333` |
-| `bp_pm_short_min` — Production Method (shortage min) | **`5%`** | `bp_cycle_effects.txt:84` |
-| `bp_api_stock_months` — Market (exempt stock mo) | **`12`** | `bp_cycle_effects.txt:76` |
+| `bp_api_order_xfloor` — Trade (export profit floor) | **`0.25`** | `bp_cycle_effects.txt:345` |
+| `bp_api_order_xfood` — Trade (food export stock) | **`50%`** | `bp_cycle_effects.txt:347` |
+| `bp_api_order_xwar` — Trade (war export stock mo) | **`6`** | `bp_cycle_effects.txt:348` |
+| `bp_pm_short_min` — Production Method (shortage min) | **`5%`** | `bp_cycle_effects.txt:83` |
+| `bp_api_stock_months` — Market (exempt stock mo) | **`12`** | `bp_cycle_effects.txt:75` |

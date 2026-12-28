@@ -60,12 +60,12 @@ Sprawdź te warunki od góry do dołu (pierwszy spełniony zatrzymuje wszystkie 
 
 | System | Częsty powód braku działania |
 | --- | --- |
-| **Droga** | Inna droga rozpoczęta przez mod jest w budowie; `DR ≥ 75%`; zysk własnych budowli `< 0.5`; zysk bliskości `< 1`; zwrot przekracza `lata_zwrotu_kontroli`; brak drewna/ociosanych kamieni/piasku; cieśnina |
-| **Urbanizacja** | Jakiekolwiek własne miasteczko `< 30 tys.` (blokuje nowe miasteczka); pełny limit miast/miasteczek prowincji; wykluczony surowiec (złoto/srebro/żelazo/drewno/wełna/przyprawy/rtęć), góry, niska kontrola lub spożywcze pozyskiwanie nad rzeką; żywność rynku wpadłaby w deficyt; niespełniony próg gotówki (`1200` / `4400` / `16 000` lub `2×` / `1.5×` ostatni koszt) |
-| **Nowy rynek** | Przełącznik na `Wyłączone` lub `Pokaż zalecenia`; region ma już `DR ≥ 50%`; dołącza mniej niż `6` lokacji; zysk nie przekracza błędu szacunku; zwrot przekracza `0.5 × lata_zwrotu_kontroli` (przy oszczędzaniu); 1-roczna globalna lub 5-letnia lokalna przerwa; bunt `> 50%` i `≥ 10%` pop. |
-| **Przenoszenie rynku** | Przełącznik na `Wyłączone` lub `Pokaż zalecenia`; rynek stolicy; rynek pominięty w `Według rynku → Przenoś`; 5-letnia blokada rynku lub 1-roczna przerwa globalna; pierwszeństwo ma nowy rynek osiągalny w 36 mies. oszczędzania |
-| **Gabinet** | Zadanie ma 1-roczną przerwę po braku postępu (niepilne, bunt `< 75%`); miejsce na `Pominięte` lub `Tylko to zadanie`; `Obłaskawienie stanu` pominięte, bo stan osiąga `25%` przy min. podatku |
-| **Patrole / budowa okrętów** | Wojna lub `Przygotowanie do wojny` WŁ.; flota nie ma `Powierz`; morze `Zbyt wzburzone` bez `Najpierw`; osiągnięty limit marynarzy (`50%` przyrostu / `50%` rezerwy); gracz ręcznie otworzył panel rekrutacji |
+| **Droga** | Standard: inna droga moda w budowie, `MA ≥ 75%`, zysk `< 0.5`, zysk bliskości `< 1`, przekroczony zwrot lub brak drewna/kamienia/piasku. Najlepsze trasy / Pełna siatka: limit miesięczny (`1–50`, dom. `5`) lub wyłączona wymiana |
+| **Urbanizacja** | Limit równoczesny (`1–4`, `1`/prowincję) pełny; wykluczony surowiec (`złoto/srebro/żelazo/konie`), wójt, `< 1` wolne miejsce, strata netto lub brak surowca (`< 12m`); żywność 12m na minusie lub zapas `< 24m`; konto `< 700 / 2,500 / 8,800` lub kasa `< 1,200 / 4,400 / 16,000` (lub `1.1×`) |
+| **Nowy rynek** | `Wył.` lub `Pokaż propozycje`; `MA ≥ 50%`; `< 6` lokacji; zysk poniżej błędu szacunku; zwrot `> 0.5×` przy oszczędzaniu; blokada 1 r. / 5 lat; bunt `> 50%` i `≥ 10%`; przeniesienie bardziej opłacalne |
+| **Przeniesienie rynku** | `Wył.` lub `Pokaż propozycje`; rynek stolicy; wykluczony w `Wg rynku → Przenieś`; blokada 5 lat lub 1 r. globalnie; nowy rynek bardziej opłacalny |
+| **Gabinet** | Zadanie w rocznej pauzie (nie pilne, bunt `< 75%`); miejsce `Wykl.`, `Tylko to` lub miejsce **13+** (maks. 12 delegowanych); `Łagodzenie` pominięte (`25%` przy min. podatku) |
+| **Patrol / Budowa okrętów** | Wojna lub `Przygotowania wojenne`; flota niepowierzona; tryb Bezpośrednio wymaga naprawionych flot w portach własnych; `Wzburzone morze` bez `Priorytetu`; limit marynarzy (`50%`/`50%`); okno rekrutacji otwarte ręcznie |
 
 ## 5. Macierz odwracalności i usuwania moda
 

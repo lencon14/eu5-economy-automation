@@ -102,8 +102,10 @@ types BpUiTradePage {
 			}
 			blockoverride "bp_row_status" {
 				bp_ui_status = {
+					bp_ui_auto_market_flags = {}
 					blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_resp_trade').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
-					blockoverride "bp_is_game" { visible = "[Not(GetScriptedGui('bp_ui_resp_trade').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_is_game" { visible = "[And(Not(GetScriptedGui('bp_ui_resp_trade').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), GreaterThan_int32(PdxGuiWidget.AccessParent.FindChild('bp_ui_auto_market_flags').CountVisibleChildren, '(int32)0'))]" }
+					blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_resp_trade').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GreaterThan_int32(PdxGuiWidget.AccessParent.FindChild('bp_ui_auto_market_flags').CountVisibleChildren, '(int32)0')))]" }
 				}
 			}
 		}
@@ -280,7 +282,7 @@ types BpUiTradePage {
 					onclick = "[GetVariableSystem.Set('bp_ui_tab', 'balance')]"
 					onclick = "[GetVariableSystem.Set('bp_ui_bal_list', 'yes')]"
 				}
-				blockoverride "bp_link_text" { text = "BP_UI_LINK_BASE" }
+				blockoverride "bp_link_text" { text = "BP_UI_LINK_MARKET_SHARE" }
 			}
 			bp_ui_link = {
 				blockoverride "bp_link_click" {
@@ -368,7 +370,7 @@ types BpUiTradePage {
 					onclick = "[GetVariableSystem.Set('bp_ui_tab', 'balance')]"
 					onclick = "[GetVariableSystem.Set('bp_ui_bal_list', 'yes')]"
 				}
-				blockoverride "bp_link_text" { text = "BP_UI_LINK_BASE" }
+				blockoverride "bp_link_text" { text = "BP_UI_LINK_MARKET_SHARE" }
 			}
 		}
 	}
@@ -382,8 +384,10 @@ types BpUiTradePage {
 				blockoverride "bp_desc_name" { text = "BP_UI_MARKET_TRADE" }
 				blockoverride "bp_desc_status" {
 					bp_ui_status = {
+						bp_ui_auto_market_flags = {}
 						blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_resp_trade').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
-						blockoverride "bp_is_game" { visible = "[Not(GetScriptedGui('bp_ui_resp_trade').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+						blockoverride "bp_is_game" { visible = "[And(Not(GetScriptedGui('bp_ui_resp_trade').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), GreaterThan_int32(PdxGuiWidget.AccessParent.FindChild('bp_ui_auto_market_flags').CountVisibleChildren, '(int32)0'))]" }
+						blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_resp_trade').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GreaterThan_int32(PdxGuiWidget.AccessParent.FindChild('bp_ui_auto_market_flags').CountVisibleChildren, '(int32)0')))]" }
 					}
 				}
 			}

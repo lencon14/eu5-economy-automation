@@ -211,12 +211,43 @@ bp_mt_month = {
 		location = { save_scope_as = bp_mt_l }
 		root = { bp_mt_market = yes }
 	}
+	# If an incoming market has a material shortage, let its first shortage
+	# review claim supply before our general trades. If the window missed a
+	# month, the next monthly pass runs regardless of the new queue.
+	set_local_variable = { name = bp_mt_defer value = 0 }
+	if = {
+		limit = {
+			NOT = { has_variable_list = bp_mt_general_due }
+			NOT = { exists = var:bp_api_trade_general_off }
+			exists = var:bp_tma_wait
+			has_variable_list = bp_tma_off_list
+			any_in_list = {
+				variable = bp_tma_off_list
+				location = {
+					NOT = { bp_mt_methods_only = yes }
+					has_variable_map = bp_lk_short
+					save_temporary_scope_as = bp_mt_in_l
+					any_key_in_variable_map = {
+						variable = bp_lk_short
+						save_temporary_scope_as = bp_mt_in_g
+						scope:bp_mt_in_l = { "variable_map(bp_lk_short|scope:bp_mt_in_g)" > 0.05 }
+					}
+				}
+			}
+		}
+		set_local_variable = { name = bp_mt_defer value = 1 }
+	}
+	clear_variable_list = bp_mt_general_due
 	every_in_list = {
 		variable = bp_mt_markets
 		limit = { root = { has_variable_list = bp_mt_ready is_target_in_variable_list = { name = bp_mt_ready target = prev } } }
 		save_scope_as = bp_mt_m
 		location = { save_scope_as = bp_mt_l }
-		root = { bp_mt_general_step = yes }
+		if = {
+			limit = { local_var:bp_mt_defer = 1 }
+			root = { add_to_variable_list = { name = bp_mt_general_due target = scope:bp_mt_m } }
+		}
+		else = { root = { bp_mt_general_step = yes } }
 		# #108 (review 5, V-C-05): its round ran here; the window's last pass must not run it a second time.
 		root = { if = { limit = { has_variable_list = bp_mt_fr_wait } remove_list_variable = { name = bp_mt_fr_wait target = scope:bp_mt_m } } }
 	}
@@ -257,6 +288,7 @@ bp_mt_sum_exports = {
 				root = { is_target_in_variable_list = { name = bp_mt_markets target = scope:bp_mse_f } }
 				traded_goods = { save_temporary_scope_as = bp_mse_tg }
 				scope:bp_mse_l = {
+					NOT = { bp_mt_methods_only = yes }
 					bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_mse_tg }
 					"variable_map(bp_lk_short|scope:bp_mse_tg)" > 0
 				}
@@ -788,18 +820,24 @@ bp_mt_unlock_all = {
 # It gets the record of a general trade of the MOD: seen this trade month, so the review comes to it the next month, and
 # each month takes away only what that month showed at a loss. In a market the game does not automate it is noted in
 # bp_mtq_tk as well: such a trade is left as it is when the MOD lets the market go (bp_mt_drop_trades).
-bp_mtq_take_over = {
+bp_mtq_register = {
 	set_local_variable = { name = bp_mtq_vd value = 2 }
 	if = { limit = { to_market = { this = scope:bp_mtq_am2 } } set_local_variable = { name = bp_mtq_vd value = 1 } }
 	set_local_variable = { name = bp_mtq_ve value = 0 }
 	if = { limit = { trade_capacity > 0 } set_local_variable = { name = bp_mtq_ve value = { value = trade_profit divide = trade_capacity } } }
 	set_local_variable = { name = bp_mtq_vm value = 0 }
 	if = { limit = { exists = root.var:bp_mt_mn } set_local_variable = { name = bp_mtq_vm value = root.var:bp_mt_mn } }
+	# A price observation can wait for next month. A prohibited route cannot.
+	if = { limit = { bp_mt_route_forbidden = yes } change_local_variable = { name = bp_mtq_vm subtract = 1 } }
 	scope:bp_mtq_cl = {
 		add_to_variable_map = { name = bp_mtq_d key = scope:bp_mtq_t value = local_var:bp_mtq_vd }
 		add_to_variable_map = { name = bp_mtq_e key = scope:bp_mtq_t value = local_var:bp_mtq_ve }
 		add_to_variable_map = { name = bp_mtq_m key = scope:bp_mtq_t value = local_var:bp_mtq_vm }
 	}
+}
+
+bp_mtq_take_over = {
+	bp_mtq_register = yes
 	if = {
 		limit = {
 			root = { NOT = { AND = { has_variable_list = bp_mt_auto_seen is_target_in_variable_list = { name = bp_mt_auto_seen target = scope:bp_mtq_am2 } } } }
@@ -836,8 +874,11 @@ bp_mtq_adopt_locked = {
 						OR = { to_market = { this = scope:bp_tma_m } from_market = { this = scope:bp_tma_m } }
 						NOT = { scope:bp_mtq_cl = { bp_map_has_key = { MAP = bp_mtq_d KEY = scope:bp_mtq_t } } }
 					}
-					bp_mtq_take_over = yes
-					change_local_variable = { name = bp_mtq_n add = 1 }
+					if = { limit = { bp_mt_route_forbidden = yes } cancel_trade = {} }
+					else = {
+						bp_mtq_take_over = yes
+						change_local_variable = { name = bp_mtq_n add = 1 }
+					}
 				}
 			}
 		}
@@ -1034,6 +1075,7 @@ bp_mtg_redo_here = {
 
 # Root: the player country; scope:bp_mt_m the market, scope:bp_mt_l its centre (the #63 table).
 bp_mt_market = {
+	if = { limit = { NOT = { exists = var:bp_mt_gen_tar } } set_variable = { name = bp_mt_gen_tar value = 0.2 } }
 	bp_mtr_fell = yes
 	bp_mtr_seen = yes
 	# 1. The MOD's trades into this market that no longer pay: the goods is not short any more and the trade
@@ -1094,11 +1136,17 @@ bp_mt_market = {
 			}
 		}
 		if = { limit = { local_var:bp_mt_sh > 0 } set_local_variable = { name = bp_mt_sh0 value = 1 } }
+		if = {
+			limit = { scope:bp_mt_l = { bp_mt_methods_only = yes } }
+			set_local_variable = { name = bp_mt_sh value = 0 }
+			set_local_variable = { name = bp_mt_sh0 value = 0 }
+		}
 		# #99-3 (test arm bp_mt_imp_grow): an import kept while its goods is still short is grown after the new
 		# imports (bp_mt_imp_grow_pass).
 		if = {
 			limit = {
 				exists = root.var:bp_mt_imp_grow
+				trade_volume > 0
 				local_var:bp_mt_sh > 0.05
 				NOT = { trade_profit < { value = trade_capacity multiply = -1 } }
 			}
@@ -1109,6 +1157,7 @@ bp_mt_market = {
 				OR = {
 					# #117 (review 5, V-C-15): an import that filled the shortage itself is no reason to cancel it.
 					AND = { local_var:bp_mt_sh0 = 0 trade_profit < 0 }
+					AND = { trade_volume <= 0 scope:bp_mt_l = { NOT = { bp_map_has_key = { MAP = bp_mt_starting KEY = scope:bp_mt_tg } } } }
 					trade_profit < { value = trade_capacity multiply = -1 }
 					# #109 (review 5, V-C-01): a goods the player keeps at home that this import takes out of a market whose
 					# centre the country owns (bp_noexp_leaves), as the general trade's review does.
@@ -1137,12 +1186,37 @@ bp_mt_market = {
 			# rests, or the import below could bring it back this very month. One cancelled only for a setting or a ban
 			# does not: it comes back as soon as that is lifted.
 			if = {
-				limit = { trade_profit < { value = trade_capacity multiply = -1 } }
+				limit = { OR = { trade_volume <= 0 trade_profit < { value = trade_capacity multiply = -1 } } }
 				scope:bp_mt_tg = { save_scope_as = bp_mtr_g }
 				scope:bp_mt_fl = { save_scope_as = bp_mtr_p }
 				bp_mtr_note = { G = bp_mtr_ig P = bp_mtr_ip }
 			}
 			cancel_trade = {}
+		}
+		else_if = {
+			# If even without this import the shortage is over, review it as a normal
+			# trade. The MOD made it, so it should not be marked as one we inherited.
+			limit = {
+				local_var:bp_mt_sh0 = 0 trade_profit >= 0 trade_volume > 0
+				root = { NOT = { exists = var:bp_api_trade_general_off } }
+				scope:bp_mt_l = {
+					OR = {
+						bp_mt_methods_only = yes
+						AND = { bp_map_has_key = { MAP = bp_lk_d KEY = scope:bp_mt_tg } bp_map_has_key = { MAP = bp_lk_s KEY = scope:bp_mt_tg } }
+					}
+				}
+			}
+			save_scope_as = bp_mtq_t
+			scope:bp_mt_m = { save_scope_as = bp_mtq_am2 }
+			scope:bp_mt_l = {
+				save_scope_as = bp_mtq_cl
+				remove_from_variable_map = { name = bp_mt_g key = scope:bp_mt_tg }
+				remove_from_variable_map = { name = bp_mt_gm key = scope:bp_mt_tg }
+			}
+			if = {
+				limit = { scope:bp_mt_l = { NOT = { bp_map_has_key = { MAP = bp_mtq_d KEY = scope:bp_mtq_t } } } }
+				bp_mtq_register = yes
+			}
 		}
 	}
 	# #73-6: records whose trade is gone are cleared, so the goods, if it is still short, is brought again this month. The
@@ -1225,18 +1299,20 @@ bp_mt_market = {
 	set_local_variable = { name = bp_mt_want value = 0 }
 	scope:bp_mt_m = { set_local_variable = { name = bp_mt_keepq value = "merchant_capacity(scope:bp_mt_c)" } }
 	set_local_variable = { name = bp_mt_keepq value = { value = local_var:bp_mt_keepq multiply = var:bp_mt_gen_keep } }
+	if = { limit = { local_var:bp_mt_keepq > 0 local_var:bp_mt_keepq < 0.1 } set_local_variable = { name = bp_mt_keepq value = 0.1 } }
 	# In a market closed to the country (bp_mt_shut) nothing is made. The goods short here by more than 5%, the ones
 	# constructions use first, then by how much is short (every_goods goes by the goods files, and three a month were
 	# taken from its front).
 	set_local_variable = { name = bp_mt_sn value = 0 }
 	if = {
-		limit = { scope:bp_mt_l = { NOT = { bp_mt_shut = yes } } }
+		limit = { scope:bp_mt_l = { NOT = { bp_mt_shut = yes } NOT = { bp_mt_methods_only = yes } } }
 		every_goods = {
 			limit = {
 				save_temporary_scope_as = bp_mt_gg
 				scope:bp_mt_l = {
 					bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_mt_gg }
 					"variable_map(bp_lk_short|scope:bp_mt_gg)" > 0.05
+					NOT = { bp_map_has_key = { MAP = bp_ord_try KEY = scope:bp_mt_gg } }
 					NOT = { bp_map_has_key = { MAP = bp_mt_g KEY = scope:bp_mt_gg } }
 				}
 			}
@@ -1384,6 +1460,7 @@ bp_mt_new_import = {
 				limit = {
 					NOT = { this = scope:bp_mt_m }
 					"goods_supply_in_market(scope:bp_mt_g)" > "goods_demand_in_market(scope:bp_mt_g)"
+					location = { NOT = { bp_mt_shut = yes } }
 				}
 				save_scope_as = bp_mt_try
 				scope:bp_mt_g = { set_local_variable = { name = bp_mt_ps value = "price_in_market(scope:bp_mt_try)" } }
@@ -1450,6 +1527,14 @@ bp_mt_new_import = {
 			scope:bp_mt_m = {
 				set_local_variable = { name = bp_mt_need value = { value = "goods_demand_in_market(scope:bp_mt_g)" subtract = "goods_supply_in_market(scope:bp_mt_g)" } }
 			}
+			# The general review below will return our exports to the local supply.
+			scope:bp_mt_l = {
+				if = {
+					limit = { root = { NOT = { exists = var:bp_api_trade_general_off } } bp_map_has_key = { MAP = bp_mt_exo KEY = scope:bp_mt_g } }
+					change_local_variable = { name = bp_mt_need subtract = "variable_map(bp_mt_exo|scope:bp_mt_g)" }
+					if = { limit = { local_var:bp_mt_need < 0 } set_local_variable = { name = bp_mt_need value = 0 } }
+				}
+			}
 			scope:bp_mt_src = { location = { save_scope_as = bp_mts_l } }
 			save_scope_as = bp_mts_g
 			bp_mts_read = yes
@@ -1477,6 +1562,7 @@ bp_mt_new_import = {
 					limit = {
 						local_var:bp_mt_tq > 0.05
 						local_var:bp_mt_free < { value = local_var:bp_mt_tq subtract = 0.05 }
+						OR = { local_var:bp_mt_free <= 0.05 scope:bp_mt_l = { NOT = { exists = var:bp_mt_want } } }
 					}
 					set_local_variable = { name = bp_mt_wait value = 1 }
 					change_local_variable = { name = bp_mt_want add = local_var:bp_mt_tq }
@@ -1507,6 +1593,8 @@ bp_mt_new_import = {
 				scope:bp_mt_l = {
 					add_to_variable_map = { name = bp_mt_g key = scope:bp_mt_g value = scope:bp_mt_src }
 					add_to_variable_map = { name = bp_mt_gm key = scope:bp_mt_g value = scope:bp_mt_g }
+					if = { limit = { bp_map_has_key = { MAP = bp_mt_starting KEY = scope:bp_mt_g } } remove_from_variable_map = { name = bp_mt_starting key = scope:bp_mt_g } }
+					add_to_variable_map = { name = bp_mt_starting key = scope:bp_mt_g value = 1 days = 26 }
 				}
 				change_local_variable = { name = bp_mt_new_n add = 1 }
 				if = {
@@ -1989,16 +2077,27 @@ bp_mt_drop_trades = {
 		location = { save_scope_as = bp_mtq_cl }
 		root = {
 			every_trade = {
-				limit = { is_locked = no exists = capacity_market capacity_market = { this = scope:bp_mtq_am2 } }
+				limit = { exists = capacity_market capacity_market = { this = scope:bp_mtq_am2 } }
 				save_scope_as = bp_mtq_t
 				bp_mtq_is_import = yes
 				if = {
 					limit = {
+						# An order's or the player's lock stays. A lock we put on our own
+						# import cannot orphan that trade when returning a manual market.
+						OR = {
+							is_locked = no
+							to_market ?= { location = { has_variable_list = bp_ord_lockt is_target_in_variable_list = { name = bp_ord_lockt target = scope:bp_mtq_t } } }
+						}
 						OR = {
 							local_var:bp_mtq_imp = 1
 							scope:bp_mtq_cl = { bp_map_has_key = { MAP = bp_mtq_d KEY = scope:bp_mtq_t } }
 						}
 						NOT = { scope:bp_mtq_cl = { has_variable_list = bp_mtq_tk is_target_in_variable_list = { name = bp_mtq_tk target = scope:bp_mtq_t } } }
+					}
+					if = {
+						limit = { is_locked = yes }
+						set_locked = no
+						to_market = { location = { remove_list_variable = { name = bp_ord_lockt target = scope:bp_mtq_t } } }
 					}
 					cancel_trade = {}
 				}
@@ -2082,6 +2181,7 @@ bp_mt_drop_old_here = {
 bp_mt_clear_records = {
 	if = { limit = { has_variable_map = bp_mt_g } clear_variable_map = bp_mt_g }
 	if = { limit = { has_variable_map = bp_mt_gm } clear_variable_map = bp_mt_gm }
+	if = { limit = { has_variable_map = bp_mt_starting } clear_variable_map = bp_mt_starting }
 	if = { limit = { has_variable_map = bp_mtr_ig } clear_variable_map = bp_mtr_ig }
 	if = { limit = { has_variable_map = bp_mtr_ip } clear_variable_map = bp_mtr_ip }
 	if = { limit = { has_variable_map = bp_mtr_eg } clear_variable_map = bp_mtr_eg }
@@ -2113,6 +2213,22 @@ bp_mt_clear_records = {
 # it (bp_mt_took; one the player had off stays off), records cleared, out of the MOD's markets.
 bp_mt_give_back = {
 	save_scope_as = bp_mt_gb
+	if = {
+		limit = { root = { has_variable_list = bp_tma_off_list is_target_in_variable_list = { name = bp_tma_off_list target = scope:bp_mt_gb } } }
+		save_scope_as = bp_tma_m
+		root = {
+			remove_list_variable = { name = bp_tma_off_list target = scope:bp_mt_gb }
+			if = {
+				limit = {
+					is_target_in_global_variable_list = { name = bp_tma_was_auto target = scope:bp_mt_gb }
+					NAND = { has_variable_list = bp_mt_took is_target_in_variable_list = { name = bp_mt_took target = scope:bp_mt_gb } }
+				}
+				add_to_variable_list = { name = bp_mt_took target = scope:bp_mt_gb }
+			}
+			set_local_variable = { name = bp_mtq_adopt value = 0 }
+			bp_mtq_adopt_locked = yes
+		}
+	}
 	# Review 4 #1: a market remembered as automated (bp_mt_auto_seen) whose switch was not read yet goes back too, and is
 	# asked back every month like the others (bp_mt_took) until it reads as automated.
 	if = {
@@ -2130,12 +2246,15 @@ bp_mt_give_back = {
 	bp_mt_clear_market = yes
 	root = {
 		remove_list_variable = { name = bp_mt_markets target = scope:bp_mt_gb }
+		if = { limit = { has_variable_list = bp_mt_fr_wait is_target_in_variable_list = { name = bp_mt_fr_wait target = scope:bp_mt_gb } } remove_list_variable = { name = bp_mt_fr_wait target = scope:bp_mt_gb } }
+		if = { limit = { has_variable_list = bp_mt_general_due is_target_in_variable_list = { name = bp_mt_general_due target = scope:bp_mt_gb } } remove_list_variable = { name = bp_mt_general_due target = scope:bp_mt_gb } }
 		if = { limit = { has_variable_list = bp_mt_ready } remove_list_variable = { name = bp_mt_ready target = scope:bp_mt_gb } }
 		if = { limit = { has_variable_list = bp_mt_auto_seen is_target_in_variable_list = { name = bp_mt_auto_seen target = scope:bp_mt_gb } } remove_list_variable = { name = bp_mt_auto_seen target = scope:bp_mt_gb } }
 	}
 }
 
 bp_mt_release = {
+	clear_variable_list = bp_mt_general_due
 	bp_mt_drop_old = yes
 	# #96: a trade the MOD locked for a switch that has not come through is the game's again.
 	bp_mt_unlock_all = yes
@@ -2523,6 +2642,7 @@ bp_mt_general = {
 			limit = {
 				local_var:bp_mtx_sel = 1
 				scope:bp_mtx_sl = {
+					NOT = { bp_mt_methods_only = yes }
 					bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_mtx_g }
 					"variable_map(bp_lk_short|scope:bp_mtx_g)" > 0
 				}
@@ -2663,6 +2783,7 @@ bp_mt_general = {
 		# Last, so no step back or reallocation makes it again. The same the other way round for a goods the player does not
 		# want brought in (bp_api_trade_noimport, bp_noimp_enters), and (#129) for a goods the game bans on the route
 		# (bp_ban_blocks: a law or a policy of either market's owner).
+		set_local_variable = { name = bp_mtx_barred value = 0 }
 		if = {
 			limit = {
 				OR = {
@@ -2686,6 +2807,7 @@ bp_mt_general = {
 			}
 			set_local_variable = { name = bp_mtx_keep value = 0 }
 			set_local_variable = { name = bp_mtx_shr value = 0 }
+			set_local_variable = { name = bp_mtx_barred value = 1 }
 		}
 		# #354: the part over the needs here goes, unless the trade goes or is made smaller for another reason.
 		if = {
@@ -2808,13 +2930,16 @@ bp_mt_general = {
 			change_local_variable = { name = bp_mtx_cut add = 1 }
 			scope:bp_mtx_pl = {
 				if = {
-					limit = { "variable_map(bp_mtg_d|scope:bp_mtx_g)" = 1 }
-					if = { limit = { bp_map_has_key = { MAP = bp_mtg_hi KEY = scope:bp_mtx_g } } remove_from_variable_map = { name = bp_mtg_hi key = scope:bp_mtx_g } }
-					add_to_variable_map = { name = bp_mtg_hi key = scope:bp_mtx_g value = root.var:bp_mt_mn }
-				}
-				else = {
-					if = { limit = { bp_map_has_key = { MAP = bp_mtg_he KEY = scope:bp_mtx_g } } remove_from_variable_map = { name = bp_mtg_he key = scope:bp_mtx_g } }
-					add_to_variable_map = { name = bp_mtg_he key = scope:bp_mtx_g value = root.var:bp_mt_mn }
+					limit = { local_var:bp_mtx_barred = 0 }
+					if = {
+						limit = { "variable_map(bp_mtg_d|scope:bp_mtx_g)" = 1 }
+						if = { limit = { bp_map_has_key = { MAP = bp_mtg_hi KEY = scope:bp_mtx_g } } remove_from_variable_map = { name = bp_mtg_hi key = scope:bp_mtx_g } }
+						add_to_variable_map = { name = bp_mtg_hi key = scope:bp_mtx_g value = root.var:bp_mt_mn }
+					}
+					else = {
+						if = { limit = { bp_map_has_key = { MAP = bp_mtg_he KEY = scope:bp_mtx_g } } remove_from_variable_map = { name = bp_mtg_he key = scope:bp_mtx_g } }
+						add_to_variable_map = { name = bp_mtg_he key = scope:bp_mtx_g value = root.var:bp_mt_mn }
+					}
 				}
 				add_to_variable_list = { name = bp_mtg_cx target = scope:bp_mtx_g }
 			}
@@ -2909,6 +3034,7 @@ bp_mt_general = {
 		set_local_variable = { name = bp_mtx_tot value = "merchant_capacity(scope:bp_mt_c)" }
 	}
 	set_local_variable = { name = bp_mtx_room value = { value = local_var:bp_mtx_tot multiply = root.var:bp_mt_gen_keep } }
+	if = { limit = { local_var:bp_mtx_room > 0 local_var:bp_mtx_room < 0.1 } set_local_variable = { name = bp_mtx_room value = 0.1 } }
 	# #96: only the room a waiting import wants (bp_mt_want, written by bp_mt_market), at most the share.
 	if = {
 		limit = { NOT = { exists = root.var:bp_mt_gen_keep_always } }
@@ -2964,19 +3090,7 @@ bp_mt_general = {
 			limit = { has_variable_list = bp_mt_xl }
 			# #96: the growths, the best band first (they ran in the order of the partner list: T208, 6 growths in
 			# 12 months while 37 trades at 0.7 or more per capacity waited).
-			set_local_variable = { name = bp_mtx_band value = 1 }
-			bp_mtg_grow_pass = yes
-			set_local_variable = { name = bp_mtx_band value = 2 }
-			bp_mtg_grow_pass = yes
-			set_local_variable = { name = bp_mtx_band value = 3 }
-			bp_mtg_grow_pass = yes
-			set_local_variable = { name = bp_mtx_band value = 4 }
-			bp_mtg_grow_pass = yes
-			every_in_list = {
-				variable = bp_mt_xl
-				if = { limit = { has_variable_map = bp_mtg_grow } clear_variable_map = bp_mtg_grow }
-				if = { limit = { has_variable_map = bp_mtg_gband } clear_variable_map = bp_mtg_gband }
-			}
+			bp_mtg_by_band = yes
 		}
 	}
 	# The trial room may use the share kept for the shortage imports (T123 P June and July: a trade gave way and the
@@ -3052,6 +3166,19 @@ bp_mt_general = {
 		}
 		bp_mtg_found_clear = yes
 	}
+	# New routes had first claim on the reserve. Allow any of it still free
+	# to reach profitable routes skipped by the first pass.
+	scope:bp_mt_l = {
+		if = {
+			limit = { has_variable_list = bp_mt_xl }
+			if = { limit = { local_var:bp_mtx_nres > 0 local_var:bp_mtx_room > 0.05 } bp_mtg_by_band = yes }
+			every_in_list = {
+				variable = bp_mt_xl
+				if = { limit = { has_variable_map = bp_mtg_grow } clear_variable_map = bp_mtg_grow }
+				if = { limit = { has_variable_map = bp_mtg_gband } clear_variable_map = bp_mtg_gband }
+			}
+		}
+	}
 	# The room ran out: next month growths must earn bp_mt_gen_hi. The mark stays until a month ends with room
 	# for three new trades left unused, so the bar does not drop back as soon as step-backs free some room.
 	if = {
@@ -3087,7 +3214,7 @@ bp_mt_general = {
 		set_global_variable = { name = bp_mtx_l19 value = local_var:bp_mtx_avg }
 		set_global_variable = { name = bp_mtx_l20 value = local_var:bp_mtx_ra_c }
 		scope:bp_mt_l = {
-			debug_log = "BP|mt_gen_round|[GetDateString]|[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|free=[GetGlobalVariable('bp_mtx_l1').GetValue]|total=[GetGlobalVariable('bp_mtx_l2').GetValue]|room=[GetGlobalVariable('bp_mtx_l3').GetValue]|new=[GetGlobalVariable('bp_mtx_l4').GetValue]|kept=[GetGlobalVariable('bp_mtx_l5').GetValue]|cancelled=[GetGlobalVariable('bp_mtx_l6').GetValue]|kept_profit=[GetGlobalVariable('bp_mtx_l7').GetValue]|grown=[GetGlobalVariable('bp_mtx_l8').GetValue]|stepped_back=[GetGlobalVariable('bp_mtx_l9').GetValue]|floor=[GetGlobalVariable('bp_mtx_l10').GetValue]|gave_way=[GetGlobalVariable('bp_mtx_l11').GetValue]|closed=[GetGlobalVariable('bp_mtx_l12').GetValue]|trial_cut=[GetGlobalVariable('bp_mtx_l13').GetValue]|weakest_per_cap=[GetGlobalVariable('bp_mtx_l14').GetValue]|dist_avg=[GetGlobalVariable('bp_mtx_l15').GetValue]|dist_far=[GetGlobalVariable('bp_mtx_l16').GetValue]|realloc=[GetGlobalVariable('bp_mtx_l17').GetValue]|realloc_cap=[GetGlobalVariable('bp_mtx_l20').GetValue]|shrunk=[GetGlobalVariable('bp_mtx_l18').GetValue]|avg_per_cap=[GetGlobalVariable('bp_mtx_l19').GetValue]"
+			debug_log = "BP|mt_gen_round|[GetDateString]|[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|centre=[THIS.GetLocation.GetKey]|free=[GetGlobalVariable('bp_mtx_l1').GetValue]|total=[GetGlobalVariable('bp_mtx_l2').GetValue]|room=[GetGlobalVariable('bp_mtx_l3').GetValue]|new=[GetGlobalVariable('bp_mtx_l4').GetValue]|kept=[GetGlobalVariable('bp_mtx_l5').GetValue]|cancelled=[GetGlobalVariable('bp_mtx_l6').GetValue]|kept_profit=[GetGlobalVariable('bp_mtx_l7').GetValue]|grown=[GetGlobalVariable('bp_mtx_l8').GetValue]|stepped_back=[GetGlobalVariable('bp_mtx_l9').GetValue]|floor=[GetGlobalVariable('bp_mtx_l10').GetValue]|gave_way=[GetGlobalVariable('bp_mtx_l11').GetValue]|closed=[GetGlobalVariable('bp_mtx_l12').GetValue]|trial_cut=[GetGlobalVariable('bp_mtx_l13').GetValue]|weakest_per_cap=[GetGlobalVariable('bp_mtx_l14').GetValue]|dist_avg=[GetGlobalVariable('bp_mtx_l15').GetValue]|dist_far=[GetGlobalVariable('bp_mtx_l16').GetValue]|realloc=[GetGlobalVariable('bp_mtx_l17').GetValue]|realloc_cap=[GetGlobalVariable('bp_mtx_l20').GetValue]|shrunk=[GetGlobalVariable('bp_mtx_l18').GetValue]|avg_per_cap=[GetGlobalVariable('bp_mtx_l19').GetValue]"
 		}
 		remove_global_variable = bp_mtx_l1
 		remove_global_variable = bp_mtx_l2
@@ -3112,6 +3239,17 @@ bp_mt_general = {
 	}
 }
 
+bp_mtg_by_band = {
+	set_local_variable = { name = bp_mtx_band value = 1 }
+	bp_mtg_grow_pass = yes
+	set_local_variable = { name = bp_mtx_band value = 2 }
+	bp_mtg_grow_pass = yes
+	set_local_variable = { name = bp_mtx_band value = 3 }
+	bp_mtg_grow_pass = yes
+	set_local_variable = { name = bp_mtx_band value = 4 }
+	bp_mtg_grow_pass = yes
+}
+
 # #96. Scope: the centre of scope:bp_mt_m (as 2a of bp_mt_general). The queued growths (bp_mtg_grow) of the band
 # local_var:bp_mtx_band (bp_mtg_gband), within local_var:bp_mtx_room.
 bp_mtg_grow_pass = {
@@ -3127,6 +3265,7 @@ bp_mtg_grow_pass = {
 					local_var:bp_mtx_room > 0.05
 					scope:bp_mtx_pl = {
 						bp_map_has_key = { MAP = bp_mtg_gband KEY = scope:bp_mtx_g }
+						bp_map_has_key = { MAP = bp_mtg_d KEY = scope:bp_mtx_g }
 						"variable_map(bp_mtg_gband|scope:bp_mtx_g)" = local_var:bp_mtx_band
 					}
 				}
@@ -3163,6 +3302,7 @@ bp_mtg_grow_pass = {
 					limit = { local_var:bp_mtx_st > 0.05 }
 					bp_mtg_make = yes
 					bp_mts_claim = { Q = local_var:bp_mtx_st }
+					scope:bp_mtx_pl = { remove_from_variable_map = { name = bp_mtg_gband key = scope:bp_mtx_g } }
 					change_local_variable = { name = bp_mtx_grown add = 1 }
 				}
 			}
@@ -3504,6 +3644,7 @@ bp_mtg_find = {
 		scope:bp_mt_l = {
 			if = {
 				limit = {
+					NOT = { bp_mt_methods_only = yes }
 					bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_mtx_g }
 					"variable_map(bp_lk_short|scope:bp_mtx_g)" > 0
 				}

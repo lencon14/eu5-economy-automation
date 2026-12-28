@@ -5,7 +5,7 @@ titleTemplate: "Yapılar, Üretim Yöntemleri, Pazarlar, Kontrol"
 hero:
   name: "Ekonomi Otomatikleştirme"
   text: "Yapılar, Üretim Yöntemleri, Pazarlar, Kontrol"
-  tagline: "EU5'in ekonomisi elle yönetilemeyecek kadar büyük, körü körüne devredilemeyecek kadar önemli. “Ekonomi Otomatikleştirme” ile neyi devredeceğinizi siz seçersiniz: üretim yöntemleri, kârlı genişletmeler, yollar, pazarlar, kontrol, ticaret, bütçe. Her biri ayrı ayrı açılıp kapanır; para ve geri dönüş sınırlarını siz belirlersiniz. Geri kalan her şey sizde kalır ve modu kapattığınızda aldıklarını geri verir."
+  tagline: "EU5’te neyi devredeceğini seç. Bütçeyi ve geri ödeme süresini ayarla, illeri veya yapı türlerini hariç tut. Genişletme ana ayarı izler."
   image:
     src: /thumbnail.png
     alt: "Ekonomi Otomatikleştirme"
@@ -36,7 +36,7 @@ features:
     details: "Devredilen koltuklara sıralı 20'ye kadar kabine eylemi ve boş koltukların doldurulması."
     link: "/tr/guide/cabinet"
   - title: "Denizlerdeki Varlık (varsayılan olarak kapalı)"
-    details: "Denizlerdeki varlık planı, devredilen devriyeler, amiraller, yükseltme ve gemi inşası."
+    details: "Denizlerdeki varlık planı, filo devriyesi veya doğrudan katkı, amiraller, yükseltme ve gemi inşası."
     link: "/tr/guide/navy"
 ---
 
@@ -53,7 +53,7 @@ features:
     spec-lang="turkish"
     heading="Ayarlar Penceresi Gezgini"
     subtitle="Oyun içi arayüzü incelemek için herhangi bir sekmeye tıklayın — tam ekran büyütmek için görsele tıklayın."
-    :tabs='[{"id": "overview", "label": "Genel Bakış", "caption": "Genel bakış sayfası", "file": "overview_turkish.jpg"}, {"id": "buildings", "label": "Yapılar", "caption": "Yapılar sayfası", "file": "buildings_turkish.jpg"}, {"id": "trade", "label": "Ticaret", "caption": "Ticaret sayfası", "file": "trade_turkish.jpg"}, {"id": "navy", "label": "Denizlerdeki Varlık", "caption": "Denizlerdeki varlık sayfası", "file": "navy_turkish.jpg"}]'
+    :tabs='[{"id": "overview", "label": "Genel bakış", "caption": "Genel bakış", "file": "overview_turkish.jpg"}, {"id": "buildings", "label": "Yapılar", "caption": "Yapılar", "file": "buildings_turkish.jpg"}, {"id": "rgo", "label": "K.T.O.", "caption": "K.T.O.", "file": "rgo_turkish.jpg"}, {"id": "urban", "label": "Şehirleşme", "caption": "Şehirleşme", "file": "urban_turkish.jpg"}, {"id": "balance", "label": "Maliye", "caption": "Maliye", "file": "balance_turkish.jpg"}, {"id": "trade", "label": "Ticaret", "caption": "Ticaret", "file": "trade_turkish.jpg"}, {"id": "cabinet", "label": "Kabine", "caption": "Kabine", "file": "cabinet_turkish.jpg"}, {"id": "navy", "label": "Denizlerdeki Varlık", "caption": "Denizlerdeki Varlık", "file": "navy_turkish.jpg"}, {"id": "places", "label": "İller", "caption": "İller", "file": "places_turkish.jpg"}]'
   />
 </div>
 

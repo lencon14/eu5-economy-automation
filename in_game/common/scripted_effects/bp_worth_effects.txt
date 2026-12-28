@@ -97,7 +97,8 @@ bp_worth_bad = {
 }
 
 # Root: the player country, from the window: a line of the text of scope:bp_wt_t is about the effect scope:bp_wt_k. How the game writes an amount of 1 of it
-# (scope:bp_h_hundred, scope:bp_h_thousand) says what the number is to be divided by.
+# (scope:bp_h_hundred, scope:bp_h_thousand, scope:bp_h_people) says what the number is to be divided by. People (bp_wt_tt 1000) are counted one by one, with a
+# comma between the thousands: +10 is 0.01, and +1,500 is 1.5 as it stands. From a hundred thousand on the game writes +100K (scope:bp_h_short).
 bp_worth_what_row = {
 	if = {
 		limit = { exists = var:bp_wt_ask var:bp_wt_ask = 2 exists = scope:bp_wt_t }
@@ -108,7 +109,19 @@ bp_worth_what_row = {
 			if = { limit = { scope:bp_h_thousand = yes } set_local_variable = { name = bp_wt_d value = 1000 } }
 			else_if = { limit = { scope:bp_h_hundred = yes } set_local_variable = { name = bp_wt_d value = 100 } }
 			# Written another way than the game writes it, or with a mark between the thousands.
-			if = { limit = { OR = { local_var:bp_wt_d < local_var:bp_wt_tt scope:bp_h_both = yes } } bp_worth_bad = yes }
+			set_local_variable = { name = bp_wt_ok value = 1 }
+			if = { limit = { OR = { local_var:bp_wt_d < local_var:bp_wt_tt scope:bp_h_both = yes } } set_local_variable = { name = bp_wt_ok value = 0 } }
+			if = {
+				limit = { local_var:bp_wt_tt = 1000 }
+				if = { limit = { scope:bp_h_people = yes } set_local_variable = { name = bp_wt_ok value = 1 } set_local_variable = { name = bp_wt_d value = 1000 } }
+				if = {
+					limit = { scope:bp_h_part = yes }
+					set_local_variable = { name = bp_wt_d value = 1 }
+					if = { limit = { NOT = { scope:bp_h_people = yes } } set_local_variable = { name = bp_wt_ok value = 0 } }
+				}
+				if = { limit = { OR = { scope:bp_h_both = yes scope:bp_h_short = yes } } set_local_variable = { name = bp_wt_ok value = 0 } }
+			}
+			if = { limit = { local_var:bp_wt_ok = 0 } bp_worth_bad = yes }
 			if = { limit = { scope:bp_h_down = yes } change_local_variable = { name = bp_wt_d multiply = -1 } }
 			set_local_variable = { name = bp_wt_p value = 0 }
 			if = { limit = { scope:bp_h_part = yes } set_local_variable = { name = bp_wt_p value = 1 } }
@@ -141,7 +154,8 @@ bp_worth_far_row = {
 		if = { limit = { local_var:bp_wt_j > 0 } bp_worth_put_whole = yes }
 	}
 }
-# The first two digits after the point; scope:bp_h_on: there are more. An effect the game writes with two: that was a mark between the thousands.
+# The first two digits after the point; scope:bp_h_on: there are more. An effect the game writes with two: that was a mark between the thousands. (Of people
+# it is always that, and what follows is a part of a thousand: bp_worth_what_row.)
 bp_worth_part_row = {
 	if = {
 		limit = { exists = var:bp_wt_ask var:bp_wt_ask = 2 exists = scope:bp_wt_t }
@@ -150,7 +164,7 @@ bp_worth_part_row = {
 			limit = { local_var:bp_wt_j > 0 }
 			bp_fx_two_digits = yes
 			set_local_variable = { name = bp_wt_x value = { value = local_var:bp_fx_n divide = 100 } }
-			if = { limit = { scope:bp_h_on = yes local_var:bp_wt_dp = 0 } bp_worth_bad = yes }
+			if = { limit = { scope:bp_h_on = yes local_var:bp_wt_dp = 0 NOT = { local_var:bp_wt_tt = 1000 } } bp_worth_bad = yes }
 			bp_worth_put_part = yes
 		}
 	}
@@ -532,16 +546,18 @@ bp_worth_learning = {
 	}
 }
 
-# Root: the player country. Local bp_wt_sh: what a gold of a private owner's gain counts, the share the treasury gets in full and the rest by
-# bp_api_non_treasury_weight (as bp_op_rate_read, which only asks for a subsidy). The share is left as it was found.
+# Root: the player country. Keep the weight of private gains and the extra share taxed at full control separate.
+# Each location supplies its own control. The treasury share is left as it was found.
 bp_worth_shares = {
-	set_local_variable = { name = bp_wt_sh value = 1 }
+	set_local_variable = { name = bp_wt_private value = 1 }
+	set_local_variable = { name = bp_wt_tax value = 0 }
 	if = {
 		limit = { exists = var:bp_api_non_treasury_weight }
 		set_local_variable = { name = bp_wt_y value = -1 }
 		if = { limit = { exists = var:bp_tb_share } set_local_variable = { name = bp_wt_y value = var:bp_tb_share } }
 		bp_tax_share_prepare = yes
-		set_local_variable = { name = bp_wt_sh value = { value = 1 subtract = var:bp_tb_share multiply = var:bp_api_non_treasury_weight add = var:bp_tb_share } }
+		set_local_variable = { name = bp_wt_private value = var:bp_api_non_treasury_weight }
+		set_local_variable = { name = bp_wt_tax value = { value = 1 subtract = local_var:bp_wt_private multiply = var:bp_tb_share } }
 		if = { limit = { local_var:bp_wt_y < 0 } remove_variable = bp_tb_share }
 		else = { set_variable = { name = bp_tb_share value = local_var:bp_wt_y } }
 	}
@@ -561,7 +577,11 @@ bp_worth_goods = {
 		set_local_variable = { name = bp_fx_q value = "scope:bp_wt_c.variable_map(bp_fxa_rw|scope:bp_wt_t)" }
 		bp_worth_raw = yes
 	}
-	change_local_variable = { name = bp_wt_gg multiply = local_var:bp_wt_sh }
+	# The taxable share reaches the treasury in proportion to control here (GI-42).
+	if = {
+		limit = { NOT = { local_var:bp_wt_gg = 0 } }
+		change_local_variable = { name = bp_wt_gg multiply = { value = local_control min = 0 max = 1 multiply = local_var:bp_wt_tax add = local_var:bp_wt_private } }
+	}
 }
 # From bp_fx_yield_each: scope:bp_fx_g the good, local bp_fx_q how much more of it.
 bp_worth_good = {
@@ -587,8 +607,12 @@ bp_worth_good = {
 bp_worth_raw = {
 	if = {
 		limit = { rgo_workers > 0 rgo_profit > 0 raw_material_output > 0 }
-		set_local_variable = { name = bp_wt_y value = { value = rgo_profit multiply = rgo_workers multiply = rgo_workers divide = raw_material_output multiply = local_var:bp_fx_q } }
-		change_local_variable = { name = bp_wt_gg add = local_var:bp_wt_y }
+		set_local_variable = { name = bp_wt_output value = { value = raw_material_output divide = rgo_workers } }
+		if = {
+			limit = { local_var:bp_wt_output > 0.1 }
+			set_local_variable = { name = bp_wt_y value = { value = local_var:bp_fx_q divide = local_var:bp_wt_output min = -1 max = 1 multiply = rgo_workers multiply = rgo_profit } }
+			change_local_variable = { name = bp_wt_gg add = local_var:bp_wt_y }
+		}
 	}
 }
 

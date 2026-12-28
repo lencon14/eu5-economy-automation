@@ -1,0 +1,165 @@
+﻿# #400. Read the fleet once, alongside the existing design and strength counters.
+# Only fully repaired regular ships enter the pool. The existing fleet output includes
+# the admiral, the unit and the country exactly once. No imaginary ships or new payments.
+bp_nvd_fleet = {
+	if = {
+		limit = {
+			local_var:bp_nvd_raw > 0
+			exists = var:bp_nv_f_power var:bp_nv_f_power > 0
+			exists = var:bp_nv_f_output var:bp_nv_f_output > 0
+			bp_nvd_base = yes
+		}
+		set_local_variable = { name = bp_nvd_use value = { value = local_var:bp_nvd_raw divide = var:bp_nv_f_power max = 1 multiply = var:bp_nv_f_output } }
+		scope:bp_nv_c = {
+			change_variable = { name = bp_nvd_available add = local_var:bp_nvd_use }
+			change_variable = { name = bp_nvd_fleets add = 1 }
+			change_variable = { name = bp_nvd_ships add = local_var:bp_nvd_intact }
+		}
+	}
+}
+# Country. Forget the previous destination, never ships already paid for or this month's credit.
+bp_nvd_change = {
+	bp_nvo_disarm = yes
+	bp_nv_all_stop = yes
+	bp_drop_setting = { V = bp_nvd_available }
+	bp_drop_setting = { V = bp_nvd_fleets }
+	bp_drop_setting = { V = bp_nvd_ships }
+	bp_drop_setting = { V = bp_nvd_paid }
+	bp_drop_setting = { V = bp_nvd_zones }
+	bp_drop_setting = { V = bp_nvd_budget }
+	bp_drop_setting = { V = bp_nvp_move_due }
+	bp_drop_setting = { V = bp_nvp_wait }
+	if = {
+		limit = { NOT = { exists = var:bp_nvi_open } }
+		bp_drop_setting = { V = bp_nvi_check }
+		bp_drop_setting = { V = bp_nvi_waited }
+		bp_drop_setting = { V = bp_nvi_asked }
+	}
+	if = {
+		limit = { exists = var:bp_nv_direct }
+		bp_nvp_return_all = yes
+		every_navy = { limit = { exists = var:bp_nv_dock } bp_nv_undock = yes }
+	}
+	bp_nv_change_demand = yes
+	bp_nvr_schedule = yes
+	if = { limit = { bp_nvi_allowed = yes } bp_nvi_ask = yes }
+}
+
+# Country. Only the monthly pulse calls this effect, after the plan. The monthly stamp
+# survives mode changes and reloads. Do not refresh or remove it with settings.
+bp_nvd_month = {
+	if = {
+		limit = { bp_nvd_active = yes is_human = yes }
+		set_local_variable = { name = bp_nvd_now value = { value = current_year multiply = 12 add = current_month } }
+		if = {
+			limit = { NOT = { var:bp_nvd_stamp ?= local_var:bp_nvd_now } }
+			set_variable = { name = bp_nvd_stamp value = local_var:bp_nvd_now }
+			set_variable = { name = bp_nvd_paid value = 0 }
+			set_variable = { name = bp_nvd_zones value = 0 }
+			set_variable = { name = bp_nvd_budget value = 0 }
+			if = {
+				limit = {
+					exists = var:bp_nvd_available var:bp_nvd_available > 0
+					exists = var:bp_nv_goal var:bp_nv_goal > 0
+					exists = var:bp_nv_factor var:bp_nv_factor > 0
+					has_variable_list = bp_nv_ranked
+					exists = var:bp_nv_n_seas var:bp_nv_n_seas > 0
+				}
+				bp_nvd_distribute = yes
+			}
+			if = {
+				limit = { exists = var:bp_debug }
+				debug_log = "BP|direct_month|[GetDateString]|available=[THIS.Var('bp_nvd_budget').GetValue|5]|used=[THIS.Var('bp_nvd_paid').GetValue|5]|zones=[THIS.Var('bp_nvd_zones').GetValue]"
+			}
+		}
+	}
+}
+# Country. Reserve the upkeep of the ranked seas in priority order before using the
+# surplus to lift one sea after another. Each actual point spent is counted once,
+# including offshore zones. Lost precision and unused points never carry into next month.
+bp_nvd_distribute = {
+	save_scope_as = bp_nv_c
+	set_variable = { name = bp_nvd_budget value = var:bp_nvd_available }
+	set_local_variable = { name = bp_nvd_left value = var:bp_nvd_budget }
+	set_local_variable = { name = bp_nvd_keep value = 0 }
+	set_local_variable = { name = bp_nvd_goal value = { value = var:bp_nv_goal max = 100 } }
+	every_in_list = {
+		variable = bp_nv_ranked
+		limit = { bp_nvd_target = yes }
+		set_local_variable = { name = bp_nvd_sum value = 0 }
+		province_definition = {
+			every_location_in_province_definition = {
+				limit = { bp_nvd_zone = yes }
+				change_local_variable = { name = bp_nvd_sum add = { value = local_var:bp_nvd_goal subtract = "location_maritime_presence_power(scope:bp_nv_c)" min = 0 } }
+			}
+		}
+		set_variable = { name = bp_nvd_need value = local_var:bp_nvd_sum }
+		set_variable = { name = bp_nvd_hold value = 0 }
+		if = {
+			limit = { exists = var:bp_nv_hold var:bp_nv_hold > 0 }
+			set_variable = { name = bp_nvd_hold value = { value = var:bp_nv_hold multiply = scope:bp_nv_c.var:bp_nv_factor max = local_var:bp_nvd_sum } }
+			change_local_variable = { name = bp_nvd_keep add = var:bp_nvd_hold }
+		}
+	}
+	ordered_in_list = {
+		variable = bp_nv_ranked
+		limit = { exists = var:bp_nvd_need }
+		order_by = var:bp_nv_rank
+		max = var:bp_nv_n_seas
+		check_range_bounds = no
+		if = {
+			limit = { local_var:bp_nvd_left > 0 var:bp_nvd_need > 0 bp_nvd_target = yes }
+			change_local_variable = { name = bp_nvd_keep subtract = var:bp_nvd_hold }
+			set_local_variable = { name = bp_nvd_room value = { value = local_var:bp_nvd_left subtract = local_var:bp_nvd_keep min = var:bp_nvd_hold max = local_var:bp_nvd_left max = var:bp_nvd_need } }
+			if = {
+				limit = { local_var:bp_nvd_room > 0 }
+				set_local_variable = { name = bp_nvd_weight value = { value = local_var:bp_nvd_room divide = var:bp_nvd_need max = 1 } }
+				set_local_variable = { name = bp_nvd_before value = local_var:bp_nvd_left }
+				province_definition = {
+					every_location_in_province_definition = {
+						limit = { local_var:bp_nvd_left > 0 bp_nvd_zone = yes }
+						bp_nvd_add = yes
+					}
+				}
+				if = {
+					limit = { local_var:bp_nvd_left < local_var:bp_nvd_before }
+					# The next look must not count this month's help as a passive rise.
+					set_variable = { name = bp_nvd_help_of value = scope:bp_nv_c days = 32 }
+					set_variable = { name = bp_nvd_help_month value = local_var:bp_nvd_now days = 32 }
+					bp_drop_setting = { V = bp_nv_low_was }
+					bp_drop_setting = { V = bp_nv_rising }
+				}
+			}
+		}
+		remove_variable = bp_nvd_need
+		remove_variable = bp_nvd_hold
+	}
+	set_variable = { name = bp_nvd_paid value = { value = var:bp_nvd_budget subtract = local_var:bp_nvd_left } }
+}
+
+# Location. GN-161. Only the acting country, never another country's presence.
+bp_nvd_add = {
+	set_local_variable = { name = bp_nvd_was value = "location_maritime_presence_power(scope:bp_nv_c)" }
+	set_local_variable = { name = bp_nvd_delta value = { value = local_var:bp_nvd_goal subtract = local_var:bp_nvd_was min = 0 multiply = local_var:bp_nvd_weight max = local_var:bp_nvd_left } }
+	if = {
+		limit = { local_var:bp_nvd_delta > 0 }
+		change_maritime_presence_power = { country = scope:bp_nv_c value = local_var:bp_nvd_delta }
+		# Exclude our own contribution from next month's reading of a real fleet (GN-207).
+		if = {
+			limit = { var:bp_nv_was_of ?= scope:bp_nv_c var:bp_nv_was_month ?= local_var:bp_nvd_now }
+			set_variable = { name = bp_nv_was value = "location_maritime_presence_power(scope:bp_nv_c)" days = 62 }
+		}
+		change_local_variable = { name = bp_nvd_left subtract = local_var:bp_nvd_delta }
+		scope:bp_nv_c = { change_variable = { name = bp_nvd_zones add = 1 } }
+		if = {
+			limit = { scope:bp_nv_c = { exists = var:bp_debug } }
+			set_variable = { name = bp_nvd_log_old value = local_var:bp_nvd_was }
+			set_variable = { name = bp_nvd_log_add value = local_var:bp_nvd_delta }
+			set_variable = { name = bp_nvd_log_new value = "location_maritime_presence_power(scope:bp_nv_c)" }
+			debug_log = "BP|direct_zone|[GetDateString]|[THIS.GetLocation.GetKey]|before=[THIS.Var('bp_nvd_log_old').GetValue|5]|add=[THIS.Var('bp_nvd_log_add').GetValue|5]|after=[THIS.Var('bp_nvd_log_new').GetValue|5]"
+			remove_variable = bp_nvd_log_old
+			remove_variable = bp_nvd_log_add
+			remove_variable = bp_nvd_log_new
+		}
+	}
+}

@@ -165,6 +165,38 @@ bp_nv_note_quote = {
 	}
 }
 
+# Country. The row's crew requirement is a string. Learn the initial sailors used from a single matching payment before the date changes.
+bp_nv_note_crew = {
+	if = {
+		limit = {
+			exists = var:bp_nvo_same_day exists = var:bp_nvo_submitted exists = var:bp_nvo_quote_type
+			exists = var:bp_nvo_gold exists = var:bp_nvo_quoted_gold var:bp_nvo_quoted_gold > 0
+			exists = var:bp_nvo_sailors sailors < var:bp_nvo_sailors
+			exists = var:bp_nvo_queue var:bp_nvo_port ?= { num_navy_constructions > root.var:bp_nvo_queue num_navy_constructions <= { value = root.var:bp_nvo_queue add = 1 } }
+			gold >= { value = var:bp_nvo_gold subtract = var:bp_nvo_quoted_gold subtract = 0.00002 }
+			gold <= { value = var:bp_nvo_gold subtract = var:bp_nvo_quoted_gold add = 0.00002 }
+		}
+		set_local_variable = { name = bp_nvo_paid_crew value = { value = var:bp_nvo_sailors subtract = sailors } }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_nv_crew_paid KEY = var:bp_nvo_quote_type } }
+			remove_from_variable_map = { name = bp_nv_crew_paid key = var:bp_nvo_quote_type }
+		}
+		add_to_variable_map = { name = bp_nv_crew_paid key = var:bp_nvo_quote_type value = local_var:bp_nvo_paid_crew days = 365 }
+		if = { limit = { var:bp_nv_new_type ?= var:bp_nvo_quote_type } bp_nv_crew_now = yes }
+	}
+}
+# A larger observed crew protects the stock for the next order, including the next one in the same round.
+bp_nv_crew_now = {
+	if = {
+		limit = {
+			exists = var:bp_nv_new_type exists = var:bp_nv_new_crew
+			bp_map_has_key = { MAP = bp_nv_crew_paid KEY = var:bp_nv_new_type }
+			"variable_map(bp_nv_crew_paid|var:bp_nv_new_type)" > var:bp_nv_new_crew
+		}
+		set_variable = { name = bp_nv_new_crew value = "variable_map(bp_nv_crew_paid|var:bp_nv_new_type)" }
+	}
+}
+
 # Country, in bp_nv_read_fleets, on its local sums over the fleets whose sailors were read: what the game takes, and what
 # the list says. bp_nv_drain_ratio corrects the estimate for a new ship when another mod changed it. The unchanged game took
 # 0.59 to 0.86 of the list in the records (Japan 1378 to 1382, the Ottomans 1500): the list stays the careful side there.
@@ -275,6 +307,7 @@ bp_nv_measure = {
 				}
 				bp_nv_measure_fleet = yes
 			}
+			bp_nv_sample_apply = yes
 		}
 		every_in_list = { variable = bp_nv_seas bp_drop_setting = { V = bp_nv_navies } }
 	}
@@ -310,7 +343,7 @@ bp_nv_measure_fleet = {
 		limit = { scope:bp_nv_m_place = { area = { any_privateer_in_area = { always = yes } } } }
 		set_local_variable = { name = bp_nv_m_why value = 4 }
 	}
-	# What the game divides by where no zone touches land is not known.
+	# The divisor is one offshore (GN-148). Calibrate only where the coastal count is observed.
 	else_if = {
 		limit = {
 			scope:bp_nv_m_sea = {
@@ -446,7 +479,7 @@ bp_nv_learn_ships = {
 	every_sub_unit = {
 		bp_nv_ship_stats = yes
 		type = { save_scope_as = bp_nv_t }
-		# Each type once: the next ship of it would already read the new strength.
+		# One sample per type in this fleet. Keep the strength unchanged until all fleets have been measured.
 		if = {
 			limit = {
 				OR = { local_var:bp_nv_m_new <= 0 local_var:bp_nv_strange = 1 }
@@ -455,36 +488,87 @@ bp_nv_learn_ships = {
 			set_local_variable = { name = bp_nv_m_each value = { value = local_var:bp_nv_power multiply = local_var:bp_nv_m_ratio } }
 			scope:bp_nv_c = {
 				add_to_variable_list = { name = bp_nv_types_done target = scope:bp_nv_t }
-				# The game's own name is right.
+				# A single zone may include a new building: it cannot outweigh the name in the game's table.
 				if = {
 					limit = {
-						local_var:bp_nv_strange = 0
-						local_var:bp_nv_m_each >= { value = local_var:bp_nv_named multiply = 0.95 }
-						local_var:bp_nv_m_each <= { value = local_var:bp_nv_named multiply = 1.05 }
+						local_var:bp_nv_strange = 0 local_var:bp_nv_m_n < 2
+						OR = {
+							local_var:bp_nv_m_each < { value = local_var:bp_nv_named multiply = 0.95 }
+							local_var:bp_nv_m_each > { value = local_var:bp_nv_named multiply = 1.05 }
+						}
 					}
-					if = {
-						limit = { bp_map_has_key = { MAP = bp_nv_ship_map KEY = scope:bp_nv_t } }
-						remove_from_variable_map = { name = bp_nv_ship_map key = scope:bp_nv_t }
-						bp_nv_log_type = { HOW = 2 FORCE = bp_nv_named }
-					}
-				}
-				# Against the game's own name two zones have to agree: a new building can raise a single one.
-				else_if = {
-					limit = { local_var:bp_nv_strange = 0 local_var:bp_nv_m_n < 2 }
 					set_local_variable = { name = bp_nv_m_why value = 8 }
 				}
-				else = {
-					if = {
-						limit = { bp_map_has_key = { MAP = bp_nv_ship_map KEY = scope:bp_nv_t } }
-						remove_from_variable_map = { name = bp_nv_ship_map key = scope:bp_nv_t }
-					}
-					add_to_variable_map = { name = bp_nv_ship_map key = scope:bp_nv_t value = local_var:bp_nv_m_each days = 3650 }
-					bp_nv_log_type = { HOW = 1 FORCE = bp_nv_m_each }
-				}
+				else = { bp_nv_sample_note = yes }
 			}
 		}
 	}
 	scope:bp_nv_c = { clear_variable_list = bp_nv_types_done }
+}
+
+# Country. Separate fleets of one design may be alone in different provinces. Their ratios all refer to the same
+# strength at the start of the month. Keep the range for each design; never multiply the ratios together.
+bp_nv_sample_note = {
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_nv_sample_low KEY = scope:bp_nv_t } }
+		if = {
+			limit = { local_var:bp_nv_m_each < "variable_map(bp_nv_sample_low|scope:bp_nv_t)" }
+			remove_from_variable_map = { name = bp_nv_sample_low key = scope:bp_nv_t }
+			add_to_variable_map = { name = bp_nv_sample_low key = scope:bp_nv_t value = local_var:bp_nv_m_each }
+		}
+		if = {
+			limit = { local_var:bp_nv_m_each > "variable_map(bp_nv_sample_high|scope:bp_nv_t)" }
+			remove_from_variable_map = { name = bp_nv_sample_high key = scope:bp_nv_t }
+			add_to_variable_map = { name = bp_nv_sample_high key = scope:bp_nv_t value = local_var:bp_nv_m_each }
+		}
+	}
+	else = {
+		add_to_variable_map = { name = bp_nv_sample_low key = scope:bp_nv_t value = local_var:bp_nv_m_each }
+		add_to_variable_map = { name = bp_nv_sample_high key = scope:bp_nv_t value = local_var:bp_nv_m_each }
+		add_to_variable_map = { name = bp_nv_sample_named key = scope:bp_nv_t value = local_var:bp_nv_named }
+	}
+}
+# A difference over five percent between seas: keep the previous estimate. Otherwise take the midpoint, independent of fleet order.
+bp_nv_sample_apply = {
+	if = {
+		limit = { has_variable_map = bp_nv_sample_low }
+		every_key_in_variable_map = {
+			variable = bp_nv_sample_low
+			save_scope_as = bp_nv_t
+			scope:bp_nv_c = {
+				if = {
+					limit = { "variable_map(bp_nv_sample_high|scope:bp_nv_t)" <= { value = "variable_map(bp_nv_sample_low|scope:bp_nv_t)" multiply = 1.05 } }
+					set_local_variable = { name = bp_nv_m_each value = {
+						value = "variable_map(bp_nv_sample_low|scope:bp_nv_t)" add = "variable_map(bp_nv_sample_high|scope:bp_nv_t)" multiply = 0.5
+					} }
+					set_local_variable = { name = bp_nv_named value = "variable_map(bp_nv_sample_named|scope:bp_nv_t)" }
+					if = {
+						limit = {
+							local_var:bp_nv_named > 0
+							local_var:bp_nv_m_each >= { value = local_var:bp_nv_named multiply = 0.95 }
+							local_var:bp_nv_m_each <= { value = local_var:bp_nv_named multiply = 1.05 }
+						}
+						if = {
+							limit = { bp_map_has_key = { MAP = bp_nv_ship_map KEY = scope:bp_nv_t } }
+							remove_from_variable_map = { name = bp_nv_ship_map key = scope:bp_nv_t }
+							bp_nv_log_type = { HOW = 2 FORCE = bp_nv_named }
+						}
+					}
+					else = {
+						if = {
+							limit = { bp_map_has_key = { MAP = bp_nv_ship_map KEY = scope:bp_nv_t } }
+							remove_from_variable_map = { name = bp_nv_ship_map key = scope:bp_nv_t }
+						}
+						add_to_variable_map = { name = bp_nv_ship_map key = scope:bp_nv_t value = local_var:bp_nv_m_each days = 3650 }
+						bp_nv_log_type = { HOW = 1 FORCE = bp_nv_m_each }
+					}
+				}
+			}
+		}
+		clear_variable_map = bp_nv_sample_low
+		clear_variable_map = bp_nv_sample_high
+		clear_variable_map = bp_nv_sample_named
+	}
 }
 
 # Country, scope:bp_nv_t the type, FORCE the local variable with its strength. HOW: 0 guessed, 1 measured, 2 the game's name is right.

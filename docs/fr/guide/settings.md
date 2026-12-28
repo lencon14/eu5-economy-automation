@@ -9,7 +9,7 @@ chapterLead: "Page d'aperçu des paramètres"
 
 # Fenêtre des paramètres & Listes
 
-<ShotShowcase spec-lang="french" :tabs='[{"id": "overview", "label": "Aperçu", "caption": "Page d&#39;aperçu des paramètres", "file": "overview_french.jpg"}, {"id": "buildings", "label": "Bâtiments", "caption": "Page Bâtiments", "file": "buildings_french.jpg"}, {"id": "trade", "label": "Commerce", "caption": "Page Commerce", "file": "trade_french.jpg"}, {"id": "navy", "label": "Présence maritime", "caption": "Page Présence maritime", "file": "navy_french.jpg"}]' />
+<ShotShowcase spec-lang="french" :tabs='[{"id": "overview", "label": "Aperçu", "caption": "Aperçu", "file": "overview_french.jpg"}, {"id": "buildings", "label": "Bâtiments", "caption": "Bâtiments", "file": "buildings_french.jpg"}, {"id": "rgo", "label": "O.C.R.", "caption": "O.C.R.", "file": "rgo_french.jpg"}, {"id": "urban", "label": "Urbanisation", "caption": "Urbanisation", "file": "urban_french.jpg"}, {"id": "balance", "label": "Finances", "caption": "Finances", "file": "balance_french.jpg"}, {"id": "trade", "label": "Commerce", "caption": "Commerce", "file": "trade_french.jpg"}, {"id": "cabinet", "label": "Conseil", "caption": "Conseil", "file": "cabinet_french.jpg"}, {"id": "navy", "label": "Présence maritime", "caption": "Présence maritime", "file": "navy_french.jpg"}, {"id": "places", "label": "Lieux", "caption": "Lieux", "file": "places_french.jpg"}]' />
 
 <TemplateCards />
 
@@ -21,7 +21,7 @@ chapterLead: "Page d'aperçu des paramètres"
 | **Ducats à garder (mois)** | `1` | `0–24` | `2` / `3` |
 | **Ducats minimum à garder** | `50` | `50–10 000` | `50` / `50` |
 | **Part budget de construction** | `10%` | `5–50%` (pas `5%`) | `10%` / `5%` |
-| **Part fondations** | `20%` | `0–50%` (pas `5%`) | `15%` / `10%` |
+| **Part fondations** | `6% / 10% / 10% / 4%` | `0–50%` (pas `5%`) | `5/7/7/3%` / `3/5/5/2%` |
 | **Bénéfice hors Trésorerie** | `100%` | `0–100%` (pas `10%`) | `70%` / `30%` |
 | **Éduc. / Alim. / Santé / Foi** | `5%` ch. | `0–30%` (pas `5%`) | Éduc. `10%` / `5%` (reste `5%`) |
 | **Plafond des comptes** | `60%` | `30–90%` (pas `5%`) | `60%` / `60%` |
@@ -31,7 +31,7 @@ chapterLead: "Page d'aperçu des paramètres"
 | **Bâtiments publics / mois** | `1` | `0–10` | `1` / `1` |
 
 ::: tip Référence technique
-Conditions exactes, formules, seuils et cas particuliers : [Seuils exacts, valeurs par défaut et diagnostics](/fr/reference/conditions-and-formulas#cadence) · [Diagnostics et dépannage](/fr/reference/troubleshooting) · [Compatibilité et API (v5)](/fr/reference/api-and-compatibility)
+Conditions exactes, formules, seuils et cas particuliers : [Seuils exacts, valeurs par défaut et diagnostics](/fr/reference/conditions-and-formulas#cadence) · [Diagnostics et dépannage](/fr/reference/troubleshooting) · [Compatibilité et API (v6)](/fr/reference/api-and-compatibility)
 :::
 
 ## 12. La fenêtre des réglages
@@ -42,14 +42,14 @@ Elle s'ouvre depuis le panneau du pays : onglet Contenu (icône du livre) → «
 - Chaque page a ses éléments à gauche et l'« Explication » à droite. Un engrenage doré signifie que l'élément est confié au mod ; cliquez dessus pour l'activer ou le désactiver. La mention à côté dit qui fait le travail en ce moment (le mod ou le jeu). Cliquez sur un élément pour voir à droite son explication, ses réglages et ce qui en est exclu. L'engrenage du nom d'une page est doré quand le mod fait un travail de cette page.
 - « Utiliser les réglages recommandés » remet interrupteurs et nombres aux valeurs recommandées et vous rend toutes les flottes confiées. Restent : les réglages par type, par bâtiment et par bien, qui décide pour chaque siège du conseil, et les lieux (lieux à développer et leurs conditions, lieux et marchés exclus, les provinces maritimes marquées « Priorité » ou « Exclu »). L'automatisation du jeu est coupée pour les tâches que le mod prend en charge et rétablie pour celles qu'il ne fait plus. « Rétablir l'automatisation du jeu » n'apparaît que s'il reste une automatisation du jeu coupée par une version précédente.
 - Désactiver le mod rend ce qu'il avait pris : l'automatisation du jeu qu'il avait coupée, les marchés, les droits à l'exportation, les bâtiments fermés et ses subventions. « Confier » reste réglé pour chaque flotte, et le mod reprend ces flottes quand vous le réactivez.
-- Les réglages des sauvegardes qui utilisaient déjà une version précédente ne changent pas, sauf : « Emprunter si la Trésorerie passe sous » passe de 50 à « Automatique », vos propres ordres commerciaux sont aussi confiés au mod là où « Ordres commerciaux » est activé, et les gouverneurs ne sont plus construits. « Déplacement de marchés » commence avec la valeur qu'avait « Nouveaux marchés ».
+- Les réglages des sauvegardes qui utilisaient déjà une version précédente ne changent pas, sauf : « Emprunter si la Trésorerie passe sous » passe de 50 à « Automatique », vos propres ordres commerciaux sont aussi confiés au mod là où « Ordres commerciaux » est activé, et les gouverneurs ne sont plus construits. « Déplacement de marchés » commence avec la valeur qu'avait « Nouveaux marchés ». La part « Fondations » devient « Routes », « Marchés », « Urbanisation » et « Contrôle » ; si vous l'aviez modifiée, la page « Finances » indique une fois comment elle a été répartie.
 
 Ci-dessous, entre parenthèses : la valeur recommandée et la plage réglable avec −/+.
 
 ### Aperçu
 
 - « État actuel » : une ligne par élément, avec qui s'en charge en ce moment et ce qui a été lancé ce mois-ci ; cliquez sur une ligne pour ouvrir sa page. « Construction en ce moment » : quand une dette arrête ou limite la construction, la raison et le moment où tout redeviendra normal.
-- « Modèle » : Croissance (amortissement 60 mois, garder 1 mois, part du budget de construction 10%, part pour les fondations 20%, valeur du bénéfice hors Trésorerie 100%), Équilibré (48, 2, 10%, 15%, 70%), Prudent (36, 3, 5%, 10%, 30%). Un clic remplit ces 5 nombres et les parts pour l'éducation (5%, 10%, 5%), l'alimentation, la santé et la foi (5% chacune), soit 9 nombres en tout ; la carte qui correspond en tout est marquée « Utilisé ». Quand les nombres diffèrent de tous les modèles, la page affiche « Personnalisé ». Les valeurs recommandées sont celles de Croissance.
+- « Modèle » : Croissance (amortissement 60 mois, garder 1 mois, part du budget de construction 10%, routes 6%, marchés 10%, urbanisation 10%, contrôle 4%, valeur du bénéfice hors Trésorerie 100%), Équilibré (48, 2, 10%, 5%, 7%, 7%, 3%, 70%), Prudent (36, 3, 5%, 3%, 5%, 5%, 2%, 30%). Un clic remplit ces 8 nombres et les parts pour l'éducation (5%, 10%, 5%), l'alimentation, la santé et la foi (5% chacune), soit 12 nombres en tout ; la carte qui correspond en tout est marquée « Utilisé ». Quand les nombres diffèrent de tous les modèles, la page affiche « Personnalisé ». Les valeurs recommandées sont celles de Croissance.
 - « Personnalisé 1 » à « Personnalisé 3 » : « Sauvegarder » enregistre les réglages actuels dans l'emplacement, « Charger » les rétablit (conservés dans la sauvegarde). Sont enregistrés : les interrupteurs et nombres, le lieu prioritaire, les lieux à développer et leurs conditions, les lieux et marchés exclus, les provinces maritimes marquées « Priorité » ou « Exclu », et les listes de types et de biens (les anciens emplacements se chargent toujours et ne changent pas les réglages qu'ils ne contiennent pas). Ne sont pas enregistrés : les bâtiments exclus un par un, qui décide pour chaque siège du conseil, la culture et la religion choisies pour le conseil et les flottes confiées.
 - « Exporter » écrit l'emplacement hors de la sauvegarde (pin_collections.txt du jeu), « Importer » le charge dans un emplacement, même depuis une autre sauvegarde. Sont exportés : les nombres, les interrupteurs et les listes de types et de biens. Ne sont pas exportés : les lieux (le lieu prioritaire, les lieux à développer, le lieu et le genre d'une condition d'étendue, les lieux et marchés exclus, les provinces maritimes marquées « Priorité » ou « Exclu ») et le nom de l'emplacement ; le chargement garde vos lieux actuels. Un emplacement marqué « (sans listes) » (d'une version plus ancienne) garde vos listes actuelles ; « (sans listes de types) » (écrit avec d'autres types de bâtiments) ne charge que les listes de biens. Ce qui a été exporté y reste même après le retrait du mod ; c'est sans effet.
 - « Résultats » : chantiers lancés et ducats dépensés depuis le début du mois (dont développements d'O.C.R. et routes). En dessous, les débuts par domaine (projets publics, contrôle, améliorations, urbanisations, marchés, canaux, manufactures navales et ponts). Puis les ducats dépensés en construction ces 12 derniers mois, répartis entre bâtiments rentables et le reste, et ce que ces bâtiments rentables devaient, à leur lancement, ajouter par mois à leur bénéfice et à l'Assiette fiscale (des estimations, pas ce qu'ils ont gagné ; désactiver le mod remet le compte à zéro).
@@ -59,10 +59,10 @@ Ci-dessous, entre parenthèses : la valeur recommandée et la plage réglable av
 *(désactiver n'arrête que cet élément ; les listes de droite sont en section 13)*
 
 - « Développement » agit toujours (section 3). « Nouveaux bâtiments » et « Premier bâtiment sur un marché » (activés) : section 4. « Améliorations » (activé) : section 8.
-- « Investissement dans le contrôle » (activé) avec son « Investissements en Contrôle : amortissement (années) » (20 ; 5–100, pas de 5) : section 5. Ces années sont la limite de remboursement pour le contrôle et les routes ; la moitié pour les nouveaux marchés.
+- « Investissement dans le contrôle » (activé) avec son « Investissements en Contrôle : amortissement (années) » (20 ; 5–100, pas de 5) : section 5. Ce délai de rentabilité vaut pour le contrôle, les routes ordinaires et le déplacement des marchés. Pour un nouveau marché, il vaut en entier si les fonds sont disponibles et à moitié s’il faut épargner. Les autres modes routiers l’ignorent.
 - « Canaux et manufactures navales » (activé) avec « Ponts » (désactivé), « Monastères » (activé) avec « Influence religieuse à conserver » (0 ; 0–1000, pas de 10), et « Par mois » de « Bâtiments publics » (1 ; 0–10) : section 8.
 - « Techniques de production » (activé) : section 2. « Fermeture et réouverture », « Subventions » et « Destruction des niveaux en trop » (activés) : section 9.
-- « Conditions » : « Ce qui est construit » (Tout ; Marqués) : section 3. « Évaluation des chantiers » (Quotidienne ; Mensuelle, À la fin des travaux) : section 1.
+- « Conditions » : « Ce qui est construit » (Tout ; Marqués) : section 3. « Évaluation des chantiers » (Quotidienne ; Mensuelle, À la fin des travaux) : section 1. Réévalue aussi à la fin ou à l’annulation d’un chantier de bâtiment.
 - « Amortissement maximal (mois) » (60 ; 12–240, pas de 12) : plus long admet aussi des bâtiments plus lents à rembourser. Prolongation automatique : section 7.
 - « Débuts par marché et par mois » (6 ; 1–20) : comptent les agrandissements, nouveaux bâtiments, bâtiments publics, O.C.R. et améliorations.
 - « Mois prévus pour la promotion » (24 ; 0–120, pas de 6) : plus long construit aussi là où les sans-emploi ne suffisent pas encore. 0 ne compte que les sans-emploi actuels.
@@ -79,8 +79,8 @@ Ci-dessous, entre parenthèses : la valeur recommandée et la plage réglable av
 
 ### Urbanisation
 
-- « Passage en ville et en cité » et « Routes » (activés) : section 8. « Droits urbains » (activé), « Droits de marché » (désactivé) et « Droits urbains recommandés » : section 11.
-- Réglages de « Passage en ville et en cité » : « Urbaniser dès la population » (10 ; 5–50, en milliers), « Urbaniser dès le contrôle » (40% ; 0–100%), « Valeur d'une rivière » (1 ; 0–3), « Valeur d'un port » (2 ; 0–4), « Garder la valeur des O.C.R. » (1 ; 0–3), « Rétablir les valeurs recommandées » (ne rétablit que ces valeurs).
+- La section 8 décrit les promotions et les trois modes routiers, la section 11 les six groupes de droits urbains.
+- Réglages de « Passage en ville et en cité » : « Urbaniser dès la population » (5 ; 5–50, en milliers), « Urbaniser dès le contrôle » (0% ; 0–100% ; 0% ne le regarde pas), « Valeur d'une rivière » (0,5 ; 0–3), « Valeur d'un port » (1 ; 0–4), « Garder la valeur des O.C.R. » (1 ; 0–3), « Proche de la capacité démographique » (« Comme les autres » ; aussi « Après » et « D'abord »), « Garder les matières qui manquent » (activé), « Rétablir les valeurs recommandées » (ne rétablit que ces valeurs).
 
 ### Finances
 
@@ -89,7 +89,7 @@ Ci-dessous, entre parenthèses : la valeur recommandée et la plage réglable av
 - « Part du budget de construction » (10% ; 5–50%, pas de 5%) : plafond du prix des améliorations, canaux et manufactures navales, et marge pour les bâtiments publics et l'urbanisation (section 7).
 - « Dépenser tôt en déficit (mois) » (0 = jamais ; 0–240, pas de 12) : section 7. Plus de bâtiments, mais dette plus tôt et plus grosse.
 - « Construire même endetté » (désactivé) : activé, les règles de dette de la section 7 ne s'appliquent pas et le mod construit normalement même endetté.
-- « Parts hors bénéfice » : « Fondations » (20% ; 0–50%), « Éducation », « Alimentation », « Santé », « Foi » (5% chacune ; 0–30%) et « Plafond des comptes » (60% ; 30–90%), tous par pas de 5% : les comptes de la section 7. À 0, rien n'est mis de côté. Avec l'Automatisation de la cour dans la partie, « Cour » (15% ; 0–30%) s'y trouve aussi.
+- « Parts hors bénéfice » : « Routes » (6%), « Marchés » (10%), « Urbanisation » (10%), « Contrôle » (4% ; chacun 0–50%, par pas de 1% jusqu'à 10%, puis de 5%), « Éducation », « Alimentation », « Santé », « Foi » (5% chacune ; 0–30%) et « Plafond des comptes » (60% ; 30–90%), les autres par pas de 5% : les comptes de la section 7. À 0, rien n'est mis de côté. Avec l'Automatisation de la cour dans la partie, « Cour » (15% ; 0–30%) s'y trouve aussi. Sous les quatre premiers : la somme épargnée et la cible, à quoi elle sert (le bouton à côté montre le lieu sur la carte), le temps qu'il faut encore et pourquoi rien n'est épargné ou lancé ; villes et cités ont chacune leur ligne. Sous le plafond : le total des parts mises de côté ce mois-ci.
 
 ### Commerce
 
@@ -119,7 +119,7 @@ Les trois listes à droite de la page « Bâtiments ».
 - « Par type » : les types de bâtiments que vous possédez. Filtre par nom, par bouton de catégorie (cette catégorie seule) et avec « Modifiés ». Les engrenages « Dével. », « Neuf », « Amél. », « Techn. » et « Fermer » excluent un type d'un seul élément à la fois (une colonne s'affiche tant que son élément est activé).
 - « Construction », types producteurs : « Automatique » → « D'abord » → « Exclu ». « D'abord » développe ce type avant les autres candidats retenus ; « Exclu » l'écarte de toute construction automatique (agrandissement, amélioration, construction neuve). « Groupe » donne à tous les types de la même catégorie les réglages de ce type.
 - Types de contrôle et d'infrastructure (Baillis, etc.) : « Automatique » ⇔ « Exclu ». Pour les Gouverneurs locaux et navals, « Manuel » remplace le bouton : le mod ne les construit jamais.
-- Types publics (non producteurs) : « Non autorisé » → « Autorisé » → « Prioritaire » → « Exclu » (tous Non autorisé par défaut). Sur « Non autorisé », les comptes éducation, alimentation, santé et foi (section 7) construisent quand même leurs types ; sur « Exclu », eux non plus. Section 8.
+- Types publics (non producteurs) : « Non autorisé » → « Autorisé » → « Prioritaire » → « Exclu » (tous Non autorisé par défaut). Sur « Non autorisé », les comptes éducation, alimentation, santé et foi (section 7) construisent quand même leurs types ; sur « Exclu », eux non plus. Section 8. Les réglages de renforts ou de ports autorisent aussi les bâtiments adaptés. Les exclusions restent valables.
 - « Fermeture, subventions et destruction » dans « Par bâtiment » (tant que « Fermeture et réouverture » ou « Destruction des niveaux en trop » est activé) : vos bâtiments « Fermé », « Subventionné » ou « Déficitaire ». Avec le bouton sur « Exclu », ce type de bâtiment dans ce lieu n'est ni fermé, ni rouvert, ni subventionné, ni détruit. Le mod rouvre celui qu'il a fermé et retire sa propre subvention.
 - « Bâtiments exclus » : les bâtiments écartés un par un de la construction automatique. « Retirer » en remet un. « Types exclus là où il n'y a plus de bâtiment » : types que vous avez exclus dans un lieu où ce bâtiment n'existe plus (rien de ce type n'y est construit) ; cliquez sur l'un d'eux pour le remettre.
 - « Derniers candidats » : les bâtiments de la dernière décision et leur résultat, chantiers en cours compris. Les nouveaux types dans un lieu, O.C.R., routes, canaux et autres travaux n'y figurent pas. Le bouton d'une ligne, « Automatique » ⇔ « Exclu », n'agit que sur ce type de bâtiment dans ce lieu.

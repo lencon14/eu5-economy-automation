@@ -118,6 +118,7 @@ bp_nv_yard_design = {
 	set_variable = { name = bp_nv_new_kind value = $N$ }
 	set_variable = { name = bp_nv_new_power value = var:$POWER$ }
 	set_variable = { name = bp_nv_new_crew value = var:$CREW$ }
+	bp_nv_crew_now = yes
 	set_variable = { name = bp_nv_new_drain value = var:$DRAIN$ }
 	# The game takes other numbers of sailors than the list says (bp_nv_read_drain).
 	if = { limit = { exists = var:bp_nv_drain_ratio } change_variable = { name = bp_nv_new_drain multiply = var:bp_nv_drain_ratio } }

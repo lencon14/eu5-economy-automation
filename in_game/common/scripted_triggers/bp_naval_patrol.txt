@@ -1,7 +1,7 @@
 ﻿# Contracts for joining an existing, live Patrol the Seas objective.
 bp_nv_patrol_enabled = {
 	bp_nv_peace = yes
-	exists = var:bp_nv_patrol
+	bp_nv_physical = yes
 	NOT = { exists = var:bp_nvp_return }
 }
 # Country, scope:bp_key. One of the MOD's own fleets sails this mission, so its sea is on record. The game names the
@@ -32,13 +32,130 @@ bp_nvp_sea_joinable = {
 }
 # Sea. Several patrols of the player and none of the MOD (bp_nvi_note_covered): no fleet can be told which one to join.
 bp_nvp_sea_taken = { exists = var:bp_nvp_crowded NOT = { exists = var:bp_nvp_own_key } }
+# Sea of the plan, scope:bp_nv_c. Every sea in reach (#387): what other seas have over goes there until the sea gets to the target within a
+# year. Its aim (bp_nv_aim) is five years, and falls while the sea rises: with that alone, ships lay idle beside seas on the rise.
+bp_nv_all_sea_short = {
+	scope:bp_nv_c = { exists = var:bp_nv_all_seas }
+	NOT = { exists = var:bp_nvp_crowded }
+	exists = var:bp_nv_aim exists = var:bp_nv_hold exists = var:bp_nvo_here_power
+	var:bp_nvo_here_power < { value = var:bp_nv_aim subtract = var:bp_nv_hold multiply = 5 add = var:bp_nv_hold }
+}
+# Sea of the plan, scope:bp_nv_c, in bp_nv_all_move. A fleet can be sent there now: to a patrol that is there, or to one the coming visit
+# makes. That is three at most, and one a sea.
+bp_nv_all_sea_ready = {
+	OR = {
+		bp_nvp_sea_joinable = yes
+		AND = {
+			# bp_nv_all_booked: a fleet waits for the one there (bp_nv_all_note_free).
+			local_var:bp_nv_all_new < 3 NOT = { exists = var:bp_nv_all_booked }
+			scope:bp_nv_c = {
+				# As bp_nvi_may_create, but for the fleets called back a moment ago: the visit waits for them.
+				exists = var:bp_nvi_check bp_nv_physical = yes NOT = { exists = var:bp_nvi_no_editor }
+			}
+		}
+	}
+}
+# Sea of the plan, scope:bp_nv_c. It comes before the others: priority, or less than three quarters of what holds it.
+bp_nv_all_sea_first = {
+	save_temporary_scope_as = bp_nv_all_s
+	OR = {
+		bp_nvo_sea_open = yes
+		scope:bp_nv_c = { has_variable_list = bp_api_nv_priority is_target_in_variable_list = { name = bp_api_nv_priority target = scope:bp_nv_all_s } }
+	}
+}
+bp_nv_all_below_aim = { var:bp_nvo_here_power < var:bp_nv_aim }
+# Fleet, scope:bp_nvp_target, after bp_nv_all_note_free. It may go there whole. From a sea at the target a fleet goes anywhere. One from
+# a sea out of the reckoning goes up in the order (as bp_nvp_below_plan). One from a sea on the rise goes to a sea with no fleet (as
+# bp_nvp_spare) if what stays still holds the first, not three quarters of it as in the standard; or else only from above the aim there to
+# a sea below its aim. And never one larger than that sea takes, whose rest would soon come back. So two seas on the rise do not pass one
+# back and forth.
+bp_nv_all_whole = {
+	exists = var:bp_nv_all_free
+	OR = {
+		var:bp_nv_all_free = 1
+		AND = {
+			var:bp_nv_all_free >= 2
+			bp_nv_all_fits = yes
+			OR = {
+				AND = { var:bp_nv_all_free = 2 scope:bp_nvp_target = { bp_nv_all_below_aim = yes } }
+				scope:bp_nvp_target = { bp_nv_all_empty = yes }
+			}
+		}
+		AND = { exists = var:bp_nv_all_out scope:bp_nvp_target = { exists = var:bp_nv_counted exists = var:bp_nv_rank } var:bp_nv_all_out < scope:bp_nvp_target.var:bp_nv_rank }
+	}
+}
+# Fleet, scope:bp_nvp_target. The sea takes all of it: it is one that gets what others have over (bp_nv_all_sea_short) up to the last ship.
+# Or there is no smaller part to send.
+bp_nv_all_fits = {
+	OR = {
+		num_subunits < 4
+		var:bp_nv_f_plan <= {
+			value = scope:bp_nvp_target.var:bp_nv_aim subtract = scope:bp_nvp_target.var:bp_nv_hold multiply = 5
+			add = scope:bp_nvp_target.var:bp_nv_hold subtract = scope:bp_nvp_target.var:bp_nvo_here_power
+		}
+	}
+}
+# The same for half of it. A larger one is split on its own sea first (bp_nv_all_half_twice).
+bp_nv_all_half_fits = {
+	OR = {
+		num_subunits < 7
+		var:bp_nv_f_plan <= {
+			value = scope:bp_nvp_target.var:bp_nv_aim subtract = scope:bp_nvp_target.var:bp_nv_hold multiply = 5
+			add = scope:bp_nvp_target.var:bp_nv_hold subtract = scope:bp_nvp_target.var:bp_nvo_here_power multiply = 2
+		}
+	}
+}
+# Fleet, scope:bp_nvp_target, after bp_nv_all_note_free. Half of it may go there now.
+bp_nv_all_halves = {
+	exists = var:bp_nv_all_half
+	OR = {
+		var:bp_nv_all_half = 1
+		AND = { var:bp_nv_all_half = 2 scope:bp_nvp_target = { bp_nv_all_below_aim = yes } bp_nv_all_half_fits = yes }
+	}
+}
+# Sea of the plan, in bp_nv_all_note_seas, which leaves bp_nv_all_room: the largest fleet that fits (bp_nv_all_fits). Some whole fleet can
+# go there. The smallest one of each kind answers for all of them.
+bp_nv_all_takes = {
+	OR = {
+		local_var:bp_nv_all_any = 1
+		AND = { local_var:bp_nv_all_min_over <= local_var:bp_nv_all_room bp_nv_all_below_aim = yes }
+		AND = { local_var:bp_nv_all_min_spare <= local_var:bp_nv_all_room bp_nv_all_empty = yes }
+		AND = { exists = var:bp_nv_counted exists = var:bp_nv_rank var:bp_nv_rank > local_var:bp_nv_all_min_rank }
+	}
+}
+# The same for half of one (bp_nv_all_half_fits).
+bp_nv_all_takes_half = {
+	OR = {
+		local_var:bp_nv_all_any_half = 1
+		AND = { local_var:bp_nv_all_min_half <= { value = local_var:bp_nv_all_room multiply = 2 } bp_nv_all_below_aim = yes }
+	}
+}
+# Sea. It asks for ships and has no fleet, as in bp_nvp_spare.
+bp_nv_all_empty = { exists = var:bp_nv_counted exists = var:bp_nv_rank exists = var:bp_nvo_here_power var:bp_nvo_here_power <= 0 }
+# Fleet. Three of one sea go at one time: the game takes them off a patrol one by one, some days apart, and the order lasts two months.
+bp_nv_all_turn = { NOT = { AND = { exists = var:bp_nv_post.var:bp_nv_all_left var:bp_nv_post.var:bp_nv_all_left >= 3 } } }
+# Fleet, scope:bp_nv_c. On its way to a sea, or meant for one by the last plan and free to go (bp_nv_all_count_way).
+bp_nv_all_comes = {
+	bp_nv_fleet_lent = yes exists = var:bp_nv_f_plan NOT = { exists = var:bp_nv_dock }
+	OR = {
+		exists = var:bp_nv_all_to
+		AND = { exists = var:bp_nv_move_target NAND = { var:bp_nvp_owner ?= scope:bp_nv_c bp_nvp_leaving = no } }
+		AND = { exists = var:bp_nv_proposed bp_nvp_idle = yes }
+	}
+}
+# Fleet, in bp_nv_all_move. Not one the game did not let go last time (#273), nor one that is being repaired, or on its way already.
+bp_nv_all_can_go = {
+	bp_nv_fleet_lent = yes bp_nvp_leaving = no
+	NOT = { exists = var:bp_nvp_failed } NOT = { exists = var:bp_nv_f_mending } NOT = { exists = var:bp_nv_dock } NOT = { exists = var:bp_nv_move_target }
+	in_combat = no is_unit_locked = no
+}
 # Sea of the plan, scope:bp_nv_c, after bp_nvo_count_seas. Below the target without the ships that would hold it.
 bp_nvp_sea_next = {
 	exists = var:bp_nv_rank exists = var:bp_nv_value var:bp_nv_value > 0
 	exists = var:bp_nv_low var:bp_nv_low < { value = scope:bp_nv_c.var:bp_nv_goal max = bp_nv_top subtract = 1 }
 	exists = var:bp_nv_hold exists = var:bp_nvo_here_power
 	NOT = { exists = var:bp_nvi_closed_sea }
-	bp_nvo_sea_open = yes
+	OR = { bp_nvo_sea_open = yes bp_nv_all_sea_short = yes }
 	# The same seas as the matching (bp_nv_match): a sea that the plan expects to come back by itself gets no
 	# fleet there, so one sent to it was matched back to where it came from, month after month (T339, #271).
 	exists = var:bp_nv_force var:bp_nv_force > 0
@@ -47,7 +164,7 @@ bp_nvp_sea_next = {
 bp_nvs_goes_on = {
 	exists = var:bp_nvs_go_on
 	var:bp_nvp_owner ?= scope:bp_nv_c bp_nv_fleet_lent = yes
-	NOT = { exists = var:bp_nvp_recall }
+	bp_nvp_leaving = no
 	NOT = { exists = var:bp_nvp_failed }
 	NOT = { exists = var:bp_nv_dock }
 	NOT = { var:bp_nvs_go_on ?= var:bp_nv_post }
@@ -60,7 +177,7 @@ bp_nvs_goes_on = {
 		any_navy = {
 			NOT = { this = scope:bp_nvs_half_u }
 			OR = {
-				AND = { var:bp_nvp_owner ?= scope:bp_nv_c NOT = { exists = var:bp_nvp_recall } var:bp_nv_post ?= scope:bp_nvs_half_u.var:bp_nv_post }
+				AND = { var:bp_nvp_owner ?= scope:bp_nv_c bp_nvp_leaving = no var:bp_nv_post ?= scope:bp_nvs_half_u.var:bp_nv_post }
 				var:bp_nv_dock ?= scope:bp_nvs_half_u.var:bp_nv_post
 			}
 		}
@@ -114,7 +231,7 @@ bp_nv_astray_now = {
 	# With an army aboard it lands that first.
 	is_carrying_troops = no
 	owner ?= {
-		bp_nv_peace = yes exists = var:bp_nv_patrol NOT = { var:bp_nvi_fleet ?= prev }
+		bp_nv_peace = yes bp_nv_physical = yes NOT = { var:bp_nvi_fleet ?= prev }
 		# Just sent to a patrol, and the check that writes the record down is still to come (bp_nvp_validate).
 		NOT = { AND = { exists = var:bp_nvp_scan var:bp_nvp_fleet ?= prev } }
 	}
@@ -138,6 +255,9 @@ bp_nvp_sea_ready = {
 	NOT = { exists = var:bp_nvp_sea_rest }
 	NOT = { AND = { exists = var:bp_nv_low var:bp_nv_low >= { value = scope:bp_nv_c.var:bp_nv_goal max = bp_nv_top } } }
 }
+# Fleet on a patrol of the MOD that is on its way off it: called back, or chosen for a patrol the coming visit makes (bp_nv_all_send).
+# The second only while every sea in reach is wanted (#387): the standard moves one fleet a visit, and knows it as bp_nvi_mover.
+bp_nvp_leaving = { OR = { exists = var:bp_nvp_recall AND = { exists = var:bp_nv_all_to owner ?= { exists = var:bp_nv_all_seas } } } }
 # Fleet on a patrol of the MOD. The other fleets of the MOD on the same sea hold it without this one.
 bp_nvp_leaves_enough = {
 	save_temporary_scope_as = bp_nvp_leaver
@@ -152,7 +272,7 @@ bp_nvp_leaves_enough = {
 					var:bp_nvp_owner ?= scope:bp_nv_c
 					var:bp_nv_post ?= scope:bp_nvp_leaver.var:bp_nv_post
 					NOT = { this = scope:bp_nvp_leaver }
-					NOT = { exists = var:bp_nvp_recall }
+					bp_nvp_leaving = no
 				}
 			}
 		}
@@ -162,7 +282,7 @@ bp_nvp_leaves_enough = {
 				var:bp_nvp_owner ?= scope:bp_nv_c
 				var:bp_nv_post ?= scope:bp_nvp_leaver.var:bp_nv_post
 				NOT = { this = scope:bp_nvp_leaver }
-				NOT = { exists = var:bp_nvp_recall }
+				bp_nvp_leaving = no
 				# Not one that is under repair in port (#330).
 				NOT = { exists = var:bp_nv_f_mending }
 				exists = var:bp_nv_f_plan
@@ -177,7 +297,7 @@ bp_nvp_leaves_enough = {
 bp_nvp_sea_done = {
 	var:bp_nvp_owner ?= scope:bp_nv_c bp_nv_fleet_lent = yes
 	exists = var:bp_nv_post exists = var:bp_nv_f_plan var:bp_nv_f_plan > 0
-	NOT = { exists = var:bp_nvp_recall }
+	bp_nvp_leaving = no
 	exists = var:bp_nv_post.var:bp_nv_low exists = var:bp_nv_post.var:bp_nv_hold exists = var:bp_nv_post.var:bp_nv_value
 	var:bp_nv_post.var:bp_nv_low >= { value = scope:bp_nv_c.var:bp_nv_goal max = bp_nv_top }
 }
@@ -186,7 +306,7 @@ bp_nvp_sea_done = {
 # counted when ships are ordered (review 11, Fable 4, #262). Higher ranks come first (bp_nvp_find_next_sea).
 bp_nvp_below_plan = {
 	var:bp_nvp_owner ?= scope:bp_nv_c bp_nv_fleet_lent = yes
-	NOT = { exists = var:bp_nvp_recall }
+	bp_nvp_leaving = no
 	exists = var:bp_nv_post exists = var:bp_nv_f_plan var:bp_nv_f_plan > 0
 	exists = scope:bp_nvp_target
 	NOT = { var:bp_nv_post ?= scope:bp_nvp_target }
@@ -206,7 +326,7 @@ bp_nvp_below_plan = {
 # of a higher sea (T336). No fleet goes back and forth: it only goes to a sea with no fleet, from one that keeps another.
 bp_nvp_spare = {
 	var:bp_nvp_owner ?= scope:bp_nv_c bp_nv_fleet_lent = yes
-	NOT = { exists = var:bp_nvp_recall }
+	bp_nvp_leaving = no
 	exists = var:bp_nv_post exists = var:bp_nv_f_plan var:bp_nv_f_plan > 0
 	exists = scope:bp_nvp_target
 	NOT = { var:bp_nv_post ?= scope:bp_nvp_target }
@@ -220,7 +340,7 @@ bp_nvp_spare = {
 		any_navy = {
 			NOT = { this = scope:bp_nvp_spare_u }
 			var:bp_nvp_owner ?= scope:bp_nv_c bp_nv_fleet_lent = yes
-			NOT = { exists = var:bp_nvp_recall }
+			bp_nvp_leaving = no
 			var:bp_nv_post ?= scope:bp_nvp_spare_u.var:bp_nv_post
 		}
 	}
@@ -274,6 +394,52 @@ bp_nvp_pass_ready = {
 	save_temporary_scope_as = bp_nv_c
 	bp_nvp_pass_owed = yes
 	any_navy = { bp_nvp_unweighed = yes bp_nvp_read_as_is = yes }
+}
+# Fleet on a patrol of the MOD, scope:bp_nv_c. Half of it may go to another sea.
+bp_nvs_may_halve = { OR = { AND = { bp_nvp_sea_done = yes bp_nvs_halves_enough = yes } bp_nv_all_half_done = yes bp_nv_all_half_twice = yes bp_nv_all_half_over = yes } }
+# Fleet, every sea in reach (#387). Its sea is at the target, and the other fleets there hold it with half of this one, with a tenth to spare.
+bp_nv_all_half_done = {
+	bp_nv_all_can_go = yes bp_nvp_sea_done = yes
+	bp_nv_all_half_holds = yes
+}
+# It is split in two on its own sea first, and a half of that goes later: from a sea at the target if three quarters of it are enough
+# (bp_nv_all_half_done), from one on the rise if half of it is too much for the sea in need (bp_nv_all_half_fits).
+bp_nv_all_half_twice = {
+	bp_nv_all_can_go = yes
+	scope:bp_nv_c = { exists = var:bp_nv_all_seas }
+	num_subunits >= 7
+	exists = var:bp_nv_post var:bp_nv_post = { bp_nvp_sea_joinable = yes exists = var:bp_nvo_here_power exists = var:bp_nvo_due_here }
+	OR = {
+		AND = {
+			bp_nvp_sea_done = yes
+			var:bp_nv_post.var:bp_nvo_here_power >= {
+				value = var:bp_nv_post.var:bp_nv_hold multiply = 1.1 add = var:bp_nv_post.var:bp_nvo_due_here
+				add = { value = var:bp_nv_f_plan multiply = 0.25 }
+			}
+		}
+		bp_nv_all_half_over = yes
+	}
+}
+# Fleet. Its sea still rises, and has more than its aim without half of this one.
+bp_nv_all_half_over = {
+	bp_nv_all_can_go = yes bp_nv_all_rises = yes
+	var:bp_nv_post.var:bp_nvo_here_power >= { value = var:bp_nv_f_plan multiply = 0.5 add = var:bp_nv_post.var:bp_nv_aim add = var:bp_nv_post.var:bp_nvo_due_here }
+	bp_nv_all_half_holds = yes
+}
+bp_nv_all_half_holds = {
+	scope:bp_nv_c = { exists = var:bp_nv_all_seas }
+	num_subunits >= 4
+	var:bp_nv_post = { exists = var:bp_nvo_here_power exists = var:bp_nvo_due_here }
+	var:bp_nv_post.var:bp_nvo_here_power >= {
+		value = var:bp_nv_post.var:bp_nv_hold multiply = 1.1 add = var:bp_nv_post.var:bp_nvo_due_here
+		add = { value = var:bp_nv_f_plan multiply = 0.5 }
+	}
+}
+bp_nv_all_rises = {
+	scope:bp_nv_c = { exists = var:bp_nv_all_seas }
+	var:bp_nvp_owner ?= scope:bp_nv_c exists = var:bp_nv_f_plan var:bp_nv_f_plan > 0 exists = var:bp_nv_post
+	bp_nvp_sea_done = no
+	var:bp_nv_post = { exists = var:bp_nv_counted exists = var:bp_nv_aim exists = var:bp_nv_hold exists = var:bp_nvo_here_power exists = var:bp_nvo_due_here }
 }
 # The half that stays holds the sea, with a tenth to spare for losses. While the MOD builds ships, most of what both seas
 # take is enough: the building stops at their sum, less a rounding, and the next ships go to the sea that lacks the most.
@@ -363,11 +529,18 @@ bp_nvs_half_open = {
 		owner ?= scope:bp_nv_c
 		num_subunits = scope:bp_nv_c.var:bp_nvs_size
 		OR = {
-			AND = { scope:bp_nv_c = { exists = var:bp_nvs_weak } bp_nvs_weak_ready = yes }
 			AND = {
-				bp_nvp_sea_done = yes bp_nvs_halves_enough = yes
+				scope:bp_nv_c = { exists = var:bp_nvs_weak exists = var:bp_nv_weak var:bp_nv_weak > 0 }
+				bp_nvs_weak_worth = yes
+			}
+			AND = {
+				bp_nvs_may_halve = yes
 				# The sea it is for still wants a fleet. While the settings window held the split up, the player may have left it out.
-				scope:bp_nv_c = { NOT = { exists = var:bp_nvs_weak } var:bp_nvs_sea ?= { bp_nvp_sea_next = yes } }
+				scope:bp_nv_c = { NOT = { exists = var:bp_nvs_weak } }
+				OR = {
+					scope:bp_nv_c = { var:bp_nvs_sea ?= { bp_nvp_sea_next = yes } }
+					AND = { var:bp_nv_post ?= scope:bp_nv_c.var:bp_nvs_sea bp_nv_all_half_twice = yes }
+				}
 			}
 		}
 	}
@@ -584,7 +757,7 @@ bp_nv_home_held = {
 	exists = var:bp_nv_home
 	OR = {
 		AND = { exists = var:bp_nvp_scan var:bp_nvp_fleet ?= var:bp_nv_home }
-		AND = { exists = var:bp_nvi_open OR = { var:bp_nvi_fleet ?= var:bp_nv_home var:bp_nvi_mover ?= var:bp_nv_home var:bp_nvi_rejoin ?= var:bp_nv_home } }
+		AND = { exists = var:bp_nvi_open OR = { var:bp_nvi_fleet ?= var:bp_nv_home var:bp_nvi_mover ?= var:bp_nv_home var:bp_nvi_rejoin ?= var:bp_nv_home var:bp_nv_home ?= { exists = var:bp_nv_all_rejoin } } }
 	}
 }
 bp_nv_dock_lies = {

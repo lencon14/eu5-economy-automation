@@ -111,7 +111,7 @@ bp_ds_consider = {
 		remove_global_variable = bp_ds_lmx
 		remove_global_variable = bp_ds_lem
 	}
-	# The demolition hand (bp_api_ds_enabled, off by default): one level a month in the whole country, for a level
+	# The demolition hand (bp_api_ds_enabled, on by default): one level a month in the whole country, for a level
 	# the location can no longer hold (reasons 3 and 4). Obsolete types (1) stay a record: the upgrade hand comes
 	# first. Never a building the player left out (#82); the game's auto-expand mark spares none. The level
 	# itself is taken after the walk over the buildings (bp_ds_take): it may be the building's last.
@@ -165,7 +165,7 @@ bp_ds_shut_pass = {
 					# The hidden window is asked to open it, the first time: it is judged as an open one then. Still closed a
 					# month later, the game did not let it open.
 					OR = {
-						local_var:bp_op_age > 3
+						root = { has_variable_list = bp_op_open_prior is_target_in_variable_list = { name = bp_op_open_prior target = scope:bp_op_b } }
 						root = { NAND = { has_variable_list = bp_op_open_list is_target_in_variable_list = { name = bp_op_open_list target = scope:bp_op_b } } }
 					}
 				}
@@ -214,6 +214,7 @@ bp_ds_take = {
 		}
 		bp_ds_unlist = { L = bp_op_close_list }
 		bp_ds_unlist = { L = bp_op_open_list }
+		bp_ds_unlist = { L = bp_op_open_prior }
 		bp_ds_unlist = { L = bp_op_closed }
 	}
 	set_local_variable = { name = bp_ds_stays value = 0 }

@@ -214,7 +214,8 @@ bp_fn_stage = {
 			variable = bp_fn_now
 			save_scope_as = bp_type
 			if = {
-				limit = { root = { var:bp_fn_n < { value = var:bp_fn_reads divide = 2 } } }
+				# Returning types share half the market comparisons too. Otherwise fifty markets consume all 600 before a new type.
+				limit = { root = { var:bp_fn_n < { value = var:bp_fn_reads divide = 2 } var:bp_fn_w < { value = var:bp_fn_work divide = 2 } } }
 				if = { limit = { bp_fn_type_may = yes } bp_fn_type = yes }
 			}
 			else = { root = { add_to_variable_list = { name = bp_fn_back target = scope:bp_type } } }
@@ -737,7 +738,7 @@ bp_fn_place = {
 # Root: the player country, before the ordinary picks. After bp_fn_every months without such a start one type has its turn (bp_fn_turn_due, bp_fn_aim) and
 # goes first, but a pick has to fit in what the month has left: in a small country the cost lay above it every month (T116 B: 29.5 against 27.8-28.8).
 # So while its cost is above that, up to half of the month's money is put by for it. Only its start is paid from it (bp_cycle_pick_one, bp_fn_started);
-# what is left of it afterwards comes back to the month.
+# the remainder returns to the free treasury, not to this month's spending ceiling.
 # The type is the best of those that passed every check: first of what two years of saving reach, then one whose input was made for it (the maker has no
 # other buyer), then the one that has the turn already, then value per cost. It keeps the turn while a cheap type passes too, and for two months without
 # passing or beyond reach: with the cheapest first, what cost more than a month was never built while a cheap one was left.
@@ -745,6 +746,7 @@ bp_fn_place = {
 # their users are not, so one after the other went first, and stood without a buyer. Not so the maker for a user that costs half as much or less: a dear
 # user can pass for years without its start, and the cheap ones would wait as long. Half: users of about the same cost still go one after the other.
 bp_fn_put_by = {
+	bp_off_first = yes
 	if = { limit = { NOT = { exists = var:bp_fn_pot } } set_variable = { name = bp_fn_pot value = 0 } }
 	set_local_variable = { name = bp_fn_c value = 0 }
 	set_local_variable = { name = bp_fn_cs value = 0 }
@@ -771,6 +773,8 @@ bp_fn_put_by = {
 					limit = {
 						scope:bp_fn_sl = {
 							"variable_map(bp_fn|scope:bp_fn_st)" = 2
+							NOT = { bp_type_excluded_here = { T = scope:bp_fn_st } }
+							scope:bp_fn_st = { NOT = { bp_type_new_off = yes } }
 							OR = { bp_map_has_key = { MAP = bp_ok KEY = scope:bp_fn_st } bp_map_has_key = { MAP = bp_fn_short KEY = scope:bp_fn_st } }
 						}
 					}
@@ -807,6 +811,7 @@ bp_fn_put_by = {
 					if = {
 						limit = {
 							# bp_fn_short: it passed every check, but the treasury does not hold its cost (bp_cycle_select).
+							scope:bp_fn_st = { NOT = { bp_type_new_off = yes } }
 							OR = { bp_map_has_key = { MAP = bp_ok KEY = scope:bp_fn_st } bp_map_has_key = { MAP = bp_fn_short KEY = scope:bp_fn_st } }
 							"variable_map(bp_fn|scope:bp_fn_st)" < 3
 							NAND = { local_var:bp_fn_hold > 0 "variable_map(bp_fn|scope:bp_fn_st)" < 2 bp_map_has_key = { MAP = bp_fn_lone KEY = scope:bp_fn_st } "variable_map(bp_fn_lone|scope:bp_fn_st)" > local_var:bp_fn_hold }
@@ -913,24 +918,34 @@ bp_fn_put_by = {
 			if = { limit = { var:bp_fn_pot_idle >= 3 } set_local_variable = { name = bp_fn_give value = 1 } }
 		}
 	}
+	if = { limit = { local_var:bp_fn_give = 1 } bp_fn_release = yes }
+}
+
+# Country. Releasing old savings never creates income for the month of the release.
+bp_fn_release = {
 	if = {
-		limit = { local_var:bp_fn_give = 1 var:bp_fn_pot > 0 }
-		change_variable = { name = bp_reserve subtract = var:bp_fn_pot }
-		change_variable = { name = bp_month_left add = var:bp_fn_pot }
+		limit = { exists = var:bp_fn_pot var:bp_fn_pot > 0 }
+		if = { limit = { exists = var:bp_reserve } set_variable = { name = bp_reserve value = { value = var:bp_reserve subtract = var:bp_fn_pot min = 0 } } }
 		set_variable = { name = bp_fn_pot value = 0 }
 	}
 }
 
 # Scope: the place, scope:bp_pick_type the type just started there; local_var:bp_budget what the month had for it: the rest comes from the pot.
 bp_fn_started = {
-	set_local_variable = { name = bp_fn_take value = { value = "variable_map(bp_cost|scope:bp_pick_type)" subtract = local_var:bp_budget } }
+	set_local_variable = { name = bp_fn_price value = "variable_map(bp_cost|scope:bp_pick_type)" }
+	set_local_variable = { name = bp_fn_take value = { value = local_var:bp_fn_price subtract = local_var:bp_budget max = local_var:bp_fn_price } }
 	root = {
 		if = {
 			limit = { local_var:bp_fn_take > 0 exists = var:bp_fn_pot var:bp_fn_pot > 0 }
 			if = { limit = { local_var:bp_fn_take > var:bp_fn_pot } set_local_variable = { name = bp_fn_take value = var:bp_fn_pot } }
 			change_variable = { name = bp_fn_pot subtract = local_var:bp_fn_take }
 			change_variable = { name = bp_reserve subtract = local_var:bp_fn_take }
-			change_variable = { name = bp_month_left add = local_var:bp_fn_take }
+			# bp_sel_spent adds the whole price after this step. Offset only its excess over the remaining monthly allowance.
+			set_local_variable = { name = bp_fn_over value = {
+				value = local_var:bp_fn_price subtract = { value = var:bp_month_left subtract = var:bp_sel_spent min = 0 }
+				min = 0 max = local_var:bp_fn_take
+			} }
+			change_variable = { name = bp_month_left add = local_var:bp_fn_over }
 		}
 	}
 	set_variable = { name = bp_fn_pv value = 0 }
@@ -947,6 +962,7 @@ bp_fn_started = {
 		if = {
 			limit = { OR = { NOT = { exists = var:bp_fn_aim } var:bp_fn_aim = scope:bp_pick_type } }
 			set_variable = { name = bp_fn_wait value = 0 }
+			bp_fn_release = yes
 			bp_drop_setting = { V = bp_fn_aim }
 			bp_drop_setting = { V = bp_fn_aim_miss }
 			bp_drop_setting = { V = bp_fn_aim_far }
@@ -1038,6 +1054,7 @@ bp_fn_settle = {
 							limit = {
 								OR = {
 									local_var:bp_fn_y = 5
+									AND = { local_var:bp_fn_y = 4 scope:bp_fn_sl = { bp_map_has_key = { MAP = bp_fn_pay_later KEY = scope:bp_fn_st } } }
 									AND = { local_var:bp_fn_y = 1 scope:bp_fn_sl = { bp_map_has_key = { MAP = bp_gui_short KEY = scope:bp_fn_st } } }
 								}
 							}
@@ -1072,5 +1089,17 @@ bp_fn_settle = {
 				}
 			}
 		}
+	}
+}
+
+# Location. A temporary debt or deficit horizon may reject a project which passes at the player's normal horizon.
+# It still fails for this month. Use the short retry path only for that case; keep the two-year rest for a poor return.
+bp_fn_normal_horizon = {
+	set_local_variable = { name = bp_sum_qn value = { value = scope:bp_country.var:bp_api_max_payback_months divide = 3 floor = yes } }
+	set_local_variable = { name = bp_sum_qd value = local_var:bp_sum_qn }
+	bp_projection_sum = yes
+	if = {
+		limit = { "variable_map(bp_cost|scope:bp_t)" <= local_var:bp_sum_value }
+		add_to_variable_map = { name = bp_fn_pay_later key = scope:bp_t value = 1 }
 	}
 }

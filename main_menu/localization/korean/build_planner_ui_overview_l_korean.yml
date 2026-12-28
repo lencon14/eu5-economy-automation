@@ -11,14 +11,20 @@
  BP_UI_OV_HEAVY_WHEN: "$BP_UI_OV_L_RESTART$ 흑자이고 빚이 흑자의 [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0]개월분 이내가 되었을 때."
  BP_UI_OV_LIGHT: "빚이 있어 그 금액을 국고에 남기고, [GetPlayer.MakeScope.Var('bp_horizon').GetValue|0]개월 안에 회수되는 수익 건물만 짓고 있습니다."
  BP_UI_OV_LIGHT_WHEN: "$BP_UI_OV_L_AGAIN$ 빚이 없어졌을 때. 적자가 되거나 빚이 흑자의 [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0]개월분을 넘으면 새 건설을 멈춥니다."
+ BP_UI_OV_SHORT: "지난달은 적자였습니다. 이 기간에 이어진 가장 큰 적자대로라면 국고는 약 [GetPlayer.MakeScope.Var('bp_short_left').GetValue|0]개월 뒤에 남길 최소 두카트까지 줄어듭니다."
+ BP_UI_OV_SHORT_PAUSE: "지난달은 적자가 아니었습니다. 이 기간에 이어진 가장 큰 적자대로라면 국고는 약 [GetPlayer.MakeScope.Var('bp_short_left').GetValue|0]개월 뒤에 남길 최소 두카트까지 줄어듭니다."
+ BP_UI_OV_SHORT_LOW: "큰 적자가 한 달 더 나면 국고는 남길 최소 두카트 근처나 그 아래로 줄어듭니다."
+ BP_UI_OV_SHORT_BUILD: "기한 내 회수할 수 있는 공사만 시작합니다. 장기 투자, 건물 업그레이드, 건조 및 함선 개량은 보류합니다."
+ BP_UI_OV_SHORT_NONE: "이익을 위한 새 건설은 시작하지 않고 있습니다."
+ BP_UI_OV_SHORT_UPKEEP: "$BP_UI_FIN_OTHER$는 게임의 절약 값으로 두고 있습니다."
  BP_UI_OV_NUMBERS: "지난 판단 때의 빚: [GetPlayer.MakeScope.Var('bp_debt_total').GetValue|0] 두카트. 지난달 수지: [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_balance')|0] 두카트(흑자 [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0]개월분은 [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_debt_limit')|0])."
  BP_UI_OV_NUMBERS_TT: "외국과 계층에게 빌린 금액입니다. “$BP_UI_CREDIT$” 항목을 모드가 하는 동안 국채는 여기에 넣지 않습니다(그만큼 국고에 따로 남깁니다)."
  BP_UI_OV_LAST_REVIEW: "지난 판단 때의 상태입니다. 다음 판단에서 다시 확인합니다."
  BP_UI_OV_LINK_DEBT: "$BP_DEBT$: $BP_RESP_OFF$ ($BP_UI_PG_BALANCE$)"
 
  # Templates and slots
- BP_UI_OV_TPL_HINT: "돈을 얼마나 신중하게 쓸지입니다. 고르면 아홉 가지 수치가 채워지고 나중에 각각 바꿀 수 있습니다."
- BP_UI_OV_TPL_CUSTOM_TT: "“$BP_UI_PG_BALANCE$” 또는 “$BP_UI_PG_BUILDINGS$” 페이지에서 템플릿의 아홉 수치 중 하나가 바뀌었습니다. 템플릿을 고르면 그 수치로 돌아갑니다."
+ BP_UI_OV_TPL_HINT: "돈을 얼마나 신중하게 쓸지입니다. 고르면 열두 가지 수치가 채워지고 나중에 각각 바꿀 수 있습니다."
+ BP_UI_OV_TPL_CUSTOM_TT: "“$BP_UI_PG_BALANCE$” 또는 “$BP_UI_PG_BUILDINGS$” 페이지에서 템플릿의 열두 수치 중 하나가 바뀌었습니다. 템플릿을 고르면 그 수치로 돌아갑니다."
  BP_UI_OV_CUSTOM: "사용자 지정"
 
  # The state of every feature

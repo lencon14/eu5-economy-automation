@@ -320,6 +320,35 @@ bp_cab_seat_ours = {
 		limit = { scope:bp_cb_m = { var:bp_cb_row = 81 } }
 		cabinet_action = cabinet_action:mor_cultivate_andalusi_influence
 	}
+	trigger_else_if = {
+		limit = { scope:bp_cb_m = { var:bp_cb_row > 200 } }
+		OR = {
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 201 } exists = scope:bp_country.var:bp_cab_ax201 cabinet_action = scope:bp_country.var:bp_cab_ax201 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 202 } exists = scope:bp_country.var:bp_cab_ax202 cabinet_action = scope:bp_country.var:bp_cab_ax202 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 203 } exists = scope:bp_country.var:bp_cab_ax203 cabinet_action = scope:bp_country.var:bp_cab_ax203 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 204 } exists = scope:bp_country.var:bp_cab_ax204 cabinet_action = scope:bp_country.var:bp_cab_ax204 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 205 } exists = scope:bp_country.var:bp_cab_ax205 cabinet_action = scope:bp_country.var:bp_cab_ax205 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 206 } exists = scope:bp_country.var:bp_cab_ax206 cabinet_action = scope:bp_country.var:bp_cab_ax206 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 207 } exists = scope:bp_country.var:bp_cab_ax207 cabinet_action = scope:bp_country.var:bp_cab_ax207 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 208 } exists = scope:bp_country.var:bp_cab_ax208 cabinet_action = scope:bp_country.var:bp_cab_ax208 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 209 } exists = scope:bp_country.var:bp_cab_ax209 cabinet_action = scope:bp_country.var:bp_cab_ax209 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 210 } exists = scope:bp_country.var:bp_cab_ax210 cabinet_action = scope:bp_country.var:bp_cab_ax210 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 211 } exists = scope:bp_country.var:bp_cab_ax211 cabinet_action = scope:bp_country.var:bp_cab_ax211 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 212 } exists = scope:bp_country.var:bp_cab_ax212 cabinet_action = scope:bp_country.var:bp_cab_ax212 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 213 } exists = scope:bp_country.var:bp_cab_ax213 cabinet_action = scope:bp_country.var:bp_cab_ax213 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 214 } exists = scope:bp_country.var:bp_cab_ax214 cabinet_action = scope:bp_country.var:bp_cab_ax214 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 215 } exists = scope:bp_country.var:bp_cab_ax215 cabinet_action = scope:bp_country.var:bp_cab_ax215 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 216 } exists = scope:bp_country.var:bp_cab_ax216 cabinet_action = scope:bp_country.var:bp_cab_ax216 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 217 } exists = scope:bp_country.var:bp_cab_ax217 cabinet_action = scope:bp_country.var:bp_cab_ax217 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 218 } exists = scope:bp_country.var:bp_cab_ax218 cabinet_action = scope:bp_country.var:bp_cab_ax218 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 219 } exists = scope:bp_country.var:bp_cab_ax219 cabinet_action = scope:bp_country.var:bp_cab_ax219 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 220 } exists = scope:bp_country.var:bp_cab_ax220 cabinet_action = scope:bp_country.var:bp_cab_ax220 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 221 } exists = scope:bp_country.var:bp_cab_ax221 cabinet_action = scope:bp_country.var:bp_cab_ax221 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 222 } exists = scope:bp_country.var:bp_cab_ax222 cabinet_action = scope:bp_country.var:bp_cab_ax222 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 223 } exists = scope:bp_country.var:bp_cab_ax223 cabinet_action = scope:bp_country.var:bp_cab_ax223 }
+			AND = { scope:bp_cb_m = { var:bp_cb_row = 224 } exists = scope:bp_country.var:bp_cab_ax224 cabinet_action = scope:bp_country.var:bp_cab_ax224 }
+		}
+	}
 	trigger_else = { always = no }
 }
 
@@ -552,7 +581,7 @@ bp_cab_seat_finished = {
 	}
 	trigger_else_if = {
 		limit = { scope:bp_cb_m = { var:bp_cb_row = 9 } }
-		save_temporary_scope_as = bp_cb_c scope:bp_cb_m.var:bp_cb_target = { OR = { satisfaction >= 0.5 AND = { satisfaction >= owner.var:bp_cab_app_stop NOT = { AND = { scope:bp_country = { bp_cab_taxes_ours = yes } scope:bp_cb_m = { exists = var:bp_cb_slot var:bp_cb_slot > 0 } } } } AND = { target_satisfaction < 0.5 satisfaction >= target_satisfaction NOT = { AND = { target_satisfaction >= bp_rule_levy_line target_satisfaction < { value = "scope:bp_cb_c.effective_skill" add = 1 multiply = 0.025 add = bp_rule_levy_line } } } } AND = { scope:bp_country = { bp_cab_taxes_ours = yes } scope:bp_cb_m = { exists = var:bp_cb_slot var:bp_cb_slot > 0 } OR = { target_satisfaction >= { value = "scope:bp_cb_c.effective_skill" add = 1 multiply = 0.025 add = bp_rule_levy_line } AND = { NOT = { bp_cab_tax_lowest = { ROOM = 0.2 } } NOT = { owner = { exists = var:bp_cab_tax_goal var:bp_cab_tax_goal < bp_rule_levy_line } } } } } } }
+		save_temporary_scope_as = bp_cb_c scope:bp_cb_m.var:bp_cb_target = { OR = { satisfaction >= 0.5 AND = { satisfaction >= owner.var:bp_cab_app_stop NOT = { AND = { scope:bp_country = { bp_cab_taxes_ours = yes } scope:bp_cb_m = { exists = var:bp_cb_slot var:bp_cb_slot > 0 } } } } AND = { target_satisfaction < 0.5 satisfaction >= target_satisfaction NOT = { AND = { target_satisfaction >= bp_rule_levy_line target_satisfaction < { value = "scope:bp_cb_c.effective_skill" add = 1 multiply = small_permanent_target_satisfaction add = bp_rule_levy_line } } } } AND = { scope:bp_country = { bp_cab_taxes_ours = yes } scope:bp_cb_m = { exists = var:bp_cb_slot var:bp_cb_slot > 0 } OR = { target_satisfaction >= { value = "scope:bp_cb_c.effective_skill" add = 1 multiply = small_permanent_target_satisfaction add = bp_rule_levy_line } AND = { NOT = { bp_cab_tax_lowest = { ROOM = 0.2 } } NOT = { owner = { exists = var:bp_cab_tax_goal var:bp_cab_tax_goal < bp_rule_levy_line } } } } } } }
 	}
 	trigger_else_if = {
 		limit = { scope:bp_cb_m = { var:bp_cb_row = 10 } }
@@ -600,7 +629,7 @@ bp_cab_seat_finished = {
 	}
 	trigger_else_if = {
 		limit = { scope:bp_cb_m = { var:bp_cb_row = 41 } }
-		scope:bp_cb_q.province = { NOT = { any_location_in_province = { owner ?= scope:bp_country dominant_culture ?= { NOT = { is_primary_or_accepted_in = scope:bp_country } } NOT = { bp_loc_off = yes } } } }
+		OR = { scope:bp_cb_q.province = { NOT = { any_location_in_province = { owner ?= scope:bp_country dominant_culture ?= { NOT = { is_primary_or_accepted_in = scope:bp_country } } NOT = { bp_loc_off = yes } } } } scope:bp_cb_q.province = { any_location_in_province = { bp_cab_left_alone = yes } } }
 	}
 	trigger_else_if = {
 		limit = { scope:bp_cb_m = { var:bp_cb_row = 43 } }
@@ -672,7 +701,7 @@ bp_cab_seat_finished = {
 	}
 	trigger_else_if = {
 		limit = { scope:bp_cb_m = { var:bp_cb_row = 72 } }
-		scope:bp_cb_q.province = { NOT = { any_location_in_province = { owner ?= scope:bp_country bp_cab_institution_spreads = yes NOT = { bp_loc_off = yes } } } }
+		OR = { scope:bp_cb_q.province = { NOT = { any_location_in_province = { owner ?= scope:bp_country population > 0 OR = { NOT = { exists = var:bp_cbi_read } bp_cab_institution_spreads = yes } NOT = { bp_loc_off = yes } } } } scope:bp_cb_q.province = { OR = { has_possible_institution_spawn = no NOT = { any_location_in_province = { integration_level = core count = all } } } } }
 	}
 	trigger_else_if = {
 		limit = { scope:bp_cb_m = { var:bp_cb_row = 73 } }
@@ -684,11 +713,15 @@ bp_cab_seat_finished = {
 	}
 	trigger_else_if = {
 		limit = { scope:bp_cb_m = { var:bp_cb_row = 76 } }
-		save_temporary_scope_as = bp_cb_c scope:bp_cb_m.var:bp_cb_target = { OR = { satisfaction >= 0.5 AND = { satisfaction >= owner.var:bp_cab_app_stop NOT = { AND = { scope:bp_country = { bp_cab_taxes_ours = yes } scope:bp_cb_m = { exists = var:bp_cb_slot var:bp_cb_slot > 0 } } } } AND = { target_satisfaction < 0.5 satisfaction >= target_satisfaction NOT = { AND = { target_satisfaction >= bp_rule_levy_line target_satisfaction < { value = "scope:bp_cb_c.effective_skill" add = 1 multiply = 0.025 add = bp_rule_levy_line } } } } AND = { scope:bp_country = { bp_cab_taxes_ours = yes } scope:bp_cb_m = { exists = var:bp_cb_slot var:bp_cb_slot > 0 } OR = { target_satisfaction >= { value = "scope:bp_cb_c.effective_skill" add = 1 multiply = 0.025 add = bp_rule_levy_line } AND = { NOT = { bp_cab_tax_lowest = { ROOM = 0.2 } } NOT = { owner = { exists = var:bp_cab_tax_goal var:bp_cab_tax_goal < bp_rule_levy_line } } } } } } }
+		save_temporary_scope_as = bp_cb_c scope:bp_cb_m.var:bp_cb_target = { OR = { satisfaction >= 0.5 AND = { satisfaction >= owner.var:bp_cab_app_stop NOT = { AND = { scope:bp_country = { bp_cab_taxes_ours = yes } scope:bp_cb_m = { exists = var:bp_cb_slot var:bp_cb_slot > 0 } } } } AND = { target_satisfaction < 0.5 satisfaction >= target_satisfaction NOT = { AND = { target_satisfaction >= bp_rule_levy_line target_satisfaction < { value = "scope:bp_cb_c.effective_skill" add = 1 multiply = small_permanent_target_satisfaction add = bp_rule_levy_line } } } } AND = { scope:bp_country = { bp_cab_taxes_ours = yes } scope:bp_cb_m = { exists = var:bp_cb_slot var:bp_cb_slot > 0 } OR = { target_satisfaction >= { value = "scope:bp_cb_c.effective_skill" add = 1 multiply = small_permanent_target_satisfaction add = bp_rule_levy_line } AND = { NOT = { bp_cab_tax_lowest = { ROOM = 0.2 } } NOT = { owner = { exists = var:bp_cab_tax_goal var:bp_cab_tax_goal < bp_rule_levy_line } } } } } } }
 	}
 	trigger_else_if = {
 		limit = { scope:bp_cb_m = { var:bp_cb_row = 79 } }
 		scope:bp_country = { NOT = { OR = { at_war = yes num_rebels > 0 manpower_percentage < 1 } } }
+	}
+	trigger_else_if = {
+		limit = { scope:bp_cb_m = { var:bp_cb_row > 200 } }
+		OR = { bp_cab_added_dropped = yes AND = { cabinet_action = { is_fully_implemented_in = scope:bp_country } OR = { bp_cab_added_lost = yes bp_cab_added_multi_off = yes } } }
 	}
 	trigger_else = { always = no }
 }
@@ -912,6 +945,42 @@ bp_cab_wants_57 = {
 		AND = { exists = var:bp_cab_g12 var:bp_cab_g12 = 57 }
 	}
 }
+bp_cab_wants_72 = {
+	OR = {
+		AND = { exists = var:bp_cab_r1 var:bp_cab_r1 = 72 }
+		AND = { exists = var:bp_cab_r2 var:bp_cab_r2 = 72 }
+		AND = { exists = var:bp_cab_r3 var:bp_cab_r3 = 72 }
+		AND = { exists = var:bp_cab_r4 var:bp_cab_r4 = 72 }
+		AND = { exists = var:bp_cab_r5 var:bp_cab_r5 = 72 }
+		AND = { exists = var:bp_cab_r6 var:bp_cab_r6 = 72 }
+		AND = { exists = var:bp_cab_r7 var:bp_cab_r7 = 72 }
+		AND = { exists = var:bp_cab_r8 var:bp_cab_r8 = 72 }
+		AND = { exists = var:bp_cab_r9 var:bp_cab_r9 = 72 }
+		AND = { exists = var:bp_cab_r10 var:bp_cab_r10 = 72 }
+		AND = { exists = var:bp_cab_r11 var:bp_cab_r11 = 72 }
+		AND = { exists = var:bp_cab_r12 var:bp_cab_r12 = 72 }
+		AND = { exists = var:bp_cab_r13 var:bp_cab_r13 = 72 }
+		AND = { exists = var:bp_cab_r14 var:bp_cab_r14 = 72 }
+		AND = { exists = var:bp_cab_r15 var:bp_cab_r15 = 72 }
+		AND = { exists = var:bp_cab_r16 var:bp_cab_r16 = 72 }
+		AND = { exists = var:bp_cab_r17 var:bp_cab_r17 = 72 }
+		AND = { exists = var:bp_cab_r18 var:bp_cab_r18 = 72 }
+		AND = { exists = var:bp_cab_r19 var:bp_cab_r19 = 72 }
+		AND = { exists = var:bp_cab_r20 var:bp_cab_r20 = 72 }
+		AND = { exists = var:bp_cab_g1 var:bp_cab_g1 = 72 }
+		AND = { exists = var:bp_cab_g2 var:bp_cab_g2 = 72 }
+		AND = { exists = var:bp_cab_g3 var:bp_cab_g3 = 72 }
+		AND = { exists = var:bp_cab_g4 var:bp_cab_g4 = 72 }
+		AND = { exists = var:bp_cab_g5 var:bp_cab_g5 = 72 }
+		AND = { exists = var:bp_cab_g6 var:bp_cab_g6 = 72 }
+		AND = { exists = var:bp_cab_g7 var:bp_cab_g7 = 72 }
+		AND = { exists = var:bp_cab_g8 var:bp_cab_g8 = 72 }
+		AND = { exists = var:bp_cab_g9 var:bp_cab_g9 = 72 }
+		AND = { exists = var:bp_cab_g10 var:bp_cab_g10 = 72 }
+		AND = { exists = var:bp_cab_g11 var:bp_cab_g11 = 72 }
+		AND = { exists = var:bp_cab_g12 var:bp_cab_g12 = 72 }
+	}
+}
 # Past its urgent line and in one of the slots: it goes before the order (#303).
 bp_cab_rush_1 = {
 	government_power <= var:bp_cab_gov_rush government_power < var:bp_cab_gov_stop
@@ -986,29 +1055,6 @@ bp_cab_rush_7 = {
 		AND = { exists = var:bp_cab_r18 var:bp_cab_r18 = 7 }
 		AND = { exists = var:bp_cab_r19 var:bp_cab_r19 = 7 }
 		AND = { exists = var:bp_cab_r20 var:bp_cab_r20 = 7 }
-	}
-}
-# Scope: location, scope:bp_country. An institution the country has not embraced is spreading here.
-bp_cab_institution_spreads = {
-	OR = {
-		AND = { institution_progress:feudalism > 0 institution_progress:feudalism < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:feudalism } } }
-		AND = { institution_progress:legalism > 0 institution_progress:legalism < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:legalism } } }
-		AND = { institution_progress:meritocracy > 0 institution_progress:meritocracy < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:meritocracy } } }
-		AND = { institution_progress:renaissance > 0 institution_progress:renaissance < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:renaissance } } }
-		AND = { institution_progress:banking > 0 institution_progress:banking < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:banking } } }
-		AND = { institution_progress:professional_armies > 0 institution_progress:professional_armies < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:professional_armies } } }
-		AND = { institution_progress:new_world > 0 institution_progress:new_world < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:new_world } } }
-		AND = { institution_progress:printing_press > 0 institution_progress:printing_press < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:printing_press } } }
-		AND = { institution_progress:pike_and_shot > 0 institution_progress:pike_and_shot < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:pike_and_shot } } }
-		AND = { institution_progress:confessionalism > 0 institution_progress:confessionalism < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:confessionalism } } }
-		AND = { institution_progress:global_trade > 0 institution_progress:global_trade < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:global_trade } } }
-		AND = { institution_progress:artillery_institution > 0 institution_progress:artillery_institution < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:artillery_institution } } }
-		AND = { institution_progress:manufactories > 0 institution_progress:manufactories < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:manufactories } } }
-		AND = { institution_progress:scientific_revolution > 0 institution_progress:scientific_revolution < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:scientific_revolution } } }
-		AND = { institution_progress:military_revolution > 0 institution_progress:military_revolution < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:military_revolution } } }
-		AND = { institution_progress:enlightenment > 0 institution_progress:enlightenment < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:enlightenment } } }
-		AND = { institution_progress:industrialization > 0 institution_progress:industrialization < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:industrialization } } }
-		AND = { institution_progress:levee_en_masse > 0 institution_progress:levee_en_masse < 99 scope:bp_country = { NOT = { has_embraced_institution = institution:levee_en_masse } } }
 	}
 }
 
@@ -1225,6 +1271,7 @@ bp_cab_spot_41 = {
 	exists = province.province_capital
 	NOT = { bp_loc_off = yes }
 	dominant_culture ?= { NOT = { is_primary_or_accepted_in = scope:bp_country } }
+	province = { NOT = { any_location_in_province = { bp_cab_left_alone = yes } } }
 }
 # Scope: the location that stands for the place. No new seat here.
 # Scope: cabinet, scope:bp_country, scope:bp_cb_c the location that stands for a place. Its work keeps row 41 away from there.
@@ -1650,8 +1697,11 @@ bp_cab_blocks_3 = {
 	}
 }
 bp_cab_spot_3 = {
-	bp_cab_ctl_low = yes
-	max_control >= { value = local_control add = scope:bp_country.var:bp_cab_ctl_start add = 0.075 }
+	exists = province exists = province.province_capital NOT = { bp_loc_off = yes }
+	OR = {
+		AND = { scope:bp_country = { bp_cab_ctl_holds = yes } location_potential_tax_base > 0 local_control < 1 }
+		AND = { bp_cab_ctl_low = yes max_control >= { value = local_control add = scope:bp_country.var:bp_cab_ctl_start add = 0.075 } }
+	}
 }
 # Scope: the location that stands for the place, scope:bp_country. Only seats that give way to the work that asks keep it off.
 bp_cab_way_3 = {
@@ -1714,9 +1764,9 @@ bp_cab_rests_8 = { exists = var:bp_cab_rest_8 inflation >= var:bp_cab_inf_start 
 bp_cab_rests_61 = { has_variable_list = bp_cab_rest_rebels any_rebel = { rebel_progress >= scope:bp_country.var:bp_cab_reb_start } NOT = { bp_cab_due_61 = yes } }
 # Scope: cabinet, number local_var:bp_cb_i, after bp_cab_inherited_role. A work begun by someone else that the rules want just
 # as it is: it is in the order (or the one work of its seat), and to begin it anew would lose it: its years begin again, or
-# the MOD cannot name the societal value (GN-171, GN-196). Any other is given out anew from the order (#345).
+# the MOD cannot name the societal value (GN-171, GN-196), or what it does is another mod's (#384). Any other is given out anew from the order (#345).
 bp_cab_seat_wanted = {
-	OR = { local_var:bp_cb_act = 28 local_var:bp_cb_act = 34 local_var:bp_cb_act = 37 local_var:bp_cb_act = 46 local_var:bp_cb_act = 59 local_var:bp_cb_act = 63 local_var:bp_cb_act = 66 }
+	OR = { local_var:bp_cb_act = 28 local_var:bp_cb_act = 34 local_var:bp_cb_act = 37 local_var:bp_cb_act = 46 local_var:bp_cb_act = 59 local_var:bp_cb_act = 63 local_var:bp_cb_act = 66 local_var:bp_cb_act > 200 }
 	OR = {
 		AND = {
 			NOT = { is_in_list = bp_cb_only }
@@ -1761,3 +1811,461 @@ bp_cab_seat_unknown = {
 	}
 }
 
+# #384. Scope: cabinet_action. One of the game's own, which have their numbers in the table.
+bp_cab_known_action = {
+	OR = {
+		this = cabinet_action:strengthen_government
+		this = cabinet_action:reduce_war_exhaustion
+		this = cabinet_action:increase_control_province
+		this = cabinet_action:increase_control_area
+		this = cabinet_action:recovery_effort
+		this = cabinet_action:integrate_province
+		this = cabinet_action:stabilize_country
+		this = cabinet_action:reduce_inflation
+		this = cabinet_action:appease_estate
+		this = cabinet_action:pop_promote_action
+		this = cabinet_action:develop_province
+		this = cabinet_action:send_secret_royal_inspectors
+		this = cabinet_action:noblesse_oblige_cabinet_action
+		this = cabinet_action:integrate_area
+		this = cabinet_action:spread_philhellenism
+		this = cabinet_action:encourage_latin_militarism
+		this = cabinet_action:aid_constantinople
+		this = cabinet_action:alleviate_concerns
+		this = cabinet_action:aptekarsky
+		this = cabinet_action:assimilate_area
+		this = cabinet_action:bironovshchina
+		this = cabinet_action:bolshogo_dvortsa
+		this = cabinet_action:increase_bureaucratic_entrenchment
+		this = cabinet_action:bolster_bureaucratic_efficiency
+		this = cabinet_action:byz_extensive_conscription
+		this = cabinet_action:cab_diplomatic_corps
+		this = cabinet_action:cab_naval_focus
+		this = cabinet_action:change_societal_values
+		this = cabinet_action:counter_espionage_action
+		this = cabinet_action:diplomatic_endeavors
+		this = cabinet_action:direct_domestic_migration
+		this = cabinet_action:encourage_migration
+		this = cabinet_action:expel_people
+		this = cabinet_action:form_new_culture
+		this = cabinet_action:frustrate_annexation
+		this = cabinet_action:gaituguiliu_policy
+		this = cabinet_action:gather_acllas
+		this = cabinet_action:mediate_co_princes
+		this = cabinet_action:ispolneniya_zakonov
+		this = cabinet_action:kazenny
+		this = cabinet_action:kbo_pop_promote_action
+		this = cabinet_action:kbo_sharia_courts
+		this = cabinet_action:lat_reintegrate_province
+		this = cabinet_action:lit_promote_catholicism
+		this = cabinet_action:maintain_trunk_road_cabinet_action
+		this = cabinet_action:merge_culture_group
+		this = cabinet_action:militarize_country
+		this = cabinet_action:mlo_restore_kingdom_lombardy
+		this = cabinet_action:promote_religious_reformation
+		this = cabinet_action:office_of_new_converts
+		this = cabinet_action:oma_bolster_omani_navy
+		this = cabinet_action:oma_zanzibar_integration
+		this = cabinet_action:pacify_population
+		this = cabinet_action:peasant_labor_rights_action
+		this = cabinet_action:posolsky
+		this = cabinet_action:promote_culture
+		this = cabinet_action:promote_religion
+		this = cabinet_action:establish_religious_court
+		this = cabinet_action:pru_deal_with_robber_barons
+		this = cabinet_action:razryadny
+		this = cabinet_action:rebel_crackdown
+		this = cabinet_action:reduced_paperwork
+		this = cabinet_action:reform_taxation_system
+		this = cabinet_action:send_people_to_colonial_charter
+		this = cabinet_action:send_people_to_the_colonies
+		this = cabinet_action:settle_the_frontier
+		this = cabinet_action:settle_tribesmen
+		this = cabinet_action:soldiers_as_workforce
+		this = cabinet_action:sow_disloyalty
+		this = cabinet_action:streltsy
+		this = cabinet_action:stroganov_influences
+		this = cabinet_action:study_institutions
+		this = cabinet_action:support_patriarchate
+		this = cabinet_action:swe_slash_and_burn_new_farms
+		this = cabinet_action:taluqdar_tax_collection
+		this = cabinet_action:tyranny_of_the_capital_action
+		this = cabinet_action:cas_pressure_andalusi_court
+		this = cabinet_action:proclaim_pase_foral
+		this = cabinet_action:summon_santa_hermandad
+		this = cabinet_action:gra_promote_sovereignty
+		this = cabinet_action:mor_cultivate_andalusi_influence
+	}
+}
+# Scope: country. The number $V$ is an added action of the kind $KIND$ (bp_cab_ak<k>).
+bp_cab_added_is = {
+	OR = {
+		AND = { $V$ = 201 exists = var:bp_cab_ak201 var:bp_cab_ak201 = $KIND$ }
+		AND = { $V$ = 202 exists = var:bp_cab_ak202 var:bp_cab_ak202 = $KIND$ }
+		AND = { $V$ = 203 exists = var:bp_cab_ak203 var:bp_cab_ak203 = $KIND$ }
+		AND = { $V$ = 204 exists = var:bp_cab_ak204 var:bp_cab_ak204 = $KIND$ }
+		AND = { $V$ = 205 exists = var:bp_cab_ak205 var:bp_cab_ak205 = $KIND$ }
+		AND = { $V$ = 206 exists = var:bp_cab_ak206 var:bp_cab_ak206 = $KIND$ }
+		AND = { $V$ = 207 exists = var:bp_cab_ak207 var:bp_cab_ak207 = $KIND$ }
+		AND = { $V$ = 208 exists = var:bp_cab_ak208 var:bp_cab_ak208 = $KIND$ }
+		AND = { $V$ = 209 exists = var:bp_cab_ak209 var:bp_cab_ak209 = $KIND$ }
+		AND = { $V$ = 210 exists = var:bp_cab_ak210 var:bp_cab_ak210 = $KIND$ }
+		AND = { $V$ = 211 exists = var:bp_cab_ak211 var:bp_cab_ak211 = $KIND$ }
+		AND = { $V$ = 212 exists = var:bp_cab_ak212 var:bp_cab_ak212 = $KIND$ }
+		AND = { $V$ = 213 exists = var:bp_cab_ak213 var:bp_cab_ak213 = $KIND$ }
+		AND = { $V$ = 214 exists = var:bp_cab_ak214 var:bp_cab_ak214 = $KIND$ }
+		AND = { $V$ = 215 exists = var:bp_cab_ak215 var:bp_cab_ak215 = $KIND$ }
+		AND = { $V$ = 216 exists = var:bp_cab_ak216 var:bp_cab_ak216 = $KIND$ }
+		AND = { $V$ = 217 exists = var:bp_cab_ak217 var:bp_cab_ak217 = $KIND$ }
+		AND = { $V$ = 218 exists = var:bp_cab_ak218 var:bp_cab_ak218 = $KIND$ }
+		AND = { $V$ = 219 exists = var:bp_cab_ak219 var:bp_cab_ak219 = $KIND$ }
+		AND = { $V$ = 220 exists = var:bp_cab_ak220 var:bp_cab_ak220 = $KIND$ }
+		AND = { $V$ = 221 exists = var:bp_cab_ak221 var:bp_cab_ak221 = $KIND$ }
+		AND = { $V$ = 222 exists = var:bp_cab_ak222 var:bp_cab_ak222 = $KIND$ }
+		AND = { $V$ = 223 exists = var:bp_cab_ak223 var:bp_cab_ak223 = $KIND$ }
+		AND = { $V$ = 224 exists = var:bp_cab_ak224 var:bp_cab_ak224 = $KIND$ }
+	}
+}
+# Scope: country. The added action local_var:bp_cb_job was over as soon as it had begun, less than a year ago.
+bp_cab_added_rests = {
+	OR = {
+		AND = { local_var:bp_cb_job = 201 exists = var:bp_cab_ar201 }
+		AND = { local_var:bp_cb_job = 202 exists = var:bp_cab_ar202 }
+		AND = { local_var:bp_cb_job = 203 exists = var:bp_cab_ar203 }
+		AND = { local_var:bp_cb_job = 204 exists = var:bp_cab_ar204 }
+		AND = { local_var:bp_cb_job = 205 exists = var:bp_cab_ar205 }
+		AND = { local_var:bp_cb_job = 206 exists = var:bp_cab_ar206 }
+		AND = { local_var:bp_cb_job = 207 exists = var:bp_cab_ar207 }
+		AND = { local_var:bp_cb_job = 208 exists = var:bp_cab_ar208 }
+		AND = { local_var:bp_cb_job = 209 exists = var:bp_cab_ar209 }
+		AND = { local_var:bp_cb_job = 210 exists = var:bp_cab_ar210 }
+		AND = { local_var:bp_cb_job = 211 exists = var:bp_cab_ar211 }
+		AND = { local_var:bp_cb_job = 212 exists = var:bp_cab_ar212 }
+		AND = { local_var:bp_cb_job = 213 exists = var:bp_cab_ar213 }
+		AND = { local_var:bp_cb_job = 214 exists = var:bp_cab_ar214 }
+		AND = { local_var:bp_cb_job = 215 exists = var:bp_cab_ar215 }
+		AND = { local_var:bp_cb_job = 216 exists = var:bp_cab_ar216 }
+		AND = { local_var:bp_cb_job = 217 exists = var:bp_cab_ar217 }
+		AND = { local_var:bp_cb_job = 218 exists = var:bp_cab_ar218 }
+		AND = { local_var:bp_cb_job = 219 exists = var:bp_cab_ar219 }
+		AND = { local_var:bp_cb_job = 220 exists = var:bp_cab_ar220 }
+		AND = { local_var:bp_cb_job = 221 exists = var:bp_cab_ar221 }
+		AND = { local_var:bp_cb_job = 222 exists = var:bp_cab_ar222 }
+		AND = { local_var:bp_cb_job = 223 exists = var:bp_cab_ar223 }
+		AND = { local_var:bp_cb_job = 224 exists = var:bp_cab_ar224 }
+	}
+}
+# As above. A seat the MOD gave went on with this kind and this name of the target.
+bp_cab_added_proven = {
+	OR = {
+		AND = { local_var:bp_cb_job = 201 exists = var:bp_cab_ao201 }
+		AND = { local_var:bp_cb_job = 202 exists = var:bp_cab_ao202 }
+		AND = { local_var:bp_cb_job = 203 exists = var:bp_cab_ao203 }
+		AND = { local_var:bp_cb_job = 204 exists = var:bp_cab_ao204 }
+		AND = { local_var:bp_cb_job = 205 exists = var:bp_cab_ao205 }
+		AND = { local_var:bp_cb_job = 206 exists = var:bp_cab_ao206 }
+		AND = { local_var:bp_cb_job = 207 exists = var:bp_cab_ao207 }
+		AND = { local_var:bp_cb_job = 208 exists = var:bp_cab_ao208 }
+		AND = { local_var:bp_cb_job = 209 exists = var:bp_cab_ao209 }
+		AND = { local_var:bp_cb_job = 210 exists = var:bp_cab_ao210 }
+		AND = { local_var:bp_cb_job = 211 exists = var:bp_cab_ao211 }
+		AND = { local_var:bp_cb_job = 212 exists = var:bp_cab_ao212 }
+		AND = { local_var:bp_cb_job = 213 exists = var:bp_cab_ao213 }
+		AND = { local_var:bp_cb_job = 214 exists = var:bp_cab_ao214 }
+		AND = { local_var:bp_cb_job = 215 exists = var:bp_cab_ao215 }
+		AND = { local_var:bp_cb_job = 216 exists = var:bp_cab_ao216 }
+		AND = { local_var:bp_cb_job = 217 exists = var:bp_cab_ao217 }
+		AND = { local_var:bp_cb_job = 218 exists = var:bp_cab_ao218 }
+		AND = { local_var:bp_cb_job = 219 exists = var:bp_cab_ao219 }
+		AND = { local_var:bp_cb_job = 220 exists = var:bp_cab_ao220 }
+		AND = { local_var:bp_cb_job = 221 exists = var:bp_cab_ao221 }
+		AND = { local_var:bp_cb_job = 222 exists = var:bp_cab_ao222 }
+		AND = { local_var:bp_cb_job = 223 exists = var:bp_cab_ao223 }
+		AND = { local_var:bp_cb_job = 224 exists = var:bp_cab_ao224 }
+	}
+}
+# As above. The MOD began it at places in vain and gave it back to the player (bp_cab_added_over).
+bp_cab_added_failed = {
+	OR = {
+		AND = { local_var:bp_cb_job = 201 exists = var:bp_cab_ak201 var:bp_cab_ak201 = 9 has_variable_list = bp_cab_ae201 any_in_list = { variable = bp_cab_ae201 always = yes } }
+		AND = { local_var:bp_cb_job = 202 exists = var:bp_cab_ak202 var:bp_cab_ak202 = 9 has_variable_list = bp_cab_ae202 any_in_list = { variable = bp_cab_ae202 always = yes } }
+		AND = { local_var:bp_cb_job = 203 exists = var:bp_cab_ak203 var:bp_cab_ak203 = 9 has_variable_list = bp_cab_ae203 any_in_list = { variable = bp_cab_ae203 always = yes } }
+		AND = { local_var:bp_cb_job = 204 exists = var:bp_cab_ak204 var:bp_cab_ak204 = 9 has_variable_list = bp_cab_ae204 any_in_list = { variable = bp_cab_ae204 always = yes } }
+		AND = { local_var:bp_cb_job = 205 exists = var:bp_cab_ak205 var:bp_cab_ak205 = 9 has_variable_list = bp_cab_ae205 any_in_list = { variable = bp_cab_ae205 always = yes } }
+		AND = { local_var:bp_cb_job = 206 exists = var:bp_cab_ak206 var:bp_cab_ak206 = 9 has_variable_list = bp_cab_ae206 any_in_list = { variable = bp_cab_ae206 always = yes } }
+		AND = { local_var:bp_cb_job = 207 exists = var:bp_cab_ak207 var:bp_cab_ak207 = 9 has_variable_list = bp_cab_ae207 any_in_list = { variable = bp_cab_ae207 always = yes } }
+		AND = { local_var:bp_cb_job = 208 exists = var:bp_cab_ak208 var:bp_cab_ak208 = 9 has_variable_list = bp_cab_ae208 any_in_list = { variable = bp_cab_ae208 always = yes } }
+		AND = { local_var:bp_cb_job = 209 exists = var:bp_cab_ak209 var:bp_cab_ak209 = 9 has_variable_list = bp_cab_ae209 any_in_list = { variable = bp_cab_ae209 always = yes } }
+		AND = { local_var:bp_cb_job = 210 exists = var:bp_cab_ak210 var:bp_cab_ak210 = 9 has_variable_list = bp_cab_ae210 any_in_list = { variable = bp_cab_ae210 always = yes } }
+		AND = { local_var:bp_cb_job = 211 exists = var:bp_cab_ak211 var:bp_cab_ak211 = 9 has_variable_list = bp_cab_ae211 any_in_list = { variable = bp_cab_ae211 always = yes } }
+		AND = { local_var:bp_cb_job = 212 exists = var:bp_cab_ak212 var:bp_cab_ak212 = 9 has_variable_list = bp_cab_ae212 any_in_list = { variable = bp_cab_ae212 always = yes } }
+		AND = { local_var:bp_cb_job = 213 exists = var:bp_cab_ak213 var:bp_cab_ak213 = 9 has_variable_list = bp_cab_ae213 any_in_list = { variable = bp_cab_ae213 always = yes } }
+		AND = { local_var:bp_cb_job = 214 exists = var:bp_cab_ak214 var:bp_cab_ak214 = 9 has_variable_list = bp_cab_ae214 any_in_list = { variable = bp_cab_ae214 always = yes } }
+		AND = { local_var:bp_cb_job = 215 exists = var:bp_cab_ak215 var:bp_cab_ak215 = 9 has_variable_list = bp_cab_ae215 any_in_list = { variable = bp_cab_ae215 always = yes } }
+		AND = { local_var:bp_cb_job = 216 exists = var:bp_cab_ak216 var:bp_cab_ak216 = 9 has_variable_list = bp_cab_ae216 any_in_list = { variable = bp_cab_ae216 always = yes } }
+		AND = { local_var:bp_cb_job = 217 exists = var:bp_cab_ak217 var:bp_cab_ak217 = 9 has_variable_list = bp_cab_ae217 any_in_list = { variable = bp_cab_ae217 always = yes } }
+		AND = { local_var:bp_cb_job = 218 exists = var:bp_cab_ak218 var:bp_cab_ak218 = 9 has_variable_list = bp_cab_ae218 any_in_list = { variable = bp_cab_ae218 always = yes } }
+		AND = { local_var:bp_cb_job = 219 exists = var:bp_cab_ak219 var:bp_cab_ak219 = 9 has_variable_list = bp_cab_ae219 any_in_list = { variable = bp_cab_ae219 always = yes } }
+		AND = { local_var:bp_cb_job = 220 exists = var:bp_cab_ak220 var:bp_cab_ak220 = 9 has_variable_list = bp_cab_ae220 any_in_list = { variable = bp_cab_ae220 always = yes } }
+		AND = { local_var:bp_cb_job = 221 exists = var:bp_cab_ak221 var:bp_cab_ak221 = 9 has_variable_list = bp_cab_ae221 any_in_list = { variable = bp_cab_ae221 always = yes } }
+		AND = { local_var:bp_cb_job = 222 exists = var:bp_cab_ak222 var:bp_cab_ak222 = 9 has_variable_list = bp_cab_ae222 any_in_list = { variable = bp_cab_ae222 always = yes } }
+		AND = { local_var:bp_cb_job = 223 exists = var:bp_cab_ak223 var:bp_cab_ak223 = 9 has_variable_list = bp_cab_ae223 any_in_list = { variable = bp_cab_ae223 always = yes } }
+		AND = { local_var:bp_cb_job = 224 exists = var:bp_cab_ak224 var:bp_cab_ak224 = 9 has_variable_list = bp_cab_ae224 any_in_list = { variable = bp_cab_ae224 always = yes } }
+	}
+}
+# As above. Its list of places is not empty.
+bp_cab_added_has_place = {
+	OR = {
+		AND = { local_var:bp_cb_job = 201 has_variable_list = bp_cab_ap201 any_in_list = { variable = bp_cab_ap201 always = yes } }
+		AND = { local_var:bp_cb_job = 202 has_variable_list = bp_cab_ap202 any_in_list = { variable = bp_cab_ap202 always = yes } }
+		AND = { local_var:bp_cb_job = 203 has_variable_list = bp_cab_ap203 any_in_list = { variable = bp_cab_ap203 always = yes } }
+		AND = { local_var:bp_cb_job = 204 has_variable_list = bp_cab_ap204 any_in_list = { variable = bp_cab_ap204 always = yes } }
+		AND = { local_var:bp_cb_job = 205 has_variable_list = bp_cab_ap205 any_in_list = { variable = bp_cab_ap205 always = yes } }
+		AND = { local_var:bp_cb_job = 206 has_variable_list = bp_cab_ap206 any_in_list = { variable = bp_cab_ap206 always = yes } }
+		AND = { local_var:bp_cb_job = 207 has_variable_list = bp_cab_ap207 any_in_list = { variable = bp_cab_ap207 always = yes } }
+		AND = { local_var:bp_cb_job = 208 has_variable_list = bp_cab_ap208 any_in_list = { variable = bp_cab_ap208 always = yes } }
+		AND = { local_var:bp_cb_job = 209 has_variable_list = bp_cab_ap209 any_in_list = { variable = bp_cab_ap209 always = yes } }
+		AND = { local_var:bp_cb_job = 210 has_variable_list = bp_cab_ap210 any_in_list = { variable = bp_cab_ap210 always = yes } }
+		AND = { local_var:bp_cb_job = 211 has_variable_list = bp_cab_ap211 any_in_list = { variable = bp_cab_ap211 always = yes } }
+		AND = { local_var:bp_cb_job = 212 has_variable_list = bp_cab_ap212 any_in_list = { variable = bp_cab_ap212 always = yes } }
+		AND = { local_var:bp_cb_job = 213 has_variable_list = bp_cab_ap213 any_in_list = { variable = bp_cab_ap213 always = yes } }
+		AND = { local_var:bp_cb_job = 214 has_variable_list = bp_cab_ap214 any_in_list = { variable = bp_cab_ap214 always = yes } }
+		AND = { local_var:bp_cb_job = 215 has_variable_list = bp_cab_ap215 any_in_list = { variable = bp_cab_ap215 always = yes } }
+		AND = { local_var:bp_cb_job = 216 has_variable_list = bp_cab_ap216 any_in_list = { variable = bp_cab_ap216 always = yes } }
+		AND = { local_var:bp_cb_job = 217 has_variable_list = bp_cab_ap217 any_in_list = { variable = bp_cab_ap217 always = yes } }
+		AND = { local_var:bp_cb_job = 218 has_variable_list = bp_cab_ap218 any_in_list = { variable = bp_cab_ap218 always = yes } }
+		AND = { local_var:bp_cb_job = 219 has_variable_list = bp_cab_ap219 any_in_list = { variable = bp_cab_ap219 always = yes } }
+		AND = { local_var:bp_cb_job = 220 has_variable_list = bp_cab_ap220 any_in_list = { variable = bp_cab_ap220 always = yes } }
+		AND = { local_var:bp_cb_job = 221 has_variable_list = bp_cab_ap221 any_in_list = { variable = bp_cab_ap221 always = yes } }
+		AND = { local_var:bp_cb_job = 222 has_variable_list = bp_cab_ap222 any_in_list = { variable = bp_cab_ap222 always = yes } }
+		AND = { local_var:bp_cb_job = 223 has_variable_list = bp_cab_ap223 any_in_list = { variable = bp_cab_ap223 always = yes } }
+		AND = { local_var:bp_cb_job = 224 has_variable_list = bp_cab_ap224 any_in_list = { variable = bp_cab_ap224 always = yes } }
+	}
+}
+# Scope: country. A manual-only action still has priority even with a dedicated seat elsewhere.
+bp_cab_added_ordered = {
+	OR = {
+		AND = { exists = var:bp_cab_s1 var:bp_cab_s1 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s2 var:bp_cab_s2 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s3 var:bp_cab_s3 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s4 var:bp_cab_s4 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s5 var:bp_cab_s5 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s6 var:bp_cab_s6 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s7 var:bp_cab_s7 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s8 var:bp_cab_s8 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s9 var:bp_cab_s9 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s10 var:bp_cab_s10 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s11 var:bp_cab_s11 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s12 var:bp_cab_s12 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s13 var:bp_cab_s13 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s14 var:bp_cab_s14 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s15 var:bp_cab_s15 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s16 var:bp_cab_s16 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s17 var:bp_cab_s17 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s18 var:bp_cab_s18 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s19 var:bp_cab_s19 = local_var:bp_cb_job }
+		AND = { exists = var:bp_cab_s20 var:bp_cab_s20 = local_var:bp_cb_job }
+	}
+}
+# Scope: cabinet. Even with several targets, a recognised place can be left out.
+bp_cab_added_multi_off = {
+	scope:bp_country = { bp_cab_added_is = { V = scope:bp_cb_m.var:bp_cb_row KIND = 9 } }
+	OR = {
+		interaction_target:target ?= { bp_cab_added_target_off = yes }
+		interaction_target:target_1 ?= { bp_cab_added_target_off = yes }
+		interaction_target:target_2 ?= { bp_cab_added_target_off = yes }
+		interaction_target:target_religion ?= { bp_cab_added_target_off = yes }
+		interaction_target:target_province ?= { bp_cab_added_target_off = yes }
+		interaction_target:target_culture ?= { bp_cab_added_target_off = yes }
+		interaction_target:source ?= { bp_cab_added_target_off = yes }
+		interaction_target:destination ?= { bp_cab_added_target_off = yes }
+		interaction_target:recipient ?= { bp_cab_added_target_off = yes }
+		interaction_target:selected_province ?= { bp_cab_added_target_off = yes }
+		interaction_target:selected_area ?= { bp_cab_added_target_off = yes }
+	}
+}
+# Scope: country. The number $N$ stands in the order, as the one work of a seat or in a slot of the save.
+bp_cab_added_chosen = {
+	OR = {
+		AND = { exists = var:bp_cab_s1 var:bp_cab_s1 = $N$ }
+		AND = { exists = var:bp_cab_s2 var:bp_cab_s2 = $N$ }
+		AND = { exists = var:bp_cab_s3 var:bp_cab_s3 = $N$ }
+		AND = { exists = var:bp_cab_s4 var:bp_cab_s4 = $N$ }
+		AND = { exists = var:bp_cab_s5 var:bp_cab_s5 = $N$ }
+		AND = { exists = var:bp_cab_s6 var:bp_cab_s6 = $N$ }
+		AND = { exists = var:bp_cab_s7 var:bp_cab_s7 = $N$ }
+		AND = { exists = var:bp_cab_s8 var:bp_cab_s8 = $N$ }
+		AND = { exists = var:bp_cab_s9 var:bp_cab_s9 = $N$ }
+		AND = { exists = var:bp_cab_s10 var:bp_cab_s10 = $N$ }
+		AND = { exists = var:bp_cab_s11 var:bp_cab_s11 = $N$ }
+		AND = { exists = var:bp_cab_s12 var:bp_cab_s12 = $N$ }
+		AND = { exists = var:bp_cab_s13 var:bp_cab_s13 = $N$ }
+		AND = { exists = var:bp_cab_s14 var:bp_cab_s14 = $N$ }
+		AND = { exists = var:bp_cab_s15 var:bp_cab_s15 = $N$ }
+		AND = { exists = var:bp_cab_s16 var:bp_cab_s16 = $N$ }
+		AND = { exists = var:bp_cab_s17 var:bp_cab_s17 = $N$ }
+		AND = { exists = var:bp_cab_s18 var:bp_cab_s18 = $N$ }
+		AND = { exists = var:bp_cab_s19 var:bp_cab_s19 = $N$ }
+		AND = { exists = var:bp_cab_s20 var:bp_cab_s20 = $N$ }
+		AND = { exists = var:bp_cab_f1 var:bp_cab_f1 = $N$ }
+		AND = { exists = var:bp_cab_f2 var:bp_cab_f2 = $N$ }
+		AND = { exists = var:bp_cab_f3 var:bp_cab_f3 = $N$ }
+		AND = { exists = var:bp_cab_f4 var:bp_cab_f4 = $N$ }
+		AND = { exists = var:bp_cab_f5 var:bp_cab_f5 = $N$ }
+		AND = { exists = var:bp_cab_f6 var:bp_cab_f6 = $N$ }
+		AND = { exists = var:bp_cab_f7 var:bp_cab_f7 = $N$ }
+		AND = { exists = var:bp_cab_f8 var:bp_cab_f8 = $N$ }
+		AND = { exists = var:bp_cab_f9 var:bp_cab_f9 = $N$ }
+		AND = { exists = var:bp_cab_f10 var:bp_cab_f10 = $N$ }
+		AND = { exists = var:bp_cab_f11 var:bp_cab_f11 = $N$ }
+		AND = { exists = var:bp_cab_f12 var:bp_cab_f12 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s1 var:bp_cs1_cab_s1 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s2 var:bp_cs1_cab_s2 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s3 var:bp_cs1_cab_s3 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s4 var:bp_cs1_cab_s4 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s5 var:bp_cs1_cab_s5 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s6 var:bp_cs1_cab_s6 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s7 var:bp_cs1_cab_s7 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s8 var:bp_cs1_cab_s8 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s9 var:bp_cs1_cab_s9 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s10 var:bp_cs1_cab_s10 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s11 var:bp_cs1_cab_s11 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s12 var:bp_cs1_cab_s12 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s13 var:bp_cs1_cab_s13 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s14 var:bp_cs1_cab_s14 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s15 var:bp_cs1_cab_s15 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s16 var:bp_cs1_cab_s16 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s17 var:bp_cs1_cab_s17 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s18 var:bp_cs1_cab_s18 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s19 var:bp_cs1_cab_s19 = $N$ }
+		AND = { exists = var:bp_cs1_cab_s20 var:bp_cs1_cab_s20 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s1 var:bp_cs2_cab_s1 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s2 var:bp_cs2_cab_s2 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s3 var:bp_cs2_cab_s3 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s4 var:bp_cs2_cab_s4 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s5 var:bp_cs2_cab_s5 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s6 var:bp_cs2_cab_s6 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s7 var:bp_cs2_cab_s7 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s8 var:bp_cs2_cab_s8 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s9 var:bp_cs2_cab_s9 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s10 var:bp_cs2_cab_s10 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s11 var:bp_cs2_cab_s11 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s12 var:bp_cs2_cab_s12 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s13 var:bp_cs2_cab_s13 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s14 var:bp_cs2_cab_s14 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s15 var:bp_cs2_cab_s15 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s16 var:bp_cs2_cab_s16 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s17 var:bp_cs2_cab_s17 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s18 var:bp_cs2_cab_s18 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s19 var:bp_cs2_cab_s19 = $N$ }
+		AND = { exists = var:bp_cs2_cab_s20 var:bp_cs2_cab_s20 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s1 var:bp_cs3_cab_s1 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s2 var:bp_cs3_cab_s2 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s3 var:bp_cs3_cab_s3 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s4 var:bp_cs3_cab_s4 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s5 var:bp_cs3_cab_s5 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s6 var:bp_cs3_cab_s6 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s7 var:bp_cs3_cab_s7 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s8 var:bp_cs3_cab_s8 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s9 var:bp_cs3_cab_s9 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s10 var:bp_cs3_cab_s10 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s11 var:bp_cs3_cab_s11 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s12 var:bp_cs3_cab_s12 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s13 var:bp_cs3_cab_s13 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s14 var:bp_cs3_cab_s14 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s15 var:bp_cs3_cab_s15 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s16 var:bp_cs3_cab_s16 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s17 var:bp_cs3_cab_s17 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s18 var:bp_cs3_cab_s18 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s19 var:bp_cs3_cab_s19 = $N$ }
+		AND = { exists = var:bp_cs3_cab_s20 var:bp_cs3_cab_s20 = $N$ }
+	}
+}
+# As above. A seat showed that the MOD cannot begin it.
+bp_cab_added_shut = {
+	OR = {
+		AND = { local_var:bp_cb_job = 201 exists = var:bp_cab_al201 var:bp_cab_al201 = 99 }
+		AND = { local_var:bp_cb_job = 202 exists = var:bp_cab_al202 var:bp_cab_al202 = 99 }
+		AND = { local_var:bp_cb_job = 203 exists = var:bp_cab_al203 var:bp_cab_al203 = 99 }
+		AND = { local_var:bp_cb_job = 204 exists = var:bp_cab_al204 var:bp_cab_al204 = 99 }
+		AND = { local_var:bp_cb_job = 205 exists = var:bp_cab_al205 var:bp_cab_al205 = 99 }
+		AND = { local_var:bp_cb_job = 206 exists = var:bp_cab_al206 var:bp_cab_al206 = 99 }
+		AND = { local_var:bp_cb_job = 207 exists = var:bp_cab_al207 var:bp_cab_al207 = 99 }
+		AND = { local_var:bp_cb_job = 208 exists = var:bp_cab_al208 var:bp_cab_al208 = 99 }
+		AND = { local_var:bp_cb_job = 209 exists = var:bp_cab_al209 var:bp_cab_al209 = 99 }
+		AND = { local_var:bp_cb_job = 210 exists = var:bp_cab_al210 var:bp_cab_al210 = 99 }
+		AND = { local_var:bp_cb_job = 211 exists = var:bp_cab_al211 var:bp_cab_al211 = 99 }
+		AND = { local_var:bp_cb_job = 212 exists = var:bp_cab_al212 var:bp_cab_al212 = 99 }
+		AND = { local_var:bp_cb_job = 213 exists = var:bp_cab_al213 var:bp_cab_al213 = 99 }
+		AND = { local_var:bp_cb_job = 214 exists = var:bp_cab_al214 var:bp_cab_al214 = 99 }
+		AND = { local_var:bp_cb_job = 215 exists = var:bp_cab_al215 var:bp_cab_al215 = 99 }
+		AND = { local_var:bp_cb_job = 216 exists = var:bp_cab_al216 var:bp_cab_al216 = 99 }
+		AND = { local_var:bp_cb_job = 217 exists = var:bp_cab_al217 var:bp_cab_al217 = 99 }
+		AND = { local_var:bp_cb_job = 218 exists = var:bp_cab_al218 var:bp_cab_al218 = 99 }
+		AND = { local_var:bp_cb_job = 219 exists = var:bp_cab_al219 var:bp_cab_al219 = 99 }
+		AND = { local_var:bp_cb_job = 220 exists = var:bp_cab_al220 var:bp_cab_al220 = 99 }
+		AND = { local_var:bp_cb_job = 221 exists = var:bp_cab_al221 var:bp_cab_al221 = 99 }
+		AND = { local_var:bp_cb_job = 222 exists = var:bp_cab_al222 var:bp_cab_al222 = 99 }
+		AND = { local_var:bp_cb_job = 223 exists = var:bp_cab_al223 var:bp_cab_al223 = 99 }
+		AND = { local_var:bp_cb_job = 224 exists = var:bp_cab_al224 var:bp_cab_al224 = 99 }
+	}
+}
+# Scope: cabinet, as bp_cab_added_lost. The player took its place off the list.
+bp_cab_added_dropped = {
+	scope:bp_cb_m = { exists = var:bp_cb_prov }
+	OR = {
+		AND = { scope:bp_cb_m.var:bp_cb_row = 201 scope:bp_country = { has_variable_list = bp_cab_ad201 any_in_list = { variable = bp_cab_ad201 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak201 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak201 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 202 scope:bp_country = { has_variable_list = bp_cab_ad202 any_in_list = { variable = bp_cab_ad202 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak202 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak202 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 203 scope:bp_country = { has_variable_list = bp_cab_ad203 any_in_list = { variable = bp_cab_ad203 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak203 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak203 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 204 scope:bp_country = { has_variable_list = bp_cab_ad204 any_in_list = { variable = bp_cab_ad204 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak204 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak204 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 205 scope:bp_country = { has_variable_list = bp_cab_ad205 any_in_list = { variable = bp_cab_ad205 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak205 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak205 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 206 scope:bp_country = { has_variable_list = bp_cab_ad206 any_in_list = { variable = bp_cab_ad206 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak206 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak206 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 207 scope:bp_country = { has_variable_list = bp_cab_ad207 any_in_list = { variable = bp_cab_ad207 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak207 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak207 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 208 scope:bp_country = { has_variable_list = bp_cab_ad208 any_in_list = { variable = bp_cab_ad208 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak208 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak208 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 209 scope:bp_country = { has_variable_list = bp_cab_ad209 any_in_list = { variable = bp_cab_ad209 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak209 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak209 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 210 scope:bp_country = { has_variable_list = bp_cab_ad210 any_in_list = { variable = bp_cab_ad210 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak210 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak210 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 211 scope:bp_country = { has_variable_list = bp_cab_ad211 any_in_list = { variable = bp_cab_ad211 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak211 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak211 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 212 scope:bp_country = { has_variable_list = bp_cab_ad212 any_in_list = { variable = bp_cab_ad212 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak212 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak212 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 213 scope:bp_country = { has_variable_list = bp_cab_ad213 any_in_list = { variable = bp_cab_ad213 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak213 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak213 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 214 scope:bp_country = { has_variable_list = bp_cab_ad214 any_in_list = { variable = bp_cab_ad214 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak214 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak214 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 215 scope:bp_country = { has_variable_list = bp_cab_ad215 any_in_list = { variable = bp_cab_ad215 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak215 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak215 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 216 scope:bp_country = { has_variable_list = bp_cab_ad216 any_in_list = { variable = bp_cab_ad216 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak216 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak216 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 217 scope:bp_country = { has_variable_list = bp_cab_ad217 any_in_list = { variable = bp_cab_ad217 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak217 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak217 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 218 scope:bp_country = { has_variable_list = bp_cab_ad218 any_in_list = { variable = bp_cab_ad218 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak218 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak218 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 219 scope:bp_country = { has_variable_list = bp_cab_ad219 any_in_list = { variable = bp_cab_ad219 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak219 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak219 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 220 scope:bp_country = { has_variable_list = bp_cab_ad220 any_in_list = { variable = bp_cab_ad220 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak220 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak220 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 221 scope:bp_country = { has_variable_list = bp_cab_ad221 any_in_list = { variable = bp_cab_ad221 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak221 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak221 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 222 scope:bp_country = { has_variable_list = bp_cab_ad222 any_in_list = { variable = bp_cab_ad222 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak222 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak222 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 223 scope:bp_country = { has_variable_list = bp_cab_ad223 any_in_list = { variable = bp_cab_ad223 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak223 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak223 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+		AND = { scope:bp_cb_m.var:bp_cb_row = 224 scope:bp_country = { has_variable_list = bp_cab_ad224 any_in_list = { variable = bp_cab_ad224 OR = { this = scope:bp_cb_q AND = { scope:bp_country.var:bp_cab_ak224 = 2 province ?= { this = scope:bp_cb_q.province } } AND = { scope:bp_country.var:bp_cab_ak224 = 3 area ?= { this = scope:bp_cb_q.area } } } } } }
+	}
+}
+# As above, local_var:bp_cb_kind. A place for it that is still the country's.
+bp_cab_added_has_spot = {
+	OR = {
+		AND = { local_var:bp_cb_job = 201 has_variable_list = bp_cab_ap201 any_in_list = { variable = bp_cab_ap201 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 202 has_variable_list = bp_cab_ap202 any_in_list = { variable = bp_cab_ap202 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 203 has_variable_list = bp_cab_ap203 any_in_list = { variable = bp_cab_ap203 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 204 has_variable_list = bp_cab_ap204 any_in_list = { variable = bp_cab_ap204 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 205 has_variable_list = bp_cab_ap205 any_in_list = { variable = bp_cab_ap205 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 206 has_variable_list = bp_cab_ap206 any_in_list = { variable = bp_cab_ap206 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 207 has_variable_list = bp_cab_ap207 any_in_list = { variable = bp_cab_ap207 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 208 has_variable_list = bp_cab_ap208 any_in_list = { variable = bp_cab_ap208 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 209 has_variable_list = bp_cab_ap209 any_in_list = { variable = bp_cab_ap209 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 210 has_variable_list = bp_cab_ap210 any_in_list = { variable = bp_cab_ap210 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 211 has_variable_list = bp_cab_ap211 any_in_list = { variable = bp_cab_ap211 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 212 has_variable_list = bp_cab_ap212 any_in_list = { variable = bp_cab_ap212 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 213 has_variable_list = bp_cab_ap213 any_in_list = { variable = bp_cab_ap213 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 214 has_variable_list = bp_cab_ap214 any_in_list = { variable = bp_cab_ap214 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 215 has_variable_list = bp_cab_ap215 any_in_list = { variable = bp_cab_ap215 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 216 has_variable_list = bp_cab_ap216 any_in_list = { variable = bp_cab_ap216 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 217 has_variable_list = bp_cab_ap217 any_in_list = { variable = bp_cab_ap217 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 218 has_variable_list = bp_cab_ap218 any_in_list = { variable = bp_cab_ap218 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 219 has_variable_list = bp_cab_ap219 any_in_list = { variable = bp_cab_ap219 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 220 has_variable_list = bp_cab_ap220 any_in_list = { variable = bp_cab_ap220 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 221 has_variable_list = bp_cab_ap221 any_in_list = { variable = bp_cab_ap221 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 222 has_variable_list = bp_cab_ap222 any_in_list = { variable = bp_cab_ap222 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 223 has_variable_list = bp_cab_ap223 any_in_list = { variable = bp_cab_ap223 bp_cab_added_fits = yes } }
+		AND = { local_var:bp_cb_job = 224 has_variable_list = bp_cab_ap224 any_in_list = { variable = bp_cab_ap224 bp_cab_added_fits = yes } }
+	}
+}

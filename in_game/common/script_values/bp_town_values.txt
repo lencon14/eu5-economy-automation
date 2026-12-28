@@ -1,0 +1,14 @@
+﻿# Scope: location. What the country has of one more unit of output there (times its price), for the rights of industry: what they add
+# (bp_tr_score_industry) and what they take from the other buildings (bp_tr_loss_read). The amounts are Building.GetEffectiveOutput: the market
+# access is in them already (GI-11). Should the game not have it in there (docs/research/design-385-2026-12-27.md, G11), this is the one place
+# to multiply by market_access.
+bp_tr_output_part = { value = local_control }
+
+# Scope: the paying country. Manual grants do not use the yearly allowance.
+bp_tr_year_used = {
+	value = 0
+	if = { limit = { exists = var:bp_tr_year_1 } add = 1 }
+	if = { limit = { exists = var:bp_tr_year_2 } add = 1 }
+	if = { limit = { exists = var:bp_tr_year_3 } add = 1 }
+	if = { limit = { exists = var:bp_tr_year_4 } add = 1 }
+}

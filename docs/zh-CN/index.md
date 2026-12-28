@@ -5,7 +5,7 @@ titleTemplate: "建筑、生产方式、市场、控制力"
 hero:
   name: "经济自动操作"
   text: "建筑、生产方式、市场、控制力"
-  tagline: "EU5的经济太庞大，无法全靠手动打理；又太重要，不能盲目交出去。“经济自动操作”让你自己选择交给它什么：生产方式、盈利的扩建、道路、市场、控制力、贸易、预算——每一项都能单独开关，资金与回本的限度也由你决定。其余的一切仍归你掌控；关闭本模组，它接手的东西都会交还给你。"
+  tagline: "在EU5中选择委托事项，设定预算和回本期限，排除指定地点和建筑类型。扩建随总开关启停。"
   image:
     src: /thumbnail.png
     alt: "经济自动操作"
@@ -36,7 +36,7 @@ features:
     details: "为委托席位按顺序分配最多 20 项内阁行动，并填补空缺席位。"
     link: "/zh-CN/guide/cabinet"
   - title: "海上存在（默认关闭）"
-    details: "海上存在规划、委托舰队巡逻、任命提督、升级与造船。"
+    details: "海上存在规划、舰队巡逻或直接分配、任命提督、升级与造船。"
     link: "/zh-CN/guide/navy"
 ---
 
@@ -53,7 +53,7 @@ features:
     spec-lang="simp_chinese"
     heading="设置窗口浏览"
     subtitle="点击任意标签页查看游戏内界面——点击图片可全屏放大。"
-    :tabs='[{"id": "overview", "label": "总览", "caption": "设置窗口总览页", "file": "overview_simp_chinese.jpg"}, {"id": "buildings", "label": "建筑", "caption": "建筑页", "file": "buildings_simp_chinese.jpg"}, {"id": "trade", "label": "贸易", "caption": "贸易页", "file": "trade_simp_chinese.jpg"}, {"id": "navy", "label": "海上存在", "caption": "海上存在页", "file": "navy_simp_chinese.jpg"}]'
+    :tabs='[{"id": "overview", "label": "总览", "caption": "总览", "file": "overview_simp_chinese.jpg"}, {"id": "buildings", "label": "建筑", "caption": "建筑", "file": "buildings_simp_chinese.jpg"}, {"id": "rgo", "label": "原产", "caption": "原产", "file": "rgo_simp_chinese.jpg"}, {"id": "urban", "label": "城市化", "caption": "城市化", "file": "urban_simp_chinese.jpg"}, {"id": "balance", "label": "财政", "caption": "财政", "file": "balance_simp_chinese.jpg"}, {"id": "trade", "label": "贸易", "caption": "贸易", "file": "trade_simp_chinese.jpg"}, {"id": "cabinet", "label": "内阁", "caption": "内阁", "file": "cabinet_simp_chinese.jpg"}, {"id": "navy", "label": "海上存在", "caption": "海上存在", "file": "navy_simp_chinese.jpg"}, {"id": "places", "label": "地点", "caption": "地点", "file": "places_simp_chinese.jpg"}]'
   />
 </div>
 

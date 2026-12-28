@@ -141,8 +141,8 @@ bp_ui_cab_edit_20 = {
 }
 bp_ui_cab_busy_20 = { is_shown = { exists = var:bp_cab_t20 OR = { var:bp_cab_t20 = 1 var:bp_cab_t20 = 8 } } }
 bp_ui_cab_seat_1 = { is_shown = { exists = var:bp_cab_seats var:bp_cab_seats >= 1 } }
-bp_ui_cab_seat_at_1 = { is_shown = { exists = var:bp_cab_h_prov_1 exists = var:bp_cab_w1 var:bp_cab_w1 > 0 exists = var:bp_cab_q1 var:bp_cab_q1 = 1 NOT = { OR = { var:bp_cab_w1 = 4 var:bp_cab_w1 = 14 var:bp_cab_w1 = 20 var:bp_cab_w1 = 27 var:bp_cab_w1 = 62 var:bp_cab_w1 = 68 var:bp_cab_w1 = 32 } } } }
-bp_ui_cab_seat_in_1 = { is_shown = { exists = var:bp_cab_h_prov_1 exists = var:bp_cab_w1 var:bp_cab_w1 > 0 exists = var:bp_cab_q1 var:bp_cab_q1 = 1 OR = { var:bp_cab_w1 = 32 } } }
+bp_ui_cab_seat_at_1 = { is_shown = { exists = var:bp_cab_h_prov_1 exists = var:bp_cab_w1 var:bp_cab_w1 > 0 exists = var:bp_cab_q1 var:bp_cab_q1 = 1 NOT = { OR = { var:bp_cab_w1 = 4 var:bp_cab_w1 = 14 var:bp_cab_w1 = 20 var:bp_cab_w1 = 27 var:bp_cab_w1 = 62 var:bp_cab_w1 = 68 var:bp_cab_w1 = 32 } } OR = { var:bp_cab_w1 < 200 bp_cab_added_is = { V = var:bp_cab_w1 KIND = 2 } } } }
+bp_ui_cab_seat_in_1 = { is_shown = { exists = var:bp_cab_h_prov_1 exists = var:bp_cab_w1 var:bp_cab_w1 > 0 exists = var:bp_cab_q1 var:bp_cab_q1 = 1 OR = { var:bp_cab_w1 = 32 bp_cab_added_is = { V = var:bp_cab_w1 KIND = 4 } } } }
 bp_ui_cab_seat_by_1_1 = { is_shown = { exists = var:bp_cab_q1 var:bp_cab_q1 = 1 } }
 bp_ui_cab_mode_1_0 = {
 	is_shown = { NOT = { exists = var:bp_cab_m1 } NOT = { AND = { exists = var:bp_cab_edit var:bp_cab_edit = 101 } } }
@@ -158,8 +158,8 @@ bp_ui_cab_mode_1_2 = {
 	effect = { bp_cab_open_list = { EDIT = 101 N = 1 } }
 }
 bp_ui_cab_seat_2 = { is_shown = { exists = var:bp_cab_seats var:bp_cab_seats >= 2 } }
-bp_ui_cab_seat_at_2 = { is_shown = { exists = var:bp_cab_h_prov_2 exists = var:bp_cab_w2 var:bp_cab_w2 > 0 exists = var:bp_cab_q2 var:bp_cab_q2 = 1 NOT = { OR = { var:bp_cab_w2 = 4 var:bp_cab_w2 = 14 var:bp_cab_w2 = 20 var:bp_cab_w2 = 27 var:bp_cab_w2 = 62 var:bp_cab_w2 = 68 var:bp_cab_w2 = 32 } } } }
-bp_ui_cab_seat_in_2 = { is_shown = { exists = var:bp_cab_h_prov_2 exists = var:bp_cab_w2 var:bp_cab_w2 > 0 exists = var:bp_cab_q2 var:bp_cab_q2 = 1 OR = { var:bp_cab_w2 = 32 } } }
+bp_ui_cab_seat_at_2 = { is_shown = { exists = var:bp_cab_h_prov_2 exists = var:bp_cab_w2 var:bp_cab_w2 > 0 exists = var:bp_cab_q2 var:bp_cab_q2 = 1 NOT = { OR = { var:bp_cab_w2 = 4 var:bp_cab_w2 = 14 var:bp_cab_w2 = 20 var:bp_cab_w2 = 27 var:bp_cab_w2 = 62 var:bp_cab_w2 = 68 var:bp_cab_w2 = 32 } } OR = { var:bp_cab_w2 < 200 bp_cab_added_is = { V = var:bp_cab_w2 KIND = 2 } } } }
+bp_ui_cab_seat_in_2 = { is_shown = { exists = var:bp_cab_h_prov_2 exists = var:bp_cab_w2 var:bp_cab_w2 > 0 exists = var:bp_cab_q2 var:bp_cab_q2 = 1 OR = { var:bp_cab_w2 = 32 bp_cab_added_is = { V = var:bp_cab_w2 KIND = 4 } } } }
 bp_ui_cab_seat_by_2_1 = { is_shown = { exists = var:bp_cab_q2 var:bp_cab_q2 = 1 } }
 bp_ui_cab_mode_2_0 = {
 	is_shown = { NOT = { exists = var:bp_cab_m2 } NOT = { AND = { exists = var:bp_cab_edit var:bp_cab_edit = 102 } } }
@@ -175,8 +175,8 @@ bp_ui_cab_mode_2_2 = {
 	effect = { bp_cab_open_list = { EDIT = 102 N = 2 } }
 }
 bp_ui_cab_seat_3 = { is_shown = { exists = var:bp_cab_seats var:bp_cab_seats >= 3 } }
-bp_ui_cab_seat_at_3 = { is_shown = { exists = var:bp_cab_h_prov_3 exists = var:bp_cab_w3 var:bp_cab_w3 > 0 exists = var:bp_cab_q3 var:bp_cab_q3 = 1 NOT = { OR = { var:bp_cab_w3 = 4 var:bp_cab_w3 = 14 var:bp_cab_w3 = 20 var:bp_cab_w3 = 27 var:bp_cab_w3 = 62 var:bp_cab_w3 = 68 var:bp_cab_w3 = 32 } } } }
-bp_ui_cab_seat_in_3 = { is_shown = { exists = var:bp_cab_h_prov_3 exists = var:bp_cab_w3 var:bp_cab_w3 > 0 exists = var:bp_cab_q3 var:bp_cab_q3 = 1 OR = { var:bp_cab_w3 = 32 } } }
+bp_ui_cab_seat_at_3 = { is_shown = { exists = var:bp_cab_h_prov_3 exists = var:bp_cab_w3 var:bp_cab_w3 > 0 exists = var:bp_cab_q3 var:bp_cab_q3 = 1 NOT = { OR = { var:bp_cab_w3 = 4 var:bp_cab_w3 = 14 var:bp_cab_w3 = 20 var:bp_cab_w3 = 27 var:bp_cab_w3 = 62 var:bp_cab_w3 = 68 var:bp_cab_w3 = 32 } } OR = { var:bp_cab_w3 < 200 bp_cab_added_is = { V = var:bp_cab_w3 KIND = 2 } } } }
+bp_ui_cab_seat_in_3 = { is_shown = { exists = var:bp_cab_h_prov_3 exists = var:bp_cab_w3 var:bp_cab_w3 > 0 exists = var:bp_cab_q3 var:bp_cab_q3 = 1 OR = { var:bp_cab_w3 = 32 bp_cab_added_is = { V = var:bp_cab_w3 KIND = 4 } } } }
 bp_ui_cab_seat_by_3_1 = { is_shown = { exists = var:bp_cab_q3 var:bp_cab_q3 = 1 } }
 bp_ui_cab_mode_3_0 = {
 	is_shown = { NOT = { exists = var:bp_cab_m3 } NOT = { AND = { exists = var:bp_cab_edit var:bp_cab_edit = 103 } } }
@@ -192,8 +192,8 @@ bp_ui_cab_mode_3_2 = {
 	effect = { bp_cab_open_list = { EDIT = 103 N = 3 } }
 }
 bp_ui_cab_seat_4 = { is_shown = { exists = var:bp_cab_seats var:bp_cab_seats >= 4 } }
-bp_ui_cab_seat_at_4 = { is_shown = { exists = var:bp_cab_h_prov_4 exists = var:bp_cab_w4 var:bp_cab_w4 > 0 exists = var:bp_cab_q4 var:bp_cab_q4 = 1 NOT = { OR = { var:bp_cab_w4 = 4 var:bp_cab_w4 = 14 var:bp_cab_w4 = 20 var:bp_cab_w4 = 27 var:bp_cab_w4 = 62 var:bp_cab_w4 = 68 var:bp_cab_w4 = 32 } } } }
-bp_ui_cab_seat_in_4 = { is_shown = { exists = var:bp_cab_h_prov_4 exists = var:bp_cab_w4 var:bp_cab_w4 > 0 exists = var:bp_cab_q4 var:bp_cab_q4 = 1 OR = { var:bp_cab_w4 = 32 } } }
+bp_ui_cab_seat_at_4 = { is_shown = { exists = var:bp_cab_h_prov_4 exists = var:bp_cab_w4 var:bp_cab_w4 > 0 exists = var:bp_cab_q4 var:bp_cab_q4 = 1 NOT = { OR = { var:bp_cab_w4 = 4 var:bp_cab_w4 = 14 var:bp_cab_w4 = 20 var:bp_cab_w4 = 27 var:bp_cab_w4 = 62 var:bp_cab_w4 = 68 var:bp_cab_w4 = 32 } } OR = { var:bp_cab_w4 < 200 bp_cab_added_is = { V = var:bp_cab_w4 KIND = 2 } } } }
+bp_ui_cab_seat_in_4 = { is_shown = { exists = var:bp_cab_h_prov_4 exists = var:bp_cab_w4 var:bp_cab_w4 > 0 exists = var:bp_cab_q4 var:bp_cab_q4 = 1 OR = { var:bp_cab_w4 = 32 bp_cab_added_is = { V = var:bp_cab_w4 KIND = 4 } } } }
 bp_ui_cab_seat_by_4_1 = { is_shown = { exists = var:bp_cab_q4 var:bp_cab_q4 = 1 } }
 bp_ui_cab_mode_4_0 = {
 	is_shown = { NOT = { exists = var:bp_cab_m4 } NOT = { AND = { exists = var:bp_cab_edit var:bp_cab_edit = 104 } } }
@@ -209,8 +209,8 @@ bp_ui_cab_mode_4_2 = {
 	effect = { bp_cab_open_list = { EDIT = 104 N = 4 } }
 }
 bp_ui_cab_seat_5 = { is_shown = { exists = var:bp_cab_seats var:bp_cab_seats >= 5 } }
-bp_ui_cab_seat_at_5 = { is_shown = { exists = var:bp_cab_h_prov_5 exists = var:bp_cab_w5 var:bp_cab_w5 > 0 exists = var:bp_cab_q5 var:bp_cab_q5 = 1 NOT = { OR = { var:bp_cab_w5 = 4 var:bp_cab_w5 = 14 var:bp_cab_w5 = 20 var:bp_cab_w5 = 27 var:bp_cab_w5 = 62 var:bp_cab_w5 = 68 var:bp_cab_w5 = 32 } } } }
-bp_ui_cab_seat_in_5 = { is_shown = { exists = var:bp_cab_h_prov_5 exists = var:bp_cab_w5 var:bp_cab_w5 > 0 exists = var:bp_cab_q5 var:bp_cab_q5 = 1 OR = { var:bp_cab_w5 = 32 } } }
+bp_ui_cab_seat_at_5 = { is_shown = { exists = var:bp_cab_h_prov_5 exists = var:bp_cab_w5 var:bp_cab_w5 > 0 exists = var:bp_cab_q5 var:bp_cab_q5 = 1 NOT = { OR = { var:bp_cab_w5 = 4 var:bp_cab_w5 = 14 var:bp_cab_w5 = 20 var:bp_cab_w5 = 27 var:bp_cab_w5 = 62 var:bp_cab_w5 = 68 var:bp_cab_w5 = 32 } } OR = { var:bp_cab_w5 < 200 bp_cab_added_is = { V = var:bp_cab_w5 KIND = 2 } } } }
+bp_ui_cab_seat_in_5 = { is_shown = { exists = var:bp_cab_h_prov_5 exists = var:bp_cab_w5 var:bp_cab_w5 > 0 exists = var:bp_cab_q5 var:bp_cab_q5 = 1 OR = { var:bp_cab_w5 = 32 bp_cab_added_is = { V = var:bp_cab_w5 KIND = 4 } } } }
 bp_ui_cab_seat_by_5_1 = { is_shown = { exists = var:bp_cab_q5 var:bp_cab_q5 = 1 } }
 bp_ui_cab_mode_5_0 = {
 	is_shown = { NOT = { exists = var:bp_cab_m5 } NOT = { AND = { exists = var:bp_cab_edit var:bp_cab_edit = 105 } } }
@@ -226,8 +226,8 @@ bp_ui_cab_mode_5_2 = {
 	effect = { bp_cab_open_list = { EDIT = 105 N = 5 } }
 }
 bp_ui_cab_seat_6 = { is_shown = { exists = var:bp_cab_seats var:bp_cab_seats >= 6 } }
-bp_ui_cab_seat_at_6 = { is_shown = { exists = var:bp_cab_h_prov_6 exists = var:bp_cab_w6 var:bp_cab_w6 > 0 exists = var:bp_cab_q6 var:bp_cab_q6 = 1 NOT = { OR = { var:bp_cab_w6 = 4 var:bp_cab_w6 = 14 var:bp_cab_w6 = 20 var:bp_cab_w6 = 27 var:bp_cab_w6 = 62 var:bp_cab_w6 = 68 var:bp_cab_w6 = 32 } } } }
-bp_ui_cab_seat_in_6 = { is_shown = { exists = var:bp_cab_h_prov_6 exists = var:bp_cab_w6 var:bp_cab_w6 > 0 exists = var:bp_cab_q6 var:bp_cab_q6 = 1 OR = { var:bp_cab_w6 = 32 } } }
+bp_ui_cab_seat_at_6 = { is_shown = { exists = var:bp_cab_h_prov_6 exists = var:bp_cab_w6 var:bp_cab_w6 > 0 exists = var:bp_cab_q6 var:bp_cab_q6 = 1 NOT = { OR = { var:bp_cab_w6 = 4 var:bp_cab_w6 = 14 var:bp_cab_w6 = 20 var:bp_cab_w6 = 27 var:bp_cab_w6 = 62 var:bp_cab_w6 = 68 var:bp_cab_w6 = 32 } } OR = { var:bp_cab_w6 < 200 bp_cab_added_is = { V = var:bp_cab_w6 KIND = 2 } } } }
+bp_ui_cab_seat_in_6 = { is_shown = { exists = var:bp_cab_h_prov_6 exists = var:bp_cab_w6 var:bp_cab_w6 > 0 exists = var:bp_cab_q6 var:bp_cab_q6 = 1 OR = { var:bp_cab_w6 = 32 bp_cab_added_is = { V = var:bp_cab_w6 KIND = 4 } } } }
 bp_ui_cab_seat_by_6_1 = { is_shown = { exists = var:bp_cab_q6 var:bp_cab_q6 = 1 } }
 bp_ui_cab_mode_6_0 = {
 	is_shown = { NOT = { exists = var:bp_cab_m6 } NOT = { AND = { exists = var:bp_cab_edit var:bp_cab_edit = 106 } } }
@@ -243,8 +243,8 @@ bp_ui_cab_mode_6_2 = {
 	effect = { bp_cab_open_list = { EDIT = 106 N = 6 } }
 }
 bp_ui_cab_seat_7 = { is_shown = { exists = var:bp_cab_seats var:bp_cab_seats >= 7 } }
-bp_ui_cab_seat_at_7 = { is_shown = { exists = var:bp_cab_h_prov_7 exists = var:bp_cab_w7 var:bp_cab_w7 > 0 exists = var:bp_cab_q7 var:bp_cab_q7 = 1 NOT = { OR = { var:bp_cab_w7 = 4 var:bp_cab_w7 = 14 var:bp_cab_w7 = 20 var:bp_cab_w7 = 27 var:bp_cab_w7 = 62 var:bp_cab_w7 = 68 var:bp_cab_w7 = 32 } } } }
-bp_ui_cab_seat_in_7 = { is_shown = { exists = var:bp_cab_h_prov_7 exists = var:bp_cab_w7 var:bp_cab_w7 > 0 exists = var:bp_cab_q7 var:bp_cab_q7 = 1 OR = { var:bp_cab_w7 = 32 } } }
+bp_ui_cab_seat_at_7 = { is_shown = { exists = var:bp_cab_h_prov_7 exists = var:bp_cab_w7 var:bp_cab_w7 > 0 exists = var:bp_cab_q7 var:bp_cab_q7 = 1 NOT = { OR = { var:bp_cab_w7 = 4 var:bp_cab_w7 = 14 var:bp_cab_w7 = 20 var:bp_cab_w7 = 27 var:bp_cab_w7 = 62 var:bp_cab_w7 = 68 var:bp_cab_w7 = 32 } } OR = { var:bp_cab_w7 < 200 bp_cab_added_is = { V = var:bp_cab_w7 KIND = 2 } } } }
+bp_ui_cab_seat_in_7 = { is_shown = { exists = var:bp_cab_h_prov_7 exists = var:bp_cab_w7 var:bp_cab_w7 > 0 exists = var:bp_cab_q7 var:bp_cab_q7 = 1 OR = { var:bp_cab_w7 = 32 bp_cab_added_is = { V = var:bp_cab_w7 KIND = 4 } } } }
 bp_ui_cab_seat_by_7_1 = { is_shown = { exists = var:bp_cab_q7 var:bp_cab_q7 = 1 } }
 bp_ui_cab_mode_7_0 = {
 	is_shown = { NOT = { exists = var:bp_cab_m7 } NOT = { AND = { exists = var:bp_cab_edit var:bp_cab_edit = 107 } } }
@@ -260,8 +260,8 @@ bp_ui_cab_mode_7_2 = {
 	effect = { bp_cab_open_list = { EDIT = 107 N = 7 } }
 }
 bp_ui_cab_seat_8 = { is_shown = { exists = var:bp_cab_seats var:bp_cab_seats >= 8 } }
-bp_ui_cab_seat_at_8 = { is_shown = { exists = var:bp_cab_h_prov_8 exists = var:bp_cab_w8 var:bp_cab_w8 > 0 exists = var:bp_cab_q8 var:bp_cab_q8 = 1 NOT = { OR = { var:bp_cab_w8 = 4 var:bp_cab_w8 = 14 var:bp_cab_w8 = 20 var:bp_cab_w8 = 27 var:bp_cab_w8 = 62 var:bp_cab_w8 = 68 var:bp_cab_w8 = 32 } } } }
-bp_ui_cab_seat_in_8 = { is_shown = { exists = var:bp_cab_h_prov_8 exists = var:bp_cab_w8 var:bp_cab_w8 > 0 exists = var:bp_cab_q8 var:bp_cab_q8 = 1 OR = { var:bp_cab_w8 = 32 } } }
+bp_ui_cab_seat_at_8 = { is_shown = { exists = var:bp_cab_h_prov_8 exists = var:bp_cab_w8 var:bp_cab_w8 > 0 exists = var:bp_cab_q8 var:bp_cab_q8 = 1 NOT = { OR = { var:bp_cab_w8 = 4 var:bp_cab_w8 = 14 var:bp_cab_w8 = 20 var:bp_cab_w8 = 27 var:bp_cab_w8 = 62 var:bp_cab_w8 = 68 var:bp_cab_w8 = 32 } } OR = { var:bp_cab_w8 < 200 bp_cab_added_is = { V = var:bp_cab_w8 KIND = 2 } } } }
+bp_ui_cab_seat_in_8 = { is_shown = { exists = var:bp_cab_h_prov_8 exists = var:bp_cab_w8 var:bp_cab_w8 > 0 exists = var:bp_cab_q8 var:bp_cab_q8 = 1 OR = { var:bp_cab_w8 = 32 bp_cab_added_is = { V = var:bp_cab_w8 KIND = 4 } } } }
 bp_ui_cab_seat_by_8_1 = { is_shown = { exists = var:bp_cab_q8 var:bp_cab_q8 = 1 } }
 bp_ui_cab_mode_8_0 = {
 	is_shown = { NOT = { exists = var:bp_cab_m8 } NOT = { AND = { exists = var:bp_cab_edit var:bp_cab_edit = 108 } } }
@@ -277,8 +277,8 @@ bp_ui_cab_mode_8_2 = {
 	effect = { bp_cab_open_list = { EDIT = 108 N = 8 } }
 }
 bp_ui_cab_seat_9 = { is_shown = { exists = var:bp_cab_seats var:bp_cab_seats >= 9 } }
-bp_ui_cab_seat_at_9 = { is_shown = { exists = var:bp_cab_h_prov_9 exists = var:bp_cab_w9 var:bp_cab_w9 > 0 exists = var:bp_cab_q9 var:bp_cab_q9 = 1 NOT = { OR = { var:bp_cab_w9 = 4 var:bp_cab_w9 = 14 var:bp_cab_w9 = 20 var:bp_cab_w9 = 27 var:bp_cab_w9 = 62 var:bp_cab_w9 = 68 var:bp_cab_w9 = 32 } } } }
-bp_ui_cab_seat_in_9 = { is_shown = { exists = var:bp_cab_h_prov_9 exists = var:bp_cab_w9 var:bp_cab_w9 > 0 exists = var:bp_cab_q9 var:bp_cab_q9 = 1 OR = { var:bp_cab_w9 = 32 } } }
+bp_ui_cab_seat_at_9 = { is_shown = { exists = var:bp_cab_h_prov_9 exists = var:bp_cab_w9 var:bp_cab_w9 > 0 exists = var:bp_cab_q9 var:bp_cab_q9 = 1 NOT = { OR = { var:bp_cab_w9 = 4 var:bp_cab_w9 = 14 var:bp_cab_w9 = 20 var:bp_cab_w9 = 27 var:bp_cab_w9 = 62 var:bp_cab_w9 = 68 var:bp_cab_w9 = 32 } } OR = { var:bp_cab_w9 < 200 bp_cab_added_is = { V = var:bp_cab_w9 KIND = 2 } } } }
+bp_ui_cab_seat_in_9 = { is_shown = { exists = var:bp_cab_h_prov_9 exists = var:bp_cab_w9 var:bp_cab_w9 > 0 exists = var:bp_cab_q9 var:bp_cab_q9 = 1 OR = { var:bp_cab_w9 = 32 bp_cab_added_is = { V = var:bp_cab_w9 KIND = 4 } } } }
 bp_ui_cab_seat_by_9_1 = { is_shown = { exists = var:bp_cab_q9 var:bp_cab_q9 = 1 } }
 bp_ui_cab_mode_9_0 = {
 	is_shown = { NOT = { exists = var:bp_cab_m9 } NOT = { AND = { exists = var:bp_cab_edit var:bp_cab_edit = 109 } } }
@@ -294,8 +294,8 @@ bp_ui_cab_mode_9_2 = {
 	effect = { bp_cab_open_list = { EDIT = 109 N = 9 } }
 }
 bp_ui_cab_seat_10 = { is_shown = { exists = var:bp_cab_seats var:bp_cab_seats >= 10 } }
-bp_ui_cab_seat_at_10 = { is_shown = { exists = var:bp_cab_h_prov_10 exists = var:bp_cab_w10 var:bp_cab_w10 > 0 exists = var:bp_cab_q10 var:bp_cab_q10 = 1 NOT = { OR = { var:bp_cab_w10 = 4 var:bp_cab_w10 = 14 var:bp_cab_w10 = 20 var:bp_cab_w10 = 27 var:bp_cab_w10 = 62 var:bp_cab_w10 = 68 var:bp_cab_w10 = 32 } } } }
-bp_ui_cab_seat_in_10 = { is_shown = { exists = var:bp_cab_h_prov_10 exists = var:bp_cab_w10 var:bp_cab_w10 > 0 exists = var:bp_cab_q10 var:bp_cab_q10 = 1 OR = { var:bp_cab_w10 = 32 } } }
+bp_ui_cab_seat_at_10 = { is_shown = { exists = var:bp_cab_h_prov_10 exists = var:bp_cab_w10 var:bp_cab_w10 > 0 exists = var:bp_cab_q10 var:bp_cab_q10 = 1 NOT = { OR = { var:bp_cab_w10 = 4 var:bp_cab_w10 = 14 var:bp_cab_w10 = 20 var:bp_cab_w10 = 27 var:bp_cab_w10 = 62 var:bp_cab_w10 = 68 var:bp_cab_w10 = 32 } } OR = { var:bp_cab_w10 < 200 bp_cab_added_is = { V = var:bp_cab_w10 KIND = 2 } } } }
+bp_ui_cab_seat_in_10 = { is_shown = { exists = var:bp_cab_h_prov_10 exists = var:bp_cab_w10 var:bp_cab_w10 > 0 exists = var:bp_cab_q10 var:bp_cab_q10 = 1 OR = { var:bp_cab_w10 = 32 bp_cab_added_is = { V = var:bp_cab_w10 KIND = 4 } } } }
 bp_ui_cab_seat_by_10_1 = { is_shown = { exists = var:bp_cab_q10 var:bp_cab_q10 = 1 } }
 bp_ui_cab_mode_10_0 = {
 	is_shown = { NOT = { exists = var:bp_cab_m10 } NOT = { AND = { exists = var:bp_cab_edit var:bp_cab_edit = 110 } } }
@@ -311,8 +311,8 @@ bp_ui_cab_mode_10_2 = {
 	effect = { bp_cab_open_list = { EDIT = 110 N = 10 } }
 }
 bp_ui_cab_seat_11 = { is_shown = { exists = var:bp_cab_seats var:bp_cab_seats >= 11 } }
-bp_ui_cab_seat_at_11 = { is_shown = { exists = var:bp_cab_h_prov_11 exists = var:bp_cab_w11 var:bp_cab_w11 > 0 exists = var:bp_cab_q11 var:bp_cab_q11 = 1 NOT = { OR = { var:bp_cab_w11 = 4 var:bp_cab_w11 = 14 var:bp_cab_w11 = 20 var:bp_cab_w11 = 27 var:bp_cab_w11 = 62 var:bp_cab_w11 = 68 var:bp_cab_w11 = 32 } } } }
-bp_ui_cab_seat_in_11 = { is_shown = { exists = var:bp_cab_h_prov_11 exists = var:bp_cab_w11 var:bp_cab_w11 > 0 exists = var:bp_cab_q11 var:bp_cab_q11 = 1 OR = { var:bp_cab_w11 = 32 } } }
+bp_ui_cab_seat_at_11 = { is_shown = { exists = var:bp_cab_h_prov_11 exists = var:bp_cab_w11 var:bp_cab_w11 > 0 exists = var:bp_cab_q11 var:bp_cab_q11 = 1 NOT = { OR = { var:bp_cab_w11 = 4 var:bp_cab_w11 = 14 var:bp_cab_w11 = 20 var:bp_cab_w11 = 27 var:bp_cab_w11 = 62 var:bp_cab_w11 = 68 var:bp_cab_w11 = 32 } } OR = { var:bp_cab_w11 < 200 bp_cab_added_is = { V = var:bp_cab_w11 KIND = 2 } } } }
+bp_ui_cab_seat_in_11 = { is_shown = { exists = var:bp_cab_h_prov_11 exists = var:bp_cab_w11 var:bp_cab_w11 > 0 exists = var:bp_cab_q11 var:bp_cab_q11 = 1 OR = { var:bp_cab_w11 = 32 bp_cab_added_is = { V = var:bp_cab_w11 KIND = 4 } } } }
 bp_ui_cab_seat_by_11_1 = { is_shown = { exists = var:bp_cab_q11 var:bp_cab_q11 = 1 } }
 bp_ui_cab_mode_11_0 = {
 	is_shown = { NOT = { exists = var:bp_cab_m11 } NOT = { AND = { exists = var:bp_cab_edit var:bp_cab_edit = 111 } } }
@@ -328,8 +328,8 @@ bp_ui_cab_mode_11_2 = {
 	effect = { bp_cab_open_list = { EDIT = 111 N = 11 } }
 }
 bp_ui_cab_seat_12 = { is_shown = { exists = var:bp_cab_seats var:bp_cab_seats >= 12 } }
-bp_ui_cab_seat_at_12 = { is_shown = { exists = var:bp_cab_h_prov_12 exists = var:bp_cab_w12 var:bp_cab_w12 > 0 exists = var:bp_cab_q12 var:bp_cab_q12 = 1 NOT = { OR = { var:bp_cab_w12 = 4 var:bp_cab_w12 = 14 var:bp_cab_w12 = 20 var:bp_cab_w12 = 27 var:bp_cab_w12 = 62 var:bp_cab_w12 = 68 var:bp_cab_w12 = 32 } } } }
-bp_ui_cab_seat_in_12 = { is_shown = { exists = var:bp_cab_h_prov_12 exists = var:bp_cab_w12 var:bp_cab_w12 > 0 exists = var:bp_cab_q12 var:bp_cab_q12 = 1 OR = { var:bp_cab_w12 = 32 } } }
+bp_ui_cab_seat_at_12 = { is_shown = { exists = var:bp_cab_h_prov_12 exists = var:bp_cab_w12 var:bp_cab_w12 > 0 exists = var:bp_cab_q12 var:bp_cab_q12 = 1 NOT = { OR = { var:bp_cab_w12 = 4 var:bp_cab_w12 = 14 var:bp_cab_w12 = 20 var:bp_cab_w12 = 27 var:bp_cab_w12 = 62 var:bp_cab_w12 = 68 var:bp_cab_w12 = 32 } } OR = { var:bp_cab_w12 < 200 bp_cab_added_is = { V = var:bp_cab_w12 KIND = 2 } } } }
+bp_ui_cab_seat_in_12 = { is_shown = { exists = var:bp_cab_h_prov_12 exists = var:bp_cab_w12 var:bp_cab_w12 > 0 exists = var:bp_cab_q12 var:bp_cab_q12 = 1 OR = { var:bp_cab_w12 = 32 bp_cab_added_is = { V = var:bp_cab_w12 KIND = 4 } } } }
 bp_ui_cab_seat_by_12_1 = { is_shown = { exists = var:bp_cab_q12 var:bp_cab_q12 = 1 } }
 bp_ui_cab_mode_12_0 = {
 	is_shown = { NOT = { exists = var:bp_cab_m12 } NOT = { AND = { exists = var:bp_cab_edit var:bp_cab_edit = 112 } } }
@@ -612,11 +612,351 @@ bp_ui_cab_cannot_80 = { is_shown = { NOT = { exists = var:bp_cab_a80 } } }
 bp_ui_cab_pick_81 = { is_valid = { exists = var:bp_cab_edit } effect = { set_local_variable = { name = bp_cb_new value = 81 } bp_cab_choose = yes } }
 bp_ui_cab_can_81 = { is_shown = { exists = var:bp_cab_a81 } }
 bp_ui_cab_cannot_81 = { is_shown = { NOT = { exists = var:bp_cab_a81 } } }
+# The actions other mods add, by their numbers (#384). A number with no action is not in the window.
+bp_ui_cab_can_added = { is_shown = { OR = { AND = { exists = var:bp_cab_ax201 exists = var:bp_cab_a201 } AND = { exists = var:bp_cab_ax202 exists = var:bp_cab_a202 } AND = { exists = var:bp_cab_ax203 exists = var:bp_cab_a203 } AND = { exists = var:bp_cab_ax204 exists = var:bp_cab_a204 } AND = { exists = var:bp_cab_ax205 exists = var:bp_cab_a205 } AND = { exists = var:bp_cab_ax206 exists = var:bp_cab_a206 } AND = { exists = var:bp_cab_ax207 exists = var:bp_cab_a207 } AND = { exists = var:bp_cab_ax208 exists = var:bp_cab_a208 } AND = { exists = var:bp_cab_ax209 exists = var:bp_cab_a209 } AND = { exists = var:bp_cab_ax210 exists = var:bp_cab_a210 } AND = { exists = var:bp_cab_ax211 exists = var:bp_cab_a211 } AND = { exists = var:bp_cab_ax212 exists = var:bp_cab_a212 } AND = { exists = var:bp_cab_ax213 exists = var:bp_cab_a213 } AND = { exists = var:bp_cab_ax214 exists = var:bp_cab_a214 } AND = { exists = var:bp_cab_ax215 exists = var:bp_cab_a215 } AND = { exists = var:bp_cab_ax216 exists = var:bp_cab_a216 } AND = { exists = var:bp_cab_ax217 exists = var:bp_cab_a217 } AND = { exists = var:bp_cab_ax218 exists = var:bp_cab_a218 } AND = { exists = var:bp_cab_ax219 exists = var:bp_cab_a219 } AND = { exists = var:bp_cab_ax220 exists = var:bp_cab_a220 } AND = { exists = var:bp_cab_ax221 exists = var:bp_cab_a221 } AND = { exists = var:bp_cab_ax222 exists = var:bp_cab_a222 } AND = { exists = var:bp_cab_ax223 exists = var:bp_cab_a223 } AND = { exists = var:bp_cab_ax224 exists = var:bp_cab_a224 } } } }
+bp_ui_cab_cannot_added = { is_shown = { OR = { AND = { exists = var:bp_cab_ax201 NOT = { exists = var:bp_cab_a201 } } AND = { exists = var:bp_cab_ax202 NOT = { exists = var:bp_cab_a202 } } AND = { exists = var:bp_cab_ax203 NOT = { exists = var:bp_cab_a203 } } AND = { exists = var:bp_cab_ax204 NOT = { exists = var:bp_cab_a204 } } AND = { exists = var:bp_cab_ax205 NOT = { exists = var:bp_cab_a205 } } AND = { exists = var:bp_cab_ax206 NOT = { exists = var:bp_cab_a206 } } AND = { exists = var:bp_cab_ax207 NOT = { exists = var:bp_cab_a207 } } AND = { exists = var:bp_cab_ax208 NOT = { exists = var:bp_cab_a208 } } AND = { exists = var:bp_cab_ax209 NOT = { exists = var:bp_cab_a209 } } AND = { exists = var:bp_cab_ax210 NOT = { exists = var:bp_cab_a210 } } AND = { exists = var:bp_cab_ax211 NOT = { exists = var:bp_cab_a211 } } AND = { exists = var:bp_cab_ax212 NOT = { exists = var:bp_cab_a212 } } AND = { exists = var:bp_cab_ax213 NOT = { exists = var:bp_cab_a213 } } AND = { exists = var:bp_cab_ax214 NOT = { exists = var:bp_cab_a214 } } AND = { exists = var:bp_cab_ax215 NOT = { exists = var:bp_cab_a215 } } AND = { exists = var:bp_cab_ax216 NOT = { exists = var:bp_cab_a216 } } AND = { exists = var:bp_cab_ax217 NOT = { exists = var:bp_cab_a217 } } AND = { exists = var:bp_cab_ax218 NOT = { exists = var:bp_cab_a218 } } AND = { exists = var:bp_cab_ax219 NOT = { exists = var:bp_cab_a219 } } AND = { exists = var:bp_cab_ax220 NOT = { exists = var:bp_cab_a220 } } AND = { exists = var:bp_cab_ax221 NOT = { exists = var:bp_cab_a221 } } AND = { exists = var:bp_cab_ax222 NOT = { exists = var:bp_cab_a222 } } AND = { exists = var:bp_cab_ax223 NOT = { exists = var:bp_cab_a223 } } AND = { exists = var:bp_cab_ax224 NOT = { exists = var:bp_cab_a224 } } } } }
+bp_ui_cab_ax_full = { is_shown = { exists = var:bp_cab_ax_full } }
+bp_ui_cab_pick_201 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax201 } effect = { set_local_variable = { name = bp_cb_new value = 201 } bp_cab_choose = yes } }
+bp_ui_cab_can_201 = { is_shown = { exists = var:bp_cab_ax201 exists = var:bp_cab_a201 } }
+bp_ui_cab_cannot_201 = { is_shown = { exists = var:bp_cab_ax201 NOT = { exists = var:bp_cab_a201 } } }
+bp_ui_cab_ax_here_201 = { is_shown = { exists = var:bp_cab_ax201 } }
+bp_ui_cab_ax_kind_201_1 = { is_shown = { exists = var:bp_cab_ax201 exists = var:bp_cab_ak201 var:bp_cab_ak201 = 1 } }
+bp_ui_cab_ax_kind_201_2 = { is_shown = { exists = var:bp_cab_ax201 exists = var:bp_cab_ak201 var:bp_cab_ak201 > 1 var:bp_cab_ak201 < 5 } }
+bp_ui_cab_ax_kind_201_9 = { is_shown = { exists = var:bp_cab_ax201 exists = var:bp_cab_ak201 var:bp_cab_ak201 = 9 NOT = { AND = { has_variable_list = bp_cab_ae201 any_in_list = { variable = bp_cab_ae201 always = yes } } } } }
+bp_ui_cab_ax_kind_201_failed = { is_shown = { exists = var:bp_cab_ax201 exists = var:bp_cab_ak201 var:bp_cab_ak201 = 9 has_variable_list = bp_cab_ae201 any_in_list = { variable = bp_cab_ae201 always = yes } } }
+bp_ui_cab_ax_off_201 = { is_shown = { exists = var:bp_cab_ax201 exists = var:bp_cab_ak201 var:bp_cab_ak201 < 9 has_variable_list = bp_cab_ad201 any_in_list = { variable = bp_cab_ad201 always = yes } } }
+bp_ui_cab_ax_at_201_2 = { is_shown = { exists = var:bp_cab_ak201 var:bp_cab_ak201 = 2 } }
+bp_ui_cab_ax_at_201_3 = { is_shown = { exists = var:bp_cab_ak201 var:bp_cab_ak201 = 3 } }
+bp_ui_cab_ax_at_201_4 = { is_shown = { exists = var:bp_cab_ak201 var:bp_cab_ak201 = 4 } }
+bp_ui_cab_ax_back_201 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_201 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_201 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_201 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_202 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax202 } effect = { set_local_variable = { name = bp_cb_new value = 202 } bp_cab_choose = yes } }
+bp_ui_cab_can_202 = { is_shown = { exists = var:bp_cab_ax202 exists = var:bp_cab_a202 } }
+bp_ui_cab_cannot_202 = { is_shown = { exists = var:bp_cab_ax202 NOT = { exists = var:bp_cab_a202 } } }
+bp_ui_cab_ax_here_202 = { is_shown = { exists = var:bp_cab_ax202 } }
+bp_ui_cab_ax_kind_202_1 = { is_shown = { exists = var:bp_cab_ax202 exists = var:bp_cab_ak202 var:bp_cab_ak202 = 1 } }
+bp_ui_cab_ax_kind_202_2 = { is_shown = { exists = var:bp_cab_ax202 exists = var:bp_cab_ak202 var:bp_cab_ak202 > 1 var:bp_cab_ak202 < 5 } }
+bp_ui_cab_ax_kind_202_9 = { is_shown = { exists = var:bp_cab_ax202 exists = var:bp_cab_ak202 var:bp_cab_ak202 = 9 NOT = { AND = { has_variable_list = bp_cab_ae202 any_in_list = { variable = bp_cab_ae202 always = yes } } } } }
+bp_ui_cab_ax_kind_202_failed = { is_shown = { exists = var:bp_cab_ax202 exists = var:bp_cab_ak202 var:bp_cab_ak202 = 9 has_variable_list = bp_cab_ae202 any_in_list = { variable = bp_cab_ae202 always = yes } } }
+bp_ui_cab_ax_off_202 = { is_shown = { exists = var:bp_cab_ax202 exists = var:bp_cab_ak202 var:bp_cab_ak202 < 9 has_variable_list = bp_cab_ad202 any_in_list = { variable = bp_cab_ad202 always = yes } } }
+bp_ui_cab_ax_at_202_2 = { is_shown = { exists = var:bp_cab_ak202 var:bp_cab_ak202 = 2 } }
+bp_ui_cab_ax_at_202_3 = { is_shown = { exists = var:bp_cab_ak202 var:bp_cab_ak202 = 3 } }
+bp_ui_cab_ax_at_202_4 = { is_shown = { exists = var:bp_cab_ak202 var:bp_cab_ak202 = 4 } }
+bp_ui_cab_ax_back_202 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_202 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_202 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_202 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_203 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax203 } effect = { set_local_variable = { name = bp_cb_new value = 203 } bp_cab_choose = yes } }
+bp_ui_cab_can_203 = { is_shown = { exists = var:bp_cab_ax203 exists = var:bp_cab_a203 } }
+bp_ui_cab_cannot_203 = { is_shown = { exists = var:bp_cab_ax203 NOT = { exists = var:bp_cab_a203 } } }
+bp_ui_cab_ax_here_203 = { is_shown = { exists = var:bp_cab_ax203 } }
+bp_ui_cab_ax_kind_203_1 = { is_shown = { exists = var:bp_cab_ax203 exists = var:bp_cab_ak203 var:bp_cab_ak203 = 1 } }
+bp_ui_cab_ax_kind_203_2 = { is_shown = { exists = var:bp_cab_ax203 exists = var:bp_cab_ak203 var:bp_cab_ak203 > 1 var:bp_cab_ak203 < 5 } }
+bp_ui_cab_ax_kind_203_9 = { is_shown = { exists = var:bp_cab_ax203 exists = var:bp_cab_ak203 var:bp_cab_ak203 = 9 NOT = { AND = { has_variable_list = bp_cab_ae203 any_in_list = { variable = bp_cab_ae203 always = yes } } } } }
+bp_ui_cab_ax_kind_203_failed = { is_shown = { exists = var:bp_cab_ax203 exists = var:bp_cab_ak203 var:bp_cab_ak203 = 9 has_variable_list = bp_cab_ae203 any_in_list = { variable = bp_cab_ae203 always = yes } } }
+bp_ui_cab_ax_off_203 = { is_shown = { exists = var:bp_cab_ax203 exists = var:bp_cab_ak203 var:bp_cab_ak203 < 9 has_variable_list = bp_cab_ad203 any_in_list = { variable = bp_cab_ad203 always = yes } } }
+bp_ui_cab_ax_at_203_2 = { is_shown = { exists = var:bp_cab_ak203 var:bp_cab_ak203 = 2 } }
+bp_ui_cab_ax_at_203_3 = { is_shown = { exists = var:bp_cab_ak203 var:bp_cab_ak203 = 3 } }
+bp_ui_cab_ax_at_203_4 = { is_shown = { exists = var:bp_cab_ak203 var:bp_cab_ak203 = 4 } }
+bp_ui_cab_ax_back_203 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_203 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_203 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_203 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_204 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax204 } effect = { set_local_variable = { name = bp_cb_new value = 204 } bp_cab_choose = yes } }
+bp_ui_cab_can_204 = { is_shown = { exists = var:bp_cab_ax204 exists = var:bp_cab_a204 } }
+bp_ui_cab_cannot_204 = { is_shown = { exists = var:bp_cab_ax204 NOT = { exists = var:bp_cab_a204 } } }
+bp_ui_cab_ax_here_204 = { is_shown = { exists = var:bp_cab_ax204 } }
+bp_ui_cab_ax_kind_204_1 = { is_shown = { exists = var:bp_cab_ax204 exists = var:bp_cab_ak204 var:bp_cab_ak204 = 1 } }
+bp_ui_cab_ax_kind_204_2 = { is_shown = { exists = var:bp_cab_ax204 exists = var:bp_cab_ak204 var:bp_cab_ak204 > 1 var:bp_cab_ak204 < 5 } }
+bp_ui_cab_ax_kind_204_9 = { is_shown = { exists = var:bp_cab_ax204 exists = var:bp_cab_ak204 var:bp_cab_ak204 = 9 NOT = { AND = { has_variable_list = bp_cab_ae204 any_in_list = { variable = bp_cab_ae204 always = yes } } } } }
+bp_ui_cab_ax_kind_204_failed = { is_shown = { exists = var:bp_cab_ax204 exists = var:bp_cab_ak204 var:bp_cab_ak204 = 9 has_variable_list = bp_cab_ae204 any_in_list = { variable = bp_cab_ae204 always = yes } } }
+bp_ui_cab_ax_off_204 = { is_shown = { exists = var:bp_cab_ax204 exists = var:bp_cab_ak204 var:bp_cab_ak204 < 9 has_variable_list = bp_cab_ad204 any_in_list = { variable = bp_cab_ad204 always = yes } } }
+bp_ui_cab_ax_at_204_2 = { is_shown = { exists = var:bp_cab_ak204 var:bp_cab_ak204 = 2 } }
+bp_ui_cab_ax_at_204_3 = { is_shown = { exists = var:bp_cab_ak204 var:bp_cab_ak204 = 3 } }
+bp_ui_cab_ax_at_204_4 = { is_shown = { exists = var:bp_cab_ak204 var:bp_cab_ak204 = 4 } }
+bp_ui_cab_ax_back_204 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_204 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_204 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_204 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_205 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax205 } effect = { set_local_variable = { name = bp_cb_new value = 205 } bp_cab_choose = yes } }
+bp_ui_cab_can_205 = { is_shown = { exists = var:bp_cab_ax205 exists = var:bp_cab_a205 } }
+bp_ui_cab_cannot_205 = { is_shown = { exists = var:bp_cab_ax205 NOT = { exists = var:bp_cab_a205 } } }
+bp_ui_cab_ax_here_205 = { is_shown = { exists = var:bp_cab_ax205 } }
+bp_ui_cab_ax_kind_205_1 = { is_shown = { exists = var:bp_cab_ax205 exists = var:bp_cab_ak205 var:bp_cab_ak205 = 1 } }
+bp_ui_cab_ax_kind_205_2 = { is_shown = { exists = var:bp_cab_ax205 exists = var:bp_cab_ak205 var:bp_cab_ak205 > 1 var:bp_cab_ak205 < 5 } }
+bp_ui_cab_ax_kind_205_9 = { is_shown = { exists = var:bp_cab_ax205 exists = var:bp_cab_ak205 var:bp_cab_ak205 = 9 NOT = { AND = { has_variable_list = bp_cab_ae205 any_in_list = { variable = bp_cab_ae205 always = yes } } } } }
+bp_ui_cab_ax_kind_205_failed = { is_shown = { exists = var:bp_cab_ax205 exists = var:bp_cab_ak205 var:bp_cab_ak205 = 9 has_variable_list = bp_cab_ae205 any_in_list = { variable = bp_cab_ae205 always = yes } } }
+bp_ui_cab_ax_off_205 = { is_shown = { exists = var:bp_cab_ax205 exists = var:bp_cab_ak205 var:bp_cab_ak205 < 9 has_variable_list = bp_cab_ad205 any_in_list = { variable = bp_cab_ad205 always = yes } } }
+bp_ui_cab_ax_at_205_2 = { is_shown = { exists = var:bp_cab_ak205 var:bp_cab_ak205 = 2 } }
+bp_ui_cab_ax_at_205_3 = { is_shown = { exists = var:bp_cab_ak205 var:bp_cab_ak205 = 3 } }
+bp_ui_cab_ax_at_205_4 = { is_shown = { exists = var:bp_cab_ak205 var:bp_cab_ak205 = 4 } }
+bp_ui_cab_ax_back_205 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_205 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_205 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_205 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_206 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax206 } effect = { set_local_variable = { name = bp_cb_new value = 206 } bp_cab_choose = yes } }
+bp_ui_cab_can_206 = { is_shown = { exists = var:bp_cab_ax206 exists = var:bp_cab_a206 } }
+bp_ui_cab_cannot_206 = { is_shown = { exists = var:bp_cab_ax206 NOT = { exists = var:bp_cab_a206 } } }
+bp_ui_cab_ax_here_206 = { is_shown = { exists = var:bp_cab_ax206 } }
+bp_ui_cab_ax_kind_206_1 = { is_shown = { exists = var:bp_cab_ax206 exists = var:bp_cab_ak206 var:bp_cab_ak206 = 1 } }
+bp_ui_cab_ax_kind_206_2 = { is_shown = { exists = var:bp_cab_ax206 exists = var:bp_cab_ak206 var:bp_cab_ak206 > 1 var:bp_cab_ak206 < 5 } }
+bp_ui_cab_ax_kind_206_9 = { is_shown = { exists = var:bp_cab_ax206 exists = var:bp_cab_ak206 var:bp_cab_ak206 = 9 NOT = { AND = { has_variable_list = bp_cab_ae206 any_in_list = { variable = bp_cab_ae206 always = yes } } } } }
+bp_ui_cab_ax_kind_206_failed = { is_shown = { exists = var:bp_cab_ax206 exists = var:bp_cab_ak206 var:bp_cab_ak206 = 9 has_variable_list = bp_cab_ae206 any_in_list = { variable = bp_cab_ae206 always = yes } } }
+bp_ui_cab_ax_off_206 = { is_shown = { exists = var:bp_cab_ax206 exists = var:bp_cab_ak206 var:bp_cab_ak206 < 9 has_variable_list = bp_cab_ad206 any_in_list = { variable = bp_cab_ad206 always = yes } } }
+bp_ui_cab_ax_at_206_2 = { is_shown = { exists = var:bp_cab_ak206 var:bp_cab_ak206 = 2 } }
+bp_ui_cab_ax_at_206_3 = { is_shown = { exists = var:bp_cab_ak206 var:bp_cab_ak206 = 3 } }
+bp_ui_cab_ax_at_206_4 = { is_shown = { exists = var:bp_cab_ak206 var:bp_cab_ak206 = 4 } }
+bp_ui_cab_ax_back_206 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_206 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_206 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_206 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_207 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax207 } effect = { set_local_variable = { name = bp_cb_new value = 207 } bp_cab_choose = yes } }
+bp_ui_cab_can_207 = { is_shown = { exists = var:bp_cab_ax207 exists = var:bp_cab_a207 } }
+bp_ui_cab_cannot_207 = { is_shown = { exists = var:bp_cab_ax207 NOT = { exists = var:bp_cab_a207 } } }
+bp_ui_cab_ax_here_207 = { is_shown = { exists = var:bp_cab_ax207 } }
+bp_ui_cab_ax_kind_207_1 = { is_shown = { exists = var:bp_cab_ax207 exists = var:bp_cab_ak207 var:bp_cab_ak207 = 1 } }
+bp_ui_cab_ax_kind_207_2 = { is_shown = { exists = var:bp_cab_ax207 exists = var:bp_cab_ak207 var:bp_cab_ak207 > 1 var:bp_cab_ak207 < 5 } }
+bp_ui_cab_ax_kind_207_9 = { is_shown = { exists = var:bp_cab_ax207 exists = var:bp_cab_ak207 var:bp_cab_ak207 = 9 NOT = { AND = { has_variable_list = bp_cab_ae207 any_in_list = { variable = bp_cab_ae207 always = yes } } } } }
+bp_ui_cab_ax_kind_207_failed = { is_shown = { exists = var:bp_cab_ax207 exists = var:bp_cab_ak207 var:bp_cab_ak207 = 9 has_variable_list = bp_cab_ae207 any_in_list = { variable = bp_cab_ae207 always = yes } } }
+bp_ui_cab_ax_off_207 = { is_shown = { exists = var:bp_cab_ax207 exists = var:bp_cab_ak207 var:bp_cab_ak207 < 9 has_variable_list = bp_cab_ad207 any_in_list = { variable = bp_cab_ad207 always = yes } } }
+bp_ui_cab_ax_at_207_2 = { is_shown = { exists = var:bp_cab_ak207 var:bp_cab_ak207 = 2 } }
+bp_ui_cab_ax_at_207_3 = { is_shown = { exists = var:bp_cab_ak207 var:bp_cab_ak207 = 3 } }
+bp_ui_cab_ax_at_207_4 = { is_shown = { exists = var:bp_cab_ak207 var:bp_cab_ak207 = 4 } }
+bp_ui_cab_ax_back_207 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_207 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_207 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_207 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_208 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax208 } effect = { set_local_variable = { name = bp_cb_new value = 208 } bp_cab_choose = yes } }
+bp_ui_cab_can_208 = { is_shown = { exists = var:bp_cab_ax208 exists = var:bp_cab_a208 } }
+bp_ui_cab_cannot_208 = { is_shown = { exists = var:bp_cab_ax208 NOT = { exists = var:bp_cab_a208 } } }
+bp_ui_cab_ax_here_208 = { is_shown = { exists = var:bp_cab_ax208 } }
+bp_ui_cab_ax_kind_208_1 = { is_shown = { exists = var:bp_cab_ax208 exists = var:bp_cab_ak208 var:bp_cab_ak208 = 1 } }
+bp_ui_cab_ax_kind_208_2 = { is_shown = { exists = var:bp_cab_ax208 exists = var:bp_cab_ak208 var:bp_cab_ak208 > 1 var:bp_cab_ak208 < 5 } }
+bp_ui_cab_ax_kind_208_9 = { is_shown = { exists = var:bp_cab_ax208 exists = var:bp_cab_ak208 var:bp_cab_ak208 = 9 NOT = { AND = { has_variable_list = bp_cab_ae208 any_in_list = { variable = bp_cab_ae208 always = yes } } } } }
+bp_ui_cab_ax_kind_208_failed = { is_shown = { exists = var:bp_cab_ax208 exists = var:bp_cab_ak208 var:bp_cab_ak208 = 9 has_variable_list = bp_cab_ae208 any_in_list = { variable = bp_cab_ae208 always = yes } } }
+bp_ui_cab_ax_off_208 = { is_shown = { exists = var:bp_cab_ax208 exists = var:bp_cab_ak208 var:bp_cab_ak208 < 9 has_variable_list = bp_cab_ad208 any_in_list = { variable = bp_cab_ad208 always = yes } } }
+bp_ui_cab_ax_at_208_2 = { is_shown = { exists = var:bp_cab_ak208 var:bp_cab_ak208 = 2 } }
+bp_ui_cab_ax_at_208_3 = { is_shown = { exists = var:bp_cab_ak208 var:bp_cab_ak208 = 3 } }
+bp_ui_cab_ax_at_208_4 = { is_shown = { exists = var:bp_cab_ak208 var:bp_cab_ak208 = 4 } }
+bp_ui_cab_ax_back_208 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_208 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_208 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_208 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_209 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax209 } effect = { set_local_variable = { name = bp_cb_new value = 209 } bp_cab_choose = yes } }
+bp_ui_cab_can_209 = { is_shown = { exists = var:bp_cab_ax209 exists = var:bp_cab_a209 } }
+bp_ui_cab_cannot_209 = { is_shown = { exists = var:bp_cab_ax209 NOT = { exists = var:bp_cab_a209 } } }
+bp_ui_cab_ax_here_209 = { is_shown = { exists = var:bp_cab_ax209 } }
+bp_ui_cab_ax_kind_209_1 = { is_shown = { exists = var:bp_cab_ax209 exists = var:bp_cab_ak209 var:bp_cab_ak209 = 1 } }
+bp_ui_cab_ax_kind_209_2 = { is_shown = { exists = var:bp_cab_ax209 exists = var:bp_cab_ak209 var:bp_cab_ak209 > 1 var:bp_cab_ak209 < 5 } }
+bp_ui_cab_ax_kind_209_9 = { is_shown = { exists = var:bp_cab_ax209 exists = var:bp_cab_ak209 var:bp_cab_ak209 = 9 NOT = { AND = { has_variable_list = bp_cab_ae209 any_in_list = { variable = bp_cab_ae209 always = yes } } } } }
+bp_ui_cab_ax_kind_209_failed = { is_shown = { exists = var:bp_cab_ax209 exists = var:bp_cab_ak209 var:bp_cab_ak209 = 9 has_variable_list = bp_cab_ae209 any_in_list = { variable = bp_cab_ae209 always = yes } } }
+bp_ui_cab_ax_off_209 = { is_shown = { exists = var:bp_cab_ax209 exists = var:bp_cab_ak209 var:bp_cab_ak209 < 9 has_variable_list = bp_cab_ad209 any_in_list = { variable = bp_cab_ad209 always = yes } } }
+bp_ui_cab_ax_at_209_2 = { is_shown = { exists = var:bp_cab_ak209 var:bp_cab_ak209 = 2 } }
+bp_ui_cab_ax_at_209_3 = { is_shown = { exists = var:bp_cab_ak209 var:bp_cab_ak209 = 3 } }
+bp_ui_cab_ax_at_209_4 = { is_shown = { exists = var:bp_cab_ak209 var:bp_cab_ak209 = 4 } }
+bp_ui_cab_ax_back_209 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_209 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_209 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_209 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_210 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax210 } effect = { set_local_variable = { name = bp_cb_new value = 210 } bp_cab_choose = yes } }
+bp_ui_cab_can_210 = { is_shown = { exists = var:bp_cab_ax210 exists = var:bp_cab_a210 } }
+bp_ui_cab_cannot_210 = { is_shown = { exists = var:bp_cab_ax210 NOT = { exists = var:bp_cab_a210 } } }
+bp_ui_cab_ax_here_210 = { is_shown = { exists = var:bp_cab_ax210 } }
+bp_ui_cab_ax_kind_210_1 = { is_shown = { exists = var:bp_cab_ax210 exists = var:bp_cab_ak210 var:bp_cab_ak210 = 1 } }
+bp_ui_cab_ax_kind_210_2 = { is_shown = { exists = var:bp_cab_ax210 exists = var:bp_cab_ak210 var:bp_cab_ak210 > 1 var:bp_cab_ak210 < 5 } }
+bp_ui_cab_ax_kind_210_9 = { is_shown = { exists = var:bp_cab_ax210 exists = var:bp_cab_ak210 var:bp_cab_ak210 = 9 NOT = { AND = { has_variable_list = bp_cab_ae210 any_in_list = { variable = bp_cab_ae210 always = yes } } } } }
+bp_ui_cab_ax_kind_210_failed = { is_shown = { exists = var:bp_cab_ax210 exists = var:bp_cab_ak210 var:bp_cab_ak210 = 9 has_variable_list = bp_cab_ae210 any_in_list = { variable = bp_cab_ae210 always = yes } } }
+bp_ui_cab_ax_off_210 = { is_shown = { exists = var:bp_cab_ax210 exists = var:bp_cab_ak210 var:bp_cab_ak210 < 9 has_variable_list = bp_cab_ad210 any_in_list = { variable = bp_cab_ad210 always = yes } } }
+bp_ui_cab_ax_at_210_2 = { is_shown = { exists = var:bp_cab_ak210 var:bp_cab_ak210 = 2 } }
+bp_ui_cab_ax_at_210_3 = { is_shown = { exists = var:bp_cab_ak210 var:bp_cab_ak210 = 3 } }
+bp_ui_cab_ax_at_210_4 = { is_shown = { exists = var:bp_cab_ak210 var:bp_cab_ak210 = 4 } }
+bp_ui_cab_ax_back_210 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_210 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_210 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_210 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_211 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax211 } effect = { set_local_variable = { name = bp_cb_new value = 211 } bp_cab_choose = yes } }
+bp_ui_cab_can_211 = { is_shown = { exists = var:bp_cab_ax211 exists = var:bp_cab_a211 } }
+bp_ui_cab_cannot_211 = { is_shown = { exists = var:bp_cab_ax211 NOT = { exists = var:bp_cab_a211 } } }
+bp_ui_cab_ax_here_211 = { is_shown = { exists = var:bp_cab_ax211 } }
+bp_ui_cab_ax_kind_211_1 = { is_shown = { exists = var:bp_cab_ax211 exists = var:bp_cab_ak211 var:bp_cab_ak211 = 1 } }
+bp_ui_cab_ax_kind_211_2 = { is_shown = { exists = var:bp_cab_ax211 exists = var:bp_cab_ak211 var:bp_cab_ak211 > 1 var:bp_cab_ak211 < 5 } }
+bp_ui_cab_ax_kind_211_9 = { is_shown = { exists = var:bp_cab_ax211 exists = var:bp_cab_ak211 var:bp_cab_ak211 = 9 NOT = { AND = { has_variable_list = bp_cab_ae211 any_in_list = { variable = bp_cab_ae211 always = yes } } } } }
+bp_ui_cab_ax_kind_211_failed = { is_shown = { exists = var:bp_cab_ax211 exists = var:bp_cab_ak211 var:bp_cab_ak211 = 9 has_variable_list = bp_cab_ae211 any_in_list = { variable = bp_cab_ae211 always = yes } } }
+bp_ui_cab_ax_off_211 = { is_shown = { exists = var:bp_cab_ax211 exists = var:bp_cab_ak211 var:bp_cab_ak211 < 9 has_variable_list = bp_cab_ad211 any_in_list = { variable = bp_cab_ad211 always = yes } } }
+bp_ui_cab_ax_at_211_2 = { is_shown = { exists = var:bp_cab_ak211 var:bp_cab_ak211 = 2 } }
+bp_ui_cab_ax_at_211_3 = { is_shown = { exists = var:bp_cab_ak211 var:bp_cab_ak211 = 3 } }
+bp_ui_cab_ax_at_211_4 = { is_shown = { exists = var:bp_cab_ak211 var:bp_cab_ak211 = 4 } }
+bp_ui_cab_ax_back_211 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_211 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_211 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_211 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_212 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax212 } effect = { set_local_variable = { name = bp_cb_new value = 212 } bp_cab_choose = yes } }
+bp_ui_cab_can_212 = { is_shown = { exists = var:bp_cab_ax212 exists = var:bp_cab_a212 } }
+bp_ui_cab_cannot_212 = { is_shown = { exists = var:bp_cab_ax212 NOT = { exists = var:bp_cab_a212 } } }
+bp_ui_cab_ax_here_212 = { is_shown = { exists = var:bp_cab_ax212 } }
+bp_ui_cab_ax_kind_212_1 = { is_shown = { exists = var:bp_cab_ax212 exists = var:bp_cab_ak212 var:bp_cab_ak212 = 1 } }
+bp_ui_cab_ax_kind_212_2 = { is_shown = { exists = var:bp_cab_ax212 exists = var:bp_cab_ak212 var:bp_cab_ak212 > 1 var:bp_cab_ak212 < 5 } }
+bp_ui_cab_ax_kind_212_9 = { is_shown = { exists = var:bp_cab_ax212 exists = var:bp_cab_ak212 var:bp_cab_ak212 = 9 NOT = { AND = { has_variable_list = bp_cab_ae212 any_in_list = { variable = bp_cab_ae212 always = yes } } } } }
+bp_ui_cab_ax_kind_212_failed = { is_shown = { exists = var:bp_cab_ax212 exists = var:bp_cab_ak212 var:bp_cab_ak212 = 9 has_variable_list = bp_cab_ae212 any_in_list = { variable = bp_cab_ae212 always = yes } } }
+bp_ui_cab_ax_off_212 = { is_shown = { exists = var:bp_cab_ax212 exists = var:bp_cab_ak212 var:bp_cab_ak212 < 9 has_variable_list = bp_cab_ad212 any_in_list = { variable = bp_cab_ad212 always = yes } } }
+bp_ui_cab_ax_at_212_2 = { is_shown = { exists = var:bp_cab_ak212 var:bp_cab_ak212 = 2 } }
+bp_ui_cab_ax_at_212_3 = { is_shown = { exists = var:bp_cab_ak212 var:bp_cab_ak212 = 3 } }
+bp_ui_cab_ax_at_212_4 = { is_shown = { exists = var:bp_cab_ak212 var:bp_cab_ak212 = 4 } }
+bp_ui_cab_ax_back_212 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_212 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_212 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_212 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_213 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax213 } effect = { set_local_variable = { name = bp_cb_new value = 213 } bp_cab_choose = yes } }
+bp_ui_cab_can_213 = { is_shown = { exists = var:bp_cab_ax213 exists = var:bp_cab_a213 } }
+bp_ui_cab_cannot_213 = { is_shown = { exists = var:bp_cab_ax213 NOT = { exists = var:bp_cab_a213 } } }
+bp_ui_cab_ax_here_213 = { is_shown = { exists = var:bp_cab_ax213 } }
+bp_ui_cab_ax_kind_213_1 = { is_shown = { exists = var:bp_cab_ax213 exists = var:bp_cab_ak213 var:bp_cab_ak213 = 1 } }
+bp_ui_cab_ax_kind_213_2 = { is_shown = { exists = var:bp_cab_ax213 exists = var:bp_cab_ak213 var:bp_cab_ak213 > 1 var:bp_cab_ak213 < 5 } }
+bp_ui_cab_ax_kind_213_9 = { is_shown = { exists = var:bp_cab_ax213 exists = var:bp_cab_ak213 var:bp_cab_ak213 = 9 NOT = { AND = { has_variable_list = bp_cab_ae213 any_in_list = { variable = bp_cab_ae213 always = yes } } } } }
+bp_ui_cab_ax_kind_213_failed = { is_shown = { exists = var:bp_cab_ax213 exists = var:bp_cab_ak213 var:bp_cab_ak213 = 9 has_variable_list = bp_cab_ae213 any_in_list = { variable = bp_cab_ae213 always = yes } } }
+bp_ui_cab_ax_off_213 = { is_shown = { exists = var:bp_cab_ax213 exists = var:bp_cab_ak213 var:bp_cab_ak213 < 9 has_variable_list = bp_cab_ad213 any_in_list = { variable = bp_cab_ad213 always = yes } } }
+bp_ui_cab_ax_at_213_2 = { is_shown = { exists = var:bp_cab_ak213 var:bp_cab_ak213 = 2 } }
+bp_ui_cab_ax_at_213_3 = { is_shown = { exists = var:bp_cab_ak213 var:bp_cab_ak213 = 3 } }
+bp_ui_cab_ax_at_213_4 = { is_shown = { exists = var:bp_cab_ak213 var:bp_cab_ak213 = 4 } }
+bp_ui_cab_ax_back_213 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_213 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_213 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_213 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_214 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax214 } effect = { set_local_variable = { name = bp_cb_new value = 214 } bp_cab_choose = yes } }
+bp_ui_cab_can_214 = { is_shown = { exists = var:bp_cab_ax214 exists = var:bp_cab_a214 } }
+bp_ui_cab_cannot_214 = { is_shown = { exists = var:bp_cab_ax214 NOT = { exists = var:bp_cab_a214 } } }
+bp_ui_cab_ax_here_214 = { is_shown = { exists = var:bp_cab_ax214 } }
+bp_ui_cab_ax_kind_214_1 = { is_shown = { exists = var:bp_cab_ax214 exists = var:bp_cab_ak214 var:bp_cab_ak214 = 1 } }
+bp_ui_cab_ax_kind_214_2 = { is_shown = { exists = var:bp_cab_ax214 exists = var:bp_cab_ak214 var:bp_cab_ak214 > 1 var:bp_cab_ak214 < 5 } }
+bp_ui_cab_ax_kind_214_9 = { is_shown = { exists = var:bp_cab_ax214 exists = var:bp_cab_ak214 var:bp_cab_ak214 = 9 NOT = { AND = { has_variable_list = bp_cab_ae214 any_in_list = { variable = bp_cab_ae214 always = yes } } } } }
+bp_ui_cab_ax_kind_214_failed = { is_shown = { exists = var:bp_cab_ax214 exists = var:bp_cab_ak214 var:bp_cab_ak214 = 9 has_variable_list = bp_cab_ae214 any_in_list = { variable = bp_cab_ae214 always = yes } } }
+bp_ui_cab_ax_off_214 = { is_shown = { exists = var:bp_cab_ax214 exists = var:bp_cab_ak214 var:bp_cab_ak214 < 9 has_variable_list = bp_cab_ad214 any_in_list = { variable = bp_cab_ad214 always = yes } } }
+bp_ui_cab_ax_at_214_2 = { is_shown = { exists = var:bp_cab_ak214 var:bp_cab_ak214 = 2 } }
+bp_ui_cab_ax_at_214_3 = { is_shown = { exists = var:bp_cab_ak214 var:bp_cab_ak214 = 3 } }
+bp_ui_cab_ax_at_214_4 = { is_shown = { exists = var:bp_cab_ak214 var:bp_cab_ak214 = 4 } }
+bp_ui_cab_ax_back_214 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_214 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_214 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_214 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_215 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax215 } effect = { set_local_variable = { name = bp_cb_new value = 215 } bp_cab_choose = yes } }
+bp_ui_cab_can_215 = { is_shown = { exists = var:bp_cab_ax215 exists = var:bp_cab_a215 } }
+bp_ui_cab_cannot_215 = { is_shown = { exists = var:bp_cab_ax215 NOT = { exists = var:bp_cab_a215 } } }
+bp_ui_cab_ax_here_215 = { is_shown = { exists = var:bp_cab_ax215 } }
+bp_ui_cab_ax_kind_215_1 = { is_shown = { exists = var:bp_cab_ax215 exists = var:bp_cab_ak215 var:bp_cab_ak215 = 1 } }
+bp_ui_cab_ax_kind_215_2 = { is_shown = { exists = var:bp_cab_ax215 exists = var:bp_cab_ak215 var:bp_cab_ak215 > 1 var:bp_cab_ak215 < 5 } }
+bp_ui_cab_ax_kind_215_9 = { is_shown = { exists = var:bp_cab_ax215 exists = var:bp_cab_ak215 var:bp_cab_ak215 = 9 NOT = { AND = { has_variable_list = bp_cab_ae215 any_in_list = { variable = bp_cab_ae215 always = yes } } } } }
+bp_ui_cab_ax_kind_215_failed = { is_shown = { exists = var:bp_cab_ax215 exists = var:bp_cab_ak215 var:bp_cab_ak215 = 9 has_variable_list = bp_cab_ae215 any_in_list = { variable = bp_cab_ae215 always = yes } } }
+bp_ui_cab_ax_off_215 = { is_shown = { exists = var:bp_cab_ax215 exists = var:bp_cab_ak215 var:bp_cab_ak215 < 9 has_variable_list = bp_cab_ad215 any_in_list = { variable = bp_cab_ad215 always = yes } } }
+bp_ui_cab_ax_at_215_2 = { is_shown = { exists = var:bp_cab_ak215 var:bp_cab_ak215 = 2 } }
+bp_ui_cab_ax_at_215_3 = { is_shown = { exists = var:bp_cab_ak215 var:bp_cab_ak215 = 3 } }
+bp_ui_cab_ax_at_215_4 = { is_shown = { exists = var:bp_cab_ak215 var:bp_cab_ak215 = 4 } }
+bp_ui_cab_ax_back_215 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_215 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_215 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_215 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_216 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax216 } effect = { set_local_variable = { name = bp_cb_new value = 216 } bp_cab_choose = yes } }
+bp_ui_cab_can_216 = { is_shown = { exists = var:bp_cab_ax216 exists = var:bp_cab_a216 } }
+bp_ui_cab_cannot_216 = { is_shown = { exists = var:bp_cab_ax216 NOT = { exists = var:bp_cab_a216 } } }
+bp_ui_cab_ax_here_216 = { is_shown = { exists = var:bp_cab_ax216 } }
+bp_ui_cab_ax_kind_216_1 = { is_shown = { exists = var:bp_cab_ax216 exists = var:bp_cab_ak216 var:bp_cab_ak216 = 1 } }
+bp_ui_cab_ax_kind_216_2 = { is_shown = { exists = var:bp_cab_ax216 exists = var:bp_cab_ak216 var:bp_cab_ak216 > 1 var:bp_cab_ak216 < 5 } }
+bp_ui_cab_ax_kind_216_9 = { is_shown = { exists = var:bp_cab_ax216 exists = var:bp_cab_ak216 var:bp_cab_ak216 = 9 NOT = { AND = { has_variable_list = bp_cab_ae216 any_in_list = { variable = bp_cab_ae216 always = yes } } } } }
+bp_ui_cab_ax_kind_216_failed = { is_shown = { exists = var:bp_cab_ax216 exists = var:bp_cab_ak216 var:bp_cab_ak216 = 9 has_variable_list = bp_cab_ae216 any_in_list = { variable = bp_cab_ae216 always = yes } } }
+bp_ui_cab_ax_off_216 = { is_shown = { exists = var:bp_cab_ax216 exists = var:bp_cab_ak216 var:bp_cab_ak216 < 9 has_variable_list = bp_cab_ad216 any_in_list = { variable = bp_cab_ad216 always = yes } } }
+bp_ui_cab_ax_at_216_2 = { is_shown = { exists = var:bp_cab_ak216 var:bp_cab_ak216 = 2 } }
+bp_ui_cab_ax_at_216_3 = { is_shown = { exists = var:bp_cab_ak216 var:bp_cab_ak216 = 3 } }
+bp_ui_cab_ax_at_216_4 = { is_shown = { exists = var:bp_cab_ak216 var:bp_cab_ak216 = 4 } }
+bp_ui_cab_ax_back_216 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_216 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_216 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_216 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_217 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax217 } effect = { set_local_variable = { name = bp_cb_new value = 217 } bp_cab_choose = yes } }
+bp_ui_cab_can_217 = { is_shown = { exists = var:bp_cab_ax217 exists = var:bp_cab_a217 } }
+bp_ui_cab_cannot_217 = { is_shown = { exists = var:bp_cab_ax217 NOT = { exists = var:bp_cab_a217 } } }
+bp_ui_cab_ax_here_217 = { is_shown = { exists = var:bp_cab_ax217 } }
+bp_ui_cab_ax_kind_217_1 = { is_shown = { exists = var:bp_cab_ax217 exists = var:bp_cab_ak217 var:bp_cab_ak217 = 1 } }
+bp_ui_cab_ax_kind_217_2 = { is_shown = { exists = var:bp_cab_ax217 exists = var:bp_cab_ak217 var:bp_cab_ak217 > 1 var:bp_cab_ak217 < 5 } }
+bp_ui_cab_ax_kind_217_9 = { is_shown = { exists = var:bp_cab_ax217 exists = var:bp_cab_ak217 var:bp_cab_ak217 = 9 NOT = { AND = { has_variable_list = bp_cab_ae217 any_in_list = { variable = bp_cab_ae217 always = yes } } } } }
+bp_ui_cab_ax_kind_217_failed = { is_shown = { exists = var:bp_cab_ax217 exists = var:bp_cab_ak217 var:bp_cab_ak217 = 9 has_variable_list = bp_cab_ae217 any_in_list = { variable = bp_cab_ae217 always = yes } } }
+bp_ui_cab_ax_off_217 = { is_shown = { exists = var:bp_cab_ax217 exists = var:bp_cab_ak217 var:bp_cab_ak217 < 9 has_variable_list = bp_cab_ad217 any_in_list = { variable = bp_cab_ad217 always = yes } } }
+bp_ui_cab_ax_at_217_2 = { is_shown = { exists = var:bp_cab_ak217 var:bp_cab_ak217 = 2 } }
+bp_ui_cab_ax_at_217_3 = { is_shown = { exists = var:bp_cab_ak217 var:bp_cab_ak217 = 3 } }
+bp_ui_cab_ax_at_217_4 = { is_shown = { exists = var:bp_cab_ak217 var:bp_cab_ak217 = 4 } }
+bp_ui_cab_ax_back_217 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_217 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_217 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_217 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_218 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax218 } effect = { set_local_variable = { name = bp_cb_new value = 218 } bp_cab_choose = yes } }
+bp_ui_cab_can_218 = { is_shown = { exists = var:bp_cab_ax218 exists = var:bp_cab_a218 } }
+bp_ui_cab_cannot_218 = { is_shown = { exists = var:bp_cab_ax218 NOT = { exists = var:bp_cab_a218 } } }
+bp_ui_cab_ax_here_218 = { is_shown = { exists = var:bp_cab_ax218 } }
+bp_ui_cab_ax_kind_218_1 = { is_shown = { exists = var:bp_cab_ax218 exists = var:bp_cab_ak218 var:bp_cab_ak218 = 1 } }
+bp_ui_cab_ax_kind_218_2 = { is_shown = { exists = var:bp_cab_ax218 exists = var:bp_cab_ak218 var:bp_cab_ak218 > 1 var:bp_cab_ak218 < 5 } }
+bp_ui_cab_ax_kind_218_9 = { is_shown = { exists = var:bp_cab_ax218 exists = var:bp_cab_ak218 var:bp_cab_ak218 = 9 NOT = { AND = { has_variable_list = bp_cab_ae218 any_in_list = { variable = bp_cab_ae218 always = yes } } } } }
+bp_ui_cab_ax_kind_218_failed = { is_shown = { exists = var:bp_cab_ax218 exists = var:bp_cab_ak218 var:bp_cab_ak218 = 9 has_variable_list = bp_cab_ae218 any_in_list = { variable = bp_cab_ae218 always = yes } } }
+bp_ui_cab_ax_off_218 = { is_shown = { exists = var:bp_cab_ax218 exists = var:bp_cab_ak218 var:bp_cab_ak218 < 9 has_variable_list = bp_cab_ad218 any_in_list = { variable = bp_cab_ad218 always = yes } } }
+bp_ui_cab_ax_at_218_2 = { is_shown = { exists = var:bp_cab_ak218 var:bp_cab_ak218 = 2 } }
+bp_ui_cab_ax_at_218_3 = { is_shown = { exists = var:bp_cab_ak218 var:bp_cab_ak218 = 3 } }
+bp_ui_cab_ax_at_218_4 = { is_shown = { exists = var:bp_cab_ak218 var:bp_cab_ak218 = 4 } }
+bp_ui_cab_ax_back_218 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_218 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_218 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_218 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_219 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax219 } effect = { set_local_variable = { name = bp_cb_new value = 219 } bp_cab_choose = yes } }
+bp_ui_cab_can_219 = { is_shown = { exists = var:bp_cab_ax219 exists = var:bp_cab_a219 } }
+bp_ui_cab_cannot_219 = { is_shown = { exists = var:bp_cab_ax219 NOT = { exists = var:bp_cab_a219 } } }
+bp_ui_cab_ax_here_219 = { is_shown = { exists = var:bp_cab_ax219 } }
+bp_ui_cab_ax_kind_219_1 = { is_shown = { exists = var:bp_cab_ax219 exists = var:bp_cab_ak219 var:bp_cab_ak219 = 1 } }
+bp_ui_cab_ax_kind_219_2 = { is_shown = { exists = var:bp_cab_ax219 exists = var:bp_cab_ak219 var:bp_cab_ak219 > 1 var:bp_cab_ak219 < 5 } }
+bp_ui_cab_ax_kind_219_9 = { is_shown = { exists = var:bp_cab_ax219 exists = var:bp_cab_ak219 var:bp_cab_ak219 = 9 NOT = { AND = { has_variable_list = bp_cab_ae219 any_in_list = { variable = bp_cab_ae219 always = yes } } } } }
+bp_ui_cab_ax_kind_219_failed = { is_shown = { exists = var:bp_cab_ax219 exists = var:bp_cab_ak219 var:bp_cab_ak219 = 9 has_variable_list = bp_cab_ae219 any_in_list = { variable = bp_cab_ae219 always = yes } } }
+bp_ui_cab_ax_off_219 = { is_shown = { exists = var:bp_cab_ax219 exists = var:bp_cab_ak219 var:bp_cab_ak219 < 9 has_variable_list = bp_cab_ad219 any_in_list = { variable = bp_cab_ad219 always = yes } } }
+bp_ui_cab_ax_at_219_2 = { is_shown = { exists = var:bp_cab_ak219 var:bp_cab_ak219 = 2 } }
+bp_ui_cab_ax_at_219_3 = { is_shown = { exists = var:bp_cab_ak219 var:bp_cab_ak219 = 3 } }
+bp_ui_cab_ax_at_219_4 = { is_shown = { exists = var:bp_cab_ak219 var:bp_cab_ak219 = 4 } }
+bp_ui_cab_ax_back_219 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_219 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_219 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_219 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_220 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax220 } effect = { set_local_variable = { name = bp_cb_new value = 220 } bp_cab_choose = yes } }
+bp_ui_cab_can_220 = { is_shown = { exists = var:bp_cab_ax220 exists = var:bp_cab_a220 } }
+bp_ui_cab_cannot_220 = { is_shown = { exists = var:bp_cab_ax220 NOT = { exists = var:bp_cab_a220 } } }
+bp_ui_cab_ax_here_220 = { is_shown = { exists = var:bp_cab_ax220 } }
+bp_ui_cab_ax_kind_220_1 = { is_shown = { exists = var:bp_cab_ax220 exists = var:bp_cab_ak220 var:bp_cab_ak220 = 1 } }
+bp_ui_cab_ax_kind_220_2 = { is_shown = { exists = var:bp_cab_ax220 exists = var:bp_cab_ak220 var:bp_cab_ak220 > 1 var:bp_cab_ak220 < 5 } }
+bp_ui_cab_ax_kind_220_9 = { is_shown = { exists = var:bp_cab_ax220 exists = var:bp_cab_ak220 var:bp_cab_ak220 = 9 NOT = { AND = { has_variable_list = bp_cab_ae220 any_in_list = { variable = bp_cab_ae220 always = yes } } } } }
+bp_ui_cab_ax_kind_220_failed = { is_shown = { exists = var:bp_cab_ax220 exists = var:bp_cab_ak220 var:bp_cab_ak220 = 9 has_variable_list = bp_cab_ae220 any_in_list = { variable = bp_cab_ae220 always = yes } } }
+bp_ui_cab_ax_off_220 = { is_shown = { exists = var:bp_cab_ax220 exists = var:bp_cab_ak220 var:bp_cab_ak220 < 9 has_variable_list = bp_cab_ad220 any_in_list = { variable = bp_cab_ad220 always = yes } } }
+bp_ui_cab_ax_at_220_2 = { is_shown = { exists = var:bp_cab_ak220 var:bp_cab_ak220 = 2 } }
+bp_ui_cab_ax_at_220_3 = { is_shown = { exists = var:bp_cab_ak220 var:bp_cab_ak220 = 3 } }
+bp_ui_cab_ax_at_220_4 = { is_shown = { exists = var:bp_cab_ak220 var:bp_cab_ak220 = 4 } }
+bp_ui_cab_ax_back_220 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_220 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_220 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_220 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_221 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax221 } effect = { set_local_variable = { name = bp_cb_new value = 221 } bp_cab_choose = yes } }
+bp_ui_cab_can_221 = { is_shown = { exists = var:bp_cab_ax221 exists = var:bp_cab_a221 } }
+bp_ui_cab_cannot_221 = { is_shown = { exists = var:bp_cab_ax221 NOT = { exists = var:bp_cab_a221 } } }
+bp_ui_cab_ax_here_221 = { is_shown = { exists = var:bp_cab_ax221 } }
+bp_ui_cab_ax_kind_221_1 = { is_shown = { exists = var:bp_cab_ax221 exists = var:bp_cab_ak221 var:bp_cab_ak221 = 1 } }
+bp_ui_cab_ax_kind_221_2 = { is_shown = { exists = var:bp_cab_ax221 exists = var:bp_cab_ak221 var:bp_cab_ak221 > 1 var:bp_cab_ak221 < 5 } }
+bp_ui_cab_ax_kind_221_9 = { is_shown = { exists = var:bp_cab_ax221 exists = var:bp_cab_ak221 var:bp_cab_ak221 = 9 NOT = { AND = { has_variable_list = bp_cab_ae221 any_in_list = { variable = bp_cab_ae221 always = yes } } } } }
+bp_ui_cab_ax_kind_221_failed = { is_shown = { exists = var:bp_cab_ax221 exists = var:bp_cab_ak221 var:bp_cab_ak221 = 9 has_variable_list = bp_cab_ae221 any_in_list = { variable = bp_cab_ae221 always = yes } } }
+bp_ui_cab_ax_off_221 = { is_shown = { exists = var:bp_cab_ax221 exists = var:bp_cab_ak221 var:bp_cab_ak221 < 9 has_variable_list = bp_cab_ad221 any_in_list = { variable = bp_cab_ad221 always = yes } } }
+bp_ui_cab_ax_at_221_2 = { is_shown = { exists = var:bp_cab_ak221 var:bp_cab_ak221 = 2 } }
+bp_ui_cab_ax_at_221_3 = { is_shown = { exists = var:bp_cab_ak221 var:bp_cab_ak221 = 3 } }
+bp_ui_cab_ax_at_221_4 = { is_shown = { exists = var:bp_cab_ak221 var:bp_cab_ak221 = 4 } }
+bp_ui_cab_ax_back_221 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_221 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_221 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_221 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_222 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax222 } effect = { set_local_variable = { name = bp_cb_new value = 222 } bp_cab_choose = yes } }
+bp_ui_cab_can_222 = { is_shown = { exists = var:bp_cab_ax222 exists = var:bp_cab_a222 } }
+bp_ui_cab_cannot_222 = { is_shown = { exists = var:bp_cab_ax222 NOT = { exists = var:bp_cab_a222 } } }
+bp_ui_cab_ax_here_222 = { is_shown = { exists = var:bp_cab_ax222 } }
+bp_ui_cab_ax_kind_222_1 = { is_shown = { exists = var:bp_cab_ax222 exists = var:bp_cab_ak222 var:bp_cab_ak222 = 1 } }
+bp_ui_cab_ax_kind_222_2 = { is_shown = { exists = var:bp_cab_ax222 exists = var:bp_cab_ak222 var:bp_cab_ak222 > 1 var:bp_cab_ak222 < 5 } }
+bp_ui_cab_ax_kind_222_9 = { is_shown = { exists = var:bp_cab_ax222 exists = var:bp_cab_ak222 var:bp_cab_ak222 = 9 NOT = { AND = { has_variable_list = bp_cab_ae222 any_in_list = { variable = bp_cab_ae222 always = yes } } } } }
+bp_ui_cab_ax_kind_222_failed = { is_shown = { exists = var:bp_cab_ax222 exists = var:bp_cab_ak222 var:bp_cab_ak222 = 9 has_variable_list = bp_cab_ae222 any_in_list = { variable = bp_cab_ae222 always = yes } } }
+bp_ui_cab_ax_off_222 = { is_shown = { exists = var:bp_cab_ax222 exists = var:bp_cab_ak222 var:bp_cab_ak222 < 9 has_variable_list = bp_cab_ad222 any_in_list = { variable = bp_cab_ad222 always = yes } } }
+bp_ui_cab_ax_at_222_2 = { is_shown = { exists = var:bp_cab_ak222 var:bp_cab_ak222 = 2 } }
+bp_ui_cab_ax_at_222_3 = { is_shown = { exists = var:bp_cab_ak222 var:bp_cab_ak222 = 3 } }
+bp_ui_cab_ax_at_222_4 = { is_shown = { exists = var:bp_cab_ak222 var:bp_cab_ak222 = 4 } }
+bp_ui_cab_ax_back_222 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_222 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_222 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_222 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_223 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax223 } effect = { set_local_variable = { name = bp_cb_new value = 223 } bp_cab_choose = yes } }
+bp_ui_cab_can_223 = { is_shown = { exists = var:bp_cab_ax223 exists = var:bp_cab_a223 } }
+bp_ui_cab_cannot_223 = { is_shown = { exists = var:bp_cab_ax223 NOT = { exists = var:bp_cab_a223 } } }
+bp_ui_cab_ax_here_223 = { is_shown = { exists = var:bp_cab_ax223 } }
+bp_ui_cab_ax_kind_223_1 = { is_shown = { exists = var:bp_cab_ax223 exists = var:bp_cab_ak223 var:bp_cab_ak223 = 1 } }
+bp_ui_cab_ax_kind_223_2 = { is_shown = { exists = var:bp_cab_ax223 exists = var:bp_cab_ak223 var:bp_cab_ak223 > 1 var:bp_cab_ak223 < 5 } }
+bp_ui_cab_ax_kind_223_9 = { is_shown = { exists = var:bp_cab_ax223 exists = var:bp_cab_ak223 var:bp_cab_ak223 = 9 NOT = { AND = { has_variable_list = bp_cab_ae223 any_in_list = { variable = bp_cab_ae223 always = yes } } } } }
+bp_ui_cab_ax_kind_223_failed = { is_shown = { exists = var:bp_cab_ax223 exists = var:bp_cab_ak223 var:bp_cab_ak223 = 9 has_variable_list = bp_cab_ae223 any_in_list = { variable = bp_cab_ae223 always = yes } } }
+bp_ui_cab_ax_off_223 = { is_shown = { exists = var:bp_cab_ax223 exists = var:bp_cab_ak223 var:bp_cab_ak223 < 9 has_variable_list = bp_cab_ad223 any_in_list = { variable = bp_cab_ad223 always = yes } } }
+bp_ui_cab_ax_at_223_2 = { is_shown = { exists = var:bp_cab_ak223 var:bp_cab_ak223 = 2 } }
+bp_ui_cab_ax_at_223_3 = { is_shown = { exists = var:bp_cab_ak223 var:bp_cab_ak223 = 3 } }
+bp_ui_cab_ax_at_223_4 = { is_shown = { exists = var:bp_cab_ak223 var:bp_cab_ak223 = 4 } }
+bp_ui_cab_ax_back_223 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_223 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_223 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_223 = yes bp_cab_changed = yes } }
+bp_ui_cab_pick_224 = { is_valid = { exists = var:bp_cab_edit exists = var:bp_cab_ax224 } effect = { set_local_variable = { name = bp_cb_new value = 224 } bp_cab_choose = yes } }
+bp_ui_cab_can_224 = { is_shown = { exists = var:bp_cab_ax224 exists = var:bp_cab_a224 } }
+bp_ui_cab_cannot_224 = { is_shown = { exists = var:bp_cab_ax224 NOT = { exists = var:bp_cab_a224 } } }
+bp_ui_cab_ax_here_224 = { is_shown = { exists = var:bp_cab_ax224 } }
+bp_ui_cab_ax_kind_224_1 = { is_shown = { exists = var:bp_cab_ax224 exists = var:bp_cab_ak224 var:bp_cab_ak224 = 1 } }
+bp_ui_cab_ax_kind_224_2 = { is_shown = { exists = var:bp_cab_ax224 exists = var:bp_cab_ak224 var:bp_cab_ak224 > 1 var:bp_cab_ak224 < 5 } }
+bp_ui_cab_ax_kind_224_9 = { is_shown = { exists = var:bp_cab_ax224 exists = var:bp_cab_ak224 var:bp_cab_ak224 = 9 NOT = { AND = { has_variable_list = bp_cab_ae224 any_in_list = { variable = bp_cab_ae224 always = yes } } } } }
+bp_ui_cab_ax_kind_224_failed = { is_shown = { exists = var:bp_cab_ax224 exists = var:bp_cab_ak224 var:bp_cab_ak224 = 9 has_variable_list = bp_cab_ae224 any_in_list = { variable = bp_cab_ae224 always = yes } } }
+bp_ui_cab_ax_off_224 = { is_shown = { exists = var:bp_cab_ax224 exists = var:bp_cab_ak224 var:bp_cab_ak224 < 9 has_variable_list = bp_cab_ad224 any_in_list = { variable = bp_cab_ad224 always = yes } } }
+bp_ui_cab_ax_at_224_2 = { is_shown = { exists = var:bp_cab_ak224 var:bp_cab_ak224 = 2 } }
+bp_ui_cab_ax_at_224_3 = { is_shown = { exists = var:bp_cab_ak224 var:bp_cab_ak224 = 3 } }
+bp_ui_cab_ax_at_224_4 = { is_shown = { exists = var:bp_cab_ak224 var:bp_cab_ak224 = 4 } }
+bp_ui_cab_ax_back_224 = { saved_scopes = { bp_l } effect = { bp_cab_added_on_224 = yes bp_cab_changed = yes } }
+bp_ui_cab_ax_drop_224 = { saved_scopes = { bp_l } effect = { bp_cab_added_off_224 = yes bp_cab_changed = yes } }
 bp_ui_cab_next_culture = { effect = { bp_cab_next_culture = yes } }
 bp_ui_cab_next_creed = { effect = { bp_cab_next_creed = yes } }
 bp_ui_cab_gov_start_dec = { is_valid = { exists = var:bp_cab_gov_start var:bp_cab_gov_start > 5.0 } effect = { change_variable = { name = bp_cab_gov_start add = -2 } bp_drop_setting = { V = bp_cab_rest_1 } bp_cab_changed = yes } }
 bp_ui_cab_gov_start_inc = { is_valid = { exists = var:bp_cab_gov_start var:bp_cab_gov_start < { value = var:bp_cab_gov_stop add = -3.0 } } effect = { change_variable = { name = bp_cab_gov_start add = 2 } bp_drop_setting = { V = bp_cab_rest_1 } bp_cab_changed = yes } }
-bp_ui_cab_gov_stop_dec = { is_valid = { exists = var:bp_cab_gov_stop var:bp_cab_gov_stop > { value = var:bp_cab_gov_start add = 3.0 } } effect = { change_variable = { name = bp_cab_gov_stop add = -2 } bp_drop_setting = { V = bp_cab_rest_1 } bp_cab_changed = yes } }
+bp_ui_cab_gov_stop_dec = { is_valid = { exists = var:bp_cab_gov_stop var:bp_cab_gov_stop > { value = var:bp_cab_gov_start add = 3.0 } var:bp_cab_gov_stop > { value = var:bp_cab_gov_rush add = 2 } } effect = { change_variable = { name = bp_cab_gov_stop add = -2 } bp_drop_setting = { V = bp_cab_rest_1 } bp_cab_changed = yes } }
 bp_ui_cab_gov_stop_inc = { is_valid = { exists = var:bp_cab_gov_stop var:bp_cab_gov_stop < 99.0 } effect = { change_variable = { name = bp_cab_gov_stop add = 2 } bp_drop_setting = { V = bp_cab_rest_1 } bp_cab_changed = yes } }
 bp_ui_cab_gov_rush_dec = { is_valid = { exists = var:bp_cab_gov_rush var:bp_cab_gov_rush > 1.0 } effect = { change_variable = { name = bp_cab_gov_rush add = -2 } bp_drop_setting = { V = bp_cab_rest_1 } bp_cab_changed = yes } }
 bp_ui_cab_gov_rush_inc = { is_valid = { exists = var:bp_cab_gov_rush var:bp_cab_gov_rush < { value = var:bp_cab_gov_stop add = -3.0 } } effect = { change_variable = { name = bp_cab_gov_rush add = 2 } bp_drop_setting = { V = bp_cab_rest_1 } bp_cab_changed = yes } }
@@ -625,7 +965,7 @@ bp_ui_cab_war_start_inc = { is_valid = { exists = var:bp_cab_war_start var:bp_ca
 bp_ui_cab_war_peace_dec = { is_valid = { exists = var:bp_cab_war_peace var:bp_cab_war_peace > { value = var:bp_cab_war_start add = 0.5 } } effect = { change_variable = { name = bp_cab_war_peace add = -1 } bp_drop_setting = { V = bp_cab_rest_2 } bp_cab_changed = yes } }
 bp_ui_cab_war_peace_inc = { is_valid = { exists = var:bp_cab_war_peace var:bp_cab_war_peace < 19.5 } effect = { change_variable = { name = bp_cab_war_peace add = 1 } bp_drop_setting = { V = bp_cab_rest_2 } bp_cab_changed = yes } }
 bp_ui_cab_war_stop_dec = { is_valid = { exists = var:bp_cab_war_stop var:bp_cab_war_stop > 0.5 } effect = { change_variable = { name = bp_cab_war_stop add = -1 } bp_drop_setting = { V = bp_cab_rest_2 } bp_cab_changed = yes } }
-bp_ui_cab_war_stop_inc = { is_valid = { exists = var:bp_cab_war_stop var:bp_cab_war_stop < { value = var:bp_cab_war_start add = -1.5 } } effect = { change_variable = { name = bp_cab_war_stop add = 1 } bp_drop_setting = { V = bp_cab_rest_2 } bp_cab_changed = yes } }
+bp_ui_cab_war_stop_inc = { is_valid = { exists = var:bp_cab_war_stop var:bp_cab_war_stop < { value = var:bp_cab_war_start add = -1.5 } var:bp_cab_war_stop < { value = var:bp_cab_war_rush add = -1 } } effect = { change_variable = { name = bp_cab_war_stop add = 1 } bp_drop_setting = { V = bp_cab_rest_2 } bp_cab_changed = yes } }
 bp_ui_cab_war_rush_dec = { is_valid = { exists = var:bp_cab_war_rush var:bp_cab_war_rush > { value = var:bp_cab_war_stop add = 1.5 } } effect = { change_variable = { name = bp_cab_war_rush add = -1 } bp_drop_setting = { V = bp_cab_rest_2 } bp_cab_changed = yes } }
 bp_ui_cab_war_rush_inc = { is_valid = { exists = var:bp_cab_war_rush var:bp_cab_war_rush < 20.5 } effect = { change_variable = { name = bp_cab_war_rush add = 1 } bp_drop_setting = { V = bp_cab_rest_2 } bp_cab_changed = yes } }
 bp_ui_cab_rec_start_dec = { is_valid = { exists = var:bp_cab_rec_start var:bp_cab_rec_start > -0.925 } effect = { change_variable = { name = bp_cab_rec_start add = -0.05 } bp_cab_changed = yes } }
@@ -636,10 +976,10 @@ bp_ui_cab_app_stop_dec = { is_valid = { exists = var:bp_cab_app_stop var:bp_cab_
 bp_ui_cab_app_stop_inc = { is_valid = { exists = var:bp_cab_app_stop var:bp_cab_app_stop < 0.475 } effect = { change_variable = { name = bp_cab_app_stop add = 0.05 } bp_cab_changed = yes } }
 bp_ui_cab_stb_start_dec = { is_valid = { exists = var:bp_cab_stb_start var:bp_cab_stb_start > -49.0 } effect = { change_variable = { name = bp_cab_stb_start add = -2 } bp_drop_setting = { V = bp_cab_rest_7 } bp_cab_changed = yes } }
 bp_ui_cab_stb_start_inc = { is_valid = { exists = var:bp_cab_stb_start var:bp_cab_stb_start < { value = var:bp_cab_stb_stop add = -3.0 } } effect = { change_variable = { name = bp_cab_stb_start add = 2 } bp_drop_setting = { V = bp_cab_rest_7 } bp_cab_changed = yes } }
-bp_ui_cab_stb_stop_dec = { is_valid = { exists = var:bp_cab_stb_stop var:bp_cab_stb_stop > { value = var:bp_cab_stb_start add = 3.0 } } effect = { change_variable = { name = bp_cab_stb_stop add = -2 } bp_drop_setting = { V = bp_cab_rest_7 } bp_cab_changed = yes } }
+bp_ui_cab_stb_stop_dec = { is_valid = { exists = var:bp_cab_stb_stop var:bp_cab_stb_stop > { value = var:bp_cab_stb_start add = 3.0 } var:bp_cab_stb_stop > { value = var:bp_cab_stb_rush add = 2 } } effect = { change_variable = { name = bp_cab_stb_stop add = -2 } bp_drop_setting = { V = bp_cab_rest_7 } bp_cab_changed = yes } }
 bp_ui_cab_stb_stop_inc = { is_valid = { exists = var:bp_cab_stb_stop var:bp_cab_stb_stop < 99.0 } effect = { change_variable = { name = bp_cab_stb_stop add = 2 } bp_drop_setting = { V = bp_cab_rest_7 } bp_cab_changed = yes } }
 bp_ui_cab_stb_rush_dec = { is_valid = { exists = var:bp_cab_stb_rush var:bp_cab_stb_rush > -97.5 } effect = { change_variable = { name = bp_cab_stb_rush add = -5 } bp_drop_setting = { V = bp_cab_rest_7 } bp_cab_changed = yes } }
-bp_ui_cab_stb_rush_inc = { is_valid = { exists = var:bp_cab_stb_rush var:bp_cab_stb_rush < -2.5 } effect = { change_variable = { name = bp_cab_stb_rush add = 5 } bp_drop_setting = { V = bp_cab_rest_7 } bp_cab_changed = yes } }
+bp_ui_cab_stb_rush_inc = { is_valid = { exists = var:bp_cab_stb_rush var:bp_cab_stb_rush < -2.5 var:bp_cab_stb_rush < { value = var:bp_cab_stb_stop add = -5 } } effect = { change_variable = { name = bp_cab_stb_rush add = 5 } bp_drop_setting = { V = bp_cab_rest_7 } bp_cab_changed = yes } }
 bp_ui_cab_inf_start_dec = { is_valid = { exists = var:bp_cab_inf_start var:bp_cab_inf_start > { value = var:bp_cab_inf_stop add = 0.015 } } effect = { change_variable = { name = bp_cab_inf_start add = -0.01 } bp_drop_setting = { V = bp_cab_rest_8 } bp_cab_changed = yes } }
 bp_ui_cab_inf_start_inc = { is_valid = { exists = var:bp_cab_inf_start var:bp_cab_inf_start < 0.205 } effect = { change_variable = { name = bp_cab_inf_start add = 0.01 } bp_drop_setting = { V = bp_cab_rest_8 } bp_cab_changed = yes } }
 bp_ui_cab_inf_stop_dec = { is_valid = { exists = var:bp_cab_inf_stop var:bp_cab_inf_stop > 0.005 } effect = { change_variable = { name = bp_cab_inf_stop add = -0.01 } bp_drop_setting = { V = bp_cab_rest_8 } bp_cab_changed = yes } }

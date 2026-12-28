@@ -1,0 +1,295 @@
+﻿# #389 (docs/purpose-budgets-plan.md, 1 and 6): the four shares of the month's budget for roads, markets, urbanization and control
+# (bp_api_road_share, _market_share, _urban_share, _control_share), made from the one share there was before, and that one
+# (bp_api_base_share, a public name) kept in step with them on its old scale. Root: the player country.
+
+# The four shares that come from one share of before: local bp_sh_v, and bp_sh_on (1: the automation of the markets is on).
+# Into the locals bp_sh_road, _market, _urban, _control. bp_sh_hand is 1 where the number was no template's.
+bp_bs_shares_of = {
+	set_local_variable = { name = bp_sh_precise value = 0 }
+	set_local_variable = { name = bp_sh_hand value = 0 }
+	if = {
+		limit = { local_var:bp_sh_v <= 0 }
+		bp_bs_shares_local = { ROAD = 0 MARKET = 0 URBAN = 0 CONTROL = 0 }
+	}
+	# Growth, Balanced, Cautious.
+	else_if = {
+		limit = { local_var:bp_sh_v = 0.2 }
+		bp_bs_shares_local = { ROAD = 0.06 MARKET = 0.1 URBAN = 0.1 CONTROL = 0.04 }
+	}
+	else_if = {
+		limit = { local_var:bp_sh_v = 0.15 }
+		bp_bs_shares_local = { ROAD = 0.05 MARKET = 0.07 URBAN = 0.07 CONTROL = 0.03 }
+	}
+	else_if = {
+		limit = { local_var:bp_sh_v = 0.1 }
+		bp_bs_shares_local = { ROAD = 0.03 MARKET = 0.05 URBAN = 0.05 CONTROL = 0.02 }
+	}
+	# Any other number keeps its sum over what is on: 3:5:5:2 with the markets, 3:5:2 without them. The share of the markets then waits beside it.
+	else = {
+		set_local_variable = { name = bp_sh_hand value = 1 }
+		set_local_variable = { name = bp_sh_parts value = 10 }
+		if = { limit = { local_var:bp_sh_on = 1 } set_local_variable = { name = bp_sh_parts value = 15 } }
+		set_local_variable = { name = bp_sh_road value = { value = local_var:bp_sh_v multiply = 3 divide = local_var:bp_sh_parts } }
+		set_local_variable = { name = bp_sh_market value = { value = local_var:bp_sh_v multiply = 5 divide = local_var:bp_sh_parts } }
+		set_local_variable = { name = bp_sh_urban value = local_var:bp_sh_market }
+		set_local_variable = { name = bp_sh_control value = { value = local_var:bp_sh_v multiply = 2 divide = local_var:bp_sh_parts } }
+		bp_bs_shares_round = yes
+	}
+}
+
+bp_bs_shares_local = {
+	set_local_variable = { name = bp_sh_road value = $ROAD$ }
+	set_local_variable = { name = bp_sh_market value = $MARKET$ }
+	set_local_variable = { name = bp_sh_urban value = $URBAN$ }
+	set_local_variable = { name = bp_sh_control value = $CONTROL$ }
+}
+
+# The four locals to steps of 0.01 (a slot is written outside the save x 100). What the rounding takes or adds goes to
+# urbanization. If the minimum per account would inflate the total, round running sums instead.
+# An inactive market's placeholder is separate. The choices in a saved slot remain multiples of 0.01.
+bp_bs_shares_round = {
+	set_local_variable = { name = bp_sh_precise value = 0 }
+	set_local_variable = { name = bp_sh_in_road value = local_var:bp_sh_road }
+	set_local_variable = { name = bp_sh_in_urban value = local_var:bp_sh_urban }
+	set_local_variable = { name = bp_sh_in_control value = local_var:bp_sh_control }
+	set_local_variable = { name = bp_sh_in_market value = local_var:bp_sh_market }
+	set_local_variable = {
+		name = bp_sh_rest
+		value = {
+			value = local_var:bp_sh_road
+			add = local_var:bp_sh_urban
+			add = local_var:bp_sh_control
+		}
+	}
+	if = { limit = { local_var:bp_sh_on = 1 } change_local_variable = { name = bp_sh_rest add = local_var:bp_sh_market } }
+	set_local_variable = { name = bp_sh_target value = { value = local_var:bp_sh_rest multiply = 100 round = yes divide = 100 } }
+	set_local_variable = {
+		name = bp_sh_rest
+		value = {
+			value = local_var:bp_sh_rest
+			multiply = 100
+			round = yes
+			subtract = { value = local_var:bp_sh_road multiply = 100 round = yes }
+			subtract = { value = local_var:bp_sh_control multiply = 100 round = yes }
+			divide = 100
+		}
+	}
+	if = {
+		limit = { local_var:bp_sh_on = 1 }
+		change_local_variable = { name = bp_sh_rest subtract = { value = local_var:bp_sh_market multiply = 100 round = yes divide = 100 } }
+	}
+	bp_bs_share_round = { L = bp_sh_road }
+	bp_bs_share_round = { L = bp_sh_market }
+	bp_bs_share_round = { L = bp_sh_control }
+	if = {
+		limit = { local_var:bp_sh_urban > 0 }
+		set_local_variable = { name = bp_sh_urban value = { value = local_var:bp_sh_rest min = 0.01 max = 0.5 } }
+	}
+	set_local_variable = { name = bp_sh_sum value = { value = local_var:bp_sh_road add = local_var:bp_sh_control add = local_var:bp_sh_urban } }
+	if = { limit = { local_var:bp_sh_on = 1 } change_local_variable = { name = bp_sh_sum add = local_var:bp_sh_market } }
+	if = {
+		limit = {
+			NOT = { local_var:bp_sh_sum = local_var:bp_sh_target }
+			local_var:bp_sh_in_road <= 0.5 local_var:bp_sh_in_urban <= 0.5
+			local_var:bp_sh_in_control <= 0.5 local_var:bp_sh_in_market <= 0.5
+		}
+		set_local_variable = { name = bp_sh_precise value = 1 }
+		set_local_variable = { name = bp_sh_sum value = 0 }
+		set_local_variable = { name = bp_sh_used value = 0 }
+		bp_bs_share_step = { FROM = bp_sh_in_road TO = bp_sh_road }
+		bp_bs_share_step = { FROM = bp_sh_in_urban TO = bp_sh_urban }
+		bp_bs_share_step = { FROM = bp_sh_in_control TO = bp_sh_control }
+		if = { limit = { local_var:bp_sh_on = 1 } bp_bs_share_step = { FROM = bp_sh_in_market TO = bp_sh_market } }
+	}
+}
+
+bp_bs_share_step = {
+	change_local_variable = { name = bp_sh_sum add = local_var:$FROM$ }
+	set_local_variable = { name = bp_sh_edge value = { value = local_var:bp_sh_sum multiply = 100 round = yes divide = 100 } }
+	set_local_variable = { name = $TO$ value = { value = local_var:bp_sh_edge subtract = local_var:bp_sh_used } }
+	set_local_variable = { name = bp_sh_used value = local_var:bp_sh_edge }
+}
+
+bp_bs_share_round = {
+	if = {
+		limit = { local_var:$L$ > 0 }
+		set_local_variable = { name = $L$ value = { value = local_var:$L$ multiply = 100 round = yes divide = 100 min = 0.01 max = 0.5 } }
+	}
+}
+
+# The country's four shares from the locals.
+bp_bs_shares_put = {
+	set_variable = { name = bp_api_road_share value = local_var:bp_sh_road }
+	set_variable = { name = bp_api_market_share value = local_var:bp_sh_market }
+	set_variable = { name = bp_api_urban_share value = local_var:bp_sh_urban }
+	set_variable = { name = bp_api_control_share value = local_var:bp_sh_control }
+}
+
+# The country's four shares from one share of before, $V$ (a template's: 0.2, 0.15 or 0.1).
+bp_bs_shares_from = {
+	set_local_variable = { name = bp_sh_v value = $V$ }
+	if = { limit = { local_var:bp_sh_v < 0 } set_local_variable = { name = bp_sh_v value = 0 } }
+	set_local_variable = { name = bp_sh_on value = 0 }
+	if = {
+		limit = { OR = { bp_market_new_auto = yes bp_market_move_auto = yes } }
+		set_local_variable = { name = bp_sh_on value = 1 }
+	}
+	bp_bs_shares_of = yes
+	bp_bs_shares_put = yes
+	set_variable = { name = bp_api_base_share value = local_var:bp_sh_v }
+	bp_bs_share_after_round = yes
+}
+
+# Do not treat a share rounded down to zero as a deliberate zero when the legacy caller scales back up.
+# Previewing a different slot only calls bp_bs_shares_of, so it cannot change this country's ratios.
+bp_bs_share_after_round = {
+	bp_bs_share_anchor = yes
+	if = {
+		limit = { local_var:bp_sh_precise = 1 }
+		set_variable = { name = bp_bs_raw_road value = local_var:bp_sh_in_road }
+		set_variable = { name = bp_bs_raw_urban value = local_var:bp_sh_in_urban }
+		set_variable = { name = bp_bs_raw_control value = local_var:bp_sh_in_control }
+		set_variable = { name = bp_bs_raw_market value = local_var:bp_sh_in_market }
+		set_variable = { name = bp_bs_shown_road value = var:bp_api_road_share }
+		set_variable = { name = bp_bs_shown_urban value = var:bp_api_urban_share }
+		set_variable = { name = bp_bs_shown_control value = var:bp_api_control_share }
+		set_variable = { name = bp_bs_shown_market value = var:bp_api_market_share }
+	}
+}
+bp_bs_forget_raw = {
+	bp_drop_setting = { V = bp_bs_raw_base }
+	bp_drop_setting = { V = bp_bs_raw_road }
+	bp_drop_setting = { V = bp_bs_raw_urban }
+	bp_drop_setting = { V = bp_bs_raw_control }
+	bp_drop_setting = { V = bp_bs_raw_market }
+	bp_drop_setting = { V = bp_bs_shown_road }
+	bp_drop_setting = { V = bp_bs_shown_urban }
+	bp_drop_setting = { V = bp_bs_shown_control }
+	bp_drop_setting = { V = bp_bs_shown_market }
+}
+
+# What bp_api_base_share and the sum of the four are now belong together (bp_bs_v0, bp_bs_sum0): its old scale.
+bp_bs_share_anchor = {
+	bp_bs_forget_raw = yes
+	if = {
+		limit = { exists = var:bp_api_base_share }
+		set_variable = { name = bp_bs_v0 value = var:bp_api_base_share }
+		set_variable = { name = bp_bs_sum0 value = bp_api_base_sum }
+		set_variable = { name = bp_bs_share_last value = var:bp_api_base_share }
+	}
+}
+
+# After one of the four has changed: bp_api_base_share follows their sum.
+bp_bs_share_write = {
+	set_local_variable = { name = bp_sh_now value = bp_api_base_sum }
+	if = {
+		limit = { exists = var:bp_bs_raw_road exists = var:bp_bs_sum0 NOT = { local_var:bp_sh_now = var:bp_bs_sum0 } }
+		bp_bs_forget_raw = yes
+	}
+	set_variable = { name = bp_api_base_share value = local_var:bp_sh_now }
+	if = {
+		limit = { exists = var:bp_bs_v0 exists = var:bp_bs_sum0 var:bp_bs_v0 > 0 var:bp_bs_sum0 > 0 }
+		# The same sum gives the same number, whatever a division leaves off.
+		if = { limit = { local_var:bp_sh_now = var:bp_bs_sum0 } set_variable = { name = bp_api_base_share value = var:bp_bs_v0 } }
+		else = { set_variable = { name = bp_api_base_share value = { value = var:bp_bs_v0 multiply = local_var:bp_sh_now divide = var:bp_bs_sum0 } } }
+	}
+	set_variable = { name = bp_bs_share_last value = var:bp_api_base_share }
+}
+
+# At every start (bp_settings_init) and before a button changes a share. A bp_api_base_share that the MOD did not write came from
+# outside: the four follow it in the player's proportions, and one of 0 stays 0.
+bp_bs_share_sync = {
+	# Also notice an API edit that swaps two shares without changing their sum.
+	if = {
+		limit = {
+			exists = var:bp_bs_raw_road
+			NAND = {
+				exists = var:bp_bs_shown_road var:bp_api_road_share = var:bp_bs_shown_road
+				exists = var:bp_bs_shown_urban var:bp_api_urban_share = var:bp_bs_shown_urban
+				exists = var:bp_bs_shown_control var:bp_api_control_share = var:bp_bs_shown_control
+				exists = var:bp_bs_shown_market var:bp_api_market_share = var:bp_bs_shown_market
+			}
+		}
+		bp_bs_forget_raw = yes
+	}
+	if = {
+		limit = { exists = var:bp_api_base_share exists = var:bp_bs_share_last NOT = { var:bp_api_base_share = var:bp_bs_share_last } }
+		set_local_variable = { name = bp_sh_now value = bp_api_base_sum }
+		if = {
+			limit = { OR = { var:bp_api_base_share <= 0 var:bp_bs_share_last <= 0 local_var:bp_sh_now <= 0 } }
+			bp_bs_shares_from = { V = var:bp_api_base_share }
+		}
+		else = {
+			set_local_variable = { name = bp_sh_base value = var:bp_bs_share_last }
+			if = {
+				limit = {
+					exists = var:bp_bs_raw_road exists = var:bp_bs_raw_control exists = var:bp_bs_raw_market exists = var:bp_bs_raw_urban
+					exists = var:bp_bs_sum0 local_var:bp_sh_now = var:bp_bs_sum0
+				}
+				if = { limit = { exists = var:bp_bs_raw_base var:bp_bs_raw_base > 0 } set_local_variable = { name = bp_sh_base value = var:bp_bs_raw_base } }
+				bp_bs_shares_local = { ROAD = var:bp_bs_raw_road MARKET = var:bp_bs_raw_market URBAN = var:bp_bs_raw_urban CONTROL = var:bp_bs_raw_control }
+			}
+			else = {
+				bp_bs_shares_local = { ROAD = var:bp_api_road_share MARKET = var:bp_api_market_share URBAN = var:bp_api_urban_share CONTROL = var:bp_api_control_share }
+			}
+			# Always scale from the original four amounts and their original denominator. Scaling the previous
+			# fixed-point result on every edit slowly erases the smaller shares.
+			set_local_variable = { name = bp_sh_original_road value = local_var:bp_sh_road }
+			set_local_variable = { name = bp_sh_original_market value = local_var:bp_sh_market }
+			set_local_variable = { name = bp_sh_original_urban value = local_var:bp_sh_urban }
+			set_local_variable = { name = bp_sh_original_control value = local_var:bp_sh_control }
+			set_local_variable = { name = bp_sh_factor value = { value = var:bp_api_base_share divide = local_var:bp_sh_base } }
+			set_local_variable = { name = bp_sh_road value = { value = local_var:bp_sh_road multiply = local_var:bp_sh_factor } }
+			set_local_variable = { name = bp_sh_urban value = { value = local_var:bp_sh_urban multiply = local_var:bp_sh_factor } }
+			set_local_variable = { name = bp_sh_control value = { value = local_var:bp_sh_control multiply = local_var:bp_sh_factor } }
+			set_local_variable = { name = bp_sh_market value = { value = local_var:bp_sh_market multiply = local_var:bp_sh_factor } }
+			# All four are in the sum here, whatever is on.
+			set_local_variable = { name = bp_sh_on value = 1 }
+			bp_bs_shares_round = yes
+			# Rounding may have shifted a cent even when the total was right.
+			if = {
+				limit = {
+					local_var:bp_sh_in_road <= 0.5 local_var:bp_sh_in_urban <= 0.5
+					local_var:bp_sh_in_control <= 0.5 local_var:bp_sh_in_market <= 0.5
+					NAND = {
+						local_var:bp_sh_road = local_var:bp_sh_in_road
+						local_var:bp_sh_urban = local_var:bp_sh_in_urban
+						local_var:bp_sh_control = local_var:bp_sh_in_control
+						local_var:bp_sh_market = local_var:bp_sh_in_market
+					}
+				}
+				set_local_variable = { name = bp_sh_precise value = 1 }
+			}
+			bp_bs_shares_put = yes
+			bp_bs_share_after_round = yes
+			if = {
+				limit = { local_var:bp_sh_precise = 1 }
+				set_variable = { name = bp_bs_raw_base value = local_var:bp_sh_base }
+				set_variable = { name = bp_bs_raw_road value = local_var:bp_sh_original_road }
+				set_variable = { name = bp_bs_raw_market value = local_var:bp_sh_original_market }
+				set_variable = { name = bp_bs_raw_urban value = local_var:bp_sh_original_urban }
+				set_variable = { name = bp_bs_raw_control value = local_var:bp_sh_original_control }
+			}
+		}
+	}
+	else = { bp_bs_share_write = yes }
+}
+
+# The line that tells what a share changed by hand became (bp_bs_note), until it is closed: the shares as they were made.
+bp_bs_note_open = {
+	set_variable = { name = bp_bs_note value = 1 }
+	set_variable = { name = bp_bs_note_v value = var:bp_api_base_share }
+	set_variable = { name = bp_bs_note_road value = var:bp_api_road_share }
+	set_variable = { name = bp_bs_note_market value = var:bp_api_market_share }
+	set_variable = { name = bp_bs_note_urban value = var:bp_api_urban_share }
+	set_variable = { name = bp_bs_note_control value = var:bp_api_control_share }
+}
+
+bp_bs_note_close = {
+	bp_drop_setting = { V = bp_bs_note }
+	bp_drop_setting = { V = bp_bs_note_v }
+	bp_drop_setting = { V = bp_bs_note_road }
+	bp_drop_setting = { V = bp_bs_note_market }
+	bp_drop_setting = { V = bp_bs_note_urban }
+	bp_drop_setting = { V = bp_bs_note_control }
+}

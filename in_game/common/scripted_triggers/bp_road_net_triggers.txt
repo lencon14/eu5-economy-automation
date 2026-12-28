@@ -1,0 +1,334 @@
+﻿# The two modes that lay a whole network of roads (#388, bp_road_net_effects.txt). scope:bp_rm_c = the player country wherever it is named.
+
+# Scope: country. Roads are on, and in mode 2 (the best routes) or 3 (the whole mesh). Without the variable: mode 1, as ever.
+bp_rm_on = {
+	exists = var:bp_api_road_enabled
+	exists = var:bp_api_road_mode
+	var:bp_api_road_mode >= 2
+}
+# Scope: country. The network is counted and kept. When this is no longer so everything of it goes (bp_off_road_net).
+bp_rm_kept = {
+	exists = var:bp_api_enabled
+	is_human = yes
+	bp_rm_on = yes
+}
+# Scope: country. A road of an older type is replaced when a better one can be built.
+bp_rm_upgrades = {
+	exists = var:bp_api_road_upgrade
+	var:bp_api_road_upgrade = 1
+}
+# Scope: country. Mode 3, and the plan was made while older roads were to stay: its pairs with one are not known.
+bp_rm_mesh_older = {
+	var:bp_api_road_mode >= 3
+	bp_rm_upgrades = yes
+	var:bp_rm_sig_up ?= 0
+}
+# Scope: country. Another country's count is under way: both would write on the same seas and foreign places.
+bp_rm_other_counts = {
+	save_temporary_scope_as = bp_rm_me
+	has_global_variable = bp_rm_busy
+	global_var:bp_rm_busy ?= {
+		NOT = { this = scope:bp_rm_me }
+		exists = var:bp_rmw_ph
+	}
+}
+
+# Scope: location. In the table of this count.
+bp_rm_in_table = {
+	exists = var:bp_rmw_o
+	var:bp_rmw_o = scope:bp_rm_c
+}
+# Scope: country. The last chunk of the table was done.
+bp_rm_chunks_over = { var:bp_rmw_all_n <= { value = var:bp_rmw_ck multiply = 300 } }
+
+# Scope: location that is not the country's. Its proximity runs over this land (GN-248): direct subjects, the overlord, and the land of an
+# international organization it belongs to whose rule of land lets control through. Script cannot read allow_control_propagation: these
+# are the two rules of the unchanged game that have it (tests/tools/test_road_net.py holds them against the game's files).
+bp_rm_lets_through = {
+	is_land = yes
+	is_passable = yes
+	save_temporary_scope_as = bp_rm_lt
+	OR = {
+		owner ?= { is_subject_of = scope:bp_rm_c }
+		AND = { exists = owner scope:bp_rm_c = { is_subject_of = scope:bp_rm_lt.owner } }
+		any_international_organization_owner = {
+			OR = {
+				land_ownership_rule ?= land_ownership_rule:hre_land_ownership
+				land_ownership_rule ?= land_ownership_rule:swiss_confederation_land_ownership
+			}
+			save_temporary_scope_as = bp_rm_io
+			scope:bp_rm_c = { is_member_of_international_organization = scope:bp_rm_io }
+		}
+	}
+}
+# Scope: location. A strait to scope:$B$: the game builds no road over it (GU-126).
+bp_rm_strait_to = { bp_map_has_key = { MAP = bp_rm_fs KEY = scope:$B$ } }
+# Scope: an own place of the table, $P$ a variable with its parent: the way between them can be a road of the country's.
+bp_rm_way = {
+	exists = var:$P$
+	var:$P$ = { bp_rm_in_table = yes var:bp_rmw_k = 1 owner ?= scope:bp_rm_c }
+	NOT = { bp_map_has_key = { MAP = bp_rm_fs KEY = var:$P$ } }
+}
+
+# Scope: location, $P$ the variable of a slot with the parent. Its section needs no work: built, or not both ends are the country's any more.
+bp_rm_slot_over = {
+	OR = {
+		NOT = { exists = var:$P$ }
+		NOT = { var:$P$ = { owner ?= scope:bp_rm_c } }
+		bp_rm_road_best = { TO = var:$P$ }
+	}
+}
+# Scope: location, $TO$ another place. The road between them is as good as the country can build. One above its own best type (land won from a more advanced country)
+# is too: the game would build nothing there, and whether has_latest_road_to says yes to it is not known.
+bp_rm_road_best = {
+	OR = {
+		has_latest_road_to = $TO$
+		AND = { scope:bp_rm_c.var:bp_rm_sig_lv < 4 has_road_of_type_to = { target = $TO$ type = road_type:railroad } }
+		AND = { scope:bp_rm_c.var:bp_rm_sig_lv < 3 has_road_of_type_to = { target = $TO$ type = road_type:modern_road } }
+		AND = { scope:bp_rm_c.var:bp_rm_sig_lv < 2 has_road_of_type_to = { target = $TO$ type = road_type:paved_road } }
+	}
+}
+# The same of a slot that is there.
+bp_rm_slot_shut = {
+	exists = var:$P$
+	bp_rm_slot_over = { P = $P$ }
+}
+# Scope: location, $P$ the variable of a slot with the parent: that was lost.
+bp_rm_parent_lost = {
+	exists = var:$P$
+	NOT = { var:$P$ = { owner ?= scope:bp_rm_c } }
+}
+# Scope: location, $P$ the variable of a slot with the parent, or bp_rm_a's: a road can still come there.
+bp_rm_slot_open = {
+	exists = var:$P$
+	NOT = { bp_rm_slot_over = { P = $P$ } }
+}
+# Scope: location. Two sections or three are still to be built here.
+bp_rm_slots_many = {
+	OR = {
+		AND = { bp_rm_slot_open = { P = bp_rm_p1 } OR = { bp_rm_slot_open = { P = bp_rm_p2 } bp_rm_slot_open = { P = bp_rm_p3 } } }
+		AND = { bp_rm_slot_open = { P = bp_rm_p2 } bp_rm_slot_open = { P = bp_rm_p3 } }
+	}
+}
+# Scope: location, $P$ the variable of a slot with the parent. No time ends it: an end is left out by the player or on the front, or the game refuses the pair (asked
+# again after 90 days).
+bp_rm_slot_held = {
+	exists = var:$P$
+	OR = {
+		bp_loc_off = yes
+		has_variable = bp_front
+		bp_rm_parent_held = { P = $P$ }
+	}
+}
+# The same without what holds all the slots of the place.
+bp_rm_parent_held = {
+	OR = {
+		var:$P$ = { OR = { bp_loc_off = yes has_variable = bp_front } }
+		bp_rm_refused_by = { P = $P$ }
+	}
+}
+# Scope: location, scope:$P$ another place. A road between them that the MOD began is being built.
+bp_rm_works_to = {
+	save_temporary_scope_as = bp_rm_wt
+	OR = {
+		AND = { has_variable = bp_road_started exists = var:bp_road_from var:bp_road_from = scope:$P$ }
+		scope:$P$ = { has_variable = bp_road_started exists = var:bp_road_from var:bp_road_from = scope:bp_rm_wt }
+	}
+}
+# The same, and the road that comes is the one that stays: older roads are to stay, or it is of the best type (steel was missing, or the type is a new one). The level
+# is not known of one the standard mode began: it takes the best.
+bp_rm_works_last = {
+	bp_rm_works_to = { P = $P$ }
+	NAND = {
+		scope:bp_rm_c = { bp_rm_upgrades = yes }
+		OR = {
+			AND = { has_variable = bp_road_started exists = var:bp_road_from var:bp_road_from = scope:$P$ exists = var:bp_road_lv var:bp_road_lv < scope:bp_rm_c.var:bp_rm_sig_lv }
+			scope:$P$ = { has_variable = bp_road_started exists = var:bp_road_from var:bp_road_from = scope:bp_rm_wt exists = var:bp_road_lv var:bp_road_lv < scope:bp_rm_c.var:bp_rm_sig_lv }
+		}
+	}
+}
+# Scope: location, $P$ the variable of a slot with the parent. Its section is still to begin, and can: no gap goes before it at its ends.
+bp_rm_slot_waits = {
+	bp_rm_slot_open = { P = $P$ }
+	OR = { NOT = { has_road_to = var:$P$ } scope:bp_rm_c = { bp_rm_upgrades = yes } }
+	NOT = { bp_rm_slot_held = { P = $P$ } }
+	var:$P$ = { save_temporary_scope_as = bp_rm_wp }
+	NOT = { bp_rm_works_to = { P = bp_rm_wp } }
+}
+# Scope: location of the list bp_rm_open. One of its slots is no longer what it was when it chose (bp_rm_pick).
+bp_rm_hub_changed = {
+	exists = var:bp_rm_hub
+	NOT = { market.location ?= var:bp_rm_hub }
+}
+bp_rm_pick_stale = {
+	OR = {
+		has_variable = bp_rm_again
+		has_variable = bp_rm_price_again
+		bp_rm_hub_changed = yes
+		bp_rm_slot_moved = { P = bp_rm_p1 S = bp_rm_s1 }
+		bp_rm_slot_moved = { P = bp_rm_p2 S = bp_rm_s2 }
+		bp_rm_slot_moved = { P = bp_rm_p3 S = bp_rm_s3 }
+	}
+}
+# $S$ is what the slot was: 0 over, 1 without a road, 2 with an older one; 3 more when its parent held it, which counts only where there is another slot to choose.
+bp_rm_slot_moved = {
+	exists = var:$P$
+	OR = {
+		NOT = { exists = var:$S$ }
+		AND = {
+			var:$S$ > 0
+			OR = {
+				bp_rm_slot_over = { P = $P$ }
+				AND = { OR = { var:$S$ = 1 var:$S$ = 4 } has_road_to = var:$P$ }
+				AND = { var:$S$ > 2 NOT = { bp_rm_parent_held = { P = $P$ } } }
+				AND = { var:$S$ < 3 var:bp_rm_nn >= { value = 2 subtract = var:bp_rm_nu } bp_rm_parent_held = { P = $P$ } }
+			}
+		}
+	}
+}
+
+# Scope: location; scope:$P$ another place. One of the two has the other as the parent of a section.
+bp_rm_section_to = {
+	OR = {
+		bp_rm_slot_is = { V = bp_rm_p1 P = $P$ }
+		bp_rm_slot_is = { V = bp_rm_p2 P = $P$ }
+		bp_rm_slot_is = { V = bp_rm_p3 P = $P$ }
+	}
+}
+bp_rm_slot_is = { exists = var:$V$ var:$V$ = scope:$P$ }
+
+# Scope: location, scope:bp_rm_b its neighbour that is farther from the origins. Mode 3: the pair is in no route and has not the best road, or, when older
+# roads are to stay, none at all.
+bp_rm_gap_to = {
+	owner ?= scope:bp_rm_c
+	is_land = yes
+	is_passable = yes
+	has_variable = bp_rm_v
+	var:bp_rm_v >= scope:bp_rm_b.var:bp_rm_v
+	NOT = { bp_rm_strait_to = { B = bp_rm_b } }
+	NOT = { bp_rm_road_best = { TO = scope:bp_rm_b } }
+	OR = { NOT = { has_road_to = scope:bp_rm_b } scope:bp_rm_c = { bp_rm_upgrades = yes } }
+	save_temporary_scope_as = bp_rm_gt
+	NOT = { bp_rm_section_to = { P = bp_rm_b } }
+	scope:bp_rm_b = { NOT = { bp_rm_section_to = { P = bp_rm_gt } } }
+}
+# Scope: location with bp_rm_v, scope:bp_rm_t its neighbour that was just lost: the pair was one of the mesh's.
+bp_rm_lost_pair = {
+	has_variable = bp_rm_v
+	NOT = { bp_rm_strait_to = { B = bp_rm_t } }
+	NOT = { bp_rm_road_best = { TO = scope:bp_rm_t } }
+	OR = { NOT = { has_road_to = scope:bp_rm_t } scope:bp_rm_c = { var:bp_rm_sig_up ?= 1 } }
+	NOT = { bp_rm_works_last = { P = bp_rm_t } }
+	NOT = { bp_rm_section_to = { P = bp_rm_t } }
+	save_temporary_scope_as = bp_rm_gt
+	scope:bp_rm_t = { NOT = { bp_rm_section_to = { P = bp_rm_gt } } }
+}
+# The two kinds: without a road, and with one of an older type.
+bp_rm_gap_kind_1 = { NOT = { has_road_to = scope:bp_rm_b } }
+bp_rm_gap_kind_2 = { has_road_to = scope:bp_rm_b }
+# Scope: location, a neighbour bp_rm_gap_to found (scope:bp_rm_gt). A road can begin between them now, as far as this end goes: it does not wait for a section of the routes (bp_rm_e).
+bp_rm_gap_free = {
+	NAND = { has_variable_list = bp_rm_costed is_target_in_variable_list = { name = bp_rm_costed target = scope:bp_rm_b } }
+	bp_rm_end_free = yes
+	NOT = { bp_rm_end_taken = yes }
+	scope:bp_rm_b = { NOT = { bp_rm_refused_from = { P = bp_rm_gt } } }
+}
+# Scope: location. A section of the routes goes first there this month (bp_rm_ends_mark).
+bp_rm_end_taken = { exists = var:bp_rm_e var:bp_rm_e = scope:bp_rm_c.var:bp_rm_round }
+# Scope: location. Nothing of its own keeps a road off it now.
+bp_rm_end_free = {
+	NOT = { bp_loc_off = yes }
+	NOT = { has_variable = bp_front }
+	NAND = {
+		has_variable = bp_urb_next
+		OR = {
+			exists = scope:bp_rm_c.var:bp_api_urban_enabled
+			AND = { exists = scope:bp_rm_c.var:bp_api_focus this = scope:bp_rm_c.var:bp_api_focus }
+		}
+	}
+	NOT = { has_variable = bp_road_started }
+	has_road_constructions = no
+}
+# Scope: location, scope:$P$ another place: the game started no road from there to here in the last 90 days or the current busy pass. A list of its own:
+# in bp_road_refused the standard also keeps the pairs that do not pay.
+bp_rm_refused_from = {
+	OR = {
+		AND = { has_variable_list = bp_rm_refused is_target_in_variable_list = { name = bp_rm_refused target = scope:$P$ } }
+		AND = { bp_rm_waiting_turn = yes is_target_in_variable_list = { name = bp_rm_wait_turn target = scope:$P$ } }
+	}
+}
+# The same, $P$ a variable with the other place.
+bp_rm_refused_by = {
+	OR = {
+		AND = { has_variable_list = bp_rm_refused is_target_in_variable_list = { name = bp_rm_refused target = var:$P$ } }
+		AND = { bp_rm_waiting_turn = yes is_target_in_variable_list = { name = bp_rm_wait_turn target = var:$P$ } }
+	}
+}
+bp_rm_waiting_turn = {
+	has_variable_list = bp_rm_wait_turn
+	exists = scope:bp_rm_c.var:bp_rm_crowd
+	var:bp_rm_wave ?= scope:bp_rm_c.var:bp_rm_crowd
+}
+
+# Scope: location. Its market has the state $N$ this month (bp_rm_market_look): 1 one of the goods all roads need is missing, 2 only one the best type alone needs.
+bp_rm_market_at = {
+	exists = market
+	market.location = { var:bp_rm_mq ?= $N$ }
+}
+# Scope: location. Nobody looked at its market yet this month.
+bp_rm_market_new = {
+	exists = market
+	market.location = { NOT = { has_variable = bp_rm_mq } }
+}
+# Scope: location, $P$ a variable with the parent. Their markets have not the goods for a road between them: not for the best type, nor for the next type down, if that is
+# better than the road that lies there (local bp_rm_ld its level).
+bp_rm_goods_short = {
+	OR = {
+		bp_rm_market_at = { N = 1 }
+		var:$P$ = { bp_rm_market_at = { N = 1 } }
+		AND = {
+			OR = {
+				bp_rm_market_at = { N = 2 }
+				var:$P$ = { bp_rm_market_at = { N = 2 } }
+			}
+			bp_rm_needs_best = { P = $P$ }
+		}
+	}
+}
+
+bp_rm_needs_best = {
+	OR = {
+		local_var:bp_rm_ld = 0
+		has_road_of_type_to = { target = var:$P$ type = road_type:railroad }
+		AND = { local_var:bp_rm_ld < 4 has_road_of_type_to = { target = var:$P$ type = road_type:modern_road } }
+		AND = { local_var:bp_rm_ld < 3 has_road_of_type_to = { target = var:$P$ type = road_type:paved_road } }
+		AND = { local_var:bp_rm_ld < 2 has_road_to = var:$P$ }
+	}
+}
+
+# No point ranking alternatives against the same missing steel when all need it.
+bp_rm_stock_can_differ = {
+	NOT = { bp_rm_market_at = { N = 1 } }
+	OR = {
+		NOT = { bp_rm_market_at = { N = 2 } }
+		AND = { exists = var:bp_rm_p1 NOT = { bp_rm_needs_best = { P = bp_rm_p1 } } }
+		AND = { exists = var:bp_rm_p2 NOT = { bp_rm_needs_best = { P = bp_rm_p2 } } }
+		AND = { exists = var:bp_rm_p3 NOT = { bp_rm_needs_best = { P = bp_rm_p3 } } }
+	}
+}
+
+# Scope: location with bp_road_lv, scope:bp_rmk_f the other end (bp_road_marks_refresh). A road of that level or above stands between them.
+bp_road_lv_done = {
+	OR = {
+		has_latest_road_to = scope:bp_rmk_f
+		AND = { var:bp_road_lv <= 1 has_road_of_type_to = { target = scope:bp_rmk_f type = road_type:gravel_road } }
+		AND = { var:bp_road_lv <= 2 has_road_of_type_to = { target = scope:bp_rmk_f type = road_type:paved_road } }
+		AND = { var:bp_road_lv <= 3 has_road_of_type_to = { target = scope:bp_rmk_f type = road_type:modern_road } }
+		AND = { var:bp_road_lv <= 4 has_road_of_type_to = { target = scope:bp_rmk_f type = road_type:railroad } }
+	}
+}
+
+# Any scope, after bp_rm_month_begin: the month still looks for sections to start, or to save for (the first is saved for only once no more may start).
+bp_rm_goes_on = { local_var:bp_rm_want_n < local_var:bp_rm_max }
+# What a month may do that is dear: 1 for a place that chooses again, 2 for a road the game refuses. What it does not get to waits for the next month.
+bp_rm_has_time = { local_var:bp_rm_ops < 300 }

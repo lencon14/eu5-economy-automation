@@ -9,7 +9,7 @@ chapterLead: "Strona przeglądu"
 
 # Okno ustawień i listy
 
-<ShotShowcase spec-lang="polish" :tabs='[{"id": "overview", "label": "Przegląd", "caption": "Strona przeglądu", "file": "overview_polish.jpg"}, {"id": "buildings", "label": "Budowle", "caption": "Strona budowli", "file": "buildings_polish.jpg"}, {"id": "trade", "label": "Handel", "caption": "Strona handlu", "file": "trade_polish.jpg"}, {"id": "navy", "label": "Obecność morska", "caption": "Strona obecności morskiej", "file": "navy_polish.jpg"}]' />
+<ShotShowcase spec-lang="polish" :tabs='[{"id": "overview", "label": "Przegląd", "caption": "Przegląd", "file": "overview_polish.jpg"}, {"id": "buildings", "label": "Budowle", "caption": "Budowle", "file": "buildings_polish.jpg"}, {"id": "rgo", "label": "Surowce", "caption": "Surowce", "file": "rgo_polish.jpg"}, {"id": "urban", "label": "Urbanizacja", "caption": "Urbanizacja", "file": "urban_polish.jpg"}, {"id": "balance", "label": "Finanse", "caption": "Finanse", "file": "balance_polish.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handel", "file": "trade_polish.jpg"}, {"id": "cabinet", "label": "Gabinet", "caption": "Gabinet", "file": "cabinet_polish.jpg"}, {"id": "navy", "label": "Obecność morska", "caption": "Obecność morska", "file": "navy_polish.jpg"}, {"id": "places", "label": "Lokacje", "caption": "Lokacje", "file": "places_polish.jpg"}]' />
 
 <TemplateCards />
 
@@ -21,7 +21,7 @@ chapterLead: "Strona przeglądu"
 | **Dukaty do zachowania (mies.)** | `1` | `0–24` | `2` / `3` |
 | **Minimum Dukatów do zachowania** | `50` | `50–10 000` | `50` / `50` |
 | **Udział budżetu budowlanego** | `10%` | `5–50%` (co `5%`) | `10%` / `5%` |
-| **Udział podstaw** | `20%` | `0–50%` (co `5%`) | `15%` / `10%` |
+| **Udział podstaw** | `6% / 10% / 10% / 4%` | `0–50%` (co `5%`) | `5/7/7/3%` / `3/5/5/2%` |
 | **Wartość Zysku poza Skarbcem** | `100%` | `0–100%` (co `10%`) | `70%` / `30%` |
 | **Edukacja / Żywność / Zdrowie / Wiara** | po `5%` | `0–30%` (co `5%`) | Eduk. `10%` / `5%` (reszta `5%`) |
 | **Limit kont** | `60%` | `30–90%` (co `5%`) | `60%` / `60%` |
@@ -31,7 +31,7 @@ chapterLead: "Strona przeglądu"
 | **Budowle publiczne / mies.** | `1` | `0–10` | `1` / `1` |
 
 ::: tip Dokumentacja techniczna
-Dokładne warunki, wzory, progi i przypadki szczególne: [Dokładne progi, domyślne wartości i diagnostyka](/pl/reference/conditions-and-formulas#cadence) · [Diagnostyka i problemy](/pl/reference/troubleshooting) · [Zgodność i API (v5)](/pl/reference/api-and-compatibility)
+Dokładne warunki, wzory, progi i przypadki szczególne: [Dokładne progi, domyślne wartości i diagnostyka](/pl/reference/conditions-and-formulas#cadence) · [Diagnostyka i problemy](/pl/reference/troubleshooting) · [Zgodność i API (v6)](/pl/reference/api-and-compatibility)
 :::
 
 ## 12. Okno ustawień
@@ -42,14 +42,14 @@ Otwierane z panelu kraju: karta Zawartość (ikona księgi) → „Decyzje” �
 - Każda strona ma pozycje po lewej, a „Opis” po prawej. Złote koło zębate oznacza, że pozycją zajmuje się mod; naciśnij je, aby ją włączyć lub wyłączyć. Napis obok mówi, kto robi to teraz (mod czy gra). Naciśnij pozycję, a po prawej zobaczysz jej opis, ustawienia i to, co jest w niej pominięte. Koło zębate przy nazwie strony jest złote, gdy mod wykonuje jakąś pracę z tej strony.
 - „Użyj zalecanych ustawień” przywraca zalecane wartości przełączników i liczb oraz kończy powierzenie wszystkich flot. Pozostają ustawienia typów, pojedynczych budowli i towarów, to, kto decyduje o każdym miejscu w gabinecie, oraz miejsca (lokacje do rozwoju i ich warunki, pominięte lokacje i rynki, prowincje morskie oznaczone „Najpierw” lub „Pominięte”). Automatyzacja gry jest wyłączana dla zadań, które przejmuje mod, i przywracana dla tych, których już nie wykonuje. „Przywróć automatyzację gry” pojawia się tylko wtedy, gdy wciąż wyłączona jest jakaś automatyzacja gry, którą wyłączyła poprzednia wersja.
 - Wyłączenie moda oddaje to, co przejął: wyłączoną przez niego automatyzację gry, rynki, cła eksportowe, zamknięte budowle i jego subwencje. „Powierz” pozostaje przy każdej flocie, a po ponownym włączeniu mod dalej się nimi zajmuje.
-- Ustawienia zapisów, które używały już wcześniejszej wersji, się nie zmieniają, z wyjątkiem tych: „Pożyczaj, gdy Skarbiec spada poniżej” przechodzi z 50 na „Automatycznie”, twoje własne zlecenia handlowe też są powierzane modowi tam, gdzie włączone są „Zlecenia handlowe”, a gubernatorzy nie są już budowani. „Przenoszenie rynków” zaczyna z wartością, którą miało „Nowe rynki”.
+- Ustawienia zapisów, które używały już wcześniejszej wersji, się nie zmieniają, z wyjątkiem tych: „Pożyczaj, gdy Skarbiec spada poniżej” przechodzi z 50 na „Automatycznie”, twoje własne zlecenia handlowe też są powierzane modowi tam, gdzie włączone są „Zlecenia handlowe”, a gubernatorzy nie są już budowani. „Przenoszenie rynków” zaczyna z wartością, którą miało „Nowe rynki”. Udział „Podstawy” zmienia się w „Drogi”, „Rynki”, „Urbanizacja” i „Kontrola”; jeśli był przez ciebie zmieniony, strona „Finanse” raz pokazuje, jak go podzielono.
 
 Poniżej w nawiasach: wartość zalecana i zakres, który można ustawić przyciskami −/+.
 
 ### Przegląd
 
 - „Stan obecny”: po jednym wierszu na pozycję, z tym, kto ją teraz prowadzi i co rozpoczęto w tym miesiącu; naciśnij wiersz, aby otworzyć jej stronę. „Budowa teraz”: gdy dług wstrzymuje lub ogranicza budowę, powód i termin powrotu do normy.
-- „Szablon”: Wzrost (zwrot 60 miesięcy, zachowaj 1 miesiąc, udział budżetu budowlanego 10%, podstawy 20%, Wartość Zysku poza Skarbcem 100%), Zrównoważony (48, 2, 10%, 15%, 70%), Ostrożny (36, 3, 5%, 10%, 30%). Kliknięcie wpisuje te 5 liczb oraz udziały edukacji (5%, 10%, 5%), żywności, zdrowia i wiary (po 5%), razem 9 liczb; karta zgodna we wszystkich ma oznaczenie „W użyciu”. Gdy żaden szablon się nie zgadza, widać „Własny”. Zalecane wartości są takie jak Wzrost.
+- „Szablon”: Wzrost (zwrot 60 miesięcy, zachowaj 1 miesiąc, udział budżetu budowlanego 10%, drogi 6%, rynki 10%, urbanizacja 10%, kontrola 4%, Wartość Zysku poza Skarbcem 100%), Zrównoważony (48, 2, 10%, 5%, 7%, 7%, 3%, 70%), Ostrożny (36, 3, 5%, 3%, 5%, 5%, 2%, 30%). Kliknięcie wpisuje te 8 liczb oraz udziały edukacji (5%, 10%, 5%), żywności, zdrowia i wiary (po 5%), razem 12 liczb; karta zgodna we wszystkich ma oznaczenie „W użyciu”. Gdy żaden szablon się nie zgadza, widać „Własny”. Zalecane wartości są takie jak Wzrost.
 - „Własny 1”–„Własny 3”: „Zapisz” zapisuje bieżące ustawienia w slocie, „Wczytaj” je przywraca (przechowywane w zapisie gry). Zapisywane są przełączniki i liczby, priorytetowa lokacja, lokacje do rozwoju i ich warunki, pominięte lokacje i rynki, prowincje morskie oznaczone „Najpierw” lub „Pominięte” oraz listy typów i towarów (starsze sloty nadal się wczytują i nie zmieniają ustawień, których nie zawierają). Nie są zapisywane budowle pominięte pojedynczo, to, kto decyduje o każdym miejscu w gabinecie, kultura i religia wybrane dla gabinetu ani to, które floty są powierzone.
 - „Eksportuj” zapisuje slot poza zapisem gry (w pliku gry pin_collections.txt), a „Importuj” wczytuje go do slotu, także w innym zapisie. Eksportowane są liczby, przełączniki oraz listy typów i towarów. Nie są eksportowane miejsca (priorytetowa lokacja, lokacje do rozwoju, lokacja i rodzaj warunku zasięgu, pominięte lokacje i rynki, prowincje morskie oznaczone „Najpierw” lub „Pominięte”) ani nazwa slotu; wczytanie zachowuje twoje bieżące miejsca. Slot oznaczony „(bez list)” (z poprzedniej wersji) zachowuje twoje bieżące listy; „(bez list typów)” (zapisany przy innych typach budowli) wczytuje tylko listy towarów. To, co wyeksportowano, zostaje tam także po usunięciu moda; nie szkodzi.
 - „Wyniki”: budowy rozpoczęte w tym miesiącu i dotąd wydane dukaty (w tym rozbudowy pozyskiwania surowców i drogi). Pod tym rozpoczęcia według zadań (projekty publiczne, kontrola, ulepszenia, urbanizacje, rynki, kanały, nabrzeża i mosty). Następnie dukaty wydane na budowę w ostatnich 12 miesiącach, z podziałem na dochodowe budowle i resztę, oraz ile te dochodowe budowle miały według szacunku z chwili rozpoczęcia dodawać miesięcznie do zysku i do Podstawy opodatkowania (szacunki, nie faktyczny zarobek; wyłączenie moda zaczyna liczenie od nowa).
@@ -59,10 +59,10 @@ Poniżej w nawiasach: wartość zalecana i zakres, który można ustawić przyci
 *(wyłączenie zatrzymuje tylko daną pozycję; listy po prawej opisuje sekcja 13)*
 
 - „Rozbudowa” działa zawsze (sekcja 3). „Nowe budowle” i „Pierwsza budowla na rynku” (wł.): sekcja 4. „Ulepszenia” (wł.): sekcja 8.
-- „Inwestycje w kontrolę” (wł.) z ustawieniem „Inwestycje w Kontrolę: zwrot (lata)” (20; 5–100, co 5): sekcja 5. Te lata to limit zwrotu dla kontroli i dróg; dla nowych rynków połowa.
+- „Inwestycje w kontrolę” (wł.) z ustawieniem „Inwestycje w Kontrolę: zwrot (lata)” (20; 5–100, co 5): sekcja 5. Czas zwrotu dotyczy kontroli, zwykłych dróg i przenoszenia rynków. Dla nowych rynków obowiązuje cały okres przy gotowych środkach lub połowa przy oszczędzaniu. Inne tryby dróg go pomijają.
 - „Kanały i nabrzeża” (wł.) z „Mosty” (wył.), „Klasztory” (wł.) z „Wpływ religijny do zachowania” (0; 0–1000, co 10) oraz „Na miesiąc” w „Budowle publiczne” (1; 0–10): sekcja 8.
 - „Metody produkcji” (wł.): sekcja 2. „Zamykanie i otwieranie”, „Subwencje” i „Niszczenie nadmiarowych poziomów” (wł.): sekcja 9.
-- „Warunki budowy”: „Co budować” (Wszystko; Oznaczone): sekcja 3. „Ocena budów” (Codziennie; Co miesiąc, Po ukończeniu): sekcja 1.
+- „Warunki budowy”: „Co budować” (Wszystko; Oznaczone): sekcja 3. „Ocena budów” (Codziennie; Co miesiąc, Po zakończeniu): sekcja 1. Sprawdza też po zakończeniu lub anulowaniu budowy budowli.
 - „Najdłuższy zwrot (miesiące)” (60; 12–240, co 12): dłuższy buduje też budowle o dłuższym zwrocie. Automatyczne wydłużenie: sekcja 7.
 - „Rozpoczęcia na rynek i miesiąc” (6; 1–20): liczą się rozbudowy, nowe budowle, budowle publiczne, pozyskiwanie surowców i ulepszenia.
 - „Miesiące na awans” (24; 0–120, co 6): więcej: buduje też tam, gdzie bezrobotnych jeszcze brak. 0 liczy tylko dzisiejszych bezrobotnych.
@@ -79,8 +79,8 @@ Poniżej w nawiasach: wartość zalecana i zakres, który można ustawić przyci
 
 ### Urbanizacja
 
-- „Awans na miasteczko i miasto” i „Drogi” (wł.): sekcja 8. „Prawa miejskie” (wł.), „Prawa rynkowe” (wył.) i „Zalecane prawa miejskie”: sekcja 11.
-- Ustawienia „Awans na miasteczko i miasto”: „Urbanizuj od populacji” (10; 5–50, w tysiącach), „Urbanizuj od kontroli” (40%; 0–100%), „Wartość rzeki” (1; 0–3), „Wartość portu” (2; 0–4), „Zachowaj wartość surowców” (1; 0–3), „Przywróć zalecane wartości” (przywraca tylko te wartości).
+- Awanse i trzy tryby dróg opisano w części 8, a sześć grup praw miejskich w części 11.
+- Ustawienia „Awans na miasteczko i miasto”: „Urbanizuj od populacji” (5; 5–50, w tysiącach), „Urbanizuj od kontroli” (0%; 0–100%; przy 0% nie jest brana pod uwagę), „Wartość rzeki” (0,5; 0–3), „Wartość portu” (1; 0–4), „Zachowaj wartość surowców” (1; 0–3), „Blisko maksymalnej populacji” („Jak inne”; także „Później” i „Najpierw”), „Zachowaj surowce, których brakuje” (włączone), „Przywróć zalecane wartości” (przywraca tylko te wartości).
 
 ### Finanse
 
@@ -89,7 +89,7 @@ Poniżej w nawiasach: wartość zalecana i zakres, który można ustawić przyci
 - „Udział budżetu budowlanego” (10%; 5–50%, co 5%): limit ceny ulepszeń, kanałów i nabrzeży oraz miejsce na budowle publiczne i urbanizację (sekcja 7).
 - „Wydawaj wcześnie przy deficycie (miesiące)” (0 = nigdy; 0–240, co 12): sekcja 7. Więcej budowli, ale dług przychodzi wcześniej i jest większy.
 - „Buduj także przy długach” (wył.): włączone: nie stosuje zasad długu z sekcji 7 i buduje normalnie mimo pożyczek.
-- „Udziały poza zyskiem”: „Podstawy” (20%; 0–50%), „Edukacja”, „Żywność”, „Zdrowie”, „Wiara” (po 5%; 0–30%) i „Limit kont” (60%; 30–90%), wszystko co 5%: konta z sekcji 7. 0: nic nie odkłada. Gdy w grze jest Automatyzacja dworu, jest tu też „Dwór” (15%; 0–30%).
+- „Udziały poza zyskiem”: „Drogi” (6%), „Rynki” (10%), „Urbanizacja” (10%), „Kontrola” (4%; każdy 0–50%, do 10% co 1%, wyżej co 5%), „Edukacja”, „Żywność”, „Zdrowie”, „Wiara” (po 5%; 0–30%) i „Limit kont” (60%; 30–90%), pozostałe co 5%: konta z sekcji 7. 0: nic nie odkłada. Gdy w grze jest Automatyzacja dworu, jest tu też „Dwór” (15%; 0–30%). Pod pierwszymi czterema widać odłożoną kwotę i cel, na co to jest (przycisk obok pokazuje lokację na mapie), ile to jeszcze potrwa i dlaczego nic nie jest odkładane lub zaczynane; miasteczka i miasta mają po jednym wierszu. Pod limitem jest suma udziałów odkładanych w tym miesiącu.
 
 ### Handel
 
@@ -119,7 +119,7 @@ Trzy listy po prawej stronie strony „Budowle”.
 - „Według typu”: typy budowli, które posiadasz. Filtr po nazwie, przyciskiem kategorii (tylko ta kategoria) i przez „Zmienione”. Koła zębate „Rozbud.”, „Nowe”, „Ulepsz.”, „Metody” i „Zamknij” pomijają typ w jednej pozycji naraz (kolumna jest widoczna, gdy jej pozycja jest włączona).
 - „Budowa”, typy produkcyjne: „Automatycznie” → „Najpierw” → „Pominięte”. „Najpierw” rozbudowuje ten typ przed innymi kandydatami, którzy przeszli; „Pominięte” wyłącza ten typ z całej automatycznej budowy (rozbudowa, ulepszenia, nowe budowle). „Grupa” nadaje wszystkim typom tej samej kategorii ustawienia tego typu.
 - Typy kontroli i infrastruktury (baliwowie i podobne): „Automatycznie” ⇔ „Pominięte”. Przy gubernatorach lokalnych i morskich zamiast przycisku jest „Ręcznie”: mod nigdy ich nie buduje.
-- Typy publiczne (nieprodukcyjne): „Niedozwolone” → „Dozwolone” → „Priorytet” → „Pominięte” (domyślnie wszystkie Niedozwolone). Przy „Niedozwolone” konta edukacji, żywności, zdrowia i wiary (sekcja 7) nadal budują swoje typy; przy „Pominięte” one też nie. Sekcja 8.
+- Typy publiczne (nieprodukcyjne): „Niedozwolone” → „Dozwolone” → „Priorytet” → „Pominięte” (domyślnie wszystkie Niedozwolone). Przy „Niedozwolone” konta edukacji, żywności, zdrowia i wiary (sekcja 7) nadal budują swoje typy; przy „Pominięte” one też nie. Sekcja 8. Ustawienia uzupełnień armii lub portów zezwalają też na pasujące budowle. Wykluczenia nadal obowiązują.
 - „Zamykanie, subwencje i niszczenie” w „Według budowli” (gdy włączone jest „Zamykanie i otwieranie” lub „Niszczenie nadmiarowych poziomów”): twoje budowle ze stanem „Zamknięta”, „Subwencjonowana” lub „Nierentowna”. Z przyciskiem na „Pominięte” ten typ budowli w tej lokacji nie jest zamykany, otwierany, subwencjonowany ani niszczony. Mod otwiera ponownie zamkniętą przez siebie i cofa własną subwencję.
 - „Pominięte budowle”: budowle pojedynczo wyłączone z automatycznej budowy. „Usuń” usuwa budowlę z tej listy i mod znów ją uwzględnia. „Pominięte typy tam, gdzie nie ma już budowli”: typy pominięte w lokacji, gdzie tej budowli już nie ma (nic tego typu się tam nie buduje); kliknij typ, aby znów był uwzględniany.
 - „Ostatni kandydaci”: budowle z ostatniej decyzji i ich wynik. Są też budowle w trakcie budowy. Nowych typów w lokacji, pozyskiwania surowców, dróg, kanałów i innych prac tu nie ma. Przycisk w wierszu, „Automatycznie” ⇔ „Pominięte”, dotyczy tylko tego typu budowli w tej lokacji.

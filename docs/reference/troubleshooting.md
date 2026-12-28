@@ -60,12 +60,12 @@ Check these conditions from top to bottom (first match stops all new starts):
 
 | System | Common reason it did not trigger |
 | --- | --- |
-| **Road** | Another mod-started road is still under construction; `market_access ≥ 75%`; own building profit `< 0.5`; proximity gain `< 1`; payback exceeds `control_payback_years`; lumber/masonry/sand empty; strait crossing |
-| **Urbanization** | Any owned Town `< 30k` pop (blocks new Towns); province Town/City ratio full; excluded raw material (gold/silver/iron/lumber/wool/spices/mercury), mountain, low control, or river food RGO; market food would enter deficit; cash gate (`1,200` / `4,400` / `16,000` or `2×` / `1.5×` last cost) not met |
-| **New Market** | Switch is `Off` or `Show Recommendations`; region already has `MA ≥ 50%`; fewer than `6` locations join; gain does not beat estimate error; payback exceeds `0.5 × control_payback_years` (when saving); 1-year global or 5-year site cooldown; rebellion `> 50%` & `≥ 10%` pop |
-| **Market Relocation** | Switch is `Off` or `Show Recommendations`; capital market; market excluded under `By Market → Relocate`; 5-year market lock or 1-year global cooldown; new market saving within 36-month reach takes priority |
-| **Cabinet** | Job hit 1-year stall cooldown (not Urgent, rebellion `< 75%`); seat set to `Exclude` or `Only this action`; `Appease Estate` skipped because estate reaches `25%` at min tax |
-| **Maritime Patrol / Build** | At war or `War Preparation` ON; fleet not delegated (`Delegate`); sea marked `Rough seas` without `Priority`; sailor cap (`50%` regen / `50%` reserve) hit; player opened recruitment screen manually |
+| **Road** | Standard mode: another mod-started road is under construction, `MA ≥ 75%`, profit `< 0.5`, proximity gain `< 1`, payback exceeds `control_payback_years`, or lumber/masonry/sand empty. Best Routes / Whole Mesh: monthly limit (`1–50`, default `5`) reached or replacement disabled |
+| **Urbanization** | Concurrent cap (`1–4`, `1`/province) full; excluded raw good (`gold/silver/iron/horses`), Bailiff, `< 1` building room, net loss, or raw good lacked by market (`< 12m` stock); market food 12m avg deficit or `< 24m` stock; separate Town/City account below `700 / 2,500 / 8,800` or cash gate below `1,200 / 4,400 / 16,000` (or `1.1×` last cost) |
+| **New Market** | Switch is `Off` or `Show Recommendations`; region already has `MA ≥ 50%`; fewer than `6` locations join; gain does not beat estimate error; payback exceeds `0.5 × control_payback_years` (when saving); 1-year global or 5-year site cooldown; rebellion `> 50%` & `≥ 10%` pop; relocation currently offers higher income/price |
+| **Market Relocation** | Switch is `Off` or `Show Recommendations`; capital market; market excluded under `By Market → Relocate`; 5-year market lock or 1-year global cooldown; new market currently offers higher income/price |
+| **Cabinet** | Job hit 1-year stall cooldown (not Urgent, rebellion `< 75%`); seat set to `Exclude`, `Only this action`, or seat **13+** (only 12 seats can be delegated); `Appease Estate` skipped because estate reaches `25%` at min tax |
+| **Maritime Patrol / Build** | At war or `War Preparation` ON; fleet not delegated (`Delegate`); Direct presence requires fully repaired delegated fleets waiting in home ports; sea marked `Rough seas` without `Priority`; sailor cap (`50%` regen / `50%` reserve) hit; player opened recruitment screen manually (waits until next automatic setup — up to 12 months on Yearly, never on Off) |
 
 ## 5. Reversibility & Uninstall Matrix
 

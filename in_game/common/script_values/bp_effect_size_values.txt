@@ -109,6 +109,8 @@ bp_eff_health = {
 bp_eff_faith = {
 	value = root.modifier:global_pop_conversion_speed
 	if = { limit = { root.modifier:global_pop_conversion_speed <= 0 } add = { value = 0.002 subtract = root.modifier:global_pop_conversion_speed } }
+	add = modifier:local_pop_conversion_speed
+	min = 0
 	multiply = root.var:bp_ea_cm
 	add = root.var:bp_ea_cs
 	divide = 0.0002

@@ -1,0 +1,81 @@
+﻿# #397. Construction preferences, not levy, recruitment or fleet-ownership commands.
+bp_ui_rf_army = { is_shown = { exists = var:bp_rf_army } }
+bp_ui_rf_army_toggle = {
+	effect = {
+		bp_rf_settings = yes
+		if = { limit = { exists = var:bp_rf_army } remove_variable = bp_rf_army }
+		else = { set_variable = { name = bp_rf_army value = 1 } }
+		bp_rf_land_changed = yes
+		if = { limit = { exists = var:bp_rf_army } bp_rf_land_estimate = yes }
+	}
+}
+# A value of zero chooses automatic investment. No recruitment settings are changed.
+bp_ui_rf_auto = {
+	is_shown = { exists = var:bp_rf_army var:bp_rf_target ?= 0 }
+}
+bp_ui_rf_use_auto = {
+	effect = {
+		set_variable = { name = bp_rf_target value = 0 }
+		bp_rf_land_changed = yes
+		if = { limit = { exists = var:bp_rf_army } bp_rf_land_estimate = yes }
+	}
+}
+bp_ui_rf_fixed = { is_shown = { exists = var:bp_rf_army exists = var:bp_rf_target var:bp_rf_target > 0 } }
+bp_ui_rf_target_inc = {
+	is_valid = { exists = var:bp_rf_target var:bp_rf_target < 5000000 }
+	effect = {
+		set_local_variable = { name = bp_rf_step value = 100 }
+		if = { limit = { var:bp_rf_target >= 1000 } set_local_variable = { name = bp_rf_step value = 500 } }
+		if = { limit = { var:bp_rf_target >= 5000 } set_local_variable = { name = bp_rf_step value = 1000 } }
+		if = { limit = { var:bp_rf_target >= 20000 } set_local_variable = { name = bp_rf_step value = 5000 } }
+		if = { limit = { var:bp_rf_target >= 100000 } set_local_variable = { name = bp_rf_step value = 25000 } }
+		if = { limit = { var:bp_rf_target >= 500000 } set_local_variable = { name = bp_rf_step value = 100000 } }
+		set_variable = { name = bp_rf_target value = { value = var:bp_rf_target add = local_var:bp_rf_step max = 5000000 } }
+		bp_rf_land_changed = yes
+		if = { limit = { exists = var:bp_rf_army } bp_rf_land_estimate = yes }
+	}
+}
+bp_ui_rf_factor_inc = {
+	is_valid = { var:bp_rf_target ?= 0 exists = var:bp_rf_factor var:bp_rf_factor < 3 }
+	effect = {
+		set_variable = { name = bp_rf_factor value = { value = var:bp_rf_factor add = 0.1 min = 0 max = 3 } }
+		bp_rf_land_changed = yes
+		if = { limit = { exists = var:bp_rf_army } bp_rf_land_estimate = yes }
+	}
+}
+bp_ui_rf_target_dec = {
+	is_valid = { exists = var:bp_rf_target var:bp_rf_target > 0 }
+	effect = {
+		set_local_variable = { name = bp_rf_step value = 100 }
+		if = { limit = { var:bp_rf_target > 1000 } set_local_variable = { name = bp_rf_step value = 500 } }
+		if = { limit = { var:bp_rf_target > 5000 } set_local_variable = { name = bp_rf_step value = 1000 } }
+		if = { limit = { var:bp_rf_target > 20000 } set_local_variable = { name = bp_rf_step value = 5000 } }
+		if = { limit = { var:bp_rf_target > 100000 } set_local_variable = { name = bp_rf_step value = 25000 } }
+		if = { limit = { var:bp_rf_target > 500000 } set_local_variable = { name = bp_rf_step value = 100000 } }
+		set_variable = { name = bp_rf_target value = { value = var:bp_rf_target subtract = local_var:bp_rf_step min = 0 } }
+		bp_rf_land_changed = yes
+		if = { limit = { exists = var:bp_rf_army } bp_rf_land_estimate = yes }
+	}
+}
+bp_ui_rf_factor_dec = {
+	is_valid = { var:bp_rf_target ?= 0 exists = var:bp_rf_factor var:bp_rf_factor > 0 }
+	effect = {
+		set_variable = { name = bp_rf_factor value = { value = var:bp_rf_factor subtract = 0.1 min = 0 max = 3 } }
+		bp_rf_land_changed = yes
+		if = { limit = { exists = var:bp_rf_army } bp_rf_land_estimate = yes }
+	}
+}
+bp_ui_rf_sea_share_dec = {
+	is_valid = { exists = var:bp_rf_sea_share var:bp_rf_sea_share > 0 }
+	effect = {
+		set_variable = { name = bp_rf_sea_share value = { value = var:bp_rf_sea_share subtract = 0.25 min = 0 } }
+		bp_rf_sea_changed = yes
+	}
+}
+bp_ui_rf_sea_share_inc = {
+	is_valid = { exists = var:bp_rf_sea_share var:bp_rf_sea_share < 1 }
+	effect = {
+		set_variable = { name = bp_rf_sea_share value = { value = var:bp_rf_sea_share add = 0.25 max = 1 } }
+		bp_rf_sea_changed = yes
+	}
+}

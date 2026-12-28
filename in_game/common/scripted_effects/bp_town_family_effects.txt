@@ -1,199 +1,327 @@
-﻿# Family-specific need signals. Only market access was calibrated for automatic grants.
+﻿# #385: what a right of each family is worth at a place, in the unit of industry: what a month adds to the tax base, less what the other
+# buildings make less. Industry itself: bp_tr_score_industry (bp_town_effects.txt).
+# Scope of all of them: location (also scope:target); scope:bp_country the owner, scope:bp_tr_type the right, bp_tr_family_params before.
+
+# bp_tr_even, in the unit all families share, is above the best so far: the place is the family's best. The list, the grant by the score and
+# the one in turns all go by it. bp_tr_gain and bp_tr_cost are its two halves (cost -1: not known). bp_tr_sure 0: something is not known, so the MOD
+# only shows it and never gives it by itself; bp_tr_advise 1: so it does with every right it does not know (bp_rights_read.txt). FAM: the number of the family; the rest are the names of its variables.
+bp_tr_family_note = {
+	if = {
+		limit = { OR = { local_var:bp_tr_even > 0 local_var:bp_tr_sure = 0 } }
+		set_local_variable = { name = bp_tr_here value = 1 }
+		bp_tr_note = { FAM = $FAM$ }
+		scope:bp_country = {
+			change_variable = { name = $N$ add = 1 }
+			if = {
+				limit = { local_var:bp_tr_sure = 1 local_var:bp_tr_advise = 0 local_var:bp_tr_even > var:$SCORE$ }
+				set_variable = { name = $SCORE$ value = local_var:bp_tr_even }
+				set_variable = { name = $GAIN$ value = local_var:bp_tr_gain }
+				set_variable = { name = $LOSS$ value = local_var:bp_tr_cost }
+				set_variable = { name = $SITE$ value = scope:target }
+				set_variable = { name = $TYPE$ value = scope:bp_tr_type }
+			}
+		}
+	}
+	if = {
+		limit = { scope:bp_country = { bp_debug_detail = yes } }
+		set_variable = { name = bp_tr_log_type value = scope:bp_tr_type }
+		set_variable = { name = bp_tr_log_fam value = $FAM$ }
+		set_variable = { name = bp_tr_log_need value = local_var:bp_tr_need }
+		set_variable = { name = bp_tr_log_gain value = local_var:bp_tr_gain }
+		set_variable = { name = bp_tr_log_cost value = local_var:bp_tr_cost }
+		set_variable = { name = bp_tr_log_even value = local_var:bp_tr_even }
+		set_variable = { name = bp_tr_log_sure value = local_var:bp_tr_sure }
+		debug_log = "BP|tr_family_advice|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_tr_log_type').GetTownRightsType.GetNameWithNoTooltip]|fam=[THIS.Var('bp_tr_log_fam').GetValue]|need=[THIS.Var('bp_tr_log_need').GetValue]|gain=[THIS.Var('bp_tr_log_gain').GetValue]|loss=[THIS.Var('bp_tr_log_cost').GetValue]|score=[THIS.Var('bp_tr_log_even').GetValue]|known=[THIS.Var('bp_tr_log_sure').GetValue]"
+		remove_variable = bp_tr_log_type
+		remove_variable = bp_tr_log_fam
+		remove_variable = bp_tr_log_need
+		remove_variable = bp_tr_log_gain
+		remove_variable = bp_tr_log_cost
+		remove_variable = bp_tr_log_even
+		remove_variable = bp_tr_log_sure
+	}
+}
+bp_tr_family_begin = {
+	set_local_variable = { name = bp_tr_need value = 0 }
+	set_local_variable = { name = bp_tr_gain value = 0 }
+	set_local_variable = { name = bp_tr_cost value = 0 }
+	set_local_variable = { name = bp_tr_even value = 0 }
+	set_local_variable = { name = bp_tr_sure value = 1 }
+}
+# What the right costs the other buildings of the place (bp_tr_loss is for one point of efficiency).
+bp_tr_family_cost = {
+	if = {
+		limit = { local_var:bp_tr_fam_penalty > 0 }
+		if = {
+			limit = { exists = var:bp_tr_loss }
+			set_local_variable = { name = bp_tr_cost value = { value = var:bp_tr_loss multiply = local_var:bp_tr_fam_penalty multiply = 100 } }
+		}
+		else = {
+			set_local_variable = { name = bp_tr_cost value = -1 }
+			set_local_variable = { name = bp_tr_sure value = 0 }
+		}
+	}
+	set_local_variable = { name = bp_tr_even value = local_var:bp_tr_gain }
+	if = { limit = { local_var:bp_tr_cost > 0 } change_local_variable = { name = bp_tr_even subtract = local_var:bp_tr_cost } }
+}
+
+# The first wins a draw in the list and in the automatic pick. At the access cap, prefer the upgrade for its larger building limits.
+# Where a different rule reversed the access bonus or added a larger penalty, give the lower one the draw. Always score both legal choices.
+bp_tr_market_pair = {
+	if = {
+		limit = { scope:bp_country = { NOT = { exists = var:bp_api_tr_mkt_off } } }
+		set_local_variable = { name = bp_tr_high_first value = 1 }
+		if = {
+			limit = { scope:bp_country = { has_variable_list = bp_trx_own } }
+			town_rights_type:$LOW$ = { save_scope_as = bp_tr_type }
+			bp_tr_family_params = yes
+			set_local_variable = { name = bp_tr_low_access value = local_var:bp_tr_access_bonus }
+			set_local_variable = { name = bp_tr_low_loss value = local_var:bp_tr_fam_penalty }
+			town_rights_type:$HIGH$ = { save_scope_as = bp_tr_type }
+			bp_tr_family_params = yes
+			if = {
+				limit = { OR = { local_var:bp_tr_access_bonus < local_var:bp_tr_low_access local_var:bp_tr_fam_penalty > local_var:bp_tr_low_loss } }
+				set_local_variable = { name = bp_tr_high_first value = 0 }
+			}
+		}
+		if = { limit = { local_var:bp_tr_high_first = 1 } bp_tr_market_option = { T = $HIGH$ } }
+		bp_tr_market_option = { T = $LOW$ }
+		if = { limit = { local_var:bp_tr_high_first = 0 } bp_tr_market_option = { T = $HIGH$ } }
+	}
+}
+bp_tr_market_option = {
+	town_rights_type:$T$ = { save_scope_as = bp_tr_type }
+	if = {
+		limit = { scope:bp_country = { bp_tr_family_legal = yes } }
+		bp_tr_family_params = yes
+		bp_tr_score_market = yes
+	}
+}
+
+# Potential tax exposure, not immediate tax or an income forecast. Also read again before a grant.
 bp_tr_market_need = {
 	set_local_variable = { name = bp_tr_market_value value = 0 }
-	bp_tr_market_params = yes
+	bp_tr_family_params = yes
 	set_local_variable = { name = bp_tr_access_gain value = { value = 1 subtract = market_access min = 0 max = local_var:bp_tr_access_bonus } }
 	if = {
-		limit = { local_var:bp_tr_access_gain >= 0.05 }
-		# Potential tax exposure, not immediate tax or an income forecast.
+		limit = { local_var:bp_tr_access_gain >= scope:bp_country.var:bp_tr_mkt_gain }
 		set_local_variable = { name = bp_tr_market_value value = { value = local_var:bp_tr_access_gain multiply = location_potential_tax_base } }
 	}
 }
+# The line of the value (bp_tr_mkt_val) is held against the need, without the control; the places are ranked with it.
 bp_tr_score_market = {
+	bp_tr_family_begin = yes
 	bp_tr_market_need = yes
+	set_local_variable = { name = bp_tr_need value = local_var:bp_tr_market_value }
 	if = {
-		limit = { local_var:bp_tr_market_value >= 0.5 }
-		scope:bp_country = {
-			if = {
-				limit = { local_var:bp_tr_market_value > var:bp_tr_market_best_score }
-				set_variable = { name = bp_tr_market_best_score value = local_var:bp_tr_market_value }
-				set_variable = { name = bp_tr_market_best_site value = scope:target }
-				set_variable = { name = bp_tr_market_best_type value = scope:bp_tr_type }
-			}
+		limit = { local_var:bp_tr_market_value >= scope:bp_country.var:bp_tr_mkt_val local_var:bp_tr_market_value > 0 }
+		set_local_variable = { name = bp_tr_gain value = { value = local_var:bp_tr_market_value multiply = local_control } }
+		bp_tr_family_cost = yes
+	}
+	bp_tr_family_note = {
+		FAM = 1 N = bp_tr_market_n SCORE = bp_tr_market_best_score GAIN = bp_tr_market_best_gain LOSS = bp_tr_market_best_loss
+		SITE = bp_tr_market_best_site TYPE = bp_tr_market_best_type
+	}
+}
+
+# The output of the R.G.O. is workers x (1 + all its bonuses): the right adds its own to what one worker makes now (as bp_re_gain_read).
+# The larger size it allows is not in it: that has to be paid for and staffed first.
+bp_tr_score_rgo = {
+	bp_tr_family_begin = yes
+	if = {
+		limit = {
+			# The jobs offered now, not a cap that includes unbuilt levels and fractions of a level (GS-46).
+			rgo_level > 0 raw_material_output > 0 rgo_workers > 0
+			rgo_workers >= { value = rgo_level multiply = scope:bp_country.var:bp_tr_rgo_full }
+		}
+		set_local_variable = { name = bp_tr_need value = raw_material_output }
+		if = {
+			limit = { rgo_profit > 0 }
+			set_local_variable = { name = bp_tr_per value = { value = raw_material_output divide = rgo_workers } }
+			set_local_variable = { name = bp_tr_gain value = { value = rgo_profit multiply = rgo_workers multiply = local_var:bp_tr_raw_bonus divide = local_var:bp_tr_per multiply = local_control } }
+			bp_tr_family_cost = yes
 		}
 	}
-	if = {
-		limit = { scope:bp_country = { exists = var:bp_debug_town } }
-		set_variable = { name = bp_tr_family_log_type value = scope:bp_tr_type }
-		set_variable = { name = bp_tr_family_log_score value = local_var:bp_tr_market_value }
-		set_variable = { name = bp_tr_family_log_gain value = local_var:bp_tr_access_gain }
-		debug_log = "BP|tr_family_rank|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_tr_family_log_type').GetTownRightsType.GetNameWithNoTooltip]|family=market|score=[THIS.Var('bp_tr_family_log_score').GetValue]|gain=[THIS.Var('bp_tr_family_log_gain').GetValue]"
-		remove_variable = bp_tr_family_log_type
-		remove_variable = bp_tr_family_log_score
-		remove_variable = bp_tr_family_log_gain
+	bp_tr_family_note = {
+		FAM = 2 N = bp_tr_rgo_n SCORE = bp_tr_rgo_best_score GAIN = bp_tr_rgo_best_gain LOSS = bp_tr_rgo_best_loss
+		SITE = bp_tr_rgo_best_site TYPE = bp_tr_rgo_best_type
 	}
 }
-# RGO worker saturation is a need signal, not the value of additional
-# maximum cap. Output and penalties still require independent calibration.
-bp_tr_score_rgo_advice = {
-	set_local_variable = { name = bp_tr_advice_value value = 0 }
-	if = {
-		limit = { max_rgo_workers > 0 raw_material_output > 0 rgo_workers >= { value = max_rgo_workers multiply = 0.8 } }
-		set_local_variable = { name = bp_tr_advice_value value = raw_material_output }
-	}
-	bp_tr_rank_rgo_advice = yes
-}
-# A province's current low stock and negative monthly production balance,
-# with no existing granary right. Never treat storage as extra production.
-bp_tr_score_food_advice = {
-	set_local_variable = { name = bp_tr_advice_value value = 0 }
+
+# What no longer spoils in the granaries of the province, at the market's price of food: the stock loses stock x rate / (1 + preservation)
+# once a month, whatever the number of its places, and the right adds to that one preservation (GM-64, T399).
+bp_tr_score_food = {
+	bp_tr_family_begin = yes
+	set_local_variable = { name = bp_tr_keep value = 0 }
+	set_local_variable = { name = bp_tr_stock value = 0 }
 	province = {
 		if = {
 			limit = {
-				province_food_percentage < 0.5
+				province_food_percentage < scope:bp_country.var:bp_tr_food_stock
 				province_monthly_food_production < 0
 				NOT = { any_location_in_province = { OR = { has_town_rights = town_rights_type:granary_town has_town_rights = town_rights_type:imperial_breadbasket_rights } } }
 			}
-			set_local_variable = { name = bp_tr_advice_value value = { value = province_monthly_food_production multiply = -1 } }
-		}
-	}
-	bp_tr_rank_food_advice = yes
-}
-# Literacy gap is an impact/population signal, not a verified personal cap
-# or a substitute for the industrial penalty and institutional effects.
-bp_tr_score_education_advice = {
-	set_local_variable = { name = bp_tr_advice_value value = 0 }
-	if = {
-		limit = { average_location_literacy < 50 population >= 10 }
-		set_local_variable = { name = bp_tr_advice_value value = { value = 100 subtract = average_location_literacy divide = 100 multiply = population } }
-	}
-	bp_tr_rank_education_advice = yes
-}
-# Port candidate with measured constrained trades; no automatic political
-# estate changes. This does not assert a numeric harbor-capacity gain.
-bp_tr_score_port_advice = {
-	set_local_variable = { name = bp_tr_advice_value value = 0 }
-	if = {
-		limit = { is_port = yes exists = var:bp_tr_trade_total exists = var:bp_tr_trade_free var:bp_tr_trade_total > 0 var:bp_tr_trade_free <= { value = var:bp_tr_trade_total multiply = 0.2 } }
-		set_local_variable = { name = bp_tr_advice_value value = location_potential_tax_base }
-	}
-	bp_tr_rank_port_advice = yes
-}
-
-bp_tr_rank_rgo_advice = {
-	if = {
-		limit = { scope:bp_country = { exists = var:bp_debug_town } }
-		set_variable = { name = bp_tr_advice_log_type value = scope:bp_tr_type }
-		set_variable = { name = bp_tr_advice_log_value value = local_var:bp_tr_advice_value }
-		debug_log = "BP|tr_family_advice|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_tr_advice_log_type').GetTownRightsType.GetNameWithNoTooltip]|family=rgo|signal=[THIS.Var('bp_tr_advice_log_value').GetValue]"
-		remove_variable = bp_tr_advice_log_type
-		remove_variable = bp_tr_advice_log_value
-	}
-	if = {
-		limit = { local_var:bp_tr_advice_value > 0 }
-		scope:bp_country = {
-			if = {
-				limit = { local_var:bp_tr_advice_value > var:bp_tr_rgo_best_score }
-				set_variable = { name = bp_tr_rgo_best_score value = local_var:bp_tr_advice_value }
-				set_variable = { name = bp_tr_rgo_best_site value = scope:target }
-				set_variable = { name = bp_tr_rgo_best_type value = scope:bp_tr_type }
+			set_local_variable = { name = bp_tr_need value = { value = province_monthly_food_production multiply = -1 } }
+			set_local_variable = { name = bp_tr_stock value = province_food }
+			every_location_in_province = {
+				limit = { owner ?= scope:bp_country }
+				change_local_variable = { name = bp_tr_keep add = modifier:local_food_preservation_efficiency_modifier }
 			}
 		}
 	}
+	if = {
+		limit = { local_var:bp_tr_need > 0 local_var:bp_tr_stock > 0 }
+		if = { limit = { local_var:bp_tr_keep < 0 } set_local_variable = { name = bp_tr_keep value = 0 } }
+		set_local_variable = { name = bp_tr_rate value = { value = modifier:local_food_decay add = scope:bp_country.modifier:global_food_decay min = 0 } }
+		set_local_variable = { name = bp_tr_after value = { value = 1 add = local_var:bp_tr_keep add = local_var:bp_tr_keep_bonus } }
+		set_local_variable = { name = bp_tr_gain value = { value = 1 divide = { value = 1 add = local_var:bp_tr_keep } subtract = { value = 1 divide = local_var:bp_tr_after } multiply = local_var:bp_tr_stock multiply = local_var:bp_tr_rate } }
+		market = { change_local_variable = { name = bp_tr_gain multiply = food_price } }
+		bp_tr_family_cost = yes
+		# Only larger granaries, no longer keeping: what that is worth is not known.
+		if = { limit = { local_var:bp_tr_keep_bonus <= 0 } set_local_variable = { name = bp_tr_sure value = 0 } set_local_variable = { name = bp_tr_cost value = -1 } }
+	}
+	bp_tr_family_note = {
+		FAM = 3 N = bp_tr_food_n SCORE = bp_tr_food_best_score GAIN = bp_tr_food_best_gain LOSS = bp_tr_food_best_loss
+		SITE = bp_tr_food_best_site TYPE = bp_tr_food_best_type
+	}
 }
 
-bp_tr_rank_food_advice = {
+# What a school that teaches as much would cost in a month (bp_tr_edu_price, bp_tr_edu_price_read): the literacy the place has more of in
+# five years, up to its ceiling. Root: the player country, whose bp_ea_* the values of bp_effect_size_values.txt read.
+bp_tr_score_education = {
+	bp_tr_family_begin = yes
 	if = {
-		limit = { scope:bp_country = { exists = var:bp_debug_town } }
-		set_variable = { name = bp_tr_advice_log_type value = scope:bp_tr_type }
-		set_variable = { name = bp_tr_advice_log_value value = local_var:bp_tr_advice_value }
-		debug_log = "BP|tr_family_advice|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_tr_advice_log_type').GetTownRightsType.GetNameWithNoTooltip]|family=food|signal=[THIS.Var('bp_tr_advice_log_value').GetValue]"
-		remove_variable = bp_tr_advice_log_type
-		remove_variable = bp_tr_advice_log_value
-	}
-	if = {
-		limit = { local_var:bp_tr_advice_value > 0 }
+		limit = { average_location_literacy < scope:bp_country.var:bp_tr_edu_lit population >= scope:bp_country.var:bp_tr_edu_pop }
+		set_local_variable = { name = bp_tr_need value = { value = 100 subtract = average_location_literacy divide = 100 multiply = population } }
 		scope:bp_country = {
+			set_variable = { name = bp_ea_lm value = local_var:bp_tr_lit_bonus }
+			set_variable = { name = bp_ea_lx value = 0 }
+			set_variable = { name = bp_ea_ln value = 0 }
+			set_variable = { name = bp_ea_lc value = 0 }
+			set_variable = { name = bp_ea_lb value = 0 }
+			set_variable = { name = bp_ea_lp value = 0 }
+			set_variable = { name = bp_ea_ll value = 0 }
+			set_variable = { name = bp_ea_lo value = 0 }
+			set_variable = { name = bp_ea_lv value = 0 }
+			set_variable = { name = bp_ea_lt value = 0 }
+		}
+		set_local_variable = { name = bp_tr_points value = bp_edu_with }
+		change_local_variable = { name = bp_tr_points subtract = bp_edu_without }
+		if = {
+			limit = { local_var:bp_tr_points > 0 }
 			if = {
-				limit = { local_var:bp_tr_advice_value > var:bp_tr_food_best_score }
-				set_variable = { name = bp_tr_food_best_score value = local_var:bp_tr_advice_value }
-				set_variable = { name = bp_tr_food_best_site value = scope:target }
-				set_variable = { name = bp_tr_food_best_type value = scope:bp_tr_type }
+				limit = { scope:bp_country = { exists = var:bp_tr_edu_price } }
+				set_local_variable = { name = bp_tr_gain value = { value = scope:bp_country.var:bp_tr_edu_price multiply = local_var:bp_tr_points } }
+				bp_tr_family_cost = yes
 			}
+			# No school had a price yet: shown without a number.
+			else = { set_local_variable = { name = bp_tr_sure value = 0 } set_local_variable = { name = bp_tr_cost value = -1 } }
 		}
 	}
+	bp_tr_family_note = {
+		FAM = 4 N = bp_tr_education_n SCORE = bp_tr_education_best_score GAIN = bp_tr_education_best_gain LOSS = bp_tr_education_best_loss
+		SITE = bp_tr_education_best_site TYPE = bp_tr_education_best_type
+	}
 }
 
-bp_tr_rank_education_advice = {
+# A port of a market whose trade capacity is nearly used up. No number: the right itself adds no capacity (T399).
+bp_tr_score_port = {
+	bp_tr_family_begin = yes
 	if = {
-		limit = { scope:bp_country = { exists = var:bp_debug_town } }
-		set_variable = { name = bp_tr_advice_log_type value = scope:bp_tr_type }
-		set_variable = { name = bp_tr_advice_log_value value = local_var:bp_tr_advice_value }
-		debug_log = "BP|tr_family_advice|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_tr_advice_log_type').GetTownRightsType.GetNameWithNoTooltip]|family=education|signal=[THIS.Var('bp_tr_advice_log_value').GetValue]"
-		remove_variable = bp_tr_advice_log_type
-		remove_variable = bp_tr_advice_log_value
+		limit = { is_port = yes exists = var:bp_tr_trade_total exists = var:bp_tr_trade_free var:bp_tr_trade_total > 0 var:bp_tr_trade_free <= { value = var:bp_tr_trade_total multiply = scope:bp_country.var:bp_tr_port_free } }
+		set_local_variable = { name = bp_tr_need value = location_potential_tax_base }
+		set_local_variable = { name = bp_tr_sure value = 0 }
+		set_local_variable = { name = bp_tr_cost value = -1 }
 	}
+	bp_tr_family_note = {
+		FAM = 5 N = bp_tr_port_n SCORE = bp_tr_port_best_score GAIN = bp_tr_port_best_gain LOSS = bp_tr_port_best_loss
+		SITE = bp_tr_port_best_site TYPE = bp_tr_port_best_type
+	}
+}
+
+# Root: the player country, once a round while the amounts of the public buildings are there (bp_npx_*): the cheapest point of literacy in five
+# years among the schools that can be built now, in Ducats a month (the price over five years, and the upkeep). A month without one keeps it.
+bp_tr_edu_price_read = {
 	if = {
-		limit = { local_var:bp_tr_advice_value > 0 }
-		scope:bp_country = {
-			if = {
-				limit = { local_var:bp_tr_advice_value > var:bp_tr_education_best_score }
-				set_variable = { name = bp_tr_education_best_score value = local_var:bp_tr_advice_value }
-				set_variable = { name = bp_tr_education_best_site value = scope:target }
-				set_variable = { name = bp_tr_education_best_type value = scope:bp_tr_type }
+		limit = { NOT = { exists = var:bp_api_tr_edu_off } has_variable_list = bp_np_locs has_variable_list = bp_ed_types }
+		set_local_variable = { name = bp_tr_cheapest value = 0 }
+		every_in_list = {
+			variable = bp_ed_types
+			save_scope_as = bp_am_t
+			root = {
+				bp_role_amounts = yes
+				every_in_list = {
+					variable = bp_np_locs
+					limit = {
+						bp_map_has_key = { MAP = bp_npx_ok KEY = scope:bp_am_t }
+						bp_map_has_key = { MAP = bp_npx_cost KEY = scope:bp_am_t }
+						bp_map_has_key = { MAP = bp_npx_upkeep KEY = scope:bp_am_t }
+					}
+					set_local_variable = { name = bp_tr_points value = bp_edu_with }
+					change_local_variable = { name = bp_tr_points subtract = bp_edu_without }
+					if = {
+						limit = { local_var:bp_tr_points > 0.01 }
+						set_local_variable = { name = bp_tr_point value = { value = "variable_map(bp_npx_cost|scope:bp_am_t)" divide = 60 add = "variable_map(bp_npx_upkeep|scope:bp_am_t)" divide = local_var:bp_tr_points } }
+						if = {
+							limit = { local_var:bp_tr_point > 0 OR = { local_var:bp_tr_cheapest = 0 local_var:bp_tr_point < local_var:bp_tr_cheapest } }
+							set_local_variable = { name = bp_tr_cheapest value = local_var:bp_tr_point }
+						}
+					}
+				}
 			}
 		}
+		if = { limit = { local_var:bp_tr_cheapest > 0 } set_variable = { name = bp_tr_edu_price value = local_var:bp_tr_cheapest } }
 	}
 }
 
-bp_tr_rank_port_advice = {
-	if = {
-		limit = { scope:bp_country = { exists = var:bp_debug_town } }
-		set_variable = { name = bp_tr_advice_log_type value = scope:bp_tr_type }
-		set_variable = { name = bp_tr_advice_log_value value = local_var:bp_tr_advice_value }
-		debug_log = "BP|tr_family_advice|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.Var('bp_tr_advice_log_type').GetTownRightsType.GetNameWithNoTooltip]|family=port|signal=[THIS.Var('bp_tr_advice_log_value').GetValue]"
-		remove_variable = bp_tr_advice_log_type
-		remove_variable = bp_tr_advice_log_value
-	}
-	if = {
-		limit = { local_var:bp_tr_advice_value > 0 }
-		scope:bp_country = {
-			if = {
-				limit = { local_var:bp_tr_advice_value > var:bp_tr_port_best_score }
-				set_variable = { name = bp_tr_port_best_score value = local_var:bp_tr_advice_value }
-				set_variable = { name = bp_tr_port_best_site value = scope:target }
-				set_variable = { name = bp_tr_port_best_type value = scope:bp_tr_type }
-			}
-		}
-	}
-}
-
+# Root: the player country, before a look.
 bp_tr_family_reset = {
-	clear_variable_list = bp_tr_market_recommend_sites
-	set_variable = { name = bp_tr_market_best_score value = 0 }
-	if = { limit = { exists = var:bp_tr_market_best_site } remove_variable = bp_tr_market_best_site }
-	if = { limit = { exists = var:bp_tr_market_best_type } remove_variable = bp_tr_market_best_type }
-	clear_variable_list = bp_tr_rgo_recommend_sites
-	set_variable = { name = bp_tr_rgo_best_score value = 0 }
-	if = { limit = { exists = var:bp_tr_rgo_best_site } remove_variable = bp_tr_rgo_best_site }
-	if = { limit = { exists = var:bp_tr_rgo_best_type } remove_variable = bp_tr_rgo_best_type }
-	clear_variable_list = bp_tr_food_recommend_sites
-	set_variable = { name = bp_tr_food_best_score value = 0 }
-	if = { limit = { exists = var:bp_tr_food_best_site } remove_variable = bp_tr_food_best_site }
-	if = { limit = { exists = var:bp_tr_food_best_type } remove_variable = bp_tr_food_best_type }
-	clear_variable_list = bp_tr_education_recommend_sites
-	set_variable = { name = bp_tr_education_best_score value = 0 }
-	if = { limit = { exists = var:bp_tr_education_best_site } remove_variable = bp_tr_education_best_site }
-	if = { limit = { exists = var:bp_tr_education_best_type } remove_variable = bp_tr_education_best_type }
-	clear_variable_list = bp_tr_port_recommend_sites
-	set_variable = { name = bp_tr_port_best_score value = 0 }
-	if = { limit = { exists = var:bp_tr_port_best_site } remove_variable = bp_tr_port_best_site }
-	if = { limit = { exists = var:bp_tr_port_best_type } remove_variable = bp_tr_port_best_type }
+	bp_tr_best_forget = { N = bp_tr_ind_n SCORE = bp_tr_ind_best_score GAIN = bp_tr_ind_best_gain LOSS = bp_tr_ind_best_loss SITE = bp_tr_ind_best_site TYPE = bp_tr_ind_best_type }
+	bp_tr_best_forget = { N = bp_tr_market_n SCORE = bp_tr_market_best_score GAIN = bp_tr_market_best_gain LOSS = bp_tr_market_best_loss SITE = bp_tr_market_best_site TYPE = bp_tr_market_best_type }
+	bp_tr_best_forget = { N = bp_tr_rgo_n SCORE = bp_tr_rgo_best_score GAIN = bp_tr_rgo_best_gain LOSS = bp_tr_rgo_best_loss SITE = bp_tr_rgo_best_site TYPE = bp_tr_rgo_best_type }
+	bp_tr_best_forget = { N = bp_tr_food_n SCORE = bp_tr_food_best_score GAIN = bp_tr_food_best_gain LOSS = bp_tr_food_best_loss SITE = bp_tr_food_best_site TYPE = bp_tr_food_best_type }
+	bp_tr_best_forget = { N = bp_tr_education_n SCORE = bp_tr_education_best_score GAIN = bp_tr_education_best_gain LOSS = bp_tr_education_best_loss SITE = bp_tr_education_best_site TYPE = bp_tr_education_best_type }
+	bp_tr_best_forget = { N = bp_tr_port_n SCORE = bp_tr_port_best_score GAIN = bp_tr_port_best_gain LOSS = bp_tr_port_best_loss SITE = bp_tr_port_best_site TYPE = bp_tr_port_best_type }
 }
-bp_tr_family_recommendations = {
-	if = { limit = { exists = var:bp_tr_market_best_site exists = var:bp_tr_market_best_type } add_to_variable_list = { name = bp_tr_market_recommend_sites target = var:bp_tr_market_best_site } }
-	if = { limit = { exists = var:bp_tr_rgo_best_site exists = var:bp_tr_rgo_best_type } add_to_variable_list = { name = bp_tr_rgo_recommend_sites target = var:bp_tr_rgo_best_site } }
-	if = { limit = { exists = var:bp_tr_food_best_site exists = var:bp_tr_food_best_type } add_to_variable_list = { name = bp_tr_food_recommend_sites target = var:bp_tr_food_best_site } }
-	if = { limit = { exists = var:bp_tr_education_best_site exists = var:bp_tr_education_best_type } add_to_variable_list = { name = bp_tr_education_recommend_sites target = var:bp_tr_education_best_site } }
-	if = { limit = { exists = var:bp_tr_port_best_site exists = var:bp_tr_port_best_type } add_to_variable_list = { name = bp_tr_port_recommend_sites target = var:bp_tr_port_best_site } }
+bp_tr_best_forget = {
+	set_variable = { name = $N$ value = 0 }
+	set_variable = { name = $SCORE$ value = 0 }
+	set_variable = { name = $GAIN$ value = 0 }
+	set_variable = { name = $LOSS$ value = 0 }
+	bp_drop_setting = { V = $SITE$ }
+	bp_drop_setting = { V = $TYPE$ }
+}
+
+# Root: the player country, after a look (bp_debug): one row for each family. Written out: a parameter inside a name in quotes is not read.
+bp_tr_family_log = {
+	if = {
+		limit = { exists = var:bp_tr_ind_best_site exists = var:bp_tr_ind_best_type }
+		debug_log = "BP|tr_fam|[GetDateString]|fam=0|cands=[THIS.Var('bp_tr_ind_n').GetValue]|best=[THIS.Var('bp_tr_ind_best_site').GetLocation.GetKey]|type=[THIS.Var('bp_tr_ind_best_type').GetTownRightsType.GetNameWithNoTooltip]|gain=[THIS.Var('bp_tr_ind_best_gain').GetValue]|loss=[THIS.Var('bp_tr_ind_best_loss').GetValue]|weight=[THIS.Var('bp_tr_w_ind').GetValue]|score=[THIS.Var('bp_tr_ind_best_score').GetValue]"
+	}
+	else = { debug_log = "BP|tr_fam|[GetDateString]|fam=0|cands=[THIS.Var('bp_tr_ind_n').GetValue]|weight=[THIS.Var('bp_tr_w_ind').GetValue]" }
+	if = {
+		limit = { exists = var:bp_tr_market_best_site exists = var:bp_tr_market_best_type }
+		debug_log = "BP|tr_fam|[GetDateString]|fam=1|cands=[THIS.Var('bp_tr_market_n').GetValue]|best=[THIS.Var('bp_tr_market_best_site').GetLocation.GetKey]|type=[THIS.Var('bp_tr_market_best_type').GetTownRightsType.GetNameWithNoTooltip]|gain=[THIS.Var('bp_tr_market_best_gain').GetValue]|loss=[THIS.Var('bp_tr_market_best_loss').GetValue]|weight=[THIS.Var('bp_tr_w_mkt').GetValue]|score=[THIS.Var('bp_tr_market_best_score').GetValue]"
+	}
+	else = { debug_log = "BP|tr_fam|[GetDateString]|fam=1|cands=[THIS.Var('bp_tr_market_n').GetValue]|weight=[THIS.Var('bp_tr_w_mkt').GetValue]" }
+	if = {
+		limit = { exists = var:bp_tr_rgo_best_site exists = var:bp_tr_rgo_best_type }
+		debug_log = "BP|tr_fam|[GetDateString]|fam=2|cands=[THIS.Var('bp_tr_rgo_n').GetValue]|best=[THIS.Var('bp_tr_rgo_best_site').GetLocation.GetKey]|type=[THIS.Var('bp_tr_rgo_best_type').GetTownRightsType.GetNameWithNoTooltip]|gain=[THIS.Var('bp_tr_rgo_best_gain').GetValue]|loss=[THIS.Var('bp_tr_rgo_best_loss').GetValue]|weight=[THIS.Var('bp_tr_w_rgo').GetValue]|score=[THIS.Var('bp_tr_rgo_best_score').GetValue]"
+	}
+	else = { debug_log = "BP|tr_fam|[GetDateString]|fam=2|cands=[THIS.Var('bp_tr_rgo_n').GetValue]|weight=[THIS.Var('bp_tr_w_rgo').GetValue]" }
+	if = {
+		limit = { exists = var:bp_tr_food_best_site exists = var:bp_tr_food_best_type }
+		debug_log = "BP|tr_fam|[GetDateString]|fam=3|cands=[THIS.Var('bp_tr_food_n').GetValue]|best=[THIS.Var('bp_tr_food_best_site').GetLocation.GetKey]|type=[THIS.Var('bp_tr_food_best_type').GetTownRightsType.GetNameWithNoTooltip]|gain=[THIS.Var('bp_tr_food_best_gain').GetValue]|loss=[THIS.Var('bp_tr_food_best_loss').GetValue]|weight=[THIS.Var('bp_tr_w_food').GetValue]|score=[THIS.Var('bp_tr_food_best_score').GetValue]"
+	}
+	else = { debug_log = "BP|tr_fam|[GetDateString]|fam=3|cands=[THIS.Var('bp_tr_food_n').GetValue]|weight=[THIS.Var('bp_tr_w_food').GetValue]" }
+	if = {
+		limit = { exists = var:bp_tr_education_best_site exists = var:bp_tr_education_best_type }
+		debug_log = "BP|tr_fam|[GetDateString]|fam=4|cands=[THIS.Var('bp_tr_education_n').GetValue]|best=[THIS.Var('bp_tr_education_best_site').GetLocation.GetKey]|type=[THIS.Var('bp_tr_education_best_type').GetTownRightsType.GetNameWithNoTooltip]|gain=[THIS.Var('bp_tr_education_best_gain').GetValue]|loss=[THIS.Var('bp_tr_education_best_loss').GetValue]|weight=[THIS.Var('bp_tr_w_edu').GetValue]|score=[THIS.Var('bp_tr_education_best_score').GetValue]"
+	}
+	else = { debug_log = "BP|tr_fam|[GetDateString]|fam=4|cands=[THIS.Var('bp_tr_education_n').GetValue]|weight=[THIS.Var('bp_tr_w_edu').GetValue]" }
+	if = {
+		limit = { exists = var:bp_tr_port_best_site exists = var:bp_tr_port_best_type }
+		debug_log = "BP|tr_fam|[GetDateString]|fam=5|cands=[THIS.Var('bp_tr_port_n').GetValue]|best=[THIS.Var('bp_tr_port_best_site').GetLocation.GetKey]|type=[THIS.Var('bp_tr_port_best_type').GetTownRightsType.GetNameWithNoTooltip]|gain=[THIS.Var('bp_tr_port_best_gain').GetValue]|loss=[THIS.Var('bp_tr_port_best_loss').GetValue]|score=[THIS.Var('bp_tr_port_best_score').GetValue]"
+	}
+	else = { debug_log = "BP|tr_fam|[GetDateString]|fam=5|cands=[THIS.Var('bp_tr_port_n').GetValue]" }
 }

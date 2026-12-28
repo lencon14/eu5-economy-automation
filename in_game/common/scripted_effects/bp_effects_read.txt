@@ -16,7 +16,7 @@
 # another version of this MOD read it in another form (bp_fx_form): then it is as if nothing had been read yet.
 bp_fx_forget = {
 	if = {
-		limit = { exists = var:bp_fx_have NAND = { exists = var:bp_fx_form var:bp_fx_form = 4 } }
+		limit = { exists = var:bp_fx_have NAND = { exists = var:bp_fx_form var:bp_fx_form = 6 } }
 		bp_fx_answers_clear = yes
 		bp_drop_setting = { V = bp_fx_have }
 		bp_drop_setting = { V = bp_fx_form }
@@ -51,14 +51,19 @@ bp_fx_clear_work = {
 	clear_variable_list = bp_fxn_raw
 	clear_variable_list = bp_fxn_out
 	clear_variable_list = bp_fxn_told
+	clear_variable_list = bp_fxn_ix_way
+	clear_variable_list = bp_fxn_ix_port
 	clear_variable_list = bp_fxn_way
 	clear_variable_list = bp_fxn_sea
+	clear_variable_list = bp_fxn_rf_land
+	clear_variable_list = bp_fxn_rf_sea
 	clear_variable_map = bp_fxn_pop
 	bp_fx_clear_keys = yes
 	bp_fxq_goods_clear = yes
 	bp_fxq_yields_clear = yes
 	bp_fxq_basket_clear = yes
 	bp_drop_setting = { V = bp_fx_want }
+	bp_drop_setting = { V = bp_fx_base_count }
 	bp_drop_setting = { V = bp_fx_miss }
 	bp_drop_setting = { V = bp_fx_bad }
 }
@@ -70,15 +75,17 @@ bp_fx_begin = {
 		bp_drop_setting = { V = bp_fx_ready }
 		bp_fx_clear_work = yes
 		set_variable = { name = bp_fx_want value = 0 }
+		set_variable = { name = bp_fx_base_count value = 0 }
 		set_local_variable = { name = bp_fx_half value = 0 }
 		save_scope_as = bp_fx_c
 		every_building_type = {
 			save_scope_as = bp_fx_t
-			set_local_variable = { name = bp_fx_asked value = 0 }
+			set_local_variable = { name = bp_fx_asked value = 1 }
 			# The types the public steps may build, and those the game does not have. The rest of the game's types keep their written answer.
 			if = {
-				limit = { OR = { bp_public_type_no_goods = yes NOT = { bp_public_type_known = yes } } }
-				set_local_variable = { name = bp_fx_asked value = 1 }
+				limit = { bp_public_type_known = yes }
+				scope:bp_fx_c = { change_variable = { name = bp_fx_base_count add = 1 } }
+				if = { limit = { NOT = { bp_public_type_no_goods = yes } } set_local_variable = { name = bp_fx_asked value = 0 } }
 			}
 			scope:bp_fx_c = {
 				change_variable = { name = bp_fx_want add = 1 }
@@ -125,6 +132,12 @@ bp_fx_type_row = {
 		if = { limit = { scope:bp_h_prx = yes } add_to_variable_list = { name = bp_fxh_ps target = scope:bp_fx_t } }
 		if = { limit = { scope:bp_h_way = yes } add_to_variable_list = { name = bp_fxn_way target = scope:bp_fx_t } }
 		if = { limit = { scope:bp_h_sea = yes } add_to_variable_list = { name = bp_fxn_sea target = scope:bp_fx_t } }
+		# Read the actual step separately from the purpose, without relying on the type name.
+		if = { limit = { scope:bp_h_ix_way = yes } add_to_variable_list = { name = bp_fxn_ix_way target = scope:bp_fx_t } }
+		if = { limit = { scope:bp_h_ix_port = yes } add_to_variable_list = { name = bp_fxn_ix_port target = scope:bp_fx_t } }
+		# Do not add people to percentages, or credit a foreign owner with local recruits (GC-110).
+		if = { limit = { scope:bp_h_rf_land = yes scope:bp_h_rf_land_mixed = no } add_to_variable_list = { name = bp_fxn_rf_land target = scope:bp_fx_t } }
+		if = { limit = { scope:bp_h_rf_sea = yes scope:bp_h_rf_sea_mixed = no } add_to_variable_list = { name = bp_fxn_rf_sea target = scope:bp_fx_t } }
 	}
 }
 
@@ -273,6 +286,11 @@ bp_fx_second_step = {
 	bp_fx_basket_asks = { FROM = bp_fxn_raw }
 	bp_fx_basket_asks = { FROM = bp_fxn_out }
 	bp_fx_basket_asks = { FROM = bp_fxh_ps }
+	# The supplemental comparison needs build time and the bill of inputs as well as the output (GC-110).
+	bp_fx_basket_asks = { FROM = bp_fxn_rf_land }
+	bp_fx_basket_asks = { FROM = bp_fxn_rf_sea }
+	bp_fx_basket_asks = { FROM = bp_fxn_ix_way }
+	bp_fx_basket_asks = { FROM = bp_fxn_ix_port }
 }
 bp_fx_basket_asks = {
 	if = {
@@ -441,6 +459,8 @@ bp_fx_answers_clear = {
 	clear_variable_list = bp_fx_faith
 	clear_variable_list = bp_fx_fort
 	clear_variable_list = bp_fx_shore
+	clear_variable_list = bp_fx_rf_land
+	clear_variable_list = bp_fx_rf_sea
 	clear_variable_list = bp_fx_barred
 	clear_variable_list = bp_fx_ctl
 	clear_variable_list = bp_fx_raw
@@ -450,6 +470,8 @@ bp_fx_answers_clear = {
 	clear_variable_list = bp_fx_lifts
 	clear_variable_list = bp_fx_boost
 	clear_variable_list = bp_fx_hand
+	clear_variable_list = bp_fx_ix_way
+	clear_variable_list = bp_fx_ix_port
 	clear_variable_list = bp_fx_idle
 	clear_variable_list = bp_fx_unseen
 	clear_variable_map = bp_fx_pop
@@ -480,7 +502,8 @@ bp_fx_done = {
 			every_in_list = { variable = bp_fx_b save_scope_as = bp_fx_t root = { bp_fx_basket_copy = yes bp_fx_basket_check = yes } }
 		}
 		set_variable = { name = bp_fx_have value = 1 }
-		set_variable = { name = bp_fx_form value = 4 }
+		set_variable = { name = bp_ui_types_dirty value = 1 }
+		set_variable = { name = bp_fx_form value = 6 }
 		# No other mod's types are there: also those of a DLC are the game's (bp_worth_of_game).
 		if = { limit = { bp_fx_game_alone = yes } set_variable = { name = bp_fx_alone value = 1 } }
 		else = { bp_drop_setting = { V = bp_fx_alone } }
@@ -525,6 +548,8 @@ bp_fx_yields_lost = {
 
 # Root: the player country; scope:bp_am_t and scope:bp_fx_t a type. Where it belongs from now on.
 bp_fx_judge = {
+	if = { limit = { has_variable_list = bp_fxn_rf_land is_target_in_variable_list = { name = bp_fxn_rf_land target = scope:bp_fx_t } } add_to_variable_list = { name = bp_fx_rf_land target = scope:bp_fx_t } }
+	if = { limit = { has_variable_list = bp_fxn_rf_sea is_target_in_variable_list = { name = bp_fxn_rf_sea target = scope:bp_fx_t } } add_to_variable_list = { name = bp_fx_rf_sea target = scope:bp_fx_t } }
 	set_local_variable = { name = bp_fx_seen value = 0 }
 	if = { limit = { has_variable_list = bp_fxn_seen is_target_in_variable_list = { name = bp_fxn_seen target = scope:bp_fx_t } } set_local_variable = { name = bp_fx_seen value = 1 } }
 	set_local_variable = { name = bp_fx_shut value = 0 }
@@ -602,7 +627,12 @@ bp_fx_judge_rest = {
 		set_local_variable = { name = bp_fv_rw value = 0 }
 		set_local_variable = { name = bp_fv_ps value = 0 }
 	}
-	if = { limit = { local_var:bp_fx_seen = 1 } bp_fx_works_idle = yes }
+	if = {
+		limit = { local_var:bp_fx_seen = 1 }
+		bp_fx_works_idle = yes
+		if = { limit = { has_variable_list = bp_fxn_ix_way is_target_in_variable_list = { name = bp_fxn_ix_way target = scope:bp_fx_t } } add_to_variable_list = { name = bp_fx_ix_way target = scope:bp_fx_t } }
+		if = { limit = { has_variable_list = bp_fxn_ix_port is_target_in_variable_list = { name = bp_fxn_ix_port target = scope:bp_fx_t } } add_to_variable_list = { name = bp_fx_ix_port target = scope:bp_fx_t } }
+	}
 	else = { add_to_variable_list = { name = bp_fx_unseen target = scope:bp_fx_t } }
 	# Whatever builds it, and whosever type it is, its place has no room for a second one until it has its staff (bp_control_coming).
 	if = {
@@ -775,11 +805,23 @@ bp_fx_basket_each = {
 bp_fx_basket_pick = {
 	clear_variable_list = bp_fx_use
 	scope:bp_fx_place = { market = { save_scope_as = bp_fx_mk } }
+	# Construction has already chosen its upkeep (GC-57). Price and reserve its actual
+	# slots. Only a slot we could not read uses the new-building estimate below.
+	if = {
+		limit = { exists = local_var:bp_ctl_project local_var:bp_ctl_project = 1 }
+		bp_fx_basket_rows = { DO = bp_fx_pick_running }
+	}
 	bp_fx_basket_rows = { DO = bp_fx_pick_short }
 	bp_fx_basket_rows = { DO = bp_fx_pick_fits }
-	bp_fx_basket_rows = { DO = bp_fx_pick_none }
+	bp_fx_basket_back = { DO = bp_fx_pick_none }
 	clear_variable_list = bp_fx_short
 	clear_variable_list = bp_fx_set
+}
+bp_fx_pick_running = {
+	if = {
+		limit = { scope:bp_ctl_unfinished = { any_production_method_of_building = { this = scope:bp_fx_m } } }
+		bp_fx_pick_put = yes
+	}
 }
 bp_fx_pick_short = {
 	set_local_variable = { name = bp_fx_there value = 0 }
@@ -802,15 +844,15 @@ bp_fx_pick_short = {
 	}
 }
 bp_fx_pick_fits = {
-	if = { limit = { NAND = { has_variable_list = bp_fx_short is_target_in_variable_list = { name = bp_fx_short target = scope:bp_fx_m } } } bp_fx_pick_put = { M = bp_fx_m } }
+	if = { limit = { NAND = { has_variable_list = bp_fx_short is_target_in_variable_list = { name = bp_fx_short target = scope:bp_fx_m } } } bp_fx_pick_put = yes }
 }
-bp_fx_pick_none = { bp_fx_pick_put = { M = bp_fx_h } }
-# scope:M the method for the slot whose first is scope:bp_fx_h, unless that has one.
+bp_fx_pick_none = { bp_fx_pick_put = yes }
+# scope:bp_fx_m is the method for the slot scope:bp_fx_h, unless that has one.
 bp_fx_pick_put = {
 	if = {
 		limit = { NAND = { has_variable_list = bp_fx_set is_target_in_variable_list = { name = bp_fx_set target = scope:bp_fx_h } } }
 		add_to_variable_list = { name = bp_fx_set target = scope:bp_fx_h }
-		add_to_variable_list = { name = bp_fx_use target = scope:$M$ }
+		add_to_variable_list = { name = bp_fx_use target = scope:bp_fx_m }
 	}
 }
 # Root: the player country; scope:bp_fx_t a type, scope:bp_fx_g a raw good: local bp_fx_x how much one level adds to its output. From the reading; what is

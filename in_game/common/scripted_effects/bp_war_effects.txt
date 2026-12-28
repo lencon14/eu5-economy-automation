@@ -135,6 +135,13 @@ bp_econ_commit = {
 		set_variable = { name = bp_ec_fort value = var:bp_ecn_fort }
 		if = { limit = { exists = var:bp_ecn_merc } set_variable = { name = bp_ec_mercenary value = var:bp_ecn_merc } }
 		set_variable = { name = bp_ec_maint value = var:bp_ecn_maint days = 93 }
+		# #391: what the savings of bp_fin_month lower. The places count from 10 items on, as there.
+		# A small change in this month's expenses need not be a saving. Keep the other readings of an early view.
+		if = {
+			limit = { exists = var:bp_ecn_cut NOT = { exists = var:bp_ecn_early } }
+			set_variable = { name = bp_ec_cut value = var:bp_ecn_cut days = 93 }
+			if = { limit = { exists = var:bp_ecn_place var:bp_ecn_n >= 10 } set_variable = { name = bp_ec_cut value = { value = var:bp_ec_cut add = var:bp_ecn_place } days = 93 } }
+		}
 		set_variable = { name = bp_ec_n_full value = var:bp_ecn_n days = 93 }
 		# Whole reads in a row with no army or navy expense (bp_ec_zero_n): two or more mean the country really
 		# pays none (T125 W, Japan 1337 at war with levies only, the screen showed 0.00 for both), not a misread.
@@ -148,13 +155,13 @@ bp_econ_commit = {
 				set_variable = { name = bp_ec_zero_seen value = 1 days = 20 }
 			}
 		}
-		else = { remove_variable = bp_ec_zero_n }
+		else_if = { limit = { exists = var:bp_ec_zero_n } remove_variable = bp_ec_zero_n }
 	}
 	if = {
 		limit = { exists = var:bp_debug }
 		set_global_variable = { name = bp_ecn_lw value = local_var:bp_ecn_why }
 		set_global_variable = { name = bp_ecn_le value = local_var:bp_ecn_exp }
-		debug_log = "BP|ec_read|[GetDateString]|why=[GetGlobalVariable('bp_ecn_lw').GetValue]|n=[THIS.Var('bp_ecn_n').GetValue]|maint=[THIS.Var('bp_ecn_maint').GetValue]|army=[THIS.Var('bp_ecn_army').GetValue]|navy=[THIS.Var('bp_ecn_navy').GetValue]|fort=[THIS.Var('bp_ecn_fort').GetValue]|expense=[GetGlobalVariable('bp_ecn_le').GetValue]"
+		debug_log = "BP|ec_read|[GetDateString]|why=[GetGlobalVariable('bp_ecn_lw').GetValue]|n=[THIS.Var('bp_ecn_n').GetValue]|maint=[THIS.Var('bp_ecn_maint').GetValue]|army=[THIS.Var('bp_ecn_army').GetValue]|navy=[THIS.Var('bp_ecn_navy').GetValue]|fort=[THIS.Var('bp_ecn_fort').GetValue]|expense=[GetGlobalVariable('bp_ecn_le').GetValue]|cut=[THIS.Var('bp_ecn_cut').GetValue]|place=[THIS.Var('bp_ecn_place').GetValue]"
 	}
 }
 

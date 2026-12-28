@@ -418,7 +418,7 @@ bp_nvp_detached = {
 					OR = {
 						scope:bp_named = yes
 						AND = {
-							scope:bp_seen = no bp_nv_peace = yes exists = var:bp_nv_patrol
+							scope:bp_seen = no bp_nv_peace = yes bp_nv_physical = yes
 							# Were it another sea, only the number the sea keeps would show that later (bp_nvp_elsewhere).
 							scope:bp_unit = {
 								trigger_if = {
@@ -540,7 +540,7 @@ bp_nvp_save_late = {
 					OR = {
 						scope:bp_named = yes
 						AND = {
-							scope:bp_seen = no bp_nv_peace = yes exists = var:bp_nv_patrol
+							scope:bp_seen = no bp_nv_peace = yes bp_nv_physical = yes
 							# Were it another sea, only the number the sea keeps would show that later (bp_nvp_elsewhere).
 							scope:bp_unit = {
 								trigger_if = {

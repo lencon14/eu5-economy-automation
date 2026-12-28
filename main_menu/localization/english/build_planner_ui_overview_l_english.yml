@@ -11,14 +11,20 @@
  BP_UI_OV_HEAVY_WHEN: "$BP_UI_OV_L_RESTART$ the balance is in surplus and the debt is at most [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] months of the surplus."
  BP_UI_OV_LIGHT: "In debt: the amount of the debt stays in the Treasury, and only profitable buildings that pay back within [GetPlayer.MakeScope.Var('bp_horizon').GetValue|0] months are started."
  BP_UI_OV_LIGHT_WHEN: "$BP_UI_OV_L_AGAIN$ when the debt is paid. In a deficit, or with a debt above [GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] months of the surplus, no new construction is started."
+ BP_UI_OV_SHORT: "Last month had a deficit. At the largest lasting deficit of this period, the Treasury would be down to the least Ducats to keep in about [GetPlayer.MakeScope.Var('bp_short_left').GetValue|0] months."
+ BP_UI_OV_SHORT_PAUSE: "Last month had no deficit. At the largest lasting deficit of this period, the Treasury would be down to the least Ducats to keep in about [GetPlayer.MakeScope.Var('bp_short_left').GetValue|0] months."
+ BP_UI_OV_SHORT_LOW: "One more large deficit would bring the Treasury close to the least Ducats to keep, or below them."
+ BP_UI_OV_SHORT_BUILD: "Only projects that pay back in time can start. Longer projects, building upgrades, new ships and refits wait."
+ BP_UI_OV_SHORT_NONE: "No new construction for profit is started."
+ BP_UI_OV_SHORT_UPKEEP: "$BP_UI_FIN_OTHER$ is at the game's saving values."
  BP_UI_OV_NUMBERS: "Debt at the last review: [GetPlayer.MakeScope.Var('bp_debt_total').GetValue|0] Ducats. Balance of the month before: [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_balance')|0] Ducats ([GetPlayer.MakeScope.Var('bp_debt_light_months').GetValue|0] months of its surplus: [GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('bp_ui_ov_debt_limit')|0])."
  BP_UI_OV_NUMBERS_TT: "The money borrowed abroad and from the estates. While the mod manages credit (“$BP_UI_CREDIT$”), the Government Bonds it sold are not in this sum: their gold is kept in the Treasury apart."
  BP_UI_OV_LAST_REVIEW: "This is the state at the last review. The next review looks at it again."
  BP_UI_OV_LINK_DEBT: "$BP_DEBT$: $BP_RESP_OFF$ ($BP_UI_PG_BALANCE$)"
 
  # Templates and slots
- BP_UI_OV_TPL_HINT: "How cautious to be with money. A template fills in nine numbers; each can be changed later."
- BP_UI_OV_TPL_CUSTOM_TT: "One of the nine template numbers was changed on the page “$BP_UI_PG_BALANCE$” or “$BP_UI_PG_BUILDINGS$”. Choose a template to go back to its numbers."
+ BP_UI_OV_TPL_HINT: "How cautious to be with money. A template fills in twelve numbers; each can be changed later."
+ BP_UI_OV_TPL_CUSTOM_TT: "One of the twelve template numbers was changed on the page “$BP_UI_PG_BALANCE$” or “$BP_UI_PG_BUILDINGS$”. Choose a template to go back to its numbers."
  BP_UI_OV_CUSTOM: "Custom"
 
  # The state of every feature

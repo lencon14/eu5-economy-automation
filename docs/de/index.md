@@ -5,7 +5,7 @@ titleTemplate: "Gebäude, Produktionsmethoden, Märkte, Kontrolle"
 hero:
   name: "Wirtschafts-Automatisierung"
   text: "Gebäude, Produktionsmethoden, Märkte, Kontrolle"
-  tagline: "Die Wirtschaft von EU5 ist zu groß für Handarbeit und zu wichtig, um sie blind abzugeben. Mit „Wirtschafts-Automatisierung“ wählen Sie, was Sie abgeben: Produktionsmethoden, profitable Ausbauten, Straßen, Märkte, Kontrolle, Handel, das Budget – jedes einzeln an oder aus, mit eigenen Grenzen für Geld und Amortisation. Der Rest bleibt bei Ihnen; abgeschaltet gibt der Mod zurück, was er übernahm."
+  tagline: "Ihr entscheidet, was Economy Automation in EU5 übernimmt. Legt Ausgaben und Amortisation fest oder nehmt Orte und Gebäudetypen aus. Erweiterungen folgen dem Hauptschalter."
   image:
     src: /thumbnail.png
     alt: "Wirtschafts-Automatisierung"
@@ -36,7 +36,7 @@ features:
     details: "Bis zu 20 geordnete Kabinettsaktionen für übertragene Plätze und Besetzung freier Stellen."
     link: "/de/guide/cabinet"
   - title: "Marinepräsenz (standardmäßig aus)"
-    details: "Planung der Marinepräsenz, übertragene Patrouillen, Admiräle, Upgrades und Schiffbau."
+    details: "Planung der Marinepräsenz, Flottenpatrouillen oder direkte Präsenz, Admiräle, Upgrades und Schiffbau."
     link: "/de/guide/navy"
 ---
 
@@ -53,7 +53,7 @@ features:
     spec-lang="german"
     heading="Einstellungsfenster erkunden"
     subtitle="Klicken Sie auf einen Reiter, um die Oberfläche im Spiel anzusehen – Klick aufs Bild vergrößert."
-    :tabs='[{"id": "overview", "label": "Übersicht", "caption": "Übersichtsseite des Einstellungsfensters", "file": "overview_german.jpg"}, {"id": "buildings", "label": "Gebäude", "caption": "Gebäudeseite", "file": "buildings_german.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handelsseite", "file": "trade_german.jpg"}, {"id": "navy", "label": "Marinepräsenz", "caption": "Seite Marinepräsenz", "file": "navy_german.jpg"}]'
+    :tabs='[{"id": "overview", "label": "Übersicht", "caption": "Übersicht", "file": "overview_german.jpg"}, {"id": "buildings", "label": "Gebäude", "caption": "Gebäude", "file": "buildings_german.jpg"}, {"id": "rgo", "label": "RG", "caption": "RG", "file": "rgo_german.jpg"}, {"id": "urban", "label": "Verstädterung", "caption": "Verstädterung", "file": "urban_german.jpg"}, {"id": "balance", "label": "Finanzen", "caption": "Finanzen", "file": "balance_german.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handel", "file": "trade_german.jpg"}, {"id": "cabinet", "label": "Kabinett", "caption": "Kabinett", "file": "cabinet_german.jpg"}, {"id": "navy", "label": "Marinepräsenz", "caption": "Marinepräsenz", "file": "navy_german.jpg"}, {"id": "places", "label": "Orte", "caption": "Orte", "file": "places_german.jpg"}]'
   />
 </div>
 

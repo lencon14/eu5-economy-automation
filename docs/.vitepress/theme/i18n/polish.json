@@ -4,7 +4,7 @@
     "sidebar_ref_group": "Dokumentacja techniczna",
     "page_ref_conditions": "Dokładne warunki i wzory",
     "page_ref_troubleshooting": "Diagnostyka i problemy",
-    "page_ref_api": "Zgodność i API (v5)",
+    "page_ref_api": "Zgodność i API (v6)",
     "lang_strip_label": "Języki (A–Z)",
     "zoom_hint": "Kliknij, aby powiększyć",
     "zoom_close": "Zamknij",
@@ -13,7 +13,7 @@
     "showcase_heading": "Przeglądarka okna ustawień",
     "showcase_subtitle": "Kliknij dowolną kartę, aby obejrzeć interfejs w grze — kliknij obraz, aby powiększyć na pełny ekran.",
     "navy_warn_title": "Uwaga o automatycznych panelach",
-    "navy_warn_body": "Tworzenie patroli i budowa okrętów otwierają i zamykają w grze panel „Cele” lub rekrutacji na kilka sekund. Zostaw patrole i budowę okrętów **WYŁ.**, jeśli przeszkadza ci to w grze.",
+    "navy_warn_body": "Patrol floty i budowa okrętów otwierają na chwilę Cele wojskowe lub rekrutację. Tryb Bezpośrednio nie otwiera Celów. Zostaw **WYŁ.**, jeśli to przeszkadza.",
     "ref_box_title": "Dokumentacja techniczna",
     "ref_box_prefix": "Dokładne warunki, wzory, progi i przypadki szczególne:",
     "ref_links": {
@@ -28,53 +28,146 @@
   },
   "glance": {
     "getting_started": [
-      { "cls": "is-cadence", "text": "Europa Universalis V 1.4" },
-      { "cls": "is-on", "text": "Bez zależności" },
-      { "cls": "is-on", "text": "Bezpieczny w trwającej grze" },
-      { "cls": "is-off", "text": "Tylko dla jednego gracza" }
+      {
+        "cls": "is-cadence",
+        "text": "Europa Universalis V 1.4"
+      },
+      {
+        "cls": "is-on",
+        "text": "Bez zależności"
+      },
+      {
+        "cls": "is-on",
+        "text": "Bezpieczny w trwającej grze"
+      },
+      {
+        "cls": "is-off",
+        "text": "Tylko dla jednego gracza"
+      }
     ],
     "overview_pm": [
-      { "cls": "is-on", "text": "Metody produkcji: WŁ." },
-      { "cls": "is-cadence", "text": "Cotygodniowe sprawdzanie MP" },
-      { "cls": "is-cadence", "text": "Codzienna ocena (dni 1–20)" },
-      { "cls": "is-cadence", "text": "Pełny przegląd miesięczny" }
+      {
+        "cls": "is-on",
+        "text": "Metody produkcji: WŁ."
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Cotygodniowe sprawdzanie MP"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Codzienna ocena (dni 1–20)"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Pełny przegląd miesięczny"
+      }
     ],
     "construction": [
-      { "cls": "is-on", "text": "Rozbudowa i nowe: WŁ." },
-      { "cls": "is-on", "text": "Pozyskiwanie surowców: WŁ." },
-      { "cls": "is-off", "text": "Wzmacnianie pozyskiwania: WYŁ." },
-      { "cls": "is-off", "text": "Mosty: WYŁ." },
-      { "cls": "is-cadence", "text": "Do 50 rozpoczęć / mies." }
+      {
+        "cls": "is-on",
+        "text": "Rozbudowa i nowe: WŁ."
+      },
+      {
+        "cls": "is-on",
+        "text": "Pozyskiwanie surowców: WŁ."
+      },
+      {
+        "cls": "is-off",
+        "text": "Wzmacnianie pozyskiwania: WYŁ."
+      },
+      {
+        "cls": "is-off",
+        "text": "Mosty: WYŁ."
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Do 50 rozpoczęć / mies."
+      }
     ],
     "territory": [
-      { "cls": "is-on", "text": "Baliwowie: WŁ." },
-      { "cls": "is-manual", "text": "Gubernatorzy: ręcznie" },
-      { "cls": "is-off", "text": "Rynki: WYŁ." },
-      { "cls": "is-on", "text": "Prawa miejskie: WŁ." },
-      { "cls": "is-off", "text": "Prawa rynkowe: WYŁ." }
+      {
+        "cls": "is-on",
+        "text": "Baliwowie: WŁ."
+      },
+      {
+        "cls": "is-manual",
+        "text": "Gubernatorzy: ręcznie"
+      },
+      {
+        "cls": "is-off",
+        "text": "Rynki: WYŁ."
+      },
+      {
+        "cls": "is-on",
+        "text": "Prawa miejskie: WŁ."
+      },
+      {
+        "cls": "is-off",
+        "text": "Prawa miejskie: 6 grup (Przem. WŁ.)"
+      }
     ],
     "economy_trade": [
-      { "cls": "is-on", "text": "Handel i cła: WŁ." },
-      { "cls": "is-on", "text": "Zamykanie / subwencje: WŁ." },
-      { "cls": "is-on", "text": "Finanse i kredyty: WŁ." },
-      { "cls": "is-cadence", "text": "Podstawy 20% + Publ. 4×5%" },
-      { "cls": "is-cadence", "text": "Natychmiastowe utrzym. woj." }
+      {
+        "cls": "is-on",
+        "text": "Handel i cła: WŁ."
+      },
+      {
+        "cls": "is-on",
+        "text": "Zamykanie / subwencje: WŁ."
+      },
+      {
+        "cls": "is-on",
+        "text": "Finanse i kredyty: WŁ."
+      },
+      {
+        "cls": "is-cadence",
+        "text": "4 cele 30% + Publ. 4×5%"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Natychmiastowe utrzym. woj."
+      }
     ],
     "cabinet": [
-      { "cls": "is-off", "text": "Domyślnie WYŁ." },
-      { "cls": "is-cadence", "text": "Do 20 z 81 działań" },
-      { "cls": "is-cadence", "text": "Przegląd miesięczny" },
-      { "cls": "is-manual", "text": "Delegacja każdego miejsca" }
+      {
+        "cls": "is-off",
+        "text": "Domyślnie WYŁ."
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Do 20 z 81 działań"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Przegląd miesięczny"
+      },
+      {
+        "cls": "is-manual",
+        "text": "Delegacja każdego miejsca"
+      }
     ],
     "navy": [
-      { "cls": "is-off", "text": "Domyślnie WYŁ." },
-      { "cls": "is-manual", "text": "Tylko powierzone floty" },
-      { "cls": "is-cadence", "text": "Planowanie miesięczne" },
-      { "cls": "is-off", "text": "Patrole i budowa okr.: WYŁ." }
+      {
+        "cls": "is-off",
+        "text": "Domyślnie WYŁ."
+      },
+      {
+        "cls": "is-manual",
+        "text": "Tylko powierzone floty"
+      },
+      {
+        "cls": "is-cadence",
+        "text": "Planowanie miesięczne"
+      },
+      {
+        "cls": "is-off",
+        "text": "Patrol floty / Bezpośrednio"
+      }
     ]
   },
   "templates": {
-    "title": "Porównanie szablonów budżetu (9 wartości)",
+    "title": "Porównanie szablonów budżetu (12 wartości)",
     "note": "Kliknij szablon, aby go wyróżnić. Każdą wartość można potem zmienić ręcznie.",
     "presets": [
       {
@@ -83,13 +176,66 @@
         "badge": "Domyślny",
         "summary": "Inwestuje odważnie, zachowując rezerwę równą 1 miesiącowi przychodu.",
         "metrics": [
-          { "label": "Najdłuższy zwrot", "value": 60, "unit": " mies.", "max": 60 },
-          { "label": "Rezerwa Skarbca", "value": 1, "unit": " mies.", "max": 3 },
-          { "label": "Udział na budowę", "value": 10, "unit": "%", "max": 10 },
-          { "label": "Konto podstaw", "value": 20, "unit": "%", "max": 20 },
-          { "label": "Zysk poza Skarbcem", "value": 100, "unit": "%", "max": 100 },
-          { "label": "Konto edukacji", "value": 5, "unit": "%", "max": 10 },
-          { "label": "Żywn. / Zdr. / Wiara", "value": 5, "unit": "% każde", "max": 10 }
+          {
+            "label": "Najdłuższy zwrot",
+            "value": 60,
+            "unit": " mies.",
+            "max": 60
+          },
+          {
+            "label": "Rezerwa Skarbca",
+            "value": 1,
+            "unit": " mies.",
+            "max": 3
+          },
+          {
+            "label": "Udział na budowę",
+            "value": 10,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Konto Drogi",
+            "value": 6,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Konto Rynki",
+            "value": 10,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Konto Urbanizacja",
+            "value": 10,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Konto Kontrola",
+            "value": 4,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Zysk poza Skarbcem",
+            "value": 100,
+            "unit": "%",
+            "max": 100
+          },
+          {
+            "label": "Konto edukacji",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Żywn. / Zdr. / Wiara",
+            "value": 5,
+            "unit": "% każde",
+            "max": 10
+          }
         ]
       },
       {
@@ -98,13 +244,66 @@
         "badge": "",
         "summary": "Umiarkowany próg zwrotu, 2-miesięczna rezerwa i większy udział edukacji.",
         "metrics": [
-          { "label": "Najdłuższy zwrot", "value": 48, "unit": " mies.", "max": 60 },
-          { "label": "Rezerwa Skarbca", "value": 2, "unit": " mies.", "max": 3 },
-          { "label": "Udział na budowę", "value": 10, "unit": "%", "max": 10 },
-          { "label": "Konto podstaw", "value": 15, "unit": "%", "max": 20 },
-          { "label": "Zysk poza Skarbcem", "value": 70, "unit": "%", "max": 100 },
-          { "label": "Konto edukacji", "value": 10, "unit": "%", "max": 10 },
-          { "label": "Żywn. / Zdr. / Wiara", "value": 5, "unit": "% każde", "max": 10 }
+          {
+            "label": "Najdłuższy zwrot",
+            "value": 48,
+            "unit": " mies.",
+            "max": 60
+          },
+          {
+            "label": "Rezerwa Skarbca",
+            "value": 2,
+            "unit": " mies.",
+            "max": 3
+          },
+          {
+            "label": "Udział na budowę",
+            "value": 10,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Konto Drogi",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Konto Rynki",
+            "value": 7,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Konto Urbanizacja",
+            "value": 7,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Konto Kontrola",
+            "value": 3,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Zysk poza Skarbcem",
+            "value": 70,
+            "unit": "%",
+            "max": 100
+          },
+          {
+            "label": "Konto edukacji",
+            "value": 10,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Żywn. / Zdr. / Wiara",
+            "value": 5,
+            "unit": "% każde",
+            "max": 10
+          }
         ]
       },
       {
@@ -113,13 +312,66 @@
         "badge": "",
         "summary": "Szybki zwrot, 3-miesięczna rezerwa i nacisk na dochód trafiający prosto do Skarbca.",
         "metrics": [
-          { "label": "Najdłuższy zwrot", "value": 36, "unit": " mies.", "max": 60 },
-          { "label": "Rezerwa Skarbca", "value": 3, "unit": " mies.", "max": 3 },
-          { "label": "Udział na budowę", "value": 5, "unit": "%", "max": 10 },
-          { "label": "Konto podstaw", "value": 10, "unit": "%", "max": 20 },
-          { "label": "Zysk poza Skarbcem", "value": 30, "unit": "%", "max": 100 },
-          { "label": "Konto edukacji", "value": 5, "unit": "%", "max": 10 },
-          { "label": "Żywn. / Zdr. / Wiara", "value": 5, "unit": "% każde", "max": 10 }
+          {
+            "label": "Najdłuższy zwrot",
+            "value": 36,
+            "unit": " mies.",
+            "max": 60
+          },
+          {
+            "label": "Rezerwa Skarbca",
+            "value": 3,
+            "unit": " mies.",
+            "max": 3
+          },
+          {
+            "label": "Udział na budowę",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Konto Drogi",
+            "value": 3,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Konto Rynki",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Konto Urbanizacja",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Konto Kontrola",
+            "value": 2,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Zysk poza Skarbcem",
+            "value": 30,
+            "unit": "%",
+            "max": 100
+          },
+          {
+            "label": "Konto edukacji",
+            "value": 5,
+            "unit": "%",
+            "max": 10
+          },
+          {
+            "label": "Żywn. / Zdr. / Wiara",
+            "value": 5,
+            "unit": "% każde",
+            "max": 10
+          }
         ]
       }
     ]
@@ -196,12 +448,12 @@
         "link": "/guide/territory"
       },
       {
-        "name": "Drogi, ulepszenia, urbanizacja, kanały i nabrzeża",
+        "name": "Drogi (3 tryby), Ulepszenia, Urbanizacja, Kanały i Nabrzeża",
         "status": "on",
         "statusLabel": "WŁ. (Mosty WYŁ.)",
         "cadence": "Co miesiąc",
         "vanilla": "—",
-        "note": "Konto podstaw na długoterminową infrastrukturę",
+        "note": "Standard / Najlepsze trasy / Pełna siatka; konta Miasteczko/Miasto",
         "link": "/guide/construction"
       },
       {
@@ -210,7 +462,7 @@
         "statusLabel": "WŁ. (4×5%)",
         "cadence": "Co miesiąc",
         "vanilla": "—",
-        "note": "Eduk. / Żywn. / Zdr. / Wiara; lista wg typu startuje jako WYŁ.",
+        "note": "Eduk./Żywn./Zdr./Wiara; Budowa pod siłę ludzką (WYŁ.)",
         "link": "/guide/economy-and-trade"
       },
       {
@@ -252,10 +504,10 @@
       {
         "name": "Prawa miejskie",
         "status": "on",
-        "statusLabel": "WŁ. (Rynkowe WYŁ.)",
+        "statusLabel": "WŁ. (tylko Przem.)",
         "cadence": "Co rok",
         "vanilla": "—",
-        "note": "Nadaje prawa przemysłowe za wpływ polityczny",
+        "note": "6 grup: Przemysł auto; reszta zalec.; Porty bez auto",
         "link": "/guide/territory"
       },
       {
@@ -264,7 +516,7 @@
         "statusLabel": "WYŁ.",
         "cadence": "Co miesiąc",
         "vanilla": "Gabinet i Członkowie gabinetu",
-        "note": "Do 20 z 81 działań w kolejności dla powierzonych miejsc",
+        "note": "Do 20 z 81 działań; maks. 12 delegowanych miejsc",
         "link": "/guide/cabinet"
       },
       {
@@ -273,7 +525,7 @@
         "statusLabel": "WYŁ.",
         "cadence": "Co miesiąc",
         "vanilla": "Budowa floty",
-        "note": "Tylko powierzone floty; otwiera panele do patroli/budowy",
+        "note": "Patrol floty lub Bezpośrednio; Wszystkie morza opc.",
         "link": "/guide/navy"
       }
     ]
@@ -366,23 +618,24 @@
     "urban": {
       "s1_tag": "START",
       "s1_title": "Osada",
-      "s1_sub": "Nie klucz. sur./góry",
-      "s2_tag": "GOTÓWKA ≥ 1200 d",
+      "s1_sub": "Bez złota/srebra/koni/żelaza",
+      "s2_tag": "700 · 1,200d",
       "s2_title": "Miasteczko",
-      "s2_sub": "Brak <30 tys. · ⌈N/5⌉",
-      "s3_tag": "GOTÓWKA ≥ 4400 d",
+      "s2_sub": "Do 4 · ceil(N/5)",
+      "s3_tag": "2,500 · 4,400d",
       "s3_title": "Miasto",
       "s3_sub": "Pop. ≥ 30 000",
-      "s4_tag": "GOTÓWKA ≥ 16 000 d",
+      "s4_tag": "8,800 · 16,000d",
       "s4_title": "Megalopolis",
       "s4_sub": "≥400 tys. · Stol. + rynek",
-      "bar_tag": "KOSZT BLISKOŚCI DROGI (MNIEJ = LEPIEJ · ZYSK ≥ 1)",
-      "bar1": "Równina / Płask.→Płask.",
-      "bar2": "Płaskowyż → inny teren",
-      "bar3": "Wzgórza / Mokradła",
-      "bar4": "Góry",
-      "bar4_num": "32,0 (2× koszt równiny)",
-      "cap": "Drabina urbanizacji (progi gotówki co 10 lat) i koszt bliskości dróg wg terenu"
+      "road_tag": "TRYBY BUDOWY DRÓG (bp_api_road_mode · WYMIANA)",
+      "r1_title": "Standard (1)",
+      "r1_sub": "1 naraz · Zwrot · Tempo gry",
+      "r2_title": "Najlepsze trasy (2)",
+      "r2_sub": "Opt. bliskość/MA · 1–50/m (5)",
+      "r3_title": "Pełna siatka (3)",
+      "r3_sub": "Najlepsze + wszystkie pary",
+      "cap": "Drabina urbanizacji (osobne konta) i 3 tryby dróg"
     },
     "budget": {
       "src_tag": "POCZĄTEK MIESIĄCA",
@@ -394,8 +647,8 @@
       "pool_title": "Budżet miesięczny",
       "pool_s1": "Bez jednoraz. >2× zwykłe",
       "pool_s2": "Przenies. ≤ 1 typ. koszt",
-      "base_title": "Konto podstaw (20%)",
-      "base_sub": "Drogi · Rynki · Miasta · Kontrola",
+      "base_title": "4 konta celowe (dom. 30%)",
+      "base_sub": "Drogi 6% · Rynki 10% · Urban. 10% · Kontr. 4%",
       "pub_title": "Konta publiczne (4×5%, limit 60%)",
       "pub_sub": "Eduk. · Żywn. · Zdr. · Wiara (+Dwór 15%)",
       "prof_title": "Dochodowe budowle i surowce",
@@ -504,7 +757,7 @@
       "m2_s2": "Bez stolicy · zost. ≥6",
       "m2_s3": "5 l. blok. · 1 r. glob.",
       "bot_title": "Oba automatycznie? Wspólne konto rynków",
-      "bot_sub": "Nowy rynek oszczędza pierwszy tylko przy zasięgu 36 mies. · Inaczej przenoszenie · 365 dni przerwy",
+      "bot_sub": "Wyższy zysk/cena oszczędza pierwszy · Również w rocznej przerwie",
       "cap": "Planowanie kontroli i rynków — baliwowie, ręczni gubernatorzy, nowe rynki i przenoszenie"
     },
     "cabinet": {
@@ -534,9 +787,9 @@
       "b1_s1": "Pod. opod. → handel",
       "b1_s2": "Pomiń wzburzone",
       "b2_tag": "2 · PATROL",
-      "b2_title": "Cel: 90",
-      "b2_s1": "Horyzont 60 mies.",
-      "b2_s2": "Tylko powierzone",
+      "b2_title": "Patrol / Bezp.",
+      "b2_s1": "Cel 90 (60m)",
+      "b2_s2": "Z zyskiem / Wszystkie",
       "b3_tag": "3 · PODZIAŁ",
       "b3_title": "Próg uszkodzeń",
       "b3_s1": "Okręt <50% stanu",
@@ -558,9 +811,9 @@
     "overview_pm": "### W skrócie: częstotliwość i metody produkcji\n\n| System / zasada | Częstotliwość / próg | Uwagi |\n| --- | --- | --- |\n| **Pełny przegląd miesięczny** | 1. dnia każdego miesiąca | Uruchamia wszystkie włączone moduły; wyłącza odpowiednią automatyzację gry |\n| **Codzienna dodatkowa ocena** | Dni 1–20 (`bp_api_cadence_mode = 1`) | Tylko zwykłe dochodowe budowle; wymaga `Skarbiec > rezerwa + typowy koszt` |\n| **Sprawdzanie metod produkcji** | Co 7 dni + po włączeniu | Gniazdo po gnieździe; działa także podczas długu i wojny |\n| **Próg zmiany metody** | `> max(0,02, 10% × max(|najlepsza|, |obecna|))` | Obejmuje budowle z zyskiem `0` i metody zablokowane w grze |\n| **Kontrola niedoboru nakładu** | Niedobór `> 5%` ORAZ zapasy `< 12 mies.` | Stojąca budowla może obejść, wybierając niewyczerpany nakład |\n| **Ograniczenie tempa (6 tabel)** | Brak w którejkolwiek z ostatnich 6 tabel mies. | Maks. 1 zmiana w pierwszym odstępie, potem do nadwyżki podaży |",
     "construction": "### W skrócie: warunki budowy, drogi, urbanizacja i kanały\n\n| Funkcja | Dokładny próg / wzór | Limit |\n| --- | --- | --- |\n| **Rozbudowa budowli** | Zysk, pełna obsada, zapisy `≥ 3 mies.`, zwrot z całego zysku `≥ cena` | `6/rynek`, `1/lok.`, `50/mies.` |\n| **Pracownicy i awans** | `bezrobotni + awansowani(24 mies.) ≥ obsada` | `0` = tylko dzisiejsi bezrobotni |\n| **Nasycenie kolejki** | `max(0,4, scale / (scale + kolejka))` (`scale ≥ 3`) | Miękka krzywa tylko do kolejności |\n| **Nowe budowle (sprawdzone)** | Ten sam rynek, najpierw najwyższa kontrola (`waga kontr. > 0`) | Do `3` innych lokacji |\n| **Pierwsza budowla na rynku** | Inny rynek z `0` własnych, brak produktu, wartość `0,5×` | `1/typ`, `3/mies.`, przerwa `3 mies.` |\n| **Drogi** | `DR < 75%`, zysk `≥ 0,5`, koszt krawędzi `16 / 18,3 / 21,3 / 32`, zysk bliskości `≥ 1` | `1/mies.`, nigdy przez cieśninę |\n| **Miasteczko / Miasto / Megalopolis** | Pop. `30 tys.` / `400 tys.`; próg gotówki `1200 / 4400 / 16 000 d` (10 l.) | Brak nowego miasteczka przy `< 30 tys.` |\n| **Kanały / nabrzeża / mosty** | Kanał: miasto `rozw. ≥ 20`; nabrzeże: nadm. miasteczko; `kontrola ≥ 30%` | `1/mies.`; mosty domyślnie WYŁ. |",
     "territory": "### W skrócie: kontrola, rynki, lokacje priorytetowe i prawa miejskie\n\n| Funkcja | Domyślnie | Główne warunki | Limit / przerwa |\n| --- | --- | --- | --- |\n| **Baliwowie (kontrola)** | WŁ. | `ΔPod.op. − utrzymanie`, utrzymanie `≤ 50%` nadwyżki, zwrot `≤ 20 l.` | Maks. `1/mies.` |\n| **Gubernatorzy lokalni i morscy** | **Ręcznie** | Nigdy nie budowani przez mod; istniejący liczą się w obliczeniach | Decyduje gracz |\n| **Nowe rynki** | WYŁ. (3-stan.) | `DR < 50%`, 8 miejsc, `≥ 6` lok., zwrot `0,5×` przy oszczędzaniu | `1/rok`, `5 l.` na miejsce, blok. buntu |\n| **Przenoszenie rynków** | WYŁ. (3-stan.) | `800 × (1 + infl.)`, nigdy stolica, zostaje `≥ 6` lok. | `5 l.` blok., `1 r.` glob. |\n| **Rozwijaj najpierw / do rozwoju** | Brak | Mnożnik kolejności `× 1,5`; wiejskie czeka na Miasteczko | Po `1` miejscu/mies. (nowe/kontr./publ.) |\n| **Prawa miejskie** | WŁ. (Rynk. WYŁ.) | Prawa przemysłowe, `WP ≥ 95`, zachowuje rezerwę stolicy | Maks. `1/rok` |",
-    "finances": "### W skrócie: rezerwy, konta celowe, długi i wojna\n\n| Zasada | Domyślnie / wzór | Wstrzymanie / limit |\n| --- | --- | --- |\n| **Złoto do zachowania** | `max(50 d, przychód × 1 mies., 50 d + deficyt)` | Nigdy nie wydawane |\n| **Budżet miesięczny** | `nowe wpływy (bez >2× zwykłych) + 10% starych − wpłaty podstaw` | Przeniesienie `≤ 1` typowy koszt |\n| **Konto podstaw** | `20%` (Drogi · Rynki · Urbanizacja · Kontrola) | Cel `1,05×`; `0` w kryzysie |\n| **Konta publiczne** | `4 × 5%` (Edukacja · Żywność · Zdrowie · Wiara) + Dwór `15%` | Łączny limit **`60%`** (`30–90%`) |\n| **Inwestycje długoterminowe** | `+12 mies./mies.`, gdy `rok < 1800`, bez pożyczek, nadwyżka | Maks. `+180 mies.` (`+15 l.`) |\n| **Lekki dług** | `dług ≤ 12 × nadwyżka` ORAZ `saldo > 0` | Zwrot `36 mies.`; tylko budowle i surowce |\n| **Ciężki dług / deficyt** | `dług > 12 × nadwyżka` LUB `(dług > 0 i saldo ≤ 0)` | Wstrzymuje budowy; MP działają nadal |\n| **Rezerwa wojenna i front** | `1,5× utrzym. woj. + 6× deficyt`; odl. `≤ 50` lub oblęż./okup. | Brak budów na froncie |",
+    "finances": "### W skrócie: rezerwy, konta celowe, długi i wojna\n\n| Zasada | Domyślnie / wzór | Wstrzymanie / limit |\n| --- | --- | --- |\n| **Złoto do zachowania** | `max(50 d, przychód × 1 mies., 50 d + deficyt)` | Nigdy nie wydawane |\n| **Budżet miesięczny** | `nowe wpływy (bez >2× zwykłych) + 10% starych − wpłaty podstaw` | Przeniesienie `≤ 1` typowy koszt |\n| **Konto podstaw** | `6% / 10% / 10% / 4%` (Drogi · Rynki · Urbanizacja · Kontrola) | Cel `1,05×`; `0` w kryzysie |\n| **Konta publiczne** | `4 × 5%` (Edukacja · Żywność · Zdrowie · Wiara) + Dwór `15%` | Łączny limit **`60%`** (`30–90%`) |\n| **Inwestycje długoterminowe** | `+12 mies./mies.`, gdy `rok < 1800`, bez pożyczek, nadwyżka | Maks. `+180 mies.` (`+15 l.`) |\n| **Lekki dług** | `dług ≤ 12 × nadwyżka` ORAZ `saldo > 0` | Zwrot `36 mies.`; tylko budowle i surowce |\n| **Ciężki dług / deficyt** | `dług > 12 × nadwyżka` LUB `(dług > 0 i saldo ≤ 0)` | Wstrzymuje budowy; MP działają nadal |\n| **Rezerwa wojenna i front** | `1,5× utrzym. woj. + 6× deficyt`; odl. `≤ 50` lub oblęż./okup. | Brak budów na froncie |",
     "trade_ops": "### W skrócie: cła, zlecenia, działanie budowli, finanse i kredyty\n\n| System | Domyślnie | Główna zasada |\n| --- | --- | --- |\n| **Cła eksportowe** | WŁ. | `0%` lub limit: Budowa (zapas `< 3 mies.`), Niedobory (żywność), Dochód, Pominięte |\n| **Zlecenia handlowe (import)** | WŁ. | Mat. bud. zapas `< 1 mies.`; `60 dni` przed bud.; maks. `2/przebieg`; przerwa `180 dni` |\n| **Handel na rynkach** | WŁ. | Własne + stolica + `≥ 0,1` wyd. h.; `3` imp. niedob./mies. + arbitraż |\n| **Zamykanie / otwieranie** | WŁ. | Zamkn.: `3 mies.` strat (`3/mies.`); Otwórz: `≥ 3 mies.` zamknięte + niedobór |\n| **Subwencje / niszczenie** | WŁ. | Subwencje `≤ 25%` nadwyżki; niszczenie nadm. `1/mies.` (nigdy w wojnie) |\n| **Podatki / mennictwo / dwór** | WŁ. | Pod. `50/40/0%` (krok `5%`); Menn. `0%/mies.` (1 r. blok.); Dwór `55→65` KR |\n| **Wojsko / kredyty** | WŁ. | Wojsko `50%` pokój / `75%` gotowość / `100%` wojna (od razu); kredyt `ost. i śr. 12m < 0` |",
-    "settings_defaults": "### W skrócie: domyślne wartości i zakresy\n\n| Ustawienie | Domyślne (Wzrost) | Zakres | Szablon: Zrównoważony / Ostrożny |\n| --- | --- | --- | --- |\n| **Najdłuższy zwrot (miesiące)** | `60` | `12–240` (co `12`) | `48` / `36` |\n| **Dukaty do zachowania (mies.)** | `1` | `0–24` | `2` / `3` |\n| **Minimum Dukatów do zachowania** | `50` | `50–10 000` | `50` / `50` |\n| **Udział budżetu budowlanego** | `10%` | `5–50%` (co `5%`) | `10%` / `5%` |\n| **Udział podstaw** | `20%` | `0–50%` (co `5%`) | `15%` / `10%` |\n| **Wartość Zysku poza Skarbcem** | `100%` | `0–100%` (co `10%`) | `70%` / `30%` |\n| **Edukacja / Żywność / Zdrowie / Wiara** | po `5%` | `0–30%` (co `5%`) | Eduk. `10%` / `5%` (reszta `5%`) |\n| **Limit kont** | `60%` | `30–90%` (co `5%`) | `60%` / `60%` |\n| **Rozpoczęcia na rynek i mies.** | `6` | `1–20` | `6` / `6` |\n| **Miesiące na awans** | `24` | `0–120` (co `6`) | `24` / `24` |\n| **Zwrot kontroli (lata)** | `20` | `5–100` (co `5`) | `20` / `20` |\n| **Budowle publiczne / mies.** | `1` | `0–10` | `1` / `1` |",
+    "settings_defaults": "### W skrócie: domyślne wartości i zakresy\n\n| Ustawienie | Domyślne (Wzrost) | Zakres | Szablon: Zrównoważony / Ostrożny |\n| --- | --- | --- | --- |\n| **Najdłuższy zwrot (miesiące)** | `60` | `12–240` (co `12`) | `48` / `36` |\n| **Dukaty do zachowania (mies.)** | `1` | `0–24` | `2` / `3` |\n| **Minimum Dukatów do zachowania** | `50` | `50–10 000` | `50` / `50` |\n| **Udział budżetu budowlanego** | `10%` | `5–50%` (co `5%`) | `10%` / `5%` |\n| **Udział podstaw** | `6% / 10% / 10% / 4%` | `0–50%` (co `5%`) | `5/7/7/3%` / `3/5/5/2%` |\n| **Wartość Zysku poza Skarbcem** | `100%` | `0–100%` (co `10%`) | `70%` / `30%` |\n| **Edukacja / Żywność / Zdrowie / Wiara** | po `5%` | `0–30%` (co `5%`) | Eduk. `10%` / `5%` (reszta `5%`) |\n| **Limit kont** | `60%` | `30–90%` (co `5%`) | `60%` / `60%` |\n| **Rozpoczęcia na rynek i mies.** | `6` | `1–20` | `6` / `6` |\n| **Miesiące na awans** | `24` | `0–120` (co `6`) | `24` / `24` |\n| **Zwrot kontroli (lata)** | `20` | `5–100` (co `5`) | `20` / `20` |\n| **Budowle publiczne / mies.** | `1` | `0–10` | `1` / `1` |",
     "cabinet": "### W skrócie: domyślna kolejność 17 działań gabinetu\n\n| Nr | Działanie | Start | Stop | Pilne / limit |\n| --- | --- | --- | --- | --- |\n| 1 | Wzmocnienie rządu | `< 52` *(plem. `< 36`)* | `56` *(plem. `44`)* | Pilne `30` *(plem. `20`)* |\n| 2 | Stabilizacja kraju | `< 0` | `2` | Pilne `-25` |\n| 3 | Wsparcie w odbudowie | Dobrobyt `≤ -10%` | `0%` | Limit `2` miejsca |\n| 4 | Obława na buntowników | Postęp `≥ 50%` | `40%` | Bez przerwy `≥ 75%` |\n| 5 | Obłaskawienie stanu | Satysfakcja `< 45%` | `50%` | `< 25%` przy min. podatku |\n| 6 | Integracja prowincji | Podbita | Zintegrowana | Limit `10` miejsc |\n| 7 | Zwiększenie kontroli prowincji | `maks. − kontr. ≥ 10%` | Osiąga maks. | Limit `1` *(kraj)* |\n| 8 | Plemienni – zasiedlenie | `≥ 1000` | `< 500` | Pomijane dla koczowników |\n| 9 | Zasymiluj społeczności | Niegłówna | Główna / `95%` | Limit `1` miejsce |\n| 10 | Nawrócenie prowincji | Poniżej celu | `95%` | Limit `2` miejsca |\n| 11 | Zmniejsz wyczerpanie wojenne | `3` wojna / `6` pokój | `< 2` | Pilne `8` |\n| 12 | Zmniejszenie inflacji | `≥ 2%` | `1%` | 1 r. przerwy bez postępu |\n| 13–17 | Obawy / Instytucje / Urban. / Dypl. / Rozwój | Dostępne | — | Rozwój limit `10` |",
     "navy": "### W skrócie: domyślne ustawienia i limity obecności morskiej\n\n| Ustawienie / zasada | Domyślnie | Uwagi |\n| --- | --- | --- |\n| **Cel obecności / horyzont** | `90` / `60 mies.` | Stały horyzont; ranking: podstawa opodatkowania → handel |\n| **Próg odłączania uszkodzonych** | Okręt `< 50%` / śr. `< 90%` | `0%` wyłącza podział; spokojne = pełna naprawa, wzburzone = poł. mies. |\n| **Zmiana admirała przy różnicy** | `0` (nie zmienia) | Zakres `10–50` (zalec. `20`); władca i dziedzic domyślnie pomijani |\n| **Wagi klas okrętów** | Lekki `100` / Galera `0` / Ciężki `0` | Opcjonalnie galery zastępczo; transportowce nigdy nie budowane |\n| **Limity marynarzy** | `50%` mies. uzup. / `50%` rezerwy | Liczone tylko dla powierzonych flot |\n| **Min. utrzymanie floty (patrole)** | `100%` | W pokoju, gdy powierzone floty patrolują i mod ustala utrzymanie |\n| **Wojna / przygotowanie** | Zawiesza wszystko | Wycofuje floty z patroli moda; wstrzymuje budowę, ulepszenia, admirałów |"
   }
