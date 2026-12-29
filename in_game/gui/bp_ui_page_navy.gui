@@ -451,6 +451,10 @@ types BpUiNavyPage {
 				blockoverride "bp_num_dec" { enabled = "[GetScriptedGui('bp_ui_nv_maint_dec').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_nv_maint_dec').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
 				blockoverride "bp_num_inc" { enabled = "[GetScriptedGui('bp_ui_nv_maint_inc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_nv_maint_inc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
 			}
+			bp_ui_hint = {
+				visible = "[Not(And3(GetScriptedGui('bp_ui_fin_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_fin_mil_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_fm_navy_off').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))))]"
+				blockoverride "bp_text" { text = "BP_UI_NV_MAINT_NEEDS_BALANCE" }
+			}
 			bp_ui_check = {
 				blockoverride "bp_check" { down = "[GetScriptedGui('bp_ui_nv_periodic').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('bp_ui_nv_periodic_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" tooltip = "BP_NV_PERIODIC_TT" }
 				blockoverride "bp_check_label" { text = "BP_NV_PERIODIC" tooltip = "BP_NV_PERIODIC_TT" }

@@ -1,8 +1,8 @@
 ﻿# Economy Automation: the settings window (#364, docs/ui-plan.md). The parts are in bp_ui_parts.gui, each page in its own bp_ui_page_<name>.gui.
 #
-# A page and a feature that are not open have visible = no, so the game does not work out what is inside them; with the
-# window closed only the conditions of the roots below are left. The width is compared in visible on every frame (tried in
-# T384): a value read once when the window opens does not follow a change of the screen or the UI scale.
+# Keep the registered window and the readers outside the page rows. Only the current tab and width have a row.
+# A hidden parent can keep its old list, including text in edit boxes, so an outgoing host stays visible until
+# it has dropped its row (T461/T462, GG-148/149). The width is live even after the window is open (T384).
 #
 # GUI variables (never in the save): bp_ui_win set while the window is open, bp_ui_tab the open page; those of a page are named
 # in its file. The bridge below sets the first row of each page and clears its filters: they outlive the window.
@@ -17,7 +17,12 @@ widget = {
 	state = {
 		name = _show
 		duration = 0.05
+		# Close only the CMF menu that asked for this window. Leave its selected mod and the other settings alone.
+		on_start = "[GetVariableSystem.ClearIf('cmm_mod_search_text', And3(GetVariableSystem.Exists('cmm_window_open'), GetVariableSystem.HasValue('cmm_selected_mod', 'bp_ea_access'), EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_ui_window_request').GetValue, '(CFixedPoint)2')))]"
+		on_start = "[GetVariableSystem.ClearIf('cmm_window_open', And3(GetVariableSystem.Exists('cmm_window_open'), GetVariableSystem.HasValue('cmm_selected_mod', 'bp_ea_access'), EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_ui_window_request').GetValue, '(CFixedPoint)2')))]"
 		on_start = "[GetVariableSystem.Set('bp_ui_tab', 'overview')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_tax_auto')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_tax_wait')]"
 		on_start = "[GetVariableSystem.Set('bp_ui_b_sel', 'expand')]"
 		on_start = "[GetVariableSystem.Set('bp_ui_b_head', 'types')]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_b_list')]"
@@ -71,6 +76,10 @@ widget = {
 		# For Court Automation (docs/court-plan.md): this MOD is in the game, and this window has a page for it.
 		on_start = "[GetVariableSystem.Set('bp_ui_here', 'yes')]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_win')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_tax_auto')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_tax_wait')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_retire')]"
+		on_start = "[GetVariableSystem.ClearIf('cmf_hide_action_bar', GetVariableSystem.HasValue('cmf_hide_action_bar', 'bp_access_fullscreen'))]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_b_search')]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_b_cat')]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_b_changed')]"
@@ -80,6 +89,7 @@ widget = {
 		on_start = "[GetVariableSystem.Clear('bp_ui_trade_changed')]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_pl_back')]"
 	}
+	state = { name = _hide on_start = "[GetVariableSystem.ClearIf('cmf_hide_action_bar', GetVariableSystem.HasValue('cmf_hide_action_bar', 'bp_access_fullscreen'))]" }
 }
 
 # The lists of single buildings ("By building" and "Latest candidates", made together) are made when one of the two is opened,
@@ -93,6 +103,9 @@ widget = {
 	size = { 0 0 }
 	filter_mouse = none
 	visible = "[GetPlayer.Exists]"
+	bp_ui_tax_reset = {}
+	bp_ui_tax_reader = {}
+	bp_ui_tax_delay = {}
 	widget = {
 		size = { 0 0 }
 		visible = "[And3(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), GetScriptedGui('bp_ui_refresh_types').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
@@ -153,6 +166,18 @@ widget = {
 		visible = "[And5(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'urban'), GetScriptedGui('bp_ui_tr_list_there').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_nt_is_rt').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]"
 		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_ui_nt_open_rt').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
 	}
+	# Let the active page see a zero row count before hiding its window. Keep the clock outside the window:
+	# closing it from a button, Esc or the map must all take the same path.
+	widget = {
+		size = { 0 0 }
+		visible = "[GetVariableSystem.Exists('bp_ui_win')]"
+		state = { name = _show duration = 0.01 on_start = "[GetVariableSystem.Set('bp_ui_retire', 'yes')]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_ui_retire'), Not(GetVariableSystem.Exists('bp_ui_win')))]"
+		state = { name = _show duration = 0.08 on_finish = "[GetVariableSystem.Clear('bp_ui_retire')]" }
+	}
 	# The fleets and seas of the page "Maritime Presence" (bp_ui_page_navy.gui).
 	bp_ui_nv_open = {}
 }
@@ -165,21 +190,11 @@ widget = {
 	allow_outside = yes
 	# The game's own menu lies on a lower layer, so this window would cover all of its buttons: hidden while the menu is up, like
 	# the game's decision window, and back when it closes. A load from the menu clears bp_ui_win (bp_ui_window_entry).
-	visible = "[And3(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), Not(IsPauseMenuShown))]"
-	# The words in the search boxes go, and the filters with them: back from the map the bridge has not run.
-	state = {
-		name = _show
-		duration = 0
-		on_start = "[GetVariableSystem.Clear('bp_ui_b_search')]"
-		on_start = "[GetVariableSystem.Clear('bp_ui_rgo_search')]"
-		on_start = "[GetVariableSystem.Clear('bp_ui_trade_search')]"
-		on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_wide').FindChild('bp_ui_b_search_box'))]"
-		on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_wide').FindChild('bp_ui_rgo_search_box'))]"
-		on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_wide').FindChild('bp_ui_trade_search_box'))]"
-		on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_narrow').FindChild('bp_ui_b_search_box'))]"
-		on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_narrow').FindChild('bp_ui_rgo_search_box'))]"
-		on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_narrow').FindChild('bp_ui_trade_search_box'))]"
-	}
+	visible = "[And3(GetPlayer.IsValid, Or(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.Exists('bp_ui_retire')), Not(IsPauseMenuShown))]"
+	# Cover the shared action bar for the duration of the settings window.
+	# Respect an existing hide request and release only our own value.
+	state = { name = _show on_start = "[GetVariableSystem.SetIf('cmf_hide_action_bar', 'bp_access_fullscreen', And(Not(GetVariableSystem.Exists('cmf_hide_action_bar')), Or3(HasActiveModId('community_mod_framework'), HasActiveModName('Community Mod Framework'), HasActiveModName('Community Mod Framework - 1.4 (Community Fork)'))))]" }
+	state = { name = _hide on_start = "[GetVariableSystem.ClearIf('cmf_hide_action_bar', GetVariableSystem.HasValue('cmf_hide_action_bar', 'bp_access_fullscreen'))]" }
 	vbox = {
 		# Below the top bar (40) and the buttons of the panels (90).
 		margin_top = 130
@@ -187,6 +202,7 @@ widget = {
 			using = layoutpolicy_expanding
 			maximumsize = { 1920 1240 }
 			alwaystransparent = no
+			filter_mouse = all
 			# The game's own ground lets the map and the outliner through (T384), and black under it left the window all black
 			# (T385): its blue, opaque.
 			background = { using = color_dark_blue_texture }
@@ -334,34 +350,167 @@ widget = {
 				}
 				widget = {
 					using = layoutpolicy_expanding
-					# Wide: three columns. The list of the types needs 600, so the third column starts to fit at 1680.
+					# At 1680 the third column fits. Both layouts share one stack so resizing can empty
+					# the old layout even when the new one is already selected. Never look up an absent edit box.
 					widget = {
-						name = "bp_ui_wide"
+						name = "bp_ui_pages"
 						size = { 100% 100% }
-						visible = "[GreaterThanOrEqualTo_float(PdxGuiWidget.GetSizeX, '(float)1680')]"
-						# Each shape has its own search box: the words typed in the other one would go on filtering unseen.
-						state = {
-							name = _show
-							duration = 0
-							on_start = "[GetVariableSystem.Clear('bp_ui_b_search')]"
-							on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_b_search_box'))]"
-							on_start = "[GetVariableSystem.Clear('bp_ui_rgo_search')]"
-							on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_rgo_search_box'))]"
-							on_start = "[GetVariableSystem.Clear('bp_ui_trade_search')]"
-							on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_trade_search_box'))]"
-						}
 						vbox = {
 							ignoreinvisible = yes
-							bp_ui_page_overview_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'overview')]" }
-							bp_ui_page_buildings_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'buildings')]" }
-							bp_ui_page_rgo_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'rgo')]" }
-							bp_ui_page_urban_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'urban')]" }
-							bp_ui_page_balance_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'balance')]" }
-							bp_ui_page_trade_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'trade')]" }
-							bp_ui_page_cabinet_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'cabinet')]" }
-							bp_ui_page_navy_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'navy')]" }
-							bp_ui_page_places_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'places')]" }
-							bp_ui_page_court_wide = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'court')]" }
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'overview'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'overview'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_overview_wide = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'buildings'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								state = {
+									name = _show
+									duration = 0
+									on_start = "[GetVariableSystem.Clear('bp_ui_b_search')]"
+								}
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'buildings'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_buildings_wide = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'rgo'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								state = {
+									name = _show
+									duration = 0
+									on_start = "[GetVariableSystem.Clear('bp_ui_rgo_search')]"
+									on_start = "[GetVariableSystem.Clear('bp_ui_rgo_changed')]"
+								}
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'rgo'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_rgo_wide = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'urban'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'urban'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_urban_wide = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'balance'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'balance'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_balance_wide = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'trade'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								state = {
+									name = _show
+									duration = 0
+									on_start = "[GetVariableSystem.Clear('bp_ui_trade_search')]"
+									on_start = "[GetVariableSystem.Clear('bp_ui_trade_changed')]"
+								}
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'trade'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_trade_wide = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'cabinet'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'cabinet'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_cabinet_wide = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'navy'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'navy'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_navy_wide = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'places'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'places'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_places_wide = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'court'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'court'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_court_wide = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'overview'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'overview'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_overview_narrow = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'buildings'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								state = {
+									name = _show
+									duration = 0
+									on_start = "[GetVariableSystem.Clear('bp_ui_b_search')]"
+								}
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'buildings'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_buildings_narrow = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'rgo'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								state = {
+									name = _show
+									duration = 0
+									on_start = "[GetVariableSystem.Clear('bp_ui_rgo_search')]"
+									on_start = "[GetVariableSystem.Clear('bp_ui_rgo_changed')]"
+								}
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'rgo'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_rgo_narrow = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'urban'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'urban'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_urban_narrow = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'balance'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'balance'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_balance_narrow = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'trade'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								state = {
+									name = _show
+									duration = 0
+									on_start = "[GetVariableSystem.Clear('bp_ui_trade_search')]"
+									on_start = "[GetVariableSystem.Clear('bp_ui_trade_changed')]"
+								}
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'trade'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_trade_narrow = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'cabinet'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'cabinet'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_cabinet_narrow = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'navy'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'navy'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_navy_narrow = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'places'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'places'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_places_narrow = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'court'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'court'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								item = { bp_ui_page_court_narrow = {} }
+							}
 							# The page "Court" has a line of its own here.
 							hbox = {
 								visible = "[Not(GetVariableSystem.HasValue('bp_ui_tab', 'court'))]"
@@ -387,15 +536,15 @@ widget = {
 								# The meanings give way to a longer state and to the second button; the badges keep them as tooltips.
 								bp_ui_gear_mark = { blockoverride "bp_mark_on" { visible = yes } }
 								bp_ui_badge_mod = { tooltip = "BP_UI_MEANS_MOD" }
-								text_single = { visible = "[Not(Or(GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_marked_only').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" align = left|nobaseline default_format = "#color_gray" text = "BP_UI_MEANS_MOD" }
+								text_single = { visible = "[And(GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680'), Not(Or(GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_marked_only').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))))]" align = left|nobaseline default_format = "#color_gray" text = "BP_UI_MEANS_MOD" }
 								bp_ui_gear_mark = { blockoverride "bp_mark_on" { visible = no } }
 								bp_ui_badge_game = { tooltip = "BP_UI_MEANS_GAME" }
-								text_single = { visible = "[Not(Or(GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_marked_only').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" align = left|nobaseline default_format = "#color_gray" text = "BP_UI_MEANS_GAME" }
+								text_single = { visible = "[And(GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680'), Not(Or(GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_marked_only').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))))]" align = left|nobaseline default_format = "#color_gray" text = "BP_UI_MEANS_GAME" }
 								bp_ui_gear_mark = { blockoverride "bp_mark_on" { visible = no } }
 								bp_ui_badge_off = { tooltip = "BP_UI_MEANS_OFF" }
-								text_single = { visible = "[Not(Or(GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_marked_only').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" align = left|nobaseline default_format = "#color_gray" text = "BP_UI_MEANS_OFF" }
+								text_single = { visible = "[And(GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680'), Not(Or(GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_marked_only').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))))]" align = left|nobaseline default_format = "#color_gray" text = "BP_UI_MEANS_OFF" }
 								bp_ui_ex_mark = { tooltip = "BP_UI_MEANS_EX" blockoverride "bp_ex_on" { visible = yes } blockoverride "bp_ex_count" { visible = no } }
-								text_single = { visible = "[Not(Or(GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_marked_only').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" align = left|nobaseline default_format = "#color_gray" text = "BP_UI_MEANS_EX" }
+								text_single = { visible = "[And(GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680'), Not(Or(GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_marked_only').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))))]" align = left|nobaseline default_format = "#color_gray" text = "BP_UI_MEANS_EX" }
 								bp_ui_small_button = {
 									visible = "[GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
 									size = { 200 30 }
@@ -412,79 +561,26 @@ widget = {
 							}
 						}
 					}
-					# Narrow: two columns; the explanation is the first tab on the right.
-					widget = {
-						name = "bp_ui_narrow"
-						size = { 100% 100% }
-						visible = "[LessThan_float(PdxGuiWidget.GetSizeX, '(float)1680')]"
-						# Each shape has its own search box: the words typed in the other one would go on filtering unseen.
-						state = {
-							name = _show
-							duration = 0
-							on_start = "[GetVariableSystem.Clear('bp_ui_b_search')]"
-							on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_b_search_box'))]"
-							on_start = "[GetVariableSystem.Clear('bp_ui_rgo_search')]"
-							on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_rgo_search_box'))]"
-							on_start = "[GetVariableSystem.Clear('bp_ui_trade_search')]"
-							on_start = "[PdxClearEditBoxText(PdxGuiWidget.FindChild('bp_ui_trade_search_box'))]"
-						}
-						vbox = {
-							ignoreinvisible = yes
-							bp_ui_page_overview_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'overview')]" }
-							bp_ui_page_buildings_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'buildings')]" }
-							bp_ui_page_rgo_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'rgo')]" }
-							bp_ui_page_urban_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'urban')]" }
-							bp_ui_page_balance_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'balance')]" }
-							bp_ui_page_trade_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'trade')]" }
-							bp_ui_page_cabinet_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'cabinet')]" }
-							bp_ui_page_navy_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'navy')]" }
-							bp_ui_page_places_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'places')]" }
-							bp_ui_page_court_narrow = { visible = "[GetVariableSystem.HasValue('bp_ui_tab', 'court')]" }
-							# The page "Court" has a line of its own here.
-							hbox = {
-								visible = "[Not(GetVariableSystem.HasValue('bp_ui_tab', 'court'))]"
-								layoutpolicy_horizontal = expanding
-								size = { -1 44 }
-								margin = { 16 0 }
-								spacing = 8
-								ignoreinvisible = yes
-								background = {
-									using = color_black_texture
-									alpha = 0.35
-								}
-								widget = {
-									layoutpolicy_horizontal = expanding
-									size = { -1 44 }
-									text_single = { visible = "[And3(GetScriptedGui('bp_ui_status_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), Not(GetScriptedGui('bp_ui_ov_short_none').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#G" text = "BP_UI_STATUS_ON" tooltip = "BP_UI_STATUS_ON" }
-									text_single = { visible = "[GetScriptedGui('bp_ui_ov_short_none').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#color_yellow" text = "BP_UI_OV_SHORT_NONE" tooltip = "BP_UI_OV_SHORT_NONE" }
-									text_single = { visible = "[And(GetScriptedGui('bp_ui_status_marked').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#G" text = "BP_STATUS_MARKED" tooltip = "BP_STATUS_MARKED" }
-									text_single = { visible = "[And(GetScriptedGui('bp_ui_status_marked_none').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#yellow_titles" text = "BP_UI_STATUS_MARKED_NONE" tooltip = "BP_UI_STATUS_MARKED_NONE" }
-									text_single = { visible = "[GetScriptedGui('bp_ui_ov_debt_heavy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#R" text = "BP_UI_STATUS_DEBT" tooltip = "BP_UI_STATUS_DEBT_TT" }
-									text_single = { visible = "[Not(GetScriptedGui('bp_ui_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" size = { 100% 24 } parentanchor = vcenter autoresize = no fontsize_min = 10 align = left|nobaseline default_format = "#color_gray" text = "BP_UI_STOPPED" tooltip = "BP_UI_STATUS_OFF" }
-								}
-								bp_ui_gear_mark = { blockoverride "bp_mark_on" { visible = yes } }
-								bp_ui_badge_mod = { tooltip = "BP_UI_MEANS_MOD" }
-								bp_ui_gear_mark = { blockoverride "bp_mark_on" { visible = no } }
-								bp_ui_badge_game = { tooltip = "BP_UI_MEANS_GAME" }
-								bp_ui_gear_mark = { blockoverride "bp_mark_on" { visible = no } }
-								bp_ui_badge_off = { tooltip = "BP_UI_MEANS_OFF" }
-								bp_ui_ex_mark = { tooltip = "BP_UI_MEANS_EX" blockoverride "bp_ex_on" { visible = yes } blockoverride "bp_ex_count" { visible = no } }
-								bp_ui_small_button = {
-									visible = "[GetScriptedGui('bp_ui_engine_restore').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-									size = { 200 30 }
-									onclick = "[GetScriptedGui('bp_ui_engine_restore').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-									tooltip = "BP_ENGINE_RESTORE_TT"
-									blockoverride "bp_small_text" { text = "BP_ENGINE_RESTORE" }
-								}
-								bp_ui_small_button = {
-									size = { 210 30 }
-									onclick = "[GetScriptedGui('bp_ui_recommended').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-									tooltip = "BP_UI_RECOMMENDED_TT"
-									blockoverride "bp_small_text" { text = "BP_RECOMMENDED" }
-								}
-							}
-						}
-					}
+				}
+			}
+			# Use the same hidden-decision flags and polarity as the Decisions list.
+			# Only the active decision is editable. No command runs on opening or refreshing the window.
+			widget = {
+				name = "bp_ui_settings_bell"
+				parentanchor = top|right
+				position = { -48 5 }
+				size = { 30 30 }
+				button_notification = {
+					visible = "[Not(GetPlayer.MakeScope.Var('bp_court_here').IsSet)]"
+					down = "[IsFaved('hidden_decision_alerts', 'bp_open_settings')]"
+					onclick = "[ToggleFav('hidden_decision_alerts', 'bp_open_settings')]"
+					tooltip = "[SelectLocalization(IsFaved('hidden_decision_alerts', 'bp_open_settings'), 'BP_UI_ALERT_SHOW_TT', 'BP_UI_ALERT_HIDE_TT')]"
+				}
+				button_notification = {
+					visible = "[GetPlayer.MakeScope.Var('bp_court_here').IsSet]"
+					down = "[IsFaved('hidden_decision_alerts', 'bp_open_both')]"
+					onclick = "[ToggleFav('hidden_decision_alerts', 'bp_open_both')]"
+					tooltip = "[SelectLocalization(IsFaved('hidden_decision_alerts', 'bp_open_both'), 'BP_UI_ALERT_SHOW_TT', 'BP_UI_ALERT_HIDE_TT')]"
 				}
 			}
 			button_close_alt = {

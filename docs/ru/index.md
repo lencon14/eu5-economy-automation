@@ -29,7 +29,7 @@ features:
   - title: "Новые рынки и перемещение рынков (по умолчанию выключены)"
     details: "Вложения в контроль, новые рынки и перенос, приоритетные районы и городские права."
     link: "/ru/guide/territory"
-  - title: "Торговля, работа сооружений и финансы (по умолчанию включены)"
+  - title: "Торговля, работа сооружений и финансы"
     details: "Месячный бюджет, целевые счета, долг и война, пошлины, торговля и субсидии."
     link: "/ru/guide/economy-and-trade"
   - title: "Совет (по умолчанию выкл.)"
@@ -53,7 +53,7 @@ features:
     spec-lang="russian"
     heading="Обзор окна настроек"
     subtitle="Выберите вкладку для просмотра интерфейса — нажмите на изображение, чтобы открыть его во весь экран."
-    :tabs='[{"id": "overview", "label": "Обзор", "caption": "Обзор", "file": "overview_russian.jpg"}, {"id": "buildings", "label": "Сооружения", "caption": "Сооружения", "file": "buildings_russian.jpg"}, {"id": "rgo", "label": "Добыча ресурсов", "caption": "Добыча ресурсов", "file": "rgo_russian.jpg"}, {"id": "urban", "label": "Урбанизация", "caption": "Урбанизация", "file": "urban_russian.jpg"}, {"id": "balance", "label": "Финансы", "caption": "Финансы", "file": "balance_russian.jpg"}, {"id": "trade", "label": "Торговля", "caption": "Торговля", "file": "trade_russian.jpg"}, {"id": "cabinet", "label": "Совет", "caption": "Совет", "file": "cabinet_russian.jpg"}, {"id": "navy", "label": "Морское присутствие", "caption": "Морское присутствие", "file": "navy_russian.jpg"}, {"id": "places", "label": "Районы", "caption": "Районы", "file": "places_russian.jpg"}]'
+    :tabs='[{"id": "overview", "label": "Обзор", "caption": "Обзор", "file": "overview_russian.jpg"}, {"id": "buildings", "label": "Сооружения", "caption": "Сооружения", "file": "buildings_russian.jpg"}, {"id": "rgo", "label": "Добыча ресурсов", "caption": "Добыча ресурсов", "file": "rgo_russian.jpg"}, {"id": "urban", "label": "Урбанизация", "caption": "Урбанизация", "file": "urban_russian.jpg"}, {"id": "balance", "label": "Финансы", "caption": "Финансы", "file": "balance_default.jpg"}, {"id": "trade", "label": "Торговля", "caption": "Торговля", "file": "trade_russian.jpg"}, {"id": "cabinet", "label": "Совет", "caption": "Совет", "file": "cabinet_russian.jpg"}, {"id": "navy", "label": "Морское присутствие", "caption": "Морское присутствие", "file": "navy_russian.jpg"}, {"id": "places", "label": "Районы", "caption": "Районы", "file": "places_russian.jpg"}]'
   />
 </div>
 

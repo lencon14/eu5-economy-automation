@@ -28,7 +28,7 @@ Werte wie Unterhalt von Handelskapazität, Münzprägungsinflation, Distanzfakto
 | **Monatliche Vollprüfung** | 1. jedes Monats | Alle eingeschalteten Schritte (PM, Gebäude, RG, Kontrolle, Märkte, Straßen, Aufwertungen, Verstädterung, Kanäle/Kais, öffentliche Gebäude, Zölle, Handelsbestellungen, Markthandel, Schließen/Subventionieren/Zerstören, Finanzen, Kreditverwaltung, Stadtrechte, Kabinett, Marinepräsenz) | Hauptschalter `Automatisch bauen und verbessern` ist **AN** |
 | **Bauprüfung (extra)** | Täglich (`bp_api_cadence_mode = 1`, Standard) / Bei Bauende (`2`) / Nur monatlich (`0`) | Nur reguläre rentable Gebäude (nie RG/Langzeit) | **Tage 2–20 (nach dem 1.)**; `Schatzkammer ≥ Reserve + typ._Kosten` UND `Monatsbudget-Rest ≥ typ._Kosten`. Auch bei Abbruch. Gilt ab Folgemonat |
 | **Produktionsmethoden** | Wöchentlich (alle 7 Tage) + sofort beim Einschalten | Eigene arbeitende Gebäude, Platz für Platz | Läuft auch bei Schulden oder im Krieg |
-| **Unterhalt bei Kriegsbeginn** | Sofort (am Tag des Kriegsbeginns / Beitritts) | Militärunterhalt springt auf den eingestellten **Kriegsanteil** | Steuersätze, Münzprägung und Hofkosten weiter monatlich |
+| **Unterhalt bei Kriegsbeginn** | Sofort (am Tag des Kriegsbeginns / Beitritts) | Die Mod passt den Militärunterhalt nur an, wenn „Gesamte Finanzen“ und „Militärunterhalt“ aktiv sind. Militärunterhalt springt auf den eingestellten **Kriegsanteil** | Steuersätze, Münzprägung und Hofkosten weiter monatlich |
 
 ### Übernommene Spielautomatisierung
 
@@ -359,15 +359,25 @@ Umfasst eigene Märkte, den Hauptsitz-Markt und jeden Markt mit mindestens **`0,
 | **Subventionen** *(benötigt Schließen/Öffnen AN)* | Anhaltender Verlust, Ware (oder 1-Stufe-Folgeware) knapp, Vorprodukte ausreichend. Neue nur bis gesamt `≤ 25 %` des Monatsüberschusses (keine im Defizitmonat). Endet ohne Knappheit, bei vollem Personal ohne Verlust oder im Defizitmonat | Weltweit geprüft (inkl. Spieler-Subventionen) |
 | **Zerstören** | Über aktuellem Ortslimit UND (3 Mo. Verlust ODER `≥ 3 Mo.` geschlossen). **Nie im Krieg** | **1 Stufe / Monat** |
 
-### Gesamte Finanzen & Kreditverwaltung (AN)
+### Gesamte Finanzen (AUS) · Kreditverwaltung (AN)
+
+Aktivieren, um Steuern, Münzprägung und Unterhalt der Mod zu überlassen. Vorhandene Spielstände behalten ihre Einstellungen. Kredite und Rückzahlungen werden separat verwaltet. Schaltest du das Zahnrad aus, wird die von der Mod abgeschaltete Spielautomatik wieder aktiv. Für eigene Werte wähle die manuelle Steuerung. Beim Öffnen der Einstellungen in einer früheren Version wurde eventuell bereits eine Auswahl gespeichert. Wählt vor dem Einschalten von „Gesamte Finanzen“ die gewünschten Zeilen aus. Bei Übernahme gelten die angekreuzten Zeilen. Werte können sich sofort ändern. Beim Ausschalten einer Zeile bleibt der letzte Wert erhalten.
 
 | Hebel | Genaue Regel |
 | --- | --- |
-| **Steuersätze** | Bewegt sich um **`5 %`** des Höchstsatzes (`1 %` nahe am Ziel; direkter Sprung aufs Maximum bei Zufriedenheit `≥ target + 0.02`). Zielzufriedenheit: **`50 %`** normal, **`40 %`** knapp/Schulden, **`0 %`** bei `debt ≥ 10 × tax_base` |
+| **Steuersätze** | Die Standardziele für Zufriedenheit sind 50 % bzw. beim Sparen 40 %. Ziele sind je Stand wählbar. Bei aktivem Schutz gilt die anfängliche Untergrenze von 25 % auch bei hoher Verschuldung. Steuerschritt 5 % des Maximums. Das Sparziel ist auf das normale Ziel begrenzt. Wählt einen Stand für eigene Ziele. Andere nutzen die allgemeinen Werte. Beim Sparen gilt der niedrigere Wert. Erholungsspielraum 2% Bei Erholung diesen Abstand über dem aktuellen Wert bis zum Ziel vorsehen. Der Mindestwert hat Vorrang. Ziel bei hoher Verschuldung 0% Gilt für alle Stände bei Schulden über dem 10-Fachen der Steuerbasis. Der geschützte Mindestwert bleibt wirksam. Max. Steueranstieg bei hoher Schuld 100% |
 | **Münzprägung** | `+1 %`, solange Münzprägungsinflation `≤ allowed_cap` (Standard **`0 %` / Monat**, Bereich `0–0,5 %`). Bei Überschreitung: sofort um Überschuss (`≥ 1 %`) senken und **1 Jahr** halten |
-| **Hofkosten** | Hysterese (Standard): zahlt `100 %` bei Regierungsmacht `< 55` bis `≥ 65` (bzw. `≥ 55` bei Schulden), sonst `0 %`. Glattmodus (AUS): schließt monatlich `50 %` der Lücke zu `60` |
-| **Militärunterhalt** | Frieden **`50 %`**, Bereitschaft **`75 %`** (Nachbar Rivale / feindlicher Nachbar / 1 Seezone entfernt), Krieg **`100 %`** (sofort am Kriegstag oder im Frieden bei `Kriegsvorbereitung`) |
+| **Hofkosten** | Die monatliche Anpassung zielt auf 60 Regierungsmacht. Sie gleicht die Änderung ohne Hof und 50 % des Abstands aus. Der Wechsel bei 55 und 65 bleibt wählbar. Bei einem dauerhaften Defizit sinkt das Ziel standardmäßig um 5. Die voreingestellte Untergrenze ist 50, außer bei Stammeszusammenhalt. In Ländern ohne Besteuerung wirken Hofausgaben nicht. |
+| **Militärunterhalt** | Frieden 50% · Bereitschaft 75% · Krieg 100% · Jeder markierte Posten erhält den Satz für Frieden, Alarm oder Krieg. Vorbereitungen nutzen den Kriegssatz. Alarmbedingungen · Benachbarter Rivale, Feindseliger Nachbar, Feind oder Rivale über ein Seegebiet Landgefahr betrifft Heer und Festungen, Gefahr über ein Seegebiet die Marine. Sonst gelten beide für alle drei. Bei Landalarm wegen eines Rivalen oder feindseligen Nachbarn gilt auch Seealarm, wenn beide Länder Häfen haben, selbst an verschiedenen Meeren. Sonst gelten die Heeressätze auch bei manueller Heeresverwaltung. Soll ein Satz beim Kriegseintritt unverändert bleiben, gib die Ausgabe im Mod frei. Schalte bei ausgeschalteter Budgetautomatik des Spiels im Wirtschaftsfenster auch die automatische Erhöhung bei Kriegsbeginn für den jeweiligen Posten aus. Für jeden Posten gibt es einen Schalter (Armeeunterhalt, Marineunterhalt, Festungsunterhalt). Im Frieden gilt die Marineuntergrenze für Patrouillen, zugehörige Reparaturen und nutzbare Kräfte im Direktmodus. Die Mod muss den Marinesatz verwalten. Ein höherer Satz hat Vorrang. Bei Kriegsvorbereitung und im Krieg gilt der Kriegssatz anstelle des Patrouillenminimums, auch wenn er niedriger ist. |
+| **Diplomatieausgaben** | Die Mod wählt den höchsten für die Ziele nötigen Satz. Ein Ziel von 0 deaktiviert den jeweiligen Schutz. Deaktiviert dieses Zahnrad, um den Satz selbst festzulegen. Eine Senkung kann beim nächsten Zuwachs den Diplomatenvorrat verringern. Bei Ziel 0 % werden 0,1 % gesendet. Jeden direkten Untertan prüfen. Unter 50 können Zahlungen sinken. Das Sparziel ist höchstens das normale Ziel. Klienteltreue 55 / 50 · Gewünschte Diplomatenzahl 1 · Monatliche Diplomaten 0.10 · Monatszuwachs bei Mangel 0.20 · Minimum bei Annexion 50% · Max. 20 Punkte weniger |
+| **Übriger Unterhalt** | Kultur 0 %, Nahrung und Gebäudeunterhalt 100 %, Kolonien und Erkundung 100 % (beim Sparen 50 %). |
 | **Kreditverwaltung** | Automatik leiht, wenn **BEIDES** zutrifft: letzter Monat UND 12-Monats-Schnitt negativ UND `treasury < 2 × min(|last|, |avg|)` (Ausnahme: Einzeldefizit, falls ein weiteres die Standeskapazität sprengen würde). Standesanleihe falls 1 reicht, sonst Regierungsanleihe (max. **`3 / Monat`**). Tilgt in defizitfreien Monaten **1 teuerste bezahlbare Anleihe/Monat** |
+
+Deaktiviert für eigene Diplomatieausgaben das zugehörige Zahnrad, bevor Ihr „Gesamte Finanzen“ aktiviert. Ändert dann den Regler im Spiel. „Übriger Unterhalt“ steuert die fünf anderen Posten.
+
+**Diplomatieausgaben** · Kassenschwelle × Steuerbasis 1.5 · Unter diesem Vielfachen der Steuerbasis sparen. Im Krieg gilt der doppelte Wert. · Auch bei Krediten, Katastrophen, negativer Stabilität, Regierungsmacht unter 0,55 oder knapper Kasse sparen. Die Mod prüft stets Reserve und Defizit. · Treuebudget beim Sparen 50% · Bei Geldmangel für Treue erhöhen · Standardmäßig aus. Bei hoher Verschuldung, dauerhaftem Defizit oder unter der Modreserve steigen die Ausgaben nur für Treue erst, wenn Ihr dies aktiviert. · Reicht das Sparlimit nicht, wohl aber der volle Satz, bis zum Limit zahlen. Aus ignoriert dieses Ziel, wenn auch 50 unerreichbar ist. Der eingestellte Zahlungsschutz bleibt wirksam. · Nach Unterschreiten der Grenze zum Normalbetrieb dieses Vielfache der Steuerbasis zusätzlich zurücklegen. Vorgabe 1,50 zum Sparen und 1,75 zur Rückkehr, im Krieg doppelt. 0 für eine einzige Schwelle. · Rücklage in Monaten 24 · Nach einem Engpass gilt der Sparplan, bis die Erhöhung für so viele Monate gedeckt ist, ohne die Rücklage oder die Defizitschwelle zu unterschreiten. Null schaltet diese Prüfung ab.
+
+Bei einer Grundkapazität von 4 Diplomaten und 3 weiteren auf höchster Stufe braucht Ihr für 5 einen Satz von 34 % (Limit 5,02). Andere Ziele können mehr erfordern. Der Regler setzt eine Grenze und gewährt keine Diplomaten auf der Stelle.
 
 ---
 
@@ -457,7 +467,7 @@ Standard-Priorität aus 17 Aktionen (`bp_cab_s1`–`bp_cab_s17`, Nomaden ohne Ak
 - **Automatische Fenster**: Flottenpatrouille und Schiffbau öffnen kurz Ziele/Rekrutierung. Periodische Updates warten in Pause (Monatlich / Jährlich / Aus); nach Einstellungsänderung kann ein Besuch nach Schließen der Seitenfenster starten. Manuelles Öffnen der Rekrutierung pausiert Aufträge bis zur nächsten Automatik.
 - **Admiräle**: Diplomatie + Tempo, Unterhalt, Reparatur. Herrscher & Erbe standardmäßig ausgeschlossen. Optionaler Jahreswechsel (`20`, `10–50`). Stoppt **Admiräle ersetzen** und Auto-Training im Spiel (bei AUS wiederhergestellt).
 - **Upgrades & Häfen**: `Schiffsupgrades` (AUS) im Frieden einzeln. **`Häfen und Matrosen priorisieren`** (AUS) max. 1 Hafenbau/Monat; **`Zu planende Schiffe`** (`bp_rf_sea_share`, Standard `100%`; `0%` = nur nächstes Schiff).
-- **Schiffbau & Grenzen**: Gewichtung **`Leicht 100 / Galeere 0 / Schwer 0`** (Galeeren-Ersatz optional; nie Transporter). **`50%`** Monatszuwachs, **`50%`** Matrosenreserve, **`100%`** Mindestunterhalt. Krieg / `Kriegsvorbereitung` pausiert alles.
+- **Schiffbau & Grenzen**: Gewichtung **`Leicht 100 / Galeere 0 / Schwer 0`** (Galeeren-Ersatz optional; nie Transporter). **`50%`** Monatszuwachs, **`50%`** Matrosenreserve, **`100%`** Mindestunterhalt. Krieg / `Kriegsvorbereitung` pausiert alles. Die Mod passt den Militärunterhalt nur an, wenn „Gesamte Finanzen“ und „Militärunterhalt“ aktiv sind.
 
 ---
 
@@ -500,5 +510,5 @@ Direkt aus dem aktiven MOD-Code extrahiert.
 | `bp_api_order_xfloor` — Handel (Export-Gewinnuntergrenze) | **`0.25`** | `bp_cycle_effects.txt:345` |
 | `bp_api_order_xfood` — Handel (Nahrungsexport-Vorrat) | **`50%`** | `bp_cycle_effects.txt:347` |
 | `bp_api_order_xwar` — Handel (Kriegsexport-Vorrat, Mo.) | **`6`** | `bp_cycle_effects.txt:348` |
-| `bp_pm_short_min` — Produktionsmethode (Mangel Min.) | **`5%`** | `bp_cycle_effects.txt:83` |
-| `bp_api_stock_months` — Markt (befreiter Vorrat, Mo.) | **`12`** | `bp_cycle_effects.txt:75` |
+| `bp_pm_short_min` — Produktionsmethode (Mangel Min.) | **`5%`** | `bp_cycle_effects.txt:84` |
+| `bp_api_stock_months` — Markt (befreiter Vorrat, Mo.) | **`12`** | `bp_cycle_effects.txt:76` |

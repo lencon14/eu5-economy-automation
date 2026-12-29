@@ -28,7 +28,7 @@ Valores como manutenção de capacidade comercial, inflação da cunhagem, fator
 | **Revisão completa mensal** | Dia 1 de todo mês | Todas as etapas ligadas (métodos, edificações, O.C.R., controle, mercados, estradas, aprimoramentos, urbanização, canais/desembarcadouros, edificações públicas, tarifas, pedidos comerciais, comércio dos mercados, fechamento/subsídios/destruição, finanças, crédito, Direitos Urbanos, conselho, marinha) | Chave principal `Construir e melhorar automaticamente` está **ON** |
 | **Revisão de construção (extra)** | Diária (`bp_api_cadence_mode = 1`, padrão) / Ao terminar o trabalho (`2`) / Só mensal (`0`) | Apenas edificações lucrativas comuns (nunca O.C.R. nem longo prazo) | **Dias 2–20 (após dia 1)**; `tesouro ≥ ouro_a_manter + custo_típico` E `saldo_orçamento_mensal ≥ custo_típico`. Também dispara ao cancelar obra. Vale a partir do próximo mês |
 | **Métodos de Produção** | Semanal (a cada 7 dias) + imediatamente ao ligar | Edificações próprias ativas, espaço por espaço | Roda mesmo durante dívida ou guerra |
-| **Manutenção no início da guerra** | Imediata (no dia em que a guerra começa ou você entra) | A manutenção militar salta para o percentual configurado de **Guerra** | Taxas fiscais, cunhagem e custo da Corte continuam mensais |
+| **Manutenção no início da guerra** | Imediata (no dia em que a guerra começa ou você entra) | O mod só ajusta a manutenção militar com Finanças no geral e Manutenção militar ativos. A manutenção militar salta para o percentual configurado de **Guerra** | Taxas fiscais, cunhagem e custo da Corte continuam mensais |
 
 ### Automações do Jogo Assumidas
 
@@ -359,15 +359,25 @@ Abrange mercados com centro próprio, o mercado da capital e qualquer mercado on
 | **Subsídios** *(exige Fechamento/reabertura ON)* | Prejuízo contínuo, saída (ou 1 passo adiante) em falta e insumos suficientes. Novos subsídios só cabem enquanto total `≤ 25%` do superávit mensal (nenhum em déficit). Termina quando falta acaba, lucro volta com equipe cheia ou há déficit | Revisão global (inclui subsídios do jogador) |
 | **Destruir** | Acima do limite atual do local E (3m prejuízo OU `≥ 3m` fechada). **Nunca em guerra** | **1 nível / mês** |
 
-### Finanças no Geral e Gestão de Crédito (ON)
+### Finanças no geral (OFF) · Gestão de crédito (ON)
+
+Ative para delegar impostos, cunhagem e manutenção ao mod. Os jogos salvos mantêm suas configurações. Os empréstimos e pagamentos são gerenciados separadamente. Ao desligar a engrenagem, o jogo retoma a automação que o mod desativou. Se preferir, escolha o controle manual. Ao abrir as opções em uma versão anterior, sua escolha pode ter sido salva. Escolha os itens antes de ativar Finanças no geral. Os itens marcados podem mudar assim que o mod assume o controle. Ao desmarcar um item, o último valor permanece.
 
 | Alavanca | Regra exata |
 | --- | --- |
-| **Taxas fiscais dos estamentos** | Passo de **`5%`** da taxa máxima (`1%` perto da meta; salta direto ao máximo se satisfação `≥ meta + 0.02`). Meta de satisfação: **`50%`** normal, **`40%`** apertado/com dívida, **`0%`** se `debt ≥ 10 × tax_base` |
+| **Taxas fiscais dos estamentos** | As metas iniciais de satisfação são 50% normalmente e 40% na economia. Ajuste por estamento. Com a proteção ativa, o piso inicial de 25% vale mesmo com dívida alta. O passo é 5% do máximo. A meta de austeridade não ultrapassa a normal. Selecione um estamento para definir metas próprias. Os demais seguem as comuns. Na economia, vale a menor das duas. Margem de recuperação 2% Na recuperação, acrescente essa margem ao valor atual até a meta. O mínimo tem prioridade. Meta com dívida alta 0% Comum a todos os estamentos se a dívida superar 10 vezes a base fiscal. O mínimo protegido continua valendo. Alta máxima com dívida elevada 100% |
 | **Cunhagem** | `+1%` enquanto inflação da cunhagem `≤ allowed_cap` (padrão **`0%` / mês**, faixa `0–0.5%`). Ao passar: cai imediatamente pelo excesso (`≥ 1%`) e segura **1 ano** |
-| **Custo da Corte** | Histerese (padrão): paga `100%` com Potência Governamental `< 55` até `≥ 65` (ou `≥ 55` com dívida), senão `0%`. Modo suave (OFF): fecha `50%` da distância até `60` todo mês |
-| **Manutenção militar** | Paz **`50%`**, Alerta **`75%`** (vizinho rival/rivalizado, ou hostil vizinho / a 1 zona marítima), Guerra **`100%`** (imediata no dia da guerra, ou na paz se `Preparação para a guerra` ON) |
+| **Custo da Corte** | O ajuste mensal visa a 60 de poder do governo. Compensa a variação sem o gasto da corte e cobre 50% da diferença. A alternância entre 55 e 65 continua disponível. Com déficit persistente, a meta padrão cai 5 pontos. O piso padrão é 50, exceto para coesão tribal. Em países com tributação desativada, os gastos da corte não têm efeito. |
+| **Manutenção militar** | Paz 50% · Alerta 75% · Guerra 100% · Os itens marcados usam as taxas de paz, alerta ou guerra. A preparação usa as de guerra. Condições de alerta · Rival vizinho, Vizinho hostil, Hostil ou rival a uma zona marítima Ameaças por terra afetam exército e fortes. Pelo mar afetam a marinha. Se desativado, ambas afetam os três. Se um rival ou vizinho hostil causar alerta terrestre, alerte também a marinha se os dois tiverem portos, mesmo em mares diferentes. Se não, valem as taxas do exército, mesmo sob controle manual. Para manter a taxa manual ao entrar em guerra, desmarque a despesa no mod. Com a automação do orçamento do jogo desligada, abra a tela de economia e desative também o aumento automático ao entrar em guerra para cada despesa desejada (Manutenção de Exército, Manutenção de Marinha, Manutenção de Fortes). Na paz, o mínimo naval cobre patrulhas, seus reparos e forças disponíveis no modo direto. O mod precisa gerir a taxa naval. Prevalece a maior taxa. Na preparação e na guerra, a taxa de guerra substitui o mínimo de patrulha, mesmo se for menor. |
+| **Gasto Diplomático** | O mod usa a maior taxa exigida pelas metas. Uma meta de 0 desativa essa proteção. Desligue esta engrenagem para definir a taxa manualmente. Uma redução pode diminuir os diplomatas disponíveis na próxima reposição. A meta de 0% envia 0,1%. Avalia cada súdito direto. Abaixo de 50 os pagamentos podem cair. A meta de austeridade não ultrapassa a normal. Lealdade de Súdito 55 / 50 · Reserva de diplomatas 1 · Diplomatas Mensais 0.10 · Ganho mensal em caso de falta 0.20 · Mínimo durante anexação 50% · Corte de até 20 pontos |
+| **Outras manutenções** | Cultura 0%, alimentos e manutenção de construções 100%, colônias e exploração 100% (50% na economia). |
 | **Gestão de crédito** | Modo automático toma empréstimo quando **AMBOS** último mês E média de 12 meses são negativos E `treasury < 2 × min(|last|, |avg|)` (exceção: 1º déficit se outro igual estourar o limite dos estamentos). Pega empréstimo de estamento se 1 bastar, senão títulos (máx. **`3 / mês`**). Resgata **1 título mais caro acessível/mês** fora de déficit |
+
+Para ajustar “Gasto Diplomático” manualmente, desligue sua engrenagem antes de ativar “Finanças no geral”. Depois ajuste o controle no jogo. “Outras manutenções” controla as outras cinco despesas separadamente.
+
+**Gasto Diplomático** · Limite de caixa × base tributária 1.5 · Economize abaixo deste múltiplo da base tributária. Na guerra, dobre o valor. · Economize também com empréstimos, desastres, estabilidade negativa, poder do governo abaixo de 0,55 ou poucos fundos. O mod ainda verifica a reserva e o déficit. · Limite por lealdade na austeridade 50% · Aumentar por lealdade na escassez · Desativado por padrão. Com dívida elevada, déficit persistente ou caixa abaixo da reserva do mod, ative para aumentar os gastos só pela lealdade. · Quando o valor total permite atingir a meta, mas o limite não, paga até o limite. Se desativado, ignora a meta quando nem 50 for possível. A proteção de pagamentos continua valendo. · Após cair abaixo do limite, exige esse múltiplo extra da base tributária antes de voltar ao normal. Padrão de 1,50 para entrar e 1,75 para sair, o dobro na guerra. Zero usa um só limite. · Meses de reserva na retomada 24 · Após uma restrição, mantém o orçamento reduzido até ser possível cobrir o aumento por estes meses sem ultrapassar os limites de reserva e déficit. Zero desativa a verificação.
+
+Por exemplo, com limite básico de 4 diplomatas e mais 3 com gastos máximos, manter 5 exige 34% (limite de 5,02). Outras metas podem exigir mais. Aumentar o limite não concede diplomatas imediatamente.
 
 ---
 
@@ -457,7 +467,7 @@ Ordem padrão de 17 ações (`bp_cab_s1`–`bp_cab_s17`, nômades omitem a açã
 - **Painéis automáticos**: Patrulha naval e Construção naval abrem Objetivos ou recrutamento por alguns segundos. Atualizações periódicas aguardam em pausa (Mensal / Anual / Desligado); após alterar ajustes, podem iniciar mesmo em pausa ao fechar os painéis laterais. Abrir o recrutamento manualmente suspende pedidos até a próxima configuração automática.
 - **Almirantes**: Diplomacia primeiro + velocidade, custo e reparo. Soberano e herdeiro excluídos por padrão. Substituição anual opcional por diferença (sugerido `20`, `10–50`). Suspende **Substituir Almirantes** e treino automático do jogo (restaurados ao desligar).
 - **Melhorias e portos**: `Melhorias` (OFF) melhora 1 navio por vez em paz. **`Priorizar portos e marinheiros`** (OFF) inicia até 1 obra portuária/mês; **`Navios a planejar`** (`bp_rf_sea_share`, padrão `100%`; `0%` = só o próximo).
-- **Construção naval e limites**: pesos **`Leve 100 / Galera 0 / Pesado 0`** (galera opcional; nunca transportes). Limites de **`50%`** de reposição mensal, **`50%`** reserva de marinheiros e **`100%`** manutenção naval mínima. Guerra ou `Preparação para guerra` pausam tudo.
+- **Construção naval e limites**: pesos **`Leve 100 / Galera 0 / Pesado 0`** (galera opcional; nunca transportes). Limites de **`50%`** de reposição mensal, **`50%`** reserva de marinheiros e **`100%`** manutenção naval mínima. Guerra ou `Preparação para guerra` pausam tudo. O mod só ajusta a manutenção militar com Finanças no geral e Manutenção militar ativos.
 
 ---
 
@@ -500,5 +510,5 @@ Extraído diretamente do código ativo do MOD.
 | `bp_api_order_xfloor` — Transação Comercial (piso lucro exportação) | **`0.25`** | `bp_cycle_effects.txt:345` |
 | `bp_api_order_xfood` — Transação Comercial (estoque export. comida) | **`50%`** | `bp_cycle_effects.txt:347` |
 | `bp_api_order_xwar` — Transação Comercial (estoque guerra export., meses) | **`6`** | `bp_cycle_effects.txt:348` |
-| `bp_pm_short_min` — Método de Produção (escassez mín.) | **`5%`** | `bp_cycle_effects.txt:83` |
-| `bp_api_stock_months` — Mercado (estoque isento, meses) | **`12`** | `bp_cycle_effects.txt:75` |
+| `bp_pm_short_min` — Método de Produção (escassez mín.) | **`5%`** | `bp_cycle_effects.txt:84` |
+| `bp_api_stock_months` — Mercado (estoque isento, meses) | **`12`** | `bp_cycle_effects.txt:76` |

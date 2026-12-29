@@ -12,6 +12,16 @@ An economy automation mod for **Europa Universalis V 1.4**.
 
 ![Economy Automation overview](docs/public/screenshots/overview_english.jpg)
 
+## Open the settings
+
+Choose one of these routes, then click the gear next to **Build and improve automatically** at the top left.
+
+- [Country panel and Decisions](docs/public/screenshots/open_settings_english.jpg)
+- [Decision Available alert](docs/public/screenshots/open_alert_english.jpg)
+- [Optional Community Mod Framework menu](docs/public/screenshots/open_cmf_english.jpg)
+
+**Overall Balance** is off by default. To keep diplomatic spending under your control, turn off its own gear before enabling Overall Balance. [Balance and credit settings](https://lencon14.github.io/eu5-economy-automation/guide/economy-and-trade#manual-balance)
+
 ## What is in this repository
 
 - **MOD files**: `.metadata/`, `in_game/`, `main_menu/`, `loading_screen/` (release-packaged files only, without test scripts or development tools).

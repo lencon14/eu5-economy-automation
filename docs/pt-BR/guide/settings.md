@@ -9,7 +9,7 @@ chapterLead: "Página de visão geral"
 
 # Janela de Configurações e Listas
 
-<ShotShowcase spec-lang="braz_por" :tabs='[{"id": "overview", "label": "Visão geral", "caption": "Visão geral", "file": "overview_braz_por.jpg"}, {"id": "buildings", "label": "Edificações", "caption": "Edificações", "file": "buildings_braz_por.jpg"}, {"id": "rgo", "label": "O.C.R.", "caption": "O.C.R.", "file": "rgo_braz_por.jpg"}, {"id": "urban", "label": "Urbanização", "caption": "Urbanização", "file": "urban_braz_por.jpg"}, {"id": "balance", "label": "Finanças", "caption": "Finanças", "file": "balance_braz_por.jpg"}, {"id": "trade", "label": "Comércio", "caption": "Comércio", "file": "trade_braz_por.jpg"}, {"id": "cabinet", "label": "Conselho de Ministros", "caption": "Conselho de Ministros", "file": "cabinet_braz_por.jpg"}, {"id": "navy", "label": "Presença Marítima", "caption": "Presença Marítima", "file": "navy_braz_por.jpg"}, {"id": "places", "label": "Locais", "caption": "Locais", "file": "places_braz_por.jpg"}]' />
+<ShotShowcase spec-lang="braz_por" :tabs='[{"id": "overview", "label": "Visão geral", "caption": "Visão geral", "file": "overview_braz_por.jpg"}, {"id": "buildings", "label": "Edificações", "caption": "Edificações", "file": "buildings_braz_por.jpg"}, {"id": "rgo", "label": "O.C.R.", "caption": "O.C.R.", "file": "rgo_braz_por.jpg"}, {"id": "urban", "label": "Urbanização", "caption": "Urbanização", "file": "urban_braz_por.jpg"}, {"id": "balance", "label": "Finanças", "caption": "Finanças", "file": "balance_default.jpg"}, {"id": "trade", "label": "Comércio", "caption": "Comércio", "file": "trade_braz_por.jpg"}, {"id": "cabinet", "label": "Conselho de Ministros", "caption": "Conselho de Ministros", "file": "cabinet_braz_por.jpg"}, {"id": "navy", "label": "Presença Marítima", "caption": "Presença Marítima", "file": "navy_braz_por.jpg"}, {"id": "places", "label": "Locais", "caption": "Locais", "file": "places_braz_por.jpg"}]' />
 
 <TemplateCards />
 
@@ -84,7 +84,7 @@ Entre parênteses, abaixo: o valor recomendado e o intervalo que você pode defi
 
 ### Finanças
 
-- “Finanças no geral” com “Taxas fiscais”, “Cunhagem”, “Custo da corte”, “Outras manutenções” e “Manutenção militar” abaixo (ligados), e “Gestão de crédito” (ligado): seção 9. “Preparação para a guerra” (desligada): enquanto ligada, as edificações que produzem mercadorias usadas por suas unidades e em falta no mercado sobem de posição (× 1,5), como durante a guerra, e a manutenção militar fica nos percentuais de guerra, também na paz.
+- Finanças no geral (OFF) · Gestão de crédito (ON) · Gasto Diplomático / Outras manutenções / Manutenção militar  ·  “Preparação para a guerra” (desligada): enquanto ligada, as edificações que produzem mercadorias usadas por suas unidades e em falta no mercado sobem de posição (× 1,5), como durante a guerra, e a manutenção militar fica nos percentuais de guerra, também na paz.
 - “Ducados a manter (meses de renda)” (1; 0–24): seção 7. Mais alto mantém mais dinheiro e deixa menos para gastar. “Mínimo de Ducados a manter” (50; 50–10000): o dinheiro a manter nunca fica abaixo disso.
 - “Proporção do orçamento de construção” (10%; 5–50%, passos de 5%): o limite de preço de aprimoramentos, canais e desembarcadouros, e a margem para edificações públicas e urbanização (seção 7).
 - “Gastar cedo em déficit (meses)” (0 = nunca; 0–240, passos de 12): seção 7. Mais edificações, mas a dívida vem antes e cresce mais.

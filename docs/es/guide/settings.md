@@ -9,7 +9,7 @@ chapterLead: "Página de resumen"
 
 # Ventana de ajustes y Listas
 
-<ShotShowcase spec-lang="spanish" :tabs='[{"id": "overview", "label": "Resumen", "caption": "Resumen", "file": "overview_spanish.jpg"}, {"id": "buildings", "label": "Edificios", "caption": "Edificios", "file": "buildings_spanish.jpg"}, {"id": "rgo", "label": "ORR", "caption": "ORR", "file": "rgo_spanish.jpg"}, {"id": "urban", "label": "Urbanización", "caption": "Urbanización", "file": "urban_spanish.jpg"}, {"id": "balance", "label": "Finanzas", "caption": "Finanzas", "file": "balance_spanish.jpg"}, {"id": "trade", "label": "Comercio", "caption": "Comercio", "file": "trade_spanish.jpg"}, {"id": "cabinet", "label": "Gabinete", "caption": "Gabinete", "file": "cabinet_spanish.jpg"}, {"id": "navy", "label": "Presencia marítima", "caption": "Presencia marítima", "file": "navy_spanish.jpg"}, {"id": "places", "label": "Ubicaciones", "caption": "Ubicaciones", "file": "places_spanish.jpg"}]' />
+<ShotShowcase spec-lang="spanish" :tabs='[{"id": "overview", "label": "Resumen", "caption": "Resumen", "file": "overview_spanish.jpg"}, {"id": "buildings", "label": "Edificios", "caption": "Edificios", "file": "buildings_spanish.jpg"}, {"id": "rgo", "label": "ORR", "caption": "ORR", "file": "rgo_spanish.jpg"}, {"id": "urban", "label": "Urbanización", "caption": "Urbanización", "file": "urban_spanish.jpg"}, {"id": "balance", "label": "Finanzas", "caption": "Finanzas", "file": "balance_default.jpg"}, {"id": "trade", "label": "Comercio", "caption": "Comercio", "file": "trade_spanish.jpg"}, {"id": "cabinet", "label": "Gabinete", "caption": "Gabinete", "file": "cabinet_spanish.jpg"}, {"id": "navy", "label": "Presencia marítima", "caption": "Presencia marítima", "file": "navy_spanish.jpg"}, {"id": "places", "label": "Ubicaciones", "caption": "Ubicaciones", "file": "places_spanish.jpg"}]' />
 
 <TemplateCards />
 
@@ -84,7 +84,7 @@ Entre paréntesis, más abajo: el valor recomendado y el rango que se puede fija
 
 ### Finanzas
 
-- «Finanzas en conjunto» con «Tasas fiscales», «Acuñación», «Coste de la corte», «Otro mantenimiento» y «Mantenimiento militar» debajo (activados), y «Gestión del crédito» (activado): sección 9. «Preparación para la guerra» (desactivada): activada, los edificios que producen bienes que usan tus unidades y que faltan en el mercado suben de puesto (× 1,5), igual que en guerra, y el mantenimiento militar se mantiene en los porcentajes de guerra, también en paz.
+- Finanzas en conjunto (NO) · Gestión del crédito (SÍ) · Gasto diplomático / Otro mantenimiento / Mantenimiento militar  ·  «Preparación para la guerra» (desactivada): activada, los edificios que producen bienes que usan tus unidades y que faltan en el mercado suben de puesto (× 1,5), igual que en guerra, y el mantenimiento militar se mantiene en los porcentajes de guerra, también en paz.
 - «Ducados que conservar (meses de ingresos)» (1; 0–24): sección 7. Más alto conserva más dinero y deja menos para gastar. «Mínimo de Ducados que conservar» (50; 50–10000): el dinero que conservar nunca baja de esto.
 - «Proporción del presupuesto de construcción» (10%; 5–50%, pasos de 5%): el precio máximo de mejoras, canales y embarcaderos, y el margen para edificios públicos y urbanización (sección 7).
 - «Gastar pronto con déficit (meses)» (0 = nunca; 0–240, pasos de 12): sección 7. Más edificios, pero la deuda llega antes y crece más.

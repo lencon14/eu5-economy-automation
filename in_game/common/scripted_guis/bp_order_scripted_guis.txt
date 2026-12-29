@@ -1,7 +1,7 @@
 ﻿# docs/order-plan.md (#52): called from gui/bp_order.gui. Effects in scripted_effects/bp_order_effects.txt.
 
 bp_ord_gate = {
-	is_shown = { exists = var:bp_ord_pending }
+	is_shown = { bp_ord_read_turn = yes }
 }
 
 # #95 (review 3, C #7): the hidden window starts a read: the round's reads are emptied first.
@@ -283,10 +283,10 @@ bp_ord_relooked = {
 
 # A round its window did not see begin (it was staged in the moment the last one ended) is staged again as well.
 bp_ord_lost_gate = {
-	is_shown = { exists = var:bp_ord_pending NOT = { exists = var:bp_ord_begun } }
+	is_shown = { bp_ord_read_turn = yes NOT = { exists = var:bp_ord_begun } }
 	effect = {
 		if = {
-			limit = { exists = var:bp_ord_pending NOT = { exists = var:bp_ord_begun } }
+			limit = { bp_ord_read_turn = yes NOT = { exists = var:bp_ord_begun } }
 			remove_variable = bp_ord_pending
 			set_variable = { name = bp_ord_again value = 1 days = 30 }
 			if = { limit = { exists = var:bp_debug } debug_log = "BP|order_restart|[GetDateString]" }

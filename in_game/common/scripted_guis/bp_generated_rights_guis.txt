@@ -3,10 +3,10 @@ bp_trx_start = {
 	effect = { bp_trx_forget = yes }
 }
 bp_trx_go = {
-	effect = { bp_trx_begin = yes }
+	effect = { if = { limit = { NOT = { exists = var:bp_trx_ready } } bp_trx_begin = yes } }
 }
 bp_trx_gate = {
-	is_shown = { exists = var:bp_trx_ask }
+	is_shown = { exists = var:bp_trx_ask OR = { NOR = { exists = var:bp_fx_ask exists = var:bp_pmr_ask } has_variable_list = bp_trn_told } }
 }
 bp_trx_type = {
 	saved_scopes = { bp_trx_t bp_h_eff bp_h_ma bp_h_raw bp_h_keep bp_h_lit bp_h_cap bp_h_port bp_h_out bp_h_dlc bp_h_none }

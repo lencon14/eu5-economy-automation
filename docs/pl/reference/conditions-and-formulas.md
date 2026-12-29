@@ -28,7 +28,7 @@ Wartości takie jak utrzymanie wydajności handlowej, inflacja z mennictwa, wsp�
 | **Pełny przegląd miesięczny** | 1. dnia każdego miesiąca | Wszystkie włączone kroki (MP, budowle, pozyskiwanie surowców, kontrola, rynki, drogi, ulepszenia, urbanizacja, kanały/nabrzeża, budowle publiczne, cła, zlecenia handlowe, handel na rynkach, zamykanie/subwencje/niszczenie, finanse, kredyty, prawa miejskie, gabinet, flota) | Główny przełącznik `Buduj i ulepszaj automatycznie` jest **WŁ.** |
 | **Przegląd budowy (dodatkowy)** | Codziennie (`bp_api_cadence_mode = 1`, dom.) / Po zakończeniu prac (`2`) / Tylko miesięcznie (`0`) | Tylko zwykłe zyskowne budowle (nigdy surowce/długoterminowe) | **Dni 2–20 (po 1.)**; `skarbiec ≥ rezerwa + typ._koszt` I `reszta_budżetu ≥ typ._koszt`. Również po anulowaniu. Od następnego miesiąca |
 | **Metody produkcji** | Co tydzień (co 7 dni) + od razu po włączeniu | Działające własne budowle, gniazdo po gnieździe | Działa także w czasie długu i wojny |
-| **Utrzymanie na starcie wojny** | Natychmiast (dzień wybuchu / dołączenia do wojny) | Utrzymanie wojska skacze na ustawiony poziom **Wojna** | Podatki, mennictwo i koszt dworu nadal aktualizują się co miesiąc |
+| **Utrzymanie na starcie wojny** | Natychmiast (dzień wybuchu / dołączenia do wojny) | Mod zmienia koszty utrzymania wojsk tylko wtedy, gdy włączono „Całość finansów” i „Utrzymanie wojska”. Utrzymanie wojska skacze na ustawiony poziom **Wojna** | Podatki, mennictwo i koszt dworu nadal aktualizują się co miesiąc |
 
 ### Przejmowana automatyzacja gry
 
@@ -359,15 +359,25 @@ Obejmuje własne rynki, rynek stolicy i każdy rynek, gdzie masz **`≥ 0.1` wyd
 | **Subwencje** *(wymagają włączonego `Zamykanie i otwieranie`)* | Stale stratna, niedobór produktu (lub 1 stopień dalej), nakłady wystarczające. Nowe subwencje tylko do łącznego limitu `≤ 25%` nadwyżki miesięcznej (brak w miesiącu deficytu). Kończą się po zaniku niedoboru, osiągnięciu zysku przy pełnej obsadzie lub w miesiącu deficytu | Sprawdzane globalnie (w tym subwencje gracza) |
 | **Niszczenie** | Powyżej obecnego limitu lokacji ORAZ (3 mies. strat LUB `≥ 3 mies.` zamknięta). **Nigdy podczas wojny** | **1 poziom / mies.** |
 
-### Całość finansów i zarządzanie kredytami (WŁ.)
+### Całość finansów (WYŁ.) · Zarządzanie kredytami (WŁ.)
+
+Włącz, aby powierzyć modowi podatki, bicie monet i utrzymanie. Dotychczasowe zapisy zachowają swoje ustawienia. Zaciąganie i spłata pożyczek mają osobne ustawienie. Wyłączenie koła zębatego przywraca automatyzację gry, którą wyłączył mod. Możesz też wybrać sterowanie ręczne. Otwarcie ustawień we wcześniejszej wersji mogło już zapisać wybór. Wybierz pozycje przed włączeniem opcji „Całość finansów”. Przy przekazaniu kontroli wybrane pozycje mogą zmienić się natychmiast. Wyłączenie wiersza pozostawia ostatnią wartość.
 
 | Dźwignia | Dokładna zasada |
 | --- | --- |
-| **Podatki stanów** | Zmienia o **`5%`** maks. stawki (`1%` blisko celu; skok na maks. przy satysfakcji `≥ cel + 0.02`). Docelowa satysfakcja: **`50%`** normalnie, **`40%`** napięty budżet/dług, **`0%`** gdy `dług ≥ 10 × podstawa_opodatkowania` |
+| **Podatki stanów** | Początkowe cele zadowolenia to 50% zwykle i 40% przy oszczędzaniu. Można je ustawić dla każdego stanu. Z ochroną działa początkowe minimum 25%, nawet przy dużym długu. Krok wynosi 5% maksimum. Cel przy cięciach nie przekracza zwykłego celu. Zaznacz stan, aby ustawić jego cele. Reszta używa wspólnych wartości. Przy oszczędzaniu działa niższa z nich. Margines odbudowy 2% Podczas odbudowy dodaj ten margines do obecnego poziomu aż do celu. Minimum ma pierwszeństwo. Cel przy dużym długu 0% Wspólny dla wszystkich stanów, gdy dług przekracza 10-krotność podstawy opodatkowania. Nadal działa chronione minimum. Limit podwyżki przy dużym długu 100% |
 | **Mennictwo** | `+1%`, dopóki inflacja z mennictwa `≤ dozwolony_limit` (domyślnie **`0%` / mies.**, zakres `0–0.5%`). Przy przekroczeniu: natychmiastowy spadek o nadmiar (`≥ 1%`) i blokada **1 rok** |
-| **Koszt dworu** | Histereza (domyślnie): płaci `100%` przy kompetencjach rządu `< 55` aż do `≥ 65` (lub `≥ 55` w długu), inaczej `0%`. Tryb płynny (WYŁ.): zamyka `50%` różnicy do `60` co miesiąc |
-| **Utrzymanie wojska** | Pokój **`50%`**, Gotowość **`75%`** (sąsiad rywal lub wrogi sąsiad / 1 strefa morska), Wojna **`100%`** (natychmiast w dniu wojny lub w pokoju przy `Przygotowanie do wojny`) |
+| **Koszt dworu** | Comiesięczna korekta dąży do 60 pkt siły rządu. Uwzględnia zmianę bez kosztu dworu i pokrywa 50% różnicy. Nadal dostępne są progi 55–65. Przy trwałym deficycie cel domyślnie spada o 5 punktów. Minimum wynosi domyślnie 50, z wyjątkiem spójności plemienia. W krajach z wyłączonym opodatkowaniem wydatki dworskie nie działają. |
+| **Utrzymanie wojska** | Pokój 50% · Gotowość 75% · Wojna 100% · Zaznaczone pozycje stosują stawki na czas pokoju, alarmu lub wojny. Przy przygotowaniach obowiązują stawki wojenne. Warunki alarmu · Sąsiedni rywal, Wrogi sąsiad, Wróg lub rywal za jednym akwenem Zagrożenie lądowe dotyczy armii i fortów, morskie floty. Po wyłączeniu oba dotyczą wszystkich trzech. Gdy rywal lub wrogi sąsiad wywoła alarm lądowy, zaalarmuj także flotę, jeśli oba kraje mają porty, nawet nad różnymi morzami. W przeciwnym razie obowiązują stawki armii, nawet przy ręcznym sterowaniu. Aby zachować ręcznie ustawioną stawkę po przystąpieniu do wojny, odznacz wydatek w modzie. Gdy automatyzacja budżetu w grze jest wyłączona, otwórz okno gospodarki i wyłącz też automatyczną podwyżkę po przystąpieniu do wojny dla każdej wybranej pozycji (Utrzymanie armii, Utrzymanie floty, Utrzymanie fortów). W pokoju minimum obejmuje patrole, naprawy na potrzeby patroli i dostępne siły w trybie bezpośrednim. Mod musi zarządzać stawką floty. Wyższa stawka ma pierwszeństwo. Podczas przygotowań i wojny stawka wojenna zastępuje minimum patrolu, nawet gdy jest niższa. |
+| **Koszt dyplomacji** | Mod wybiera najwyższą stawkę wymaganą przez wybrane cele. Cel 0 wyłącza daną ochronę. Aby ustalać stawkę ręcznie, wyłącz to koło zębate. Obniżka może zmniejszyć zapas dyplomatów przy następnym odnowieniu. Przy celu 0% wysyłane jest 0,1%. Sprawdza każdego bezpośredniego poddanego. Poniżej 50 wpłaty mogą spaść. Cel oszczędnościowy nie przekracza zwykłego. Lojalność poddanego 55 / 50 · Rezerwa dyplomatów 1 · Miesięczni dyplomaci 0.10 · Przyrost miesięczny przy niedoborze 0.20 · Minimum podczas aneksji 50% · Obniżka do 20 pkt |
+| **Pozostałe utrzymanie** | Kultura 0%, żywność i utrzymanie budynków 100%, kolonizacja i eksploracja 100% (50% przy oszczędzaniu). |
 | **Zarządzanie kredytami** | Tryb automatyczny pożycza, gdy **OBA** (ostatni miesiąc i średnia 12 mies.) są ujemne ORAZ `Skarbiec < 2 × min(|ost|, |śr|)` (wyjątek: pojedynczy deficyt, jeśli drugi przekroczyłby limit pożyczek od stanów). Bierze pożyczkę od stanów, jeśli wystarczy 1, inaczej obligacje (maks. **`3 / mies.`**). Spłaca **1 najdroższą dostępną obligację/mies.** w miesiącach bez deficytu |
+
+Aby ręcznie ustalać „Koszt dyplomacji”, wyłącz koło zębate tej pozycji przed włączeniem opcji „Całość finansów”. Następnie ustaw suwak w grze. Opcja „Pozostałe utrzymanie” osobno reguluje pięć pozostałych wydatków.
+
+**Koszt dyplomacji** · Próg środków × baza podatkowa 1.5 · Oszczędzaj poniżej tej wielokrotności bazy podatkowej. W czasie wojny próg jest podwójny. · Oszczędzaj także przy pożyczkach, katastrofach, ujemnej stabilności, sile rządu poniżej 0,55 lub niskich środkach. Mod nadal sprawdza rezerwę i deficyt. · Limit na lojalność przy cięciach 50% · Zwiększaj na lojalność przy niedoborze · Domyślnie wyłączone. Przy dużym długu, stałym deficycie lub spadku poniżej rezerwy moda włącz tę opcję, aby sama lojalność mogła zwiększyć wydatki. · Gdy pełne wydatki wystarczą, ale limit nie, płać do limitu. Po wyłączeniu pomija cel, jeśli nie można osiągnąć nawet 50. Ochrona wpłat nadal może działać. · Po spadku poniżej progu przed powrotem wymagaj dodatkowo tej wielokrotności bazy podatkowej. Domyślnie 1,50 na wejściu i 1,75 na wyjściu, w wojnie dwa razy więcej. Zero oznacza jeden próg. · Miesiące rezerwy przy powrocie 24 · Po niedoborze utrzymuj oszczędności, aż wystarczy środków na podwyżkę przez tyle miesięcy bez przekroczenia progów rezerwy i trwałego deficytu. Zero wyłącza sprawdzanie.
+
+Jeśli podstawowy limit wynosi 4 dyplomatów, a pełne finansowanie dodaje 3, utrzymanie 5 wymaga 34% (limit 5,02). Inne cele mogą wymagać więcej. Wyższy limit nie daje od razu nowych dyplomatów.
 
 ---
 
@@ -457,7 +467,7 @@ Domyślna kolejność 17 działań (`bp_cab_s1`–`bp_cab_s17`, koczownicy bez 6
 - **Automatyczne okna**: Patrol floty i Budowa okrętów otwierają na chwilę Cele lub rekrutację. Odświeżanie okresowe czeka w pauzie (Miesięcznie / Rocznie / Wył.); po zmianie ustawień może ruszyć po zamknięciu paneli. Ręczne otwarcie rekrutacji wstrzymuje zamówienia do następnej konfiguracji auto.
 - **Admirałowie**: Dyplomacja + szybkość, koszt i naprawa. Władca i następca wykluczeni domyślnie. Opcjonalna coroczna wymiana (`20`, `10–50`). Wstrzymuje **Zastępowanie admirałów** i auto-szkolenie gry.
 - **Ulepszenia i porty**: `Ulepszenia` (WYŁ.) pojedynczo w pokoju. **`Priorytet portów i marynarzy`** (WYŁ.) maks. 1 port/mies.; **`Planowane okręty`** (`bp_rf_sea_share`, dom. `100%`; `0%` = tylko następny).
-- **Budowa i limity**: **`Lekkie 100 / Galery 0 / Ciężkie 0`** (galery opcjonalnie; bez transportowców). **`50%`** przyrostu, **`50%`** rezerwy, **`100%`** min. utrzymania floty. Wojna lub `Przygotowania` wstrzymują wszystko.
+- **Budowa i limity**: **`Lekkie 100 / Galery 0 / Ciężkie 0`** (galery opcjonalnie; bez transportowców). **`50%`** przyrostu, **`50%`** rezerwy, **`100%`** min. utrzymania floty. Wojna lub `Przygotowania` wstrzymują wszystko. Mod zmienia koszty utrzymania wojsk tylko wtedy, gdy włączono „Całość finansów” i „Utrzymanie wojska”.
 
 ---
 
@@ -500,5 +510,5 @@ Wyodrębniono bezpośrednio z aktywnego kodu MOD-a.
 | `bp_api_order_xfloor` — Handel (próg zysku eksportu) | **`0.25`** | `bp_cycle_effects.txt:345` |
 | `bp_api_order_xfood` — Handel (zapas eksportu żywności) | **`50%`** | `bp_cycle_effects.txt:347` |
 | `bp_api_order_xwar` — Handel (zapas eksportu woj., mies.) | **`6`** | `bp_cycle_effects.txt:348` |
-| `bp_pm_short_min` — Metoda produkcji (min. niedobór) | **`5%`** | `bp_cycle_effects.txt:83` |
-| `bp_api_stock_months` — Rynek (zapas zwolniony, mies.) | **`12`** | `bp_cycle_effects.txt:75` |
+| `bp_pm_short_min` — Metoda produkcji (min. niedobór) | **`5%`** | `bp_cycle_effects.txt:84` |
+| `bp_api_stock_months` — Rynek (zapas zwolniony, mies.) | **`12`** | `bp_cycle_effects.txt:76` |

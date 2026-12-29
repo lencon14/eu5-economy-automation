@@ -196,6 +196,7 @@ bp_off_marks = {
 # The parts of the finances (#116, review 5, V-C-11, V-A-25): without the MOD's values the hidden sliders send nothing
 # (bp_cycle.gui), so a war starting this month (bp_fin_war_now) does not put an old value over the player's own.
 bp_off_finance = {
+	if = { limit = { exists = var:bp_fin_dip_off } bp_dip_cancel = yes }
 	if = { limit = { exists = var:bp_fin_mint_off } bp_drop_setting = { V = bp_mint_v } }
 	if = {
 		limit = { exists = var:bp_fin_court_off }
@@ -205,20 +206,12 @@ bp_off_finance = {
 	if = {
 		limit = { exists = var:bp_fin_other_off }
 		bp_drop_setting = { V = bp_fin_cultural }
-		bp_drop_setting = { V = bp_fin_diplomatic }
 		bp_drop_setting = { V = bp_fin_upkeep }
 		bp_drop_setting = { V = bp_fin_food }
 		bp_drop_setting = { V = bp_fin_colonial }
 		bp_drop_setting = { V = bp_fin_exploration }
 	}
-	if = {
-		limit = { exists = var:bp_fin_mil_off }
-		bp_drop_setting = { V = bp_nv_post_pay }
-		bp_drop_setting = { V = bp_nv_base_pay }
-		bp_drop_setting = { V = bp_fin_army }
-		bp_drop_setting = { V = bp_fin_navy }
-		bp_drop_setting = { V = bp_fin_fort }
-	}
+	bp_fm_release = yes
 }
 
 # The account of the court: with the MOD off, the share at 0 or Court Automation gone, the money and what it was told go at

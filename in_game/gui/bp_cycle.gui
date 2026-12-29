@@ -16,20 +16,30 @@ widget = {
 		visible = "[And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_cbi_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 		state = { name = _show duration = 0.5 on_finish = "[PdxGuiTriggerAllAnimations('bp_cbi_read_rows')]" next = bp_cbi_end }
 		state = { name = bp_cbi_end duration = 0.5 on_finish = "[GetScriptedGui('bp_cbi_gate').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_cbi_sites')]"
-			item = {
+	}
+	widget = {
+		size = { 0 0 }
+		# #424: remove the entire row tree when the request closes. Keep the clock outside it.
+		datamodel = "[DataModelRepeatedItem(Select_int32(And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_cbi_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), '(int32)1', '(int32)0'))]"
+		item = {
+			widget = {
+				size = { 0 0 }
 				widget = {
 					size = { 0 0 }
-					datacontext = "[Scope.GetLocation]"
-					state = { name = bp_cbi_read_rows on_finish = "[GetScriptedGui('bp_cbi_site').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_cbi_country', GetPlayer.MakeScope).End)]" }
-					datamodel = "[GetActiveInstitutions]"
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_cbi_sites')]"
 					item = {
 						widget = {
 							size = { 0 0 }
-							visible = "[And3(Location.CanInstitutionSpread(ActiveInstitution.GetInstitution), Not(Location.HasInstitution(ActiveInstitution.GetInstitution)), Not(GetPlayer.HasEmbracedInstitution(ActiveInstitution.GetInstitution)))]"
-							state = { name = bp_cbi_read_rows on_finish = "[GetScriptedGui('bp_cbi_row').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_cbi_country', GetPlayer.MakeScope).AddScope('bp_cbi_i', ActiveInstitution.GetInstitution.MakeScope).AddScope('bp_cbi_progress', MakeScopeValue(Location.GetInstitutionProgress(ActiveInstitution.GetInstitution))).End)]" }
+							datacontext = "[Scope.GetLocation]"
+							state = { name = bp_cbi_read_rows on_finish = "[GetScriptedGui('bp_cbi_site').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_cbi_country', GetPlayer.MakeScope).End)]" }
+							datamodel = "[GetActiveInstitutions]"
+							item = {
+								widget = {
+									size = { 0 0 }
+									visible = "[And3(Location.CanInstitutionSpread(ActiveInstitution.GetInstitution), Not(Location.HasInstitution(ActiveInstitution.GetInstitution)), Not(GetPlayer.HasEmbracedInstitution(ActiveInstitution.GetInstitution)))]"
+									state = { name = bp_cbi_read_rows on_finish = "[GetScriptedGui('bp_cbi_row').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_cbi_country', GetPlayer.MakeScope).AddScope('bp_cbi_i', ActiveInstitution.GetInstitution.MakeScope).AddScope('bp_cbi_progress', MakeScopeValue(Location.GetInstitutionProgress(ActiveInstitution.GetInstitution))).End)]" }
+								}
+							}
 						}
 					}
 				}
@@ -53,7 +63,7 @@ widget = {
 		state = {
 			name = bp_econ_read
 			duration = 0.05
-			on_finish = "[GetScriptedGui('bp_econ_record').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_ec_inc', MakeScopeValue(GetEconomyView.GetAllIncome)).AddScope('bp_ec_exp', MakeScopeValue(GetEconomyView.GetAllExpense)).AddScope('bp_ec_bal', MakeScopeValue(GetEconomyView.GetEstimatedBalance)).AddScope('bp_ec_merc', MakeScopeValue(GetEconomyView.GetExpense('mercenary'))).AddScope('bp_ec_stab_ok', MakeScopeBool(GreaterThanOrEqualTo_float(GetEconomyView.GetDefaultStabilityInvestment, '(float)0'))).End)]"
+			on_finish = "[GetScriptedGui('bp_econ_record').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_cycle_seq').GetValue)).AddScope('bp_ec_inc', MakeScopeValue(GetEconomyView.GetAllIncome)).AddScope('bp_ec_exp', MakeScopeValue(GetEconomyView.GetAllExpense)).AddScope('bp_ec_bal', MakeScopeValue(GetEconomyView.GetEstimatedBalance)).AddScope('bp_ec_merc', MakeScopeValue(GetEconomyView.GetExpense('mercenary'))).AddScope('bp_ec_stab_ok', MakeScopeBool(GreaterThanOrEqualTo_float(GetEconomyView.GetDefaultStabilityInvestment, '(float)0'))).End)]"
 			next = bp_econ_ms
 		}
 		# #59: each maintenance slider's expense (army, navy, fort and the rest), summed by kind in
@@ -74,12 +84,18 @@ widget = {
 		vbox = {
 			datacontext = "[GetEconomyView]"
 			datamodel = "[EconomyView.GetMaintenanceSettings]"
+			# #433. Read the length of this very list once with the rows. The game can add
+			# a maintenance setting and remove it again. Do not ask every item every frame.
+			state = {
+				name = bp_ms_read
+				on_finish = "[GetScriptedGui('bp_ms_total').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_cycle_seq').GetValue)).AddScope('bp_px_army', MakeScopeValue(GetPlayer.GetEconomy.GetExpenseSettingInvestmentExpense('army_maintenance'))).AddScope('bp_px_army_rate', MakeScopeValue(GetPlayer.GetEconomy.GetMaintenancePercentage('army_maintenance'))).AddScope('bp_px_navy', MakeScopeValue(GetPlayer.GetEconomy.GetExpenseSettingInvestmentExpense('navy_maintenance'))).AddScope('bp_px_navy_rate', MakeScopeValue(GetPlayer.GetEconomy.GetMaintenancePercentage('navy_maintenance'))).AddScope('bp_px_fort', MakeScopeValue(GetPlayer.GetEconomy.GetExpenseSettingInvestmentExpense('fort_maintenance'))).AddScope('bp_px_fort_rate', MakeScopeValue(GetPlayer.GetEconomy.GetMaintenancePercentage('fort_maintenance'))).AddScope('bp_fx_ten', MakeScopeFlag(Concatenate('bp_d', ToString_int32(Divide_int32(GetDataModelSize(EconomyView.GetMaintenanceSettings), '(int32)10'))))).AddScope('bp_fx_one', MakeScopeFlag(Concatenate('bp_d', ToString_int32(Modulo_int32(GetDataModelSize(EconomyView.GetMaintenanceSettings), '(int32)10'))))).End)]"
+			}
 			item = {
 				widget = {
 					size = { 0 0 }
 					state = {
 						name = bp_ms_read
-						on_finish = "[GetScriptedGui('bp_ms_record').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_ms_exp', MakeScopeValue(MaintenanceSetting.GetExpenseNoFormat)).AddScope('bp_ms_army', MakeScopeBool(MaintenanceSetting.IsArmy)).AddScope('bp_ms_navy', MakeScopeBool(MaintenanceSetting.IsNavy)).AddScope('bp_ms_fort', MakeScopeBool(MaintenanceSetting.IsFort)).AddScope('bp_ms_cut', MakeScopeBool(Or(MaintenanceSetting.IsCultural, MaintenanceSetting.IsDiplomatic))).AddScope('bp_ms_place', MakeScopeBool(And(Or(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)7'), EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)8')), Not(Or(Or(Or(MaintenanceSetting.IsCourt, MaintenanceSetting.IsArmy), Or(MaintenanceSetting.IsNavy, MaintenanceSetting.IsFort)), Or(Or(Or(MaintenanceSetting.IsCultural, MaintenanceSetting.IsDiplomatic), Or(MaintenanceSetting.IsUpkeep, MaintenanceSetting.IsIO)), MaintenanceSetting.IsBureaucracy)))))).End)]"
+						on_finish = "[GetScriptedGui('bp_ms_record').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_cycle_seq').GetValue)).AddScope('bp_ms_exp', MakeScopeValue(MaintenanceSetting.GetExpenseNoFormat)).AddScope('bp_ms_rate', MakeScopeValue(MaintenanceSetting.GetSliderValue)).AddScope('bp_ms_army', MakeScopeBool(MaintenanceSetting.IsArmy)).AddScope('bp_ms_navy', MakeScopeBool(MaintenanceSetting.IsNavy)).AddScope('bp_ms_fort', MakeScopeBool(MaintenanceSetting.IsFort)).AddScope('bp_ms_cut', MakeScopeBool(Or(MaintenanceSetting.IsCultural, And(GetPlayer.MakeScope.Var('bp_dip_old_saving').IsSet, MaintenanceSetting.IsDiplomatic)))).AddScope('bp_ms_place', MakeScopeBool(And(Or(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)7'), EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)8')), Not(Or(Or(Or(MaintenanceSetting.IsCourt, MaintenanceSetting.IsArmy), Or(MaintenanceSetting.IsNavy, MaintenanceSetting.IsFort)), Or(Or(Or(MaintenanceSetting.IsCultural, MaintenanceSetting.IsDiplomatic), Or(MaintenanceSetting.IsUpkeep, MaintenanceSetting.IsIO)), MaintenanceSetting.IsBureaucracy)))))).End)]"
 					}
 				}
 			}
@@ -99,7 +115,7 @@ widget = {
 		state = {
 			name = bp_econ_read
 			duration = 0.05
-			on_finish = "[GetScriptedGui('bp_econ_record').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_ec_inc', MakeScopeValue(GetEconomyView.GetAllIncome)).AddScope('bp_ec_exp', MakeScopeValue(GetEconomyView.GetAllExpense)).AddScope('bp_ec_bal', MakeScopeValue(GetEconomyView.GetEstimatedBalance)).AddScope('bp_ec_merc', MakeScopeValue(GetEconomyView.GetExpense('mercenary'))).AddScope('bp_ec_stab_ok', MakeScopeBool(GreaterThanOrEqualTo_float(GetEconomyView.GetDefaultStabilityInvestment, '(float)0'))).End)]"
+			on_finish = "[GetScriptedGui('bp_econ_record').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_cycle_seq').GetValue)).AddScope('bp_ec_inc', MakeScopeValue(GetEconomyView.GetAllIncome)).AddScope('bp_ec_exp', MakeScopeValue(GetEconomyView.GetAllExpense)).AddScope('bp_ec_bal', MakeScopeValue(GetEconomyView.GetEstimatedBalance)).AddScope('bp_ec_merc', MakeScopeValue(GetEconomyView.GetExpense('mercenary'))).AddScope('bp_ec_stab_ok', MakeScopeBool(GreaterThanOrEqualTo_float(GetEconomyView.GetDefaultStabilityInvestment, '(float)0'))).End)]"
 			next = bp_econ_ms
 		}
 		state = {
@@ -116,12 +132,18 @@ widget = {
 		vbox = {
 			datacontext = "[GetEconomyView]"
 			datamodel = "[EconomyView.GetMaintenanceSettings]"
+			# #433. Read the length of this very list once with the rows. The game can add
+			# a maintenance setting and remove it again. Do not ask every item every frame.
+			state = {
+				name = bp_ms_read_b
+				on_finish = "[GetScriptedGui('bp_ms_total').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_cycle_seq').GetValue)).AddScope('bp_px_army', MakeScopeValue(GetPlayer.GetEconomy.GetExpenseSettingInvestmentExpense('army_maintenance'))).AddScope('bp_px_army_rate', MakeScopeValue(GetPlayer.GetEconomy.GetMaintenancePercentage('army_maintenance'))).AddScope('bp_px_navy', MakeScopeValue(GetPlayer.GetEconomy.GetExpenseSettingInvestmentExpense('navy_maintenance'))).AddScope('bp_px_navy_rate', MakeScopeValue(GetPlayer.GetEconomy.GetMaintenancePercentage('navy_maintenance'))).AddScope('bp_px_fort', MakeScopeValue(GetPlayer.GetEconomy.GetExpenseSettingInvestmentExpense('fort_maintenance'))).AddScope('bp_px_fort_rate', MakeScopeValue(GetPlayer.GetEconomy.GetMaintenancePercentage('fort_maintenance'))).AddScope('bp_fx_ten', MakeScopeFlag(Concatenate('bp_d', ToString_int32(Divide_int32(GetDataModelSize(EconomyView.GetMaintenanceSettings), '(int32)10'))))).AddScope('bp_fx_one', MakeScopeFlag(Concatenate('bp_d', ToString_int32(Modulo_int32(GetDataModelSize(EconomyView.GetMaintenanceSettings), '(int32)10'))))).End)]"
+			}
 			item = {
 				widget = {
 					size = { 0 0 }
 					state = {
 						name = bp_ms_read_b
-						on_finish = "[GetScriptedGui('bp_ms_record').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_ms_exp', MakeScopeValue(MaintenanceSetting.GetExpenseNoFormat)).AddScope('bp_ms_army', MakeScopeBool(MaintenanceSetting.IsArmy)).AddScope('bp_ms_navy', MakeScopeBool(MaintenanceSetting.IsNavy)).AddScope('bp_ms_fort', MakeScopeBool(MaintenanceSetting.IsFort)).AddScope('bp_ms_cut', MakeScopeBool(Or(MaintenanceSetting.IsCultural, MaintenanceSetting.IsDiplomatic))).AddScope('bp_ms_place', MakeScopeBool(And(Or(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)7'), EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)8')), Not(Or(Or(Or(MaintenanceSetting.IsCourt, MaintenanceSetting.IsArmy), Or(MaintenanceSetting.IsNavy, MaintenanceSetting.IsFort)), Or(Or(Or(MaintenanceSetting.IsCultural, MaintenanceSetting.IsDiplomatic), Or(MaintenanceSetting.IsUpkeep, MaintenanceSetting.IsIO)), MaintenanceSetting.IsBureaucracy)))))).End)]"
+						on_finish = "[GetScriptedGui('bp_ms_record').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_cycle_seq').GetValue)).AddScope('bp_ms_exp', MakeScopeValue(MaintenanceSetting.GetExpenseNoFormat)).AddScope('bp_ms_rate', MakeScopeValue(MaintenanceSetting.GetSliderValue)).AddScope('bp_ms_army', MakeScopeBool(MaintenanceSetting.IsArmy)).AddScope('bp_ms_navy', MakeScopeBool(MaintenanceSetting.IsNavy)).AddScope('bp_ms_fort', MakeScopeBool(MaintenanceSetting.IsFort)).AddScope('bp_ms_cut', MakeScopeBool(Or(MaintenanceSetting.IsCultural, And(GetPlayer.MakeScope.Var('bp_dip_old_saving').IsSet, MaintenanceSetting.IsDiplomatic)))).AddScope('bp_ms_place', MakeScopeBool(And(Or(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)7'), EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)8')), Not(Or(Or(Or(MaintenanceSetting.IsCourt, MaintenanceSetting.IsArmy), Or(MaintenanceSetting.IsNavy, MaintenanceSetting.IsFort)), Or(Or(Or(MaintenanceSetting.IsCultural, MaintenanceSetting.IsDiplomatic), Or(MaintenanceSetting.IsUpkeep, MaintenanceSetting.IsIO)), MaintenanceSetting.IsBureaucracy)))))).End)]"
 					}
 				}
 			}
@@ -149,7 +171,6 @@ widget = {
 			on_finish = "[GetScriptedGui('bp_sp_confirm').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
 		}
 	}
-	# Lists are built into widgets only while a read is pending (#54: a list kept all month cost every frame).
 	widget = {
 		size = { 0 0 }
 		visible = "[And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_sp_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
@@ -198,8 +219,9 @@ widget = {
 	# context pointer ... 'EconomyView'"). Present all the time while the finance hand was on, it wrote some 60 a
 	# second (T224: 1,600 to 4,400 a month). Now present only for a short check each round (bp_tax_off_gate:
 	# bp_tax_check, bp_fin_effects.txt bp_tax_check_open). The items wait for bp_tax_off_go, which the block's _show
-	# sets a tenth of a second after it appears, so the block is there before its items turn visible; the block closes
-	# the check half a second later. An estate whose auto tax rate the player turns back on is turned off
+	# sets after 0.1s only if there is work or the sample is inconclusive. A full match ends the check without
+	# sending a toggle. Any other result keeps the original 0.5s for all rows to act, including rows rebuilt by a switch.
+	# An estate whose automatic tax rate the player turns back on is turned off
 	# again at the next round, not at once. T229 (confirmed in game): the nobles' auto rate, turned on by hand, went off on
 	# the first round (1 February), the check opened and closed every round, and the EconomyView wrote 46 lines in two
 	# months (0 while paused). Earlier versions failed: T226 closed on the finance sliders' timer (no turn-off on the busy
@@ -207,6 +229,8 @@ widget = {
 	# (never finished); the three causes are read, not proven.
 	widget = {
 		size = { 0 0 }
+		# GetTaxRateSettings needs a mutable view. A direct chain in the timer callback is rejected at load (T463).
+		datacontext = "[GetEconomyView]"
 		visible = "[GetScriptedGui('bp_tax_off_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
 		# #97 (T227, T228): the block closes the check itself, in the state after go (the pattern of the cycle driver
 		# above: _show with on_finish and next, then a state with duration and on_finish). A closing item in the rows
@@ -215,13 +239,28 @@ widget = {
 		state = {
 			name = _show
 			duration = 0.1
-			on_finish = "[GetScriptedGui('bp_tax_off_go').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_finish = "[GetScriptedGui('bp_tax_check_begin').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tax_aligned', MakeScopeBool(And(GreaterThan_int32(PdxGuiWidget.FindChild('bp_tax_aligned_rows').CountVisibleChildren, '(int32)0'), EqualTo_int32(PdxGuiWidget.FindChild('bp_tax_aligned_rows').CountVisibleChildren, GetDataModelSize(EconomyView.GetTaxRateSettings))))).End)]"
 			next = bp_tax_wait
 		}
 		state = {
 			name = bp_tax_wait
 			duration = 0.5
-			on_finish = "[GetScriptedGui('bp_tax_check_done').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_finish = "[GetScriptedGui('bp_tax_off_finish').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		}
+		# Read-only. Count matching rows, never missing rows as matches. bp_tax_is_unknown is 1 for an estate
+		# whose taxes remain with the game (#373), 0 for the normal case where automatic tax must be off.
+		vbox = {
+			name = "bp_tax_aligned_rows"
+			size = { 0 0 }
+			visible = "[Not(GetPlayer.MakeScope.Var('bp_tax_off_go').IsSet)]"
+			datacontext = "[GetEconomyView]"
+			datamodel = "[EconomyView.GetTaxRateSettings]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					visible = "[EqualTo_CFixedPoint(Select_CFixedPoint(TaxRateSetting.IsUsingAutoTaxRate, '(CFixedPoint)1', '(CFixedPoint)0'), TaxRateSetting.GetEstate.GetType.MakeScope.ScriptValue('bp_tax_is_unknown'))]"
+				}
+			}
 		}
 		vbox = {
 			datacontext = "[GetEconomyView]"
@@ -307,49 +346,50 @@ widget = {
 			}
 		}
 	}
-	# #73-36: the MOD stopped setting taxes (no bp_tax_auto_off): each estate whose own auto tax rate it turned off
-	# gets it back. Apart from the finance sliders, so nothing else is sent. Always present for the same reason as the
-	# block above; each item checks that the MOD no longer sets taxes.
-	# #97: present only for a short check while the MOD no longer sets taxes and some estate's auto tax rate is
-	# remembered as turned off (bp_tax_back_gate). Present all the time while remembered, it read the EconomyView every
-	# frame (T226 from 1 March). Its items wait for bp_tax_off_go like the block above. T229 (confirmed in game): handing
-	# the finances back gave the nobles' auto rate back at once. bp_on_monthly_tax_back reopens the check each month while
-	# something is remembered (two estates at once not seen in game).
+	# #472: One independent clock per phase. The rows can close as soon as the last return
+	# is confirmed. Do not carry a paused wait -> look -> finish chain into the next hand-back.
+	# Keep the real condition on each clock (GG-111). No toggle is allowed under an event (GG-108).
 	widget = {
 		size = { 0 0 }
-		# #284: not under an event window (IsGamePausedByGame, GG-108), where the game does not take the toggle. A row that
-		# sends it keeps the mark. The mark goes when the rate reads as automatic, in the same check: were it left for the next
-		# month, an auto rate the player turned off in between would be turned on again each month.
-		visible = "[And(Not(IsGamePausedByGame), GetScriptedGui('bp_tax_back_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
-		# #97 (T227, T228): the block closes the check itself, in the state after go (the pattern of the cycle driver
-		# above: _show with on_finish and next, then a state with duration and on_finish). A closing item in the rows
-		# never fired on 1 February (T227: turning an estate's auto tax rate off makes the list again, and items made
-		# already visible do not fire, T195); a middle state with only a duration and next never finished (T228).
+		visible = "[And3(Not(Or3(GetPlayer.MakeScope.Var('bp_tax_off_go').IsSet, GetPlayer.MakeScope.Var('bp_tax_recheck_gap').IsSet, GetPlayer.MakeScope.Var('bp_tax_look').IsSet)), Not(IsGamePausedByGame), GetScriptedGui('bp_tax_back_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 		state = {
 			name = _show
 			duration = 0.1
 			on_finish = "[GetScriptedGui('bp_tax_off_go').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-			next = bp_tax_wait
 		}
-		# Then a second look (bp_tax_look), at the rows that take the mark away only: rows made again by the toggle did not
-		# fire in the first. go and look must not change places in one state, or "go or look" stays true and nothing fires.
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetPlayer.MakeScope.Var('bp_tax_off_go').IsSet, Not(IsGamePausedByGame), GetScriptedGui('bp_tax_back_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 		state = {
-			name = bp_tax_wait
+			name = _show
 			duration = 0.5
 			on_finish = "[GetScriptedGui('bp_tax_off_go_end').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-			next = bp_tax_gap
 		}
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetPlayer.MakeScope.Var('bp_tax_recheck_gap').IsSet, Not(IsGamePausedByGame), GetScriptedGui('bp_tax_back_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 		state = {
-			name = bp_tax_gap
+			name = _show
 			duration = 0.1
 			on_finish = "[GetScriptedGui('bp_tax_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-			next = bp_tax_read
 		}
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And3(GetPlayer.MakeScope.Var('bp_tax_look').IsSet, Not(IsGamePausedByGame), GetScriptedGui('bp_tax_back_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 		state = {
-			name = bp_tax_read
+			name = _show
 			duration = 0.3
 			on_finish = "[GetScriptedGui('bp_tax_check_done').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
 		}
+	}
+	# #97, #284: this list exists only while a hand-back is pending. A toggle keeps its
+	# mark until the rate reads as automatic. In a later month only unresolved marks retry.
+	widget = {
+		size = { 0 0 }
+		visible = "[And(Not(IsGamePausedByGame), GetScriptedGui('bp_tax_back_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 		vbox = {
 			datacontext = "[GetEconomyView]"
 			datamodel = "[EconomyView.GetTaxRateSettings]"
@@ -498,6 +538,22 @@ widget = {
 	}
 	widget = {
 		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_fin_review_due').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+		state = {
+			name = _show
+			duration = 0.01
+			on_finish = "[GetScriptedGui('bp_fin_resume').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			next = bp_fin_wait_resume
+		}
+		state = {
+			name = bp_fin_wait_resume
+			duration = 0.5
+			on_finish = "[GetScriptedGui('bp_fin_resume').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			next = bp_fin_wait_resume
+		}
+	}
+	widget = {
+		size = { 0 0 }
 		# bp_live: a save made while it is open would show it from the start, and _show would not run (GG-107).
 		visible = "[And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_fin_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
 		# #97: every frame this block is shown writes error.log lines (the lists are read through GetEconomyView,
@@ -537,263 +593,272 @@ widget = {
 		# reads 0 or more. Its own widget, so that the view is read only while the gate is open.
 		widget = {
 			size = { 0 0 }
-			visible = "[GreaterThanOrEqualTo_CFixedPoint(GetEconomyView.GetStabilitySliderValue, '(CFixedPoint)0')]"
-			vbox = {
-				datacontext = "[GetEconomyView]"
-				datamodel = "[EconomyView.GetMaintenanceSettings]"
-				item = {
-					widget = {
-						size = { 110 10 }
+			visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_review_due').IsSet), GreaterThanOrEqualTo_CFixedPoint(GetEconomyView.GetStabilitySliderValue, '(CFixedPoint)0'))]"
+			# #423. Keep the controller and stability guard active while only one list retries.
+			widget = {
+				size = { 0 0 }
+				visible = "[Not(GetPlayer.MakeScope.Var('bp_fin_hide_maint').IsSet)]"
+				vbox = {
+					datacontext = "[GetEconomyView]"
+					datamodel = "[EconomyView.GetMaintenanceSettings]"
+					item = {
 						widget = {
 							size = { 110 10 }
-							visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(MaintenanceSetting.IsCourt, GetPlayer.MakeScope.Var('bp_fin_court').IsSet))]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_court').GetValue)]"
-								mincap = "[MaintenanceSetting.GetMin]"
-								maxcap = "[MaintenanceSetting.GetMax]"
-								onvaluechanged = "[MaintenanceSetting.OnChanged]"
-								onchangefinish = "[MaintenanceSetting.Post]"
+								visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(MaintenanceSetting.IsCourt, GetPlayer.MakeScope.Var('bp_fin_court').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_court').GetValue)]"
+									mincap = "[MaintenanceSetting.GetMin]"
+									maxcap = "[MaintenanceSetting.GetMax]"
+									onvaluechanged = "[MaintenanceSetting.OnChanged]"
+									onchangefinish = "[MaintenanceSetting.Post]"
+								}
 							}
-						}
-						widget = {
-							size = { 110 10 }
-							visible = "[And(MaintenanceSetting.IsArmy, GetPlayer.MakeScope.Var('bp_fin_army').IsSet)]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_army').GetValue)]"
-								mincap = "[MaintenanceSetting.GetMin]"
-								maxcap = "[MaintenanceSetting.GetMax]"
-								onvaluechanged = "[MaintenanceSetting.OnChanged]"
-								onchangefinish = "[MaintenanceSetting.Post]"
+								visible = "[And3(And(MaintenanceSetting.IsArmy, GetPlayer.MakeScope.Var('bp_fin_army').IsSet), Not(GetPlayer.MakeScope.Var('bp_fm_army_off').IsSet), Not(GetPlayer.MakeScope.Var('bp_fin_mil_off').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_army').GetValue)]"
+									mincap = "[MaintenanceSetting.GetMin]"
+									maxcap = "[MaintenanceSetting.GetMax]"
+									onvaluechanged = "[MaintenanceSetting.OnChanged]"
+									onchangefinish = "[MaintenanceSetting.Post]"
+								}
 							}
-						}
-						widget = {
-							size = { 110 10 }
-							visible = "[And(MaintenanceSetting.IsNavy, GetPlayer.MakeScope.Var('bp_fin_navy').IsSet)]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_navy').GetValue)]"
-								mincap = "[MaintenanceSetting.GetMin]"
-								maxcap = "[MaintenanceSetting.GetMax]"
-								onvaluechanged = "[MaintenanceSetting.OnChanged]"
-								onchangefinish = "[MaintenanceSetting.Post]"
+								visible = "[And3(And(MaintenanceSetting.IsNavy, GetPlayer.MakeScope.Var('bp_fin_navy').IsSet), Not(GetPlayer.MakeScope.Var('bp_fm_navy_off').IsSet), Not(GetPlayer.MakeScope.Var('bp_fin_mil_off').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_navy').GetValue)]"
+									mincap = "[MaintenanceSetting.GetMin]"
+									maxcap = "[MaintenanceSetting.GetMax]"
+									onvaluechanged = "[MaintenanceSetting.OnChanged]"
+									onchangefinish = "[MaintenanceSetting.Post]"
+								}
 							}
-						}
-						widget = {
-							size = { 110 10 }
-							visible = "[And(MaintenanceSetting.IsFort, GetPlayer.MakeScope.Var('bp_fin_fort').IsSet)]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_fort').GetValue)]"
-								mincap = "[MaintenanceSetting.GetMin]"
-								maxcap = "[MaintenanceSetting.GetMax]"
-								onvaluechanged = "[MaintenanceSetting.OnChanged]"
-								onchangefinish = "[MaintenanceSetting.Post]"
+								visible = "[And3(And(MaintenanceSetting.IsFort, GetPlayer.MakeScope.Var('bp_fin_fort').IsSet), Not(GetPlayer.MakeScope.Var('bp_fm_fort_off').IsSet), Not(GetPlayer.MakeScope.Var('bp_fin_mil_off').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_fort').GetValue)]"
+									mincap = "[MaintenanceSetting.GetMin]"
+									maxcap = "[MaintenanceSetting.GetMax]"
+									onvaluechanged = "[MaintenanceSetting.OnChanged]"
+									onchangefinish = "[MaintenanceSetting.Post]"
+								}
 							}
-						}
-						widget = {
-							size = { 110 10 }
-							visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(MaintenanceSetting.IsCultural, GetPlayer.MakeScope.Var('bp_fin_cultural').IsSet))]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_cultural').GetValue)]"
-								mincap = "[MaintenanceSetting.GetMin]"
-								maxcap = "[MaintenanceSetting.GetMax]"
-								onvaluechanged = "[MaintenanceSetting.OnChanged]"
-								onchangefinish = "[MaintenanceSetting.Post]"
+								visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(MaintenanceSetting.IsCultural, GetPlayer.MakeScope.Var('bp_fin_cultural').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_cultural').GetValue)]"
+									mincap = "[MaintenanceSetting.GetMin]"
+									maxcap = "[MaintenanceSetting.GetMax]"
+									onvaluechanged = "[MaintenanceSetting.OnChanged]"
+									onchangefinish = "[MaintenanceSetting.Post]"
+								}
 							}
-						}
-						widget = {
-							size = { 110 10 }
-							visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(MaintenanceSetting.IsDiplomatic, GetPlayer.MakeScope.Var('bp_fin_diplomatic').IsSet))]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_diplomatic').GetValue)]"
-								mincap = "[MaintenanceSetting.GetMin]"
-								maxcap = "[MaintenanceSetting.GetMax]"
-								onvaluechanged = "[MaintenanceSetting.OnChanged]"
-								onchangefinish = "[MaintenanceSetting.Post]"
+								visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(And(MaintenanceSetting.IsDiplomatic, GetPlayer.MakeScope.Var('bp_fin_diplomatic').IsSet), Not(GetPlayer.MakeScope.Var('bp_fin_dip_off').IsSet)))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_diplomatic').GetValue)]"
+									mincap = "[MaintenanceSetting.GetMin]"
+									maxcap = "[MaintenanceSetting.GetMax]"
+									onvaluechanged = "[MaintenanceSetting.OnChanged]"
+									onchangefinish = "[MaintenanceSetting.Post]"
+								}
 							}
-						}
-						widget = {
-							size = { 110 10 }
-							visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(MaintenanceSetting.IsUpkeep, GetPlayer.MakeScope.Var('bp_fin_upkeep').IsSet))]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_upkeep').GetValue)]"
-								mincap = "[MaintenanceSetting.GetMin]"
-								maxcap = "[MaintenanceSetting.GetMax]"
-								onvaluechanged = "[MaintenanceSetting.OnChanged]"
-								onchangefinish = "[MaintenanceSetting.Post]"
+								visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(MaintenanceSetting.IsUpkeep, GetPlayer.MakeScope.Var('bp_fin_upkeep').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_upkeep').GetValue)]"
+									mincap = "[MaintenanceSetting.GetMin]"
+									maxcap = "[MaintenanceSetting.GetMax]"
+									onvaluechanged = "[MaintenanceSetting.OnChanged]"
+									onchangefinish = "[MaintenanceSetting.Post]"
+								}
 							}
-						}
-						# #93: food, colonial and exploration have no Is test; they are the list's items 6, 7 and 8 and the
-						# only ones that are none of the others (T190: index and Is* logged, values set by index and read back).
-						# #94-9, #97: the list's size is not tested here. A test in each item (ae7ee2fb) read the EconomyView 30
-						# times a frame and was the source of the error.log lines of T205 to T213d (T213e: 13 times fewer without it); script leaves the three variables unset when the
-						# hidden window's last whole read counted another number of items than 10 (bp_fin_effects.txt).
-						widget = {
-							size = { 110 10 }
-							visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(And(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)6'), Not(Or(Or(Or(MaintenanceSetting.IsCourt, MaintenanceSetting.IsArmy), Or(MaintenanceSetting.IsNavy, MaintenanceSetting.IsFort)), Or(Or(Or(MaintenanceSetting.IsCultural, MaintenanceSetting.IsDiplomatic), Or(MaintenanceSetting.IsUpkeep, MaintenanceSetting.IsIO)), MaintenanceSetting.IsBureaucracy)))), GetPlayer.MakeScope.Var('bp_fin_food').IsSet))]"
-							economy_slider = {
+							# #93: food, colonial and exploration have no Is test; they are the list's items 6, 7 and 8 and the
+							# only ones that are none of the others (T190: index and Is* logged, values set by index and read back).
+							# #94-9, #97: the list's size is not tested here. A test in each item (ae7ee2fb) read the EconomyView 30
+							# times a frame and was the source of the error.log lines of T205 to T213d (T213e: 13 times fewer without it); script leaves the three variables unset when the
+							# hidden window's last whole read counted another number of items than 10 (bp_fin_effects.txt).
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_food').GetValue)]"
-								mincap = "[MaintenanceSetting.GetMin]"
-								maxcap = "[MaintenanceSetting.GetMax]"
-								onvaluechanged = "[MaintenanceSetting.OnChanged]"
-								onchangefinish = "[MaintenanceSetting.Post]"
+								visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(And(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)6'), Not(Or(Or(Or(MaintenanceSetting.IsCourt, MaintenanceSetting.IsArmy), Or(MaintenanceSetting.IsNavy, MaintenanceSetting.IsFort)), Or(Or(Or(MaintenanceSetting.IsCultural, MaintenanceSetting.IsDiplomatic), Or(MaintenanceSetting.IsUpkeep, MaintenanceSetting.IsIO)), MaintenanceSetting.IsBureaucracy)))), GetPlayer.MakeScope.Var('bp_fin_food').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_food').GetValue)]"
+									mincap = "[MaintenanceSetting.GetMin]"
+									maxcap = "[MaintenanceSetting.GetMax]"
+									onvaluechanged = "[MaintenanceSetting.OnChanged]"
+									onchangefinish = "[MaintenanceSetting.Post]"
+								}
 							}
-						}
-						widget = {
-							size = { 110 10 }
-							visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(And(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)7'), Not(Or(Or(Or(MaintenanceSetting.IsCourt, MaintenanceSetting.IsArmy), Or(MaintenanceSetting.IsNavy, MaintenanceSetting.IsFort)), Or(Or(Or(MaintenanceSetting.IsCultural, MaintenanceSetting.IsDiplomatic), Or(MaintenanceSetting.IsUpkeep, MaintenanceSetting.IsIO)), MaintenanceSetting.IsBureaucracy)))), GetPlayer.MakeScope.Var('bp_fin_colonial').IsSet))]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_colonial').GetValue)]"
-								mincap = "[MaintenanceSetting.GetMin]"
-								maxcap = "[MaintenanceSetting.GetMax]"
-								onvaluechanged = "[MaintenanceSetting.OnChanged]"
-								onchangefinish = "[MaintenanceSetting.Post]"
+								visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(And(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)7'), Not(Or(Or(Or(MaintenanceSetting.IsCourt, MaintenanceSetting.IsArmy), Or(MaintenanceSetting.IsNavy, MaintenanceSetting.IsFort)), Or(Or(Or(MaintenanceSetting.IsCultural, MaintenanceSetting.IsDiplomatic), Or(MaintenanceSetting.IsUpkeep, MaintenanceSetting.IsIO)), MaintenanceSetting.IsBureaucracy)))), GetPlayer.MakeScope.Var('bp_fin_colonial').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_colonial').GetValue)]"
+									mincap = "[MaintenanceSetting.GetMin]"
+									maxcap = "[MaintenanceSetting.GetMax]"
+									onvaluechanged = "[MaintenanceSetting.OnChanged]"
+									onchangefinish = "[MaintenanceSetting.Post]"
+								}
 							}
-						}
-						widget = {
-							size = { 110 10 }
-							visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(And(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)8'), Not(Or(Or(Or(MaintenanceSetting.IsCourt, MaintenanceSetting.IsArmy), Or(MaintenanceSetting.IsNavy, MaintenanceSetting.IsFort)), Or(Or(Or(MaintenanceSetting.IsCultural, MaintenanceSetting.IsDiplomatic), Or(MaintenanceSetting.IsUpkeep, MaintenanceSetting.IsIO)), MaintenanceSetting.IsBureaucracy)))), GetPlayer.MakeScope.Var('bp_fin_exploration').IsSet))]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_exploration').GetValue)]"
-								mincap = "[MaintenanceSetting.GetMin]"
-								maxcap = "[MaintenanceSetting.GetMax]"
-								onvaluechanged = "[MaintenanceSetting.OnChanged]"
-								onchangefinish = "[MaintenanceSetting.Post]"
+								visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(And(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)8'), Not(Or(Or(Or(MaintenanceSetting.IsCourt, MaintenanceSetting.IsArmy), Or(MaintenanceSetting.IsNavy, MaintenanceSetting.IsFort)), Or(Or(Or(MaintenanceSetting.IsCultural, MaintenanceSetting.IsDiplomatic), Or(MaintenanceSetting.IsUpkeep, MaintenanceSetting.IsIO)), MaintenanceSetting.IsBureaucracy)))), GetPlayer.MakeScope.Var('bp_fin_exploration').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_fin_exploration').GetValue)]"
+									mincap = "[MaintenanceSetting.GetMin]"
+									maxcap = "[MaintenanceSetting.GetMax]"
+									onvaluechanged = "[MaintenanceSetting.OnChanged]"
+									onchangefinish = "[MaintenanceSetting.Post]"
+								}
 							}
 						}
 					}
 				}
 			}
-			vbox = {
-				datacontext = "[GetEconomyView]"
-				datamodel = "[EconomyView.GetTaxRateSettings]"
-				item = {
-					widget = {
-						size = { 110 10 }
+			widget = {
+				size = { 0 0 }
+				visible = "[Not(Or3(GetPlayer.MakeScope.Var('bp_fin_hide_tax').IsSet, GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet, GetPlayer.MakeScope.Var('bp_fin_tax_off').IsSet))]"
+				vbox = {
+					datacontext = "[GetEconomyView]"
+					datamodel = "[EconomyView.GetTaxRateSettings]"
+					item = {
 						widget = {
 							size = { 110 10 }
-							visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(TaxRateSetting.GetEstate.GetType.IsNobles, GetPlayer.MakeScope.Var('bp_tax_nobles').IsSet))]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tax_nobles').GetValue)]"
-								mincap = "[TaxRateSetting.GetMin]"
-								maxcap = "[TaxRateSetting.GetMax]"
-								onvaluechanged = "[TaxRateSetting.OnTaxChanged]"
-								onchangefinish = "[TaxRateSetting.Post]"
+								visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(TaxRateSetting.GetEstate.GetType.IsNobles, GetPlayer.MakeScope.Var('bp_tax_nobles').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tax_nobles').GetValue)]"
+									mincap = "[TaxRateSetting.GetMin]"
+									maxcap = "[TaxRateSetting.GetMax]"
+									onvaluechanged = "[TaxRateSetting.OnTaxChanged]"
+									onchangefinish = "[TaxRateSetting.Post]"
+								}
 							}
-						}
-						widget = {
-							size = { 110 10 }
-							visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(TaxRateSetting.GetEstate.GetType.IsClergy, GetPlayer.MakeScope.Var('bp_tax_clergy').IsSet))]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tax_clergy').GetValue)]"
-								mincap = "[TaxRateSetting.GetMin]"
-								maxcap = "[TaxRateSetting.GetMax]"
-								onvaluechanged = "[TaxRateSetting.OnTaxChanged]"
-								onchangefinish = "[TaxRateSetting.Post]"
+								visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(TaxRateSetting.GetEstate.GetType.IsClergy, GetPlayer.MakeScope.Var('bp_tax_clergy').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tax_clergy').GetValue)]"
+									mincap = "[TaxRateSetting.GetMin]"
+									maxcap = "[TaxRateSetting.GetMax]"
+									onvaluechanged = "[TaxRateSetting.OnTaxChanged]"
+									onchangefinish = "[TaxRateSetting.Post]"
+								}
 							}
-						}
-						widget = {
-							size = { 110 10 }
-							visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(TaxRateSetting.GetEstate.GetType.IsBurghers, GetPlayer.MakeScope.Var('bp_tax_burghers').IsSet))]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tax_burghers').GetValue)]"
-								mincap = "[TaxRateSetting.GetMin]"
-								maxcap = "[TaxRateSetting.GetMax]"
-								onvaluechanged = "[TaxRateSetting.OnTaxChanged]"
-								onchangefinish = "[TaxRateSetting.Post]"
+								visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(TaxRateSetting.GetEstate.GetType.IsBurghers, GetPlayer.MakeScope.Var('bp_tax_burghers').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tax_burghers').GetValue)]"
+									mincap = "[TaxRateSetting.GetMin]"
+									maxcap = "[TaxRateSetting.GetMax]"
+									onvaluechanged = "[TaxRateSetting.OnTaxChanged]"
+									onchangefinish = "[TaxRateSetting.Post]"
+								}
 							}
-						}
-						widget = {
-							size = { 110 10 }
-							visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(TaxRateSetting.GetEstate.GetType.IsPeasants, GetPlayer.MakeScope.Var('bp_tax_peasants').IsSet))]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tax_peasants').GetValue)]"
-								mincap = "[TaxRateSetting.GetMin]"
-								maxcap = "[TaxRateSetting.GetMax]"
-								onvaluechanged = "[TaxRateSetting.OnTaxChanged]"
-								onchangefinish = "[TaxRateSetting.Post]"
+								visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(TaxRateSetting.GetEstate.GetType.IsPeasants, GetPlayer.MakeScope.Var('bp_tax_peasants').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tax_peasants').GetValue)]"
+									mincap = "[TaxRateSetting.GetMin]"
+									maxcap = "[TaxRateSetting.GetMax]"
+									onvaluechanged = "[TaxRateSetting.OnTaxChanged]"
+									onchangefinish = "[TaxRateSetting.Post]"
+								}
 							}
-						}
-						widget = {
-							size = { 110 10 }
-							visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(GreaterThan_CFixedPoint(TaxRateSetting.GetEstate.GetType.MakeScope.ScriptValue('bp_tax_is_dhimmi'), '(CFixedPoint)0'), GetPlayer.MakeScope.Var('bp_tax_dhimmi').IsSet))]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tax_dhimmi').GetValue)]"
-								mincap = "[TaxRateSetting.GetMin]"
-								maxcap = "[TaxRateSetting.GetMax]"
-								onvaluechanged = "[TaxRateSetting.OnTaxChanged]"
-								onchangefinish = "[TaxRateSetting.Post]"
+								visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(GreaterThan_CFixedPoint(TaxRateSetting.GetEstate.GetType.MakeScope.ScriptValue('bp_tax_is_dhimmi'), '(CFixedPoint)0'), GetPlayer.MakeScope.Var('bp_tax_dhimmi').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tax_dhimmi').GetValue)]"
+									mincap = "[TaxRateSetting.GetMin]"
+									maxcap = "[TaxRateSetting.GetMax]"
+									onvaluechanged = "[TaxRateSetting.OnTaxChanged]"
+									onchangefinish = "[TaxRateSetting.Post]"
+								}
 							}
-						}
-						widget = {
-							size = { 110 10 }
-							visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(TaxRateSetting.GetEstate.GetType.IsTribes, GetPlayer.MakeScope.Var('bp_tax_tribes').IsSet))]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tax_tribes').GetValue)]"
-								mincap = "[TaxRateSetting.GetMin]"
-								maxcap = "[TaxRateSetting.GetMax]"
-								onvaluechanged = "[TaxRateSetting.OnTaxChanged]"
-								onchangefinish = "[TaxRateSetting.Post]"
+								visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(TaxRateSetting.GetEstate.GetType.IsTribes, GetPlayer.MakeScope.Var('bp_tax_tribes').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tax_tribes').GetValue)]"
+									mincap = "[TaxRateSetting.GetMin]"
+									maxcap = "[TaxRateSetting.GetMax]"
+									onvaluechanged = "[TaxRateSetting.OnTaxChanged]"
+									onchangefinish = "[TaxRateSetting.Post]"
+								}
 							}
-						}
-						widget = {
-							size = { 110 10 }
-							visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(TaxRateSetting.GetEstate.GetType.IsCossacks, GetPlayer.MakeScope.Var('bp_tax_cossacks').IsSet))]"
-							economy_slider = {
+							widget = {
 								size = { 110 10 }
-								min = 0
-								max = 1
-								value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tax_cossacks').GetValue)]"
-								mincap = "[TaxRateSetting.GetMin]"
-								maxcap = "[TaxRateSetting.GetMax]"
-								onvaluechanged = "[TaxRateSetting.OnTaxChanged]"
-								onchangefinish = "[TaxRateSetting.Post]"
+								visible = "[And(Not(GetPlayer.MakeScope.Var('bp_fin_military_only').IsSet), And(TaxRateSetting.GetEstate.GetType.IsCossacks, GetPlayer.MakeScope.Var('bp_tax_cossacks').IsSet))]"
+								economy_slider = {
+									size = { 110 10 }
+									min = 0
+									max = 1
+									value = "[FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tax_cossacks').GetValue)]"
+									mincap = "[TaxRateSetting.GetMin]"
+									maxcap = "[TaxRateSetting.GetMax]"
+									onvaluechanged = "[TaxRateSetting.OnTaxChanged]"
+									onchangefinish = "[TaxRateSetting.Post]"
+								}
 							}
 						}
 					}
@@ -1109,248 +1174,253 @@ widget = {
 		}
 	}
 
-	# Lists are built into widgets only while a read is pending (#54: a list kept all month cost every frame).
 	widget = {
 		size = { 0 0 }
-		visible = "[GetScriptedGui('bp_cycle_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-		# Monthly market goods saturation: one read per market/good.
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_supply_locs')]"
-			item = {
+		# #424: remove the entire row tree when the request closes. Keep the clock outside it.
+		datamodel = "[DataModelRepeatedItem(Select_int32(GetScriptedGui('bp_cycle_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), '(int32)1', '(int32)0'))]"
+		item = {
+			widget = {
+				size = { 0 0 }
+				# Monthly market goods saturation: one read per market/good.
 				widget = {
 					size = { 0 0 }
-					datacontext = "[Scope.GetLocation]"
-					datamodel = "[Location.MakeScope.GetList('bp_supply_goods')]"
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_supply_locs')]"
 					item = {
 						widget = {
 							size = { 0 0 }
-							datacontext = "[Scope.GetGoods]"
-							state = {
-								name = bp_cycle_read
-								on_finish = "[GetScriptedGui('bp_cycle_record_supply').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_g', Goods.MakeScope).AddScope('bp_market', Location.GetMarket.MakeScope).AddScope('bp_full', MakeScopeBool(GreaterThan_float(Location.GetMarket.GetMarketEntry(Goods.Self).GetStockpilePercentage, '(float)90'))).End)]"
-							}
-						}
-					}
-				}
-			}
-		}
-
-		# Stockpile and imported supply of each construction goods of a candidate, in its market (desk plan §27, §45).
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_cand_locations')]"
-			item = {
-				widget = {
-					size = { 0 0 }
-					datacontext = "[Scope.GetLocation]"
-					datamodel = "[Location.MakeScope.GetList('bp_mat_goods')]"
-					item = {
-						widget = {
-							size = { 0 0 }
-							datacontext = "[Scope.GetGoods]"
-							state = {
-								name = bp_cycle_read
-								on_finish = "[GetScriptedGui('bp_cycle_record_stock').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_g', Goods.MakeScope).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(Goods.Self).GetStockpile)).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(Goods.Self))).End)]"
-							}
-						}
-					}
-				}
-			}
-		}
-
-		# Auto-expand marks of own buildings and R.G.O.s (docs/autoexpand-plan.md, #50), read only while "build only the
-		# marked ones" is on (both lists are empty otherwise). Only marked ones report;
-		# the next round stages from them. The A1 calibration read both marks this way (m5-feasibility §8).
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_ax_scan')]"
-			item = {
-				widget = {
-					size = { 0 0 }
-					datacontext = "[Scope.GetBuilding]"
-					visible = "[IsAutoExpand(Building.Self)]"
-					state = {
-						name = bp_cycle_read
-						on_finish = "[GetScriptedGui('bp_cycle_record_ax').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]"
-					}
-				}
-			}
-		}
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_ax_rgo_scan')]"
-			item = {
-				widget = {
-					size = { 0 0 }
-					datacontext = "[Scope.GetLocation]"
-					visible = "[IsAutoExpandRGO(Location.Self)]"
-					state = {
-						name = bp_cycle_read
-						on_finish = "[GetScriptedGui('bp_cycle_record_axr').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_axl', Location.MakeScope).End)]"
-					}
-				}
-			}
-		}
-
-		# Upgradeable own buildings: next type, its cost and feasibility here (docs/upgrade-plan.md).
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_upg_cands')]"
-			item = {
-				widget = {
-					size = { 0 0 }
-					datacontext = "[Scope.GetBuilding]"
-					state = {
-						name = bp_cycle_read
-						on_finish = "[GetScriptedGui('bp_cycle_record_upg').Execute(GuiScope.SetRoot(Building.GetLocation.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_type', Building.GetType.MakeScope).AddScope('bp_old', Building.GetType.GetNextReplacementBuilding(GetPlayer.Self).GetLowestUncoveredObsoleteBuildingInLocation(Building.GetLocation.Self, GetPlayer.Self).GetType.MakeScope).AddScope('bp_next', Building.GetType.GetNextReplacementBuilding(GetPlayer.Self).MakeScope).AddScope('bp_cost', MakeScopeValue(GetBuildOrExpandBuildingCost(Building.GetType.GetNextReplacementBuilding(GetPlayer.Self).Self, Building.GetLocation.Self))).AddScope('bp_can', MakeScopeBool(CanUpgradeToBuilding(Building.GetType.GetNextReplacementBuilding(GetPlayer.Self).Self, Building.GetLocation.Self))).AddScope('bp_lvl', MakeScopeValue(Building.GetLevel)).AddScope('bp_estate_only', MakeScopeBool(Building.GetType.GetNextReplacementBuilding(GetPlayer.Self).OnlyEstatesCanBuild)).AddScope('bp_foreign', MakeScopeBool(Building.GetType.GetNextReplacementBuilding(GetPlayer.Self).IsForeign)).End)]"
-					}
-				}
-			}
-		}
-
-		# Permitted public types, including unbuilt types at a location.
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_np_locs')]"
-			item = {
-				widget = {
-					size = { 0 0 }
-					datacontext = "[Scope.GetLocation]"
-					datamodel = "[Location.MakeScope.GetList('bp_np_types')]"
-					item = {
-						widget = {
-							size = { 0 0 }
-							datacontext = "[Scope.GetBuildingType]"
-							state = {
-								name = bp_cycle_read
-								on_finish = "[GetScriptedGui('bp_cycle_record_np').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_type', BuildingType.MakeScope).AddScope('bp_cost', MakeScopeValue(GetBuildOrExpandBuildingCost(BuildingType.Self, Location.Self))).AddScope('bp_replaces', MakeScopeBool(GreaterThan_CFixedPoint(GetRemainingUpgradeLevels(BuildingType.Self, Location.Self), '(CFixedPoint)0'))).AddScope('bp_can', MakeScopeBool(CanBuildOrExpandBuilding(BuildingType.Self, Location.Self))).AddScope('bp_upkeep', MakeScopeValue(BuildingType.GetPossibleUpkeep)).AddScope('bp_estate_only', MakeScopeBool(BuildingType.OnlyEstatesCanBuild)).AddScope('bp_foreign', MakeScopeBool(BuildingType.IsForeign)).AddScope('bp_limit_used', MakeScopeValue(Location.GetNumBuildingLevelsTowardLimit)).AddScope('bp_limit_max', MakeScopeValue(Location.GetSupportedBuildingLevels)).AddScope('bp_promo', MakeScopeValue(Location.GetPromoteValue)).AddScope('bp_trade_total', MakeScopeValue(Location.GetMarket.GetTotalMerchantCapacity(GetPlayer.Self))).AddScope('bp_trade_free', MakeScopeValue(Location.GetMarket.GetMerchantAvailableCapacity(GetPlayer.Self))).End)]"
-							}
-						}
-					}
-				}
-			}
-		}
-
-		# Urbanisation candidates: can the rank be upgraded now (docs/urban-plan.md).
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_urb_cands')]"
-			item = {
-				widget = {
-					size = { 0 0 }
-					datacontext = "[Scope.GetLocation]"
-					state = {
-						name = bp_cycle_read
-						on_finish = "[GetScriptedGui('bp_cycle_record_urb').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_can', MakeScopeBool(Location.CanUpgradeRank)).End)]"
-					}
-				}
-			}
-		}
-
-		# Rank changes under way: do they stand still.
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_urb_works')]"
-			item = {
-				widget = {
-					size = { 0 0 }
-					datacontext = "[Scope.GetLocation]"
-					datamodel = "[Location.GetCivilConstructions]"
-					item = {
-						widget = {
-							size = { 0 0 }
-							visible = "[Construction.IsLocationRank]"
-							state = {
-								name = bp_cycle_read
-								on_finish = "[GetScriptedGui('bp_cycle_record_rank_work').Execute(GuiScope.SetRoot(Construction.GetLocation.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_stall', MakeScopeBool(Construction.IsStalled)).End)]"
-							}
-						}
-					}
-				}
-			}
-		}
-
-		# RGO candidates, independent of whether the location has a building.
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_rg_cands')]"
-			item = {
-				widget = {
-					size = { 0 0 }
-					datacontext = "[Scope.GetLocation]"
-					state = {
-						name = bp_cycle_read
-						on_finish = "[GetScriptedGui('bp_cycle_record_rgo').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_can', MakeScopeBool(Location.CanUpgradeRGO)).AddScope('bp_income', MakeScopeValue(Location.GetRGOIncomePerLevel)).AddScope('bp_profit', MakeScopeValue(Location.GetRGOProfitPerLevel)).AddScope('bp_promo', MakeScopeValue(Location.GetPromoteValue)).End)]"
-					}
-				}
-			}
-		}
-
-		# Live civil construction objects in the staged busy locations. The observer audit
-		# read this model for 300 months without the nullable Building promotion (§112).
-		# The script filters to staged own buildings and deduplicates multi-level queues.
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_con_locations')]"
-			item = {
-				widget = {
-					size = { 0 0 }
-					datacontext = "[Scope.GetLocation]"
-					datamodel = "[Location.GetCivilConstructions]"
-					item = {
-						widget = {
-							size = { 0 0 }
-							visible = "[Construction.IsBuilding]"
-							state = {
-								name = bp_cycle_read
-								on_finish = "[GetScriptedGui('bp_cycle_record_con').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Construction.GetBuilding.MakeScope).AddScope('bp_estate', MakeScopeBool(Construction.IsBuiltByEstate)).End)]"
-							}
-							# Keep the stall observation separate: it must never block pace counting.
-							widget = {
-								size = { 0 0 }
-								state = {
-									name = bp_cycle_read
-									on_finish = "[GetScriptedGui('bp_cycle_record_stall').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Construction.GetBuilding.MakeScope).AddScope('bp_stall', MakeScopeBool(Construction.IsStalled)).End)]"
+							datacontext = "[Scope.GetLocation]"
+							datamodel = "[Location.MakeScope.GetList('bp_supply_goods')]"
+							item = {
+								widget = {
+									size = { 0 0 }
+									datacontext = "[Scope.GetGoods]"
+									state = {
+										name = bp_cycle_read
+										on_finish = "[GetScriptedGui('bp_cycle_record_supply').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_g', Goods.MakeScope).AddScope('bp_market', Location.GetMarket.MakeScope).AddScope('bp_full', MakeScopeBool(GreaterThan_float(Location.GetMarket.GetMarketEntry(Goods.Self).GetStockpilePercentage, '(float)90'))).End)]"
+									}
 								}
 							}
 						}
 					}
 				}
-			}
-		}
 
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_cand_locations')]"
-			item = {
+				# One answer per market and good. Keep an older save's pending location-based read intact.
 				widget = {
 					size = { 0 0 }
-					datacontext = "[Scope.GetLocation]"
-					datamodel = "[Location.MakeScope.GetList('bp_cand_types')]"
+					datamodel = "[GetPlayer.MakeScope.GetList(Select_CString(GetPlayer.MakeScope.Var('bp_stock_shared').IsSet, 'bp_stock_sites', 'bp_cand_locations'))]"
 					item = {
 						widget = {
 							size = { 0 0 }
-							datacontext = "[Scope.GetBuildingType]"
-							state = {
-								name = bp_cycle_read
-								on_finish = "[GetScriptedGui('bp_cycle_record').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_type', BuildingType.MakeScope).AddScope('bp_cost', MakeScopeValue(GetBuildOrExpandBuildingCost(BuildingType.Self, Location.Self))).AddScope('bp_replaces', MakeScopeBool(GreaterThan_CFixedPoint(GetRemainingUpgradeLevels(BuildingType.Self, Location.Self), '(CFixedPoint)0'))).AddScope('bp_can', MakeScopeBool(CanBuildOrExpandBuilding(BuildingType.Self, Location.Self))).AddScope('bp_value', MakeScopeValue(GetBuildingTypePotentialProfitInLocation(BuildingType.Self, Location.Self))).AddScope('bp_drop', MakeScopeValue(GetBuildingExpansionProfitabilityDrop(BuildingType.Self, Location.Self))).AddScope('bp_tax', MakeScopeValue(GetBuildingTypeTaxBaseInLocation(BuildingType.Self, Location.Self))).AddScope('bp_income', MakeScopeValue(GetBuildingTypeIncomeToOwnerInLocation(BuildingType.Self, Location.Self))).AddScope('bp_promo', MakeScopeValue(Location.GetPromoteValue)).AddScope('bp_ptype', BuildingType.GetPopType.MakeScope).AddScope('bp_upkeep', MakeScopeValue(BuildingType.GetPossibleUpkeep)).AddScope('bp_limit_used', MakeScopeValue(Location.GetNumBuildingLevelsTowardLimit)).AddScope('bp_limit_max', MakeScopeValue(Location.GetSupportedBuildingLevels)).End)]"
+							datacontext = "[Scope.GetLocation]"
+							datamodel = "[Location.MakeScope.GetList(Select_CString(GetPlayer.MakeScope.Var('bp_stock_shared').IsSet, 'bp_stock_goods', 'bp_mat_goods'))]"
+							item = {
+								widget = {
+									size = { 0 0 }
+									datacontext = "[Scope.GetGoods]"
+									state = {
+										name = bp_cycle_read
+										on_finish = "[GetScriptedGui('bp_cycle_record_stock').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_g', Goods.MakeScope).AddScope('bp_market', Location.GetMarket.MakeScope).AddScope('bp_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_cycle_seq').GetValue)).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(Goods.Self).GetStockpile)).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(Goods.Self))).End)]"
+									}
+								}
 							}
 						}
 					}
 				}
-			}
-		}
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_re_cands')]"
-			item = {
+
+				# Auto-expand marks of own buildings and R.G.O.s (docs/autoexpand-plan.md, #50), read only while "build only the
+				# marked ones" is on (both lists are empty otherwise). Only marked ones report;
+				# the next round stages from them. The A1 calibration read both marks this way (m5-feasibility §8).
 				widget = {
 					size = { 0 0 }
-					datacontext = "[Scope.GetLocation]"
-					state = {
-						name = bp_cycle_read
-						on_finish = "[GetScriptedGui('bp_cycle_record_re').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_income', MakeScopeValue(Location.GetRGOIncomePerLevel)).End)]"
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_ax_scan')]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							datacontext = "[Scope.GetBuilding]"
+							visible = "[IsAutoExpand(Building.Self)]"
+							state = {
+								name = bp_cycle_read
+								on_finish = "[GetScriptedGui('bp_cycle_record_ax').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Building.MakeScope).End)]"
+							}
+						}
+					}
+				}
+				widget = {
+					size = { 0 0 }
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_ax_rgo_scan')]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							datacontext = "[Scope.GetLocation]"
+							visible = "[IsAutoExpandRGO(Location.Self)]"
+							state = {
+								name = bp_cycle_read
+								on_finish = "[GetScriptedGui('bp_cycle_record_axr').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_axl', Location.MakeScope).End)]"
+							}
+						}
+					}
+				}
+
+				# Upgradeable own buildings: next type, its cost and feasibility here (docs/upgrade-plan.md).
+				widget = {
+					size = { 0 0 }
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_upg_cands')]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							datacontext = "[Scope.GetBuilding]"
+							state = {
+								name = bp_cycle_read
+								on_finish = "[GetScriptedGui('bp_cycle_record_upg').Execute(GuiScope.SetRoot(Building.GetLocation.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_type', Building.GetType.MakeScope).AddScope('bp_old', Building.GetType.GetNextReplacementBuilding(GetPlayer.Self).GetLowestUncoveredObsoleteBuildingInLocation(Building.GetLocation.Self, GetPlayer.Self).GetType.MakeScope).AddScope('bp_next', Building.GetType.GetNextReplacementBuilding(GetPlayer.Self).MakeScope).AddScope('bp_cost', MakeScopeValue(GetBuildOrExpandBuildingCost(Building.GetType.GetNextReplacementBuilding(GetPlayer.Self).Self, Building.GetLocation.Self))).AddScope('bp_can', MakeScopeBool(CanUpgradeToBuilding(Building.GetType.GetNextReplacementBuilding(GetPlayer.Self).Self, Building.GetLocation.Self))).AddScope('bp_lvl', MakeScopeValue(Building.GetLevel)).AddScope('bp_estate_only', MakeScopeBool(Building.GetType.GetNextReplacementBuilding(GetPlayer.Self).OnlyEstatesCanBuild)).AddScope('bp_foreign', MakeScopeBool(Building.GetType.GetNextReplacementBuilding(GetPlayer.Self).IsForeign)).End)]"
+							}
+						}
+					}
+				}
+
+				# Permitted public types, including unbuilt types at a location.
+				widget = {
+					size = { 0 0 }
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_np_locs')]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							datacontext = "[Scope.GetLocation]"
+							datamodel = "[Location.MakeScope.GetList('bp_np_types')]"
+							item = {
+								widget = {
+									size = { 0 0 }
+									datacontext = "[Scope.GetBuildingType]"
+									state = {
+										name = bp_cycle_read
+										on_finish = "[GetScriptedGui('bp_cycle_record_np').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_type', BuildingType.MakeScope).AddScope('bp_cost', MakeScopeValue(GetBuildOrExpandBuildingCost(BuildingType.Self, Location.Self))).AddScope('bp_replaces', MakeScopeBool(GreaterThan_CFixedPoint(GetRemainingUpgradeLevels(BuildingType.Self, Location.Self), '(CFixedPoint)0'))).AddScope('bp_can', MakeScopeBool(CanBuildOrExpandBuilding(BuildingType.Self, Location.Self))).AddScope('bp_upkeep', MakeScopeValue(BuildingType.GetPossibleUpkeep)).AddScope('bp_estate_only', MakeScopeBool(BuildingType.OnlyEstatesCanBuild)).AddScope('bp_foreign', MakeScopeBool(BuildingType.IsForeign)).AddScope('bp_limit_used', MakeScopeValue(Location.GetNumBuildingLevelsTowardLimit)).AddScope('bp_limit_max', MakeScopeValue(Location.GetSupportedBuildingLevels)).AddScope('bp_promo', MakeScopeValue(Location.GetPromoteValue)).AddScope('bp_trade_total', MakeScopeValue(Location.GetMarket.GetTotalMerchantCapacity(GetPlayer.Self))).AddScope('bp_trade_free', MakeScopeValue(Location.GetMarket.GetMerchantAvailableCapacity(GetPlayer.Self))).End)]"
+									}
+								}
+							}
+						}
+					}
+				}
+
+				# Urbanisation candidates: can the rank be upgraded now (docs/urban-plan.md).
+				widget = {
+					size = { 0 0 }
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_urb_cands')]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							datacontext = "[Scope.GetLocation]"
+							state = {
+								name = bp_cycle_read
+								on_finish = "[GetScriptedGui('bp_cycle_record_urb').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_can', MakeScopeBool(Location.CanUpgradeRank)).End)]"
+							}
+						}
+					}
+				}
+
+				# Rank changes under way: do they stand still.
+				widget = {
+					size = { 0 0 }
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_urb_works')]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							datacontext = "[Scope.GetLocation]"
+							datamodel = "[Location.GetCivilConstructions]"
+							item = {
+								widget = {
+									size = { 0 0 }
+									visible = "[Construction.IsLocationRank]"
+									state = {
+										name = bp_cycle_read
+										on_finish = "[GetScriptedGui('bp_cycle_record_rank_work').Execute(GuiScope.SetRoot(Construction.GetLocation.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_stall', MakeScopeBool(Construction.IsStalled)).End)]"
+									}
+								}
+							}
+						}
+					}
+				}
+
+				# RGO candidates, independent of whether the location has a building.
+				widget = {
+					size = { 0 0 }
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_rg_cands')]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							datacontext = "[Scope.GetLocation]"
+							state = {
+								name = bp_cycle_read
+								on_finish = "[GetScriptedGui('bp_cycle_record_rgo').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_can', MakeScopeBool(Location.CanUpgradeRGO)).AddScope('bp_income', MakeScopeValue(Location.GetRGOIncomePerLevel)).AddScope('bp_profit', MakeScopeValue(Location.GetRGOProfitPerLevel)).AddScope('bp_promo', MakeScopeValue(Location.GetPromoteValue)).End)]"
+							}
+						}
+					}
+				}
+
+				# Live civil construction objects in the staged busy locations. The observer audit
+				# read this model for 300 months without the nullable Building promotion (§112).
+				# The script filters to staged own buildings and deduplicates multi-level queues.
+				widget = {
+					size = { 0 0 }
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_con_locations')]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							datacontext = "[Scope.GetLocation]"
+							datamodel = "[Location.GetCivilConstructions]"
+							item = {
+								widget = {
+									size = { 0 0 }
+									visible = "[Construction.IsBuilding]"
+									state = {
+										name = bp_cycle_read
+										on_finish = "[GetScriptedGui('bp_cycle_record_con').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Construction.GetBuilding.MakeScope).AddScope('bp_estate', MakeScopeBool(Construction.IsBuiltByEstate)).End)]"
+									}
+									# Keep the stall observation separate: it must never block pace counting.
+									widget = {
+										size = { 0 0 }
+										state = {
+											name = bp_cycle_read
+											on_finish = "[GetScriptedGui('bp_cycle_record_stall').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_bld', Construction.GetBuilding.MakeScope).AddScope('bp_stall', MakeScopeBool(Construction.IsStalled)).End)]"
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+
+				widget = {
+					size = { 0 0 }
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_cand_locations')]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							datacontext = "[Scope.GetLocation]"
+							datamodel = "[Location.MakeScope.GetList('bp_cand_types')]"
+							item = {
+								widget = {
+									size = { 0 0 }
+									datacontext = "[Scope.GetBuildingType]"
+									state = {
+										name = bp_cycle_read
+										on_finish = "[GetScriptedGui('bp_cycle_record').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_type', BuildingType.MakeScope).AddScope('bp_cost', MakeScopeValue(GetBuildOrExpandBuildingCost(BuildingType.Self, Location.Self))).AddScope('bp_replaces', MakeScopeBool(GreaterThan_CFixedPoint(GetRemainingUpgradeLevels(BuildingType.Self, Location.Self), '(CFixedPoint)0'))).AddScope('bp_can', MakeScopeBool(CanBuildOrExpandBuilding(BuildingType.Self, Location.Self))).AddScope('bp_value', MakeScopeValue(GetBuildingTypePotentialProfitInLocation(BuildingType.Self, Location.Self))).AddScope('bp_drop', MakeScopeValue(GetBuildingExpansionProfitabilityDrop(BuildingType.Self, Location.Self))).AddScope('bp_tax', MakeScopeValue(GetBuildingTypeTaxBaseInLocation(BuildingType.Self, Location.Self))).AddScope('bp_income', MakeScopeValue(GetBuildingTypeIncomeToOwnerInLocation(BuildingType.Self, Location.Self))).AddScope('bp_promo', MakeScopeValue(Location.GetPromoteValue)).AddScope('bp_ptype', BuildingType.GetPopType.MakeScope).AddScope('bp_upkeep', MakeScopeValue(BuildingType.GetPossibleUpkeep)).AddScope('bp_limit_used', MakeScopeValue(Location.GetNumBuildingLevelsTowardLimit)).AddScope('bp_limit_max', MakeScopeValue(Location.GetSupportedBuildingLevels)).End)]"
+									}
+								}
+							}
+						}
+					}
+				}
+				widget = {
+					size = { 0 0 }
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_re_cands')]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							datacontext = "[Scope.GetLocation]"
+							state = {
+								name = bp_cycle_read
+								on_finish = "[GetScriptedGui('bp_cycle_record_re').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_income', MakeScopeValue(Location.GetRGOIncomePerLevel)).End)]"
+							}
+						}
 					}
 				}
 			}

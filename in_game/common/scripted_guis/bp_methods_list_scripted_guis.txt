@@ -4,9 +4,9 @@ bp_pmr_start = {
 		# A game was loaded: the mods may be others than when the list was made, and a reading cut off by the save starts anew.
 		bp_drop_setting = { V = bp_pmr_ready }
 		bp_drop_setting = { V = bp_pmr_fresh }
-		bp_drop_setting = { V = bp_pmr_ask }
+		bp_pmr_reset = yes
 		# The same for a question about places: its buildings are still noted.
-		bp_drop_setting = { V = bp_pmq_ask }
+		bp_pmq_reset_window = yes
 	}
 }
 bp_pmr_go = {
@@ -15,28 +15,90 @@ bp_pmr_go = {
 		bp_pmq_begin = yes
 	}
 }
+# The send and verify clocks must start in different frames even if the UI was stalled.
 bp_pmr_gate = {
-	is_shown = { exists = var:bp_pmr_ask }
+	is_shown = { exists = var:bp_pmr_seq exists = var:bp_pmr_ask var:bp_pmr_ask < 3 }
+}
+bp_pmr_send_gate = {
+	is_shown = { exists = var:bp_pmr_seq exists = var:bp_pmr_ask var:bp_pmr_ask = 1 }
+}
+bp_pmr_check_gate = {
+	is_shown = { exists = var:bp_pmr_seq exists = var:bp_pmr_ask var:bp_pmr_ask = 2 }
+}
+bp_pmr_next_gate = {
+	is_shown = { exists = var:bp_pmr_seq exists = var:bp_pmr_ask var:bp_pmr_ask >= 3 }
+}
+bp_pmr_sent = {
+	saved_scopes = { bp_pmr_seq }
+	effect = {
+		if = {
+			limit = { exists = var:bp_pmr_ask var:bp_pmr_ask = 1 exists = scope:bp_pmr_seq var:bp_pmr_seq = scope:bp_pmr_seq }
+			set_variable = { name = bp_pmr_ask value = 2 days = 180 }
+		}
+	}
 }
 bp_pmr_method = {
-	saved_scopes = { bp_pmr_t bp_pmr_m bp_pmr_f }
-	effect = { bp_pmr_row = yes }
+	saved_scopes = { bp_pmr_seq bp_pmr_id bp_pmr_t bp_pmr_m bp_pmr_f }
+	effect = {
+		if = {
+			limit = { bp_pmr_new_position = yes exists = scope:bp_pmr_m exists = scope:bp_pmr_f }
+			add_to_variable_list = { name = bp_pmr_ids target = scope:bp_pmr_id }
+			bp_pmr_row = yes
+		}
+	}
+}
+bp_pmr_slot = {
+	saved_scopes = { bp_pmr_seq bp_pmr_id bp_pmr_t bp_fx_ten bp_fx_one bp_pmr_hundreds }
+	effect = {
+		if = {
+			limit = { bp_pmr_new_position = yes exists = scope:bp_fx_ten exists = scope:bp_fx_one exists = scope:bp_pmr_hundreds }
+			bp_pmr_slot_row = yes
+		}
+	}
 }
 bp_pmr_type = {
-	saved_scopes = { bp_pmr_t bp_pmr_vil bp_pmr_town }
-	effect = { bp_pmr_kind = yes }
+	saved_scopes = { bp_pmr_seq bp_pmr_t bp_pmr_vil bp_pmr_town bp_fx_one }
+	effect = {
+		if = {
+			limit = {
+				bp_pmr_current_type = yes exists = scope:bp_fx_one
+				NAND = { has_variable_list = bp_pmr_told is_target_in_variable_list = { name = bp_pmr_told target = scope:bp_pmr_t } }
+			}
+			add_to_variable_list = { name = bp_pmr_told target = scope:bp_pmr_t }
+			bp_fx_ones = yes
+			change_variable = { name = bp_pmr_want_slots add = local_var:bp_fx_o }
+			bp_pmr_kind = yes
+		}
+	}
+}
+bp_pmr_check = {
+	saved_scopes = { bp_pmr_seq }
+	effect = { bp_pmr_page_check = { LAST = no } }
+}
+bp_pmr_timeout = {
+	saved_scopes = { bp_pmr_seq }
+	effect = { bp_pmr_page_check = { LAST = yes } }
 }
 bp_pmr_end = {
-	effect = { bp_pmr_done = yes }
+	saved_scopes = { bp_pmr_seq }
+	effect = { bp_pmr_advance = yes }
 }
 # After a round: may the buildings just switched use their new method where they stand (bp_methods_place_effects.txt)?
 bp_pmq_gate = {
 	is_shown = { exists = var:bp_pmq_ask }
 }
+bp_pmq_check_gate = {
+	is_shown = { exists = var:bp_pmq_ask exists = var:bp_pmq_rows var:bp_pmq_rows > 0 }
+}
 bp_pmq_method = {
-	saved_scopes = { bp_pmq_x bp_pmq_m bp_pmq_ok }
-	effect = { bp_pmq_row = yes }
+	saved_scopes = { bp_pmq_round bp_pmq_x bp_pmq_m bp_pmq_ok }
+	effect = { if = { limit = { exists = var:bp_pmq_ask exists = scope:bp_pmq_round var:bp_pmq_ask = scope:bp_pmq_round } bp_pmq_row = yes } }
 }
 bp_pmq_end = {
-	effect = { bp_pmq_done = yes }
+	saved_scopes = { bp_pmq_round }
+	effect = { if = { limit = { exists = var:bp_pmq_ask exists = scope:bp_pmq_round var:bp_pmq_ask = scope:bp_pmq_round exists = var:bp_pmq_rows var:bp_pmq_rows > 0 } bp_pmq_done = yes } }
+}
+bp_pmq_timeout = {
+	saved_scopes = { bp_pmq_round }
+	effect = { if = { limit = { exists = var:bp_pmq_ask exists = scope:bp_pmq_round var:bp_pmq_ask = scope:bp_pmq_round } bp_pmq_done = yes } }
 }

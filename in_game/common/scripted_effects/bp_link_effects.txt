@@ -391,10 +391,10 @@ bp_link_market = {
 		scope:bp_lk_m = {
 			set_local_variable = { name = bp_lk_d value = "goods_demand_in_market(scope:bp_lk_g)" }
 			set_local_variable = { name = bp_lk_s value = "goods_supply_in_market(scope:bp_lk_g)" }
-			set_local_variable = { name = bp_lk_st value = "stockpile_in_market(scope:bp_lk_g)" }
 		}
 		if = {
 			limit = { OR = { local_var:bp_lk_d > 0 local_var:bp_lk_s > 0 } }
+			scope:bp_lk_m = { set_local_variable = { name = bp_lk_st value = "stockpile_in_market(scope:bp_lk_g)" } }
 			root = { change_variable = { name = bp_lk_rows add = 1 } }
 			set_local_variable = { name = bp_lk_p value = "price_in_market(scope:bp_lk_m)" }
 			bp_supply_good_params = yes

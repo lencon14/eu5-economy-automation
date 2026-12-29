@@ -117,8 +117,12 @@
         "text": "Schließen / Subvention: AN"
       },
       {
+        "cls": "is-off",
+        "text": "Gesamte Finanzen (AUS)"
+      },
+      {
         "cls": "is-on",
-        "text": "Saldo & Kredit: AN"
+        "text": "Kreditverwaltung (AN)"
       },
       {
         "cls": "is-cadence",
@@ -126,7 +130,7 @@
       },
       {
         "cls": "is-cadence",
-        "text": "Sofortiger Kriegsunterhalt"
+        "text": "Gesamte Finanzen + Militärunterhalt · Sofortiger Kriegsunterhalt"
       }
     ],
     "cabinet": [
@@ -493,12 +497,21 @@
         "link": "/guide/economy-and-trade"
       },
       {
-        "name": "Gesamte Finanzen & Kreditverwaltung",
+        "name": "Gesamte Finanzen",
+        "status": "off",
+        "statusLabel": "AUS",
+        "cadence": "Monatlich + Sofort im Krieg",
+        "vanilla": "Saldo, Münzpr., Steuer",
+        "note": "Aktivieren, um Steuern, Münzprägung und Unterhalt der Mod zu überlassen. Vorhandene Spielstände behalten ihre Einstellungen.",
+        "link": "/guide/economy-and-trade"
+      },
+      {
+        "name": "Kreditverwaltung",
         "status": "on",
         "statusLabel": "AN",
-        "cadence": "Monatlich + Sofort im Krieg",
-        "vanilla": "Saldo, Münzpr., Steuer, Kredit",
-        "note": "Teilbereiche einzeln schaltbar",
+        "cadence": "Monatlich",
+        "vanilla": "Kredit",
+        "note": "Kredite und Rückzahlungen werden separat verwaltet.",
         "link": "/guide/economy-and-trade"
       },
       {
@@ -567,7 +580,7 @@
       "b3_s1": "RG · Markt · Straße",
       "b3_s2": "Saldo · Kredit · Kab.",
       "bot_title": "Sofort-Kriegsstart & Sicherheitsbremsen",
-      "bot_sub": "Kriegsbeginn hebt Militärunterhalt sofort · Hohe Schulden/Defizit stoppen Neubau · PM wechseln weiter",
+      "bot_sub": "Die Mod passt den Militärunterhalt nur an, wenn „Gesamte Finanzen“ und „Militärunterhalt“ aktiv sind. · Hohe Schulden/Defizit stoppen Neubau · PM wechseln weiter",
       "cap": "Ausführungstakt – tägliche, wöchentliche und monatliche Prüfschleifen"
     },
     "pm": {
@@ -708,10 +721,10 @@
     },
     "balance": {
       "b1_tag": "STEUERN",
-      "b1_title": "50 / 40 / 0 %",
+      "b1_title": "50 / 40 %",
       "b1_l1": "Schritt: 5 % (nah 1 %)",
-      "b1_l2": "+0,02 drüber → Max.",
-      "b1_l3": "0 % bei Schuld ≥10× St.",
+      "b1_l2": "Nach Stand",
+      "b1_l3": "Minimum 25 %",
       "b1_num": "Monatlich",
       "b2_tag": "MÜNZPRÄGUNG",
       "b2_title": "Limit 0 % / Mo.",
@@ -720,10 +733,10 @@
       "b2_l3": "Drüber: senken & 1 J.",
       "b2_num": "Monatlich",
       "b3_tag": "HOFKOSTEN",
-      "b3_title": "55 → 65 RM",
-      "b3_l1": "100 % unter 55 RM",
-      "b3_l2": "Stopp 65 (Schuld 55)",
-      "b3_l3": "Glatt: Ziel 60 RM",
+      "b3_title": "Ziel 60",
+      "b3_l1": "50 % der Differenz",
+      "b3_l2": "Trend ausgleichen",
+      "b3_l3": "Optional 55–65",
       "b3_num": "Monatlich",
       "b4_tag": "MILITÄR",
       "b4_title": "50 / 75 / 100 %",
@@ -737,7 +750,7 @@
       "b5_l2": "& Kasse < 2× min. Def.",
       "b5_l3": "Stand→Anl. (3/Mo.)",
       "b5_num": "Teuerste tilgen",
-      "cap": "Gesamte Finanzen & Kredit – fünf monatliche Hebel (plus Sofort-Unterhalt im Krieg)"
+      "cap": "Gesamte Finanzen (AUS) · Kreditverwaltung (AN) · Die Mod passt den Militärunterhalt nur an, wenn „Gesamte Finanzen“ und „Militärunterhalt“ aktiv sind."
     },
     "markets": {
       "c_tag": "KONTROLLE · AN",
@@ -812,9 +825,32 @@
     "construction": "### Auf einen Blick: Gebäudeprüfungen, Straßen, Verstädterung & Kanäle\n\n| Funktion | Genaue Schwelle / Formel | Limit / Grenze |\n| --- | --- | --- |\n| **Gebäude-Ausbau** | Profitabel, voll besetzt, `≥ 3 Mo.` Verlauf, Voll-Amort. `≥ Preis` | `6/Markt`, `1/Ort`, `50/Mo.` |\n| **Arbeiter & Aufstieg** | `arbeitslose + aufsteigende(24 Mo.) ≥ Bedarf` | `0` = nur heutige Arbeitslose |\n| **Marktsättigung (Pipeline)** | `max(0.4, scale / (scale + queued))` (`scale ≥ 3`) | Nur für die Rangfolge |\n| **Neubau (bewährt)** | Gleicher Markt, höchste Kontrolle zuerst (`Gew. > 0`) | Bis zu `3` weitere Orte |\n| **Erstes Gebäude am Markt** | Anderer Markt mit `0` eigenen, knapper Ausstoß, `0,5×` Wert | `1/Typ`, `3/Mo.`, `3 Mo.` Pause |\n| **Straßen** | `MZ < 75%`, Gewinn `≥ 0,5`, Nähekosten `16 / 18,3 / 21,3 / 32`, Zugewinn `≥ 1` | `1/Mo.`, keine Meerenge |\n| **Stadt / Großstadt / Megalopolis** | Bev. `30k` / `400k`; Kassengate `1.200 / 4.400 / 16.000` (10 J.) | Keine neue Stadt bei Stadt `< 30k` |\n| **Kanäle / Kais / Brücken** | Kanal: Großstadt `Entw. ≥ 20`; Kai: Küstenstadt; `Kontrolle ≥ 30%` | `1/Mo.`; Brücken std. AUS |",
     "territory": "### Auf einen Blick: Kontrolle, Märkte, Vorrangorte & Stadtrechte\n\n| Funktion | Standard | Wichtige Bedingungen | Limit / Abklingzeit |\n| --- | --- | --- | --- |\n| **Büttel (Kontrolle)** | AN | `ΔSteuergr. − Unterhalt`, Unterhalt `≤ 50%` Überschuss, Amort. `≤ 20 J.` | Max. `1/Mo.` |\n| **Örtl. / Marinestatthalter** | **Manuell** | Nie vom Mod gebaut; bestehende zählen mit | Spielerwahl |\n| **Neue Märkte** | AUS (3-stufig) | `MZ < 50%`, 8 Stellen, `≥ 6` Orte, `0,5×` Amort. beim Sparen | `1/J.`, `5 J.` Ort, Rebellenstopp |\n| **Marktverlegung** | AUS (3-stufig) | `800 × (1 + Infl.)`, nie Hauptsitz, `≥ 6` Orte bleiben | `5 J.` Sperre, `1 J.` global |\n| **Zuerst ausbauen / Orte z. A.** | Keine | `× 1,5` Rang; ländl. Vorrangort wartet auf Stadt | Je `1` Platz/Mo. (Neu/Kontr./Öff.) |\n| **Stadtrechte** | AN (Markt AUS) | Industrierechte, `Politeinfluss ≥ 95`, wahrt Hauptsitz-Reserve | Max. `1/J.` |",
     "finances": "### Auf einen Blick: Reserven, Zweckkonten, Schulden & Krieg\n\n| Regel | Standard / Formel | Pause / Limit |\n| --- | --- | --- |\n| **Reserve** | `max(50, Einnahmen × 1 Mo., 50 + Defizit)` | Wird nie ausgegeben |\n| **Monatsbudget** | `Zufluss (ohne Einmal >2×) + 10% Altgeld − Grundl.-Einzahl.` | Übertrag `≤ 1` typ. Bauwert |\n| **Grundlagenkonto** | `6% / 10% / 10% / 4%` (Straßen · Märkte · Verstädterung · Kontrolle) | Ziel `1,05×`; `0` in Krise |\n| **Öffentliche Konten** | `4 × 5%` (Bildung · Nahrung · Gesundh. · Glaube) + Hof `15%` | Obergrenze **`60%`** (`30–90%`) |\n| **Langfrist-Verlängerung** | `+12 Mo./Mo.` bei `Jahr < 1800`, ohne Schulden, Überschuss | Max. `+180 Mo.` (`+15 J.`) |\n| **Leichte Schulden** | `Schulden ≤ 12 × Überschuss` UND `Saldo > 0` | `36 Mo.` Amort.; nur Geb./RG |\n| **Hohe Schulden / Defizit** | `Schulden > 12 × Überschuss` ODER `(Schulden > 0 & Saldo ≤ 0)` | Stoppt Neubau; PM laufen weiter |\n| **Kriegsreserve & Front** | `1,5× Mil.-Unt. + 6× Defizit`; Dist. `≤ 50` od. belagert/besetzt | Kein Bau an der Front |",
-    "trade_ops": "### Auf einen Blick: Zölle, Bestellungen, Betrieb, Saldo & Kredit\n\n| System | Standard | Kernregel |\n| --- | --- | --- |\n| **Ausfuhrzölle** | AN | `0%` oder Limit: Bau (`< 3 Mo.` Bestand), Mangel (Nahrung), Zolleinn., Ausgen. |\n| **Handelsbestellungen (Einf.)** | AN | Baustoffe `< 1 Mo.` Bestand; `60 Tg.` Vorab; max. `2/Lauf`; `180 Tg.` Pause |\n| **Markthandel** | AN | Eigene + Hauptsitz + `≥ 0,1` Kap.; `3` Mangel-Einf./Mo. + Arbitrage |\n| **Schließen / Öffnen** | AN | Schließen: `3 Mo.` Verl. (`3/Mo.`); Öffnen: `≥ 3 Mo.` zu + Mangel |\n| **Subventionen / Zerstören** | AN | Subv. `≤ 25%` Überschuss; Abriss über Limit `1/Mo.` (nie im Krieg) |\n| **Steuer / Münzpr. / Hof** | AN | Steuer `50/40/0%` (`5%`-Schritt); Münzpr. `0%/Mo.` (1 J.); Hof `55→65` RM |\n| **Militär / Auto-Kredit** | AN | Mil. `50%` Frieden / `75%` Bereit. / `100%` Krieg (sofort); Kredit `letzter & 12M Ø < 0` |",
+    "trade_ops": "### Auf einen Blick: Zölle, Bestellungen, Betrieb, Saldo & Kredit\n\n| System | Standard | Kernregel |\n| --- | --- | --- |\n| **Ausfuhrzölle** | AN | `0%` oder Limit: Bau (`< 3 Mo.` Bestand), Mangel (Nahrung), Zolleinn., Ausgen. |\n| **Handelsbestellungen (Einf.)** | AN | Baustoffe `< 1 Mo.` Bestand; `60 Tg.` Vorab; max. `2/Lauf`; `180 Tg.` Pause |\n| **Markthandel** | AN | Eigene + Hauptsitz + `≥ 0,1` Kap.; `3` Mangel-Einf./Mo. + Arbitrage |\n| **Schließen / Öffnen** | AN | Schließen: `3 Mo.` Verl. (`3/Mo.`); Öffnen: `≥ 3 Mo.` zu + Mangel |\n| **Subventionen / Zerstören** | AN | Subv. `≤ 25%` Überschuss; Abriss über Limit `1/Mo.` (nie im Krieg) |\n| **Steuer / Münzpr. / Hof** | AUS | STEUERN 50 / 40 % · Minimum 25 % · MÜNZPRÄGUNG 0% · HOFKOSTEN 60 |\n| **Diplomatieausgaben** | AUS | Klienteltreue 55 / 50 · Gewünschte Diplomatenzahl 1 · Monatliche Diplomaten 0.10 · Monatszuwachs bei Mangel 0.20 · Minimum bei Annexion 50% · Max. 20 Punkte weniger |\n| **Militärunterhalt** | AUS | Militärunterhalt · Frieden 50% · Bereitschaft 75% · Krieg 100% · Der Mod überlassen / Armee / Marine / Festung |\n| **Kreditverwaltung** | AN | Kredit `letzter & 12M Ø < 0` |",
     "settings_defaults": "### Auf einen Blick: Standardwerte & einstellbare Bereiche\n\n| Einstellung | Standard (Wachstum) | Bereich | Ausgewogen / Vorsichtig |\n| --- | --- | --- | --- |\n| **Längste Amortisation (Monate)** | `60` | `12–240` (Schritt `12`) | `48` / `36` |\n| **Zu behaltendes Geld (Monate)** | `1` | `0–24` | `2` / `3` |\n| **Mindestens zu behaltendes Geld** | `50` | `50–10.000` | `50` / `50` |\n| **Anteil für das Baubudget** | `10%` | `5–50%` (Schritt `5%`) | `10%` / `5%` |\n| **Anteil Grundlagenkonto** | `6% / 10% / 10% / 4%` | `0–50%` (Schritt `5%`) | `5/7/7/3%` / `3/5/5/2%` |\n| **Gewinn außerhalb Staatskasse** | `100%` | `0–100%` (Schritt `10%`) | `70%` / `30%` |\n| **Bildung / Nahrung / Gesundh. / Glaube** | je `5%` | `0–30%` (Schritt `5%`) | Bild. `10%` / `5%` (Rest `5%`) |\n| **Obergrenze der Konten** | `60%` | `30–90%` (Schritt `5%`) | `60%` / `60%` |\n| **Baubeginne je Markt und Monat** | `6` | `1–20` | `6` / `6` |\n| **Monate für Beförderung** | `24` | `0–120` (Schritt `6`) | `24` / `24` |\n| **Kontrolle: Amortisation (Jahre)** | `20` | `5–100` (Schritt `5`) | `20` / `20` |\n| **Öffentliche Gebäude / Monat** | `1` | `0–10` | `1` / `1` |",
     "cabinet": "### Auf einen Blick: Standard-Reihenfolge (17 Kabinettsaktionen)\n\n| # | Aktion | Beginn | Ende | Dringend / Limit |\n| --- | --- | --- | --- | --- |\n| 1 | Regierung stärken | `< 52` *(Stämme `< 36`)* | `56` *(Stämme `44`)* | Dringend `30` *(Stämme `20`)* |\n| 2 | Land stabilisieren | `< 0` | `2` | Dringend `-25` |\n| 3 | Erholungsbemühungen | Wohlstand `≤ -10%` | `0%` | Limit `2` Sitze |\n| 4 | Rebellenunterdrückung | Fortschritt `≥ 50%` | `40%` | Keine Ruhe `≥ 75%` |\n| 5 | Stand beschwichtigen | Zufriedenheit `< 45%` | `50%` | `< 25%` bei Min.-Steuer |\n| 6 | Provinz eingliedern | Erobert | Eingegliedert | Limit `10` Sitze |\n| 7 | Provinzkontrolle erhöhen | `max − Kontr. ≥ 10%` | Max. erreicht | Limit `1` *(Land)* |\n| 8 | Stammesleute niederlassen | `≥ 1.000` | `< 500` | Ohne Nomaden |\n| 9 | Pops in Kultur angleichen | Kein Kern | Kern / `95%` | Limit `1` Sitz |\n| 10 | Provinz bekehren | Unter Ziel | `95%` | Limit `2` Sitze |\n| 11 | Kriegsmüdigkeit verringern | `3` Krieg / `6` Frieden | `< 2` | Dringend `8` |\n| 12 | Inflation verringern | `≥ 2%` | `1%` | 1 J. Ruhepause |\n| 13–17 | Bedenken / Instit. / Verst. / Dipl. / Entw. | Verfügbar | — | Entwickeln Limit `10` |",
     "navy": "### Auf einen Blick: Marinepräsenz-Standards & Grenzen\n\n| Einstellung / Regel | Standard | Hinweise |\n| --- | --- | --- |\n| **Zielpräsenz / Horizont** | `90` / `60 Mo.` | Fester Horizont; Rang: Steuergr. → Handel |\n| **Schadensgrenze (Teilung)** | Schiff `< 50%` / Ø `< 90%` | `0%` deaktiviert Teilung; ruhig = voll heilen, rau = Monatsmitte |\n| **Admiral-Punktabstand** | `0` (nie ersetzen) | Bereich `10–50` (empf. `20`); Herrscher & Erbe std. aus |\n| **Schiffsgewichtung** | Leicht `100` / Galeere `0` / Groß `0` | Galeeren-Ausweichoption; nie Frachter |\n| **Seeleute-Grenzen** | `50%` Nachschub / `50%` Reserve | Gilt nur für übergebene Flotten |\n| **Min. Marineunterhalt (Patr.)** | `100%` | Im Frieden bei aktiven Patrouillen & Mod-Unterhalt |\n| **Krieg / Kriegsvorbereitung** | Alles pausiert | Zieht Mod-Patrouillen ab; pausiert Bau, Aufw., Admiräle |"
+  },
+  "alert_access": {
+    "heading": "Einstellungen über die Hinweise am oberen Bildschirmrand öffnen",
+    "alert": "Klicken Sie mit der linken Maustaste auf „Entscheidung verfügbar“. Achten Sie auf die weißen Schriftrollen mit dem grünen Band. Wenn sich die Fahnen überlappen, fahren Sie mit der Maus darüber, um ihren Namen zu sehen.",
+    "decisions": "Klicken Sie auf den Namen „Wirtschafts-Automatisierung: Einstellungen“. Mit der Hof-Automatisierung heißt die Entscheidung „Wirtschafts- und Hof-Automatisierung: Einstellungen“.",
+    "open": "Wählen Sie im Entscheidungsfenster „Einstellungen öffnen“.",
+    "result": "Mit der Glocke links neben dem × oben rechts in den Einstellungen blenden Sie nur diese Entscheidung im Hinweis ein oder aus. Um den Hinweis wieder einzublenden, klicken Sie auf die rot durchgestrichene Glocke.",
+    "restore": "Fehlt die Fahne, öffnen Sie die Entscheidungen über das Länderfenster. Wenn Sie den gesamten Hinweis ausgeblendet haben, aktivieren Sie „Entscheidung verfügbar“ im „Hinweismenü“ wieder."
+  },
+  "balance_hand": {
+    "heading": "Steuern und Ausgaben selbst bestimmen",
+    "owner": "Schalten Sie unter „Finanzen“ das Zahnrad neben „Gesamte Finanzen“ aus und wählen Sie „Von Hand“. Prüfen Sie im Wirtschaftsfenster des Spiels auch die getrennten Automatikschalter für die Steuersätze der einzelnen Stände und die Münzprägung.\n\nSoll ein Satz beim Kriegseintritt unverändert bleiben, gib die Ausgabe im Mod frei. Schalte bei ausgeschalteter Budgetautomatik des Spiels im Wirtschaftsfenster auch die automatische Erhöhung bei Kriegsbeginn für den jeweiligen Posten aus. Für jeden Posten gibt es einen Schalter (Armeeunterhalt, Marineunterhalt, Festungsunterhalt).",
+    "diplomacy": "Deaktiviert für eigene Diplomatieausgaben das zugehörige Zahnrad, bevor Ihr „Gesamte Finanzen“ aktiviert. Ändert dann den Regler im Spiel. „Übriger Unterhalt“ steuert die fünf anderen Posten. Eine Senkung kann beim nächsten Zuwachs den Diplomatenvorrat verringern. Bei Ziel 0 % werden 0,1 % gesendet.\n\nAktivieren Sie „Alle Diplomaten behalten“, bevor Sie diese Ausgaben delegieren, wenn Sie alle vorhandenen Diplomaten behalten möchten.",
+    "initial": "In diesem japanischen Beispiel ist „Gesamte Finanzen“ anfangs ausgeschaltet.",
+    "manual": "Um „Diplomatieausgaben“ selbst festzulegen, schalten Sie das Zahnrad in dieser Zeile aus. „Übriger Unterhalt“ hat ein eigenes Zahnrad."
+  },
+  "cmf_access": {
+    "heading": "Einstellungen über Community Mod Framework (CMF) öffnen",
+    "intro": "Wenn Sie CMF nutzen, laden Sie es vor Wirtschafts-Automatisierung. Die Entscheidung ist auch ohne CMF verfügbar.",
+    "menu": "Öffnen Sie das Mod-Menü über die Aktionsleiste von CMF. Ihre Position hängt von Ihren CMF-Einstellungen ab.",
+    "select": "Wählen Sie links „Wirtschafts-Automatisierung“.",
+    "open": "Klicken Sie rechts auf „Einstellungen öffnen“.",
+    "shortcut": "Standardmäßig öffnet M das Mod-Menü von CMF. Ist „Wirtschafts-Automatisierung“ noch ausgewählt, klicken Sie auf „Einstellungen öffnen“."
   }
 }

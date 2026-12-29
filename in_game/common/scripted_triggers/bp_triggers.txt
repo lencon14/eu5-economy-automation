@@ -713,9 +713,8 @@ bp_tar_tg_short = {
 # supply in the market.
 bp_building_output_short = {
 	any_production_method_of_building = {
-		save_temporary_scope_as = bp_os_pm
-		any_goods = {
-			is_produced_by_production_method = scope:bp_os_pm
+		exists = produced_goods
+		produced_goods = {
 			save_temporary_scope_as = bp_os_g
 			scope:bp_cand_market = { "goods_demand_in_market(scope:bp_os_g)" > "goods_supply_in_market(scope:bp_os_g)" }
 		}
@@ -728,10 +727,8 @@ bp_building_inputs_short = {
 	any_production_method_of_building = { always = yes }
 	NOT = {
 		any_production_method_of_building = {
-			save_temporary_scope_as = bp_is_pm
 			NOT = {
-				any_goods = {
-					is_used_by_production_method = scope:bp_is_pm
+				any_required_goods = {
 					save_temporary_scope_as = bp_is_g
 					scope:bp_cand_market = {
 						OR = {
@@ -1721,6 +1718,13 @@ bp_tax_auto_owed = {
 	}
 }
 
+# #458. An old give-back animation must not touch the next ordinary tax check.
+bp_tax_return_open = {
+	exists = var:bp_tax_check
+	NOT = { exists = var:bp_tax_auto_off }
+	bp_tax_auto_owed = yes
+}
+
 # Scope: country. docs/handover-plan.md (#38): a record of a game automation the mod switched off is
 # left for a system the mod no longer runs (the case bp_engine_handover hands back).
 bp_engine_has_released_record = {
@@ -1905,6 +1909,22 @@ bp_ord_idle = {
 	}
 }
 
+# Avoid queuing the trade suggestions in the same burst as the month's
+# construction quotes. A retry, an extra review or a stopped reader never
+# holds orders back. Never interrupt an order round that has already begun.
+bp_ord_read_turn = {
+	exists = var:bp_ord_pending
+	OR = {
+		exists = var:bp_ord_begun
+		exists = var:bp_ord_relook
+		exists = var:bp_cadence_extra
+		NOT = { exists = var:bp_cycle_pending }
+		NOT = { exists = var:bp_cycle_read_window }
+		AND = { exists = var:bp_cycle_attempts var:bp_cycle_attempts > 0 }
+		bp_order_running = no
+	}
+}
+
 bp_order_running = {
 	bp_api_is_active = yes
 	exists = var:bp_api_order_enabled
@@ -2056,23 +2076,23 @@ bp_war_demand_on = {
 	}
 }
 
-# #77 (#73-22). Scope: any; scope:bp_pis_loc = the market centre location holding the #63 table. True when the
-# production method $PM$ uses a goods whose shortage there is above root.var:bp_pm_short_min (the table's
-# shortage is already 0 for goods with bp_api_stock_months of stock).
+# #421. Read the method's input list directly (GS-98, GS-127). The other method tests membership
+# in that same list. Shortage, stock and remaining allowance still belong to the current market and switch.
 # #77 release pace. Scope: any; scope:bp_pis_loc = the market centre. True when the production method $PM$ uses an
 # input paced in this market whose switches since the last #63 table reached the allowance (see bp_pm_mark_release):
 # bp_pm_rel_c >= bp_pm_rel_a with bp_pm_rel_r = root.var:bp_lk_n. It changes with every switch of a round.
 bp_pm_pace_used_up = {
 	exists = root.var:bp_lk_n
 	scope:bp_pis_loc = { has_variable_map = bp_pm_rel_r }
-	any_goods = {
-		is_used_by_production_method = $PM$
-		NOT = { is_used_by_production_method = $OLD$ }
-		save_temporary_scope_as = bp_pip_g
-		scope:bp_pis_loc = {
-			bp_map_has_key = { MAP = bp_pm_rel_r KEY = scope:bp_pip_g }
-			"variable_map(bp_pm_rel_r|scope:bp_pip_g)" >= root.var:bp_lk_n
-			"variable_map(bp_pm_rel_c|scope:bp_pip_g)" >= "variable_map(bp_pm_rel_a|scope:bp_pip_g)"
+	$PM$ = {
+		any_required_goods = {
+			NOT = { is_used_by_production_method = $OLD$ }
+			save_temporary_scope_as = bp_pip_g
+			scope:bp_pis_loc = {
+				bp_map_has_key = { MAP = bp_pm_rel_r KEY = scope:bp_pip_g }
+				"variable_map(bp_pm_rel_r|scope:bp_pip_g)" >= root.var:bp_lk_n
+				"variable_map(bp_pm_rel_c|scope:bp_pip_g)" >= "variable_map(bp_pm_rel_a|scope:bp_pip_g)"
+			}
 		}
 	}
 }
@@ -2089,21 +2109,22 @@ bp_pm_table_missing = {
 bp_pm_recent_short = {
 	exists = root.var:bp_lk_n
 	exists = root.var:bp_pm_pace_recent
-	any_goods = {
-		is_used_by_production_method = $PM$
-		NOT = { is_used_by_production_method = $OLD$ }
-		save_temporary_scope_as = bp_prs_g
-		scope:bp_pis_loc = {
-			bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_prs_g }
-			"variable_map(bp_lk_short|scope:bp_prs_g)" > 0
-			OR = {
-				AND = {
-					bp_map_has_key = { MAP = bp_pm_rel_r KEY = scope:bp_prs_g }
-					"variable_map(bp_pm_rel_r|scope:bp_prs_g)" >= { value = root.var:bp_lk_n subtract = 1 }
-				}
-				AND = {
-					bp_map_has_key = { MAP = bp_pm_wshort KEY = scope:bp_prs_g }
-					"variable_map(bp_pm_wshort|scope:bp_prs_g)" >= { value = root.var:bp_lk_n subtract = root.var:bp_pm_pace_recent }
+	$PM$ = {
+		any_required_goods = {
+			NOT = { is_used_by_production_method = $OLD$ }
+			save_temporary_scope_as = bp_prs_g
+			scope:bp_pis_loc = {
+				bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_prs_g }
+				"variable_map(bp_lk_short|scope:bp_prs_g)" > 0
+				OR = {
+					AND = {
+						bp_map_has_key = { MAP = bp_pm_rel_r KEY = scope:bp_prs_g }
+						"variable_map(bp_pm_rel_r|scope:bp_prs_g)" >= { value = root.var:bp_lk_n subtract = 1 }
+					}
+					AND = {
+						bp_map_has_key = { MAP = bp_pm_wshort KEY = scope:bp_prs_g }
+						"variable_map(bp_pm_wshort|scope:bp_prs_g)" >= { value = root.var:bp_lk_n subtract = root.var:bp_pm_pace_recent }
+					}
 				}
 			}
 		}
@@ -2115,21 +2136,22 @@ bp_pm_recent_short = {
 # market. For a building that has stopped: leaving it for a method that needs the same goods starts nothing, and the
 # next round would come back.
 bp_pm_shares_lacking_input = {
-	any_goods = {
-		is_used_by_production_method = $PM$
-		is_used_by_production_method = $OLD$
-		save_temporary_scope_as = bp_psl_g
-		scope:bp_pis_loc = {
-			OR = {
-				AND = {
-					bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_psl_g }
-					"variable_map(bp_lk_short|scope:bp_psl_g)" > $MIN$
-				}
-				AND = {
-					NOT = { bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_psl_g } }
-					market = {
-						"stockpile_in_market(scope:bp_psl_g)" <= 0
-						"goods_supply_in_market(scope:bp_psl_g)" <= 0
+	$PM$ = {
+		any_required_goods = {
+			is_used_by_production_method = $OLD$
+			save_temporary_scope_as = bp_psl_g
+			scope:bp_pis_loc = {
+				OR = {
+					AND = {
+						bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_psl_g }
+						"variable_map(bp_lk_short|scope:bp_psl_g)" > $MIN$
+					}
+					AND = {
+						NOT = { bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_psl_g } }
+						market = {
+							"stockpile_in_market(scope:bp_psl_g)" <= 0
+							"goods_supply_in_market(scope:bp_psl_g)" <= 0
+						}
 					}
 				}
 			}
@@ -2140,13 +2162,14 @@ bp_pm_shares_lacking_input = {
 # #353. As above, but for a goods $OLD$ uses and $PM$ does not: what stopped the building is then that goods, not one
 # both use that is hardly short.
 bp_pm_lacks_what_other_spares = {
-	any_goods = {
-		is_used_by_production_method = $OLD$
-		NOT = { is_used_by_production_method = $PM$ }
-		save_temporary_scope_as = bp_plw_g
-		scope:bp_pis_loc = {
-			bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_plw_g }
-			"variable_map(bp_lk_short|scope:bp_plw_g)" > root.var:bp_pm_short_min
+	$OLD$ = {
+		any_required_goods = {
+			NOT = { is_used_by_production_method = $PM$ }
+			save_temporary_scope_as = bp_plw_g
+			scope:bp_pis_loc = {
+				bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_plw_g }
+				"variable_map(bp_lk_short|scope:bp_plw_g)" > root.var:bp_pm_short_min
+			}
 		}
 	}
 }
@@ -2163,21 +2186,22 @@ bp_pm_switched_lately = {
 # has none and was read as "not short" (maize in Europe: price at its base, nothing to buy): the market itself is
 # read then. A stock alone is enough to pass, as in the game's own check (GP-30: supply + stock).
 bp_pm_uses_short_input = {
-	any_goods = {
-		is_used_by_production_method = $PM$
-		NOT = { is_used_by_production_method = $OLD$ }
-		save_temporary_scope_as = bp_pis_g
-		scope:bp_pis_loc = {
-			OR = {
-				AND = {
-					bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_pis_g }
-					"variable_map(bp_lk_short|scope:bp_pis_g)" > root.var:bp_pm_short_min
-				}
-				AND = {
-					NOT = { bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_pis_g } }
-					market = {
-						"goods_supply_in_market(scope:bp_pis_g)" <= 0
-						"stockpile_in_market(scope:bp_pis_g)" <= 0
+	$PM$ = {
+		any_required_goods = {
+			NOT = { is_used_by_production_method = $OLD$ }
+			save_temporary_scope_as = bp_pis_g
+			scope:bp_pis_loc = {
+				OR = {
+					AND = {
+						bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_pis_g }
+						"variable_map(bp_lk_short|scope:bp_pis_g)" > root.var:bp_pm_short_min
+					}
+					AND = {
+						NOT = { bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_pis_g } }
+						market = {
+							"goods_supply_in_market(scope:bp_pis_g)" <= 0
+							"stockpile_in_market(scope:bp_pis_g)" <= 0
+						}
 					}
 				}
 			}
@@ -2188,13 +2212,14 @@ bp_pm_uses_short_input = {
 # #353. Scope: any; scope:bp_pis_loc = the market centre. True when the production method $PM$ uses a goods the
 # market has run out of: no stock, and supply for at most a twentieth of the demand.
 bp_pm_input_gone = {
-	any_goods = {
-		is_used_by_production_method = $PM$
-		save_temporary_scope_as = bp_pig_g
-		scope:bp_pis_loc = {
-			market = {
-				"stockpile_in_market(scope:bp_pig_g)" <= 0
-				"goods_supply_in_market(scope:bp_pig_g)" <= { value = "goods_demand_in_market(scope:bp_pig_g)" multiply = 0.05 }
+	$PM$ = {
+		any_required_goods = {
+			save_temporary_scope_as = bp_pig_g
+			scope:bp_pis_loc = {
+				market = {
+					"stockpile_in_market(scope:bp_pig_g)" <= 0
+					"goods_supply_in_market(scope:bp_pig_g)" <= { value = "goods_demand_in_market(scope:bp_pig_g)" multiply = 0.05 }
+				}
 			}
 		}
 	}
@@ -2651,6 +2676,28 @@ bp_cab_tax_lowest = {
 		}
 	}
 }
+# #455. Scope: estate. Allocation and release use the same per-estate target as the tax calculation.
+bp_ft_below_levies = {
+	OR = {
+		AND = { estate_type = estate_type:nobles_estate owner = { exists = var:bp_ft_goal_nobles var:bp_ft_goal_nobles < bp_rule_levy_line } }
+		AND = { estate_type = estate_type:clergy_estate owner = { exists = var:bp_ft_goal_clergy var:bp_ft_goal_clergy < bp_rule_levy_line } }
+		AND = { estate_type = estate_type:burghers_estate owner = { exists = var:bp_ft_goal_burghers var:bp_ft_goal_burghers < bp_rule_levy_line } }
+		AND = { estate_type = estate_type:peasants_estate owner = { exists = var:bp_ft_goal_peasants var:bp_ft_goal_peasants < bp_rule_levy_line } }
+		AND = { estate_type = estate_type:dhimmi_estate owner = { exists = var:bp_ft_goal_dhimmi var:bp_ft_goal_dhimmi < bp_rule_levy_line } }
+		AND = { estate_type = estate_type:tribes_estate owner = { exists = var:bp_ft_goal_tribes var:bp_ft_goal_tribes < bp_rule_levy_line } }
+		AND = { estate_type = estate_type:cossacks_estate owner = { exists = var:bp_ft_goal_cossacks var:bp_ft_goal_cossacks < bp_rule_levy_line } }
+		AND = {
+			owner = { exists = var:bp_cab_tax_goal var:bp_cab_tax_goal < bp_rule_levy_line }
+			OR = { NOT = { estate_type = estate_type:nobles_estate } owner = { NOT = { exists = var:bp_ft_goal_nobles } } }
+			OR = { NOT = { estate_type = estate_type:clergy_estate } owner = { NOT = { exists = var:bp_ft_goal_clergy } } }
+			OR = { NOT = { estate_type = estate_type:burghers_estate } owner = { NOT = { exists = var:bp_ft_goal_burghers } } }
+			OR = { NOT = { estate_type = estate_type:peasants_estate } owner = { NOT = { exists = var:bp_ft_goal_peasants } } }
+			OR = { NOT = { estate_type = estate_type:dhimmi_estate } owner = { NOT = { exists = var:bp_ft_goal_dhimmi } } }
+			OR = { NOT = { estate_type = estate_type:tribes_estate } owner = { NOT = { exists = var:bp_ft_goal_tribes } } }
+			OR = { NOT = { estate_type = estate_type:cossacks_estate } owner = { NOT = { exists = var:bp_ft_goal_cossacks } } }
+		}
+	}
+}
 # Scope: estate. The MOD sets the tax rates and takes what a seat adds back as tax, up to its target for the month, so a seat
 # would only bring a little tax. What is left is the line of the levies (bp_rule_levy_line): an estate that settles below it with the lowest
 # tax, or while the taxes are high on purpose (heavy debt: a target below the line), gets over it only with a seat (user, #303, #318).
@@ -2661,7 +2708,7 @@ bp_cab_taxes_mend = {
 			target_satisfaction < bp_rule_levy_line
 			OR = {
 				bp_cab_tax_lowest = { ROOM = 0.05 }
-				owner = { exists = var:bp_cab_tax_goal var:bp_cab_tax_goal < bp_rule_levy_line }
+				bp_ft_below_levies = yes
 			}
 		}
 	}
@@ -3381,4 +3428,22 @@ bp_oq_permitted = {
 	}
 	is_market_center = yes
 	market = { any_location_in_market = { owner ?= scope:bp_ord_pc } }
+}
+
+# #422. Item positions distinguish the same method appearing in multiple slots or types.
+bp_pmr_current_type = {
+	exists = var:bp_pmr_ask var:bp_pmr_ask < 3
+	exists = scope:bp_pmr_seq var:bp_pmr_seq = scope:bp_pmr_seq
+	exists = scope:bp_pmr_t has_variable_list = bp_pmr_types
+	is_target_in_variable_list = { name = bp_pmr_types target = scope:bp_pmr_t }
+}
+bp_pmr_new_position = {
+	bp_pmr_current_type = yes exists = scope:bp_pmr_id
+	NAND = { has_variable_list = bp_pmr_ids is_target_in_variable_list = { name = bp_pmr_ids target = scope:bp_pmr_id } }
+}
+
+# #455. Show the latest decision only while this owner is active.
+bp_ui_fm_any = {
+	exists = var:bp_api_enabled exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_mil_off }
+	NAND = { exists = var:bp_fm_army_off exists = var:bp_fm_navy_off exists = var:bp_fm_fort_off }
 }

@@ -70,7 +70,7 @@ Se garantiza que los nombres `bp_api_*` publicados no se renombran ni eliminan s
 | `bp_api_frame_cap` | `0.6` | Tope conjunto de cuentas no orientadas a beneficio (`0.3–0.9`) |
 | `bp_api_stock_months` | `12` | Meses de existencias que eximen de escasez |
 | `bp_api_debt_build` | Sin fijar (OFF) | Construir normalmente aunque haya deudas |
-| `bp_api_war_prep` | Sin fijar (OFF) | Prioridad a bienes bélicos + mantenimiento de guerra + mejoras de castillo |
+| `bp_api_war_prep` | Sin fijar (OFF) | Prioridad a bienes bélicos + mantenimiento de guerra + mejoras de castillo. El mod solo ajusta el mantenimiento militar si activas «Finanzas en conjunto» y «Mantenimiento militar». |
 | `bp_api_respect_building_limit` | Sin fijar (OFF) | Respetar los niveles de edificios permitidos |
 | `bp_api_market_enabled` / `bp_api_market_move_enabled` | Sin fijar (OFF) | `2` = solo recomendar, otro valor = automático |
 | `bp_api_cab_enabled` | Sin fijar (OFF) | Activar automatización del gabinete |

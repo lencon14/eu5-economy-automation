@@ -1,5 +1,5 @@
-﻿# #380. Read the military uses of each good without opening a panel. As for the methods
-# list, arm after the lobby and let all child rows reach the script before publishing.
+﻿# #380, #401. Never open a panel. Send one page, then check it only after
+# script has received the preceding commands. Each gate closes before reuse.
 widget = {
 	name = "bp_ud_driver"
 	position = { -10000 0 }
@@ -8,30 +8,63 @@ widget = {
 	state = { name = _show duration = 0.5 on_finish = "[GetScriptedGui('bp_ud_request').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
 	widget = {
 		size = { 0 0 }
-		visible = "[GetScriptedGui('bp_ud_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-		state = { name = _show duration = 1.5 on_finish = "[PdxGuiTriggerAllAnimations('bp_ud_speak')]" next = bp_ud_check }
-		state = { name = bp_ud_check duration = 1.5 on_finish = "[PdxGuiTriggerAllAnimations('bp_ud_verify')]" next = bp_ud_close }
-		state = { name = bp_ud_close duration = 2 on_finish = "[GetScriptedGui('bp_ud_end').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_ui_all_goods')]"
-			item = {
+		# Retire the row widgets between pages, even if
+		# the next page has the same goods and the same number of rows.
+		datamodel = "[DataModelRepeatedItem(Select_int32(GetScriptedGui('bp_ud_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), '(int32)1', '(int32)0'))]"
+		item = {
+			widget = {
+				size = { 0 0 }
 				widget = {
 					size = { 0 0 }
-					datacontext = "[Scope.GetGoods]"
-					state = { name = bp_ud_verify on_finish = "[GetScriptedGui('bp_ud_total').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_ud_ok', MakeScopeBool(EqualTo_int32(GetDataModelSize(Goods.GetDemands), FixedPointToInt(GetPlayer.MakeScope.GetVariableFromVariableMap('bp_ud_seen', Goods.MakeScope).GetValue)))).End)]" }
-					widget = {
-						size = { 0 0 }
-						datamodel = "[Goods.GetDemands]"
-						item = {
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_ud_batch')]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							datacontext = "[Scope.GetGoods]"
+							state = { name = bp_ud_verify on_finish = "[GetScriptedGui('bp_ud_total').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_ud_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_ud_seq').GetValue)).AddScope('bp_ud_g', Goods.MakeScope).AddScope('bp_ud_ok', MakeScopeBool(EqualTo_int32(Min_int32(GetDataModelSize(Goods.GetDemands), Add_int32(FixedPointToInt(GetPlayer.MakeScope.GetVariableFromVariableMap('bp_ud_from', Goods.MakeScope).GetValue), '(int32)64')), FixedPointToInt(GetPlayer.MakeScope.GetVariableFromVariableMap('bp_ud_seen', Goods.MakeScope).GetValue)))).AddScope('bp_ud_last', MakeScopeBool(LessThanOrEqualTo_int32(GetDataModelSize(Goods.GetDemands), Add_int32(FixedPointToInt(GetPlayer.MakeScope.GetVariableFromVariableMap('bp_ud_from', Goods.MakeScope).GetValue), '(int32)64')))).End)]" }
 							widget = {
 								size = { 0 0 }
-								state = { name = bp_ud_speak on_finish = "[GetScriptedGui('bp_ud_row').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_ud_g', Goods.MakeScope).AddScope('bp_ud_mil', MakeScopeBool(Or(Or3(EqualTo_string(GoodsDemand.GetCategory.GetName, Localize('ship_maintenance')), EqualTo_string(GoodsDemand.GetCategory.GetName, Localize('ship_repair')), EqualTo_string(GoodsDemand.GetCategory.GetName, Localize('ship_construction'))), Or(EqualTo_string(GoodsDemand.GetCategory.GetName, Localize('regiment_maintenance')), EqualTo_string(GoodsDemand.GetCategory.GetName, Localize('regiment_construction')))))).End)]" }
+								datamodel = "[DataModelFirst(DataModelSkipFirst(Goods.GetDemands, FixedPointToInt(GetPlayer.MakeScope.GetVariableFromVariableMap('bp_ud_from', Goods.MakeScope).GetValue)), '(int32)64')]"
+								item = {
+									widget = {
+										size = { 0 0 }
+										# The flag identifies one position in this 16 x 64 page, independent of row order.
+										state = { name = bp_ud_speak on_finish = "[GetScriptedGui('bp_ud_row').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_ud_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_ud_seq').GetValue)).AddScope('bp_ud_g', Goods.MakeScope).AddScope('bp_ud_id', MakeScopeFlag(Concatenate('bp_ud_i', ToString_int32(Add_int32(Multiply_int32(PdxGuiWidget.AccessParent.AccessParent.GetIndexInDataModel, '(int32)64'), Modulo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)64')))))).AddScope('bp_ud_mil', MakeScopeBool(Or(Or3(EqualTo_string(GoodsDemand.GetCategory.GetName, Localize('ship_maintenance')), EqualTo_string(GoodsDemand.GetCategory.GetName, Localize('ship_repair')), EqualTo_string(GoodsDemand.GetCategory.GetName, Localize('ship_construction'))), Or(EqualTo_string(GoodsDemand.GetCategory.GetName, Localize('regiment_maintenance')), EqualTo_string(GoodsDemand.GetCategory.GetName, Localize('regiment_construction')))))).End)]" }
+									}
+								}
 							}
 						}
 					}
 				}
 			}
 		}
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_ud_send_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = { name = _show duration = 0.35 on_finish = "[PdxGuiTriggerAllAnimations('bp_ud_speak')]" next = bp_ud_sent }
+		state = { name = bp_ud_sent duration = 0.2 on_finish = "[GetScriptedGui('bp_ud_sent').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_ud_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_ud_seq').GetValue)).End)]" }
+	}
+	# Restart all three timers when the current attempt reaches verification.
+	# A chained timer from an earlier page can fire on a later page.
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_ud_check_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = { name = _show duration = 0.2 on_finish = "[PdxGuiTriggerAllAnimations('bp_ud_verify')]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_ud_check_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = { name = _show duration = 1.2 on_finish = "[PdxGuiTriggerAllAnimations('bp_ud_verify')]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_ud_check_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = { name = _show duration = 2.2 on_finish = "[GetScriptedGui('bp_ud_watch').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_ud_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_ud_seq').GetValue)).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_ud_done_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = { name = _show duration = 0.25 on_finish = "[GetScriptedGui('bp_ud_end').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_ud_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_ud_seq').GetValue)).End)]" }
 	}
 }

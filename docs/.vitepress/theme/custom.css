@@ -407,6 +407,34 @@ figcaption {
   box-shadow: var(--ea-shadow);
 }
 
+.ea-alert-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin: 1.25rem 0;
+}
+
+.ea-cmf-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 800px) {
+  .ea-alert-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.vp-doc .ea-alert-steps .ea-zoom-shot {
+  margin: 0;
+  min-width: 0;
+}
+
+.vp-doc .ea-alert-steps .ea-zoom-caption {
+  text-align: start;
+  color: var(--vp-c-text-1);
+  line-height: 1.65;
+}
+
 .vp-doc hr {
   margin: 2rem 0;
   border-color: var(--vp-c-divider);
@@ -524,6 +552,19 @@ figcaption {
   padding-right: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+@media (max-width: 959px) {
+  .VPNavBar .container > .title {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .VPNavBarTitle .title > span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 }
 
 /* Chapter page class color bindings */

@@ -9,7 +9,7 @@ chapterLead: "Page d'aperçu des paramètres"
 
 # Fenêtre des paramètres & Listes
 
-<ShotShowcase spec-lang="french" :tabs='[{"id": "overview", "label": "Aperçu", "caption": "Aperçu", "file": "overview_french.jpg"}, {"id": "buildings", "label": "Bâtiments", "caption": "Bâtiments", "file": "buildings_french.jpg"}, {"id": "rgo", "label": "O.C.R.", "caption": "O.C.R.", "file": "rgo_french.jpg"}, {"id": "urban", "label": "Urbanisation", "caption": "Urbanisation", "file": "urban_french.jpg"}, {"id": "balance", "label": "Finances", "caption": "Finances", "file": "balance_french.jpg"}, {"id": "trade", "label": "Commerce", "caption": "Commerce", "file": "trade_french.jpg"}, {"id": "cabinet", "label": "Conseil", "caption": "Conseil", "file": "cabinet_french.jpg"}, {"id": "navy", "label": "Présence maritime", "caption": "Présence maritime", "file": "navy_french.jpg"}, {"id": "places", "label": "Lieux", "caption": "Lieux", "file": "places_french.jpg"}]' />
+<ShotShowcase spec-lang="french" :tabs='[{"id": "overview", "label": "Aperçu", "caption": "Aperçu", "file": "overview_french.jpg"}, {"id": "buildings", "label": "Bâtiments", "caption": "Bâtiments", "file": "buildings_french.jpg"}, {"id": "rgo", "label": "O.C.R.", "caption": "O.C.R.", "file": "rgo_french.jpg"}, {"id": "urban", "label": "Urbanisation", "caption": "Urbanisation", "file": "urban_french.jpg"}, {"id": "balance", "label": "Finances", "caption": "Finances", "file": "balance_default.jpg"}, {"id": "trade", "label": "Commerce", "caption": "Commerce", "file": "trade_french.jpg"}, {"id": "cabinet", "label": "Conseil", "caption": "Conseil", "file": "cabinet_french.jpg"}, {"id": "navy", "label": "Présence maritime", "caption": "Présence maritime", "file": "navy_french.jpg"}, {"id": "places", "label": "Lieux", "caption": "Lieux", "file": "places_french.jpg"}]' />
 
 <TemplateCards />
 
@@ -84,7 +84,7 @@ Ci-dessous, entre parenthèses : la valeur recommandée et la plage réglable av
 
 ### Finances
 
-- « Ensemble des finances » avec, en dessous, « Taux d'imposition », « Frappe de la monnaie », « Coût de la Cour », « Autre maintenance » et « Maintenance militaire » (activés), et « Gestion du crédit » (activé) : section 9. « Préparation à la guerre » (désactivé) : activé, les bâtiments produisant des biens que vos unités utilisent et qui manquent au marché sont classés plus haut (× 1,5), comme en guerre, et la maintenance militaire suit les parts de guerre, même en paix.
+- Ensemble des finances (OFF) · Gestion du crédit (ON) · Dépenses diplomatiques / Autre maintenance / Maintenance militaire  ·  « Préparation à la guerre » (désactivé) : activé, les bâtiments produisant des biens que vos unités utilisent et qui manquent au marché sont classés plus haut (× 1,5), comme en guerre, et la maintenance militaire suit les parts de guerre, même en paix.
 - « Ducats à garder (mois de revenu) » (1 ; 0–24) : section 7. Plus haut garde plus et laisse moins à dépenser. « Ducats minimum à garder » (50 ; 50–10000) : l'argent à garder ne descend jamais en dessous.
 - « Part du budget de construction » (10% ; 5–50%, pas de 5%) : plafond du prix des améliorations, canaux et manufactures navales, et marge pour les bâtiments publics et l'urbanisation (section 7).
 - « Dépenser tôt en déficit (mois) » (0 = jamais ; 0–240, pas de 12) : section 7. Plus de bâtiments, mais dette plus tôt et plus grosse.

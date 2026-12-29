@@ -29,7 +29,7 @@ features:
   - title: "Novos mercados e realocação (desligados por padrão)"
     details: "Investimento em controle, novos mercados e mudança, locais prioritários e direitos urbanos."
     link: "/pt-BR/guide/territory"
-  - title: "Comércio, operação e finanças (ligados por padrão)"
+  - title: "Comércio, operação e finanças"
     details: "Orçamento mensal, contas dedicadas, dívida e guerra, tarifas, comércio e subsídios."
     link: "/pt-BR/guide/economy-and-trade"
   - title: "Conselho de Ministros (desligado por padrão)"
@@ -53,7 +53,7 @@ features:
     spec-lang="braz_por"
     heading="Explorador da Janela de Configurações"
     subtitle="Clique em qualquer aba para inspecionar a interface do jogo — clique na imagem para ampliar em tela cheia."
-    :tabs='[{"id": "overview", "label": "Visão geral", "caption": "Visão geral", "file": "overview_braz_por.jpg"}, {"id": "buildings", "label": "Edificações", "caption": "Edificações", "file": "buildings_braz_por.jpg"}, {"id": "rgo", "label": "O.C.R.", "caption": "O.C.R.", "file": "rgo_braz_por.jpg"}, {"id": "urban", "label": "Urbanização", "caption": "Urbanização", "file": "urban_braz_por.jpg"}, {"id": "balance", "label": "Finanças", "caption": "Finanças", "file": "balance_braz_por.jpg"}, {"id": "trade", "label": "Comércio", "caption": "Comércio", "file": "trade_braz_por.jpg"}, {"id": "cabinet", "label": "Conselho de Ministros", "caption": "Conselho de Ministros", "file": "cabinet_braz_por.jpg"}, {"id": "navy", "label": "Presença Marítima", "caption": "Presença Marítima", "file": "navy_braz_por.jpg"}, {"id": "places", "label": "Locais", "caption": "Locais", "file": "places_braz_por.jpg"}]'
+    :tabs='[{"id": "overview", "label": "Visão geral", "caption": "Visão geral", "file": "overview_braz_por.jpg"}, {"id": "buildings", "label": "Edificações", "caption": "Edificações", "file": "buildings_braz_por.jpg"}, {"id": "rgo", "label": "O.C.R.", "caption": "O.C.R.", "file": "rgo_braz_por.jpg"}, {"id": "urban", "label": "Urbanização", "caption": "Urbanização", "file": "urban_braz_por.jpg"}, {"id": "balance", "label": "Finanças", "caption": "Finanças", "file": "balance_default.jpg"}, {"id": "trade", "label": "Comércio", "caption": "Comércio", "file": "trade_braz_por.jpg"}, {"id": "cabinet", "label": "Conselho de Ministros", "caption": "Conselho de Ministros", "file": "cabinet_braz_por.jpg"}, {"id": "navy", "label": "Presença Marítima", "caption": "Presença Marítima", "file": "navy_braz_por.jpg"}, {"id": "places", "label": "Locais", "caption": "Locais", "file": "places_braz_por.jpg"}]'
   />
 </div>
 

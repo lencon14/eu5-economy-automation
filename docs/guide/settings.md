@@ -9,7 +9,7 @@ chapterLead: "Overview page of the settings window"
 
 # Settings Window & Lists
 
-<ShotShowcase spec-lang="english" :tabs='[{"id": "overview", "label": "Overview", "caption": "Overview", "file": "overview_english.jpg"}, {"id": "buildings", "label": "Buildings", "caption": "Buildings", "file": "buildings_english.jpg"}, {"id": "rgo", "label": "R.G.O.", "caption": "R.G.O.", "file": "rgo_english.jpg"}, {"id": "urban", "label": "Urbanization", "caption": "Urbanization", "file": "urban_english.jpg"}, {"id": "balance", "label": "Balance", "caption": "Balance", "file": "balance_english.jpg"}, {"id": "trade", "label": "Trade", "caption": "Trade", "file": "trade_english.jpg"}, {"id": "cabinet", "label": "Cabinet", "caption": "Cabinet", "file": "cabinet_english.jpg"}, {"id": "navy", "label": "Maritime Presence", "caption": "Maritime Presence", "file": "navy_english.jpg"}, {"id": "places", "label": "Places", "caption": "Places", "file": "places_english.jpg"}]' />
+<ShotShowcase spec-lang="english" :tabs='[{"id": "overview", "label": "Overview", "caption": "Overview", "file": "overview_english.jpg"}, {"id": "buildings", "label": "Buildings", "caption": "Buildings", "file": "buildings_english.jpg"}, {"id": "rgo", "label": "R.G.O.", "caption": "R.G.O.", "file": "rgo_english.jpg"}, {"id": "urban", "label": "Urbanization", "caption": "Urbanization", "file": "urban_english.jpg"}, {"id": "balance", "label": "Balance", "caption": "Balance", "file": "balance_default.jpg"}, {"id": "trade", "label": "Trade", "caption": "Trade", "file": "trade_english.jpg"}, {"id": "cabinet", "label": "Cabinet", "caption": "Cabinet", "file": "cabinet_english.jpg"}, {"id": "navy", "label": "Maritime Presence", "caption": "Maritime Presence", "file": "navy_english.jpg"}, {"id": "places", "label": "Places", "caption": "Places", "file": "places_english.jpg"}]' />
 
 <TemplateCards />
 
@@ -84,7 +84,7 @@ In brackets below: the recommended value and the range you can set with −/+.
 
 ### Balance
 
-- “Overall Balance” with “Tax Rates”, “Minting”, “Cost of the Court”, “Other Maintenance” and “Military Maintenance” below it (on), and “Credit Management” (on): section 9. “War Preparation” (off): while on, buildings that make goods your units use and the market lacks rank higher (× 1.5), as they do at war, and military maintenance is held at the shares for war, in peace too.
+- Overall Balance (OFF) · Credit Management (ON) · Diplomatic Spending / Other Maintenance / Military Maintenance  ·  “War Preparation” (off): while on, buildings that make goods your units use and the market lacks rank higher (× 1.5), as they do at war, and military maintenance is held at the shares for war, in peace too.
 - “Ducats to keep (months of income)” (1; 0–24): section 7. Higher keeps more gold and leaves less to spend. “Least Ducats to keep” (50; 50–10000): the gold to keep is never below this.
 - “Construction budget share” (10%; 5–50%, steps of 5%): the price cap for upgrades, canals and wharfs, and the room for public buildings and urbanization (section 7).
 - “Spend early in a deficit (months)” (0 = never; 0–240, steps of 12): section 7. More buildings, but debt comes earlier and grows larger.

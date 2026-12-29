@@ -4,9 +4,10 @@
 
 bp_ui_st_fin_tax_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_tax_off } } }
 bp_ui_st_fin_mint_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_mint_off } } }
-bp_ui_st_fin_court_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_court_off } } }
+bp_ui_st_fin_court_mod = { is_shown = { modifier:enable_taxation = yes exists = var:bp_api_enabled exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_court_off } } }
+bp_ui_st_fin_dip_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_dip_off } } }
 bp_ui_st_fin_other_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_other_off } } }
-bp_ui_st_fin_mil_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_mil_off } } }
+bp_ui_st_fin_mil_mod = { is_shown = { bp_ui_fm_any = yes } }
 # Minting has its own switch in the game as well (docs/game-spec: GN-87).
 bp_ui_st_fin_mint_game = {
 	is_shown = {
@@ -18,3 +19,19 @@ bp_ui_st_fin_mint_game = {
 }
 # The game has no automation for this.
 bp_ui_st_war_mod = { is_shown = { exists = var:bp_api_enabled exists = var:bp_api_war_prep } }
+
+# When a decision is pending, neither a rate nor a reason is assumed.
+bp_ui_dip_why_0 = { is_shown = { exists = var:bp_dip_reason var:bp_dip_reason = 0 } }
+bp_ui_dip_why_1 = { is_shown = { exists = var:bp_dip_reason var:bp_dip_reason = 1 } }
+bp_ui_dip_why_2 = { is_shown = { exists = var:bp_dip_reason var:bp_dip_reason = 2 } }
+bp_ui_dip_why_3 = { is_shown = { exists = var:bp_dip_reason var:bp_dip_reason = 3 } }
+bp_ui_dip_why_4 = { is_shown = { exists = var:bp_dip_reason var:bp_dip_reason = 4 } }
+bp_ui_dip_why_5 = { is_shown = { exists = var:bp_dip_reason var:bp_dip_reason = 5 } }
+bp_ui_dip_why_6 = { is_shown = { exists = var:bp_dip_reason var:bp_dip_reason = 6 } }
+bp_ui_dip_why_7 = { is_shown = { exists = var:bp_dip_reason var:bp_dip_reason = 7 } }
+bp_ui_dip_why_8 = { is_shown = { exists = var:bp_dip_reason var:bp_dip_reason = 8 } }
+bp_ui_dip_why_9 = { is_shown = { exists = var:bp_dip_reason var:bp_dip_reason = 9 } }
+bp_ui_dip_why_10 = { is_shown = { exists = var:bp_dip_reason var:bp_dip_reason = 10 } }
+bp_ui_dip_delayed = { is_shown = { exists = var:bp_dip_return var:bp_dip_return = 2 } }
+bp_ui_dip_tight = { is_shown = { exists = var:bp_dip_risk_level var:bp_dip_risk_level > 0 } }
+bp_ui_dip_unmet = { is_shown = { exists = var:bp_dip_required var:bp_dip_required > 1 } }

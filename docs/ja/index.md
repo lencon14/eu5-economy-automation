@@ -29,7 +29,7 @@ features:
   - title: "市場の新設と移転（既定ではオフ）"
     details: "執行官による支配度投資、市場の新設と移転、重点的に育てる場所、都市特権。"
     link: "/ja/guide/territory"
-  - title: "交易・操業・収支（既定ではオン）"
+  - title: "交易・操業・収支"
     details: "月の予算と目的別口座、借金と戦争の制限、関税、交易、閉鎖・助成、収支管理。"
     link: "/ja/guide/economy-and-trade"
   - title: "内閣（最初はオフ）"
@@ -53,7 +53,7 @@ features:
     spec-lang="japanese"
     heading="設定ウィンドウを見る"
     subtitle="各タブをクリックしてゲーム内 UI を確認できます。画像クリックで拡大表示します。"
-    :tabs='[{"id": "overview", "label": "概要", "caption": "概要", "file": "overview_japanese.jpg"}, {"id": "buildings", "label": "建造物", "caption": "建造物", "file": "buildings_japanese.jpg"}, {"id": "rgo", "label": "RGO", "caption": "RGO", "file": "rgo_japanese.jpg"}, {"id": "urban", "label": "都市化", "caption": "都市化", "file": "urban_japanese.jpg"}, {"id": "balance", "label": "収支", "caption": "収支", "file": "balance_japanese.jpg"}, {"id": "trade", "label": "交易", "caption": "交易", "file": "trade_japanese.jpg"}, {"id": "cabinet", "label": "内閣", "caption": "内閣", "file": "cabinet_japanese.jpg"}, {"id": "navy", "label": "海洋プレゼンス", "caption": "海洋プレゼンス", "file": "navy_japanese.jpg"}, {"id": "places", "label": "場所", "caption": "場所", "file": "places_japanese.jpg"}]'
+    :tabs='[{"id": "overview", "label": "概要", "caption": "概要", "file": "overview_japanese.jpg"}, {"id": "buildings", "label": "建造物", "caption": "建造物", "file": "buildings_japanese.jpg"}, {"id": "rgo", "label": "RGO", "caption": "RGO", "file": "rgo_japanese.jpg"}, {"id": "urban", "label": "都市化", "caption": "都市化", "file": "urban_japanese.jpg"}, {"id": "balance", "label": "収支", "caption": "収支", "file": "balance_default.jpg"}, {"id": "trade", "label": "交易", "caption": "交易", "file": "trade_japanese.jpg"}, {"id": "cabinet", "label": "内閣", "caption": "内閣", "file": "cabinet_japanese.jpg"}, {"id": "navy", "label": "海洋プレゼンス", "caption": "海洋プレゼンス", "file": "navy_japanese.jpg"}, {"id": "places", "label": "場所", "caption": "場所", "file": "places_japanese.jpg"}]'
   />
 </div>
 

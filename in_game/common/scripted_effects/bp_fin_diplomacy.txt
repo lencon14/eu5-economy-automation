@@ -1,0 +1,758 @@
+﻿# #449/#455. The first handover can precede bp_compute_reserve; credit checks
+# recovery before construction recomputes the reserve. Read the current inputs.
+# No charge, budget mutation, fleet scan or stale heavy-debt latch in a forecast.
+# The yard and close precede additions for bonds, construction accounts and war.
+bp_fin_current_cash = {
+	set_local_variable = { name = bp_fin_core_short value = 0 }
+	set_local_variable = { name = bp_fin_heavy value = 0 }
+	if = {
+		limit = {
+			exists = var:bp_api_reserve_min exists = var:bp_api_reserve_months
+			exists = var:bp_deficit_months exists = var:bp_deficit_reserve_months
+			exists = var:bp_debt_light_months
+		}
+		set_local_variable = { name = bp_fin_base value = { value = monthly_income_total multiply = var:bp_api_reserve_months } }
+		if = {
+			limit = { monthly_balance < 0 gold < { value = 0 subtract = monthly_balance multiply = var:bp_deficit_months } }
+			set_local_variable = { name = bp_fin_base value = {
+				value = monthly_income_total subtract = monthly_balance multiply = var:bp_deficit_reserve_months
+			} }
+		}
+		set_local_variable = { name = bp_fin_flow value = monthly_balance }
+		if = {
+			limit = { local_var:bp_fin_flow = 0 }
+			if = {
+				limit = { exists = var:bp_ec_balance NOT = { var:bp_ec_balance = 0 } }
+				set_local_variable = { name = bp_fin_flow value = var:bp_ec_balance }
+			}
+			else = { set_local_variable = { name = bp_fin_flow value = { value = 0 subtract = monthly_income_total } } }
+		}
+		set_local_variable = { name = bp_fin_safe value = {
+			value = var:bp_api_reserve_min subtract = { value = local_var:bp_fin_flow max = 0 }
+			min = local_var:bp_fin_base
+		} }
+		if = {
+			limit = { bp_building_debt = yes }
+			set_local_variable = { name = bp_fin_owed value = { value = foreign_debt add = debt_to_estates } }
+			if = {
+				limit = { NOT = { exists = var:bp_credit_enabled } current_bonds > 0 }
+				change_local_variable = { name = bp_fin_owed add = current_bonds }
+			}
+			if = {
+				limit = {
+					OR = {
+						monthly_balance <= 0
+						local_var:bp_fin_owed > { value = monthly_balance multiply = var:bp_debt_light_months }
+					}
+				}
+				set_local_variable = { name = bp_fin_heavy value = 1 }
+			}
+		}
+		if = {
+			limit = { OR = { local_var:bp_fin_heavy = 1 gold < local_var:bp_fin_safe } }
+			set_local_variable = { name = bp_fin_core_short value = 1 }
+		}
+	}
+	else = {
+		# An isolated call may not have initialized all account inputs.
+		if = { limit = { exists = var:bp_in_debt } set_local_variable = { name = bp_fin_heavy value = 1 } }
+		if = {
+			limit = {
+				OR = {
+					local_var:bp_fin_heavy = 1 bp_gold_below_core_reserve = yes
+					AND = { exists = var:bp_api_reserve_min gold < var:bp_api_reserve_min }
+				}
+			}
+			set_local_variable = { name = bp_fin_core_short value = 1 }
+		}
+	}
+}
+
+# #449, #455. Player country. The base game tests financial headroom before comparing spending
+# candidates. A shortage changes the chosen budget here, but does not waive a protection silently.
+# The active war reserve, the player's own reserve and the persistent deficit are different tests.
+bp_dip_risk = {
+	set_local_variable = { name = bp_dip_tight value = 0 }
+	if = {
+		limit = {
+			OR = { local_var:bp_fin_core_short = 1 exists = var:bp_short_loss }
+		}
+		set_local_variable = { name = bp_dip_tight value = 1 }
+	}
+	set_local_variable = { name = bp_dip_native value = 0 }
+	set_local_variable = { name = bp_dip_low_cash value = 0 }
+	if = {
+		limit = { NOT = { exists = var:bp_dip_native_off } NOT = { exists = var:bp_dip_fixed } }
+		set_local_variable = { name = bp_dip_cash value = { value = country_tax_base multiply = var:bp_dip_buffer } }
+		# Leave a margin only after crossing the cash boundary itself. Loans,
+		# instability, disasters and the MOD's own reserve have their own exit tests.
+		if = {
+			limit = { var:bp_dip_buffer > 0 exists = var:bp_dip_cash_wait }
+			change_local_variable = { name = bp_dip_cash add = { value = country_tax_base multiply = var:bp_dip_reopen } }
+		}
+		if = { limit = { at_war = yes } change_local_variable = { name = bp_dip_cash multiply = 2 } }
+		# Only available cash can clear the existing hold. The building
+		# budget and the credit service can reserve different kinds of debt.
+		set_local_variable = { name = bp_dip_principal value = 0 }
+		if = {
+			limit = { exists = var:bp_dip_cash_wait num_loans > 0 }
+			if = {
+				limit = { OR = { exists = var:bp_credit_enabled bp_building_debt = yes } }
+				set_local_variable = { name = bp_dip_principal value = current_bonds }
+			}
+			if = {
+				limit = { bp_building_debt = yes }
+				change_local_variable = { name = bp_dip_principal add = { value = debt_to_estates add = foreign_debt } }
+			}
+		}
+		if = {
+			limit = {
+				var:bp_dip_buffer > 0
+				gold < { value = local_var:bp_dip_cash add = local_var:bp_dip_principal }
+			}
+			set_local_variable = { name = bp_dip_low_cash value = 1 }
+		}
+		if = {
+			limit = {
+				OR = {
+					AND = {
+						num_loans > 0
+						# When removing the deficit hold itself permits the last bond to
+						# be redeemed, price the increase for the cash left after repayment.
+						NAND = {
+							local_var:bp_dip_recover = 1 exists = local_var:bp_dip_after_bond
+							local_var:bp_dip_after_bond >= local_var:bp_dip_cash
+							exists = var:bp_credit_enabled current_bonds > 0 num_bonds > 0
+							NOT = { any_loan = { is_bond = no } }
+						}
+					}
+					has_any_active_disaster = yes stability < 0 government_power < 0.55 local_var:bp_dip_low_cash = 1
+				}
+			}
+			set_local_variable = { name = bp_dip_native value = 1 }
+			if = { limit = { local_var:bp_dip_tight = 0 } set_local_variable = { name = bp_dip_tight value = 2 } }
+		}
+	}
+}
+
+# Binding lower bound and its explanation. Zero disables the corresponding numerical target.
+bp_dip_raise = {
+	if = {
+		limit = { local_var:bp_dip_need > 1 }
+		set_local_variable = { name = bp_dip_excess value = { value = local_var:bp_dip_excess min = local_var:bp_dip_need } }
+	}
+	else_if = {
+		limit = { local_var:bp_dip_need > local_var:bp_dip_rate }
+		set_local_variable = { name = bp_dip_rate value = local_var:bp_dip_need }
+		set_local_variable = { name = bp_dip_why value = $WHY$ }
+	}
+}
+
+# Current figures include the old spending modifiers. Back them out exactly once, using the
+# paid rate (not last month's intended target). A stock above its cap cannot be discarded until
+# the next replenishment (T467). The reserve number is a desired capacity, not a free grant.
+bp_dip_shared = {
+	set_local_variable = { name = bp_dip_rate value = 0 }
+	set_local_variable = { name = bp_dip_why value = 0 }
+	set_local_variable = { name = bp_dip_old value = { value = diplomatic_maintenance min = 0 max = 1 } }
+	# Buy space for diplomats in hand and next month's expected replenishment, not empty slots.
+	# Keeping the entire stock is opt-in. Otherwise a full reserve would lock in any previous rate.
+	set_local_variable = { name = bp_dip_want value = {
+		value = num_of_diplomats add = modifier:monthly_diplomats min = 0 max = var:bp_dip_stock
+	} }
+	if = {
+		limit = { exists = var:bp_dip_keep num_of_diplomats > local_var:bp_dip_want }
+		set_local_variable = { name = bp_dip_want value = num_of_diplomats }
+	}
+	# Protect the attainable stock separately from next month's replenishment.
+	# A request for an impossible extra slot must not evict a diplomat already held.
+	if = {
+		limit = { num_of_diplomats > 0 local_var:bp_dip_want > 0 }
+		set_local_variable = { name = bp_dip_need value = {
+			value = num_of_diplomats max = local_var:bp_dip_want subtract = modifier:max_diplomats
+			add = { value = local_var:bp_dip_old multiply = 3 } multiply = 100 divide = 3 ceiling = yes divide = 100
+		} }
+		bp_dip_raise = { WHY = 3 }
+		if = {
+			# The existing stock already exceeds the best attainable cap.
+			# Keep the achievable fraction as well as reporting the excess.
+			limit = { local_var:bp_dip_need > 1 }
+			set_local_variable = { name = bp_dip_need value = 1 }
+			bp_dip_raise = { WHY = 3 }
+		}
+	}
+	if = {
+		limit = { local_var:bp_dip_want > 0 }
+		set_local_variable = { name = bp_dip_need value = {
+			value = local_var:bp_dip_want subtract = modifier:max_diplomats
+			add = { value = local_var:bp_dip_old multiply = 3 } multiply = 100 divide = 3 ceiling = yes divide = 100
+		} }
+		bp_dip_raise = { WHY = 3 }
+	}
+	set_local_variable = { name = bp_dip_gain_goal value = var:bp_dip_gain }
+	if = {
+		limit = { num_of_diplomats < var:bp_dip_stock var:bp_dip_refill > local_var:bp_dip_gain_goal }
+		set_local_variable = { name = bp_dip_gain_goal value = var:bp_dip_refill }
+	}
+	if = {
+		limit = { local_var:bp_dip_gain_goal > 0 }
+		set_local_variable = { name = bp_dip_need value = {
+			value = local_var:bp_dip_gain_goal subtract = modifier:monthly_diplomats
+			add = { value = local_var:bp_dip_old multiply = 0.4 } multiply = 100 divide = 0.4 ceiling = yes divide = 100
+		} }
+		bp_dip_raise = { WHY = 4 }
+	}
+	if = {
+		limit = { var:bp_dip_annex > 0 is_annexing_any_country = yes }
+		set_local_variable = { name = bp_dip_need value = var:bp_dip_annex }
+		bp_dip_raise = { WHY = 5 }
+	}
+	if = {
+		limit = { var:bp_dip_rep > 0 }
+		set_local_variable = { name = bp_dip_need value = {
+			value = var:bp_dip_rep subtract = modifier:diplomatic_reputation
+			add = { value = local_var:bp_dip_old multiply = 3 } multiply = 100 divide = 3 ceiling = yes divide = 100
+		} }
+		bp_dip_raise = { WHY = 6 }
+	}
+	set_local_variable = { name = bp_dip_shared_excess value = local_var:bp_dip_excess }
+	set_local_variable = { name = bp_dip_shared_rate value = local_var:bp_dip_rate }
+	set_local_variable = { name = bp_dip_shared_why value = local_var:bp_dip_why }
+}
+
+# A goal beyond the full budget must not crowd out achievable goals. Where the chosen
+# loyalty target is unreachable, retain the payment threshold if it is still attainable.
+# Test every subject. An unreachable goal for one must not hide the next country.
+bp_dip_budget = {
+	set_local_variable = { name = bp_dip_wish value = 0 }
+	set_local_variable = { name = bp_dip_loss value = 0 }
+	set_local_variable = { name = bp_dip_rate value = var:$RATE$ }
+	set_local_variable = { name = bp_dip_why value = 8 }
+	set_local_variable = { name = bp_dip_lo value = 101 }
+	set_local_variable = { name = bp_dip_gap value = 0 }
+	if = {
+		limit = { NOT = { exists = var:bp_dip_fixed } }
+		set_local_variable = { name = bp_dip_excess value = local_var:bp_dip_shared_excess }
+		set_local_variable = { name = bp_dip_need value = { value = local_var:bp_dip_rate max = var:bp_fin_diplomatic_v } }
+		set_local_variable = { name = bp_dip_rate value = local_var:bp_dip_shared_rate }
+		set_local_variable = { name = bp_dip_why value = local_var:bp_dip_shared_why }
+		bp_dip_raise = { WHY = 1 }
+		set_local_variable = { name = bp_dip_fundable value = 0 }
+		set_local_variable = { name = bp_dip_loyal_goal value = { value = var:$LOYAL$ max = var:bp_dip_loyal } }
+		if = {
+			limit = { local_var:bp_dip_loyal_goal > 0 }
+			every_subject = {
+				set_local_variable = { name = bp_dip_lo value = { value = local_var:bp_dip_lo max = subject_loyalty } }
+				set_local_variable = { name = bp_dip_base value = { value = subject_loyalty subtract = { value = local_var:bp_dip_old multiply = 30 } } }
+				set_local_variable = { name = bp_dip_need value = {
+					value = local_var:bp_dip_loyal_goal subtract = local_var:bp_dip_base multiply = 100 divide = 30 ceiling = yes divide = 100
+				} }
+				if = {
+					limit = { local_var:bp_dip_need > 1 }
+					bp_dip_raise = { WHY = 2 }
+					# Never combine an impossible request in one country with
+					# another subject's loyalty. At zero there is no further loss.
+					if = {
+						limit = { subject_loyalty > 0 local_var:bp_dip_base < 20 }
+						set_local_variable = { name = bp_dip_loss value = 1 }
+					}
+					set_local_variable = { name = bp_dip_gap value = {
+						value = local_var:bp_dip_loyal_goal subtract = local_var:bp_dip_base subtract = 30 min = local_var:bp_dip_gap
+					} }
+					if = {
+						limit = { local_var:bp_dip_loyal_goal > 50 local_var:bp_dip_base >= 20 }
+						set_local_variable = { name = bp_dip_need value = {
+							value = 50 subtract = local_var:bp_dip_base multiply = 100 divide = 30 ceiling = yes divide = 100
+						} }
+					}
+				}
+				# Keep the strongest attainable request. Apply the cash limit to loyalty alone.
+				if = {
+					limit = { local_var:bp_dip_need <= 1 local_var:bp_dip_need > local_var:bp_dip_wish }
+					set_local_variable = { name = bp_dip_wish value = local_var:bp_dip_need }
+				}
+				if = {
+					limit = { local_var:bp_dip_need <= 1 }
+					# Do not let one unaffordable subject prevent protecting another.
+					# If the goal is too high, retain the reachable payment threshold.
+					if = {
+						limit = {
+							local_var:bp_dip_need > local_var:bp_dip_policy_cap local_var:bp_dip_loyal_goal > 50
+							root = { NOT = { exists = var:bp_dip_partial } }
+						}
+						set_local_variable = { name = bp_dip_need value = {
+							value = 50 subtract = local_var:bp_dip_base multiply = 100 divide = 30 ceiling = yes divide = 100
+						} }
+					}
+					if = {
+						limit = {
+							local_var:bp_dip_need > local_var:bp_dip_policy_cap
+							root = { NOT = { exists = var:bp_dip_partial } }
+						}
+						# No funding for a target this budget cannot achieve.
+						# Only the explicit income safeguard can retain a partial payment.
+						if = {
+							limit = { subject_loyalty > 0 local_var:bp_dip_base < 50 }
+							set_local_variable = { name = bp_dip_loss value = 1 }
+						}
+						set_local_variable = { name = bp_dip_need value = 0 }
+					}
+					set_local_variable = { name = bp_dip_fundable value = {
+						value = local_var:bp_dip_need max = local_var:bp_dip_allow min = local_var:bp_dip_fundable
+					} }
+				}
+			}
+			set_local_variable = { name = bp_dip_need value = local_var:bp_dip_fundable }
+			bp_dip_raise = { WHY = 2 }
+		}
+	}
+}
+
+# Last dispatched value is bookkeeping for the hidden widget, not a current order.
+bp_dip_cancel = {
+	bp_drop_setting = { V = bp_dip_other_wait }
+	bp_drop_setting = { V = bp_dip_was_native }
+	bp_drop_setting = { V = bp_dip_receipt_wait }
+	bp_drop_setting = { V = bp_dip_resume_from }
+	bp_drop_setting = { V = bp_dip_cash_wait }
+	bp_drop_setting = { V = bp_dip_return }
+	bp_drop_setting = { V = bp_fin_diplomatic }
+	bp_drop_setting = { V = bp_dip_target }
+	bp_drop_setting = { V = bp_dip_reason }
+	bp_drop_setting = { V = bp_dip_risk_level }
+	bp_drop_setting = { V = bp_dip_loss_risk }
+	bp_drop_setting = { V = bp_dip_unfunded }
+	bp_drop_setting = { V = bp_dip_required }
+	bp_drop_setting = { V = bp_dip_weakest }
+	bp_drop_setting = { V = bp_dip_loyal_gap }
+}
+
+# The credit calculation runs before monthly finance. Use the same current data
+# for both, without cancelling a pending payment or publishing a simulated target.
+bp_dip_assess = {
+	bp_dip_risk = yes
+	if = {
+		limit = {
+			local_var:bp_dip_recover = 1 local_var:bp_dip_tight = 1
+			local_var:bp_fin_core_short = 0
+		}
+		set_local_variable = { name = bp_dip_tight value = 0 }
+		if = { limit = { local_var:bp_dip_native = 1 } set_local_variable = { name = bp_dip_tight value = 2 } }
+	}
+	bp_dip_pick = yes
+	# If other services had already been cut before a deficit was
+	# measured, restore those first. Do not use one surplus twice.
+	if = {
+		limit = {
+			exists = var:bp_dip_other_wait bp_fin_cuts_upkeep = yes
+			var:bp_dip_other_wait = 2
+			local_var:bp_dip_tight = 0 local_var:bp_dip_rate > diplomatic_maintenance
+			exists = var:bp_dip_return exists = var:bp_dip_cover var:bp_dip_cover > 0
+			NOT = { OR = { exists = var:bp_dip_native_off exists = var:bp_dip_fixed } }
+		}
+		set_local_variable = { name = bp_dip_tight value = 1 }
+		bp_dip_pick = yes
+	}
+	bp_dip_check_return = yes
+}
+
+# Choose for the supplied financial state. No order, remembered rate or history is written.
+bp_dip_pick = {
+	set_local_variable = { name = bp_dip_excess value = 0 }
+	if = {
+		limit = { NOT = { exists = var:bp_dip_fixed } }
+		bp_dip_shared = yes
+	}
+	set_local_variable = { name = bp_dip_policy_cap value = 1 }
+	set_local_variable = { name = bp_dip_allow value = 1 }
+	if = {
+		limit = { local_var:bp_dip_tight = 0 }
+		bp_dip_budget = { RATE = bp_fin_diplomatic_v LOYAL = bp_dip_loyal }
+	}
+	else = {
+		# The configured ceiling determines feasibility. Disabling increases
+		# only limits what may be paid now, not the achievable loyalty threshold.
+		set_local_variable = { name = bp_dip_policy_cap value = var:bp_dip_cap }
+		set_local_variable = { name = bp_dip_allow value = var:bp_dip_cap }
+		if = {
+			limit = {
+				local_var:bp_dip_tight = 1 NOT = { exists = var:bp_dip_raise_short }
+				NOT = { exists = var:bp_dip_fixed } local_var:bp_dip_allow > diplomatic_maintenance
+			}
+			set_local_variable = { name = bp_dip_allow value = diplomatic_maintenance }
+		}
+		bp_dip_budget = { RATE = bp_fin_diplomatic_tight LOYAL = bp_dip_loyal_tight }
+	}
+	set_local_variable = { name = bp_dip_required value = { value = local_var:bp_dip_rate min = local_var:bp_dip_excess } }
+	if = {
+		limit = { NOT = { exists = var:bp_dip_fixed } }
+		if = {
+			limit = { local_var:bp_dip_loss = 1 var:bp_dip_loss_limit > 0 }
+			set_local_variable = { name = bp_dip_need value = {
+				value = local_var:bp_dip_old max = var:bp_dip_loss_limit max = local_var:bp_dip_allow
+			} }
+			bp_dip_raise = { WHY = 10 }
+		}
+		set_local_variable = { name = bp_dip_need value = { value = local_var:bp_dip_old subtract = var:bp_dip_step } }
+		bp_dip_raise = { WHY = 7 }
+		if = {
+			limit = { local_var:bp_dip_rate < local_var:bp_dip_old monthly_income_total <= 0 }
+			set_local_variable = { name = bp_dip_rate value = local_var:bp_dip_old }
+			set_local_variable = { name = bp_dip_why value = 9 }
+		}
+	}
+}
+
+# In 1.4.10 the coefficient is truncated before applying it to the
+# economic base. monthly_income_total already includes the factor of 0.1.
+# This is a current quote. It cannot retrieve the last booked payment.
+bp_dip_full_price = {
+	set_local_variable = { name = bp_dip_price_now value = {
+		value = monthly_income_total min = 0
+		multiply = { value = 1 add = modifier:diplomatic_spending_cost min = 0.01 multiply = 0.1 multiply = 10 }
+	} }
+}
+
+# Use the same two rounded amounts in the credit forecast and the order.
+bp_dip_quote_return = {
+	bp_dip_full_price = yes
+	set_local_variable = { name = bp_dip_cost_now value = {
+		value = local_var:bp_dip_price_now multiply = local_var:bp_dip_quote_from
+	} }
+	set_local_variable = { name = bp_dip_cost_back value = {
+		value = local_var:bp_dip_price_now multiply = local_var:bp_dip_quote_to
+		subtract = local_var:bp_dip_cost_now min = 0
+	} }
+}
+
+# Replace the estimated expense included in each closed month by
+# today's cost at the starting rate. The increase will then bring all
+# rows to today's full target. Leave rows without a paired quote alone.
+bp_dip_compare_close = {
+	set_local_variable = { name = bp_dip_margin_row value = var:$BAL$ }
+	if = {
+		limit = { exists = var:$RATE$ exists = var:$PRICE$ }
+		change_local_variable = { name = bp_dip_margin_row add = {
+			value = var:$RATE$ multiply = var:$PRICE$ subtract = local_var:bp_dip_cost_now
+		} }
+	}
+	# Each close has one cost. Replace the default pending charge if
+	# this month already included payment or has its own older quote.
+	if = {
+		limit = { exists = var:$PAID$ }
+		change_local_variable = { name = bp_dip_margin_row add = local_var:bp_dip_held }
+	}
+	else_if = {
+		limit = { exists = var:$BACK$ bp_fin_cuts_upkeep = yes }
+		change_local_variable = { name = bp_dip_margin_row add = {
+			value = local_var:bp_dip_held subtract = var:$BACK$
+		} }
+	}
+}
+
+# Price the return from a cash shortage or a native restriction. The same
+# read-only calculation serves the credit forecast and the actual monthly choice.
+# Do not add projected tribute, change credit history or alter a live slider here.
+bp_dip_check_return = {
+	set_local_variable = { name = bp_dip_hold value = 0 }
+	if = {
+		limit = {
+			exists = var:bp_dip_cover var:bp_dip_cover > 0
+			NOT = { exists = var:bp_dip_native_off } NOT = { exists = var:bp_dip_fixed }
+			local_var:bp_dip_tight > 0
+		}
+		set_local_variable = { name = bp_dip_hold value = 1 }
+	}
+	else_if = {
+		limit = {
+			exists = var:bp_dip_return local_var:bp_dip_tight = 0
+			NOT = { exists = var:bp_dip_native_off } NOT = { exists = var:bp_dip_fixed }
+			exists = var:bp_dip_cover var:bp_dip_cover > 0 exists = local_var:bp_dip_cash
+			local_var:bp_dip_rate > diplomatic_maintenance
+		}
+		set_local_variable = { name = bp_dip_quote_to value = { value = local_var:bp_dip_rate min = 0.001 max = 1 } }
+		# Keep approval provisional until the country actually has the new rate.
+		set_local_variable = { name = bp_dip_hold value = 3 }
+		set_local_variable = { name = bp_dip_quote_from value = { value = diplomatic_maintenance min = 0 max = 1 } }
+		if = {
+			limit = { exists = var:bp_dip_resume_from var:bp_dip_resume_from < local_var:bp_dip_quote_from }
+			set_local_variable = { name = bp_dip_quote_from value = var:bp_dip_resume_from }
+		}
+		bp_dip_quote_return = yes
+		set_local_variable = { name = bp_dip_available value = gold }
+		if = {
+			limit = { local_var:bp_dip_recover = 1 exists = local_var:bp_dip_after_bond exists = var:bp_credit_enabled }
+			set_local_variable = { name = bp_dip_available value = local_var:bp_dip_after_bond }
+		}
+		set_local_variable = { name = bp_dip_reserved value = local_var:bp_dip_cash }
+		if = {
+			limit = { exists = local_var:bp_fin_safe local_var:bp_fin_safe > local_var:bp_dip_reserved }
+			set_local_variable = { name = bp_dip_reserved value = local_var:bp_fin_safe }
+		}
+		set_local_variable = { name = bp_dip_held value = 0 }
+		if = {
+			limit = { local_var:bp_dip_recover = 1 exists = local_var:bp_sh_other_cost }
+			set_local_variable = { name = bp_dip_held value = local_var:bp_sh_other_cost }
+		}
+		else_if = {
+			limit = { exists = var:bp_dip_other_cost bp_fin_cuts_upkeep = yes }
+			set_local_variable = { name = bp_dip_held value = var:bp_dip_other_cost }
+		}
+		# One unusually good month cannot finance a recurring increase.
+		# Use the same completed months as credit, also after its pulse ends.
+		set_local_variable = { name = bp_dip_margin value = monthly_balance }
+		if = {
+			limit = { exists = var:bp_cr_months exists = var:bp_cr_h1 exists = var:bp_cr_h2 exists = var:bp_cr_h3 }
+			bp_dip_compare_close = { BAL = bp_cr_h1 RATE = bp_cr_dip_rate1 PRICE = bp_cr_dip_price1 BACK = bp_cr_dip_other1 PAID = bp_cr_dip_paid1 }
+			if = {
+				limit = { var:bp_cr_h1 = monthly_balance }
+				set_local_variable = { name = bp_dip_margin value = local_var:bp_dip_margin_row }
+			}
+			else = { set_local_variable = { name = bp_dip_margin value = { value = local_var:bp_dip_margin max = local_var:bp_dip_margin_row } } }
+			bp_dip_compare_close = { BAL = bp_cr_h2 RATE = bp_cr_dip_rate2 PRICE = bp_cr_dip_price2 BACK = bp_cr_dip_other2 PAID = bp_cr_dip_paid2 }
+			set_local_variable = { name = bp_dip_margin value = { value = local_var:bp_dip_margin max = local_var:bp_dip_margin_row } }
+			bp_dip_compare_close = { BAL = bp_cr_h3 RATE = bp_cr_dip_rate3 PRICE = bp_cr_dip_price3 BACK = bp_cr_dip_other3 PAID = bp_cr_dip_paid3 }
+			set_local_variable = { name = bp_dip_margin value = { value = local_var:bp_dip_margin max = local_var:bp_dip_margin_row } }
+		}
+		change_local_variable = { name = bp_dip_margin subtract = local_var:bp_dip_held }
+		set_local_variable = { name = bp_dip_gap_month value = {
+			value = local_var:bp_dip_cost_back subtract = local_var:bp_dip_margin min = 0
+		} }
+		# bp_short_update already deducts one more loss from the disposable
+		# treasury. Keep the chosen number of full months above that threshold.
+		if = {
+			limit = { exists = var:bp_short_months exists = var:bp_api_reserve_min }
+			set_local_variable = { name = bp_dip_reserved value = {
+				value = var:bp_short_months add = 1 multiply = local_var:bp_dip_gap_month
+				add = var:bp_api_reserve_min min = local_var:bp_dip_reserved
+			} }
+		}
+		if = {
+			limit = {
+				local_var:bp_dip_cost_back > 0 local_var:bp_dip_gap_month > 0
+				local_var:bp_dip_available < {
+					value = local_var:bp_dip_gap_month multiply = var:bp_dip_cover add = local_var:bp_dip_reserved
+				}
+			}
+			# Keep the preceding tight policy. Crossing the cash threshold
+			# alone must not make a funded loyalty goal more restrictive.
+			set_local_variable = { name = bp_dip_tight value = 1 }
+			if = {
+				limit = {
+					OR = {
+						AND = { exists = var:bp_dip_risk_level var:bp_dip_risk_level = 2 }
+						AND = { exists = var:bp_dip_resume_from exists = var:bp_dip_was_native }
+					}
+				}
+				set_local_variable = { name = bp_dip_tight value = 2 }
+			}
+			bp_dip_pick = yes
+			if = {
+				limit = { local_var:bp_dip_rate < local_var:bp_dip_quote_to }
+				set_local_variable = { name = bp_dip_hold value = 2 }
+			}
+			else = {
+				set_local_variable = { name = bp_dip_tight value = 0 }
+				bp_dip_pick = yes
+			}
+		}
+	}
+}
+
+bp_fin_diplomacy = {
+	bp_fin_current_cash = yes
+	set_local_variable = { name = bp_dip_recover value = 0 }
+	bp_dip_assess = yes
+	bp_dip_publish = yes
+}
+
+bp_dip_publish = {
+	if = {
+		# Any superseded live instruction may still be on its way, including
+		# a regular increase or an intermediate reduction. Reissuing the
+		# same decision at the month boundary does not cancel this wait.
+		limit = {
+			exists = var:bp_fin_show exists = var:bp_dip_target
+			NOT = { exists = var:bp_fin_military_only }
+			NOT = { var:bp_dip_target = local_var:bp_dip_rate }
+		}
+		# Allow a full three-check cycle before accepting an unchanged
+		# reading. This is a delay, not an upper bound on retry attempts.
+		if = {
+			limit = { NOT = { exists = var:bp_dip_receipt_wait } }
+			set_variable = { name = bp_dip_receipt_wait value = 3 }
+		}
+		else_if = {
+			limit = { var:bp_dip_receipt_wait < 3 }
+			set_variable = { name = bp_dip_receipt_wait value = 3 }
+		}
+	}
+	else_if = {
+		limit = { NOT = { exists = var:bp_fin_show } }
+		bp_drop_setting = { V = bp_dip_receipt_wait }
+	}
+	if = {
+		limit = {
+			local_var:bp_dip_hold = 3
+			OR = {
+				AND = { exists = var:bp_dip_risk_level var:bp_dip_risk_level = 2 }
+				AND = { exists = var:bp_dip_resume_from exists = var:bp_dip_was_native }
+			}
+		}
+		set_variable = { name = bp_dip_was_native value = 1 days = 40 }
+	}
+	else = { bp_drop_setting = { V = bp_dip_was_native } }
+	if = {
+		limit = { local_var:bp_dip_hold = 3 }
+		set_variable = { name = bp_dip_resume_from value = local_var:bp_dip_quote_from days = 40 }
+	}
+	else = { bp_drop_setting = { V = bp_dip_resume_from } }
+	if = {
+		limit = { local_var:bp_dip_hold > 0 }
+		set_variable = { name = bp_dip_return value = local_var:bp_dip_hold days = 40 }
+	}
+	else = { bp_drop_setting = { V = bp_dip_return } }
+	if = {
+		limit = {
+			OR = {
+				local_var:bp_dip_low_cash = 1
+				AND = { exists = var:bp_dip_cash_wait exists = var:bp_dip_return var:bp_dip_return >= 2 }
+			}
+		}
+		set_variable = { name = bp_dip_cash_wait value = 1 days = 40 }
+	}
+	else = { bp_drop_setting = { V = bp_dip_cash_wait } }
+	bp_drop_setting = { V = bp_dip_weakest }
+	bp_drop_setting = { V = bp_dip_loyal_gap }
+	if = { limit = { local_var:bp_dip_loss = 1 } set_variable = { name = bp_dip_loss_risk value = 1 } }
+	else = { bp_drop_setting = { V = bp_dip_loss_risk } }
+	if = { limit = { local_var:bp_dip_lo <= 100 } set_variable = { name = bp_dip_weakest value = local_var:bp_dip_lo } }
+	if = { limit = { local_var:bp_dip_gap > 0 } set_variable = { name = bp_dip_loyal_gap value = local_var:bp_dip_gap } }
+	set_variable = { name = bp_dip_required value = local_var:bp_dip_required }
+	set_variable = { name = bp_dip_target value = { value = local_var:bp_dip_rate min = 0 max = 1 } }
+	if = {
+		limit = { local_var:bp_dip_wish > var:bp_dip_target }
+		set_variable = { name = bp_dip_unfunded value = local_var:bp_dip_wish }
+	}
+	else = { bp_drop_setting = { V = bp_dip_unfunded } }
+	set_variable = { name = bp_dip_reason value = local_var:bp_dip_why }
+	set_variable = { name = bp_dip_risk_level value = local_var:bp_dip_tight }
+	set_variable = { name = bp_fin_diplomatic value = var:bp_dip_target }
+	if = {
+		limit = { exists = var:bp_debug }
+		debug_log = "BP|fin_dip|[GetDateString]|required=[THIS.Var('bp_dip_required').GetValue]|target=[THIS.Var('bp_dip_target').GetValue|5]|reason=[THIS.Var('bp_dip_reason').GetValue]|risk=[THIS.Var('bp_dip_risk_level').GetValue]"
+	}
+}
+
+# #391: at current prices, how much must come back before lifting austerity?
+# monthly_income_total = 0.1 * economic base; diplomatic_spending_cost >= -0.99 in the price.
+bp_dip_restore_cost = {
+	if = {
+		limit = { exists = var:bp_dip_stock }
+		bp_fin_current_cash = yes
+		# An order due in both states (e.g. an annexation starting this
+		# month) must not be counted as an additional cost of recovery.
+		set_local_variable = { name = bp_dip_recover value = 0 }
+		bp_dip_assess = yes
+		set_local_variable = { name = bp_dip_stay value = {
+			value = local_var:bp_dip_rate min = diplomatic_maintenance min = 0.001 max = 1
+		} }
+		set_local_variable = { name = bp_dip_recover value = 1 }
+		bp_dip_assess = yes
+		set_local_variable = { name = bp_dip_resume value = { value = local_var:bp_dip_rate min = 0.001 max = 1 } }
+		if = {
+			limit = { local_var:bp_dip_resume > local_var:bp_dip_stay }
+			set_local_variable = { name = bp_dip_quote_to value = local_var:bp_dip_resume }
+			set_local_variable = { name = bp_dip_quote_from value = local_var:bp_dip_stay }
+			bp_dip_quote_return = yes
+			if = {
+				# A legacy mixed total cannot cover a larger newly selected target,
+				# and adding both would charge the old diplomatic share twice.
+				limit = { exists = var:bp_dip_old_saving NOT = { exists = var:bp_fin_other_off } }
+				set_local_variable = { name = bp_sh_need value = { value = local_var:bp_sh_need min = local_var:bp_dip_cost_back } }
+			}
+			else = { change_local_variable = { name = bp_sh_need add = local_var:bp_dip_cost_back } }
+		}
+	}
+}
+
+# The slider remembers its own last value, including on manual changes outside the MOD.
+# Keep the logical target intact. On a miss only, alternate it with a neighbouring value.
+# A pulse can never count as receiving the original order. The shared rest timer still applies.
+bp_dip_check = {
+	if = {
+		limit = {
+			exists = var:bp_fin_diplomatic exists = var:bp_dip_target
+			NOT = { exists = var:bp_fin_dip_off }
+		}
+		set_local_variable = { name = bp_dip_send value = { value = var:bp_dip_target min = 0.001 max = 1 } }
+		if = {
+			limit = {
+				var:bp_fin_diplomatic = local_var:bp_dip_send
+				NOT = { exists = var:bp_dip_receipt_wait }
+				diplomatic_maintenance >= local_var:bp_dip_send
+				diplomatic_maintenance < { value = local_var:bp_dip_send add = 0.0005 }
+			}
+			if = {
+				limit = { exists = var:bp_dip_return var:bp_dip_return = 3 }
+				bp_drop_setting = { V = bp_dip_return }
+				bp_drop_setting = { V = bp_dip_cash_wait }
+				bp_drop_setting = { V = bp_dip_resume_from }
+				bp_drop_setting = { V = bp_dip_was_native }
+			}
+			set_variable = { name = bp_fin_s_diplomatic value = local_var:bp_dip_send }
+			set_variable = { name = bp_fin_diplomatic value = local_var:bp_dip_send }
+		}
+		else = {
+			change_local_variable = { name = bp_lk_miss add = 1 }
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|fin_miss|[GetDateString]| bp_fin_diplomatic " }
+			if = {
+				limit = { exists = var:bp_dip_receipt_wait }
+				# Give an outstanding wake-up and the final command time to
+				# arrive in order. Continue checking until the country agrees.
+				if = { limit = { var:bp_dip_receipt_wait > 1 } change_variable = { name = bp_dip_receipt_wait subtract = 1 } }
+				else = { remove_variable = bp_dip_receipt_wait }
+			}
+			else_if = {
+				limit = {
+					NOT = { var:bp_fin_diplomatic = local_var:bp_dip_send }
+				}
+				set_variable = { name = bp_fin_diplomatic value = local_var:bp_dip_send }
+				if = {
+					limit = {
+						OR = {
+							exists = var:bp_dip_resume_from
+							AND = {
+								diplomatic_maintenance >= local_var:bp_dip_send
+								diplomatic_maintenance < { value = local_var:bp_dip_send add = 0.0005 }
+							}
+						}
+					}
+					# Avoid synchronizing alternating inputs with the same delay.
+					# This spaces out retries, without ever ending an outstanding order.
+					if = {
+						limit = { exists = var:bp_fin_again var:bp_fin_again > 3 }
+						set_variable = { name = bp_dip_receipt_wait value = var:bp_fin_again }
+					}
+					else = { set_variable = { name = bp_dip_receipt_wait value = 2 } }
+				}
+			}
+			else_if = {
+				limit = {
+					# Recheck a recovery before sending an alternative value.
+					OR = {
+						NOT = { exists = var:bp_dip_resume_from }
+						AND = { exists = var:bp_fin_again var:bp_fin_again >= 2 }
+					}
+				}
+				if = {
+					# Never wake a pending recovery with close to a full budget.
+					limit = { exists = var:bp_dip_resume_from local_var:bp_dip_send > 0.001 var:bp_dip_resume_from < local_var:bp_dip_send }
+					set_variable = { name = bp_fin_diplomatic value = { value = var:bp_dip_resume_from min = 0.001 } }
+				}
+				else_if = { limit = { local_var:bp_dip_send > 0.999 } change_variable = { name = bp_fin_diplomatic subtract = 0.001 } }
+				else = { change_variable = { name = bp_fin_diplomatic add = 0.001 } }
+			}
+		}
+	}
+}

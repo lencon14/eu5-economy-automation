@@ -19,49 +19,54 @@ widget = {
 		duration = 1
 		on_finish = "[GetScriptedGui('bp_pmr_go').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
 	}
+	# #422. Only the current page has rows. Switch the two clocks on only after the
+	# command queue has seen the send. Neither clock chains a stale timeout (GG-129).
 	widget = {
 		size = { 0 0 }
-		visible = "[GetScriptedGui('bp_pmr_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-		# The rows need a moment to be made before they are told to speak.
-		state = {
-			name = _show
-			duration = 1.5
-			on_finish = "[PdxGuiTriggerAllAnimations('bp_pmr_speak')]"
-			next = bp_pmr_close
-		}
-		state = {
-			name = bp_pmr_close
-			duration = 3
-			on_finish = "[GetScriptedGui('bp_pmr_end').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-		}
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_pmr_types')]"
-			item = {
-				widget = {
-					size = { 0 0 }
-					datacontext = "[Scope.GetBuildingType]"
-					# #381: where the type may stand, for what a new town would take away.
+		visible = "[GetScriptedGui('bp_pmr_send_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = { name = _show duration = 0.35 on_finish = "[PdxGuiTriggerAllAnimations('bp_pmr_speak')]" next = bp_pmr_sent }
+		state = { name = bp_pmr_sent duration = 0.15 on_finish = "[GetScriptedGui('bp_pmr_sent').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmr_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_pmr_seq').GetValue)).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_pmr_check_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = { name = _show duration = 0.3 on_finish = "[GetScriptedGui('bp_pmr_check').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmr_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_pmr_seq').GetValue)).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_pmr_check_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = { name = _show duration = 1.8 on_finish = "[GetScriptedGui('bp_pmr_timeout').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmr_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_pmr_seq').GetValue)).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_pmr_next_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = { name = _show duration = 0.2 on_finish = "[GetScriptedGui('bp_pmr_end').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmr_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_pmr_seq').GetValue)).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		datamodel = "[DataModelRepeatedItem(Select_int32(GetScriptedGui('bp_pmr_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), '(int32)1', '(int32)0'))]"
+		item = {
+			widget = {
+				size = { 0 0 }
+				datamodel = "[GetPlayer.MakeScope.GetList('bp_pmr_types')]"
+				item = {
 					widget = {
 						size = { 0 0 }
-						state = {
-							name = bp_pmr_speak
-							on_finish = "[GetScriptedGui('bp_pmr_type').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmr_t', BuildingType.MakeScope).AddScope('bp_pmr_vil', MakeScopeBool(BuildingType.CanBuildInLocationRank('rural_settlement'))).AddScope('bp_pmr_town', MakeScopeBool(BuildingType.CanBuildInLocationRank('town'))).End)]"
-						}
-					}
-					widget = {
-						size = { 0 0 }
-						datamodel = "[BuildingType.GetPossibleProductionMethods]"
-						item = {
-							widget = {
-								size = { 0 0 }
-								datamodel = "[PossibleProductionMethods.GetMethods]"
-								item = {
-									widget = {
-										size = { 0 0 }
-										state = {
-											name = bp_pmr_speak
-											on_finish = "[GetScriptedGui('bp_pmr_method').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmr_t', BuildingType.MakeScope).AddScope('bp_pmr_m', ProductionMethod.MakeScope).AddScope('bp_pmr_f', MakeScopeFlag(Concatenate('bp_pmr_s', ToString_int32(GetPossibleProductionMethodIndex(BuildingType.Self, PossibleProductionMethods.Self))))).End)]"
+						datacontext = "[Scope.GetBuildingType]"
+						state = { name = bp_pmr_speak on_finish = "[GetScriptedGui('bp_pmr_type').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmr_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_pmr_seq').GetValue)).AddScope('bp_pmr_t', BuildingType.MakeScope).AddScope('bp_pmr_vil', MakeScopeBool(BuildingType.CanBuildInLocationRank('rural_settlement'))).AddScope('bp_pmr_town', MakeScopeBool(BuildingType.CanBuildInLocationRank('town'))).AddScope('bp_fx_one', MakeScopeFlag(Concatenate('bp_d', ToString_int32(Min_int32(GetDataModelSize(BuildingType.GetPossibleProductionMethods), '(int32)8'))))).End)]" }
+						widget = {
+							size = { 0 0 }
+							# bp_pmr_row uses slot indices 0..7.
+							datamodel = "[DataModelFirst(BuildingType.GetPossibleProductionMethods, '(int32)8')]"
+							item = {
+								widget = {
+									size = { 0 0 }
+									state = { name = bp_pmr_speak on_finish = "[GetScriptedGui('bp_pmr_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmr_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_pmr_seq').GetValue)).AddScope('bp_pmr_t', BuildingType.MakeScope).AddScope('bp_pmr_id', MakeScopeFlag(Concatenate('bp_pmr_h', ToString_int32(Add_int32(Multiply_int32(PdxGuiWidget.AccessParent.AccessParent.GetIndexInDataModel, '(int32)8'), PdxGuiWidget.GetIndexInDataModel))))).AddScope('bp_pmr_hundreds', MakeScopeFlag(Concatenate('bp_d', ToString_int32(Divide_int32(GetDataModelSize(PossibleProductionMethods.GetMethods), '(int32)100'))))).AddScope('bp_fx_ten', MakeScopeFlag(Concatenate('bp_d', ToString_int32(Modulo_int32(Divide_int32(GetDataModelSize(PossibleProductionMethods.GetMethods), '(int32)10'), '(int32)10'))))).AddScope('bp_fx_one', MakeScopeFlag(Concatenate('bp_d', ToString_int32(Modulo_int32(GetDataModelSize(PossibleProductionMethods.GetMethods), '(int32)10'))))).End)]" }
+									datamodel = "[PossibleProductionMethods.GetMethods]"
+									item = {
+										widget = {
+											size = { 0 0 }
+											state = { name = bp_pmr_speak on_finish = "[GetScriptedGui('bp_pmr_method').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmr_seq', MakeScopeValue(GetPlayer.MakeScope.Var('bp_pmr_seq').GetValue)).AddScope('bp_pmr_t', BuildingType.MakeScope).AddScope('bp_pmr_id', MakeScopeFlag(Concatenate(Concatenate('bp_pmr_i', ToString_int32(Add_int32(Multiply_int32(PdxGuiWidget.AccessParent.AccessParent.AccessParent.GetIndexInDataModel, '(int32)8'), PdxGuiWidget.AccessParent.GetIndexInDataModel))), Concatenate('_', ToString_int32(PdxGuiWidget.GetIndexInDataModel))))).AddScope('bp_pmr_m', ProductionMethod.MakeScope).AddScope('bp_pmr_f', MakeScopeFlag(Concatenate('bp_pmr_s', ToString_int32(GetPossibleProductionMethodIndex(BuildingType.Self, PossibleProductionMethods.Self))))).End)]" }
 										}
 									}
 								}
@@ -81,34 +86,59 @@ widget = {
 			name = _show
 			duration = 1.5
 			on_finish = "[PdxGuiTriggerAllAnimations('bp_pmq_speak')]"
-			next = bp_pmq_close
 		}
+	}
+	# The first actual receipt arms the close clock. A separate deadline
+	# returns silent or interrupted requests to the queue, without a second
+	# delivery notification that could itself go missing.
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_pmq_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
 		state = {
-			name = bp_pmq_close
-			duration = 1.5
-			on_finish = "[GetScriptedGui('bp_pmq_end').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			name = _show
+			duration = 4
+			on_finish = "[GetScriptedGui('bp_pmq_timeout').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmq_round', MakeScopeValue(GetPlayer.MakeScope.Var('bp_pmq_ask').GetValue)).End)]"
 		}
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_pmq_b')]"
-			item = {
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[GetScriptedGui('bp_pmq_check_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		state = {
+			name = _show
+			duration = 1.35
+			on_finish = "[GetScriptedGui('bp_pmq_end').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmq_round', MakeScopeValue(GetPlayer.MakeScope.Var('bp_pmq_ask').GetValue)).End)]"
+		}
+	}
+	widget = {
+		size = { 0 0 }
+		# #424: remove the entire row tree when the request closes. Keep the clock outside it.
+		datamodel = "[DataModelRepeatedItem(Select_int32(GetScriptedGui('bp_pmq_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), '(int32)1', '(int32)0'))]"
+		item = {
+			widget = {
+				size = { 0 0 }
 				widget = {
 					size = { 0 0 }
-					datacontext = "[Scope.GetBuilding]"
-					widget = {
-						size = { 0 0 }
-						datacontext = "[Building.GetType]"
-						datamodel = "[BuildingType.GetPossibleProductionMethods]"
-						item = {
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_pmq_batch')]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							datacontext = "[Scope.GetBuilding]"
 							widget = {
 								size = { 0 0 }
-								datamodel = "[PossibleProductionMethods.GetMethods]"
+								datacontext = "[Building.GetType]"
+								datamodel = "[BuildingType.GetPossibleProductionMethods]"
 								item = {
 									widget = {
 										size = { 0 0 }
-										state = {
-											name = bp_pmq_speak
-											on_finish = "[GetScriptedGui('bp_pmq_method').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmq_x', Building.MakeScope).AddScope('bp_pmq_m', ProductionMethod.MakeScope).AddScope('bp_pmq_ok', MakeScopeBool(CanChangeToProductionMethod(Building.Self, ProductionMethod.Self, GetPossibleProductionMethodIndex(BuildingType.Self, PossibleProductionMethods.Self)))).End)]"
+										datamodel = "[PossibleProductionMethods.GetMethods]"
+										item = {
+											widget = {
+												size = { 0 0 }
+												state = {
+													name = bp_pmq_speak
+													on_finish = "[GetScriptedGui('bp_pmq_method').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_pmq_round', MakeScopeValue(GetPlayer.MakeScope.Var('bp_pmq_ask').GetValue)).AddScope('bp_pmq_x', Building.MakeScope).AddScope('bp_pmq_m', ProductionMethod.MakeScope).AddScope('bp_pmq_ok', MakeScopeBool(CanChangeToProductionMethod(Building.Self, ProductionMethod.Self, GetPossibleProductionMethodIndex(BuildingType.Self, PossibleProductionMethods.Self)))).End)]"
+												}
+											}
 										}
 									}
 								}

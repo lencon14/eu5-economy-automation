@@ -20,12 +20,86 @@ bp_credit_month = {
 	bp_setup_once = yes
 	# This is the first monthly hand. An older country can have both reserve settings but lack the other inputs.
 	bp_settings_init = yes
+	# Other spending can stay tight even after a general recovery.
+	# Keep its extra cost until a close follows its normal receipt.
+	if = {
+		limit = { exists = var:bp_dip_other_cost }
+		if = {
+			limit = {
+				bp_fin_cuts_upkeep = yes NOT = { exists = var:bp_fin_dip_off }
+				NAND = { exists = var:bp_dip_other_live var:bp_dip_other_live = 2 }
+			}
+			set_variable = { name = bp_dip_other_cost value = var:bp_dip_other_cost days = 40 }
+		}
+		else = {
+			# Before the next shift, price only closes which did not
+			# already include the ordinary spending. Do not replace a
+			# measured amount from an earlier, completed restoration.
+			if = {
+				limit = {
+					bp_fin_cuts_upkeep = yes NOT = { exists = var:bp_fin_dip_off }
+					exists = var:bp_dip_other_live var:bp_dip_other_live = 2
+					exists = var:bp_cr_months
+				}
+				if = {
+					limit = {
+						exists = var:bp_cr_h1
+						NOT = { OR = { exists = var:bp_cr_dip_paid1 exists = var:bp_cr_dip_other1 } }
+					}
+					set_variable = { name = bp_cr_dip_other1 value = var:bp_dip_other_cost }
+				}
+				if = {
+					limit = {
+						exists = var:bp_cr_h2
+						NOT = { OR = { exists = var:bp_cr_dip_paid2 exists = var:bp_cr_dip_other2 } }
+					}
+					set_variable = { name = bp_cr_dip_other2 value = var:bp_dip_other_cost }
+				}
+				if = {
+					limit = {
+						exists = var:bp_cr_h3
+						NOT = { OR = { exists = var:bp_cr_dip_paid3 exists = var:bp_cr_dip_other3 } }
+					}
+					set_variable = { name = bp_cr_dip_other3 value = var:bp_dip_other_cost }
+				}
+			}
+			bp_drop_setting = { V = bp_dip_other_cost }
+		}
+	}
+	# A cut due only to debt or the minimum reserve may have no
+	# before-and-after reading. Only a close after normal receipt can
+	# resolve it, even if the country briefly entered a deficit meanwhile.
+	if = {
+		limit = { exists = var:bp_dip_other_wait }
+		if = {
+			limit = {
+				bp_fin_cuts_upkeep = yes NOT = { exists = var:bp_fin_dip_off }
+				NAND = { exists = var:bp_dip_other_live var:bp_dip_other_live = 2 }
+			}
+			set_variable = { name = bp_dip_other_wait value = 2 days = 40 }
+		}
+		else = { bp_drop_setting = { V = bp_dip_other_wait } }
+	}
+	bp_drop_setting = { V = bp_dip_other_live }
 	set_local_variable = { name = bp_cr_bal value = monthly_balance }
 	bp_credit_note = yes
-	bp_short_update = yes
+	# A bond repayment can remove the last loan. Decide the diplomatic
+	# recovery cost on the actual remaining debt and cash. Keep the
+	# existing deficit reserve in force during this month's repayment.
 	if = {
-		limit = { OR = { exists = var:bp_credit_enabled exists = var:bp_credit_record } }
+		limit = {
+			exists = var:bp_short_loss exists = var:bp_credit_enabled
+			local_var:bp_cr_bal >= 0 current_bonds > 0
+		}
 		bp_credit_settle = yes
+		bp_short_update = yes
+	}
+	else = {
+		bp_short_update = yes
+		if = {
+			limit = { OR = { exists = var:bp_credit_enabled exists = var:bp_credit_record } }
+			bp_credit_settle = yes
+		}
 	}
 	# The navy and finances run next, before the construction window replies. A loan may also have matured at the close.
 	if = { limit = { exists = var:bp_api_reserve_months exists = var:bp_api_reserve_min } bp_compute_reserve = yes }
@@ -49,6 +123,43 @@ bp_credit_note = {
 		bp_credit_shift = { OLD = bp_cr_h4 NEW = bp_cr_h3 }
 		bp_credit_shift = { OLD = bp_cr_h3 NEW = bp_cr_h2 }
 		bp_credit_shift = { OLD = bp_cr_h2 NEW = bp_cr_h1 }
+		# Align the price and setting with the same close as the balance.
+		bp_drop_setting = { V = bp_cr_dip_rate3 }
+		bp_credit_shift = { OLD = bp_cr_dip_rate3 NEW = bp_cr_dip_rate2 }
+		bp_drop_setting = { V = bp_cr_dip_rate2 }
+		bp_credit_shift = { OLD = bp_cr_dip_rate2 NEW = bp_cr_dip_rate1 }
+		bp_drop_setting = { V = bp_cr_dip_rate1 }
+		bp_drop_setting = { V = bp_cr_dip_price3 }
+		bp_credit_shift = { OLD = bp_cr_dip_price3 NEW = bp_cr_dip_price2 }
+		bp_drop_setting = { V = bp_cr_dip_price2 }
+		bp_credit_shift = { OLD = bp_cr_dip_price2 NEW = bp_cr_dip_price1 }
+		bp_drop_setting = { V = bp_cr_dip_price1 }
+		bp_drop_setting = { V = bp_cr_dip_other3 }
+		bp_credit_shift = { OLD = bp_cr_dip_other3 NEW = bp_cr_dip_other2 }
+		bp_drop_setting = { V = bp_cr_dip_other2 }
+		bp_credit_shift = { OLD = bp_cr_dip_other2 NEW = bp_cr_dip_other1 }
+		bp_drop_setting = { V = bp_cr_dip_other1 }
+		bp_drop_setting = { V = bp_cr_dip_paid3 }
+		bp_credit_shift = { OLD = bp_cr_dip_paid3 NEW = bp_cr_dip_paid2 }
+		bp_drop_setting = { V = bp_cr_dip_paid2 }
+		bp_credit_shift = { OLD = bp_cr_dip_paid2 NEW = bp_cr_dip_paid1 }
+		bp_drop_setting = { V = bp_cr_dip_paid1 }
+		if = {
+			limit = {
+				exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_dip_off }
+				exists = var:bp_dip_cover var:bp_dip_cover > 0
+			}
+			set_variable = { name = bp_cr_dip_rate1 value = diplomatic_maintenance }
+			bp_dip_full_price = yes
+			set_variable = { name = bp_cr_dip_price1 value = local_var:bp_dip_price_now }
+			# This close precedes the decision to start (or resume) cuts.
+			if = {
+				limit = {
+					NOT = { OR = { exists = var:bp_short_loss exists = var:bp_dip_other_cost exists = var:bp_dip_other_wait } }
+				}
+				set_variable = { name = bp_cr_dip_paid1 value = 1 }
+			}
+		}
 		set_variable = { name = bp_cr_h1 value = local_var:bp_cr_bal }
 	}
 	set_local_variable = { name = bp_cr_sum value = 0 }
@@ -86,6 +197,18 @@ bp_credit_count = {
 	}
 }
 bp_credit_forget = {
+	bp_drop_setting = { V = bp_cr_dip_rate1 }
+	bp_drop_setting = { V = bp_cr_dip_rate2 }
+	bp_drop_setting = { V = bp_cr_dip_rate3 }
+	bp_drop_setting = { V = bp_cr_dip_price1 }
+	bp_drop_setting = { V = bp_cr_dip_price2 }
+	bp_drop_setting = { V = bp_cr_dip_price3 }
+	bp_drop_setting = { V = bp_cr_dip_other1 }
+	bp_drop_setting = { V = bp_cr_dip_other2 }
+	bp_drop_setting = { V = bp_cr_dip_other3 }
+	bp_drop_setting = { V = bp_cr_dip_paid1 }
+	bp_drop_setting = { V = bp_cr_dip_paid2 }
+	bp_drop_setting = { V = bp_cr_dip_paid3 }
 	bp_drop_setting = { V = bp_cr_h1 }
 	bp_drop_setting = { V = bp_cr_h2 }
 	bp_drop_setting = { V = bp_cr_h3 }
@@ -108,7 +231,7 @@ bp_credit_forget = {
 # - In: three deficits, and the gold above the floor lasts less than bp_short_months of that loss. The floor is that of
 #   bp_apply_month_end_floor for the month just closed; bp_floor itself is still that of the month before.
 # - bp_short_loss: the largest lasting loss of the state. bp_short_left: the months the gold lasts at it, not at the milder one the
-#   savings leave. bp_short_saved: what the savings took off the four sliders they lower (bp_ec_cut, bp_econ_commit), measured once,
+#   savings leave. bp_short_saved: what the savings took off culture, colonial and exploration (bp_ec_cut, bp_econ_commit), measured once,
 #   with the first whole read after the state began; 0 after three months without one. The court and the
 #   military move by themselves and are not in it.
 # - Out: three months with a balance of at least bp_short_saved (without the savings no deficit), or bp_short_out_months left.
@@ -145,8 +268,49 @@ bp_short_update = {
 			# Nothing is saved while the player has that hand off. Not measured yet: only the months left end the state.
 			if = { limit = { NOT = { bp_fin_cuts_upkeep = yes } } set_local_variable = { name = bp_sh_need value = 0 } }
 			else_if = { limit = { exists = var:bp_short_saved } set_local_variable = { name = bp_sh_need value = var:bp_short_saved } }
+			# #449: count the additional cost of restoring normal diplomacy only while delegated.
 			if = {
-				limit = { OR = { AND = { exists = local_var:bp_sh_need local_var:bp_sh_least >= local_var:bp_sh_need } var:bp_short_left >= var:bp_short_out_months } }
+				limit = {
+					exists = local_var:bp_sh_need exists = var:bp_api_fin_enabled
+					NOT = { exists = var:bp_fin_dip_off } exists = var:bp_dip_stock
+				}
+				if = {
+					limit = { NOT = { exists = var:bp_dip_old_saving } }
+					# A second cut may measure only the difference between two
+					# tight settings. Both prices cover the same three expenses.
+					if = {
+						limit = { exists = var:bp_dip_other_cost bp_fin_cuts_upkeep = yes }
+						set_local_variable = { name = bp_sh_need value = {
+							value = local_var:bp_sh_need min = var:bp_dip_other_cost
+						} }
+					}
+					set_local_variable = { name = bp_sh_other_cost value = local_var:bp_sh_need }
+				}
+				bp_dip_restore_cost = yes
+			}
+			if = {
+				limit = {
+					OR = {
+						AND = { exists = local_var:bp_sh_need local_var:bp_sh_least >= local_var:bp_sh_need }
+						# The diplomatic budget has its own funded exit. If the
+						# other savings can be released, do not make a richer country
+						# wait longer just because it can now fund that exit too.
+						AND = {
+							exists = local_var:bp_sh_other_cost
+							local_var:bp_sh_least >= local_var:bp_sh_other_cost
+							exists = local_var:bp_dip_hold local_var:bp_dip_hold = 3
+						}
+						var:bp_short_left >= var:bp_short_out_months
+					}
+				}
+				if = {
+					limit = {
+						exists = local_var:bp_sh_other_cost local_var:bp_sh_other_cost > 0
+						exists = var:bp_dip_return
+					}
+					# Keep this month's other returning expenses in the real decision.
+					set_variable = { name = bp_dip_other_cost value = local_var:bp_sh_other_cost days = 40 }
+				}
 				bp_short_drop = yes
 			}
 		}
@@ -190,6 +354,7 @@ bp_short_update = {
 	}
 }
 bp_short_drop = {
+	if = { limit = { exists = var:bp_dip_old_saving } bp_drop_setting = { V = bp_ec_cut } bp_drop_setting = { V = bp_dip_old_saving } }
 	bp_drop_setting = { V = bp_short_loss }
 	bp_drop_setting = { V = bp_short_left }
 	bp_drop_setting = { V = bp_short_saved }
@@ -411,6 +576,17 @@ bp_credit_keep = {
 		if = { limit = { exists = local_var:bp_cr_other exists = local_var:bp_cr_keep local_var:bp_cr_other > local_var:bp_cr_keep } set_local_variable = { name = bp_cr_keep value = local_var:bp_cr_other } }
 	}
 	else = { set_local_variable = { name = bp_cr_keep value = gold } }
+	# The deficit reserve or the one-bond-per-month limit can postpone
+	# redemptions. When the ordinary reserve already covers all bond principal,
+	# price the exit after those repayments, without issuing any loan commands.
+	if = {
+		limit = {
+			exists = var:bp_short_loss num_bonds > 0 current_bonds > 0
+			NOT = { any_loan = { is_bond = no } }
+			gold >= { value = local_var:bp_cr_keep add = current_bonds }
+		}
+		set_local_variable = { name = bp_dip_after_bond value = { value = gold subtract = current_bonds } }
+	}
 	# #391: after a lasting deficit one good month must not spend the months that are left: below bp_short_tax_months the taxes rise.
 	if = {
 		limit = { exists = var:bp_short_loss exists = var:bp_short_tax_months exists = var:bp_api_reserve_min }

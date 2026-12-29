@@ -56,7 +56,7 @@ bp_fin_record_naval_floor = {
 	if = {
 		limit = {
 			bp_nv_peace = yes exists = var:bp_api_fin_enabled
-			NOT = { exists = var:bp_fin_mil_off } exists = var:bp_fin_navy
+			NOT = { exists = var:bp_fin_mil_off } NOT = { exists = var:bp_fm_navy_off } exists = var:bp_fin_navy
 		}
 		set_variable = { name = bp_nv_base_pay value = var:bp_fin_navy days = 40 }
 		if = {
@@ -73,7 +73,7 @@ bp_fin_sync_naval_floor = {
 	if = {
 		limit = {
 			bp_api_is_active = yes exists = var:bp_api_fin_enabled
-			NOT = { exists = var:bp_fin_mil_off } at_war = no NOT = { exists = var:bp_api_war_prep }
+			NOT = { exists = var:bp_fin_mil_off } NOT = { exists = var:bp_fm_navy_off } at_war = no NOT = { exists = var:bp_api_war_prep }
 			exists = var:bp_nv_base_pay exists = var:bp_fin_navy
 		}
 		set_local_variable = { name = bp_nv_target_pay value = var:bp_nv_base_pay }
@@ -82,7 +82,7 @@ bp_fin_sync_naval_floor = {
 			set_local_variable = { name = bp_nv_target_pay value = var:bp_nv_maint }
 		}
 		if = {
-			# The 0.001 of bp_fin_unlike and the 0.002 of bp_fin_look_at are no other share.
+			# A wake-up value or a legacy retry within 0.002 is not a new policy.
 			limit = {
 				OR = {
 					var:bp_fin_navy > { value = local_var:bp_nv_target_pay add = 0.0035 }
@@ -90,8 +90,8 @@ bp_fin_sync_naval_floor = {
 				}
 			}
 			set_variable = { name = bp_fin_navy value = local_var:bp_nv_target_pay }
-			# This slider (bp_naval_driver.gui) is not the one of the finances: it has its own last value (bp_nv_sent_floor).
-			bp_fin_unlike = { V = bp_fin_navy S = bp_nv_s_floor }
+			# The monthly and the dedicated naval sliders must agree on the final rate.
+			set_variable = { name = bp_fm_target_navy value = local_var:bp_nv_target_pay }
 			set_variable = { name = bp_nv_post_pay value = 1 }
 			bp_drop_setting = { V = bp_nv_pay_again }
 			bp_drop_setting = { V = bp_nv_pay_rest }

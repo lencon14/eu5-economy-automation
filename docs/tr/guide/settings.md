@@ -9,7 +9,7 @@ chapterLead: "Genel bakış sayfası"
 
 # Ayarlar Penceresi ve Listeler
 
-<ShotShowcase spec-lang="turkish" :tabs='[{"id": "overview", "label": "Genel bakış", "caption": "Genel bakış", "file": "overview_turkish.jpg"}, {"id": "buildings", "label": "Yapılar", "caption": "Yapılar", "file": "buildings_turkish.jpg"}, {"id": "rgo", "label": "K.T.O.", "caption": "K.T.O.", "file": "rgo_turkish.jpg"}, {"id": "urban", "label": "Şehirleşme", "caption": "Şehirleşme", "file": "urban_turkish.jpg"}, {"id": "balance", "label": "Maliye", "caption": "Maliye", "file": "balance_turkish.jpg"}, {"id": "trade", "label": "Ticaret", "caption": "Ticaret", "file": "trade_turkish.jpg"}, {"id": "cabinet", "label": "Kabine", "caption": "Kabine", "file": "cabinet_turkish.jpg"}, {"id": "navy", "label": "Denizlerdeki Varlık", "caption": "Denizlerdeki Varlık", "file": "navy_turkish.jpg"}, {"id": "places", "label": "İller", "caption": "İller", "file": "places_turkish.jpg"}]' />
+<ShotShowcase spec-lang="turkish" :tabs='[{"id": "overview", "label": "Genel bakış", "caption": "Genel bakış", "file": "overview_turkish.jpg"}, {"id": "buildings", "label": "Yapılar", "caption": "Yapılar", "file": "buildings_turkish.jpg"}, {"id": "rgo", "label": "K.T.O.", "caption": "K.T.O.", "file": "rgo_turkish.jpg"}, {"id": "urban", "label": "Şehirleşme", "caption": "Şehirleşme", "file": "urban_turkish.jpg"}, {"id": "balance", "label": "Maliye", "caption": "Maliye", "file": "balance_default.jpg"}, {"id": "trade", "label": "Ticaret", "caption": "Ticaret", "file": "trade_turkish.jpg"}, {"id": "cabinet", "label": "Kabine", "caption": "Kabine", "file": "cabinet_turkish.jpg"}, {"id": "navy", "label": "Denizlerdeki Varlık", "caption": "Denizlerdeki Varlık", "file": "navy_turkish.jpg"}, {"id": "places", "label": "İller", "caption": "İller", "file": "places_turkish.jpg"}]' />
 
 <TemplateCards />
 
@@ -84,7 +84,7 @@ Aşağıda parantez içinde: önerilen değer ve −/+ ile ayarlanabilen aralık
 
 ### Maliye
 
-- “Maliyenin tümü” ile altındaki “Vergi oranları”, “Para Basmak”, “Saray maliyeti”, “Diğer bakım” ve “Askerî bakım” (açık) ve “Kredi yönetimi” (açık): bölüm 9. “Savaş hazırlığı” (kapalı): açıkken, barışta da, birimlerinizin kullandığı ve pazarda eksik olan malları üreten yapılar savaştaki gibi sırada yükselir (× 1,5) ve askerî bakım savaş oranlarında tutulur.
+- Maliyenin tümü (KAPALI) · Kredi yönetimi (AÇIK) · Diplomatik Harcama / Diğer bakım / Askerî bakım  ·  “Savaş hazırlığı” (kapalı): açıkken, barışta da, birimlerinizin kullandığı ve pazarda eksik olan malları üreten yapılar savaştaki gibi sırada yükselir (× 1,5) ve askerî bakım savaş oranlarında tutulur.
 - “Tutulacak Düka (aylık gelir sayısı)” (1; 0–24): bölüm 7. Yüksek olunca daha çok altın kalır, harcanacak daha az olur. “Tutulacak en az Düka” (50; 50–10000): tutulacak altın asla bunun altına düşmez.
 - “İnşaat bütçesi payı” (%10; %5–50, %5'er adım): yükseltmelerin, kanalların ve iskelelerin fiyat sınırı ile kamu yapıları ve şehirleşme için ayrılan yer (bölüm 7).
 - “Açıkta erken harca (ay)” (0 = asla; 0–240, 12'şer adım): bölüm 7. Daha çok yapı, ama borç daha erken gelir ve daha büyür.

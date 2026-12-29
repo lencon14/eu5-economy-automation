@@ -75,7 +75,17 @@ bp_methods_stage = {
 	set_variable = { name = bp_pm_multi value = 0 }
 	set_variable = { name = bp_pm_fixed_n value = 0 }
 	set_variable = { name = bp_pm_slot_switched value = 0 }
-	set_variable = { name = bp_pm_zero_n value = 0 }
+	# Diagnostic only (#458). Sample the flags once, before both domestic and foreign buildings.
+	# The log uses -1 for an unmeasured round, never a count from an earlier round or save.
+	if = {
+		limit = { OR = { exists = var:bp_debug exists = var:bp_debug_methods } }
+		set_local_variable = { name = bp_pm_count_zero value = 1 }
+		set_variable = { name = bp_pm_zero_n value = 0 }
+	}
+	else = {
+		set_local_variable = { name = bp_pm_count_zero value = 0 }
+		set_variable = { name = bp_pm_zero_n value = -1 }
+	}
 	set_variable = { name = bp_pm_slot_gain value = 0 }
 	# #77: held by the input gate, slots (here, in the stage) and one-slot buildings (bp_methods_apply) together.
 	set_variable = { name = bp_pm_input_held value = 0 }
@@ -126,12 +136,13 @@ bp_methods_stage = {
 
 # Root: the player country; scope: an own building that may switch (bp_methods_may_list). Reads it for the round.
 bp_methods_list = {
-	# A building whose running method makes nothing (potential profit 0, e.g. no input to be had) is
-	# read too, so a method that earns can rescue it, as the game's automation does (#41). Counted
-	# for the round log.
+	# Zero-profit buildings can still switch (#41). Only the diagnostic pays for this extra profit query.
 	if = {
-		limit = { building_potential_profit = 0 }
-		root = { change_variable = { name = bp_pm_zero_n add = 1 } }
+		limit = { local_var:bp_pm_count_zero = 1 }
+		if = {
+			limit = { building_potential_profit = 0 }
+			root = { change_variable = { name = bp_pm_zero_n add = 1 } }
+		}
 	}
 	save_scope_as = bp_pms_b
 	building_type = { save_scope_as = bp_pms_t }
@@ -578,6 +589,14 @@ bp_pm_script_read = {
 			change_variable = { name = bp_pm_multi add = 1 }
 		}
 		# All slots see the same pre-round state. The supply reservation itself is immediate.
+		# #428. Method membership and the first writable slot are the same for every running slot of this
+		# building. Keep that index only until the loop ends. Profit and input checks still run per slot.
+		if = {
+			limit = { bp_pmr_has = yes }
+			set_local_variable = { name = bp_pmr_one value = 0 }
+			set_local_variable = { name = bp_pmr_find value = 1 }
+			bp_pmr_each = yes
+		}
 		set_local_variable = { name = bp_pm_slot_changed value = 0 }
 		scope:bp_pms_b = {
 			every_production_method_of_building = {
@@ -585,6 +604,8 @@ bp_pm_script_read = {
 				scope:bp_pms_b = { location = { bp_pm_slot_eval = yes } }
 			}
 		}
+		clear_variable_map = bp_pmr_first_slot
+		clear_variable_map = bp_pmr_shared
 		if = { limit = { local_var:bp_pm_slot_changed = 1 } bp_pm_note_switch = { T = scope:bp_pmc_t } }
 	}
 }
@@ -648,17 +669,18 @@ bp_pm_note_scarce = {
 			exists = root.var:bp_lk_n
 			NOT = { bp_pm_shares_lacking_input = { PM = scope:bp_pmc_act OLD = scope:bp_pmc_act MIN = root.var:bp_pm_short_min } }
 		}
-		every_goods = {
-			limit = { is_used_by_production_method = scope:bp_pmc_act }
-			save_scope_as = bp_pns_g
-			scope:bp_pis_loc = {
-				if = {
-					limit = {
-						bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_pns_g }
-						"variable_map(bp_lk_short|scope:bp_pns_g)" > 0
+		scope:bp_pmc_act = {
+			every_required_goods = {
+				save_scope_as = bp_pns_g
+				scope:bp_pis_loc = {
+					if = {
+						limit = {
+							bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_pns_g }
+							"variable_map(bp_lk_short|scope:bp_pns_g)" > 0
+						}
+						if = { limit = { bp_map_has_key = { MAP = bp_pm_wshort KEY = scope:bp_pns_g } } remove_from_variable_map = { name = bp_pm_wshort key = scope:bp_pns_g } }
+						add_to_variable_map = { name = bp_pm_wshort key = scope:bp_pns_g value = root.var:bp_lk_n }
 					}
-					if = { limit = { bp_map_has_key = { MAP = bp_pm_wshort KEY = scope:bp_pns_g } } remove_from_variable_map = { name = bp_pm_wshort key = scope:bp_pns_g } }
-					add_to_variable_map = { name = bp_pm_wshort key = scope:bp_pns_g value = root.var:bp_lk_n }
 				}
 			}
 		}
@@ -724,7 +746,7 @@ bp_pm_note_switch = {
 # #353. Location scope, one candidate read (scope:bp_pmc_cand, local bp_pmc_cp its profit). local bp_pmc_out = 1 when
 # it must not be the best because an input is short; the best of those is kept for the record (bp_pmc_held, bp_pmc_hp),
 # and for a building that stands still the best of those whose inputs are not gone (bp_pmc_resc, bp_pmc_rp). Only a
-# candidate that would beat the running method is checked: the check goes through every goods.
+# candidate that would beat the running method is checked: the check visits its inputs.
 bp_pm_gate_candidate = {
 	set_local_variable = { name = bp_pmc_out value = 0 }
 	if = {
@@ -979,21 +1001,158 @@ bp_pm_rate = {
 # Root: the player country.
 bp_pmr_begin = {
 	if = {
-		limit = { is_human = yes bp_api_is_active = yes OR = { exists = var:bp_api_methods_enabled exists = var:bp_api_first_enabled exists = var:bp_api_urban_enabled } NOT = { exists = var:bp_pmr_ask } }
-		# Only a load invalidates the last complete table. A refresh can span several rounds.
-		bp_pmz_clear = yes
-		clear_variable_list = bp_pmz_makers
-		clear_variable_list = bp_pmz_rural
-		set_variable = { name = bp_pmr_rows value = 0 }
-		clear_variable_list = bp_pmr_types
-		set_variable = { name = bp_pmr_krows value = 0 }
-		save_scope_as = bp_pmr_c
-		every_building_type = {
-			save_scope_as = bp_pmr_t
-			scope:bp_pmr_c = { add_to_variable_list = { name = bp_pmr_types target = scope:bp_pmr_t } }
+		limit = {
+			bp_api_is_active = yes
+			OR = { exists = var:bp_api_methods_enabled exists = var:bp_api_first_enabled exists = var:bp_api_urban_enabled }
+			NOT = { exists = var:bp_pmr_ask }
 		}
-		# At top speed the window takes 34-45 days for it (GX-07); a limit of 60 lapsed on another window (GG-08).
-		set_variable = { name = bp_pmr_ask value = 1 days = 180 }
+		bp_reader_join = { KEY = bp_pmr_queued }
+	}
+}
+bp_pmr_open = {
+	# Only a load invalidates the last complete table. A refresh can span several rounds.
+	bp_pmr_reset = yes
+	set_variable = { name = bp_pmr_rows value = 0 }
+	set_variable = { name = bp_pmr_krows value = 0 }
+	set_variable = { name = bp_pmr_pages value = 0 }
+	set_variable = { name = bp_pmr_peak value = 0 }
+	set_variable = { name = bp_pmr_try value = 0 }
+	if = { limit = { NOT = { exists = var:bp_pmr_seq } } set_variable = { name = bp_pmr_seq value = 0 } }
+	save_scope_as = bp_pmr_c
+	every_building_type = {
+		save_scope_as = bp_pmr_t
+		scope:bp_pmr_c = { add_to_variable_list = { name = bp_pmr_queue target = scope:bp_pmr_t } }
+	}
+	bp_pmr_page = yes
+}
+
+# #422. A zero-row interval separates pages even when two have the same length (GG-128).
+# bp_pmr_seq outlives an interrupted read. Position flags are reused only on another page.
+bp_pmr_clear_page = {
+	clear_variable_list = bp_pmr_types
+	clear_variable_list = bp_pmr_told
+	clear_variable_list = bp_pmr_ids
+	bp_drop_setting = { V = bp_pmr_n_types }
+	bp_drop_setting = { V = bp_pmr_n_slots }
+	bp_drop_setting = { V = bp_pmr_n_rows }
+	bp_drop_setting = { V = bp_pmr_want_slots }
+	bp_drop_setting = { V = bp_pmr_want_rows }
+}
+bp_pmr_reset = {
+	bp_drop_setting = { V = bp_pmr_queued }
+	bp_pmr_clear_page = yes
+	clear_variable_list = bp_pmr_queue
+	bp_pmz_clear = yes
+	clear_variable_list = bp_pmz_makers
+	clear_variable_list = bp_pmz_rural
+	bp_drop_setting = { V = bp_pmr_ask }
+	bp_drop_setting = { V = bp_pmr_krows }
+	bp_drop_setting = { V = bp_pmr_rows }
+	bp_drop_setting = { V = bp_pmr_pages }
+	bp_drop_setting = { V = bp_pmr_peak }
+	# Discard the previous version's attempt and length before starting a new scan.
+	# In the paged reader they count resends and the last progress on this page.
+	bp_drop_setting = { V = bp_pmr_try }
+	bp_drop_setting = { V = bp_pmr_last }
+}
+bp_pmr_page = {
+	bp_pmr_clear_page = yes
+	set_variable = { name = bp_pmr_last value = -1 }
+	set_variable = { name = bp_pmr_n_types value = 0 }
+	set_variable = { name = bp_pmr_n_slots value = 0 }
+	set_variable = { name = bp_pmr_n_rows value = 0 }
+	set_variable = { name = bp_pmr_want_slots value = 0 }
+	set_variable = { name = bp_pmr_want_rows value = 0 }
+	change_variable = { name = bp_pmr_seq add = 1 }
+	change_variable = { name = bp_pmr_pages add = 1 }
+	save_scope_as = bp_pmr_c
+	if = {
+		limit = { has_variable_list = bp_pmr_queue }
+		every_in_list = {
+			variable = bp_pmr_queue
+			if = {
+				limit = { scope:bp_pmr_c.var:bp_pmr_n_types < 96 }
+				scope:bp_pmr_c = {
+					add_to_variable_list = { name = bp_pmr_types target = prev }
+					change_variable = { name = bp_pmr_n_types add = 1 }
+				}
+			}
+		}
+	}
+	set_variable = { name = bp_pmr_ask value = 1 days = 180 }
+}
+
+# Slot headers also cover empty slots. The GUI reports the two list lengths independently
+# of the items, as decimal flags because int32 is not a script scope (GG-13).
+bp_pmr_slot_row = {
+	add_to_variable_list = { name = bp_pmr_ids target = scope:bp_pmr_id }
+	change_variable = { name = bp_pmr_n_slots add = 1 }
+	bp_fx_two_digits = yes
+	change_variable = { name = bp_pmr_want_rows add = local_var:bp_fx_n }
+	bp_fx_flag_number = { F = bp_pmr_hundreds }
+	change_variable = { name = bp_pmr_want_rows add = { value = local_var:bp_fx_o multiply = 100 } }
+}
+
+# All type, slot and method receipts must balance on every page before replacing the table.
+bp_pmr_page_check = {
+	if = {
+		limit = { exists = var:bp_pmr_ask var:bp_pmr_ask = 2 exists = scope:bp_pmr_seq var:bp_pmr_seq = scope:bp_pmr_seq }
+		if = {
+			limit = {
+				has_variable_list = bp_pmr_told variable_list_size = { name = bp_pmr_told value = var:bp_pmr_n_types }
+				var:bp_pmr_n_slots = var:bp_pmr_want_slots
+				var:bp_pmr_n_rows = var:bp_pmr_want_rows
+			}
+			if = {
+				limit = { var:bp_pmr_n_rows > var:bp_pmr_peak }
+				set_variable = { name = bp_pmr_peak value = var:bp_pmr_n_rows }
+			}
+			if = {
+				limit = { exists = var:bp_debug }
+				debug_log = "BP|pm_page|[GetDateString]|seq=[THIS.Var('bp_pmr_seq').GetValue]|types=[THIS.Var('bp_pmr_n_types').GetValue]|slots=[THIS.Var('bp_pmr_n_slots').GetValue]|rows=[THIS.Var('bp_pmr_n_rows').GetValue]"
+			}
+			set_variable = { name = bp_pmr_ask value = 3 days = 180 }
+		}
+		else_if = {
+			limit = { always = $LAST$ }
+			# Keep completed receipts while this page is still making progress. Remount its widgets
+			# after a zero-row interval. Old position flags are safe because the order is unchanged.
+			set_local_variable = { name = bp_pmr_now value = { value = var:bp_pmr_krows add = var:bp_pmr_n_slots add = var:bp_pmr_n_rows } }
+			if = {
+				limit = { local_var:bp_pmr_now > var:bp_pmr_last }
+				set_variable = { name = bp_pmr_last value = local_var:bp_pmr_now }
+				change_variable = { name = bp_pmr_try add = 1 }
+				set_variable = { name = bp_pmr_ask value = 4 days = 180 }
+				if = { limit = { exists = var:bp_debug } debug_log = "BP|pm_retry|[GetDateString]|seq=[THIS.Var('bp_pmr_seq').GetValue]|received=[THIS.Var('bp_pmr_last').GetValue]" }
+			}
+			else = {
+				if = {
+					limit = { exists = var:bp_debug }
+					debug_log = "BP|pm_gap|[GetDateString]|seq=[THIS.Var('bp_pmr_seq').GetValue]|types=[GetDataModelSize(THIS.GetList('bp_pmr_told'))]/[THIS.Var('bp_pmr_n_types').GetValue]|slots=[THIS.Var('bp_pmr_n_slots').GetValue]/[THIS.Var('bp_pmr_want_slots').GetValue]|rows=[THIS.Var('bp_pmr_n_rows').GetValue]/[THIS.Var('bp_pmr_want_rows').GetValue]"
+				}
+				bp_pmr_reset = yes
+				set_variable = { name = bp_pmr_fresh value = 1 days = 30 }
+				bp_reader_next = yes
+			}
+		}
+	}
+}
+bp_pmr_advance = {
+	if = {
+		limit = { exists = var:bp_pmr_ask var:bp_pmr_ask >= 3 exists = scope:bp_pmr_seq var:bp_pmr_seq = scope:bp_pmr_seq }
+		if = {
+			limit = { var:bp_pmr_ask = 4 }
+			change_variable = { name = bp_pmr_seq add = 1 }
+			set_variable = { name = bp_pmr_ask value = 1 days = 180 }
+		}
+		else = {
+			every_in_list = {
+				variable = bp_pmr_types
+				root = { remove_list_variable = { name = bp_pmr_queue target = prev } }
+			}
+			if = { limit = { has_variable_list = bp_pmr_queue variable_list_size = { name = bp_pmr_queue value > 0 } } bp_pmr_page = yes }
+			else = { bp_pmr_done = yes }
+		}
 	}
 }
 
@@ -1013,12 +1172,13 @@ bp_pmr_row = {
 		if = {
 			limit = { local_var:bp_pmr_sl >= 0 }
 			change_variable = { name = bp_pmr_rows add = 1 }
+			change_variable = { name = bp_pmr_n_rows add = 1 }
 			bp_pmr_put = yes
 			# The types that make goods (bp_type_is_producer).
 			if = {
 				limit = {
 					NAND = { has_variable_list = bp_pmz_makers is_target_in_variable_list = { name = bp_pmz_makers target = scope:bp_pmr_t } }
-					any_goods = { is_produced_by_production_method = scope:bp_pmr_m }
+					scope:bp_pmr_m = { exists = produced_goods }
 				}
 				add_to_variable_list = { name = bp_pmz_makers target = scope:bp_pmr_t }
 			}
@@ -1060,39 +1220,23 @@ bp_pmr_replace_list = {
 	}
 }
 
-# Root: the player country, from the window when its rows have spoken. #381: a list as long as the one before serves a year. Another length (the first
-# time, other mods, rows that did not arrive) serves a month and is read again, until two in a row agree: a list cut short had served the whole year. The
-# third that does not agree serves the year too, or a list that is never twice the same would be in the making half of the time.
+# A completed page was the last. Until now the weekly rounds have used the last complete roster.
 bp_pmr_done = {
 	if = {
 		limit = { exists = var:bp_pmr_ask }
-		remove_variable = bp_pmr_ask
-		clear_variable_list = bp_pmr_types
 		if = {
 			limit = { var:bp_pmr_rows > 0 }
 			bp_pmr_publish = yes
 			bp_pmr_replace_list = { NEW = bp_pmz_makers OLD = bp_pmr_makers }
-			if = {
-				limit = { var:bp_pmr_krows > 0 }
-				bp_pmr_replace_list = { NEW = bp_pmz_rural OLD = bp_pmr_rural }
-				set_variable = { name = bp_pmr_kinds value = 1 }
-			}
+			bp_pmr_replace_list = { NEW = bp_pmz_rural OLD = bp_pmr_rural }
+			set_variable = { name = bp_pmr_kinds value = 1 }
 			set_variable = { name = bp_pmr_ready value = 1 }
-			change_variable = { name = bp_pmr_krows add = var:bp_pmr_rows }
-			if = { limit = { NOT = { exists = var:bp_pmr_try } } set_variable = { name = bp_pmr_try value = 0 } }
-			change_variable = { name = bp_pmr_try add = 1 }
-			if = {
-				limit = { OR = { var:bp_pmr_try >= 3 AND = { exists = var:bp_pmr_last var:bp_pmr_last = var:bp_pmr_krows } } }
-				set_variable = { name = bp_pmr_fresh value = 1 days = 365 }
-				remove_variable = bp_pmr_try
-			}
-			else = { set_variable = { name = bp_pmr_fresh value = 1 days = 30 } }
-			set_variable = { name = bp_pmr_last value = var:bp_pmr_krows }
+			set_variable = { name = bp_pmr_fresh value = 1 days = 365 }
 			set_variable = { name = bp_ui_types_dirty value = 1 }
 		}
-		remove_variable = bp_pmr_krows
-		if = { limit = { exists = var:bp_debug } debug_log = "BP|pm_list|[GetDateString]|rows=[THIS.Var('bp_pmr_rows').GetValue]" }
-		remove_variable = bp_pmr_rows
+		if = { limit = { exists = var:bp_debug } debug_log = "BP|pm_list|[GetDateString]|rows=[THIS.Var('bp_pmr_rows').GetValue]|types=[THIS.Var('bp_pmr_krows').GetValue]|pages=[THIS.Var('bp_pmr_pages').GetValue]|peak_rows=[THIS.Var('bp_pmr_peak').GetValue]|retries=[THIS.Var('bp_pmr_try').GetValue]" }
+		bp_pmr_reset = yes
+		bp_reader_next = yes
 	}
 }
 
@@ -1101,17 +1245,26 @@ bp_pmr_candidates = {
 	set_local_variable = { name = bp_pmr_one value = $ONE$ }
 	set_local_variable = { name = bp_pmr_at value = -1 }
 	set_local_variable = { name = bp_pmr_ambiguous value = 0 }
-	set_local_variable = { name = bp_pmr_find value = 1 }
-	bp_pmr_each = yes
-	# #381: the running method is no longer one of the type's (another mod changed them). With one slot there is no doubt which one it runs in; with more
-	# the building is left as it is.
+	# With one available slot there is no ambiguity even if the active method was removed by a mod.
 	if = {
-		limit = { local_var:bp_pmr_at < 0 root = { "variable_map(bp_pmr_slots|scope:bp_pmc_t)" = 1 } }
+		limit = { root = { "variable_map(bp_pmr_slots|scope:bp_pmc_t)" = 1 } }
 		set_local_variable = { name = bp_pmr_at value = 0 }
+	}
+	else_if = {
+		limit = { local_var:bp_pmr_one = 1 }
+		# A single running method in a type with multiple slots has no shared index.
+		set_local_variable = { name = bp_pmr_find value = 1 }
+		bp_pmr_each = yes
+	}
+	else_if = {
+		limit = {
+			bp_map_has_key = { MAP = bp_pmr_first_slot KEY = scope:bp_pmc_act }
+			NOT = { bp_map_has_key = { MAP = bp_pmr_shared KEY = scope:bp_pmc_act } }
+		}
+		set_local_variable = { name = bp_pmr_at value = "variable_map(bp_pmr_first_slot|scope:bp_pmc_act)" }
 	}
 	set_local_variable = { name = bp_pmr_find value = 0 }
 	if = { limit = { local_var:bp_pmr_at >= 0 local_var:bp_pmr_ambiguous = 0 } bp_pmr_each = yes }
-	if = { limit = { local_var:bp_pmr_one = 0 } clear_variable_map = bp_pmr_first_slot }
 }
 
 # One row of the list (bp_pmr_each). The first time round only the slot of the running method is looked for.
@@ -1125,18 +1278,25 @@ bp_pmr_look = {
 		if = {
 			limit = { local_var:bp_pmr_one = 0 }
 			if = {
-				limit = {
-					bp_map_has_key = { MAP = bp_pmr_first_slot KEY = scope:bp_pmc_cand }
-					"variable_map(bp_pmr_first_slot|scope:bp_pmc_cand)" > local_var:bp_pmr_s
-				}
-				remove_from_variable_map = { name = bp_pmr_first_slot key = scope:bp_pmc_cand }
-			}
-			if = {
 				limit = { NOT = { bp_map_has_key = { MAP = bp_pmr_first_slot KEY = scope:bp_pmc_cand } } }
 				add_to_variable_map = { name = bp_pmr_first_slot key = scope:bp_pmc_cand value = local_var:bp_pmr_s }
 			}
+			else_if = {
+				limit = { NOT = { "variable_map(bp_pmr_first_slot|scope:bp_pmc_cand)" = local_var:bp_pmr_s } }
+				# A shared method cannot identify its own running slot. As a candidate it can
+				# still be selected for its first slot, independent of GUI receipt order.
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_pmr_shared KEY = scope:bp_pmc_cand } } }
+					add_to_variable_map = { name = bp_pmr_shared key = scope:bp_pmc_cand value = 1 }
+				}
+				if = {
+					limit = { "variable_map(bp_pmr_first_slot|scope:bp_pmc_cand)" > local_var:bp_pmr_s }
+					remove_from_variable_map = { name = bp_pmr_first_slot key = scope:bp_pmc_cand }
+					add_to_variable_map = { name = bp_pmr_first_slot key = scope:bp_pmc_cand value = local_var:bp_pmr_s }
+				}
+			}
 		}
-		if = {
+		else_if = {
 			limit = { scope:bp_pmc_cand = { this = scope:bp_pmc_act } }
 			if = {
 				limit = { local_var:bp_pmr_at >= 0 NOT = { local_var:bp_pmr_at = local_var:bp_pmr_s } }
@@ -1179,86 +1339,87 @@ bp_pmr_look = {
 bp_pm_mark_release = {
 	if = {
 		limit = { scope:bp_pis_loc = { has_variable_map = bp_lk_s has_variable_map = bp_lk_d } exists = root.var:bp_lk_n }
-		every_goods = {
-			limit = {
-				is_used_by_production_method = $PM$
-				NOT = { is_used_by_production_method = $OLD$ }
-				save_temporary_scope_as = bp_pmk_t
+		$PM$ = {
+			every_required_goods = {
+				limit = {
+					NOT = { is_used_by_production_method = $OLD$ }
+					save_temporary_scope_as = bp_pmk_t
+					scope:bp_pis_loc = {
+						bp_map_has_key = { MAP = bp_lk_s KEY = scope:bp_pmk_t }
+						bp_map_has_key = { MAP = bp_lk_d KEY = scope:bp_pmk_t }
+						OR = {
+							AND = {
+								bp_map_has_key = { MAP = bp_pm_rel_r KEY = scope:bp_pmk_t }
+								"variable_map(bp_pm_rel_r|scope:bp_pmk_t)" >= { value = root.var:bp_lk_n subtract = 1 }
+							}
+							AND = {
+								bp_map_has_key = { MAP = bp_pm_wshort KEY = scope:bp_pmk_t }
+								"variable_map(bp_pm_wshort|scope:bp_pmk_t)" >= { value = root.var:bp_lk_n subtract = root.var:bp_pm_pace_recent }
+							}
+						}
+					}
+				}
+				save_scope_as = bp_pmk_g
 				scope:bp_pis_loc = {
-					bp_map_has_key = { MAP = bp_lk_s KEY = scope:bp_pmk_t }
-					bp_map_has_key = { MAP = bp_lk_d KEY = scope:bp_pmk_t }
-					OR = {
-						AND = {
-							bp_map_has_key = { MAP = bp_pm_rel_r KEY = scope:bp_pmk_t }
-							"variable_map(bp_pm_rel_r|scope:bp_pmk_t)" >= { value = root.var:bp_lk_n subtract = 1 }
-						}
-						AND = {
-							bp_map_has_key = { MAP = bp_pm_wshort KEY = scope:bp_pmk_t }
-							"variable_map(bp_pm_wshort|scope:bp_pmk_t)" >= { value = root.var:bp_lk_n subtract = root.var:bp_pm_pace_recent }
-						}
-					}
-				}
-			}
-			save_scope_as = bp_pmk_g
-			scope:bp_pis_loc = {
-				set_local_variable = { name = bp_pmk_dn value = "variable_map(bp_lk_d|scope:bp_pmk_g)" }
-				set_local_variable = { name = bp_pmk_sn value = "variable_map(bp_lk_s|scope:bp_pmk_g)" }
-				set_local_variable = { name = bp_pmk_new value = 1 }
-				if = {
-					limit = {
-						bp_map_has_key = { MAP = bp_pm_rel_r KEY = scope:bp_pmk_g }
-						"variable_map(bp_pm_rel_r|scope:bp_pmk_g)" >= root.var:bp_lk_n
-					}
-					set_local_variable = { name = bp_pmk_new value = 0 }
-				}
-				if = {
-					limit = { local_var:bp_pmk_new = 0 }
-					# Same table: one more switch.
-					set_local_variable = { name = bp_pmk_c value = "variable_map(bp_pm_rel_c|scope:bp_pmk_g)" }
-					change_local_variable = { name = bp_pmk_c add = 1 }
-					remove_from_variable_map = { name = bp_pm_rel_c key = scope:bp_pmk_g }
-					add_to_variable_map = { name = bp_pm_rel_c key = scope:bp_pmk_g value = local_var:bp_pmk_c }
-				}
-				else = {
-					# A new table: the allowance from the demand the last count added.
-					set_local_variable = { name = bp_pmk_a value = 1 }
+					set_local_variable = { name = bp_pmk_dn value = "variable_map(bp_lk_d|scope:bp_pmk_g)" }
+					set_local_variable = { name = bp_pmk_sn value = "variable_map(bp_lk_s|scope:bp_pmk_g)" }
+					set_local_variable = { name = bp_pmk_new value = 1 }
 					if = {
 						limit = {
-							bp_map_has_key = { MAP = bp_pm_rel_c KEY = scope:bp_pmk_g }
-							bp_map_has_key = { MAP = bp_pm_rel_d KEY = scope:bp_pmk_g }
-							"variable_map(bp_pm_rel_c|scope:bp_pmk_g)" > 0
+							bp_map_has_key = { MAP = bp_pm_rel_r KEY = scope:bp_pmk_g }
+							"variable_map(bp_pm_rel_r|scope:bp_pmk_g)" >= root.var:bp_lk_n
 						}
-						set_local_variable = { name = bp_pmk_e value = { value = local_var:bp_pmk_dn subtract = "variable_map(bp_pm_rel_d|scope:bp_pmk_g)" divide = "variable_map(bp_pm_rel_c|scope:bp_pmk_g)" } }
-						if = {
-							limit = { local_var:bp_pmk_e > 0.001 local_var:bp_pmk_sn > local_var:bp_pmk_dn }
-							set_local_variable = { name = bp_pmk_a value = { value = local_var:bp_pmk_sn subtract = local_var:bp_pmk_dn divide = local_var:bp_pmk_e } }
-							if = { limit = { local_var:bp_pmk_a < 1 } set_local_variable = { name = bp_pmk_a value = 1 } }
-						}
-						# The switches added no demand the table can see (others used less meanwhile): no pace this table.
-						else_if = {
-							limit = { local_var:bp_pmk_e <= 0.001 local_var:bp_pmk_sn >= local_var:bp_pmk_dn }
-							set_local_variable = { name = bp_pmk_a value = 1000 }
-						}
+						set_local_variable = { name = bp_pmk_new value = 0 }
 					}
-					if = { limit = { bp_map_has_key = { MAP = bp_pm_rel_r KEY = scope:bp_pmk_g } } remove_from_variable_map = { name = bp_pm_rel_r key = scope:bp_pmk_g } }
-					if = { limit = { bp_map_has_key = { MAP = bp_pm_rel_c KEY = scope:bp_pmk_g } } remove_from_variable_map = { name = bp_pm_rel_c key = scope:bp_pmk_g } }
-					if = { limit = { bp_map_has_key = { MAP = bp_pm_rel_d KEY = scope:bp_pmk_g } } remove_from_variable_map = { name = bp_pm_rel_d key = scope:bp_pmk_g } }
-					if = { limit = { bp_map_has_key = { MAP = bp_pm_rel_a KEY = scope:bp_pmk_g } } remove_from_variable_map = { name = bp_pm_rel_a key = scope:bp_pmk_g } }
-					add_to_variable_map = { name = bp_pm_rel_r key = scope:bp_pmk_g value = root.var:bp_lk_n }
-					add_to_variable_map = { name = bp_pm_rel_c key = scope:bp_pmk_g value = 1 }
-					add_to_variable_map = { name = bp_pm_rel_d key = scope:bp_pmk_g value = local_var:bp_pmk_dn }
-					add_to_variable_map = { name = bp_pm_rel_a key = scope:bp_pmk_g value = local_var:bp_pmk_a }
 					if = {
-						limit = { root = { exists = var:bp_debug } }
-						set_global_variable = { name = bp_pmk_lg value = scope:bp_pmk_g }
-						set_global_variable = { name = bp_pmk_la value = local_var:bp_pmk_a }
-						set_global_variable = { name = bp_pmk_ld value = local_var:bp_pmk_dn }
-						set_global_variable = { name = bp_pmk_ls value = local_var:bp_pmk_sn }
-						debug_log = "BP|pm_pace|[GetDateString]|[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|[GetGlobalVariable('bp_pmk_lg').GetGoods.GetKey]|allow=[GetGlobalVariable('bp_pmk_la').GetValue]|d=[GetGlobalVariable('bp_pmk_ld').GetValue]|s=[GetGlobalVariable('bp_pmk_ls').GetValue]"
-						remove_global_variable = bp_pmk_lg
-						remove_global_variable = bp_pmk_la
-						remove_global_variable = bp_pmk_ld
-						remove_global_variable = bp_pmk_ls
+						limit = { local_var:bp_pmk_new = 0 }
+						# Same table: one more switch.
+						set_local_variable = { name = bp_pmk_c value = "variable_map(bp_pm_rel_c|scope:bp_pmk_g)" }
+						change_local_variable = { name = bp_pmk_c add = 1 }
+						remove_from_variable_map = { name = bp_pm_rel_c key = scope:bp_pmk_g }
+						add_to_variable_map = { name = bp_pm_rel_c key = scope:bp_pmk_g value = local_var:bp_pmk_c }
+					}
+					else = {
+						# A new table: the allowance from the demand the last count added.
+						set_local_variable = { name = bp_pmk_a value = 1 }
+						if = {
+							limit = {
+								bp_map_has_key = { MAP = bp_pm_rel_c KEY = scope:bp_pmk_g }
+								bp_map_has_key = { MAP = bp_pm_rel_d KEY = scope:bp_pmk_g }
+								"variable_map(bp_pm_rel_c|scope:bp_pmk_g)" > 0
+							}
+							set_local_variable = { name = bp_pmk_e value = { value = local_var:bp_pmk_dn subtract = "variable_map(bp_pm_rel_d|scope:bp_pmk_g)" divide = "variable_map(bp_pm_rel_c|scope:bp_pmk_g)" } }
+							if = {
+								limit = { local_var:bp_pmk_e > 0.001 local_var:bp_pmk_sn > local_var:bp_pmk_dn }
+								set_local_variable = { name = bp_pmk_a value = { value = local_var:bp_pmk_sn subtract = local_var:bp_pmk_dn divide = local_var:bp_pmk_e } }
+								if = { limit = { local_var:bp_pmk_a < 1 } set_local_variable = { name = bp_pmk_a value = 1 } }
+							}
+							# The switches added no demand the table can see (others used less meanwhile): no pace this table.
+							else_if = {
+								limit = { local_var:bp_pmk_e <= 0.001 local_var:bp_pmk_sn >= local_var:bp_pmk_dn }
+								set_local_variable = { name = bp_pmk_a value = 1000 }
+							}
+						}
+						if = { limit = { bp_map_has_key = { MAP = bp_pm_rel_r KEY = scope:bp_pmk_g } } remove_from_variable_map = { name = bp_pm_rel_r key = scope:bp_pmk_g } }
+						if = { limit = { bp_map_has_key = { MAP = bp_pm_rel_c KEY = scope:bp_pmk_g } } remove_from_variable_map = { name = bp_pm_rel_c key = scope:bp_pmk_g } }
+						if = { limit = { bp_map_has_key = { MAP = bp_pm_rel_d KEY = scope:bp_pmk_g } } remove_from_variable_map = { name = bp_pm_rel_d key = scope:bp_pmk_g } }
+						if = { limit = { bp_map_has_key = { MAP = bp_pm_rel_a KEY = scope:bp_pmk_g } } remove_from_variable_map = { name = bp_pm_rel_a key = scope:bp_pmk_g } }
+						add_to_variable_map = { name = bp_pm_rel_r key = scope:bp_pmk_g value = root.var:bp_lk_n }
+						add_to_variable_map = { name = bp_pm_rel_c key = scope:bp_pmk_g value = 1 }
+						add_to_variable_map = { name = bp_pm_rel_d key = scope:bp_pmk_g value = local_var:bp_pmk_dn }
+						add_to_variable_map = { name = bp_pm_rel_a key = scope:bp_pmk_g value = local_var:bp_pmk_a }
+						if = {
+							limit = { root = { exists = var:bp_debug } }
+							set_global_variable = { name = bp_pmk_lg value = scope:bp_pmk_g }
+							set_global_variable = { name = bp_pmk_la value = local_var:bp_pmk_a }
+							set_global_variable = { name = bp_pmk_ld value = local_var:bp_pmk_dn }
+							set_global_variable = { name = bp_pmk_ls value = local_var:bp_pmk_sn }
+							debug_log = "BP|pm_pace|[GetDateString]|[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|[GetGlobalVariable('bp_pmk_lg').GetGoods.GetKey]|allow=[GetGlobalVariable('bp_pmk_la').GetValue]|d=[GetGlobalVariable('bp_pmk_ld').GetValue]|s=[GetGlobalVariable('bp_pmk_ls').GetValue]"
+							remove_global_variable = bp_pmk_lg
+							remove_global_variable = bp_pmk_la
+							remove_global_variable = bp_pmk_ld
+							remove_global_variable = bp_pmk_ls
+						}
 					}
 				}
 			}
@@ -1276,28 +1437,29 @@ bp_pm_hold_note = {
 			root = { OR = { exists = var:bp_debug exists = var:bp_pm_make_held } }
 			scope:bp_pis_loc = { has_variable_map = bp_lk_short }
 		}
-		every_goods = {
-			limit = {
-				is_used_by_production_method = $PM$
-				NOT = { is_used_by_production_method = $OLD$ }
-				# Not the name saved below: a temporary target named like a saved one is refused, and the check would
-				# read the goods of the last round (T119: 7144 warnings at this line).
-				save_temporary_scope_as = bp_phn_t
+		$PM$ = {
+			every_required_goods = {
+				limit = {
+					NOT = { is_used_by_production_method = $OLD$ }
+					# Not the name saved below: a temporary target named like a saved one is refused, and the check would
+					# read the goods of the last round (T119: 7144 warnings at this line).
+					save_temporary_scope_as = bp_phn_t
+					scope:bp_pis_loc = {
+						bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_phn_t }
+						"variable_map(bp_lk_short|scope:bp_phn_t)" > root.var:bp_pm_short_min
+					}
+				}
+				save_scope_as = bp_phn_g
 				scope:bp_pis_loc = {
-					bp_map_has_key = { MAP = bp_lk_short KEY = scope:bp_phn_t }
-					"variable_map(bp_lk_short|scope:bp_phn_t)" > root.var:bp_pm_short_min
+					set_local_variable = { name = bp_phn_n value = 1 }
+					if = {
+						limit = { bp_map_has_key = { MAP = bp_pm_hold_g KEY = scope:bp_phn_g } }
+						set_local_variable = { name = bp_phn_n value = "variable_map(bp_pm_hold_g|scope:bp_phn_g)" }
+						change_local_variable = { name = bp_phn_n add = 1 }
+						remove_from_variable_map = { name = bp_pm_hold_g key = scope:bp_phn_g }
+					}
+					add_to_variable_map = { name = bp_pm_hold_g key = scope:bp_phn_g value = local_var:bp_phn_n }
 				}
-			}
-			save_scope_as = bp_phn_g
-			scope:bp_pis_loc = {
-				set_local_variable = { name = bp_phn_n value = 1 }
-				if = {
-					limit = { bp_map_has_key = { MAP = bp_pm_hold_g KEY = scope:bp_phn_g } }
-					set_local_variable = { name = bp_phn_n value = "variable_map(bp_pm_hold_g|scope:bp_phn_g)" }
-					change_local_variable = { name = bp_phn_n add = 1 }
-					remove_from_variable_map = { name = bp_pm_hold_g key = scope:bp_phn_g }
-				}
-				add_to_variable_map = { name = bp_pm_hold_g key = scope:bp_phn_g value = local_var:bp_phn_n }
 			}
 		}
 	}
@@ -1325,35 +1487,38 @@ bp_pm_hold_report = {
 					variable = bp_pm_hold_g
 					save_scope_as = bp_phr_g
 					scope:bp_phr_l = { set_global_variable = { name = bp_phr_n value = "variable_map(bp_pm_hold_g|scope:bp_phr_g)" } }
-					set_global_variable = { name = bp_phr_mk value = 0 }
-					# #77: the makers in this market (T117 B: one tar kiln near Kyoto counted for Akita's market too, which
-					# then never got one), under construction included (a building stands at level 0 from the start, GC-56).
-					scope:bp_phr_l = { market = { save_scope_as = bp_phr_m } }
-					root = {
-						every_owned_building = {
-							limit = {
-								location = { market = { this = scope:bp_phr_m } }
-								any_production_method_of_building = {
-									exists = produced_goods
-									produced_goods = { this = scope:bp_phr_g }
-								}
-							}
-							change_global_variable = { name = bp_phr_mk add = 1 }
-						}
-					}
-					set_global_variable = { name = bp_phr_gv value = scope:bp_phr_g }
 					# #77: a goods still held is answered by bp_stage_held_makers this month: a first maker in the market, or
 					# one more while the holds last (one at a time, bp_stage_held_makers waits for the last to stand).
 					if = {
 						limit = { root = { exists = var:bp_pm_make_held } }
 						scope:bp_phr_l = { add_to_variable_map = { name = bp_pm_need_mk key = scope:bp_phr_g value = global_var:bp_phr_n } }
 					}
-					if = { limit = { root = { exists = var:bp_debug } } scope:bp_phr_l = {
-						debug_log = "BP|pm_hold_cause|[GetDateString]|[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|[GetGlobalVariable('bp_phr_gv').GetGoods.GetKey]|holds=[GetGlobalVariable('bp_phr_n').GetValue]|own_makers=[GetGlobalVariable('bp_phr_mk').GetValue]"
-					} }
+					if = {
+						limit = { root = { exists = var:bp_debug } }
+						set_global_variable = { name = bp_phr_mk value = 0 }
+						# #77: the makers in this market (T117 B: one tar kiln near Kyoto counted for Akita's market too, which
+						# then never got one), under construction included (a building stands at level 0 from the start, GC-56).
+						scope:bp_phr_l = { market = { save_scope_as = bp_phr_m } }
+						root = {
+							every_owned_building = {
+								limit = {
+									location = { market = { this = scope:bp_phr_m } }
+									any_production_method_of_building = {
+										exists = produced_goods
+										produced_goods = { this = scope:bp_phr_g }
+									}
+								}
+								change_global_variable = { name = bp_phr_mk add = 1 }
+							}
+						}
+						set_global_variable = { name = bp_phr_gv value = scope:bp_phr_g }
+						scope:bp_phr_l = {
+							debug_log = "BP|pm_hold_cause|[GetDateString]|[THIS.GetLocation.GetMarket.GetNameWithNoTooltip]|[GetGlobalVariable('bp_phr_gv').GetGoods.GetKey]|holds=[GetGlobalVariable('bp_phr_n').GetValue]|own_makers=[GetGlobalVariable('bp_phr_mk').GetValue]"
+						}
+						remove_global_variable = bp_phr_mk
+						remove_global_variable = bp_phr_gv
+					}
 					remove_global_variable = bp_phr_n
-					remove_global_variable = bp_phr_mk
-					remove_global_variable = bp_phr_gv
 				}
 			}
 			clear_variable_map = bp_pm_hold_g

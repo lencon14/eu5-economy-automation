@@ -76,7 +76,7 @@ Published `bp_api_*` names are guaranteed not to be renamed or removed silently 
 | `bp_api_tr_rgo_enabled` / `_off`, `_food_enabled` / `_off`, `_edu_enabled` / `_off` | Unset (Recommend) | Enable auto-grant or turn off R.G.O., Food, or Education rights |
 | `bp_api_stock_months` | `12` | Months of stockpile exempting a shortage |
 | `bp_api_debt_build` | Unset (OFF) | Build normally even while in debt |
-| `bp_api_war_prep` | Unset (OFF) | War goods priority + war upkeep + castle upgrades |
+| `bp_api_war_prep` | Unset (OFF) | War goods priority + war upkeep + castle upgrades. The mod changes military upkeep only with both Overall Balance and Military Maintenance enabled. |
 | `bp_api_respect_building_limit` | Unset (OFF) | Respect Supported Building Levels |
 | `bp_api_market_enabled` / `bp_api_market_move_enabled` | Unset (OFF) | `2` = recommend only, other value = automatic |
 | `bp_api_cab_enabled` | Unset (OFF) | Enable Cabinet automation |

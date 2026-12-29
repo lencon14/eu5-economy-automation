@@ -1,0 +1,25 @@
+﻿# Optional CMF 2.5.2 integration. Both additions are attached to existing scripted effects only.
+# An ordinary decision does not require CMF. Never register another fixed-position button.
+TRY_INJECT:_cmm_register_menu_settings = {
+	cmm_register_button_setting = {
+		mod_id = bp_ea_access
+		setting_id = open
+		tab_id = general
+		group_id = settings
+	}
+}
+
+# Close only the active CMF menu that requested this window.
+TRY_INJECT:_cmm_handle_core_callback = {
+	if = {
+		limit = {
+			is_human = yes
+			exists = var:cmf_callback
+			var:cmf_callback = flag:bp_ea_access__open
+		}
+		bp_settings_init = yes
+		bp_ui_collect_types = yes
+		bp_mt_list_markets = { LIST = bp_ui_markets }
+		set_variable = { name = bp_ui_window_request value = 2 days = 30 }
+	}
+}

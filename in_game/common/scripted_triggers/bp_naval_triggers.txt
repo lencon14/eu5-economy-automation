@@ -72,10 +72,12 @@ bp_nv_peace = {
 	NOT = { exists = var:bp_api_war_prep }
 }
 # Country. While a fleet is on duty or laid up the MOD pays the navy bp_nv_maint at least (bp_fin_record_naval_floor).
+# The navy evaluates orders before the monthly finance pulse. Use the mandate,
+# not a previous payment, for estimates of future duty and repairs.
 bp_nv_pays_duty = {
 	bp_nv_peace = yes
-	exists = var:bp_api_fin_enabled exists = var:bp_fin_navy
-	NOT = { exists = var:bp_fin_mil_off }
+	exists = var:bp_api_fin_enabled
+	NOT = { exists = var:bp_fin_mil_off } NOT = { exists = var:bp_fm_navy_off }
 }
 # Country. The MOD builds the ships: both switches, in war too. The game's own ship building is off meanwhile.
 bp_nv_builds_ships = { exists = var:bp_api_navy_enabled exists = var:bp_nv_ships }

@@ -29,7 +29,7 @@ features:
   - title: "Neue Märkte und Verlegung (standardmäßig aus)"
     details: "Kontrollinvestitionen, neue Märkte & Verlagerung, Schwerpunktorte und Stadtrechte."
     link: "/de/guide/territory"
-  - title: "Handel, Betrieb und Finanzen (standardmäßig an)"
+  - title: "Handel, Betrieb und Finanzen"
     details: "Monatsbudget, Zweckkonten, Schulden- & Kriegsregeln, Zölle, Handel, Schließung & Subventionen."
     link: "/de/guide/economy-and-trade"
   - title: "Kabinett (standardmäßig aus)"
@@ -53,7 +53,7 @@ features:
     spec-lang="german"
     heading="Einstellungsfenster erkunden"
     subtitle="Klicken Sie auf einen Reiter, um die Oberfläche im Spiel anzusehen – Klick aufs Bild vergrößert."
-    :tabs='[{"id": "overview", "label": "Übersicht", "caption": "Übersicht", "file": "overview_german.jpg"}, {"id": "buildings", "label": "Gebäude", "caption": "Gebäude", "file": "buildings_german.jpg"}, {"id": "rgo", "label": "RG", "caption": "RG", "file": "rgo_german.jpg"}, {"id": "urban", "label": "Verstädterung", "caption": "Verstädterung", "file": "urban_german.jpg"}, {"id": "balance", "label": "Finanzen", "caption": "Finanzen", "file": "balance_german.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handel", "file": "trade_german.jpg"}, {"id": "cabinet", "label": "Kabinett", "caption": "Kabinett", "file": "cabinet_german.jpg"}, {"id": "navy", "label": "Marinepräsenz", "caption": "Marinepräsenz", "file": "navy_german.jpg"}, {"id": "places", "label": "Orte", "caption": "Orte", "file": "places_german.jpg"}]'
+    :tabs='[{"id": "overview", "label": "Übersicht", "caption": "Übersicht", "file": "overview_german.jpg"}, {"id": "buildings", "label": "Gebäude", "caption": "Gebäude", "file": "buildings_german.jpg"}, {"id": "rgo", "label": "RG", "caption": "RG", "file": "rgo_german.jpg"}, {"id": "urban", "label": "Verstädterung", "caption": "Verstädterung", "file": "urban_german.jpg"}, {"id": "balance", "label": "Finanzen", "caption": "Finanzen", "file": "balance_default.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handel", "file": "trade_german.jpg"}, {"id": "cabinet", "label": "Kabinett", "caption": "Kabinett", "file": "cabinet_german.jpg"}, {"id": "navy", "label": "Marinepräsenz", "caption": "Marinepräsenz", "file": "navy_german.jpg"}, {"id": "places", "label": "Orte", "caption": "Orte", "file": "places_german.jpg"}]'
   />
 </div>
 

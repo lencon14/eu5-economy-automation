@@ -1163,12 +1163,7 @@ types BpUiOverviewPage {
 				}
 			}
 			blockoverride "bp_row_status" {
-				bp_ui_status = {
-					bp_ui_auto_tax_flags = {}
-					blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_st_fin_tax_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
-					blockoverride "bp_is_game" { visible = "[And(Not(GetScriptedGui('bp_ui_st_fin_tax_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), Or(GetScriptedGui('bp_ui_sys_finances').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GreaterThan_int32(PdxGuiWidget.AccessParent.FindChild('bp_ui_auto_tax_flags').CountVisibleChildren, '(int32)0')))]" }
-					blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_st_fin_tax_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Or(GetScriptedGui('bp_ui_sys_finances').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GreaterThan_int32(PdxGuiWidget.AccessParent.FindChild('bp_ui_auto_tax_flags').CountVisibleChildren, '(int32)0'))))]" }
-				}
+				bp_ui_tax_status = {}
 			}
 		}
 		bp_ui_ov_row_sub = {
@@ -1214,6 +1209,29 @@ types BpUiOverviewPage {
 					blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_st_fin_court_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
 					blockoverride "bp_is_game" { visible = "[And(Not(GetScriptedGui('bp_ui_st_fin_court_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), GetScriptedGui('bp_ui_sys_finances').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
 					blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_st_fin_court_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_sys_finances').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
+				}
+			}
+		}
+		bp_ui_ov_row_sub = {
+			blockoverride "bp_row_click" {
+				onclick = "[GetVariableSystem.Set('bp_ui_tab', 'balance')]"
+				onclick = "[GetVariableSystem.Set('bp_ui_bal_sel', 'dip')]"
+				onclick = "[GetVariableSystem.Clear('bp_ui_bal_list')]"
+			}
+			blockoverride "bp_row_icon" { texture = "gfx/interface/icons/flat_icons/balance/cost_of_diplomacy.dds" }
+			blockoverride "bp_row_name" { text = "BP_UI_FIN_DIP" tooltip = "BP_UI_FIN_DIP" }
+			blockoverride "bp_row_value" {
+				bp_ui_ov_value = {
+					blockoverride "bp_ov_what" {
+						bp_ui_row_value = { size = { 150 24 } autoresize = no fontsize_min = 10 blockoverride "bp_value" { visible = "[Not(GetScriptedGui('bp_ui_fin_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" text = "BP_UI_BAL_FIN_OFF" } }
+					}
+				}
+			}
+			blockoverride "bp_row_status" {
+				bp_ui_status = {
+					blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_st_fin_dip_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+					blockoverride "bp_is_game" { visible = "[And(Not(GetScriptedGui('bp_ui_st_fin_dip_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), GetScriptedGui('bp_ui_sys_finances').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+					blockoverride "bp_is_off" { visible = "[Not(Or(GetScriptedGui('bp_ui_st_fin_dip_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_sys_finances').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]" }
 				}
 			}
 		}

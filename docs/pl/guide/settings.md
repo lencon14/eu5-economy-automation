@@ -9,7 +9,7 @@ chapterLead: "Strona przeglądu"
 
 # Okno ustawień i listy
 
-<ShotShowcase spec-lang="polish" :tabs='[{"id": "overview", "label": "Przegląd", "caption": "Przegląd", "file": "overview_polish.jpg"}, {"id": "buildings", "label": "Budowle", "caption": "Budowle", "file": "buildings_polish.jpg"}, {"id": "rgo", "label": "Surowce", "caption": "Surowce", "file": "rgo_polish.jpg"}, {"id": "urban", "label": "Urbanizacja", "caption": "Urbanizacja", "file": "urban_polish.jpg"}, {"id": "balance", "label": "Finanse", "caption": "Finanse", "file": "balance_polish.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handel", "file": "trade_polish.jpg"}, {"id": "cabinet", "label": "Gabinet", "caption": "Gabinet", "file": "cabinet_polish.jpg"}, {"id": "navy", "label": "Obecność morska", "caption": "Obecność morska", "file": "navy_polish.jpg"}, {"id": "places", "label": "Lokacje", "caption": "Lokacje", "file": "places_polish.jpg"}]' />
+<ShotShowcase spec-lang="polish" :tabs='[{"id": "overview", "label": "Przegląd", "caption": "Przegląd", "file": "overview_polish.jpg"}, {"id": "buildings", "label": "Budowle", "caption": "Budowle", "file": "buildings_polish.jpg"}, {"id": "rgo", "label": "Surowce", "caption": "Surowce", "file": "rgo_polish.jpg"}, {"id": "urban", "label": "Urbanizacja", "caption": "Urbanizacja", "file": "urban_polish.jpg"}, {"id": "balance", "label": "Finanse", "caption": "Finanse", "file": "balance_default.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handel", "file": "trade_polish.jpg"}, {"id": "cabinet", "label": "Gabinet", "caption": "Gabinet", "file": "cabinet_polish.jpg"}, {"id": "navy", "label": "Obecność morska", "caption": "Obecność morska", "file": "navy_polish.jpg"}, {"id": "places", "label": "Lokacje", "caption": "Lokacje", "file": "places_polish.jpg"}]' />
 
 <TemplateCards />
 
@@ -84,7 +84,7 @@ Poniżej w nawiasach: wartość zalecana i zakres, który można ustawić przyci
 
 ### Finanse
 
-- „Całość finansów”, a pod nią „Stawki opodatkowania”, „Mennictwo”, „Koszt dworu”, „Pozostałe utrzymanie” i „Utrzymanie wojska” (wł.), oraz „Zarządzanie kredytami” (wł.): sekcja 9. „Przygotowanie do wojny” (wył.): gdy jest włączone, budowle wytwarzające towary, których używają twoje jednostki i których brakuje na rynku, mają wyższą pozycję (× 1,5), tak jak w czasie wojny, a utrzymanie wojska pozostaje na poziomach wojennych, także w czasie pokoju.
+- Całość finansów (WYŁ.) · Zarządzanie kredytami (WŁ.) · Koszt dyplomacji / Pozostałe utrzymanie / Utrzymanie wojska  ·  „Przygotowanie do wojny” (wył.): gdy jest włączone, budowle wytwarzające towary, których używają twoje jednostki i których brakuje na rynku, mają wyższą pozycję (× 1,5), tak jak w czasie wojny, a utrzymanie wojska pozostaje na poziomach wojennych, także w czasie pokoju.
 - „Dukaty do zachowania (miesiące przychodu)” (1; 0–24): sekcja 7. Więcej: zostaje więcej pieniędzy, mniej do wydania. „Minimum Dukatów do zachowania” (50; 50–10000): złoto do zachowania nigdy nie spada poniżej tej wartości.
 - „Udział budżetu budowlanego” (10%; 5–50%, co 5%): limit ceny ulepszeń, kanałów i nabrzeży oraz miejsce na budowle publiczne i urbanizację (sekcja 7).
 - „Wydawaj wcześnie przy deficycie (miesiące)” (0 = nigdy; 0–240, co 12): sekcja 7. Więcej budowli, ale dług przychodzi wcześniej i jest większy.

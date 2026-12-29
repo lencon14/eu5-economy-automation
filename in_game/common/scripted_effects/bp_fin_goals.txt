@@ -1,0 +1,152 @@
+﻿# #455. The common default, the optional estate override and the effective target of this month
+# are separate. The cabinet must use the effective target of the estate whose seat it reviews.
+bp_ft_select = {
+	set_local_variable = { name = bp_tx_t value = local_var:bp_ft_common }
+	if = {
+		limit = { exists = var:$OWN$ exists = var:$NORMAL$ exists = var:$TIGHT$ }
+		if = { limit = { local_var:bp_ft_state = 0 } set_local_variable = { name = bp_tx_t value = var:$NORMAL$ } }
+		else_if = { limit = { local_var:bp_ft_state = 1 } set_local_variable = { name = bp_tx_t value = { value = var:$TIGHT$ max = var:$NORMAL$ } } }
+	}
+	if = {
+		limit = { exists = var:bp_ft_protect }
+		set_local_variable = { name = bp_tx_t value = { value = local_var:bp_tx_t min = var:bp_ft_floor } }
+	}
+	set_variable = { name = $GOAL$ value = local_var:bp_tx_t }
+	set_variable = { name = bp_tx_lt value = local_var:bp_tx_t }
+}
+
+# E = steady satisfaction with the current tax, S = today's value. Re-estimate next month.
+# A recovering estate needs headroom above S, not the entire gap to its long-run goal at once.
+# Tax steps use a share of the maximum; changes to E use the absolute tax (1 point per point).
+bp_ft_cap = {
+	set_local_variable = { name = bp_ft_bar value = local_var:bp_tx_d }
+	# The target gap is the long-run shortfall at the lowest legal rate.
+	# It may be larger than the room needed for this month's recovery.
+	set_local_variable = { name = bp_ft_shortage value = {
+		value = local_var:bp_tx_t subtract = local_var:bp_tx_s add = local_var:bp_tx_lo
+		subtract = { value = local_var:bp_tx_r multiply = local_var:bp_tx_max } min = 0
+	} }
+	# Within one point of the desired recovery path, keep an already improving
+	# rate. Never waive the protected minimum, or allow a new increase here.
+	if = {
+		limit = {
+			local_var:bp_tx_c < local_var:bp_tx_t
+			local_var:bp_tx_s >= var:bp_ft_floor local_var:bp_tx_s > local_var:bp_tx_c
+			local_var:bp_tx_s < local_var:bp_ft_bar
+			local_var:bp_tx_s > { value = local_var:bp_ft_bar subtract = 0.01 }
+		}
+		set_local_variable = { name = bp_ft_bar value = local_var:bp_tx_s }
+	}
+	set_local_variable = { name = bp_ft_ceiling value = {
+		value = local_var:bp_tx_r multiply = local_var:bp_tx_max
+		add = local_var:bp_tx_s subtract = local_var:bp_ft_bar
+	} }
+	set_local_variable = { name = bp_ft_ceiling value = {
+		value = local_var:bp_ft_ceiling min = local_var:bp_tx_lo max = local_var:bp_tx_max
+		divide = local_var:bp_tx_max min = local_var:bp_tx_fl max = 1
+	} }
+	bp_ft_raise_limit = yes
+	set_local_variable = { name = bp_tx_new value = {
+		value = local_var:bp_tx_new max = local_var:bp_ft_raise max = local_var:bp_ft_ceiling min = local_var:bp_tx_fl
+	} }
+	set_local_variable = { name = bp_tx_back value = 0 }
+	set_local_variable = { name = bp_tx_move value = 0 }
+	if = {
+		limit = {
+			OR = {
+				local_var:bp_tx_new > { value = local_var:bp_tx_r add = 0.0005 }
+				local_var:bp_tx_new < { value = local_var:bp_tx_r subtract = 0.0005 }
+				AND = { local_var:bp_tx_s < var:bp_ft_floor local_var:bp_tx_new < local_var:bp_tx_r }
+			}
+		}
+		set_local_variable = { name = bp_tx_move value = 1 }
+	}
+}
+
+# Apply the same step and cabinet constraints to a new order and a pending increase.
+bp_ft_raise_limit = {
+	# Apply the same limit to all paths, including a return to the previous rate.
+	# Do not fund a tax increase by releasing a cabinet seat needed for levies.
+	set_local_variable = { name = bp_ft_raise value = { value = local_var:bp_tx_r add = var:bp_fin_tax_step max = 1 } }
+	# In heavy debt the normal increase limit can delay emergency receipts for years.
+	# The estate recovery and levy constraints, the legal limits and the cabinet seat still win.
+	if = {
+		limit = { local_var:bp_ft_state = 2 }
+		set_local_variable = { name = bp_ft_raise value = { value = local_var:bp_tx_r add = var:bp_ft_debt_step max = 1 } }
+	}
+	if = { limit = { local_var:bp_tx_seat = 1 } set_local_variable = { name = bp_ft_raise value = local_var:bp_tx_r } }
+}
+
+# #455. Government Power is the same currency under each system. The name of its monthly
+# modifier varies. If the government has no corresponding modifier, fall back to measured drift.
+bp_fc_change = {
+	set_local_variable = { name = bp_ct_drift value = 0 }
+	if = {
+		limit = { uses_government_power = legitimacy }
+		set_local_variable = { name = bp_ct_drift value = modifier:monthly_legitimacy }
+	}
+	else_if = {
+		limit = { uses_government_power = republican_tradition }
+		set_local_variable = { name = bp_ct_drift value = modifier:monthly_republican_tradition }
+	}
+	else_if = {
+		limit = { uses_government_power = devotion }
+		set_local_variable = { name = bp_ct_drift value = modifier:monthly_devotion }
+	}
+	else_if = {
+		limit = { uses_government_power = horde_unity }
+		set_local_variable = { name = bp_ct_drift value = modifier:monthly_horde_unity }
+	}
+	else_if = {
+		limit = { uses_government_power = tribal_cohesion }
+		set_local_variable = { name = bp_ct_drift value = modifier:monthly_tribal_cohesion }
+	}
+	else = {
+		# Only a new calendar month can be an observation. Never learn from toggles or re-sends.
+		set_local_variable = { name = bp_fc_now value = { value = current_year multiply = 12 add = current_month } }
+		set_local_variable = { name = bp_fc_previous value = { value = local_var:bp_fc_now subtract = 1 } }
+		if = {
+			limit = {
+				exists = var:bp_ct_p0 exists = var:bp_fc_month
+				var:bp_fc_month = local_var:bp_fc_previous
+				government_power < 100
+			}
+			set_variable = { name = bp_ct_d value = { value = government_power subtract = var:bp_ct_p0 subtract = { value = court_maintenance multiply = 2 } min = -2 max = 2 } }
+		}
+		if = { limit = { exists = var:bp_ct_d } set_local_variable = { name = bp_ct_drift value = var:bp_ct_d } }
+		set_variable = { name = bp_fc_month value = local_var:bp_fc_now }
+		set_variable = { name = bp_ct_p0 value = government_power }
+	}
+}
+
+bp_fc_target = {
+	bp_fc_change = yes
+	set_local_variable = { name = bp_fc_floor value = var:bp_fc_floor }
+	if = {
+		limit = { uses_government_power = tribal_cohesion }
+		set_local_variable = { name = bp_fc_floor value = 0 }
+	}
+	set_local_variable = { name = bp_ct_goal value = var:bp_fin_court_goal }
+	if = {
+		limit = { exists = var:bp_short_loss }
+		change_local_variable = { name = bp_ct_goal subtract = var:bp_fc_cut }
+	}
+	set_local_variable = { name = bp_ct_goal value = { value = local_var:bp_ct_goal min = local_var:bp_fc_floor min = 0 } }
+	set_local_variable = { name = bp_ct_v value = {
+		value = local_var:bp_ct_goal subtract = government_power multiply = var:bp_fin_court_pace
+		subtract = local_var:bp_ct_drift divide = 2 min = 0
+	} }
+	# If the planned gradual recovery still crosses the protected line, buy the difference now.
+	# A CFixedPoint division by two truncates half of a 0.00001 tick. Round
+	# the protective part upwards and measure the unpayable gap in power units.
+	set_local_variable = { name = bp_fc_power_need value = {
+		value = local_var:bp_fc_floor subtract = government_power subtract = local_var:bp_ct_drift min = 0
+	} }
+	set_local_variable = { name = bp_fc_need value = {
+		value = local_var:bp_fc_power_need multiply = 50000 ceiling = yes divide = 100000
+	} }
+	set_variable = { name = bp_fc_goal value = local_var:bp_ct_goal }
+	set_variable = { name = bp_fc_drift value = local_var:bp_ct_drift }
+	set_variable = { name = bp_fc_gap value = { value = local_var:bp_fc_power_need subtract = 2 min = 0 } }
+	set_local_variable = { name = bp_ct_v value = { value = local_var:bp_ct_v min = local_var:bp_fc_need max = 1 } }
+}

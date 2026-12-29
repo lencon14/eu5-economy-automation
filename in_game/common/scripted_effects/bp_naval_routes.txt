@@ -445,6 +445,18 @@ bp_nv_best_repair = {
 	# With less paid for the navy, repairs go slower by the same share (GN-201). Reckoned with what is paid once a fleet is on duty
 	# or laid up, as the price of the ships is (bp_nv_ship_cost): before the first one the pay can be lower.
 	set_local_variable = { name = bp_nv_mend_pay value = navy_maintenance }
+	# The same policy will run after the naval pulse. Evaluate it once for
+	# all zones, without changing orders or calling the finance GUI.
+	if = {
+		limit = {
+			bp_nv_pays_duty = yes
+			exists = var:bp_fin_peace exists = var:bp_fin_alert
+			exists = var:bp_fin_navy_peace exists = var:bp_fin_navy_alert
+		}
+		bp_fin_current_cash = yes
+		bp_fm_rates = yes
+		set_local_variable = { name = bp_nv_mend_pay value = local_var:bp_fin_nlv }
+	}
 	if = {
 		limit = { bp_nv_pays_duty = yes exists = var:bp_nv_maint var:bp_nv_maint > local_var:bp_nv_mend_pay }
 		set_local_variable = { name = bp_nv_mend_pay value = var:bp_nv_maint }
@@ -1177,6 +1189,12 @@ bp_nv_rank_sea = {
 		if = { limit = { has_variable_list = bp_api_nv_priority is_target_in_variable_list = { name = bp_api_nv_priority target = scope:bp_nv_group } } set_local_variable = { name = bp_nv_priority value = 1 } }
 		if = { limit = { has_variable_list = bp_api_nv_skip is_target_in_variable_list = { name = bp_api_nv_skip target = scope:bp_nv_group } } set_local_variable = { name = bp_nv_skip value = 1 } }
 	}
+	# bp_nv_best_repair computed the cost and repair rate before ranking the zones.
+	if = {
+		limit = { exists = local_var:bp_nv_mend_pay }
+		set_local_variable = { name = bp_nv_life_rate value = local_var:bp_nv_mend_pay }
+	}
+	else = { scope:bp_nv_c = { set_local_variable = { name = bp_nv_life_rate value = navy_maintenance } } }
 	# The country's current light design, or a galley if there is none, stands for the ships of the estimate.
 	set_local_variable = { name = bp_nv_one value = 0 }
 	set_local_variable = { name = bp_nv_ship_life value = 0 }
@@ -1340,7 +1358,7 @@ bp_nv_rank_sea = {
 bp_nv_buy_cost = {
 	if = {
 		limit = { scope:bp_nv_c.var:$POWER$ > 0 }
-		set_local_variable = { name = bp_nv_buy_try value = { value = scope:bp_nv_c.var:$FEE$ multiply = scope:bp_nv_c.var:bp_nv_maint multiply = scope:bp_nv_c.var:bp_nv_span add = scope:bp_nv_c.var:$COST$ } }
+		set_local_variable = { name = bp_nv_buy_try value = { value = scope:bp_nv_c.var:$FEE$ multiply = local_var:bp_nv_life_rate multiply = scope:bp_nv_c.var:bp_nv_span add = scope:bp_nv_c.var:$COST$ } }
 		if = {
 			limit = { local_var:bp_nv_buy_try > { value = local_var:bp_nv_buy_ratio multiply = scope:bp_nv_c.var:$POWER$ } }
 			set_local_variable = { name = bp_nv_buy_one value = scope:bp_nv_c.var:$POWER$ }
@@ -1351,5 +1369,5 @@ bp_nv_buy_cost = {
 }
 bp_nv_ship_cost = {
 	set_local_variable = { name = bp_nv_one value = scope:bp_nv_c.var:$POWER$ }
-	set_local_variable = { name = bp_nv_ship_life value = { value = scope:bp_nv_c.var:$FEE$ multiply = scope:bp_nv_c.var:bp_nv_maint multiply = scope:bp_nv_c.var:bp_nv_span add = scope:bp_nv_c.var:$COST$ } }
+	set_local_variable = { name = bp_nv_ship_life value = { value = scope:bp_nv_c.var:$FEE$ multiply = local_var:bp_nv_life_rate multiply = scope:bp_nv_c.var:bp_nv_span add = scope:bp_nv_c.var:$COST$ } }
 }

@@ -1,0 +1,113 @@
+﻿# #449/#455. Stored choices only. The targets and the most recent observations stay with their country.
+bp_fin_policy_init = {
+	if = { limit = { NOT = { exists = var:bp_fin_diplomatic_v } } set_variable = { name = bp_fin_diplomatic_v value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_fin_diplomatic_tight } } set_variable = { name = bp_fin_diplomatic_tight value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_dip_stock } } set_variable = { name = bp_dip_stock value = 1 } }
+	if = { limit = { NOT = { exists = var:bp_dip_gain } } set_variable = { name = bp_dip_gain value = 0.1 } }
+	if = { limit = { NOT = { exists = var:bp_dip_refill } } set_variable = { name = bp_dip_refill value = 0.2 } }
+	if = { limit = { NOT = { exists = var:bp_dip_loyal } } set_variable = { name = bp_dip_loyal value = 55 } }
+	if = { limit = { NOT = { exists = var:bp_dip_loyal_tight } } set_variable = { name = bp_dip_loyal_tight value = 50 } }
+	if = { limit = { NOT = { exists = var:bp_dip_cap } } set_variable = { name = bp_dip_cap value = 0.5 } }
+	if = { limit = { NOT = { exists = var:bp_dip_loss_limit } } set_variable = { name = bp_dip_loss_limit value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_dip_annex } } set_variable = { name = bp_dip_annex value = 0.5 } }
+	if = { limit = { NOT = { exists = var:bp_dip_rep } } set_variable = { name = bp_dip_rep value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_dip_step } } set_variable = { name = bp_dip_step value = 0.2 } }
+	if = { limit = { NOT = { exists = var:bp_dip_buffer } } set_variable = { name = bp_dip_buffer value = 1.5 } }
+	if = { limit = { NOT = { exists = var:bp_dip_reopen } } set_variable = { name = bp_dip_reopen value = 0.25 } }
+	if = { limit = { NOT = { exists = var:bp_dip_cover } } set_variable = { name = bp_dip_cover value = 24 } }
+	if = { limit = { NOT = { exists = var:bp_ft_floor } } set_variable = { name = bp_ft_floor value = 0.25 } }
+	if = { limit = { NOT = { exists = var:bp_ft_margin } } set_variable = { name = bp_ft_margin value = 0.02 } }
+	if = { limit = { NOT = { exists = var:bp_fin_tax_step } } set_variable = { name = bp_fin_tax_step value = 0.05 } }
+	if = { limit = { NOT = { exists = var:bp_fin_tax_debt } } set_variable = { name = bp_fin_tax_debt value = 0 } }
+	if = { limit = { NOT = { exists = var:bp_ft_debt_step } } set_variable = { name = bp_ft_debt_step value = 1 } }
+	if = { limit = { NOT = { exists = var:bp_fc_cut } } set_variable = { name = bp_fc_cut value = 5 } }
+	if = { limit = { NOT = { exists = var:bp_fc_floor } } set_variable = { name = bp_fc_floor value = 50 } }
+	if = { limit = { NOT = { exists = var:bp_ft_nobles } } set_variable = { name = bp_ft_nobles value = 0.5 } }
+	if = { limit = { NOT = { exists = var:bp_ft_nobles_tight } } set_variable = { name = bp_ft_nobles_tight value = 0.4 } }
+	if = { limit = { NOT = { exists = var:bp_ft_clergy } } set_variable = { name = bp_ft_clergy value = 0.5 } }
+	if = { limit = { NOT = { exists = var:bp_ft_clergy_tight } } set_variable = { name = bp_ft_clergy_tight value = 0.4 } }
+	if = { limit = { NOT = { exists = var:bp_ft_burghers } } set_variable = { name = bp_ft_burghers value = 0.5 } }
+	if = { limit = { NOT = { exists = var:bp_ft_burghers_tight } } set_variable = { name = bp_ft_burghers_tight value = 0.4 } }
+	if = { limit = { NOT = { exists = var:bp_ft_peasants } } set_variable = { name = bp_ft_peasants value = 0.5 } }
+	if = { limit = { NOT = { exists = var:bp_ft_peasants_tight } } set_variable = { name = bp_ft_peasants_tight value = 0.4 } }
+	if = { limit = { NOT = { exists = var:bp_ft_dhimmi } } set_variable = { name = bp_ft_dhimmi value = 0.5 } }
+	if = { limit = { NOT = { exists = var:bp_ft_dhimmi_tight } } set_variable = { name = bp_ft_dhimmi_tight value = 0.4 } }
+	if = { limit = { NOT = { exists = var:bp_ft_tribes } } set_variable = { name = bp_ft_tribes value = 0.5 } }
+	if = { limit = { NOT = { exists = var:bp_ft_tribes_tight } } set_variable = { name = bp_ft_tribes_tight value = 0.4 } }
+	if = { limit = { NOT = { exists = var:bp_ft_cossacks } } set_variable = { name = bp_ft_cossacks value = 0.5 } }
+	if = { limit = { NOT = { exists = var:bp_ft_cossacks_tight } } set_variable = { name = bp_ft_cossacks_tight value = 0.4 } }
+	if = { limit = { NOT = { exists = var:bp_fm_fort_peace } } set_variable = { name = bp_fm_fort_peace value = 0.5 } }
+	if = { limit = { NOT = { exists = var:bp_fm_fort_alert } } set_variable = { name = bp_fm_fort_alert value = 0.75 } }
+	if = { limit = { NOT = { exists = var:bp_fm_fort_war } } set_variable = { name = bp_fm_fort_war value = 1 } }
+	bp_fin_military_range = { V = bp_fm_fort_peace }
+	bp_fin_military_range = { V = bp_fm_fort_alert }
+	bp_fin_military_range = { V = bp_fm_fort_war }
+}
+
+bp_fin_drop_policy = {
+	bp_dip_cancel = yes
+	bp_drop_setting = { V = bp_fin_diplomatic_v }
+	bp_drop_setting = { V = bp_fin_diplomatic_tight }
+	bp_drop_setting = { V = bp_dip_stock }
+	bp_drop_setting = { V = bp_dip_gain }
+	bp_drop_setting = { V = bp_dip_refill }
+	bp_drop_setting = { V = bp_dip_loyal }
+	bp_drop_setting = { V = bp_dip_loyal_tight }
+	bp_drop_setting = { V = bp_dip_cap }
+	bp_drop_setting = { V = bp_dip_loss_limit }
+	bp_drop_setting = { V = bp_dip_annex }
+	bp_drop_setting = { V = bp_dip_rep }
+	bp_drop_setting = { V = bp_dip_step }
+	bp_drop_setting = { V = bp_dip_buffer }
+	bp_drop_setting = { V = bp_dip_reopen }
+	bp_drop_setting = { V = bp_dip_cover }
+	bp_drop_setting = { V = bp_dip_fixed }
+	bp_drop_setting = { V = bp_dip_keep }
+	bp_drop_setting = { V = bp_dip_native_off }
+	bp_drop_setting = { V = bp_dip_raise_short }
+	bp_drop_setting = { V = bp_dip_partial }
+	bp_drop_setting = { V = bp_fin_dip_off }
+	bp_drop_setting = { V = bp_ft_floor }
+	bp_drop_setting = { V = bp_ft_margin }
+	bp_drop_setting = { V = bp_fin_tax_step }
+	bp_drop_setting = { V = bp_fin_tax_debt }
+	bp_drop_setting = { V = bp_ft_debt_step }
+	bp_drop_setting = { V = bp_fc_cut }
+	bp_drop_setting = { V = bp_fc_floor }
+	bp_drop_setting = { V = bp_ft_nobles }
+	bp_drop_setting = { V = bp_ft_nobles_tight }
+	bp_drop_setting = { V = bp_ft_clergy }
+	bp_drop_setting = { V = bp_ft_clergy_tight }
+	bp_drop_setting = { V = bp_ft_burghers }
+	bp_drop_setting = { V = bp_ft_burghers_tight }
+	bp_drop_setting = { V = bp_ft_peasants }
+	bp_drop_setting = { V = bp_ft_peasants_tight }
+	bp_drop_setting = { V = bp_ft_dhimmi }
+	bp_drop_setting = { V = bp_ft_dhimmi_tight }
+	bp_drop_setting = { V = bp_ft_tribes }
+	bp_drop_setting = { V = bp_ft_tribes_tight }
+	bp_drop_setting = { V = bp_ft_cossacks }
+	bp_drop_setting = { V = bp_ft_cossacks_tight }
+	bp_drop_setting = { V = bp_fm_fort_peace }
+	bp_drop_setting = { V = bp_fm_fort_alert }
+	bp_drop_setting = { V = bp_fm_fort_war }
+	bp_drop_setting = { V = bp_ft_protect }
+	bp_drop_setting = { V = bp_ft_nobles_own }
+	bp_drop_setting = { V = bp_ft_clergy_own }
+	bp_drop_setting = { V = bp_ft_burghers_own }
+	bp_drop_setting = { V = bp_ft_peasants_own }
+	bp_drop_setting = { V = bp_ft_dhimmi_own }
+	bp_drop_setting = { V = bp_ft_tribes_own }
+	bp_drop_setting = { V = bp_ft_cossacks_own }
+	bp_drop_setting = { V = bp_fm_army_off }
+	bp_drop_setting = { V = bp_fm_navy_off }
+	bp_drop_setting = { V = bp_fm_fort_off }
+	bp_drop_setting = { V = bp_fm_fort_own }
+	bp_drop_setting = { V = bp_fm_split }
+	bp_drop_setting = { V = bp_fm_rival_off }
+	bp_drop_setting = { V = bp_fm_border_off }
+	bp_drop_setting = { V = bp_fm_sea_off }
+	bp_drop_setting = { V = bp_fm_truce }
+	bp_drop_setting = { V = bp_fm_save }
+	bp_drop_setting = { V = bp_fm_coast_off }
+}

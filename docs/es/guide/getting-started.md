@@ -17,11 +17,37 @@ Para <strong>Europa Universalis V 1.4</strong>. No requiere ningún otro mod. Pu
 ## Cómo usarlo
 
 - En el panel del país, abre la pestaña de contenido (icono del libro) → Decisiones → «Automatización de la economía: ajustes» → «Abrir los ajustes» (ver la imagen) y activa el engranaje «Construir y mejorar automáticamente» arriba a la izquierda. Los ajustes recomendados ya vienen puestos.
+- También puedes abrir la lista de decisiones desde «Decisión disponible» en la parte superior (pergaminos blancos con una cinta verde). La campana de la esquina superior derecha de los ajustes muestra u oculta esta decisión en la alerta.
+- Si usas Community Mod Framework (CMF), cárgalo antes de «Automatización de la economía». Pulsa M (tecla predeterminada) para abrir el «Menú de mods», selecciona «Automatización de la economía» y pulsa «Abrir los ajustes».
 - En la página Resumen elige una de las tres plantillas (Crecimiento, Equilibrado, Prudente) o personaliza cualquier regla, tipo, bien o ubicación. Tres ranuras propias guardan y exportan ajustes a otra partida.
+- «Finanzas en conjunto» está desactivado por defecto y «Gestión del crédito» está activada. Para fijar tú mismo el «Gasto diplomático», desactiva el engranaje de esa fila antes de activar «Finanzas en conjunto». «Otro mantenimiento» tiene su propio engranaje. Las partidas guardadas conservan tus ajustes de delegación.
 
 <ZoomShot src="/screenshots/open_settings_english.jpg" alt="Abrir la ventana de ajustes (pestaña País → Decisiones)" caption="Abrir la ventana de ajustes (pestaña País → Decisiones)" />
 
 <TemplateCards />
+
+### Abrir los ajustes desde las alertas de la parte superior {#decision-alert}
+
+<div class="ea-alert-steps">
+<ZoomShot src="/screenshots/alert_open.jpg" alt="1. Haz clic izquierdo en «Decisión disponible». Busca los pergaminos blancos con una cinta verde. Si las banderas se superponen, pasa el cursor sobre ellas para ver el nombre." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1756, 50, 61, 106]}' />
+<ZoomShot src="/screenshots/alert_open.jpg" alt="2. Haz clic en el nombre «Automatización de la economía: ajustes». Si también usas la automatización de la corte, elige «Automatización de la economía y la corte: ajustes»." :detail='{"size": [2560, 1440], "view": [8, 728, 740, 296], "mark": [263, 889, 223, 46]}' />
+<ZoomShot src="/screenshots/alert_open.jpg" alt="3. En la ventana de la decisión, selecciona «Abrir los ajustes»." :detail='{"size": [2560, 1440], "view": [840, 700, 880, 352], "mark": [936, 905, 676, 52]}' />
+<ZoomShot src="/screenshots/alert_result.jpg" alt="La campana a la izquierda de la ×, arriba a la derecha de los ajustes, muestra u oculta solo esta decisión en la alerta. Si la campana está tachada en rojo, haz clic en ella para volver a mostrar la decisión." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
+</div>
+
+Si no ves la bandera, abre las decisiones en el panel del país. Si ocultaste toda la alerta, recupera «Decisión disponible» en «Menú de alertas».
+
+### Abrir los ajustes con Community Mod Framework (CMF) {#cmf-menu}
+
+Si usas CMF, cárgalo antes de «Automatización de la economía». La decisión también está disponible sin CMF.
+
+<div class="ea-alert-steps ea-cmf-steps">
+<ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. Abre el «Menú de mods» en la barra de acciones de CMF. Su posición depende de los ajustes de CMF." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />
+<ZoomShot src="/screenshots/cmf_open.jpg" alt="2. Selecciona «Automatización de la economía» a la izquierda." :detail='{"size": [1400, 787], "view": [284, 164, 270, 108], "mark": [301, 219, 226, 37]}' />
+<ZoomShot src="/screenshots/cmf_open.jpg" alt="3. Pulsa «Abrir los ajustes» a la derecha." :detail='{"size": [1400, 787], "view": [785, 201, 240, 96], "mark": [838, 239, 127, 29]}' />
+</div>
+
+Por defecto, la tecla M abre el «Menú de mods» de CMF. Si «Automatización de la economía» sigue seleccionado, pulsa «Abrir los ajustes».
 
 ## Qué puede hacer
 

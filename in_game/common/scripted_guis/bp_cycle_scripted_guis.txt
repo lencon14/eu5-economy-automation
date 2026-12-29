@@ -63,10 +63,32 @@ bp_cycle_record = {
 # (list bp_mat_goods), scope:bp_stock = that market's stockpile of it (desk plan §27), scope:bp_imp =
 # the imported part of its supply (Market.GetSupplyImportOnly, desk plan §45).
 bp_cycle_record_stock = {
-	saved_scopes = { bp_country bp_g bp_stock bp_imp }
+	saved_scopes = { bp_country bp_g bp_stock bp_imp bp_market bp_seq }
 	effect = {
 		if = {
-			limit = { NOT = { bp_map_has_key = { MAP = bp_stock KEY = scope:bp_g } } }
+			limit = {
+				exists = scope:bp_market market ?= scope:bp_market owner ?= scope:bp_country
+				exists = scope:bp_g exists = scope:bp_stock exists = scope:bp_imp
+				scope:bp_country = {
+					exists = var:bp_cycle_pending exists = var:bp_stock_shared
+					exists = scope:bp_seq var:bp_cycle_seq = scope:bp_seq
+					bp_map_has_key = { MAP = bp_stock_anchor KEY = scope:bp_market }
+					"variable_map(bp_stock_anchor|scope:bp_market)" = { this = root }
+				}
+				has_variable_list = bp_stock_goods
+				is_target_in_variable_list = { name = bp_stock_goods target = scope:bp_g }
+				NOT = { bp_map_has_key = { MAP = bp_stock_received KEY = scope:bp_g } }
+			}
+			add_to_variable_map = { name = bp_stock_received key = scope:bp_g value = scope:bp_stock }
+			add_to_variable_map = { name = bp_import_received key = scope:bp_g value = scope:bp_imp }
+			scope:bp_country = { change_variable = { name = bp_stock_recorded add = 1 } }
+		}
+		# A previous version may have been saved halfway through a location-based read.
+		else_if = {
+			limit = {
+				scope:bp_country = { exists = var:bp_cycle_pending NOT = { exists = var:bp_stock_shared } }
+				NOT = { bp_map_has_key = { MAP = bp_stock KEY = scope:bp_g } }
+			}
 			add_to_variable_map = { name = bp_stock key = scope:bp_g value = scope:bp_stock }
 			add_to_variable_map = { name = bp_import key = scope:bp_g value = scope:bp_imp }
 			scope:bp_country = { change_variable = { name = bp_stock_recorded add = 1 } }
@@ -120,77 +142,172 @@ bp_cycle_record_con = {
 # #62: the economy view's values from the hidden driver (GetEconomyView: all income, all expense, estimated
 # balance). Recorded only, for the cycle log and the reserve comparison (improvement plan, check 2).
 bp_econ_record = {
-	saved_scopes = { bp_ec_inc bp_ec_exp bp_ec_bal bp_ec_merc bp_ec_stab_ok }
+	saved_scopes = { bp_seq bp_ec_inc bp_ec_exp bp_ec_bal bp_ec_merc bp_ec_stab_ok }
 	effect = {
-		# #329: the country's own stability investment is below 0 only when the unread marker was sent (bp_cycle.gui). The
-		# value it had is lost; 1 is what most countries have in the game's own saves. The player can change it after.
 		if = {
-			limit = { exists = scope:bp_ec_stab_ok scope:bp_ec_stab_ok = no NOT = { exists = var:bp_stab_fix } }
-			set_variable = { name = bp_stab_fix value = 1 }
-			if = { limit = { exists = var:bp_debug } debug_log = "BP|stab_broken|[GetDateString]" }
-		}
-		# #59: the maintenance sums are rebuilt by bp_ms_record in the next state, into the staging sums
-		# bp_ecn_*; bp_econ_commit (at the next check) copies them to bp_ec_* only when the read is whole. Resetting
-		# bp_ec_* here read 0 when the slider state did not run and twice the sum when it ran twice (T95-T113).
-		set_variable = { name = bp_ecn_army value = 0 }
-		set_variable = { name = bp_ecn_navy value = 0 }
-		set_variable = { name = bp_ecn_fort value = 0 }
-		set_variable = { name = bp_ecn_maint value = 0 }
-		bp_drop_setting = { V = bp_ecn_early }
-		if = { limit = { exists = var:bp_short_pending } set_variable = { name = bp_ecn_early value = 1 } }
-		set_variable = { name = bp_ecn_cut value = 0 }
-		set_variable = { name = bp_ecn_place value = 0 }
-		set_variable = { name = bp_ecn_n value = 0 }
-		set_variable = { name = bp_ecn_open value = 1 }
-		# #117 (review 5, V-D-04): the mercenaries go to a staging value too and are copied with the maintenance
-		# (bp_econ_commit), so a read thrown away does not pair last round's maintenance with a new mercenary 0.
-		set_variable = { name = bp_ecn_merc value = 0 }
-		if = {
-			limit = { exists = scope:bp_ec_merc }
-			set_variable = { name = bp_ecn_merc value = scope:bp_ec_merc }
-			# GetExpense is negative (as GetAllExpense); the maintenance sums are positive, and the war reserve
-			# adds them together (T76: merc -24.9 took 150 off six months of military expense).
+			limit = {
+				OR = {
+					AND = { NOT = { exists = var:bp_cycle_seq } NOT = { exists = scope:bp_seq } }
+					AND = { exists = var:bp_cycle_seq exists = scope:bp_seq var:bp_cycle_seq = scope:bp_seq }
+				}
+			}
+			# #329: the country's own stability investment is below 0 only when the unread marker was sent (bp_cycle.gui). The
+			# value it had is lost; 1 is what most countries have in the game's own saves. The player can change it after.
 			if = {
-				limit = { var:bp_ecn_merc < 0 }
-				set_variable = { name = bp_ecn_merc value = { value = 0 subtract = var:bp_ecn_merc } }
+				limit = { exists = scope:bp_ec_stab_ok scope:bp_ec_stab_ok = no NOT = { exists = var:bp_stab_fix } }
+				set_variable = { name = bp_stab_fix value = 1 }
+				if = { limit = { exists = var:bp_debug } debug_log = "BP|stab_broken|[GetDateString]" }
+			}
+			# #59: the maintenance sums are rebuilt by bp_ms_record in the next state, into the staging sums
+			# bp_ecn_*; bp_econ_commit (at the next check) copies them to bp_ec_* only when the read is whole. Resetting
+			# bp_ec_* here read 0 when the slider state did not run and twice the sum when it ran twice (T95-T113).
+			set_variable = { name = bp_ecn_army value = 0 }
+			bp_drop_setting = { V = bp_ecn_army_rate }
+			set_variable = { name = bp_ecn_navy value = 0 }
+			bp_drop_setting = { V = bp_ecn_navy_rate }
+			set_variable = { name = bp_ecn_fort value = 0 }
+			bp_drop_setting = { V = bp_ecn_fort_rate }
+			set_variable = { name = bp_ecn_maint value = 0 }
+			bp_drop_setting = { V = bp_ecn_early }
+			if = { limit = { exists = var:bp_short_pending } set_variable = { name = bp_ecn_early value = 1 } }
+			set_variable = { name = bp_ecn_cut value = 0 }
+			set_variable = { name = bp_ecn_place value = 0 }
+			set_variable = { name = bp_ecn_n value = 0 }
+			set_variable = { name = bp_ecn_want value = 0 }
+			set_variable = { name = bp_ecn_open value = 1 }
+			# #484. Do not combine a price with another read's rate or mercenary figure.
+			bp_drop_setting = { V = bp_ecn_seq }
+			bp_drop_setting = { V = bp_ecn_income }
+			bp_drop_setting = { V = bp_ecn_expense }
+			bp_drop_setting = { V = bp_ecn_balance }
+			bp_drop_setting = { V = bp_ecn_current }
+			bp_drop_setting = { V = bp_ecn_incomplete }
+			if = {
+				limit = { exists = scope:bp_seq }
+				set_variable = { name = bp_ecn_seq value = scope:bp_seq }
+				if = {
+					limit = { NAND = { exists = scope:bp_ec_inc exists = scope:bp_ec_exp exists = scope:bp_ec_bal exists = scope:bp_ec_merc } }
+					set_variable = { name = bp_ecn_incomplete value = 1 }
+				}
+			}
+			# #117 (review 5, V-D-04): the mercenaries go to a staging value too and are copied with the maintenance
+			# (bp_econ_commit), so a read thrown away does not pair last round's maintenance with a new mercenary 0.
+			set_variable = { name = bp_ecn_merc value = 0 }
+			if = {
+				limit = { exists = scope:bp_ec_merc }
+				set_variable = { name = bp_ecn_merc value = scope:bp_ec_merc }
+				# GetExpense is negative (as GetAllExpense); the maintenance sums are positive, and the war reserve
+				# adds them together (T76: merc -24.9 took 150 off six months of military expense).
+				if = {
+					limit = { var:bp_ecn_merc < 0 }
+					set_variable = { name = bp_ecn_merc value = { value = 0 subtract = var:bp_ecn_merc } }
+				}
+			}
+			if = { limit = { NOT = { exists = var:bp_ec_mercenary } } set_variable = { name = bp_ec_mercenary value = 0 } }
+			if = {
+				limit = { exists = scope:bp_ec_inc }
+				set_variable = { name = bp_ecn_income value = scope:bp_ec_inc }
+			}
+			if = {
+				limit = { exists = scope:bp_ec_exp }
+				set_variable = { name = bp_ecn_expense value = scope:bp_ec_exp }
+			}
+			if = {
+				limit = { exists = scope:bp_ec_bal }
+				set_variable = { name = bp_ecn_balance value = scope:bp_ec_bal }
 			}
 		}
-		if = { limit = { NOT = { exists = var:bp_ec_mercenary } } set_variable = { name = bp_ec_mercenary value = 0 } }
+	}
+}
+
+# #433. Like the per-setting amounts this belongs to the current construction read.
+# A missing length leaves the earlier count guard in place.
+bp_ms_total = {
+	saved_scopes = { bp_seq bp_fx_ten bp_fx_one bp_px_army bp_px_army_rate bp_px_navy bp_px_navy_rate bp_px_fort bp_px_fort_rate }
+	effect = {
 		if = {
-			limit = { exists = scope:bp_ec_inc }
-			set_variable = { name = bp_ec_income value = scope:bp_ec_inc }
-		}
-		if = {
-			limit = { exists = scope:bp_ec_exp }
-			set_variable = { name = bp_ec_expense value = scope:bp_ec_exp }
-		}
-		if = {
-			limit = { exists = scope:bp_ec_bal }
-			set_variable = { name = bp_ec_balance value = scope:bp_ec_bal }
+			limit = {
+				exists = var:bp_ecn_open exists = var:bp_cycle_seq
+				exists = scope:bp_seq var:bp_cycle_seq = scope:bp_seq
+				exists = scope:bp_fx_ten exists = scope:bp_fx_one
+			}
+			bp_fx_two_digits = yes
+			set_variable = { name = bp_ecn_want value = local_var:bp_fx_n }
+			if = {
+				limit = {
+					exists = var:bp_ecn_seq var:bp_ecn_seq = scope:bp_seq
+					exists = scope:bp_px_army exists = scope:bp_px_army_rate
+					scope:bp_px_army >= 0 scope:bp_px_army_rate >= 0.5 scope:bp_px_army_rate <= 1
+					exists = scope:bp_px_navy exists = scope:bp_px_navy_rate
+					scope:bp_px_navy >= 0 scope:bp_px_navy_rate >= 0.5 scope:bp_px_navy_rate <= 1
+					exists = scope:bp_px_fort exists = scope:bp_px_fort_rate
+					scope:bp_px_fort >= 0 scope:bp_px_fort_rate >= 0.5 scope:bp_px_fort_rate <= 1
+				}
+				set_variable = { name = bp_ecn_current value = 1 }
+				set_variable = { name = bp_px_army value = scope:bp_px_army }
+				set_variable = { name = bp_px_army_rate value = scope:bp_px_army_rate }
+				set_variable = { name = bp_px_navy value = scope:bp_px_navy }
+				set_variable = { name = bp_px_navy_rate value = scope:bp_px_navy_rate }
+				set_variable = { name = bp_px_fort value = scope:bp_px_fort }
+				set_variable = { name = bp_px_fort_rate value = scope:bp_px_fort_rate }
+			}
 		}
 	}
 }
 
 # #59: one maintenance slider's expense, summed by kind (bp_ec_maint is all sliders together). #391: those the savings lower
-# (bp_fin_month): bp_ms_cut the cultural and the diplomatic one, bp_ms_place the colonial and the exploration one, by their place.
+# (bp_fin_month): bp_ms_cut the cultural one, bp_ms_place the colonial and the exploration one, by their place.
 bp_ms_record = {
-	saved_scopes = { bp_ms_exp bp_ms_army bp_ms_navy bp_ms_fort bp_ms_cut bp_ms_place }
+	saved_scopes = { bp_seq bp_ms_exp bp_ms_rate bp_ms_army bp_ms_navy bp_ms_fort bp_ms_cut bp_ms_place }
 	effect = {
 		if = {
-			limit = { exists = scope:bp_ms_exp }
+			limit = {
+				exists = scope:bp_ms_exp exists = var:bp_ecn_open
+				OR = {
+					AND = { NOT = { exists = var:bp_ecn_seq } NOT = { exists = scope:bp_seq } }
+					AND = {
+						exists = var:bp_ecn_seq exists = scope:bp_seq exists = var:bp_cycle_seq
+						var:bp_ecn_seq = scope:bp_seq var:bp_cycle_seq = scope:bp_seq
+					}
+				}
+			}
 			change_variable = { name = bp_ecn_maint add = scope:bp_ms_exp }
 			change_variable = { name = bp_ecn_n add = 1 }
 			if = {
 				limit = { scope:bp_ms_army = yes }
 				change_variable = { name = bp_ecn_army add = scope:bp_ms_exp }
+				if = {
+					limit = { OR = { exists = var:bp_ecn_army_rate NOT = { exists = scope:bp_ms_rate } } }
+					set_variable = { name = bp_ecn_incomplete value = 1 }
+				}
+				if = {
+					limit = { exists = scope:bp_ms_rate }
+					set_variable = { name = bp_ecn_army_rate value = scope:bp_ms_rate }
+				}
 			}
 			else_if = {
 				limit = { scope:bp_ms_navy = yes }
 				change_variable = { name = bp_ecn_navy add = scope:bp_ms_exp }
+				if = {
+					limit = { OR = { exists = var:bp_ecn_navy_rate NOT = { exists = scope:bp_ms_rate } } }
+					set_variable = { name = bp_ecn_incomplete value = 1 }
+				}
+				if = {
+					limit = { exists = scope:bp_ms_rate }
+					set_variable = { name = bp_ecn_navy_rate value = scope:bp_ms_rate }
+				}
 			}
 			else_if = {
 				limit = { scope:bp_ms_fort = yes }
 				change_variable = { name = bp_ecn_fort add = scope:bp_ms_exp }
+				if = {
+					limit = { OR = { exists = var:bp_ecn_fort_rate NOT = { exists = scope:bp_ms_rate } } }
+					set_variable = { name = bp_ecn_incomplete value = 1 }
+				}
+				if = {
+					limit = { exists = scope:bp_ms_rate }
+					set_variable = { name = bp_ecn_fort_rate value = scope:bp_ms_rate }
+				}
 			}
 			else_if = {
 				limit = { scope:bp_ms_cut = yes }
@@ -208,7 +325,14 @@ bp_cycle_check = {
 	saved_scopes = { bp_seq }
 	effect = {
 		# #59: the maintenance sums read by the driver's slider state are kept only when whole.
-		if = { limit = { exists = var:bp_ecn_open } bp_econ_commit = yes }
+		if = {
+			limit = {
+				exists = var:bp_ecn_open
+				exists = var:bp_ecn_seq exists = scope:bp_seq exists = var:bp_cycle_seq
+				var:bp_ecn_seq = scope:bp_seq var:bp_cycle_seq = scope:bp_seq
+			}
+			bp_econ_commit = yes
+		}
 		# A click may have been queued before a direct API switch. Never select from an inactive country.
 		if = {
 			limit = { exists = var:bp_cycle_pending bp_api_is_active = no }
@@ -852,6 +976,23 @@ bp_tma_confirm = {
 }
 
 # #67 test only: the hidden court maintenance slider (bp_cycle.gui).
+# Recheck a waiting budget before making its sliders visible again.
+bp_fin_review_due = { is_shown = {
+		exists = var:bp_fin_review_due NOT = { exists = var:bp_fin_rest }
+		exists = var:bp_fin_show bp_api_is_active = yes exists = var:bp_api_fin_enabled
+} }
+bp_fin_resume = {
+	effect = {
+		if = {
+			limit = {
+				exists = var:bp_fin_review_due NOT = { exists = var:bp_fin_rest }
+				exists = var:bp_fin_show bp_api_is_active = yes exists = var:bp_api_fin_enabled
+			}
+			if = { limit = { NOT = { exists = var:bp_fin_military_only } } bp_fin_ensure_pending = yes }
+			bp_drop_setting = { V = bp_fin_review_due }
+		}
+	}
+}
 bp_fin_gate = {
 	is_shown = {
 		exists = var:bp_fin_show bp_api_is_active = yes exists = var:bp_api_fin_enabled
@@ -881,23 +1022,25 @@ bp_fin_done = {
 	saved_scopes = { bp_view_read }
 	effect = {
 		if = {
-			limit = { exists = var:bp_fin_show exists = scope:bp_view_read scope:bp_view_read = yes }
+			limit = { exists = var:bp_fin_show exists = scope:bp_view_read scope:bp_view_read = yes NOT = { exists = var:bp_fin_review_due } }
 			bp_fin_look = yes
 			if = {
 				limit = { local_var:bp_lk_miss = 0 }
 				if = { limit = { NOT = { exists = var:bp_fin_military_only } } bp_drop_setting = { V = bp_short_pending } }
 				remove_variable = bp_fin_show
+				bp_drop_setting = { V = bp_fin_review_due }
 				bp_drop_setting = { V = bp_fin_military_only }
 				bp_drop_setting = { V = bp_fin_again }
 				if = { limit = { exists = var:bp_debug } debug_log = "BP|fin_done|[GetDateString]" }
 			}
 			else = {
+				if = { limit = { NOT = { exists = var:bp_fin_military_only } } set_variable = { name = bp_fin_review_due value = 1 } }
 				if = { limit = { exists = var:bp_fin_again } change_variable = { name = bp_fin_again add = 1 } }
 				else = { set_variable = { name = bp_fin_again value = 1 } }
 				if = {
 					limit = { exists = var:bp_debug }
 					set_variable = { name = bp_lk_log value = local_var:bp_lk_miss }
-					debug_log = "BP|fin_again|[GetDateString]|missing=[THIS.Var('bp_lk_log').GetValue]"
+					debug_log = "BP|fin_again|[GetDateString]|missing=[THIS.Var('bp_lk_log').GetValue]|maint_idle=[THIS.Var('bp_fin_hide_maint').IsSet]|tax_idle=[THIS.Var('bp_fin_hide_tax').IsSet]"
 					remove_variable = bp_lk_log
 				}
 			}
@@ -911,6 +1054,7 @@ bp_fin_pause = {
 		if = {
 			limit = { exists = var:bp_fin_show exists = var:bp_fin_again var:bp_fin_again >= 3 }
 			set_variable = { name = bp_fin_rest value = 1 days = 3 }
+			set_variable = { name = bp_fin_review_due value = 1 }
 		}
 	}
 }
@@ -925,36 +1069,64 @@ bp_tax_off_gate = {
 		exists = var:bp_tax_check
 	}
 }
-# The items of both tax blocks act only after their block is there (bp_tax_off_go, set by the block's _show a tenth
-# of a second later): items that appear together with their block do not fire (T195).
-bp_tax_off_go = {
-	effect = {
-		set_variable = { name = bp_tax_off_go value = 1 days = 5 }
-		if = { limit = { exists = var:bp_debug } debug_log = "BP|tax_check|[GetDateString]|go" }
-	}
-}
-# Closes the check: called by the block half a second after go (bp_cycle.gui; T227: a closing item in the rows
-# never fired once a row had turned an auto tax rate off).
-bp_tax_check_done = {
+# Only the regular check may finish early. Empty, partial or mismatched reads keep the full action phase.
+bp_tax_check_begin = {
+	saved_scopes = { bp_tax_aligned }
 	effect = {
 		if = {
-			limit = { exists = var:bp_tax_check }
-			remove_variable = bp_tax_check
-			if = { limit = { exists = var:bp_debug } debug_log = "BP|tax_check|[GetDateString]|done" }
+			limit = { exists = var:bp_api_fin_enabled exists = var:bp_tax_auto_off exists = var:bp_tax_check NOT = { exists = var:bp_tax_off_go } }
+			if = {
+				limit = { exists = scope:bp_tax_aligned scope:bp_tax_aligned = yes }
+				if = { limit = { exists = var:bp_debug } debug_log = "BP|tax_check|[GetDateString]|idle" }
+				bp_tax_close_rows = yes
+			}
+			else = { bp_tax_allow_rows = yes }
 		}
-		if = { limit = { exists = var:bp_tax_off_go } remove_variable = bp_tax_off_go }
-		if = { limit = { exists = var:bp_tax_look } remove_variable = bp_tax_look }
 	}
 }
-# The give-back block looks a second time after its toggles (bp_cycle.gui): go ends, and a tenth of a second later
-# the look begins.
-bp_tax_off_go_end = {
-	effect = { if = { limit = { exists = var:bp_tax_off_go } remove_variable = bp_tax_off_go } }
+# A late animation from the regular check must not close a give-back or a check that has not started yet.
+bp_tax_off_finish = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_tax_auto_off exists = var:bp_tax_check exists = var:bp_tax_off_go }
+			bp_tax_close_rows = yes
+		}
+	}
 }
+# Only the current phase can advance the return. In T468 an old look and close reached
+# the next return before its send phase. Neither can consume a fresh check any more.
+bp_tax_off_go = {
+	effect = {
+		if = {
+			limit = { bp_tax_return_open = yes NOR = { exists = var:bp_tax_off_go exists = var:bp_tax_recheck_gap exists = var:bp_tax_look } }
+			bp_tax_allow_rows = yes
+		}
+	}
+}
+bp_tax_off_go_end = {
+	effect = {
+		if = {
+			limit = { bp_tax_return_open = yes exists = var:bp_tax_off_go }
+			remove_variable = bp_tax_off_go
+			set_variable = { name = bp_tax_recheck_gap value = 1 days = 5 }
+		}
+	}
+}
+# The receipt rows must become hidden between the send and the second look.
 bp_tax_look = {
 	effect = {
-		set_variable = { name = bp_tax_look value = 1 days = 5 }
-		if = { limit = { exists = var:bp_debug } debug_log = "BP|tax_check|[GetDateString]|look" }
+		if = {
+			limit = { bp_tax_return_open = yes exists = var:bp_tax_recheck_gap }
+			remove_variable = bp_tax_recheck_gap
+			set_variable = { name = bp_tax_return_tried value = 1 }
+			set_variable = { name = bp_tax_look value = 1 days = 5 }
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|tax_check|[GetDateString]|look" }
+		}
+	}
+}
+bp_tax_check_done = {
+	effect = {
+		if = { limit = { bp_tax_return_open = yes exists = var:bp_tax_look } bp_tax_close_rows = yes }
 	}
 }
 
@@ -964,11 +1136,7 @@ bp_tax_look = {
 # while the MOD no longer sets taxes and something is remembered (T226: present all the time while remembered, it read
 # the EconomyView every frame, 60 to 120 lines a second).
 bp_tax_back_gate = {
-	is_shown = {
-		NOT = { exists = var:bp_tax_auto_off }
-		exists = var:bp_tax_check
-		bp_tax_auto_owed = yes
-	}
+	is_shown = { bp_tax_return_open = yes }
 }
 
 # #373: the estates of other mods (scope:bp_estate_type) whose own auto tax rate the MOD turned on, because it sets no tax for them
@@ -988,7 +1156,17 @@ bp_tax_added_is = {
 }
 bp_tax_added_drop = {
 	saved_scopes = { bp_estate_type }
-	effect = { remove_list_variable = { name = bp_tax_added target = scope:bp_estate_type } }
+	effect = {
+		if = {
+			limit = {
+				bp_tax_return_open = yes
+				has_variable_list = bp_tax_added
+				is_target_in_variable_list = { name = bp_tax_added target = scope:bp_estate_type }
+			}
+			remove_list_variable = { name = bp_tax_added target = scope:bp_estate_type }
+			bp_tax_return_received = yes
+		}
+	}
 }
 
 bp_tax_auto_was_nobles = {
@@ -998,10 +1176,15 @@ bp_tax_auto_was_nobles = {
 	}
 }
 
+# Keep the estate names literal in debug strings. Quoted parameter substitution damages the log (GS-141).
 bp_tax_auto_back_nobles = {
 	effect = {
-		remove_variable = bp_eng_was_tax_nobles
-		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax nobles" }
+		if = {
+			limit = { bp_tax_return_open = yes exists = var:bp_eng_was_tax_nobles }
+			remove_variable = bp_eng_was_tax_nobles
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax nobles" }
+			bp_tax_return_received = yes
+		}
 	}
 }
 
@@ -1014,8 +1197,12 @@ bp_tax_auto_was_clergy = {
 
 bp_tax_auto_back_clergy = {
 	effect = {
-		remove_variable = bp_eng_was_tax_clergy
-		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax clergy" }
+		if = {
+			limit = { bp_tax_return_open = yes exists = var:bp_eng_was_tax_clergy }
+			remove_variable = bp_eng_was_tax_clergy
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax clergy" }
+			bp_tax_return_received = yes
+		}
 	}
 }
 
@@ -1028,8 +1215,12 @@ bp_tax_auto_was_burghers = {
 
 bp_tax_auto_back_burghers = {
 	effect = {
-		remove_variable = bp_eng_was_tax_burghers
-		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax burghers" }
+		if = {
+			limit = { bp_tax_return_open = yes exists = var:bp_eng_was_tax_burghers }
+			remove_variable = bp_eng_was_tax_burghers
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax burghers" }
+			bp_tax_return_received = yes
+		}
 	}
 }
 
@@ -1042,8 +1233,12 @@ bp_tax_auto_was_peasants = {
 
 bp_tax_auto_back_peasants = {
 	effect = {
-		remove_variable = bp_eng_was_tax_peasants
-		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax peasants" }
+		if = {
+			limit = { bp_tax_return_open = yes exists = var:bp_eng_was_tax_peasants }
+			remove_variable = bp_eng_was_tax_peasants
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax peasants" }
+			bp_tax_return_received = yes
+		}
 	}
 }
 
@@ -1056,8 +1251,12 @@ bp_tax_auto_was_dhimmi = {
 
 bp_tax_auto_back_dhimmi = {
 	effect = {
-		remove_variable = bp_eng_was_tax_dhimmi
-		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax dhimmi" }
+		if = {
+			limit = { bp_tax_return_open = yes exists = var:bp_eng_was_tax_dhimmi }
+			remove_variable = bp_eng_was_tax_dhimmi
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax dhimmi" }
+			bp_tax_return_received = yes
+		}
 	}
 }
 
@@ -1070,8 +1269,12 @@ bp_tax_auto_was_tribes = {
 
 bp_tax_auto_back_tribes = {
 	effect = {
-		remove_variable = bp_eng_was_tax_tribes
-		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax tribes" }
+		if = {
+			limit = { bp_tax_return_open = yes exists = var:bp_eng_was_tax_tribes }
+			remove_variable = bp_eng_was_tax_tribes
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax tribes" }
+			bp_tax_return_received = yes
+		}
 	}
 }
 
@@ -1084,8 +1287,12 @@ bp_tax_auto_was_cossacks = {
 
 bp_tax_auto_back_cossacks = {
 	effect = {
-		remove_variable = bp_eng_was_tax_cossacks
-		if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax cossacks" }
+		if = {
+			limit = { bp_tax_return_open = yes exists = var:bp_eng_was_tax_cossacks }
+			remove_variable = bp_eng_was_tax_cossacks
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|engine_on|[GetDateString]| auto tax cossacks" }
+			bp_tax_return_received = yes
+		}
 	}
 }
 

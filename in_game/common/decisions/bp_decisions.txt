@@ -23,14 +23,18 @@ bp_open_settings = {
 		name = bp_open_settings.a
 		ai_chance = { value = 0 }
 		effect = {
-			# Hidden: for a tooltip the game only pretends to run it, and what one line sets is not there for the next (T386: errors in the log).
+			# A preview can check limits without applying the writes inside
+			# hidden_effect. Keep all setup and list work behind the request.
 			hidden_effect = {
-				bp_settings_init = yes
-				bp_ui_collect_types = yes
-				# #95 (review 3, D #11): the market rows of the window, also made here: the monthly pulse makes them only
-				# while the mod is on, so the first month and an off mod showed none or old ones.
-				bp_mt_list_markets = { LIST = bp_ui_markets }
 				set_variable = { name = bp_ui_window_request value = 1 days = 30 }
+				if = {
+					limit = { exists = var:bp_ui_window_request var:bp_ui_window_request = 1 }
+					bp_settings_init = yes
+					bp_ui_collect_types = yes
+					# #95 (review 3, D #11): the market rows of the window, also made here: the monthly pulse makes them only
+					# while the mod is on, so the first month and an off mod showed none or old ones.
+					bp_mt_list_markets = { LIST = bp_ui_markets }
+				}
 			}
 		}
 	}
@@ -59,12 +63,16 @@ bp_open_both = {
 		name = bp_open_both.a
 		ai_chance = { value = 0 }
 		effect = {
-			# Hidden: for a tooltip the game only pretends to run it, and what one line sets is not there for the next (T386: errors in the log).
+			# A preview can check limits without applying the writes inside
+			# hidden_effect. Keep all setup and list work behind the request.
 			hidden_effect = {
-				bp_settings_init = yes
-				bp_ui_collect_types = yes
-				bp_mt_list_markets = { LIST = bp_ui_markets }
 				set_variable = { name = bp_ui_window_request value = 1 days = 30 }
+				if = {
+					limit = { exists = var:bp_ui_window_request var:bp_ui_window_request = 1 }
+					bp_settings_init = yes
+					bp_ui_collect_types = yes
+					bp_mt_list_markets = { LIST = bp_ui_markets }
+				}
 			}
 		}
 	}

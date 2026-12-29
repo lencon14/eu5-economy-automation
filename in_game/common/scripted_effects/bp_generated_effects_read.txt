@@ -3,6 +3,92 @@
 # While it reads: bp_fxh_<k> the types with the effect, bp_fxp_ and bp_fxm_ those with more and with less of it, bp_fxr_ and bp_fxs_ the rungs
 # above and below zero, bp_fxu_ the types on no rung, bp_fxi_, bp_fxo_, bp_fxj_, bp_fxg_, bp_fxw_, bp_fxz_, bp_fxd_ and bp_fxe_ the digits, bp_fxv_ the amount found.
 
+bp_fx_index_good = {
+	if = {
+		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 2 exists = scope:bp_fx_g exists = scope:bp_fx_group has_variable_list = bp_fx_goods is_target_in_variable_list = { name = bp_fx_goods target = scope:bp_fx_g } NAND = { has_variable_list = bp_fx_index is_target_in_variable_list = { name = bp_fx_index target = scope:bp_fx_g } } }
+		if = {
+			limit = { scope:bp_fx_group = flag:bp_d1 }
+			add_to_variable_list = { name = bp_fx_index target = scope:bp_fx_g }
+			add_to_variable_list = { name = bp_fx_goods_0 target = scope:bp_fx_g }
+			if = {
+				limit = { scope:bp_fx_g = { goods_category = raw_material } }
+				add_to_variable_list = { name = bp_fx_ores_0 target = scope:bp_fx_g }
+			}
+		}
+		else_if = {
+			limit = { scope:bp_fx_group = flag:bp_d2 }
+			add_to_variable_list = { name = bp_fx_index target = scope:bp_fx_g }
+			add_to_variable_list = { name = bp_fx_goods_1 target = scope:bp_fx_g }
+			if = {
+				limit = { scope:bp_fx_g = { goods_category = raw_material } }
+				add_to_variable_list = { name = bp_fx_ores_1 target = scope:bp_fx_g }
+			}
+		}
+		else_if = {
+			limit = { scope:bp_fx_group = flag:bp_d3 }
+			add_to_variable_list = { name = bp_fx_index target = scope:bp_fx_g }
+			add_to_variable_list = { name = bp_fx_goods_2 target = scope:bp_fx_g }
+			if = {
+				limit = { scope:bp_fx_g = { goods_category = raw_material } }
+				add_to_variable_list = { name = bp_fx_ores_2 target = scope:bp_fx_g }
+			}
+		}
+		else_if = {
+			limit = { scope:bp_fx_group = flag:bp_d4 }
+			add_to_variable_list = { name = bp_fx_index target = scope:bp_fx_g }
+			add_to_variable_list = { name = bp_fx_goods_3 target = scope:bp_fx_g }
+			if = {
+				limit = { scope:bp_fx_g = { goods_category = raw_material } }
+				add_to_variable_list = { name = bp_fx_ores_3 target = scope:bp_fx_g }
+			}
+		}
+		else_if = {
+			limit = { scope:bp_fx_group = flag:bp_d5 }
+			add_to_variable_list = { name = bp_fx_index target = scope:bp_fx_g }
+			add_to_variable_list = { name = bp_fx_goods_4 target = scope:bp_fx_g }
+			if = {
+				limit = { scope:bp_fx_g = { goods_category = raw_material } }
+				add_to_variable_list = { name = bp_fx_ores_4 target = scope:bp_fx_g }
+			}
+		}
+		else_if = {
+			limit = { scope:bp_fx_group = flag:bp_d6 }
+			add_to_variable_list = { name = bp_fx_index target = scope:bp_fx_g }
+			add_to_variable_list = { name = bp_fx_goods_5 target = scope:bp_fx_g }
+			if = {
+				limit = { scope:bp_fx_g = { goods_category = raw_material } }
+				add_to_variable_list = { name = bp_fx_ores_5 target = scope:bp_fx_g }
+			}
+		}
+		else_if = {
+			limit = { scope:bp_fx_group = flag:bp_d7 }
+			add_to_variable_list = { name = bp_fx_index target = scope:bp_fx_g }
+			add_to_variable_list = { name = bp_fx_goods_6 target = scope:bp_fx_g }
+			if = {
+				limit = { scope:bp_fx_g = { goods_category = raw_material } }
+				add_to_variable_list = { name = bp_fx_ores_6 target = scope:bp_fx_g }
+			}
+		}
+		else_if = {
+			limit = { scope:bp_fx_group = flag:bp_d8 }
+			add_to_variable_list = { name = bp_fx_index target = scope:bp_fx_g }
+			add_to_variable_list = { name = bp_fx_goods_7 target = scope:bp_fx_g }
+			if = {
+				limit = { scope:bp_fx_g = { goods_category = raw_material } }
+				add_to_variable_list = { name = bp_fx_ores_7 target = scope:bp_fx_g }
+			}
+		}
+		else_if = {
+			limit = { scope:bp_fx_group = flag:bp_d9 }
+			add_to_variable_list = { name = bp_fx_index target = scope:bp_fx_g }
+			add_to_variable_list = { name = bp_fx_goods_8 target = scope:bp_fx_g }
+			if = {
+				limit = { scope:bp_fx_g = { goods_category = raw_material } }
+				add_to_variable_list = { name = bp_fx_ores_8 target = scope:bp_fx_g }
+			}
+		}
+	}
+}
 bp_fx_clear_keys = {
 	clear_variable_list = bp_fxn_k_feed
 	clear_variable_list = bp_fxn_k_room
@@ -230,6 +316,24 @@ bp_fx_clear_keys = {
 	clear_variable_list = bp_fxh_un
 	clear_variable_list = bp_fxp_un
 	clear_variable_list = bp_fxm_un
+	clear_variable_list = bp_fx_goods_0
+	clear_variable_list = bp_fx_goods_1
+	clear_variable_list = bp_fx_goods_2
+	clear_variable_list = bp_fx_goods_3
+	clear_variable_list = bp_fx_goods_4
+	clear_variable_list = bp_fx_goods_5
+	clear_variable_list = bp_fx_goods_6
+	clear_variable_list = bp_fx_goods_7
+	clear_variable_list = bp_fx_goods_8
+	clear_variable_list = bp_fx_ores_0
+	clear_variable_list = bp_fx_ores_1
+	clear_variable_list = bp_fx_ores_2
+	clear_variable_list = bp_fx_ores_3
+	clear_variable_list = bp_fx_ores_4
+	clear_variable_list = bp_fx_ores_5
+	clear_variable_list = bp_fx_ores_6
+	clear_variable_list = bp_fx_ores_7
+	clear_variable_list = bp_fx_ores_8
 	clear_variable_map = bp_fxv_lm
 	clear_variable_map = bp_fxi_lm
 	clear_variable_map = bp_fxd_lm
@@ -6296,7 +6400,7 @@ bp_fx_numbers = {
 bp_fx_expected = {
 	bp_public_type_amounts = yes
 	if = {
-		limit = { scope:bp_am_t = building_type:chancery }
+		limit = { AND = { exists = building_type:chancery scope:bp_am_t = building_type:chancery } }
 		set_variable = { name = bp_ea_lb value = 2.5 }
 		set_variable = { name = bp_ea_ln value = 2.5 }
 	}
@@ -6938,116 +7042,116 @@ bp_fx_expected_any = {
 	set_variable = { name = bp_ea_rw value = 0 }
 	set_variable = { name = bp_ea_ps value = 0 }
 	if = {
-		limit = { scope:bp_am_t = building_type:bailiff }
+		limit = { AND = { exists = building_type:bailiff scope:bp_am_t = building_type:bailiff } }
 		set_variable = { name = bp_ea_mc value = 0.2 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:bulgarian_administration_center }
+		limit = { AND = { exists = building_type:bulgarian_administration_center scope:bp_am_t = building_type:bulgarian_administration_center } }
 		set_variable = { name = bp_ea_ps value = 75 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:council_hall }
+		limit = { AND = { exists = building_type:council_hall scope:bp_am_t = building_type:council_hall } }
 		set_variable = { name = bp_ea_mc value = 0.05 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:delhi_tomb }
+		limit = { AND = { exists = building_type:delhi_tomb scope:bp_am_t = building_type:delhi_tomb } }
 		set_variable = { name = bp_ea_mc value = 0.1 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:early_council_hall }
+		limit = { AND = { exists = building_type:early_council_hall scope:bp_am_t = building_type:early_council_hall } }
 		set_variable = { name = bp_ea_mc value = 0.025 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:eghabho_nore_mansion }
+		limit = { AND = { exists = building_type:eghabho_nore_mansion scope:bp_am_t = building_type:eghabho_nore_mansion } }
 		set_variable = { name = bp_ea_mc value = 0.05 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:eng_royal_forest }
+		limit = { AND = { exists = building_type:eng_royal_forest scope:bp_am_t = building_type:eng_royal_forest } }
 		set_variable = { name = bp_ea_mc value = 0.05 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:farming_village }
+		limit = { AND = { exists = building_type:farming_village scope:bp_am_t = building_type:farming_village } }
 		set_variable = { name = bp_ea_rw value = 0.025 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:great_valley_complex }
+		limit = { AND = { exists = building_type:great_valley_complex scope:bp_am_t = building_type:great_valley_complex } }
 		set_variable = { name = bp_ea_rw value = 0.25 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:italian_administration_center }
+		limit = { AND = { exists = building_type:italian_administration_center scope:bp_am_t = building_type:italian_administration_center } }
 		set_variable = { name = bp_ea_ps value = 80 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:itinerant_court_seat }
+		limit = { AND = { exists = building_type:itinerant_court_seat scope:bp_am_t = building_type:itinerant_court_seat } }
 		set_variable = { name = bp_ea_ps value = 75 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:kings_manor }
+		limit = { AND = { exists = building_type:kings_manor scope:bp_am_t = building_type:kings_manor } }
 		set_variable = { name = bp_ea_ps value = 80 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:lieutenancy }
+		limit = { AND = { exists = building_type:lieutenancy scope:bp_am_t = building_type:lieutenancy } }
 		set_variable = { name = bp_ea_ps value = 75 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:local_governor }
+		limit = { AND = { exists = building_type:local_governor scope:bp_am_t = building_type:local_governor } }
 		set_variable = { name = bp_ea_ps value = 80 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:maniot_toll_guards }
+		limit = { AND = { exists = building_type:maniot_toll_guards scope:bp_am_t = building_type:maniot_toll_guards } }
 		set_variable = { name = bp_ea_mc value = -0.25 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:modern_council_hall }
+		limit = { AND = { exists = building_type:modern_council_hall scope:bp_am_t = building_type:modern_council_hall } }
 		set_variable = { name = bp_ea_mc value = 0.1 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:naval_governor }
+		limit = { AND = { exists = building_type:naval_governor scope:bp_am_t = building_type:naval_governor } }
 		set_variable = { name = bp_ea_ps value = 80 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:noble_courts }
+		limit = { AND = { exists = building_type:noble_courts scope:bp_am_t = building_type:noble_courts } }
 		set_variable = { name = bp_ea_mc value = -0.025 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:ostrog }
+		limit = { AND = { exists = building_type:ostrog scope:bp_am_t = building_type:ostrog } }
 		set_variable = { name = bp_ea_mc value = 0.1 }
 		set_variable = { name = bp_ea_ps value = 60 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:pomor_outpost }
+		limit = { AND = { exists = building_type:pomor_outpost scope:bp_am_t = building_type:pomor_outpost } }
 		set_variable = { name = bp_ea_rw value = 0.33 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:por_trading_post }
+		limit = { AND = { exists = building_type:por_trading_post scope:bp_am_t = building_type:por_trading_post } }
 		set_variable = { name = bp_ea_mc value = 0.33 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:red_fort }
+		limit = { AND = { exists = building_type:red_fort scope:bp_am_t = building_type:red_fort } }
 		set_variable = { name = bp_ea_mc value = 0.1 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:seljuk_mint }
+		limit = { AND = { exists = building_type:seljuk_mint scope:bp_am_t = building_type:seljuk_mint } }
 		set_variable = { name = bp_ea_ps value = 20 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:tambo }
+		limit = { AND = { exists = building_type:tambo scope:bp_am_t = building_type:tambo } }
 		set_variable = { name = bp_ea_mc value = 0.05 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:trade_company_foreign_influence }
+		limit = { AND = { exists = building_type:trade_company_foreign_influence scope:bp_am_t = building_type:trade_company_foreign_influence } }
 		set_variable = { name = bp_ea_mc value = 0.05 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:trade_company_local_venture }
+		limit = { AND = { exists = building_type:trade_company_local_venture scope:bp_am_t = building_type:trade_company_local_venture } }
 		set_variable = { name = bp_ea_rw value = 0.33 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:tur_kodjabashi_office }
+		limit = { AND = { exists = building_type:tur_kodjabashi_office scope:bp_am_t = building_type:tur_kodjabashi_office } }
 		set_variable = { name = bp_ea_mc value = 0.1 }
 	}
 	if = {
-		limit = { scope:bp_am_t = building_type:zhixian }
+		limit = { AND = { exists = building_type:zhixian scope:bp_am_t = building_type:zhixian } }
 		set_variable = { name = bp_ea_mc value = 0.1 }
 	}
 }
@@ -7298,15 +7402,15 @@ bp_fx_keep_any = {
 }
 bp_fx_works_idle = {
 	if = {
-		limit = { scope:bp_fx_t = building_type:bridge_infrastructure NOT = { AND = { has_variable_list = bp_fxn_way is_target_in_variable_list = { name = bp_fxn_way target = scope:bp_fx_t } } } }
+		limit = { AND = { exists = building_type:bridge_infrastructure scope:bp_fx_t = building_type:bridge_infrastructure } NOT = { AND = { has_variable_list = bp_fxn_way is_target_in_variable_list = { name = bp_fxn_way target = scope:bp_fx_t } } } }
 		add_to_variable_list = { name = bp_fx_idle target = scope:bp_fx_t }
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:pound_lock_canal_infrastructure NOT = { AND = { has_variable_list = bp_fxn_way is_target_in_variable_list = { name = bp_fxn_way target = scope:bp_fx_t } } } }
+		limit = { AND = { exists = building_type:pound_lock_canal_infrastructure scope:bp_fx_t = building_type:pound_lock_canal_infrastructure } NOT = { AND = { has_variable_list = bp_fxn_way is_target_in_variable_list = { name = bp_fxn_way target = scope:bp_fx_t } } } }
 		add_to_variable_list = { name = bp_fx_idle target = scope:bp_fx_t }
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:wharf NOT = { AND = { has_variable_list = bp_fxn_sea is_target_in_variable_list = { name = bp_fxn_sea target = scope:bp_fx_t } } } }
+		limit = { AND = { exists = building_type:wharf scope:bp_fx_t = building_type:wharf } NOT = { AND = { has_variable_list = bp_fxn_sea is_target_in_variable_list = { name = bp_fxn_sea target = scope:bp_fx_t } } } }
 		add_to_variable_list = { name = bp_fx_idle target = scope:bp_fx_t }
 	}
 }
@@ -7708,6 +7812,54 @@ bp_fx_yields_clear = {
 	clear_variable_map = bp_fx_og16
 	clear_variable_map = bp_fx_oq16
 	clear_variable_map = bp_fx_os16
+	clear_variable_map = bp_fx_og17
+	clear_variable_map = bp_fx_oq17
+	clear_variable_map = bp_fx_os17
+	clear_variable_map = bp_fx_og18
+	clear_variable_map = bp_fx_oq18
+	clear_variable_map = bp_fx_os18
+	clear_variable_map = bp_fx_og19
+	clear_variable_map = bp_fx_oq19
+	clear_variable_map = bp_fx_os19
+	clear_variable_map = bp_fx_og20
+	clear_variable_map = bp_fx_oq20
+	clear_variable_map = bp_fx_os20
+	clear_variable_map = bp_fx_og21
+	clear_variable_map = bp_fx_oq21
+	clear_variable_map = bp_fx_os21
+	clear_variable_map = bp_fx_og22
+	clear_variable_map = bp_fx_oq22
+	clear_variable_map = bp_fx_os22
+	clear_variable_map = bp_fx_og23
+	clear_variable_map = bp_fx_oq23
+	clear_variable_map = bp_fx_os23
+	clear_variable_map = bp_fx_og24
+	clear_variable_map = bp_fx_oq24
+	clear_variable_map = bp_fx_os24
+	clear_variable_map = bp_fx_og25
+	clear_variable_map = bp_fx_oq25
+	clear_variable_map = bp_fx_os25
+	clear_variable_map = bp_fx_og26
+	clear_variable_map = bp_fx_oq26
+	clear_variable_map = bp_fx_os26
+	clear_variable_map = bp_fx_og27
+	clear_variable_map = bp_fx_oq27
+	clear_variable_map = bp_fx_os27
+	clear_variable_map = bp_fx_og28
+	clear_variable_map = bp_fx_oq28
+	clear_variable_map = bp_fx_os28
+	clear_variable_map = bp_fx_og29
+	clear_variable_map = bp_fx_oq29
+	clear_variable_map = bp_fx_os29
+	clear_variable_map = bp_fx_og30
+	clear_variable_map = bp_fx_oq30
+	clear_variable_map = bp_fx_os30
+	clear_variable_map = bp_fx_og31
+	clear_variable_map = bp_fx_oq31
+	clear_variable_map = bp_fx_os31
+	clear_variable_map = bp_fx_og32
+	clear_variable_map = bp_fx_oq32
+	clear_variable_map = bp_fx_os32
 }
 bp_fxq_yields_clear = {
 	clear_variable_map = bp_fxq_on
@@ -7743,6 +7895,38 @@ bp_fxq_yields_clear = {
 	clear_variable_map = bp_fxq_oq15
 	clear_variable_map = bp_fxq_og16
 	clear_variable_map = bp_fxq_oq16
+	clear_variable_map = bp_fxq_og17
+	clear_variable_map = bp_fxq_oq17
+	clear_variable_map = bp_fxq_og18
+	clear_variable_map = bp_fxq_oq18
+	clear_variable_map = bp_fxq_og19
+	clear_variable_map = bp_fxq_oq19
+	clear_variable_map = bp_fxq_og20
+	clear_variable_map = bp_fxq_oq20
+	clear_variable_map = bp_fxq_og21
+	clear_variable_map = bp_fxq_oq21
+	clear_variable_map = bp_fxq_og22
+	clear_variable_map = bp_fxq_oq22
+	clear_variable_map = bp_fxq_og23
+	clear_variable_map = bp_fxq_oq23
+	clear_variable_map = bp_fxq_og24
+	clear_variable_map = bp_fxq_oq24
+	clear_variable_map = bp_fxq_og25
+	clear_variable_map = bp_fxq_oq25
+	clear_variable_map = bp_fxq_og26
+	clear_variable_map = bp_fxq_oq26
+	clear_variable_map = bp_fxq_og27
+	clear_variable_map = bp_fxq_oq27
+	clear_variable_map = bp_fxq_og28
+	clear_variable_map = bp_fxq_oq28
+	clear_variable_map = bp_fxq_og29
+	clear_variable_map = bp_fxq_oq29
+	clear_variable_map = bp_fxq_og30
+	clear_variable_map = bp_fxq_oq30
+	clear_variable_map = bp_fxq_og31
+	clear_variable_map = bp_fxq_oq31
+	clear_variable_map = bp_fxq_og32
+	clear_variable_map = bp_fxq_oq32
 }
 # scope:bp_fx_t, scope:bp_fx_g: local bp_fx_at the slot of the good, a new one if it has none; 0 when all are taken.
 bp_fx_yield_slot = {
@@ -7817,7 +8001,71 @@ bp_fx_yield_slot = {
 		set_local_variable = { name = bp_fx_at value = 16 }
 	}
 	if = {
-		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k < 16 }
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 17 "variable_map(bp_fxq_og17|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 17 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 18 "variable_map(bp_fxq_og18|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 18 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 19 "variable_map(bp_fxq_og19|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 19 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 20 "variable_map(bp_fxq_og20|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 20 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 21 "variable_map(bp_fxq_og21|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 21 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 22 "variable_map(bp_fxq_og22|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 22 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 23 "variable_map(bp_fxq_og23|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 23 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 24 "variable_map(bp_fxq_og24|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 24 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 25 "variable_map(bp_fxq_og25|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 25 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 26 "variable_map(bp_fxq_og26|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 26 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 27 "variable_map(bp_fxq_og27|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 27 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 28 "variable_map(bp_fxq_og28|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 28 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 29 "variable_map(bp_fxq_og29|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 29 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 30 "variable_map(bp_fxq_og30|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 30 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 31 "variable_map(bp_fxq_og31|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 31 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k >= 32 "variable_map(bp_fxq_og32|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+		set_local_variable = { name = bp_fx_at value = 32 }
+	}
+	if = {
+		limit = { local_var:bp_fx_at = 0 local_var:bp_fx_k < 32 }
 		if = {
 			limit = { local_var:bp_fx_k > 0 }
 			remove_from_variable_map = { name = bp_fxq_on key = scope:bp_fx_t }
@@ -7841,12 +8089,28 @@ bp_fx_yield_slot = {
 		else_if = { limit = { local_var:bp_fx_k = 14 } add_to_variable_map = { name = bp_fxq_og14 key = scope:bp_fx_t value = scope:bp_fx_g } }
 		else_if = { limit = { local_var:bp_fx_k = 15 } add_to_variable_map = { name = bp_fxq_og15 key = scope:bp_fx_t value = scope:bp_fx_g } }
 		else_if = { limit = { local_var:bp_fx_k = 16 } add_to_variable_map = { name = bp_fxq_og16 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 17 } add_to_variable_map = { name = bp_fxq_og17 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 18 } add_to_variable_map = { name = bp_fxq_og18 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 19 } add_to_variable_map = { name = bp_fxq_og19 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 20 } add_to_variable_map = { name = bp_fxq_og20 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 21 } add_to_variable_map = { name = bp_fxq_og21 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 22 } add_to_variable_map = { name = bp_fxq_og22 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 23 } add_to_variable_map = { name = bp_fxq_og23 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 24 } add_to_variable_map = { name = bp_fxq_og24 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 25 } add_to_variable_map = { name = bp_fxq_og25 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 26 } add_to_variable_map = { name = bp_fxq_og26 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 27 } add_to_variable_map = { name = bp_fxq_og27 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 28 } add_to_variable_map = { name = bp_fxq_og28 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 29 } add_to_variable_map = { name = bp_fxq_og29 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 30 } add_to_variable_map = { name = bp_fxq_og30 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 31 } add_to_variable_map = { name = bp_fxq_og31 key = scope:bp_fx_t value = scope:bp_fx_g } }
+		else_if = { limit = { local_var:bp_fx_k = 32 } add_to_variable_map = { name = bp_fxq_og32 key = scope:bp_fx_t value = scope:bp_fx_g } }
 	}
 	else_if = {
 		limit = { local_var:bp_fx_at = 0 exists = var:bp_debug }
 		set_variable = { name = bp_fx_lt value = scope:bp_fx_t }
 		set_variable = { name = bp_fx_lg value = scope:bp_fx_g }
-		debug_log = "BP|fx_full|[GetDateString]|goods of a type: more than 16|left out=[THIS.Var('bp_fx_lt').GetBuildingType.GetNameWithNoTooltip]|[THIS.Var('bp_fx_lg').GetGoods.GetKey]"
+		debug_log = "BP|fx_full|[GetDateString]|goods of a type: more than 32|left out=[THIS.Var('bp_fx_lt').GetBuildingType.GetNameWithNoTooltip]|[THIS.Var('bp_fx_lg').GetGoods.GetKey]"
 		remove_variable = bp_fx_lt
 		remove_variable = bp_fx_lg
 	}
@@ -8030,175 +8294,417 @@ bp_fx_yield_put = {
 			add_to_variable_map = { name = bp_fxq_oq16 key = scope:bp_fx_t value = local_var:bp_fx_x }
 		}
 	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 17 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq17 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq17|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq17 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq17 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq17 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 18 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq18 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq18|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq18 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq18 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq18 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 19 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq19 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq19|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq19 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq19 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq19 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 20 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq20 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq20|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq20 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq20 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq20 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 21 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq21 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq21|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq21 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq21 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq21 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 22 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq22 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq22|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq22 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq22 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq22 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 23 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq23 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq23|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq23 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq23 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq23 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 24 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq24 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq24|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq24 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq24 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq24 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 25 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq25 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq25|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq25 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq25 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq25 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 26 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq26 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq26|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq26 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq26 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq26 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 27 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq27 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq27|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq27 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq27 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq27 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 28 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq28 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq28|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq28 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq28 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq28 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 29 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq29 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq29|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq29 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq29 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq29 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 30 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq30 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq30|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq30 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq30 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq30 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 31 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq31 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq31|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq31 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq31 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq31 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
+	else_if = {
+		limit = { local_var:bp_fx_at = 32 }
+		if = {
+			limit = { bp_map_has_key = { MAP = bp_fxq_oq32 KEY = scope:bp_fx_t } "variable_map(bp_fxq_oq32|scope:bp_fx_t)" > local_var:bp_fx_x }
+			remove_from_variable_map = { name = bp_fxq_oq32 key = scope:bp_fx_t }
+		}
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_fxq_oq32 KEY = scope:bp_fx_t } } }
+			add_to_variable_map = { name = bp_fxq_oq32 key = scope:bp_fx_t value = local_var:bp_fx_x }
+		}
+	}
 }
 # What the unchanged game writes for scope:bp_fx_t and scope:bp_fx_g: local bp_fx_w, 0 for none.
 bp_fx_yield_written = {
 	set_local_variable = { name = bp_fx_w value = 0 }
 	if = {
-		limit = { scope:bp_fx_t = building_type:ablaq_palace }
-		if = { limit = { scope:bp_fx_g = goods:cloth } set_local_variable = { name = bp_fx_w value = 0.05 } }
+		limit = { AND = { exists = building_type:ablaq_palace scope:bp_fx_t = building_type:ablaq_palace } }
+		if = { limit = { exists = goods:cloth scope:bp_fx_g = goods:cloth } set_local_variable = { name = bp_fx_w value = 0.05 } }
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:bubu_building }
-		if = { limit = { scope:bp_fx_g = goods:fish } set_local_variable = { name = bp_fx_w value = 0.15 } }
+		limit = { AND = { exists = building_type:bubu_building scope:bp_fx_t = building_type:bubu_building } }
+		if = { limit = { exists = goods:fish scope:bp_fx_g = goods:fish } set_local_variable = { name = bp_fx_w value = 0.15 } }
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:cotton_plantation }
-		if = { limit = { scope:bp_fx_g = goods:cotton } set_local_variable = { name = bp_fx_w value = 0.1 } }
+		limit = { AND = { exists = building_type:cotton_plantation scope:bp_fx_t = building_type:cotton_plantation } }
+		if = { limit = { exists = goods:cotton scope:bp_fx_g = goods:cotton } set_local_variable = { name = bp_fx_w value = 0.1 } }
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:fulani_cattle_rearing_pen }
-		if = { limit = { scope:bp_fx_g = goods:livestock } set_local_variable = { name = bp_fx_w value = 0.2 } }
+		limit = { AND = { exists = building_type:fulani_cattle_rearing_pen scope:bp_fx_t = building_type:fulani_cattle_rearing_pen } }
+		if = { limit = { exists = goods:livestock scope:bp_fx_g = goods:livestock } set_local_variable = { name = bp_fx_w value = 0.2 } }
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:llotja_seda }
-		if = { limit = { scope:bp_fx_g = goods:silk } set_local_variable = { name = bp_fx_w value = 0.25 } }
+		limit = { AND = { exists = building_type:llotja_seda scope:bp_fx_t = building_type:llotja_seda } }
+		if = { limit = { exists = goods:silk scope:bp_fx_g = goods:silk } set_local_variable = { name = bp_fx_w value = 0.25 } }
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:local_smelters }
-		if = { limit = { scope:bp_fx_g = goods:iron } set_local_variable = { name = bp_fx_w value = 0.1 } }
-		else_if = { limit = { scope:bp_fx_g = goods:copper } set_local_variable = { name = bp_fx_w value = 0.1 } }
-		else_if = { limit = { scope:bp_fx_g = goods:tin } set_local_variable = { name = bp_fx_w value = 0.1 } }
-		else_if = { limit = { scope:bp_fx_g = goods:lead } set_local_variable = { name = bp_fx_w value = 0.1 } }
+		limit = { AND = { exists = building_type:local_smelters scope:bp_fx_t = building_type:local_smelters } }
+		if = { limit = { exists = goods:iron scope:bp_fx_g = goods:iron } set_local_variable = { name = bp_fx_w value = 0.1 } }
+		else_if = { limit = { exists = goods:copper scope:bp_fx_g = goods:copper } set_local_variable = { name = bp_fx_w value = 0.1 } }
+		else_if = { limit = { exists = goods:tin scope:bp_fx_g = goods:tin } set_local_variable = { name = bp_fx_w value = 0.1 } }
+		else_if = { limit = { exists = goods:lead scope:bp_fx_g = goods:lead } set_local_variable = { name = bp_fx_w value = 0.1 } }
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:mercury_patio }
-		if = { limit = { scope:bp_fx_g = goods:goods_gold } set_local_variable = { name = bp_fx_w value = 1 } }
-		else_if = { limit = { scope:bp_fx_g = goods:silver } set_local_variable = { name = bp_fx_w value = 1 } }
+		limit = { AND = { exists = building_type:mercury_patio scope:bp_fx_t = building_type:mercury_patio } }
+		if = { limit = { exists = goods:goods_gold scope:bp_fx_g = goods:goods_gold } set_local_variable = { name = bp_fx_w value = 1 } }
+		else_if = { limit = { exists = goods:silver scope:bp_fx_g = goods:silver } set_local_variable = { name = bp_fx_w value = 1 } }
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:sawmill }
-		if = { limit = { scope:bp_fx_g = goods:lumber } set_local_variable = { name = bp_fx_w value = 0.2 } }
+		limit = { AND = { exists = building_type:sawmill scope:bp_fx_t = building_type:sawmill } }
+		if = { limit = { exists = goods:lumber scope:bp_fx_g = goods:lumber } set_local_variable = { name = bp_fx_w value = 0.2 } }
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:schwaz_mine }
-		if = { limit = { scope:bp_fx_g = goods:silver } set_local_variable = { name = bp_fx_w value = 2 } }
+		limit = { AND = { exists = building_type:schwaz_mine scope:bp_fx_t = building_type:schwaz_mine } }
+		if = { limit = { exists = goods:silver scope:bp_fx_g = goods:silver } set_local_variable = { name = bp_fx_w value = 2 } }
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:sugar_plantation }
-		if = { limit = { scope:bp_fx_g = goods:sugar } set_local_variable = { name = bp_fx_w value = 0.1 } }
+		limit = { AND = { exists = building_type:sugar_plantation scope:bp_fx_t = building_type:sugar_plantation } }
+		if = { limit = { exists = goods:sugar scope:bp_fx_g = goods:sugar } set_local_variable = { name = bp_fx_w value = 0.1 } }
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:tobacco_plantation }
-		if = { limit = { scope:bp_fx_g = goods:tobacco } set_local_variable = { name = bp_fx_w value = 0.1 } }
+		limit = { AND = { exists = building_type:tobacco_plantation scope:bp_fx_t = building_type:tobacco_plantation } }
+		if = { limit = { exists = goods:tobacco scope:bp_fx_g = goods:tobacco } set_local_variable = { name = bp_fx_w value = 0.1 } }
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:windmill }
-		if = { limit = { scope:bp_fx_g = goods:wheat } set_local_variable = { name = bp_fx_w value = 0.1 } }
-		else_if = { limit = { scope:bp_fx_g = goods:rice } set_local_variable = { name = bp_fx_w value = 0.1 } }
-		else_if = { limit = { scope:bp_fx_g = goods:millet } set_local_variable = { name = bp_fx_w value = 0.1 } }
+		limit = { AND = { exists = building_type:windmill scope:bp_fx_t = building_type:windmill } }
+		if = { limit = { exists = goods:wheat scope:bp_fx_g = goods:wheat } set_local_variable = { name = bp_fx_w value = 0.1 } }
+		else_if = { limit = { exists = goods:rice scope:bp_fx_g = goods:rice } set_local_variable = { name = bp_fx_w value = 0.1 } }
+		else_if = { limit = { exists = goods:millet scope:bp_fx_g = goods:millet } set_local_variable = { name = bp_fx_w value = 0.1 } }
 	}
 }
 # What the unchanged game writes for scope:bp_fx_t, of the raw good scope:bp_fx_g and of all raw goods: local bp_fx_x (as bp_fx_yield_here).
 bp_fx_yield_here_written = {
 	bp_fx_yield_written = yes
 	set_local_variable = { name = bp_fx_x value = local_var:bp_fx_w }
-	if = { limit = { scope:bp_fx_t = building_type:farming_village } change_local_variable = { name = bp_fx_x add = 0.025 } }
-	if = { limit = { scope:bp_fx_t = building_type:great_valley_complex } change_local_variable = { name = bp_fx_x add = 0.25 } }
-	if = { limit = { scope:bp_fx_t = building_type:pomor_outpost } change_local_variable = { name = bp_fx_x add = 0.33 } }
-	if = { limit = { scope:bp_fx_t = building_type:trade_company_local_venture } change_local_variable = { name = bp_fx_x add = 0.33 } }
+	if = {
+		limit = { AND = { exists = building_type:farming_village scope:bp_fx_t = building_type:farming_village } }
+		change_local_variable = { name = bp_fx_x add = 0.025 }
+	}
+	if = {
+		limit = { AND = { exists = building_type:great_valley_complex scope:bp_fx_t = building_type:great_valley_complex } }
+		change_local_variable = { name = bp_fx_x add = 0.25 }
+	}
+	if = {
+		limit = { AND = { exists = building_type:pomor_outpost scope:bp_fx_t = building_type:pomor_outpost } }
+		change_local_variable = { name = bp_fx_x add = 0.33 }
+	}
+	if = {
+		limit = { AND = { exists = building_type:trade_company_local_venture scope:bp_fx_t = building_type:trade_company_local_venture } }
+		change_local_variable = { name = bp_fx_x add = 0.33 }
+	}
 }
 # The same as if its rows had come: every good it is written for (bp_fx_yields_lost).
 bp_fx_yield_put_written = {
 	if = {
-		limit = { scope:bp_fx_t = building_type:ablaq_palace }
-		goods:cloth = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
+		limit = { AND = { exists = building_type:ablaq_palace scope:bp_fx_t = building_type:ablaq_palace } }
+		if = {
+			limit = { exists = goods:cloth }
+			goods:cloth = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:bubu_building }
-		goods:fish = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
+		limit = { AND = { exists = building_type:bubu_building scope:bp_fx_t = building_type:bubu_building } }
+		if = {
+			limit = { exists = goods:fish }
+			goods:fish = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:cotton_plantation }
-		goods:cotton = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
+		limit = { AND = { exists = building_type:cotton_plantation scope:bp_fx_t = building_type:cotton_plantation } }
+		if = {
+			limit = { exists = goods:cotton }
+			goods:cotton = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:fulani_cattle_rearing_pen }
-		goods:livestock = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
+		limit = { AND = { exists = building_type:fulani_cattle_rearing_pen scope:bp_fx_t = building_type:fulani_cattle_rearing_pen } }
+		if = {
+			limit = { exists = goods:livestock }
+			goods:livestock = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:llotja_seda }
-		goods:silk = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
+		limit = { AND = { exists = building_type:llotja_seda scope:bp_fx_t = building_type:llotja_seda } }
+		if = {
+			limit = { exists = goods:silk }
+			goods:silk = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:local_smelters }
-		goods:iron = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
-		goods:copper = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
-		goods:tin = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
-		goods:lead = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
+		limit = { AND = { exists = building_type:local_smelters scope:bp_fx_t = building_type:local_smelters } }
+		if = {
+			limit = { exists = goods:iron }
+			goods:iron = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
+		if = {
+			limit = { exists = goods:copper }
+			goods:copper = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
+		if = {
+			limit = { exists = goods:tin }
+			goods:tin = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
+		if = {
+			limit = { exists = goods:lead }
+			goods:lead = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:mercury_patio }
-		goods:goods_gold = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
-		goods:silver = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
+		limit = { AND = { exists = building_type:mercury_patio scope:bp_fx_t = building_type:mercury_patio } }
+		if = {
+			limit = { exists = goods:goods_gold }
+			goods:goods_gold = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
+		if = {
+			limit = { exists = goods:silver }
+			goods:silver = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:sawmill }
-		goods:lumber = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
+		limit = { AND = { exists = building_type:sawmill scope:bp_fx_t = building_type:sawmill } }
+		if = {
+			limit = { exists = goods:lumber }
+			goods:lumber = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:schwaz_mine }
-		goods:silver = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
+		limit = { AND = { exists = building_type:schwaz_mine scope:bp_fx_t = building_type:schwaz_mine } }
+		if = {
+			limit = { exists = goods:silver }
+			goods:silver = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:sugar_plantation }
-		goods:sugar = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
+		limit = { AND = { exists = building_type:sugar_plantation scope:bp_fx_t = building_type:sugar_plantation } }
+		if = {
+			limit = { exists = goods:sugar }
+			goods:sugar = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:tobacco_plantation }
-		goods:tobacco = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
+		limit = { AND = { exists = building_type:tobacco_plantation scope:bp_fx_t = building_type:tobacco_plantation } }
+		if = {
+			limit = { exists = goods:tobacco }
+			goods:tobacco = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
 	}
 	if = {
-		limit = { scope:bp_fx_t = building_type:windmill }
-		goods:wheat = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
-		goods:rice = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
-		goods:millet = { save_scope_as = bp_fx_g }
-		bp_fx_good_put = yes
-		bp_fx_yield_slot = yes
+		limit = { AND = { exists = building_type:windmill scope:bp_fx_t = building_type:windmill } }
+		if = {
+			limit = { exists = goods:wheat }
+			goods:wheat = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
+		if = {
+			limit = { exists = goods:rice }
+			goods:rice = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
+		if = {
+			limit = { exists = goods:millet }
+			goods:millet = { save_scope_as = bp_fx_g }
+			bp_fx_good_put = yes
+			bp_fx_yield_slot = yes
+		}
 	}
 }
 # The same as if the row of the type itself had come: which output it raises, of single goods or of every raw good.
 bp_fx_mark_written = {
 	if = {
-		limit = { OR = { scope:bp_fx_t = building_type:ablaq_palace scope:bp_fx_t = building_type:bubu_building scope:bp_fx_t = building_type:cotton_plantation scope:bp_fx_t = building_type:fulani_cattle_rearing_pen scope:bp_fx_t = building_type:llotja_seda scope:bp_fx_t = building_type:local_smelters scope:bp_fx_t = building_type:mercury_patio scope:bp_fx_t = building_type:sawmill scope:bp_fx_t = building_type:schwaz_mine scope:bp_fx_t = building_type:sugar_plantation scope:bp_fx_t = building_type:tobacco_plantation scope:bp_fx_t = building_type:windmill } }
+		limit = { OR = { AND = { exists = building_type:ablaq_palace scope:bp_fx_t = building_type:ablaq_palace } AND = { exists = building_type:bubu_building scope:bp_fx_t = building_type:bubu_building } AND = { exists = building_type:cotton_plantation scope:bp_fx_t = building_type:cotton_plantation } AND = { exists = building_type:fulani_cattle_rearing_pen scope:bp_fx_t = building_type:fulani_cattle_rearing_pen } AND = { exists = building_type:llotja_seda scope:bp_fx_t = building_type:llotja_seda } AND = { exists = building_type:local_smelters scope:bp_fx_t = building_type:local_smelters } AND = { exists = building_type:mercury_patio scope:bp_fx_t = building_type:mercury_patio } AND = { exists = building_type:sawmill scope:bp_fx_t = building_type:sawmill } AND = { exists = building_type:schwaz_mine scope:bp_fx_t = building_type:schwaz_mine } AND = { exists = building_type:sugar_plantation scope:bp_fx_t = building_type:sugar_plantation } AND = { exists = building_type:tobacco_plantation scope:bp_fx_t = building_type:tobacco_plantation } AND = { exists = building_type:windmill scope:bp_fx_t = building_type:windmill } } }
 		add_to_variable_list = { name = bp_fxn_out target = scope:bp_fx_t }
 	}
 	if = {
-		limit = { OR = { scope:bp_fx_t = building_type:farming_village scope:bp_fx_t = building_type:great_valley_complex scope:bp_fx_t = building_type:pomor_outpost scope:bp_fx_t = building_type:trade_company_local_venture } }
+		limit = { OR = { AND = { exists = building_type:farming_village scope:bp_fx_t = building_type:farming_village } AND = { exists = building_type:great_valley_complex scope:bp_fx_t = building_type:great_valley_complex } AND = { exists = building_type:pomor_outpost scope:bp_fx_t = building_type:pomor_outpost } AND = { exists = building_type:trade_company_local_venture scope:bp_fx_t = building_type:trade_company_local_venture } } }
 		add_to_variable_list = { name = bp_fxn_raw target = scope:bp_fx_t }
 		add_to_variable_list = { name = bp_fxh_rw target = scope:bp_fx_t }
 	}
@@ -8561,6 +9067,358 @@ bp_fx_yield_copy = {
 				}
 			}
 		}
+		if = {
+			limit = { local_var:bp_fx_k >= 17 }
+			"variable_map(bp_fxq_og17|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og17 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq17 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq17 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq17|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os17 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq17 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os17 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq17 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os17 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_fx_k >= 18 }
+			"variable_map(bp_fxq_og18|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og18 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq18 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq18 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq18|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os18 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq18 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os18 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq18 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os18 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_fx_k >= 19 }
+			"variable_map(bp_fxq_og19|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og19 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq19 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq19 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq19|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os19 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq19 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os19 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq19 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os19 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_fx_k >= 20 }
+			"variable_map(bp_fxq_og20|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og20 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq20 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq20 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq20|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os20 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq20 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os20 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq20 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os20 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_fx_k >= 21 }
+			"variable_map(bp_fxq_og21|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og21 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq21 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq21 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq21|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os21 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq21 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os21 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq21 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os21 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_fx_k >= 22 }
+			"variable_map(bp_fxq_og22|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og22 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq22 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq22 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq22|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os22 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq22 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os22 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq22 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os22 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_fx_k >= 23 }
+			"variable_map(bp_fxq_og23|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og23 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq23 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq23 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq23|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os23 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq23 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os23 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq23 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os23 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_fx_k >= 24 }
+			"variable_map(bp_fxq_og24|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og24 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq24 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq24 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq24|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os24 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq24 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os24 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq24 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os24 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_fx_k >= 25 }
+			"variable_map(bp_fxq_og25|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og25 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq25 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq25 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq25|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os25 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq25 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os25 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq25 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os25 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_fx_k >= 26 }
+			"variable_map(bp_fxq_og26|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og26 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq26 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq26 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq26|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os26 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq26 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os26 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq26 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os26 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_fx_k >= 27 }
+			"variable_map(bp_fxq_og27|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og27 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq27 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq27 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq27|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os27 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq27 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os27 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq27 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os27 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_fx_k >= 28 }
+			"variable_map(bp_fxq_og28|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og28 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq28 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq28 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq28|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os28 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq28 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os28 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq28 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os28 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_fx_k >= 29 }
+			"variable_map(bp_fxq_og29|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og29 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq29 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq29 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq29|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os29 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq29 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os29 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq29 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os29 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_fx_k >= 30 }
+			"variable_map(bp_fxq_og30|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og30 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq30 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq30 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq30|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os30 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq30 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os30 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq30 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os30 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_fx_k >= 31 }
+			"variable_map(bp_fxq_og31|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og31 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq31 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq31 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq31|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os31 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq31 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os31 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq31 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os31 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
+		if = {
+			limit = { local_var:bp_fx_k >= 32 }
+			"variable_map(bp_fxq_og32|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			add_to_variable_map = { name = bp_fx_og32 key = scope:bp_fx_t value = scope:bp_fx_g }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_fxq_oq32 KEY = scope:bp_fx_t } }
+				add_to_variable_map = { name = bp_fx_oq32 key = scope:bp_fx_t value = "variable_map(bp_fxq_oq32|scope:bp_fx_t)" }
+				add_to_variable_map = { name = bp_fx_os32 key = scope:bp_fx_t value = 1 }
+			}
+			else = {
+				bp_fx_yield_written = yes
+				if = {
+					limit = { local_var:bp_fx_w > 0 }
+					add_to_variable_map = { name = bp_fx_oq32 key = scope:bp_fx_t value = local_var:bp_fx_w }
+					add_to_variable_map = { name = bp_fx_os32 key = scope:bp_fx_t value = 2 }
+				}
+				else = {
+					add_to_variable_map = { name = bp_fx_oq32 key = scope:bp_fx_t value = 0.1 }
+					add_to_variable_map = { name = bp_fx_os32 key = scope:bp_fx_t value = 3 }
+				}
+			}
+		}
 	}
 }
 # scope:bp_fx_t: calls DO for each good whose output it changes, with scope:bp_fx_g, local bp_fx_q how much and bp_fx_f where that came from.
@@ -8680,6 +9538,118 @@ bp_fx_yield_each = {
 			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os16|scope:bp_fx_t)" }
 			$DO$ = yes
 		}
+		if = {
+			limit = { local_var:bp_fx_many >= 17 }
+			"variable_map(bp_fx_og17|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq17|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os17|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 18 }
+			"variable_map(bp_fx_og18|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq18|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os18|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 19 }
+			"variable_map(bp_fx_og19|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq19|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os19|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 20 }
+			"variable_map(bp_fx_og20|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq20|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os20|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 21 }
+			"variable_map(bp_fx_og21|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq21|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os21|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 22 }
+			"variable_map(bp_fx_og22|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq22|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os22|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 23 }
+			"variable_map(bp_fx_og23|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq23|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os23|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 24 }
+			"variable_map(bp_fx_og24|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq24|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os24|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 25 }
+			"variable_map(bp_fx_og25|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq25|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os25|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 26 }
+			"variable_map(bp_fx_og26|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq26|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os26|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 27 }
+			"variable_map(bp_fx_og27|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq27|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os27|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 28 }
+			"variable_map(bp_fx_og28|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq28|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os28|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 29 }
+			"variable_map(bp_fx_og29|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq29|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os29|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 30 }
+			"variable_map(bp_fx_og30|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq30|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os30|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 31 }
+			"variable_map(bp_fx_og31|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq31|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os31|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 32 }
+			"variable_map(bp_fx_og32|scope:bp_fx_t)" = { save_scope_as = bp_fx_g }
+			set_local_variable = { name = bp_fx_q value = "variable_map(bp_fx_oq32|scope:bp_fx_t)" }
+			set_local_variable = { name = bp_fx_f value = "variable_map(bp_fx_os32|scope:bp_fx_t)" }
+			$DO$ = yes
+		}
 	}
 }
 # scope:bp_fx_t, scope:bp_fx_g a raw good: local bp_fx_x how much one level adds to its output, of its own and with all raw goods.
@@ -8751,6 +9721,70 @@ bp_fx_yield_here = {
 		if = {
 			limit = { local_var:bp_fx_many >= 16 "variable_map(bp_fx_og16|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
 			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq16|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 17 "variable_map(bp_fx_og17|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq17|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 18 "variable_map(bp_fx_og18|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq18|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 19 "variable_map(bp_fx_og19|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq19|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 20 "variable_map(bp_fx_og20|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq20|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 21 "variable_map(bp_fx_og21|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq21|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 22 "variable_map(bp_fx_og22|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq22|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 23 "variable_map(bp_fx_og23|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq23|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 24 "variable_map(bp_fx_og24|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq24|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 25 "variable_map(bp_fx_og25|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq25|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 26 "variable_map(bp_fx_og26|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq26|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 27 "variable_map(bp_fx_og27|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq27|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 28 "variable_map(bp_fx_og28|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq28|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 29 "variable_map(bp_fx_og29|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq29|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 30 "variable_map(bp_fx_og30|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq30|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 31 "variable_map(bp_fx_og31|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq31|scope:bp_fx_t)" }
+		}
+		if = {
+			limit = { local_var:bp_fx_many >= 32 "variable_map(bp_fx_og32|scope:bp_fx_t)" = { this = scope:bp_fx_g } }
+			set_local_variable = { name = bp_fx_x value = "variable_map(bp_fx_oq32|scope:bp_fx_t)" }
 		}
 	}
 	if = {

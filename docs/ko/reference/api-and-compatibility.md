@@ -70,7 +70,7 @@ refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 6"}, {"cls": "is-on"
 | `bp_api_frame_cap` | `0.6` | 모든 비수익 계좌 합계 상한 (`0.3–0.9`) |
 | `bp_api_stock_months` | `12` | 부족 판정을 면제하는 비축 개월 수 |
 | `bp_api_debt_build` | 미설정 (꺼짐) | 대출이 있어도 평소대로 건설 |
-| `bp_api_war_prep` | 미설정 (꺼짐) | 군수품 우선 + 전시 유지비 + 성 업그레이드 |
+| `bp_api_war_prep` | 미설정 (꺼짐) | 군수품 우선 + 전시 유지비 + 성 업그레이드. 모드는 재정 전체 및 군 유지비 항목이 모두 켜져 있을 때만 군 유지비를 조정합니다. |
 | `bp_api_respect_building_limit` | 미설정 (꺼짐) | 지원 건물 레벨 준수 |
 | `bp_api_market_enabled` / `bp_api_market_move_enabled` | 미설정 (꺼짐) | `2` = 추천 보기, 그 외 = 자동 |
 | `bp_api_cab_enabled` | 미설정 (꺼짐) | 내각 자동화 활성 |

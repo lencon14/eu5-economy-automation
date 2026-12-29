@@ -70,7 +70,7 @@ Opublikowane nazwy `bp_api_*` gwarantują brak cichej zmiany nazw lub usunięcia
 | `bp_api_frame_cap` | `0.6` | Łączny limit wszystkich kont niedochodowych (`0.3–0.9`) |
 | `bp_api_stock_months` | `12` | Miesiące zapasu zwalniające z blokady niedoboru |
 | `bp_api_debt_build` | Nieustawione (WYŁ.) | Buduje normalnie także przy długach |
-| `bp_api_war_prep` | Nieustawione (WYŁ.) | Priorytet towarów wojennych + utrzymanie wojenne + ulepszenia zamków |
+| `bp_api_war_prep` | Nieustawione (WYŁ.) | Priorytet towarów wojennych + utrzymanie wojenne + ulepszenia zamków. Mod zmienia koszty utrzymania wojsk tylko wtedy, gdy włączono „Całość finansów” i „Utrzymanie wojska”. |
 | `bp_api_respect_building_limit` | Nieustawione (WYŁ.) | Przestrzegaj Wspieranych poziomów budowli |
 | `bp_api_market_enabled` / `bp_api_market_move_enabled` | Nieustawione (WYŁ.) | `2` = tylko zalecenia, inna wartość = automatycznie |
 | `bp_api_cab_enabled` | Nieustawione (WYŁ.) | Włącz automatyzację gabinetu |

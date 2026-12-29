@@ -32,25 +32,30 @@ widget = {
 		state = { name = _show duration = 0.5 on_finish = "[GetScriptedGui('bp_tar_restage').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
 	}
 
-	# Lists are built into widgets only while a read is pending (#54).
 	widget = {
 		size = { 0 0 }
-		visible = "[GetScriptedGui('bp_tar_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_tar_mk')]"
-			item = {
+		# #424: remove the entire row tree when the request closes. Keep the clock outside it.
+		datamodel = "[DataModelRepeatedItem(Select_int32(GetScriptedGui('bp_tar_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), '(int32)1', '(int32)0'))]"
+		item = {
+			widget = {
+				size = { 0 0 }
 				widget = {
 					size = { 0 0 }
-					datacontext = "[Scope.GetLocation]"
-					datamodel = "[GetPlayer.MakeScope.GetList('bp_tar_gl')]"
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_tar_mk')]"
 					item = {
 						widget = {
 							size = { 0 0 }
-							datacontext = "[Scope.GetGoods]"
-							state = {
-								name = bp_tar_read
-								on_finish = "[GetScriptedGui('bp_tar_rec').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_tg', Goods.MakeScope).AddScope('bp_d', MakeScopeValue(Location.GetMarket.GetDemand(Goods.Self))).AddScope('bp_s', MakeScopeValue(Location.GetMarket.GetSupply(Goods.Self))).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(Goods.Self))).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(Goods.Self).GetStockpile)).AddScope('bp_exp', MakeScopeValue(Location.GetMarket.GetDemandExportOnly(Goods.Self))).AddScope('bp_cap', MakeScopeBool(And(GreaterThan_float(GetExportTariffInMarketSliderValue(Goods.Self, Location.GetMarket.Self), FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tar_lo').GetValue)), LessThan_float(GetExportTariffInMarketSliderValue(Goods.Self, Location.GetMarket.Self), FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tar_hi').GetValue))))).End)]"
+							datacontext = "[Scope.GetLocation]"
+							datamodel = "[GetPlayer.MakeScope.GetList('bp_tar_gl')]"
+							item = {
+								widget = {
+									size = { 0 0 }
+									datacontext = "[Scope.GetGoods]"
+									state = {
+										name = bp_tar_read
+										on_finish = "[GetScriptedGui('bp_tar_rec').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_country', GetPlayer.MakeScope).AddScope('bp_tg', Goods.MakeScope).AddScope('bp_d', MakeScopeValue(Location.GetMarket.GetDemand(Goods.Self))).AddScope('bp_s', MakeScopeValue(Location.GetMarket.GetSupply(Goods.Self))).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(Goods.Self))).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(Goods.Self).GetStockpile)).AddScope('bp_exp', MakeScopeValue(Location.GetMarket.GetDemandExportOnly(Goods.Self))).AddScope('bp_cap', MakeScopeBool(And(GreaterThan_float(GetExportTariffInMarketSliderValue(Goods.Self, Location.GetMarket.Self), FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tar_lo').GetValue)), LessThan_float(GetExportTariffInMarketSliderValue(Goods.Self, Location.GetMarket.Self), FixedPointToFloat(GetPlayer.MakeScope.Var('bp_tar_hi').GetValue))))).End)]"
+									}
+								}
 							}
 						}
 					}

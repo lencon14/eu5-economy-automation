@@ -3,18 +3,25 @@
 # script switches as before, and the hidden window bp_methods_list.gui then asks about the buildings just switched. On a no the building
 # goes back to the method it had, and the place does not take that method again for a year. A window that never answers changes nothing.
 # Location maps by building type (a place has one building of a type): bp_pmq_new the method taken, bp_pmq_old the one before; pairs 2 to 8 for
-# each further slot switched before the answer (the live list reads up to eight). Country: bp_pmq_b the buildings to ask about, bp_pmq_said those the window spoke for, bp_pmq_ask while it does.
+# each further slot switched before the answer (the live list reads up to eight). Country: bp_pmq_b the pending buildings, bp_pmq_batch the current request, bp_pmq_ask its epoch.
 
 # Location scope, root the player country, right after a switch. B the building, T its type, NEW and OLD the methods (all of them scopes).
 bp_pmq_note = {
-	# The window has spoken for this building and only has to close: that question is settled, this switch is a new one.
-	if = {
-		limit = { root = { has_variable_list = bp_pmq_said is_target_in_variable_list = { name = bp_pmq_said target = $B$ } } }
-		bp_pmq_forget = { T = $T$ }
-		root = { remove_list_variable = { name = bp_pmq_said target = $B$ } }
+	# A later change belongs to the next batch. Other pairs already in
+	# this request must still receive their own answers.
+	root = {
+		bp_pmq_wake = { B = $B$ }
+		if = {
+			limit = {
+				has_variable_list = bp_pmq_batch is_target_in_variable_list = { name = bp_pmq_batch target = $B$ }
+				NAND = { has_variable_list = bp_pmq_changed is_target_in_variable_list = { name = bp_pmq_changed target = $B$ } }
+			}
+			add_to_variable_list = { name = bp_pmq_changed target = $B$ }
+		}
 	}
-	# No question about this building is open: marks that are here all the same are those of one that stood here before.
-	else_if = {
+	# Resolved pairs are removed on receipt. A later change of one slot must
+	# not discard an unanswered change of another slot on the same building.
+	if = {
 		limit = { root = { NAND = { has_variable_list = bp_pmq_b is_target_in_variable_list = { name = bp_pmq_b target = $B$ } } } }
 		bp_pmq_forget = { T = $T$ }
 	}
@@ -22,75 +29,111 @@ bp_pmq_note = {
 	$T$ = { save_scope_as = bp_pmq_kt }
 	$OLD$ = { save_scope_as = bp_pmq_ko }
 	set_local_variable = { name = bp_pmq_again value = 0 }
+	# bp_pm_change_once established that the destination was not running
+	# just before the switch. Any older question about that destination
+	# is obsolete. Check all eight pairs, even after finding the source.
+	$NEW$ = { save_scope_as = bp_pmq_target }
 	$OLD$ = { save_scope_as = bp_pmq_prev }
 	if = {
-		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old KEY = $T$ } }
+		limit = { bp_map_has_key = { MAP = bp_pmq_new KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old KEY = $T$ } }
 		"variable_map(bp_pmq_new|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
 		if = {
-			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_target } }
+			bp_pmq_clear_pair = { N = bp_pmq_new O = bp_pmq_old T = $T$ }
+		}
+		else_if = {
+			limit = { local_var:bp_pmq_again = 0 scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
 			"variable_map(bp_pmq_old|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
 			set_local_variable = { name = bp_pmq_again value = 1 }
 		}
 	}
 	if = {
-		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new2 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old2 KEY = $T$ } }
+		limit = { bp_map_has_key = { MAP = bp_pmq_new2 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old2 KEY = $T$ } }
 		"variable_map(bp_pmq_new2|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
 		if = {
-			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_target } }
+			bp_pmq_clear_pair = { N = bp_pmq_new2 O = bp_pmq_old2 T = $T$ }
+		}
+		else_if = {
+			limit = { local_var:bp_pmq_again = 0 scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
 			"variable_map(bp_pmq_old2|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
 			set_local_variable = { name = bp_pmq_again value = 2 }
 		}
 	}
 	if = {
-		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new3 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old3 KEY = $T$ } }
+		limit = { bp_map_has_key = { MAP = bp_pmq_new3 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old3 KEY = $T$ } }
 		"variable_map(bp_pmq_new3|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
 		if = {
-			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_target } }
+			bp_pmq_clear_pair = { N = bp_pmq_new3 O = bp_pmq_old3 T = $T$ }
+		}
+		else_if = {
+			limit = { local_var:bp_pmq_again = 0 scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
 			"variable_map(bp_pmq_old3|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
 			set_local_variable = { name = bp_pmq_again value = 3 }
 		}
 	}
 	if = {
-		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new4 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old4 KEY = $T$ } }
+		limit = { bp_map_has_key = { MAP = bp_pmq_new4 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old4 KEY = $T$ } }
 		"variable_map(bp_pmq_new4|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
 		if = {
-			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_target } }
+			bp_pmq_clear_pair = { N = bp_pmq_new4 O = bp_pmq_old4 T = $T$ }
+		}
+		else_if = {
+			limit = { local_var:bp_pmq_again = 0 scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
 			"variable_map(bp_pmq_old4|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
 			set_local_variable = { name = bp_pmq_again value = 4 }
 		}
 	}
 	if = {
-		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new5 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old5 KEY = $T$ } }
+		limit = { bp_map_has_key = { MAP = bp_pmq_new5 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old5 KEY = $T$ } }
 		"variable_map(bp_pmq_new5|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
 		if = {
-			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_target } }
+			bp_pmq_clear_pair = { N = bp_pmq_new5 O = bp_pmq_old5 T = $T$ }
+		}
+		else_if = {
+			limit = { local_var:bp_pmq_again = 0 scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
 			"variable_map(bp_pmq_old5|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
 			set_local_variable = { name = bp_pmq_again value = 5 }
 		}
 	}
 	if = {
-		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new6 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old6 KEY = $T$ } }
+		limit = { bp_map_has_key = { MAP = bp_pmq_new6 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old6 KEY = $T$ } }
 		"variable_map(bp_pmq_new6|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
 		if = {
-			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_target } }
+			bp_pmq_clear_pair = { N = bp_pmq_new6 O = bp_pmq_old6 T = $T$ }
+		}
+		else_if = {
+			limit = { local_var:bp_pmq_again = 0 scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
 			"variable_map(bp_pmq_old6|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
 			set_local_variable = { name = bp_pmq_again value = 6 }
 		}
 	}
 	if = {
-		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new7 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old7 KEY = $T$ } }
+		limit = { bp_map_has_key = { MAP = bp_pmq_new7 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old7 KEY = $T$ } }
 		"variable_map(bp_pmq_new7|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
 		if = {
-			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_target } }
+			bp_pmq_clear_pair = { N = bp_pmq_new7 O = bp_pmq_old7 T = $T$ }
+		}
+		else_if = {
+			limit = { local_var:bp_pmq_again = 0 scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
 			"variable_map(bp_pmq_old7|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
 			set_local_variable = { name = bp_pmq_again value = 7 }
 		}
 	}
 	if = {
-		limit = { local_var:bp_pmq_again = 0 bp_map_has_key = { MAP = bp_pmq_new8 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old8 KEY = $T$ } }
+		limit = { bp_map_has_key = { MAP = bp_pmq_new8 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old8 KEY = $T$ } }
 		"variable_map(bp_pmq_new8|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_kn }
 		if = {
-			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
+			limit = { scope:bp_pmq_kn = { this = scope:bp_pmq_target } }
+			bp_pmq_clear_pair = { N = bp_pmq_new8 O = bp_pmq_old8 T = $T$ }
+		}
+		else_if = {
+			limit = { local_var:bp_pmq_again = 0 scope:bp_pmq_kn = { this = scope:bp_pmq_ko } }
 			"variable_map(bp_pmq_old8|scope:bp_pmq_kt)" = { save_scope_as = bp_pmq_prev }
 			set_local_variable = { name = bp_pmq_again value = 8 }
 		}
@@ -98,34 +141,42 @@ bp_pmq_note = {
 	if = {
 		limit = { OR = { local_var:bp_pmq_again = 1 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old KEY = $T$ } } } } }
 		bp_pmq_save_pair = { N = bp_pmq_new O = bp_pmq_old T = $T$ PM = $NEW$ }
+		root = { bp_pmq_defer_pair = { B = $B$ LIST = bp_pmq_late1 } }
 	}
 	else_if = {
 		limit = { OR = { local_var:bp_pmq_again = 2 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new2 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old2 KEY = $T$ } } } } }
 		bp_pmq_save_pair = { N = bp_pmq_new2 O = bp_pmq_old2 T = $T$ PM = $NEW$ }
+		root = { bp_pmq_defer_pair = { B = $B$ LIST = bp_pmq_late2 } }
 	}
 	else_if = {
 		limit = { OR = { local_var:bp_pmq_again = 3 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new3 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old3 KEY = $T$ } } } } }
 		bp_pmq_save_pair = { N = bp_pmq_new3 O = bp_pmq_old3 T = $T$ PM = $NEW$ }
+		root = { bp_pmq_defer_pair = { B = $B$ LIST = bp_pmq_late3 } }
 	}
 	else_if = {
 		limit = { OR = { local_var:bp_pmq_again = 4 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new4 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old4 KEY = $T$ } } } } }
 		bp_pmq_save_pair = { N = bp_pmq_new4 O = bp_pmq_old4 T = $T$ PM = $NEW$ }
+		root = { bp_pmq_defer_pair = { B = $B$ LIST = bp_pmq_late4 } }
 	}
 	else_if = {
 		limit = { OR = { local_var:bp_pmq_again = 5 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new5 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old5 KEY = $T$ } } } } }
 		bp_pmq_save_pair = { N = bp_pmq_new5 O = bp_pmq_old5 T = $T$ PM = $NEW$ }
+		root = { bp_pmq_defer_pair = { B = $B$ LIST = bp_pmq_late5 } }
 	}
 	else_if = {
 		limit = { OR = { local_var:bp_pmq_again = 6 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new6 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old6 KEY = $T$ } } } } }
 		bp_pmq_save_pair = { N = bp_pmq_new6 O = bp_pmq_old6 T = $T$ PM = $NEW$ }
+		root = { bp_pmq_defer_pair = { B = $B$ LIST = bp_pmq_late6 } }
 	}
 	else_if = {
 		limit = { OR = { local_var:bp_pmq_again = 7 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new7 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old7 KEY = $T$ } } } } }
 		bp_pmq_save_pair = { N = bp_pmq_new7 O = bp_pmq_old7 T = $T$ PM = $NEW$ }
+		root = { bp_pmq_defer_pair = { B = $B$ LIST = bp_pmq_late7 } }
 	}
 	else_if = {
 		limit = { OR = { local_var:bp_pmq_again = 8 AND = { local_var:bp_pmq_again = 0 NAND = { bp_map_has_key = { MAP = bp_pmq_new8 KEY = $T$ } bp_map_has_key = { MAP = bp_pmq_old8 KEY = $T$ } } } } }
 		bp_pmq_save_pair = { N = bp_pmq_new8 O = bp_pmq_old8 T = $T$ PM = $NEW$ }
+		root = { bp_pmq_defer_pair = { B = $B$ LIST = bp_pmq_late8 } }
 	}
 	root = {
 		if = {
@@ -133,6 +184,29 @@ bp_pmq_note = {
 			add_to_variable_list = { name = bp_pmq_b target = $B$ }
 		}
 	}
+}
+
+# Country scope. Defer by building and pair number, not by building alone.
+# Pair numbers stay put until answered, superseded or removed.
+bp_pmq_defer_pair = {
+	if = {
+		limit = {
+			has_variable_list = bp_pmq_changed is_target_in_variable_list = { name = bp_pmq_changed target = $B$ }
+			NAND = { has_variable_list = $LIST$ is_target_in_variable_list = { name = $LIST$ target = $B$ } }
+		}
+		add_to_variable_list = { name = $LIST$ target = $B$ }
+	}
+}
+bp_pmq_clear_changes = {
+	clear_variable_list = bp_pmq_changed
+	clear_variable_list = bp_pmq_late1
+	clear_variable_list = bp_pmq_late2
+	clear_variable_list = bp_pmq_late3
+	clear_variable_list = bp_pmq_late4
+	clear_variable_list = bp_pmq_late5
+	clear_variable_list = bp_pmq_late6
+	clear_variable_list = bp_pmq_late7
+	clear_variable_list = bp_pmq_late8
 }
 
 bp_pmq_save_pair = {
@@ -158,16 +232,84 @@ bp_pmq_forget = {
 	bp_pmq_clear_pair = { N = bp_pmq_new8 O = bp_pmq_old8 T = $T$ }
 }
 
+# Root: country. The second and later unanswered requests for one
+# building wait four weeks. A new change wakes just that building.
+bp_pmq_wake = {
+	if = {
+		limit = { has_variable_list = bp_pmq_delayed is_target_in_variable_list = { name = bp_pmq_delayed target = $B$ } }
+		remove_list_variable = { name = bp_pmq_delayed target = $B$ }
+	}
+	if = {
+		limit = { has_variable_list = bp_pmq_missed is_target_in_variable_list = { name = bp_pmq_missed target = $B$ } }
+		remove_list_variable = { name = bp_pmq_missed target = $B$ }
+	}
+}
+
+# #432. After the hand is returned, a delayed rejection must never switch
+# a method or ban it at the location. Fresh switches start with clean pairs.
+bp_pmq_reset_window = {
+	clear_variable_list = bp_pmq_batch
+	bp_pmq_clear_changes = yes
+	bp_drop_setting = { V = bp_pmq_ask }
+	bp_drop_setting = { V = bp_pmq_rows }
+	bp_drop_setting = { V = bp_pmq_matched }
+	bp_drop_setting = { V = bp_pmq_no_n }
+}
+
+bp_pmq_cancel = {
+	bp_pmq_reset_window = yes
+	clear_variable_list = bp_pmq_missed
+	clear_variable_list = bp_pmq_delayed
+	if = {
+		limit = { has_variable_list = bp_pmq_b }
+		every_in_list = {
+			variable = bp_pmq_b
+			limit = { exists = location }
+			building_type = { save_scope_as = bp_pmq_t }
+			location = { bp_pmq_forget = { T = scope:bp_pmq_t } }
+		}
+		clear_variable_list = bp_pmq_b
+	}
+	clear_variable_list = bp_pmq_said
+}
+
 # Root: the player country, at the end of a round. Not right after the last question: the window has to be seen closed once before it opens again (GG-111).
 # Buildings noted while the window speaks are asked about after the next round.
 bp_pmq_begin = {
 	if = {
-		limit = { is_human = yes has_variable_list = bp_pmq_b variable_list_size = { name = bp_pmq_b value > 0 } NOT = { exists = var:bp_pmq_ask } NOT = { exists = var:bp_pmq_rest } }
-		set_variable = { name = bp_pmq_rows value = 0 }
-		set_variable = { name = bp_pmq_no_n value = 0 }
-		clear_variable_list = bp_pmq_said
-		# As for the list of methods (bp_pmr_begin): at top speed the window takes more than a month.
-		set_variable = { name = bp_pmq_ask value = 1 days = 180 }
+		limit = { OR = { bp_api_is_active = no NOT = { exists = var:bp_api_methods_enabled } } }
+		bp_pmq_cancel = yes
+	}
+	else_if = {
+		# No GUI command closed the last request. Reconcile any replies
+		# before starting a new request.
+		limit = { NOT = { exists = var:bp_pmq_ask } exists = var:bp_pmq_rows exists = var:bp_pmq_matched exists = var:bp_pmq_no_n }
+		bp_pmq_collect = yes
+	}
+	else_if = {
+		limit = { has_variable_list = bp_pmq_b NOT = { exists = var:bp_pmq_ask } NOT = { exists = var:bp_pmq_rest } }
+		clear_variable_list = bp_pmq_batch
+		bp_pmq_clear_changes = yes
+		every_in_list = {
+			variable = bp_pmq_b
+			save_scope_as = bp_pmq_x
+			root = {
+				if = {
+					limit = { NAND = { has_variable_list = bp_pmq_delayed is_target_in_variable_list = { name = bp_pmq_delayed target = scope:bp_pmq_x } } }
+					add_to_variable_list = { name = bp_pmq_batch target = scope:bp_pmq_x }
+				}
+			}
+		}
+		if = {
+			limit = { has_variable_list = bp_pmq_batch variable_list_size = { name = bp_pmq_batch value > 0 } }
+			set_variable = { name = bp_pmq_rows value = 0 }
+			set_variable = { name = bp_pmq_matched value = 0 }
+			set_variable = { name = bp_pmq_no_n value = 0 }
+			clear_variable_list = bp_pmq_said
+			if = { limit = { exists = var:bp_pm_epoch } set_variable = { name = bp_pmq_ask value = var:bp_pm_epoch days = 180 } }
+			else = { set_variable = { name = bp_pmq_ask value = 1 days = 180 } }
+			if = { limit = { exists = var:bp_debug } debug_log = "BP|pm_check_start|[GetDateString]|round=[THIS.Var('bp_pmq_ask').GetValue]|buildings=[GetDataModelSize(THIS.GetList('bp_pmq_batch'))]" }
+		}
 	}
 }
 
@@ -175,71 +317,143 @@ bp_pmq_begin = {
 # lets the building use it.
 bp_pmq_row = {
 	if = {
+		limit = { exists = var:bp_pmq_ask OR = { bp_api_is_active = no NOT = { exists = var:bp_api_methods_enabled } } }
+		bp_pmq_cancel = yes
+	}
+	else_if = {
 		limit = {
 			exists = var:bp_pmq_ask
 			exists = scope:bp_pmq_x
 			exists = scope:bp_pmq_m
-			has_variable_list = bp_pmq_b
-			is_target_in_variable_list = { name = bp_pmq_b target = scope:bp_pmq_x }
+			has_variable_list = bp_pmq_batch
+			is_target_in_variable_list = { name = bp_pmq_batch target = scope:bp_pmq_x }
 		}
 		change_variable = { name = bp_pmq_rows add = 1 }
+		# Do not settle a slot on the strength of a reply about a different method.
 		if = {
-			limit = { NAND = { has_variable_list = bp_pmq_said is_target_in_variable_list = { name = bp_pmq_said target = scope:bp_pmq_x } } }
-			add_to_variable_list = { name = bp_pmq_said target = scope:bp_pmq_x }
-		}
-		if = {
-			# A building that went to another country in between is refused for its owner, not for the place.
-			limit = { scope:bp_pmq_ok = no scope:bp_pmq_x = { owner ?= root } }
+			limit = { exists = scope:bp_pmq_ok scope:bp_pmq_x = { owner ?= root exists = location NOT = { bp_bld_loc_off = yes } NOT = { bp_bld_pm_type_off = yes } } }
 			scope:bp_pmq_x = {
 				building_type = { save_scope_as = bp_pmq_t }
 				location = {
 					if = {
-						limit = { bp_map_has_key = { MAP = bp_pmq_new KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old KEY = scope:bp_pmq_t } }
-						"variable_map(bp_pmq_new|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
-						"variable_map(bp_pmq_old|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
-						bp_pmq_refused = yes
+						limit = {
+							bp_map_has_key = { MAP = bp_pmq_new KEY = scope:bp_pmq_t }
+							"variable_map(bp_pmq_new|scope:bp_pmq_t)" = { this = scope:bp_pmq_m }
+							bp_map_has_key = { MAP = bp_pmq_old KEY = scope:bp_pmq_t }
+							root = { NAND = { has_variable_list = bp_pmq_late1 is_target_in_variable_list = { name = bp_pmq_late1 target = scope:bp_pmq_x } } }
+						}
+						if = {
+							limit = { scope:bp_pmq_ok = no }
+							"variable_map(bp_pmq_old|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+							bp_pmq_refused = yes
+						}
+						bp_pmq_clear_pair = { N = bp_pmq_new O = bp_pmq_old T = scope:bp_pmq_t }
+						root = { change_variable = { name = bp_pmq_matched add = 1 } }
 					}
 					if = {
-						limit = { bp_map_has_key = { MAP = bp_pmq_new2 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old2 KEY = scope:bp_pmq_t } }
-						"variable_map(bp_pmq_new2|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
-						"variable_map(bp_pmq_old2|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
-						bp_pmq_refused = yes
+						limit = {
+							bp_map_has_key = { MAP = bp_pmq_new2 KEY = scope:bp_pmq_t }
+							"variable_map(bp_pmq_new2|scope:bp_pmq_t)" = { this = scope:bp_pmq_m }
+							bp_map_has_key = { MAP = bp_pmq_old2 KEY = scope:bp_pmq_t }
+							root = { NAND = { has_variable_list = bp_pmq_late2 is_target_in_variable_list = { name = bp_pmq_late2 target = scope:bp_pmq_x } } }
+						}
+						if = {
+							limit = { scope:bp_pmq_ok = no }
+							"variable_map(bp_pmq_old2|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+							bp_pmq_refused = yes
+						}
+						bp_pmq_clear_pair = { N = bp_pmq_new2 O = bp_pmq_old2 T = scope:bp_pmq_t }
+						root = { change_variable = { name = bp_pmq_matched add = 1 } }
 					}
 					if = {
-						limit = { bp_map_has_key = { MAP = bp_pmq_new3 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old3 KEY = scope:bp_pmq_t } }
-						"variable_map(bp_pmq_new3|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
-						"variable_map(bp_pmq_old3|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
-						bp_pmq_refused = yes
+						limit = {
+							bp_map_has_key = { MAP = bp_pmq_new3 KEY = scope:bp_pmq_t }
+							"variable_map(bp_pmq_new3|scope:bp_pmq_t)" = { this = scope:bp_pmq_m }
+							bp_map_has_key = { MAP = bp_pmq_old3 KEY = scope:bp_pmq_t }
+							root = { NAND = { has_variable_list = bp_pmq_late3 is_target_in_variable_list = { name = bp_pmq_late3 target = scope:bp_pmq_x } } }
+						}
+						if = {
+							limit = { scope:bp_pmq_ok = no }
+							"variable_map(bp_pmq_old3|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+							bp_pmq_refused = yes
+						}
+						bp_pmq_clear_pair = { N = bp_pmq_new3 O = bp_pmq_old3 T = scope:bp_pmq_t }
+						root = { change_variable = { name = bp_pmq_matched add = 1 } }
 					}
 					if = {
-						limit = { bp_map_has_key = { MAP = bp_pmq_new4 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old4 KEY = scope:bp_pmq_t } }
-						"variable_map(bp_pmq_new4|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
-						"variable_map(bp_pmq_old4|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
-						bp_pmq_refused = yes
+						limit = {
+							bp_map_has_key = { MAP = bp_pmq_new4 KEY = scope:bp_pmq_t }
+							"variable_map(bp_pmq_new4|scope:bp_pmq_t)" = { this = scope:bp_pmq_m }
+							bp_map_has_key = { MAP = bp_pmq_old4 KEY = scope:bp_pmq_t }
+							root = { NAND = { has_variable_list = bp_pmq_late4 is_target_in_variable_list = { name = bp_pmq_late4 target = scope:bp_pmq_x } } }
+						}
+						if = {
+							limit = { scope:bp_pmq_ok = no }
+							"variable_map(bp_pmq_old4|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+							bp_pmq_refused = yes
+						}
+						bp_pmq_clear_pair = { N = bp_pmq_new4 O = bp_pmq_old4 T = scope:bp_pmq_t }
+						root = { change_variable = { name = bp_pmq_matched add = 1 } }
 					}
 					if = {
-						limit = { bp_map_has_key = { MAP = bp_pmq_new5 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old5 KEY = scope:bp_pmq_t } }
-						"variable_map(bp_pmq_new5|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
-						"variable_map(bp_pmq_old5|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
-						bp_pmq_refused = yes
+						limit = {
+							bp_map_has_key = { MAP = bp_pmq_new5 KEY = scope:bp_pmq_t }
+							"variable_map(bp_pmq_new5|scope:bp_pmq_t)" = { this = scope:bp_pmq_m }
+							bp_map_has_key = { MAP = bp_pmq_old5 KEY = scope:bp_pmq_t }
+							root = { NAND = { has_variable_list = bp_pmq_late5 is_target_in_variable_list = { name = bp_pmq_late5 target = scope:bp_pmq_x } } }
+						}
+						if = {
+							limit = { scope:bp_pmq_ok = no }
+							"variable_map(bp_pmq_old5|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+							bp_pmq_refused = yes
+						}
+						bp_pmq_clear_pair = { N = bp_pmq_new5 O = bp_pmq_old5 T = scope:bp_pmq_t }
+						root = { change_variable = { name = bp_pmq_matched add = 1 } }
 					}
 					if = {
-						limit = { bp_map_has_key = { MAP = bp_pmq_new6 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old6 KEY = scope:bp_pmq_t } }
-						"variable_map(bp_pmq_new6|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
-						"variable_map(bp_pmq_old6|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
-						bp_pmq_refused = yes
+						limit = {
+							bp_map_has_key = { MAP = bp_pmq_new6 KEY = scope:bp_pmq_t }
+							"variable_map(bp_pmq_new6|scope:bp_pmq_t)" = { this = scope:bp_pmq_m }
+							bp_map_has_key = { MAP = bp_pmq_old6 KEY = scope:bp_pmq_t }
+							root = { NAND = { has_variable_list = bp_pmq_late6 is_target_in_variable_list = { name = bp_pmq_late6 target = scope:bp_pmq_x } } }
+						}
+						if = {
+							limit = { scope:bp_pmq_ok = no }
+							"variable_map(bp_pmq_old6|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+							bp_pmq_refused = yes
+						}
+						bp_pmq_clear_pair = { N = bp_pmq_new6 O = bp_pmq_old6 T = scope:bp_pmq_t }
+						root = { change_variable = { name = bp_pmq_matched add = 1 } }
 					}
 					if = {
-						limit = { bp_map_has_key = { MAP = bp_pmq_new7 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old7 KEY = scope:bp_pmq_t } }
-						"variable_map(bp_pmq_new7|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
-						"variable_map(bp_pmq_old7|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
-						bp_pmq_refused = yes
+						limit = {
+							bp_map_has_key = { MAP = bp_pmq_new7 KEY = scope:bp_pmq_t }
+							"variable_map(bp_pmq_new7|scope:bp_pmq_t)" = { this = scope:bp_pmq_m }
+							bp_map_has_key = { MAP = bp_pmq_old7 KEY = scope:bp_pmq_t }
+							root = { NAND = { has_variable_list = bp_pmq_late7 is_target_in_variable_list = { name = bp_pmq_late7 target = scope:bp_pmq_x } } }
+						}
+						if = {
+							limit = { scope:bp_pmq_ok = no }
+							"variable_map(bp_pmq_old7|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+							bp_pmq_refused = yes
+						}
+						bp_pmq_clear_pair = { N = bp_pmq_new7 O = bp_pmq_old7 T = scope:bp_pmq_t }
+						root = { change_variable = { name = bp_pmq_matched add = 1 } }
 					}
 					if = {
-						limit = { bp_map_has_key = { MAP = bp_pmq_new8 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old8 KEY = scope:bp_pmq_t } }
-						"variable_map(bp_pmq_new8|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_n }
-						"variable_map(bp_pmq_old8|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
-						bp_pmq_refused = yes
+						limit = {
+							bp_map_has_key = { MAP = bp_pmq_new8 KEY = scope:bp_pmq_t }
+							"variable_map(bp_pmq_new8|scope:bp_pmq_t)" = { this = scope:bp_pmq_m }
+							bp_map_has_key = { MAP = bp_pmq_old8 KEY = scope:bp_pmq_t }
+							root = { NAND = { has_variable_list = bp_pmq_late8 is_target_in_variable_list = { name = bp_pmq_late8 target = scope:bp_pmq_x } } }
+						}
+						if = {
+							limit = { scope:bp_pmq_ok = no }
+							"variable_map(bp_pmq_old8|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_o }
+							bp_pmq_refused = yes
+						}
+						bp_pmq_clear_pair = { N = bp_pmq_new8 O = bp_pmq_old8 T = scope:bp_pmq_t }
+						root = { change_variable = { name = bp_pmq_matched add = 1 } }
 					}
 				}
 			}
@@ -247,61 +461,154 @@ bp_pmq_row = {
 	}
 }
 
-# Location scope. The game says no to scope:bp_pmq_m in the building scope:bp_pmq_x. Only when it is the method the MOD took (scope:bp_pmq_n): the window
-# tells every method of the type. Undone only while the building still runs it.
+# Location scope. The game refused the pending method of this building.
+# Undo it only while the building still runs it.
 bp_pmq_refused = {
 	if = {
-		limit = { scope:bp_pmq_n = { this = scope:bp_pmq_m } }
+		limit = { NAND = { has_variable_list = bp_pmq_no is_target_in_variable_list = { name = bp_pmq_no target = scope:bp_pmq_m } } }
+		add_to_variable_list = { name = bp_pmq_no target = scope:bp_pmq_m days = 365 }
+	}
+	scope:bp_pmq_x = {
 		if = {
-			limit = { NAND = { has_variable_list = bp_pmq_no is_target_in_variable_list = { name = bp_pmq_no target = scope:bp_pmq_m } } }
-			add_to_variable_list = { name = bp_pmq_no target = scope:bp_pmq_m days = 365 }
+			limit = { any_production_method_of_building = { this = scope:bp_pmq_m } }
+			set_production_method = scope:bp_pmq_o
 		}
-		scope:bp_pmq_x = {
-			if = {
-				limit = { any_production_method_of_building = { this = scope:bp_pmq_m } }
-				set_production_method = scope:bp_pmq_o
-			}
-		}
-		root = { change_variable = { name = bp_pmq_no_n add = 1 } }
-		if = {
-			limit = { root = { exists = var:bp_debug } }
-			set_variable = { name = bp_pmq_log_t value = scope:bp_pmq_t }
-			set_variable = { name = bp_pmq_log_n value = scope:bp_pmq_m }
-			set_variable = { name = bp_pmq_log_o value = scope:bp_pmq_o }
-			debug_log = "BP|pm_refused|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.GetLocation.GetNameWithNoTooltip]|[THIS.Var('bp_pmq_log_t').GetBuildingType.GetNameWithNoTooltip]|new=[THIS.Var('bp_pmq_log_n').GetProductionMethod.GetNameWithNoTooltip]|back=[THIS.Var('bp_pmq_log_o').GetProductionMethod.GetNameWithNoTooltip]"
-			remove_variable = bp_pmq_log_t
-			remove_variable = bp_pmq_log_n
-			remove_variable = bp_pmq_log_o
-		}
+	}
+	root = { change_variable = { name = bp_pmq_no_n add = 1 } }
+	if = {
+		limit = { root = { exists = var:bp_debug } }
+		set_variable = { name = bp_pmq_log_t value = scope:bp_pmq_t }
+		set_variable = { name = bp_pmq_log_n value = scope:bp_pmq_m }
+		set_variable = { name = bp_pmq_log_o value = scope:bp_pmq_o }
+		debug_log = "BP|pm_refused|[GetDateString]|[THIS.GetLocation.GetKey]|[THIS.GetLocation.GetNameWithNoTooltip]|[THIS.Var('bp_pmq_log_t').GetBuildingType.GetNameWithNoTooltip]|new=[THIS.Var('bp_pmq_log_n').GetProductionMethod.GetNameWithNoTooltip]|back=[THIS.Var('bp_pmq_log_o').GetProductionMethod.GetNameWithNoTooltip]"
+		remove_variable = bp_pmq_log_t
+		remove_variable = bp_pmq_log_n
+		remove_variable = bp_pmq_log_o
 	}
 }
 
-# Root: the player country, from the window when its rows have spoken. What was asked about is settled; the rest waits for the next round.
+# An orphan in a location map still expires. An actual pending change
+# is renewed while the same owned building is running that method.
+bp_pmq_keep = {
+	if = {
+		limit = { scope:bp_pmq_x = { any_production_method_of_building = { this = scope:bp_pmq_m } } }
+		bp_pmq_save_pair = { N = $N$ O = $O$ T = scope:bp_pmq_t PM = scope:bp_pmq_m }
+		set_local_variable = { name = bp_pmq_left value = 1 }
+	}
+	else = { bp_pmq_clear_pair = { N = $N$ O = $O$ T = scope:bp_pmq_t } }
+}
+# Location scope. Refresh both halves together, preserving the initial method.
+bp_pmq_outstanding = {
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_pmq_new KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old KEY = scope:bp_pmq_t } }
+		"variable_map(bp_pmq_new|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_m }
+		"variable_map(bp_pmq_old|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_prev }
+		bp_pmq_keep = { N = bp_pmq_new O = bp_pmq_old }
+	}
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_pmq_new2 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old2 KEY = scope:bp_pmq_t } }
+		"variable_map(bp_pmq_new2|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_m }
+		"variable_map(bp_pmq_old2|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_prev }
+		bp_pmq_keep = { N = bp_pmq_new2 O = bp_pmq_old2 }
+	}
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_pmq_new3 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old3 KEY = scope:bp_pmq_t } }
+		"variable_map(bp_pmq_new3|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_m }
+		"variable_map(bp_pmq_old3|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_prev }
+		bp_pmq_keep = { N = bp_pmq_new3 O = bp_pmq_old3 }
+	}
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_pmq_new4 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old4 KEY = scope:bp_pmq_t } }
+		"variable_map(bp_pmq_new4|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_m }
+		"variable_map(bp_pmq_old4|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_prev }
+		bp_pmq_keep = { N = bp_pmq_new4 O = bp_pmq_old4 }
+	}
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_pmq_new5 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old5 KEY = scope:bp_pmq_t } }
+		"variable_map(bp_pmq_new5|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_m }
+		"variable_map(bp_pmq_old5|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_prev }
+		bp_pmq_keep = { N = bp_pmq_new5 O = bp_pmq_old5 }
+	}
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_pmq_new6 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old6 KEY = scope:bp_pmq_t } }
+		"variable_map(bp_pmq_new6|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_m }
+		"variable_map(bp_pmq_old6|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_prev }
+		bp_pmq_keep = { N = bp_pmq_new6 O = bp_pmq_old6 }
+	}
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_pmq_new7 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old7 KEY = scope:bp_pmq_t } }
+		"variable_map(bp_pmq_new7|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_m }
+		"variable_map(bp_pmq_old7|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_prev }
+		bp_pmq_keep = { N = bp_pmq_new7 O = bp_pmq_old7 }
+	}
+	if = {
+		limit = { bp_map_has_key = { MAP = bp_pmq_new8 KEY = scope:bp_pmq_t } bp_map_has_key = { MAP = bp_pmq_old8 KEY = scope:bp_pmq_t } }
+		"variable_map(bp_pmq_new8|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_m }
+		"variable_map(bp_pmq_old8|scope:bp_pmq_t)" = { save_scope_as = bp_pmq_prev }
+		bp_pmq_keep = { N = bp_pmq_new8 O = bp_pmq_old8 }
+	}
+}
+
+# Root: country. Copy pending work without changing the list being traversed.
+bp_pmq_collect = {
+	set_variable = { name = bp_pmq_rest value = 1 days = 2 }
+	clear_variable_list = bp_pmq_said
+	if = {
+		limit = { has_variable_list = bp_pmq_b }
+		every_in_list = {
+			variable = bp_pmq_b
+			limit = { exists = location }
+			save_scope_as = bp_pmq_x
+			building_type = { save_scope_as = bp_pmq_t }
+			set_local_variable = { name = bp_pmq_left value = 0 }
+			if = {
+				limit = { owner ?= root NOT = { bp_bld_loc_off = yes } NOT = { bp_bld_pm_type_off = yes } }
+				location = { bp_pmq_outstanding = yes }
+			}
+			else = { location = { bp_pmq_forget = { T = scope:bp_pmq_t } } }
+			root = {
+				if = {
+					limit = { local_var:bp_pmq_left = 1 }
+					add_to_variable_list = { name = bp_pmq_said target = scope:bp_pmq_x }
+					if = {
+						limit = {
+							has_variable_list = bp_pmq_batch is_target_in_variable_list = { name = bp_pmq_batch target = scope:bp_pmq_x }
+							NAND = { has_variable_list = bp_pmq_changed is_target_in_variable_list = { name = bp_pmq_changed target = scope:bp_pmq_x } }
+						}
+						if = {
+							limit = { has_variable_list = bp_pmq_missed is_target_in_variable_list = { name = bp_pmq_missed target = scope:bp_pmq_x } }
+							bp_pmq_wake = { B = scope:bp_pmq_x }
+							add_to_variable_list = { name = bp_pmq_delayed target = scope:bp_pmq_x days = 28 }
+						}
+						add_to_variable_list = { name = bp_pmq_missed target = scope:bp_pmq_x days = 90 }
+					}
+				}
+				else = { bp_pmq_wake = { B = scope:bp_pmq_x } }
+			}
+		}
+		clear_variable_list = bp_pmq_b
+	}
+	if = {
+		limit = { has_variable_list = bp_pmq_said }
+		every_in_list = { variable = bp_pmq_said root = { add_to_variable_list = { name = bp_pmq_b target = prev } } }
+		clear_variable_list = bp_pmq_said
+	}
+	if = { limit = { exists = var:bp_debug } debug_log = "BP|pm_asked|[GetDateString]|rows=[THIS.Var('bp_pmq_rows').GetValue]|refused=[THIS.Var('bp_pmq_no_n').GetValue]|matched=[THIS.Var('bp_pmq_matched').GetValue]|pending=[GetDataModelSize(THIS.GetList('bp_pmq_b'))]|delayed=[GetDataModelSize(THIS.GetList('bp_pmq_delayed'))]" }
+	clear_variable_list = bp_pmq_batch
+	bp_pmq_clear_changes = yes
+	remove_variable = bp_pmq_rows
+	remove_variable = bp_pmq_no_n
+	remove_variable = bp_pmq_matched
+}
+
 bp_pmq_done = {
 	if = {
 		limit = { exists = var:bp_pmq_ask }
-		remove_variable = bp_pmq_ask
-		set_variable = { name = bp_pmq_rest value = 1 days = 2 }
 		if = {
-			limit = { has_variable_list = bp_pmq_said }
-			every_in_list = {
-				variable = bp_pmq_said
-				save_scope_as = bp_pmq_x
-				building_type = { save_scope_as = bp_pmq_t }
-				location = { bp_pmq_forget = { T = scope:bp_pmq_t } }
-				root = {
-					if = {
-						limit = { has_variable_list = bp_pmq_b is_target_in_variable_list = { name = bp_pmq_b target = scope:bp_pmq_x } }
-						remove_list_variable = { name = bp_pmq_b target = scope:bp_pmq_x }
-					}
-				}
-			}
-			clear_variable_list = bp_pmq_said
+			limit = { bp_api_is_active = yes exists = var:bp_api_methods_enabled }
+			remove_variable = bp_pmq_ask
+			bp_pmq_collect = yes
 		}
-		# Not one of them spoke: they are gone, or the window does not work.
-		if = { limit = { var:bp_pmq_rows = 0 } clear_variable_list = bp_pmq_b }
-		if = { limit = { exists = var:bp_debug } debug_log = "BP|pm_asked|[GetDateString]|rows=[THIS.Var('bp_pmq_rows').GetValue]|refused=[THIS.Var('bp_pmq_no_n').GetValue]" }
-		remove_variable = bp_pmq_rows
-		remove_variable = bp_pmq_no_n
+		else = { bp_pmq_cancel = yes }
 	}
 }

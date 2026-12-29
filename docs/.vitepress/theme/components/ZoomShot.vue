@@ -7,6 +7,11 @@ const props = defineProps<{
   src: string
   alt: string
   caption?: string
+  detail?: {
+    size: [number, number]
+    view: [number, number, number, number]
+    mark: [number, number, number, number]
+  }
 }>()
 
 const t = useI18n()
@@ -45,10 +50,32 @@ onUnmounted(() => {
       type="button"
       class="ea-zoom-btn"
       :aria-label="props.alt"
+      :aria-description="detail ? t.ui.zoom_hint : undefined"
       @click="show"
     >
-      <img :src="withBase(props.src)" :alt="props.alt" loading="lazy" />
-      <span class="ea-zoom-hint">{{ t.ui.zoom_hint }}</span>
+      <svg
+        v-if="detail"
+        class="ea-shot-detail"
+        :viewBox="detail.view.join(' ')"
+        aria-hidden="true"
+      >
+        <image :href="withBase(src)" :width="detail.size[0]" :height="detail.size[1]" />
+        <rect
+          :x="detail.mark[0]" :y="detail.mark[1]"
+          :width="detail.mark[2]" :height="detail.mark[3]"
+          rx="6" fill="none" stroke="#ffdf69" stroke-width="2.5"
+          vector-effect="non-scaling-stroke"
+        />
+      </svg>
+      <img v-else :src="withBase(props.src)" :alt="props.alt" loading="lazy" />
+      <span v-if="detail" class="ea-detail-zoom" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor"
+             stroke-width="1.7" stroke-linecap="round">
+          <circle cx="8.3" cy="8.3" r="5.8" />
+          <path d="M12.5 12.5 18 18 M5.6 8.3h5.4 M8.3 5.6V11" />
+        </svg>
+      </span>
+      <span v-else class="ea-zoom-hint">{{ t.ui.zoom_hint }}</span>
     </button>
     <figcaption v-if="props.caption || props.alt" class="ea-zoom-caption">
       {{ props.caption || props.alt }}
@@ -69,6 +96,13 @@ onUnmounted(() => {
 <style scoped>
 .ea-zoom-shot {
   margin: 1.4rem 0;
+}
+
+.ea-shot-detail {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
 }
 
 .ea-zoom-btn {
@@ -121,6 +155,22 @@ onUnmounted(() => {
 .ea-zoom-btn:hover .ea-zoom-hint,
 .ea-zoom-btn:focus-visible .ea-zoom-hint {
   opacity: 0.95;
+}
+
+/* The highlighted action may sit against the lower edge of the screenshot. */
+.ea-detail-zoom {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  color: #fff3cc;
+  background: rgba(16, 19, 25, 0.86);
+  border: 1px solid rgba(224, 184, 92, 0.55);
+  border-radius: 50%;
+  pointer-events: none;
 }
 
 .ea-zoom-caption {

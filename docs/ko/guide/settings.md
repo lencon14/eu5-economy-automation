@@ -9,7 +9,7 @@ chapterLead: "설정 창 개요 페이지"
 
 # 설정 창과 목록
 
-<ShotShowcase spec-lang="korean" :tabs='[{"id": "overview", "label": "개요", "caption": "개요", "file": "overview_korean.jpg"}, {"id": "buildings", "label": "건물", "caption": "건물", "file": "buildings_korean.jpg"}, {"id": "rgo", "label": "R.G.O.", "caption": "R.G.O.", "file": "rgo_korean.jpg"}, {"id": "urban", "label": "도시화", "caption": "도시화", "file": "urban_korean.jpg"}, {"id": "balance", "label": "재정", "caption": "재정", "file": "balance_korean.jpg"}, {"id": "trade", "label": "교역", "caption": "교역", "file": "trade_korean.jpg"}, {"id": "cabinet", "label": "내각", "caption": "내각", "file": "cabinet_korean.jpg"}, {"id": "navy", "label": "해상 장악력", "caption": "해상 장악력", "file": "navy_korean.jpg"}, {"id": "places", "label": "지점", "caption": "지점", "file": "places_korean.jpg"}]' />
+<ShotShowcase spec-lang="korean" :tabs='[{"id": "overview", "label": "개요", "caption": "개요", "file": "overview_korean.jpg"}, {"id": "buildings", "label": "건물", "caption": "건물", "file": "buildings_korean.jpg"}, {"id": "rgo", "label": "R.G.O.", "caption": "R.G.O.", "file": "rgo_korean.jpg"}, {"id": "urban", "label": "도시화", "caption": "도시화", "file": "urban_korean.jpg"}, {"id": "balance", "label": "재정", "caption": "재정", "file": "balance_default.jpg"}, {"id": "trade", "label": "교역", "caption": "교역", "file": "trade_korean.jpg"}, {"id": "cabinet", "label": "내각", "caption": "내각", "file": "cabinet_korean.jpg"}, {"id": "navy", "label": "해상 장악력", "caption": "해상 장악력", "file": "navy_korean.jpg"}, {"id": "places", "label": "지점", "caption": "지점", "file": "places_korean.jpg"}]' />
 
 <TemplateCards />
 
@@ -84,7 +84,7 @@ chapterLead: "설정 창 개요 페이지"
 
 ### 재정
 
-- “재정 전체”와 그 아래의 “세율”, “조폐”, “궁정 비용”, “그 밖의 유지비”, “군 유지비”(켜짐), 그리고 “신용 관리”(켜짐): 9절. “전쟁 준비”(꺼짐): 켜져 있는 동안에는 평시에도 전쟁 중처럼 자국 부대가 쓰고 시장에 부족한 재화를 만드는 건물의 순위를 높이고(× 1.5), 군 유지비를 전시 비율로 유지한다.
+- 재정 전체 (꺼짐) · 신용 관리 (켜짐) · 외교 비용 / 그 밖의 유지비 / 군 유지비  ·  “전쟁 준비”(꺼짐): 켜져 있는 동안에는 평시에도 전쟁 중처럼 자국 부대가 쓰고 시장에 부족한 재화를 만드는 건물의 순위를 높이고(× 1.5), 군 유지비를 전시 비율로 유지한다.
 - “남길 두카트 (수입 개월 수)”(1; 0–24): 7절. 높이면 돈을 더 많이 남기고, 쓸 수 있는 금액이 줄어든다. “남길 최소 두카트”(50; 50–10000): 남길 돈은 이보다 내려가지 않는다.
 - “건설 예산 비율”(10%; 5–50%, 5%씩): 업그레이드와 운하·선창의 비용 상한, 그리고 공공시설과 도시화에 쓸 수 있는 한도(7절).
 - “적자일 때 일찍 쓰기(개월)”(0 = 쓰지 않음; 0–240, 12씩): 7절. 건물은 늘지만 대출이 더 일찍 오고 더 커진다.

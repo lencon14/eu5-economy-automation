@@ -1,27 +1,117 @@
-﻿# #380. Country. GetDemands includes recruiting, repairs and upkeep even in markets
-# with ample stock. The shortage trigger by itself does not describe military uses.
+﻿# #380, #401. Country. Read military uses even when the market has no shortage.
+# The UI's list is shared with settings. Only bp_ud_batch drives demand widgets.
+bp_ud_clear_work = {
+	bp_drop_setting = { V = bp_ud_ask }
+	bp_drop_setting = { V = bp_ud_progress }
+	bp_drop_setting = { V = bp_ud_page_start }
+	bp_drop_setting = { V = bp_ud_checks }
+	clear_variable_list = bp_ud_batch
+	clear_variable_list = bp_ud_done
+	clear_variable_list = bp_ud_checked
+	clear_variable_list = bp_ud_ids
+	clear_variable_map = bp_ud_from
+	clear_variable_map = bp_ud_counts
+	clear_variable_map = bp_ud_seen
+}
+
 bp_ud_begin = {
 	if = {
 		limit = { is_human = yes bp_api_is_active = yes NOR = { exists = var:bp_ud_ready exists = var:bp_ud_ask exists = var:bp_ud_rest } }
 		if = { limit = { NOT = { exists = var:bp_ui_all_done } } bp_ui_collect_goods = yes }
-		clear_variable_map = bp_ud_counts
+		bp_ud_clear_work = yes
 		set_variable = { name = bp_ud_goods value = 0 }
-		clear_variable_map = bp_ud_seen
+		set_variable = { name = bp_ud_rows value = 0 }
+		set_variable = { name = bp_ud_pages value = 0 }
+		set_variable = { name = bp_ud_peak value = 0 }
+		set_variable = { name = bp_ud_retries value = 0 }
+		if = { limit = { NOT = { exists = var:bp_ud_seq } } set_variable = { name = bp_ud_seq value = 0 } }
 		save_scope_as = bp_ud_c
 		every_in_list = {
 			variable = bp_ui_all_goods
 			save_scope_as = bp_ud_g
 			scope:bp_ud_c = { add_to_variable_map = { name = bp_ud_seen key = scope:bp_ud_g value = 0 } }
 		}
-		set_variable = { name = bp_ud_rows value = 0 }
-		set_variable = { name = bp_ud_ask value = 1 days = 180 }
+		bp_ud_page = yes
 	}
 }
 
+# At most 16 goods, each with at most 64 rows. A busy good keeps its place;
+# only the finished ones give theirs to the next goods. Offsets do not move
+# when an individual row arrives. The UI uses them until the page is verified.
+bp_ud_page = {
+	clear_variable_list = bp_ud_batch
+	clear_variable_list = bp_ud_checked
+	clear_variable_list = bp_ud_ids
+	clear_variable_map = bp_ud_from
+	set_variable = { name = bp_ud_checks value = 0 }
+	set_variable = { name = bp_ud_page_start value = var:bp_ud_rows }
+	set_variable = { name = bp_ud_progress value = -1 }
+	change_variable = { name = bp_ud_seq add = 1 }
+	change_variable = { name = bp_ud_pages add = 1 }
+	set_local_variable = { name = bp_ud_n value = 0 }
+	save_scope_as = bp_ud_c
+	every_in_list = {
+		variable = bp_ui_all_goods
+		save_scope_as = bp_ud_g
+		scope:bp_ud_c = {
+			if = {
+				limit = {
+					local_var:bp_ud_n < 16
+					NAND = { has_variable_list = bp_ud_done is_target_in_variable_list = { name = bp_ud_done target = scope:bp_ud_g } }
+					bp_map_has_key = { MAP = bp_ud_seen KEY = scope:bp_ud_g }
+				}
+				add_to_variable_list = { name = bp_ud_batch target = scope:bp_ud_g }
+				add_to_variable_map = { name = bp_ud_from key = scope:bp_ud_g value = "variable_map(bp_ud_seen|scope:bp_ud_g)" }
+				change_local_variable = { name = bp_ud_n add = 1 }
+			}
+		}
+	}
+	set_variable = { name = bp_ud_ask value = 1 days = 180 }
+}
+
+# Trace only unacknowledged goods and only when diagnostics are on.
+bp_ud_log_gaps = {
+	save_scope_as = bp_ud_c
+	every_in_list = {
+		variable = bp_ud_batch
+		save_scope_as = bp_ud_g
+		scope:bp_ud_c = {
+			if = {
+				limit = { NAND = { has_variable_list = bp_ud_checked is_target_in_variable_list = { name = bp_ud_checked target = scope:bp_ud_g } } }
+				set_variable = { name = bp_ud_lg value = scope:bp_ud_g }
+				set_variable = { name = bp_ud_lo value = "variable_map(bp_ud_from|scope:bp_ud_g)" }
+				set_variable = { name = bp_ud_ln value = "variable_map(bp_ud_seen|scope:bp_ud_g)" }
+				debug_log = "BP|ud_gap|page=[THIS.Var('bp_ud_pages').GetValue]|seq=[THIS.Var('bp_ud_seq').GetValue]|key=[THIS.Var('bp_ud_lg').GetGoods.GetKey]|from=[THIS.Var('bp_ud_lo').GetValue]|seen=[THIS.Var('bp_ud_ln').GetValue]|total=[GetDataModelSize(THIS.Var('bp_ud_lg').GetGoods.GetDemands)]"
+				remove_variable = bp_ud_lg
+				remove_variable = bp_ud_lo
+				remove_variable = bp_ud_ln
+			}
+		}
+	}
+}
+
+# A good may have zero demands. A missing row, a repeated receipt or a stale
+# page cannot turn a partial scan into the country's active military list.
 bp_ud_finish = {
 	if = {
-		limit = { exists = var:bp_ud_ask }
-		bp_drop_setting = { V = bp_ud_ask }
+		limit = { exists = var:bp_debug }
+		debug_log = "BP|ud_batch|page=[THIS.Var('bp_ud_pages').GetValue]|seq=[THIS.Var('bp_ud_seq').GetValue]|checked=[THIS.Var('bp_ud_checks').GetValue]|expected=[GetDataModelSize(THIS.GetList('bp_ud_batch'))]|goods=[THIS.Var('bp_ud_goods').GetValue]|rows=[THIS.Var('bp_ud_rows').GetValue]"
+	}
+	set_local_variable = { name = bp_ud_size value = { value = var:bp_ud_rows subtract = var:bp_ud_page_start } }
+	if = {
+		limit = { local_var:bp_ud_size > var:bp_ud_peak }
+		set_variable = { name = bp_ud_peak value = local_var:bp_ud_size }
+	}
+	if = {
+		limit = {
+			has_variable_list = bp_ud_batch
+			variable_list_size = { name = bp_ud_batch value = var:bp_ud_checks }
+			has_variable_list = bp_ui_all_goods
+			variable_list_size = { name = bp_ui_all_goods value > var:bp_ud_goods }
+		}
+		bp_ud_page = yes
+	}
+	else = {
 		if = {
 			limit = {
 				has_variable_list = bp_ui_all_goods
@@ -34,7 +124,7 @@ bp_ud_finish = {
 			every_key_in_variable_map = {
 				variable = bp_ud_counts
 				save_scope_as = bp_ud_g
-				# As before, skip the two incidental uses of paper and jewelry. If their military use grows, include them too.
+				# Skip the two incidental uses of paper and jewelry. Include them if military use grows.
 				if = {
 					limit = {
 						OR = {
@@ -51,14 +141,13 @@ bp_ud_finish = {
 			set_variable = { name = bp_ud_ready value = 1 }
 		}
 		else = {
-			# A failed read keeps the old fallback, not a partial list. Retry at a later monthly pass.
+			# Keep the existing fallback and let a later monthly pass request a fresh scan.
 			set_variable = { name = bp_ud_rest value = 1 days = 35 }
 		}
 		if = {
 			limit = { exists = var:bp_debug }
-			debug_log = "BP|unit_goods|[GetDateString]|goods=[THIS.Var('bp_ud_goods').GetValue]|rows=[THIS.Var('bp_ud_rows').GetValue]|ready=[THIS.Var('bp_ud_ready').IsSet]|units=[GetDataModelSize(THIS.GetList('bp_ud_units'))]"
+			debug_log = "BP|unit_goods|[GetDateString]|goods=[THIS.Var('bp_ud_goods').GetValue]|rows=[THIS.Var('bp_ud_rows').GetValue]|ready=[THIS.Var('bp_ud_ready').IsSet]|units=[GetDataModelSize(THIS.GetList('bp_ud_units'))]|pages=[THIS.Var('bp_ud_pages').GetValue]|peak_rows=[THIS.Var('bp_ud_peak').GetValue]|retries=[THIS.Var('bp_ud_retries').GetValue]"
 		}
-		clear_variable_map = bp_ud_counts
-		clear_variable_map = bp_ud_seen
+		bp_ud_clear_work = yes
 	}
 }

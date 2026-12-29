@@ -432,6 +432,16 @@ bp_ui_fin_is_hand = { is_shown = { NOT = { exists = var:bp_api_fin_enabled } NOT
 bp_ui_fin_set_mod = { effect = { bp_ui_fin_to_mod = yes } }
 bp_ui_fin_set_game = { effect = { bp_ui_fin_to_game = yes } }
 bp_ui_fin_set_hand = { effect = { bp_ui_fin_to_hand = yes } }
+# Only the cog relinquishes ownership. The explicit "by hand" choice above also disables vanilla automation.
+bp_ui_fin_release = {
+	effect = {
+		if = {
+			limit = { exists = var:bp_api_fin_enabled }
+			remove_variable = bp_api_fin_enabled
+			bp_engine_handover = yes
+		}
+	}
+}
 
 # #134: the MOD borrows and repays (docs/credit-plan.md).
 bp_ui_credit_on = { is_shown = { exists = var:bp_credit_enabled } }
@@ -2295,7 +2305,7 @@ bp_ui_fin_tax_toggle = {
 		if = { limit = { exists = var:bp_fin_tax_off } remove_variable = bp_fin_tax_off }
 		else = { set_variable = { name = bp_fin_tax_off value = 1 } }
 		# The game's own tax and minting automation comes back for what the MOD no longer sets.
-		bp_engine_handover = yes
+		if = { limit = { exists = var:bp_api_fin_enabled } bp_engine_handover = yes }
 	}
 }
 bp_ui_fin_mint_on = { is_shown = { NOT = { exists = var:bp_fin_mint_off } } }
@@ -2306,7 +2316,7 @@ bp_ui_fin_mint_toggle = {
 			set_variable = { name = bp_fin_mint_off value = 1 }
 			bp_off_finance = yes
 		}
-		bp_engine_handover = yes
+		if = { limit = { exists = var:bp_api_fin_enabled } bp_engine_handover = yes }
 	}
 }
 bp_ui_fin_court_smooth = { is_shown = { exists = var:bp_fin_court_smooth } }
@@ -2317,8 +2327,8 @@ bp_ui_fin_court_smooth_toggle = {
 		else = { set_variable = { name = bp_fin_court_smooth value = 1 } }
 	}
 }
-bp_ui_fin_court_goal_inc = { is_valid = { exists = var:bp_fin_court_goal var:bp_fin_court_goal < 100 } effect = { set_variable = { name = bp_fin_court_goal value = { value = var:bp_fin_court_goal add = 5 min = 50 max = 100 } } } }
-bp_ui_fin_court_goal_dec = { is_valid = { exists = var:bp_fin_court_goal var:bp_fin_court_goal > 50 } effect = { set_variable = { name = bp_fin_court_goal value = { value = var:bp_fin_court_goal add = -5 min = 50 max = 100 } } } }
+bp_ui_fin_court_goal_inc = { is_valid = { exists = var:bp_fin_court_goal var:bp_fin_court_goal < 100 } effect = { set_variable = { name = bp_fin_court_goal value = { value = var:bp_fin_court_goal add = 5 min = 0 max = 100 } } } }
+bp_ui_fin_court_goal_dec = { is_valid = { exists = var:bp_fin_court_goal var:bp_fin_court_goal > 0 } effect = { set_variable = { name = bp_fin_court_goal value = { value = var:bp_fin_court_goal add = -5 min = 0 max = 100 } } } }
 bp_ui_fin_court_pace_inc = { is_valid = { exists = var:bp_fin_court_pace var:bp_fin_court_pace < 1 } effect = { set_variable = { name = bp_fin_court_pace value = { value = var:bp_fin_court_pace add = 0.1 min = 0.1 max = 1 } } } }
 bp_ui_fin_court_pace_dec = { is_valid = { exists = var:bp_fin_court_pace var:bp_fin_court_pace > 0.1 } effect = { set_variable = { name = bp_fin_court_pace value = { value = var:bp_fin_court_pace add = -0.1 min = 0.1 max = 1 } } } }
 bp_ui_fin_court_on = { is_shown = { NOT = { exists = var:bp_fin_court_off } } }
@@ -2331,7 +2341,16 @@ bp_ui_fin_court_toggle = {
 		}
 	}
 }
-# #93: the other maintenance sliders (cultural, diplomatic, food, colonial, exploration, building upkeep).
+# #449. Changing owners cancels an old instruction, including a retry left in the GUI.
+bp_ui_fin_dip_on = { is_shown = { NOT = { exists = var:bp_fin_dip_off } } }
+bp_ui_fin_dip_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fin_dip_off } remove_variable = bp_fin_dip_off }
+		else = { set_variable = { name = bp_fin_dip_off value = 1 } }
+		bp_dip_cancel = yes
+	}
+}
+# #93: the other maintenance sliders (cultural, food, colonial, exploration, building upkeep).
 bp_ui_fin_other_on = { is_shown = { NOT = { exists = var:bp_fin_other_off } } }
 bp_ui_fin_other_toggle = {
 	effect = {
@@ -2786,7 +2805,11 @@ bp_ui_war_prep_on = {
 }
 bp_ui_war_prep_toggle = {
 	effect = {
-		if = { limit = { exists = var:bp_api_war_prep } remove_variable = bp_api_war_prep }
+		if = {
+			limit = { exists = var:bp_api_war_prep }
+			remove_variable = bp_api_war_prep
+			bp_leave_war_preparation = yes
+		}
 		else = {
 			set_variable = { name = bp_api_war_prep value = 1 }
 			bp_enter_war_preparation = yes

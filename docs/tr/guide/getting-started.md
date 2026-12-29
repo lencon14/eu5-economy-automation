@@ -17,11 +17,37 @@ EU5'in ekonomisi elle yönetilemeyecek kadar büyük, körü körüne devredilem
 ## Nasıl kullanılır
 
 - Ülke panelinde içerik sekmesi (kitap simgesi) → Kararlar → “Ekonomi Otomatikleştirme: ayarlar” → “Ayarları aç”a basın (resme bakın) ve sol üstteki “Otomatik inşa et ve geliştir” çarkını açın. Önerilen ayarlar hazırdır.
+- Karar listesini üstteki “Karar Alınabilir” uyarısından da açabilirsiniz (yeşil kurdeleli beyaz parşömenler). Ayarların sağ üst köşesindeki zille bu kararı uyarıda gösterebilir veya gizleyebilirsiniz.
+- Community Mod Framework (CMF) kullanıyorsanız yükleme sırasında CMF’yi “Ekonomi Otomatikleştirme” modunun önüne alın. Varsayılan M tuşuyla Mod Menüsü ekranını açın, “Ekonomi Otomatikleştirme” seçeneğini seçin ve “Ayarları aç” düğmesine tıklayın.
 - Genel bakış sayfasında üç şablondan (Büyüme, Dengeli, Temkinli) birini seçebilir veya herhangi bir kuralı, türü, malı veya ili özelleştirebilirsiniz. Üç özel yuva ayarları başka bir kayda aktarmanızı sağlar.
+- Varsayılan olarak “Maliyenin tümü” kapalı, “Kredi yönetimi” açıktır. “Diplomatik Harcama” oranını kendiniz belirlemek için “Maliyenin tümü” seçeneğini açmadan önce ilgili satırdaki dişliyi kapatın. “Diğer bakım” ayrı bir dişliyle yönetilir. Mevcut kayıtlarınızdaki yetki devri ayarları korunur.
 
 <ZoomShot src="/screenshots/open_settings_english.jpg" alt="Ayarlar penceresini açma (Ülke sekmesi → Kararlar)" caption="Ayarlar penceresini açma (Ülke sekmesi → Kararlar)" />
 
 <TemplateCards />
+
+### Üstteki uyarılardan ayarları açma {#decision-alert}
+
+<div class="ea-alert-steps">
+<ZoomShot src="/screenshots/alert_open.jpg" alt="1. Yeşil kurdeleyle bağlanmış beyaz parşömenleri bulun ve “Karar Alınabilir” uyarısına sol tıklayın. Bayraklar üst üste geliyorsa adlarını görmek için imleci üzerlerine getirin." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1756, 50, 61, 106]}' />
+<ZoomShot src="/screenshots/alert_open.jpg" alt="2. “Ekonomi Otomatikleştirme: ayarlar” adına tıklayın. Saray otomatikleştirmesini de kullanıyorsanız “Ekonomi ve Saray Otomatikleştirme: ayarlar” seçeneğine tıklayın." :detail='{"size": [2560, 1440], "view": [8, 728, 740, 296], "mark": [263, 889, 223, 46]}' />
+<ZoomShot src="/screenshots/alert_open.jpg" alt="3. Karar penceresinde “Ayarları aç” seçeneğine tıklayın." :detail='{"size": [2560, 1440], "view": [840, 700, 880, 352], "mark": [936, 905, 676, 52]}' />
+<ZoomShot src="/screenshots/alert_result.jpg" alt="Ayarların sağ üst köşesindeki × işaretinin solunda bulunan zille yalnızca bu kararı uyarıda gösterebilir veya gizleyebilirsiniz. Zilin üzerinde kırmızı çizgi varsa kararı tekrar göstermek için zile tıklayın." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
+</div>
+
+Bayrağı göremiyorsanız karar listesini ülke panelinden açın. Uyarının tamamını gizlediyseniz “Uyarı Menüsü” üzerinden “Karar Alınabilir” uyarısını yeniden etkinleştirin.
+
+### Community Mod Framework (CMF) ile ayarları açma {#cmf-menu}
+
+CMF kullanıyorsanız yükleme sırasında CMF’yi “Ekonomi Otomatikleştirme” modunun önüne alın. CMF olmadan da kararı kullanabilirsiniz.
+
+<div class="ea-alert-steps ea-cmf-steps">
+<ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. CMF eylem çubuğundan “Mod Menüsü” bölümünü açın. Çubuğun konumu CMF ayarlarına bağlıdır." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />
+<ZoomShot src="/screenshots/cmf_open.jpg" alt="2. Soldaki listeden “Ekonomi Otomatikleştirme” seçeneğini seçin." :detail='{"size": [1400, 787], "view": [284, 164, 270, 108], "mark": [301, 219, 226, 37]}' />
+<ZoomShot src="/screenshots/cmf_open.jpg" alt="3. Sağdaki “Ayarları aç” düğmesine tıklayın." :detail='{"size": [1400, 787], "view": [785, 201, 240, 96], "mark": [838, 239, 127, 29]}' />
+</div>
+
+CMF varsayılan olarak M tuşuyla Mod Menüsü ekranını açar. “Ekonomi Otomatikleştirme” zaten seçiliyse “Ayarları aç” düğmesine tıklayın.
 
 ## Neler yapabilir
 

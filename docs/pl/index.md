@@ -29,7 +29,7 @@ features:
   - title: "Nowe rynki i przenoszenie (domyślnie wyłączone)"
     details: "Inwestycje w kontrolę, nowe rynki i przenosiny, priorytetowe lokacje i prawa miejskie."
     link: "/pl/guide/territory"
-  - title: "Handel, działanie budowli i finanse (domyślnie włączone)"
+  - title: "Handel, działanie budowli i finanse"
     details: "Budżet miesięczny, konta celowe, dług i wojna, cła, handel i subwencje."
     link: "/pl/guide/economy-and-trade"
   - title: "Gabinet (domyślnie wył.)"
@@ -53,7 +53,7 @@ features:
     spec-lang="polish"
     heading="Przeglądarka okna ustawień"
     subtitle="Kliknij dowolną kartę, aby obejrzeć interfejs w grze — kliknij obraz, aby powiększyć na pełny ekran."
-    :tabs='[{"id": "overview", "label": "Przegląd", "caption": "Przegląd", "file": "overview_polish.jpg"}, {"id": "buildings", "label": "Budowle", "caption": "Budowle", "file": "buildings_polish.jpg"}, {"id": "rgo", "label": "Surowce", "caption": "Surowce", "file": "rgo_polish.jpg"}, {"id": "urban", "label": "Urbanizacja", "caption": "Urbanizacja", "file": "urban_polish.jpg"}, {"id": "balance", "label": "Finanse", "caption": "Finanse", "file": "balance_polish.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handel", "file": "trade_polish.jpg"}, {"id": "cabinet", "label": "Gabinet", "caption": "Gabinet", "file": "cabinet_polish.jpg"}, {"id": "navy", "label": "Obecność morska", "caption": "Obecność morska", "file": "navy_polish.jpg"}, {"id": "places", "label": "Lokacje", "caption": "Lokacje", "file": "places_polish.jpg"}]'
+    :tabs='[{"id": "overview", "label": "Przegląd", "caption": "Przegląd", "file": "overview_polish.jpg"}, {"id": "buildings", "label": "Budowle", "caption": "Budowle", "file": "buildings_polish.jpg"}, {"id": "rgo", "label": "Surowce", "caption": "Surowce", "file": "rgo_polish.jpg"}, {"id": "urban", "label": "Urbanizacja", "caption": "Urbanizacja", "file": "urban_polish.jpg"}, {"id": "balance", "label": "Finanse", "caption": "Finanse", "file": "balance_default.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handel", "file": "trade_polish.jpg"}, {"id": "cabinet", "label": "Gabinet", "caption": "Gabinet", "file": "cabinet_polish.jpg"}, {"id": "navy", "label": "Obecność morska", "caption": "Obecność morska", "file": "navy_polish.jpg"}, {"id": "places", "label": "Lokacje", "caption": "Lokacje", "file": "places_polish.jpg"}]'
   />
 </div>
 

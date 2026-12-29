@@ -70,7 +70,7 @@ Veröffentlichte `bp_api_*`-Namen werden über Versionen hinweg nicht stillschwe
 | `bp_api_frame_cap` | `0.6` | Gemeinsame Obergrenze aller Konten (`0.3–0.9`) |
 | `bp_api_stock_months` | `12` | Monatsbestand, ab dem eine Knappheit ausgesetzt wird |
 | `bp_api_debt_build` | Nicht gesetzt (AUS) | Auch bei Schulden normal weiterbauen |
-| `bp_api_war_prep` | Nicht gesetzt (AUS) | Kriegsgüter-Priorität + Kriegsunterhalt + Burg-Aufwertung |
+| `bp_api_war_prep` | Nicht gesetzt (AUS) | Kriegsgüter-Priorität + Kriegsunterhalt + Burg-Aufwertung. Die Mod passt den Militärunterhalt nur an, wenn „Gesamte Finanzen“ und „Militärunterhalt“ aktiv sind. |
 | `bp_api_respect_building_limit` | Nicht gesetzt (AUS) | Unterstützte Gebäudestufen beachten |
 | `bp_api_market_enabled` / `bp_api_market_move_enabled` | Nicht gesetzt (AUS) | `2` = nur Empfehlung, anderer Wert = automatisch |
 | `bp_api_cab_enabled` | Nicht gesetzt (AUS) | Kabinettsautomatisierung aktivieren |

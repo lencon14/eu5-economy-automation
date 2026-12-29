@@ -1,0 +1,111 @@
+﻿# One stockpile and import value per market and good (#401). Keep location
+# consumption unchanged: the selection code still sees bp_stock and bp_import
+# on each site, for exactly the goods it requested. Use an owned location as
+# the market's representative, never a foreign market centre.
+bp_stock_forget = {
+	if = {
+		limit = { has_variable_list = bp_stock_sites }
+		every_in_list = {
+			variable = bp_stock_sites
+			clear_variable_list = bp_stock_goods
+			clear_variable_list = bp_stock_members
+			clear_variable_map = bp_stock_received
+			clear_variable_map = bp_import_received
+		}
+		clear_variable_list = bp_stock_sites
+	}
+	clear_variable_map = bp_stock_anchor
+	bp_drop_setting = { V = bp_stock_shared }
+}
+
+# Root: player. Stage after all construction, upgrade and upkeep goods are known.
+bp_stock_group = {
+	bp_stock_forget = yes
+	if = {
+		limit = { var:bp_stock_listed > 0 has_variable_list = bp_cand_locations }
+		set_variable = { name = bp_stock_shared value = var:bp_stock_listed }
+		set_variable = { name = bp_stock_listed value = 0 }
+		every_in_list = {
+			variable = bp_cand_locations
+			limit = { has_variable_list = bp_mat_goods owner ?= root exists = market }
+			save_scope_as = bp_st_loc
+			market = { save_scope_as = bp_st_m }
+			root = {
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_stock_anchor KEY = scope:bp_st_m } } }
+					add_to_variable_map = { name = bp_stock_anchor key = scope:bp_st_m value = scope:bp_st_loc }
+					add_to_variable_list = { name = bp_stock_sites target = scope:bp_st_loc }
+					scope:bp_st_loc = {
+						clear_variable_list = bp_stock_goods
+						clear_variable_list = bp_stock_members
+						clear_variable_map = bp_stock_received
+						clear_variable_map = bp_import_received
+					}
+				}
+				"variable_map(bp_stock_anchor|scope:bp_st_m)" = { save_scope_as = bp_st_anchor }
+			}
+			scope:bp_st_anchor = { add_to_variable_list = { name = bp_stock_members target = scope:bp_st_loc } }
+			every_in_list = {
+				variable = bp_mat_goods
+				save_scope_as = bp_st_g
+				scope:bp_st_anchor = {
+					if = {
+						limit = { NAND = { has_variable_list = bp_stock_goods is_target_in_variable_list = { name = bp_stock_goods target = scope:bp_st_g } } }
+						add_to_variable_list = { name = bp_stock_goods target = scope:bp_st_g }
+						root = { change_variable = { name = bp_stock_listed add = 1 } }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Root: the player. Nothing is copied for a missing answer or a changed
+# market. Never supply zero for an unknown quantity (bp_stock_runs_out).
+bp_stock_share = {
+	if = {
+		limit = { exists = var:bp_stock_shared }
+		set_local_variable = { name = bp_st_given value = 0 }
+		every_in_list = {
+			variable = bp_stock_sites
+			limit = { owner ?= root exists = market has_variable_list = bp_stock_members }
+			save_scope_as = bp_st_anchor
+			market = { save_scope_as = bp_st_m }
+			if = {
+				limit = {
+					root = {
+						bp_map_has_key = { MAP = bp_stock_anchor KEY = scope:bp_st_m }
+						"variable_map(bp_stock_anchor|scope:bp_st_m)" = { this = scope:bp_st_anchor }
+					}
+				}
+				every_in_list = {
+					variable = bp_stock_members
+					limit = { owner ?= root market ?= scope:bp_st_m has_variable_list = bp_mat_goods }
+					save_scope_as = bp_st_loc
+					every_in_list = {
+						variable = bp_mat_goods
+						save_scope_as = bp_st_g
+						scope:bp_st_anchor = {
+							if = {
+								limit = { bp_map_has_key = { MAP = bp_stock_received KEY = scope:bp_st_g } }
+								set_local_variable = { name = bp_st_stock value = "variable_map(bp_stock_received|scope:bp_st_g)" }
+								set_local_variable = { name = bp_st_import value = "variable_map(bp_import_received|scope:bp_st_g)" }
+								scope:bp_st_loc = {
+									add_to_variable_map = { name = bp_stock key = scope:bp_st_g value = local_var:bp_st_stock }
+									add_to_variable_map = { name = bp_import key = scope:bp_st_g value = local_var:bp_st_import }
+									change_local_variable = { name = bp_st_given add = 1 }
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		if = {
+			limit = { exists = var:bp_debug }
+			set_variable = { name = bp_stock_given value = local_var:bp_st_given }
+			debug_log = "BP|stock_share|[GetDateString]|requests=[THIS.Var('bp_stock_shared').GetValue]|sent=[THIS.Var('bp_stock_listed').GetValue]|received=[THIS.Var('bp_stock_recorded').GetValue]|given=[THIS.Var('bp_stock_given').GetValue]|markets=[GetDataModelSize(THIS.GetList('bp_stock_sites'))]"
+		}
+		bp_stock_forget = yes
+	}
+}

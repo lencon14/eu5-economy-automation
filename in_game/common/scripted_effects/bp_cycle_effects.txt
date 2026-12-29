@@ -12,6 +12,7 @@
 bp_settings_init = {
 	bp_setup_once = yes
 	bp_governors_stand_down = yes
+	bp_fin_policy_init = yes
 	bp_nv_init = yes
 	bp_rf_settings = yes
 	if = { limit = { NOT = { exists = var:bp_fin_court_goal } } set_variable = { name = bp_fin_court_goal value = 60 } }
@@ -87,7 +88,6 @@ bp_settings_init = {
 		limit = { NOT = { exists = var:bp_fin_defaults_2 } }
 		set_variable = { name = bp_fin_defaults_2 value = 1 }
 		if = { limit = { exists = var:bp_fin_cultural_tight var:bp_fin_cultural_tight = 0.25 } set_variable = { name = bp_fin_cultural_tight value = 0 } }
-		if = { limit = { exists = var:bp_fin_diplomatic_v var:bp_fin_diplomatic_v = 0.5 } set_variable = { name = bp_fin_diplomatic_v value = 0 } }
 	}
 	if = {
 		limit = { NOT = { exists = var:bp_fin_defaults_3 } }
@@ -161,30 +161,32 @@ bp_settings_init = {
 		set_variable = { name = bp_cab_gov_stop value = 56 }
 		if = { limit = { uses_government_power = tribal_cohesion } set_variable = { name = bp_cab_gov_stop value = 44 } }
 	}
+	# Decision previews can test a limit without applying the preceding
+	# default writes. Check each operand before comparing settings.
 	if = {
 		limit = { NOT = { exists = var:bp_cab_gov_rush } }
 		set_variable = { name = bp_cab_gov_rush value = 30 }
 		if = { limit = { uses_government_power = tribal_cohesion } set_variable = { name = bp_cab_gov_rush value = 20 } }
-		if = { limit = { var:bp_cab_gov_start < var:bp_cab_gov_rush } set_variable = { name = bp_cab_gov_rush value = var:bp_cab_gov_start } }
+		if = { limit = { exists = var:bp_cab_gov_start exists = var:bp_cab_gov_rush var:bp_cab_gov_start < var:bp_cab_gov_rush } set_variable = { name = bp_cab_gov_rush value = var:bp_cab_gov_start } }
 	}
 	if = { limit = { NOT = { exists = var:bp_cab_rec_start } } set_variable = { name = bp_cab_rec_start value = -0.1 } }
 	if = { limit = { NOT = { exists = var:bp_cab_war_start } } set_variable = { name = bp_cab_war_start value = 3 } }
 	if = { limit = { NOT = { exists = var:bp_cab_war_peace } } set_variable = { name = bp_cab_war_peace value = 6 } }
 	# An older number for war may be above the new one for peace.
-	if = { limit = { var:bp_cab_war_peace < var:bp_cab_war_start } set_variable = { name = bp_cab_war_peace value = var:bp_cab_war_start } }
+	if = { limit = { exists = var:bp_cab_war_peace exists = var:bp_cab_war_start var:bp_cab_war_peace < var:bp_cab_war_start } set_variable = { name = bp_cab_war_peace value = var:bp_cab_war_start } }
 	# An urgent line from before there was one never begins the work earlier than the player's own line (review 14).
 	if = {
 		limit = { NOT = { exists = var:bp_cab_war_rush } }
 		set_variable = { name = bp_cab_war_rush value = 8 }
-		if = { limit = { var:bp_cab_war_start > 8 } set_variable = { name = bp_cab_war_rush value = var:bp_cab_war_start } }
+		if = { limit = { exists = var:bp_cab_war_start var:bp_cab_war_start > 8 } set_variable = { name = bp_cab_war_rush value = var:bp_cab_war_start } }
 	}
 	if = { limit = { NOT = { exists = var:bp_cab_war_stop } } set_variable = { name = bp_cab_war_stop value = 2 } }
 	if = { limit = { NOT = { exists = var:bp_cab_app_start } } set_variable = { name = bp_cab_app_start value = 0.45 } }
 	if = { limit = { NOT = { exists = var:bp_cab_app_stop } } set_variable = { name = bp_cab_app_stop value = 0.5 } }
 	# The line to begin was up to 0.5 before there was one to stop, and a slot of settings may bring it back (#319).
-	if = { limit = { var:bp_cab_app_start > 0.45 } set_variable = { name = bp_cab_app_start value = 0.45 } }
+	if = { limit = { exists = var:bp_cab_app_start var:bp_cab_app_start > 0.45 } set_variable = { name = bp_cab_app_start value = 0.45 } }
 	if = {
-		limit = { var:bp_cab_app_stop < { value = var:bp_cab_app_start add = 0.045 } }
+		limit = { exists = var:bp_cab_app_stop exists = var:bp_cab_app_start var:bp_cab_app_stop < { value = var:bp_cab_app_start add = 0.045 } }
 		set_variable = { name = bp_cab_app_stop value = { value = var:bp_cab_app_start add = 0.05 } }
 	}
 	if = { limit = { NOT = { exists = var:bp_cab_stb_start } } set_variable = { name = bp_cab_stb_start value = 0 } }
@@ -192,7 +194,7 @@ bp_settings_init = {
 	if = {
 		limit = { NOT = { exists = var:bp_cab_stb_rush } }
 		set_variable = { name = bp_cab_stb_rush value = -25 }
-		if = { limit = { var:bp_cab_stb_start < -25 } set_variable = { name = bp_cab_stb_rush value = var:bp_cab_stb_start } }
+		if = { limit = { exists = var:bp_cab_stb_start var:bp_cab_stb_start < -25 } set_variable = { name = bp_cab_stb_rush value = var:bp_cab_stb_start } }
 	}
 	# Earlier saves could cross the stop line by editing it last. Keep the stop and
 	# move only the conflicting urgent value, using the same steps as the buttons.
@@ -312,8 +314,8 @@ bp_settings_init = {
 			}
 		}
 		if = { limit = { exists = var:bp_api_base_share } bp_bs_shares_from = { V = var:bp_api_base_share } }
-		else_if = { limit = { var:bp_api_reserve_months = 2 } bp_bs_shares_from = { V = 0.15 } }
-		else_if = { limit = { var:bp_api_reserve_months = 3 } bp_bs_shares_from = { V = 0.1 } }
+		else_if = { limit = { exists = var:bp_api_reserve_months var:bp_api_reserve_months = 2 } bp_bs_shares_from = { V = 0.15 } }
+		else_if = { limit = { exists = var:bp_api_reserve_months var:bp_api_reserve_months = 3 } bp_bs_shares_from = { V = 0.1 } }
 		else = { bp_bs_shares_from = { V = 0.2 } }
 	}
 	bp_bs_share_sync = yes
@@ -626,6 +628,39 @@ bp_urban_keep_list = {
 # ran the MOD starts with the switches of the table; one that did (bp_used_before) keeps every setting it has. It only gets the
 # value of the switch for new markets in the one for moving them, which was the same switch before.
 bp_setup_once = {
+	# #449. Absence means on in the six-part manual exclusion. Copy only once.
+	if = {
+		limit = { NOT = { exists = var:bp_dip_split } }
+		set_variable = { name = bp_dip_split value = 1 }
+		if = { limit = { exists = var:bp_fin_other_off } set_variable = { name = bp_fin_dip_off value = 1 } }
+		# Before migration 2, 50% was the shipped default, not a custom rate.
+		if = {
+			limit = { NOT = { exists = var:bp_fin_defaults_2 } exists = var:bp_fin_diplomatic_v var:bp_fin_diplomatic_v = 0.5 }
+			set_variable = { name = bp_fin_diplomatic_v value = 0 }
+		}
+		# No vanilla slider choice is inferred. Non-zero legacy policy values were script overrides.
+		if = {
+			limit = {
+				OR = {
+					AND = { exists = var:bp_fin_diplomatic_v var:bp_fin_diplomatic_v > 0 }
+					AND = { exists = var:bp_fin_diplomatic_tight var:bp_fin_diplomatic_tight > 0 }
+				}
+			}
+			set_variable = { name = bp_dip_fixed value = 1 }
+		}
+		# Finish a legacy pair with the same set of sliders. Keep an existing
+		# measurement until recovery. All later episodes use separate amounts.
+		if = {
+			limit = { exists = var:bp_short_loss OR = { exists = var:bp_short_saved exists = var:bp_short_from } }
+			set_variable = { name = bp_dip_old_saving value = 1 }
+		}
+		if = {
+			limit = { NOT = { exists = var:bp_short_from } }
+			bp_drop_setting = { V = bp_ec_cut }
+		}
+		bp_dip_cancel = yes
+	}
+
 	# Older exports retained their bits. A save taken during the write still needs them until bp_px_wdone.
 	if = { limit = { exists = var:bp_pxb_fmt_e NOT = { exists = var:bp_px_writing } } bp_px_bits_drop = yes }
 	if = {
@@ -765,6 +800,10 @@ bp_urban_first_values = {
 # #363. Root: the player country. What the table of docs/defaults-plan.md has on that is off without a value. New construction,
 # methods and control have their own marks in bp_settings_init.
 bp_default_switches = {
+	set_variable = { name = bp_fm_split value = 1 }
+	# Only first use and an explicit return to recommended settings select these methods.
+	set_variable = { name = bp_fin_court_smooth value = 1 }
+	set_variable = { name = bp_ft_protect value = 1 }
 	# "Left to the game" is a choice of its own.
 	if = { limit = { NOT = { exists = var:bp_api_rgo_vanilla } } set_variable = { name = bp_api_rgo_enabled value = 1 } }
 	set_variable = { name = bp_api_first_enabled value = 1 }
@@ -779,7 +818,7 @@ bp_default_switches = {
 	set_variable = { name = bp_api_trade_enabled value = 1 }
 	set_variable = { name = bp_api_order_enabled value = 1 }
 	set_variable = { name = bp_api_tariff_enabled value = 1 }
-	set_variable = { name = bp_api_fin_enabled value = 1 }
+	# #450: leave Balance with its current owner until the player delegates it. Credit is independent.
 	set_variable = { name = bp_credit_enabled value = 1 }
 }
 
@@ -996,6 +1035,7 @@ bp_settings_recommended = {
 	bp_drop_setting = { V = bp_fin_mint_off }
 	bp_drop_setting = { V = bp_fin_court_off }
 	bp_drop_setting = { V = bp_fin_other_off }
+	bp_fin_drop_policy = yes
 	bp_drop_setting = { V = bp_fin_mil_off }
 	# #133, #134.
 	bp_drop_setting = { V = bp_fin_peace }
@@ -1035,6 +1075,28 @@ bp_settings_recommended = {
 # A slot saved by an older version lacks the settings added since; the load removed them, so the defaults go
 # back at once (not at the next month).
 bp_custom_after_load = {
+	if = {
+		limit = {
+			OR = {
+				AND = { exists = local_var:bp_cs_was_dip_native_off NOT = { exists = var:bp_dip_native_off } }
+				AND = { NOT = { exists = local_var:bp_cs_was_dip_native_off } exists = var:bp_dip_native_off }
+			}
+		}
+		bp_drop_setting = { V = bp_dip_cash_wait }
+		bp_drop_setting = { V = bp_dip_return }
+		bp_drop_setting = { V = bp_dip_resume_from }
+	}
+	if = {
+		limit = {
+			OR = {
+				AND = { exists = local_var:bp_cs_was_dip_fixed NOT = { exists = var:bp_dip_fixed } }
+				AND = { NOT = { exists = local_var:bp_cs_was_dip_fixed } exists = var:bp_dip_fixed }
+			}
+		}
+		bp_drop_setting = { V = bp_dip_cash_wait }
+		bp_drop_setting = { V = bp_dip_return }
+		bp_drop_setting = { V = bp_dip_resume_from }
+	}
 	# Invalidate the current bid on every load, but do not restart the observation of an unchanged army goal.
 	if = {
 		limit = {
@@ -1083,7 +1145,16 @@ bp_custom_after_load = {
 			set_local_variable = { name = bp_nv_turned_on value = 1 }
 		}
 	}
-	bp_fin_court_forget = yes
+	# Keep the 55-to-65 recovery and the last decision when the method is unchanged.
+	if = {
+		limit = {
+			OR = {
+				AND = { exists = local_var:bp_cs_was_smooth NOT = { exists = var:bp_fin_court_smooth } }
+				AND = { NOT = { exists = local_var:bp_cs_was_smooth } exists = var:bp_fin_court_smooth }
+			}
+		}
+		bp_fin_court_forget = yes
+	}
 	bp_cab_untold = yes
 	# Other lines may have come with the template (#324).
 	bp_cab_rests_drop = yes
@@ -1125,6 +1196,10 @@ bp_custom_after_load = {
 		limit = { exists = var:bp_api_war_prep NOT = { exists = local_var:bp_was_preparing } }
 		bp_enter_war_preparation = yes
 	}
+	else_if = {
+		limit = { NOT = { exists = var:bp_api_war_prep } exists = local_var:bp_was_preparing }
+		bp_leave_war_preparation = yes
+	}
 }
 
 # #114 (review 5, V-A-22, V-A-25). Root: the player country, after the recommended settings or a slot's load, and when the
@@ -1157,8 +1232,14 @@ bp_api_stop = {
 
 # Shared by the window, bp_api_stop and the recovery of a raw switch change at month start.
 bp_off_master = {
+	bp_drop_setting = { V = bp_pmr_queued }
+	bp_drop_setting = { V = bp_fx_queued }
+	bp_drop_setting = { V = bp_trx_queued }
+	bp_drop_setting = { V = bp_reader_order }
 	bp_drop_setting = { V = bp_ran_master }
 	bp_cadence_stop = yes
+	bp_ud_clear_work = yes
+	bp_stock_forget = yes
 	# A new month with automation on must measure needs and deposits afresh. Keep actual sites and preferences.
 	bp_rf_clear = yes
 	bp_drop_setting = { V = bp_rf_land_previous }
@@ -1593,6 +1674,7 @@ bp_cycle_stage = {
 	bp_re_stage = yes
 	if = { limit = { has_global_variable = bp_debug_timing } debug_log = "BPT|re|[GetDateString]" }
 	bp_supply_stage = yes
+	bp_stock_group = yes
 	if = { limit = { has_global_variable = bp_debug_timing } debug_log = "BPT|supply|[GetDateString]" }
 	# Every round is read and ends in bp_cycle_select, also one without a candidate: the maintenance the reserve needs is
 	# read in it (bp_econ_record), and the steps for markets, control, canals and roads run only there. It used to be opened
@@ -2951,7 +3033,7 @@ bp_stage_materials = {
 	}
 }
 # Root location, scope:bp_g. Shared by construction and permanent upkeep.
-# Read each market good once per staged location through the existing GUI.
+# Keep demand and deficit per site. bp_stock_group merges GUI requests by market.
 bp_stage_stock_good = {
 	if = {
 		limit = {
@@ -3205,10 +3287,11 @@ bp_update_idle = {
 		limit = { monthly_balance < 0 local_var:bp_ir < { value = var:bp_api_reserve_min subtract = monthly_balance } }
 		set_local_variable = { name = bp_ir value = { value = var:bp_api_reserve_min subtract = monthly_balance } }
 	}
+	bp_war_check_prices = yes
 	# The war reserve and the accounts are not idle money either (#56/#59: T88 read the gold held for the war as
 	# idle and lengthened the horizon every month while nothing was built).
 	if = {
-		limit = { bp_war_active = yes exists = var:bp_ec_maint }
+		limit = { bp_war_active = yes local_var:bp_war_prices = 1 }
 		set_local_variable = { name = bp_ir_war value = { value = var:bp_ec_army add = var:bp_ec_navy add = var:bp_ec_fort add = var:bp_ec_mercenary multiply = var:bp_war_months } }
 		if = { limit = { local_var:bp_ir < local_var:bp_ir_war } set_local_variable = { name = bp_ir value = local_var:bp_ir_war } }
 	}
@@ -3488,11 +3571,12 @@ bp_apply_month_end_floor = {
 		limit = { exists = var:bp_reserve exists = var:bp_floor var:bp_reserve < var:bp_floor }
 		set_variable = { name = bp_reserve value = var:bp_floor }
 	}
+	bp_war_check_prices = yes
 	# #59: at war, the military expense of bp_war_months is kept (last month's economy view read).
 	if = {
 		# bp_war_months 0 switches the wartime reserve off for either formula (tests and players; T101 kept arm B's
 		# reserve of 300-450 though its run files set 0).
-		limit = { bp_war_active = yes exists = var:bp_ec_maint NOT = { var:bp_war_months <= 0 } }
+		limit = { bp_war_active = yes local_var:bp_war_prices = 1 NOT = { var:bp_war_months <= 0 } }
 		set_local_variable = { name = bp_war_mil value = { value = var:bp_ec_army add = var:bp_ec_navy add = var:bp_ec_fort add = var:bp_ec_mercenary } }
 		# #59: the view reads the military expense as 0 in some months at war (GG-87; T100 arm B 5 of 12). The last
 		# expense read in the three months before stands in, instead of keeping the whole treasury (#73-7 below).
@@ -3534,7 +3618,7 @@ bp_apply_month_end_floor = {
 			bp_war_active = yes
 			NOT = { var:bp_war_months <= 0 }
 			OR = {
-				NOT = { exists = var:bp_ec_maint }
+				local_var:bp_war_prices = 0
 				AND = {
 					exists = var:bp_ec_army exists = var:bp_ec_navy var:bp_ec_army <= 0 var:bp_ec_navy <= 0 NOT = { exists = var:bp_war_mil_last }
 					# Not when two whole reads in a row showed none (no standing army or navy; T125 W: the whole
@@ -3827,6 +3911,7 @@ bp_cycle_select = {
 	save_scope_as = bp_country
 	bp_governors_stand_down = yes
 	bp_drop_setting = { V = bp_om_spent }
+	bp_stock_share = yes
 	# An older save may have a GUI read already pending when this version is loaded.
 	if = { limit = { NOT = { exists = var:bp_cadence_month_built } } bp_cadence_reset_month = yes }
 	if = {
@@ -7852,6 +7937,16 @@ bp_suppress_engine_construction = {
 			set_variable = { name = bp_fin_taken value = 1 }
 			bp_fin_month = yes
 		}
+		else = {
+			# Take only the independent native controllers. A new monthly decision
+			# would double the tax step or the mint increase in the same month.
+			if = { limit = { NOT = { exists = var:bp_fin_mint_off } } bp_fin_take_mint = yes }
+			if = {
+				limit = { NOR = { exists = var:bp_fin_tax_off exists = var:bp_tax_auto_off } }
+				set_variable = { name = bp_tax_auto_off value = 1 }
+				bp_tax_check_open = yes
+			}
+		}
 	}
 	# The game sets the export tariffs once, when its switch is turned on, and does nothing with them after that (GA-15).
 	if = {
@@ -7905,6 +8000,13 @@ bp_engine_release = {
 # switched off at once instead of on the next monthly pulse.
 bp_engine_handover = {
 	if = {
+		limit = {
+			OR = { NOT = { exists = var:bp_api_enabled } NOT = { exists = var:bp_api_methods_enabled } }
+			OR = { exists = var:bp_pmq_ask has_variable_list = bp_pmq_b }
+		}
+		bp_pmq_cancel = yes
+	}
+	if = {
 		limit = { NOT = { exists = var:bp_api_enabled } }
 		set_variable = { name = bp_nv_keep_lent value = 1 }
 		bp_nv_stop = yes
@@ -7924,13 +8026,30 @@ bp_engine_handover = {
 		bp_tariff_hand_back = yes
 		bp_engine_release = { SYSTEM = navybuilder VAR = bp_eng_was_navybuilder }
 		bp_engine_release = { SYSTEM = replaceadmirals VAR = bp_eng_was_replaceadmirals }
+		bp_drop_setting = { V = bp_fin_army } bp_drop_setting = { V = bp_fm_target_army }
+		bp_drop_setting = { V = bp_fin_fort } bp_drop_setting = { V = bp_fm_target_fort }
+		bp_drop_setting = { V = bp_fin_navy } bp_drop_setting = { V = bp_fm_target_navy }
+		bp_drop_setting = { V = bp_fm_land_reason }
+		bp_drop_setting = { V = bp_fm_sea_reason }
 		bp_drop_setting = { V = bp_nv_post_pay }
 		bp_drop_setting = { V = bp_nv_base_pay }
+		bp_drop_setting = { V = bp_nv_pay_rest }
+		bp_drop_setting = { V = bp_nv_pay_again }
+		bp_drop_setting = { V = bp_fin_again } bp_drop_setting = { V = bp_fin_review_due }
+		bp_drop_setting = { V = bp_fin_rest }
+		bp_drop_setting = { V = bp_fin_court }
+		bp_drop_setting = { V = bp_fin_cultural }
+		bp_drop_setting = { V = bp_fin_food }
+		bp_drop_setting = { V = bp_fin_upkeep }
+		bp_drop_setting = { V = bp_fin_colonial }
+		bp_drop_setting = { V = bp_fin_exploration }
 		if = { limit = { exists = var:bp_fin_taken } remove_variable = bp_fin_taken }
 		bp_fin_court_forget = yes
+		bp_dip_cancel = yes
 		# #95 (review 3, C #9): the hidden sliders stay until the game has a month's values (bp_fin_show). Handed back,
 		# they must not be built again from the mod's last values by a save and load within those days.
 		if = { limit = { exists = var:bp_fin_show } remove_variable = bp_fin_show }
+		bp_fin_all_groups = yes
 		bp_drop_setting = { V = bp_fin_military_only }
 		bp_fin_mint_release = yes
 		bp_fin_tax_release = yes
@@ -7963,11 +8082,28 @@ bp_engine_handover = {
 		if = {
 			limit = { NOT = { exists = var:bp_api_fin_enabled } }
 			bp_engine_release = { SYSTEM = finances VAR = bp_eng_was_finances }
+			bp_drop_setting = { V = bp_fin_army } bp_drop_setting = { V = bp_fm_target_army }
+			bp_drop_setting = { V = bp_fin_fort } bp_drop_setting = { V = bp_fm_target_fort }
+			bp_drop_setting = { V = bp_fin_navy } bp_drop_setting = { V = bp_fm_target_navy }
+			bp_drop_setting = { V = bp_fm_land_reason }
+			bp_drop_setting = { V = bp_fm_sea_reason }
 			bp_drop_setting = { V = bp_nv_post_pay }
 			bp_drop_setting = { V = bp_nv_base_pay }
+			bp_drop_setting = { V = bp_nv_pay_rest }
+			bp_drop_setting = { V = bp_nv_pay_again }
+			bp_drop_setting = { V = bp_fin_again } bp_drop_setting = { V = bp_fin_review_due }
+			bp_drop_setting = { V = bp_fin_rest }
+			bp_drop_setting = { V = bp_fin_court }
+			bp_drop_setting = { V = bp_fin_cultural }
+			bp_drop_setting = { V = bp_fin_food }
+			bp_drop_setting = { V = bp_fin_upkeep }
+			bp_drop_setting = { V = bp_fin_colonial }
+			bp_drop_setting = { V = bp_fin_exploration }
 			if = { limit = { exists = var:bp_fin_taken } remove_variable = bp_fin_taken }
 			bp_fin_court_forget = yes
+			bp_dip_cancel = yes
 			if = { limit = { exists = var:bp_fin_show } remove_variable = bp_fin_show }
+			bp_fin_all_groups = yes
 			bp_drop_setting = { V = bp_fin_military_only }
 		}
 		if = {
@@ -7977,6 +8113,12 @@ bp_engine_handover = {
 		if = {
 			limit = { NOT = { AND = { exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_tax_off } } } }
 			bp_fin_tax_release = yes
+		}
+		else_if = {
+			# Taxes are delegated again before the last hand-back can run (e.g. an event).
+			# Keep the marks. Only a pending return is stale, never the regular check.
+			limit = { exists = var:bp_tax_check NOT = { exists = var:bp_tax_auto_off } }
+			bp_tax_close_rows = yes
 		}
 		if = {
 			limit = { NOT = { exists = var:bp_api_tariff_enabled } }
@@ -8127,4 +8269,23 @@ bp_road_edge_cost = {
 	else = { bp_rm_speed = { GREEN = 0 FLAT = 0 } }
 	set_local_variable = { name = bp_rd_ec value = { value = local_var:bp_rm_r20 min = 0.01 multiply = local_var:bp_rm_sp min = 0.01 } }
 	set_local_variable = { name = bp_rd_best_ec value = { value = local_var:bp_rm_new multiply = local_var:bp_rm_sp min = 0.01 } }
+}
+
+# #484. A complete observation can stop matching the country before it expires.
+# Keep the previous pair intact but use the existing no-read guard until a matching read.
+bp_war_check_prices = {
+	set_local_variable = { name = bp_war_prices value = 0 }
+	if = {
+		limit = {
+			bp_war_active = yes exists = var:bp_ec_maint
+			exists = var:bp_ec_army_rate exists = var:bp_ec_navy_rate exists = var:bp_ec_fort_rate
+			var:bp_ec_army_rate > { value = army_maintenance subtract = 0.0005 }
+			var:bp_ec_army_rate < { value = army_maintenance add = 0.0005 }
+			var:bp_ec_navy_rate > { value = navy_maintenance subtract = 0.0005 }
+			var:bp_ec_navy_rate < { value = navy_maintenance add = 0.0005 }
+			var:bp_ec_fort_rate > { value = fort_maintenance subtract = 0.0005 }
+			var:bp_ec_fort_rate < { value = fort_maintenance add = 0.0005 }
+		}
+		set_local_variable = { name = bp_war_prices value = 1 }
+	}
 }

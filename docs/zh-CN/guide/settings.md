@@ -9,7 +9,7 @@ chapterLead: "设置窗口总览页"
 
 # 设置窗口与列表
 
-<ShotShowcase spec-lang="simp_chinese" :tabs='[{"id": "overview", "label": "总览", "caption": "总览", "file": "overview_simp_chinese.jpg"}, {"id": "buildings", "label": "建筑", "caption": "建筑", "file": "buildings_simp_chinese.jpg"}, {"id": "rgo", "label": "原产", "caption": "原产", "file": "rgo_simp_chinese.jpg"}, {"id": "urban", "label": "城市化", "caption": "城市化", "file": "urban_simp_chinese.jpg"}, {"id": "balance", "label": "财政", "caption": "财政", "file": "balance_simp_chinese.jpg"}, {"id": "trade", "label": "贸易", "caption": "贸易", "file": "trade_simp_chinese.jpg"}, {"id": "cabinet", "label": "内阁", "caption": "内阁", "file": "cabinet_simp_chinese.jpg"}, {"id": "navy", "label": "海上存在", "caption": "海上存在", "file": "navy_simp_chinese.jpg"}, {"id": "places", "label": "地点", "caption": "地点", "file": "places_simp_chinese.jpg"}]' />
+<ShotShowcase spec-lang="simp_chinese" :tabs='[{"id": "overview", "label": "总览", "caption": "总览", "file": "overview_simp_chinese.jpg"}, {"id": "buildings", "label": "建筑", "caption": "建筑", "file": "buildings_simp_chinese.jpg"}, {"id": "rgo", "label": "原产", "caption": "原产", "file": "rgo_simp_chinese.jpg"}, {"id": "urban", "label": "城市化", "caption": "城市化", "file": "urban_simp_chinese.jpg"}, {"id": "balance", "label": "财政", "caption": "财政", "file": "balance_default.jpg"}, {"id": "trade", "label": "贸易", "caption": "贸易", "file": "trade_simp_chinese.jpg"}, {"id": "cabinet", "label": "内阁", "caption": "内阁", "file": "cabinet_simp_chinese.jpg"}, {"id": "navy", "label": "海上存在", "caption": "海上存在", "file": "navy_simp_chinese.jpg"}, {"id": "places", "label": "地点", "caption": "地点", "file": "places_simp_chinese.jpg"}]' />
 
 <TemplateCards />
 
@@ -84,7 +84,7 @@ chapterLead: "设置窗口总览页"
 
 ### 财政
 
-- “整体财政”及其下方的“税率”“铸币”“宫廷花费”“其他维护费”“军队维护费”（开），以及“信贷管理”（开）：第 9 节。“备战”（关）：开启期间，即使在和平时期，也像战争期间一样，提高生产本国单位所用、且市场短缺的商品的建筑的排名（× 1.5），并把军队维护费保持在战争比例。
+- 整体财政 (关) · 信贷管理 (开) · 外交支出 / 其他维护费 / 军队维护费  ·  “备战”（关）：开启期间，即使在和平时期，也像战争期间一样，提高生产本国单位所用、且市场短缺的商品的建筑的排名（× 1.5），并把军队维护费保持在战争比例。
 - “保留杜卡特（收入月数）”（1；0–24）：第 7 节。越高保留的金钱越多，可花的越少。“最低保留杜卡特”（50；50–10000）：保留的金钱绝不低于此值。
 - “建造预算比例”（10%；5–50%，步长 5%）：升级和运河、船埠的价格上限，以及公共建筑和城市化的额度（第 7 节）。
 - “赤字时尽早花费（月）”（0 = 从不；0–240，步长 12）：第 7 节。建筑更多，但负债来得更早、更大。

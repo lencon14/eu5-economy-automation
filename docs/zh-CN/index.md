@@ -29,7 +29,7 @@ features:
   - title: "新市场与市场迁移（默认关闭）"
     details: "控制力投资、新建与迁移市场、重点发展地点以及城镇特权。"
     link: "/zh-CN/guide/territory"
-  - title: "贸易、运营与财政（默认开启）"
+  - title: "贸易、运营与财政"
     details: "月度预算与专项账户、债务与战争限制、关税、贸易、关停与补贴、财政平衡。"
     link: "/zh-CN/guide/economy-and-trade"
   - title: "内阁（默认关闭）"
@@ -53,7 +53,7 @@ features:
     spec-lang="simp_chinese"
     heading="设置窗口浏览"
     subtitle="点击任意标签页查看游戏内界面——点击图片可全屏放大。"
-    :tabs='[{"id": "overview", "label": "总览", "caption": "总览", "file": "overview_simp_chinese.jpg"}, {"id": "buildings", "label": "建筑", "caption": "建筑", "file": "buildings_simp_chinese.jpg"}, {"id": "rgo", "label": "原产", "caption": "原产", "file": "rgo_simp_chinese.jpg"}, {"id": "urban", "label": "城市化", "caption": "城市化", "file": "urban_simp_chinese.jpg"}, {"id": "balance", "label": "财政", "caption": "财政", "file": "balance_simp_chinese.jpg"}, {"id": "trade", "label": "贸易", "caption": "贸易", "file": "trade_simp_chinese.jpg"}, {"id": "cabinet", "label": "内阁", "caption": "内阁", "file": "cabinet_simp_chinese.jpg"}, {"id": "navy", "label": "海上存在", "caption": "海上存在", "file": "navy_simp_chinese.jpg"}, {"id": "places", "label": "地点", "caption": "地点", "file": "places_simp_chinese.jpg"}]'
+    :tabs='[{"id": "overview", "label": "总览", "caption": "总览", "file": "overview_simp_chinese.jpg"}, {"id": "buildings", "label": "建筑", "caption": "建筑", "file": "buildings_simp_chinese.jpg"}, {"id": "rgo", "label": "原产", "caption": "原产", "file": "rgo_simp_chinese.jpg"}, {"id": "urban", "label": "城市化", "caption": "城市化", "file": "urban_simp_chinese.jpg"}, {"id": "balance", "label": "财政", "caption": "财政", "file": "balance_default.jpg"}, {"id": "trade", "label": "贸易", "caption": "贸易", "file": "trade_simp_chinese.jpg"}, {"id": "cabinet", "label": "内阁", "caption": "内阁", "file": "cabinet_simp_chinese.jpg"}, {"id": "navy", "label": "海上存在", "caption": "海上存在", "file": "navy_simp_chinese.jpg"}, {"id": "places", "label": "地点", "caption": "地点", "file": "places_simp_chinese.jpg"}]'
   />
 </div>
 

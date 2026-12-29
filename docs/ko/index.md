@@ -29,7 +29,7 @@ features:
   - title: "새 시장과 시장 이전 (기본값은 꺼짐)"
     details: "지배 투자, 시장 신설과 이전, 집중 육성 지점 및 도시권."
     link: "/ko/guide/territory"
-  - title: "교역·가동·재정 (기본값은 켜짐)"
+  - title: "교역·가동·재정"
     details: "월간 예산과 목적별 계좌, 부채·전쟁 제한, 관세, 교역, 폐쇄·보조금, 재정 관리."
     link: "/ko/guide/economy-and-trade"
   - title: "내각(처음에는 꺼짐)"
@@ -53,7 +53,7 @@ features:
     spec-lang="korean"
     heading="설정 창 살펴보기"
     subtitle="탭을 클릭해 게임 내 화면을 확인하고, 이미지를 클릭해 전체 화면으로 확대하세요."
-    :tabs='[{"id": "overview", "label": "개요", "caption": "개요", "file": "overview_korean.jpg"}, {"id": "buildings", "label": "건물", "caption": "건물", "file": "buildings_korean.jpg"}, {"id": "rgo", "label": "R.G.O.", "caption": "R.G.O.", "file": "rgo_korean.jpg"}, {"id": "urban", "label": "도시화", "caption": "도시화", "file": "urban_korean.jpg"}, {"id": "balance", "label": "재정", "caption": "재정", "file": "balance_korean.jpg"}, {"id": "trade", "label": "교역", "caption": "교역", "file": "trade_korean.jpg"}, {"id": "cabinet", "label": "내각", "caption": "내각", "file": "cabinet_korean.jpg"}, {"id": "navy", "label": "해상 장악력", "caption": "해상 장악력", "file": "navy_korean.jpg"}, {"id": "places", "label": "지점", "caption": "지점", "file": "places_korean.jpg"}]'
+    :tabs='[{"id": "overview", "label": "개요", "caption": "개요", "file": "overview_korean.jpg"}, {"id": "buildings", "label": "건물", "caption": "건물", "file": "buildings_korean.jpg"}, {"id": "rgo", "label": "R.G.O.", "caption": "R.G.O.", "file": "rgo_korean.jpg"}, {"id": "urban", "label": "도시화", "caption": "도시화", "file": "urban_korean.jpg"}, {"id": "balance", "label": "재정", "caption": "재정", "file": "balance_default.jpg"}, {"id": "trade", "label": "교역", "caption": "교역", "file": "trade_korean.jpg"}, {"id": "cabinet", "label": "내각", "caption": "내각", "file": "cabinet_korean.jpg"}, {"id": "navy", "label": "해상 장악력", "caption": "해상 장악력", "file": "navy_korean.jpg"}, {"id": "places", "label": "지점", "caption": "지점", "file": "places_korean.jpg"}]'
   />
 </div>
 

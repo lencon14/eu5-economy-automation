@@ -89,19 +89,48 @@ types BpUiParts {
 		blockoverride "bp_badge_text" { default_format = "#color_yellow" text = "BP_RESP_ADVICE" }
 	}
 
-	# Tax settings have individual switches even with the master switch off.
-	type bp_ui_auto_tax_flags = vbox {
-		name = "bp_ui_auto_tax_flags"
+	# The tax owner can change on a paused day. Share a short read between both pages.
+	# Wait until the hand-back has settled, and never treat a partial list as "off".
+	# Each phase owns its own _show, so a suspended animation chain cannot resume on
+	# the wrong tab (GG-111 and GG-129). The variable system is local to the UI.
+	type bp_ui_tax_reader = widget {
+		name = "bp_ui_tax_reader"
 		size = { 0 0 }
-		# As in the short tax check (#97), only request the economy list when the badge needs it.
-		visible = "[Not(Or(GetScriptedGui('bp_ui_st_fin_tax_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_sys_finances').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]"
+		visible = "[And(And5(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), Not(IsPauseMenuShown), Or(GetVariableSystem.HasValue('bp_ui_tab', 'overview'), GetVariableSystem.HasValue('bp_ui_tab', 'balance')), Not(Or3(GetScriptedGui('bp_ui_st_fin_tax_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_sys_finances').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), And(Not(IsGamePausedByGame), GetScriptedGui('bp_tax_back_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))))), Not(GetVariableSystem.HasValue('bp_ui_tax_wait', 'yes')))]"
 		datacontext = "[GetEconomyView]"
-		datamodel = "[EconomyView.GetTaxRateSettings]"
-		item = {
-			widget = {
-				size = { 0 0 }
-				visible = "[TaxRateSetting.IsUsingAutoTaxRate]"
+		state = {
+			name = _show
+			duration = 0.1
+			on_finish = "[GetVariableSystem.Set('bp_ui_tax_auto', Select_CString(And3(And(And5(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), Not(IsPauseMenuShown), Or(GetVariableSystem.HasValue('bp_ui_tab', 'overview'), GetVariableSystem.HasValue('bp_ui_tab', 'balance')), Not(Or3(GetScriptedGui('bp_ui_st_fin_tax_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_sys_finances').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), And(Not(IsGamePausedByGame), GetScriptedGui('bp_tax_back_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))))), Not(GetVariableSystem.HasValue('bp_ui_tax_wait', 'yes'))), EqualTo_int32(PdxGuiWidget.FindChild('bp_ui_tax_rows').GetChildrenCount, GetDataModelSize(EconomyView.GetTaxRateSettings)), Or(GreaterThan_int32(PdxGuiWidget.FindChild('bp_ui_tax_rows').GetChildrenCount, '(int32)0'), Not(EconomyView.HasTaxes))), Select_CString(GreaterThan_int32(PdxGuiWidget.FindChild('bp_ui_tax_rows').CountVisibleChildren, '(int32)0'), 'yes', 'no'), 'pending'))]"
+			on_finish = "[GetVariableSystem.Set('bp_ui_tax_wait', Select_CString(And5(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), Not(IsPauseMenuShown), Or(GetVariableSystem.HasValue('bp_ui_tab', 'overview'), GetVariableSystem.HasValue('bp_ui_tab', 'balance')), Not(Or3(GetScriptedGui('bp_ui_st_fin_tax_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_sys_finances').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), And(Not(IsGamePausedByGame), GetScriptedGui('bp_tax_back_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))))), 'yes', 'no'))]"
+		}
+		vbox = {
+			name = "bp_ui_tax_rows"
+			size = { 0 0 }
+			visible = "[And(And5(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), Not(IsPauseMenuShown), Or(GetVariableSystem.HasValue('bp_ui_tab', 'overview'), GetVariableSystem.HasValue('bp_ui_tab', 'balance')), Not(Or3(GetScriptedGui('bp_ui_st_fin_tax_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_sys_finances').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), And(Not(IsGamePausedByGame), GetScriptedGui('bp_tax_back_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))))), Not(GetVariableSystem.HasValue('bp_ui_tax_wait', 'yes')))]"
+			datacontext = "[GetEconomyView]"
+			datamodel = "[EconomyView.GetTaxRateSettings]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					visible = "[TaxRateSetting.IsUsingAutoTaxRate]"
+				}
 			}
+		}
+	}
+	type bp_ui_tax_delay = widget {
+		size = { 0 0 }
+		visible = "[GetVariableSystem.HasValue('bp_ui_tax_wait', 'yes')]"
+		state = { name = _show duration = 1.0 on_finish = "[GetVariableSystem.Clear('bp_ui_tax_wait')]" }
+	}
+	type bp_ui_tax_reset = widget {
+		size = { 0 0 }
+		visible = "[Not(And5(GetPlayer.IsValid, GetVariableSystem.Exists('bp_ui_win'), Not(IsPauseMenuShown), Or(GetVariableSystem.HasValue('bp_ui_tab', 'overview'), GetVariableSystem.HasValue('bp_ui_tab', 'balance')), Not(Or3(GetScriptedGui('bp_ui_st_fin_tax_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_ui_sys_finances').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), And(Not(IsGamePausedByGame), GetScriptedGui('bp_tax_back_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))))))]"
+		state = {
+			name = _show
+			duration = 0.01
+			on_start = "[GetVariableSystem.Clear('bp_ui_tax_auto')]"
+			on_start = "[GetVariableSystem.Clear('bp_ui_tax_wait')]"
 		}
 	}
 
@@ -119,13 +148,20 @@ types BpUiParts {
 		}
 	}
 
-	# The badge of one feature. Exactly one of bp_is_mod, bp_is_game, bp_is_advice and bp_is_off (visible) is true.
+	# The badge of one feature. At most one of bp_is_mod, bp_is_game, bp_is_advice and bp_is_off is true.
 	type bp_ui_status = widget {
 		size = { 72 24 }
 		bp_ui_badge_mod = { block "bp_is_mod" { visible = no } }
 		bp_ui_badge_game = { block "bp_is_game" { visible = no } }
 		bp_ui_badge_advice = { block "bp_is_advice" { visible = no } }
 		bp_ui_badge_off = { block "bp_is_off" { visible = no } }
+	}
+
+	# While the first read is incomplete, neither "off" nor "game" is known.
+	type bp_ui_tax_status = bp_ui_status {
+		blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_ui_st_fin_tax_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+		blockoverride "bp_is_game" { visible = "[And(Not(GetScriptedGui('bp_ui_st_fin_tax_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), Or(GetScriptedGui('bp_ui_sys_finances').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetVariableSystem.HasValue('bp_ui_tax_auto', 'yes')))]" }
+		blockoverride "bp_is_off" { visible = "[And3(Not(GetScriptedGui('bp_ui_st_fin_tax_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), Not(GetScriptedGui('bp_ui_sys_finances').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), GetVariableSystem.HasValue('bp_ui_tax_auto', 'no'))]" }
 	}
 
 	# The red mark with the number of things left out. bp_ex_on: visible. bp_ex_count: raw_text.

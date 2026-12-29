@@ -17,6 +17,7 @@ bp_trx_forget = {
 	}
 	bp_drop_setting = { V = bp_trx_ready }
 	bp_drop_setting = { V = bp_trx_ask }
+	bp_drop_setting = { V = bp_trx_queued }
 	bp_trx_clear_work = yes
 }
 bp_trx_clear_work = {
@@ -34,23 +35,79 @@ bp_trx_answers_clear = {
 	bp_trx_clear_keys = yes
 }
 
+# #431. Readers collect definitions and start their 180 days only at the front
+# of the queue. A repeated request keeps its place. After a silent expiry the
+# next weekly/monthly request can restart the queue, but cannot jump the line.
+bp_reader_join = {
+	if = {
+		limit = { NOT = { exists = var:$KEY$ } }
+		if = { limit = { NOT = { exists = var:bp_reader_order } } set_variable = { name = bp_reader_order value = 0 } }
+		change_variable = { name = bp_reader_order add = 1 }
+		set_variable = { name = $KEY$ value = var:bp_reader_order }
+	}
+	bp_reader_next = yes
+}
+# Root: the player country. A regular completion also releases the next reader
+# while the game is paused. Do not restart a roster that is no longer needed.
+bp_reader_next = {
+	if = {
+		limit = {
+			bp_api_is_active = yes
+			NOR = { exists = var:bp_pmr_ask exists = var:bp_fx_ask exists = var:bp_trx_ask }
+			OR = { exists = var:bp_pmr_queued exists = var:bp_fx_queued exists = var:bp_trx_queued }
+		}
+		if = {
+			limit = { exists = var:bp_pmr_queued NOR = { exists = var:bp_api_methods_enabled exists = var:bp_api_first_enabled exists = var:bp_api_urban_enabled } }
+			remove_variable = bp_pmr_queued
+		}
+		if = {
+			limit = {
+				exists = var:bp_pmr_queued
+				OR = { NOT = { exists = var:bp_fx_queued } var:bp_pmr_queued <= var:bp_fx_queued }
+				OR = { NOT = { exists = var:bp_trx_queued } var:bp_pmr_queued <= var:bp_trx_queued }
+			}
+			bp_pmr_open = yes
+		}
+		else_if = {
+			limit = {
+				exists = var:bp_fx_queued
+				OR = { NOT = { exists = var:bp_trx_queued } var:bp_fx_queued <= var:bp_trx_queued }
+			}
+			remove_variable = bp_fx_queued
+			bp_fx_open = yes
+		}
+		else_if = {
+			limit = { exists = var:bp_trx_queued }
+			remove_variable = bp_trx_queued
+			bp_trx_open = yes
+		}
+		if = {
+			limit = { NOR = { exists = var:bp_pmr_queued exists = var:bp_fx_queued exists = var:bp_trx_queued } }
+			bp_drop_setting = { V = bp_reader_order }
+		}
+	}
+}
+
 # Root: the player country.
 bp_trx_begin = {
 	if = {
-		limit = { is_human = yes bp_api_is_active = yes NOT = { exists = var:bp_trx_ask } }
-		bp_trx_clear_work = yes
-		save_scope_as = bp_trx_c
-		bp_trx_known_types = yes
-		every_country = {
-			every_town_rights_in_country = {
-				town_rights_type = { save_scope_as = bp_trx_t }
-				scope:bp_trx_c = { bp_trx_ask_for = yes }
-			}
-		}
-		every_goods = { save_scope_as = bp_trx_g scope:bp_trx_c = { add_to_variable_list = { name = bp_trn_goods target = scope:bp_trx_g } } }
-		# As for the building types: at top speed the window takes more than a month.
-		set_variable = { name = bp_trx_ask value = 1 days = 180 }
+		limit = { bp_api_is_active = yes NOT = { exists = var:bp_trx_ask } }
+		bp_reader_join = { KEY = bp_trx_queued }
 	}
+}
+bp_trx_open = {
+	bp_trx_clear_work = yes
+	save_scope_as = bp_trx_c
+	bp_trx_known_types = yes
+	every_country = {
+		every_town_rights_in_country = {
+			town_rights_type = { save_scope_as = bp_trx_t }
+			scope:bp_trx_c = { bp_trx_ask_for = yes }
+		}
+	}
+	every_goods = { save_scope_as = bp_trx_g scope:bp_trx_c = { add_to_variable_list = { name = bp_trn_goods target = scope:bp_trx_g } } }
+	# As for the building types: at top speed the window takes more than a month.
+	set_variable = { name = bp_trx_ask value = 1 days = 180 }
 }
 bp_trx_ask_for = {
 	if = {
@@ -151,7 +208,17 @@ bp_trx_done = {
 	if = {
 		limit = { exists = var:bp_trx_ask }
 		if = {
-			limit = { NOT = { exists = var:bp_trx_bad } has_variable_list = bp_trn_told }
+			# One missing header is enough to drop a whole right from the published list.
+			limit = {
+				NOT = { exists = var:bp_trx_bad }
+				has_variable_list = bp_trn_told has_variable_list = bp_trn_types
+				NOT = {
+					any_in_list = {
+						variable = bp_trn_types
+						root = { NOT = { is_target_in_variable_list = { name = bp_trn_told target = prev } } }
+					}
+				}
+			}
 			# Where the answers in use are asked from (bp_trx_good_least).
 			save_scope_as = bp_country
 			bp_trx_answers_clear = yes
@@ -166,6 +233,7 @@ bp_trx_done = {
 		if = { limit = { exists = var:bp_debug } bp_trx_log = yes }
 		bp_drop_setting = { V = bp_trx_ask }
 		bp_trx_clear_work = yes
+		bp_reader_next = yes
 	}
 }
 # scope:bp_trx_t. A number that could not be read: a known right keeps the written ones, another is not weighed.

@@ -76,7 +76,7 @@ refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 6"}, {"cls": "is-on"
 | `bp_api_tr_rgo_enabled` / `_off`、`_food_enabled` / `_off`、`_edu_enabled` / `_off` | 未設定（おすすめ） | RGO・食糧・教育の自動付与／オフ切替 |
 | `bp_api_stock_months` | `12` | 不足判定から除外する在庫月数 |
 | `bp_api_debt_build` | 未設定（オフ） | 借金があっても通常どおり建てる |
-| `bp_api_war_prep` | 未設定（オフ） | 戦争の準備（軍需品優先・戦時維持費・城強化） |
+| `bp_api_war_prep` | 未設定（オフ） | 戦争の準備（軍需品優先・戦時維持費・城強化）。軍費の変更には「収支全体」と「軍の維持費」の両方の委任が必要です。|
 | `bp_api_respect_building_limit` | 未設定（オフ） | 建造物レベル上限を守る |
 | `bp_api_market_enabled` / `bp_api_market_move_enabled` | 未設定（オフ） | `2` = おすすめを表示、それ以外の値 = 自動 |
 | `bp_api_cab_enabled` | 未設定（オフ） | 内閣の自動化を有効化 |

@@ -1,7 +1,8 @@
 ﻿# Build Planner: on_action hooks (appended to vanilla on_actions, nothing overridden).
 
+# Check unresolved tax returns before bp_fin_month can reopen the same list.
 monthly_country_pulse = {
-	on_actions = { bp_on_monthly_credit bp_on_monthly_navy bp_on_monthly_fin bp_on_monthly_tax_back bp_on_monthly_trade_back bp_on_monthly_ops_back bp_on_monthly_market_move bp_on_monthly_road_net bp_on_monthly bp_on_monthly_cab bp_on_monthly_admirals bp_on_monthly_patrol bp_on_monthly_leave bp_on_monthly_observe bp_on_monthly_t6 bp_on_monthly_state bp_on_monthly_town_rights bp_on_monthly_order bp_on_monthly_link bp_on_monthly_methods bp_on_monthly_housekeeping }
+	on_actions = { bp_on_monthly_credit bp_on_monthly_navy bp_on_monthly_tax_back bp_on_monthly_fin bp_on_monthly_trade_back bp_on_monthly_ops_back bp_on_monthly_market_move bp_on_monthly_road_net bp_on_monthly bp_on_monthly_cab bp_on_monthly_admirals bp_on_monthly_patrol bp_on_monthly_leave bp_on_monthly_observe bp_on_monthly_t6 bp_on_monthly_state bp_on_monthly_town_rights bp_on_monthly_order bp_on_monthly_link bp_on_monthly_methods bp_on_monthly_housekeeping }
 }
 
 on_building_construction_ended = {
@@ -90,20 +91,26 @@ bp_on_monthly_tax_back = {
 		is_human = yes
 		NOT = { exists = var:bp_tax_auto_off }
 		bp_tax_auto_owed = yes
+		bp_tax_return_open = no
+		# A player can delegate taxes again before the next regular monthly check.
+		NOT = { AND = { exists = var:bp_api_enabled exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_tax_off } } }
 	}
 	effect = {
-		# Every month until the rate reads as automatic again (the rows of bp_cycle.gui take the mark away). Not after three
-		# checks, as before: an estate that missed them stayed off for good. An estate that is gone has nothing to give back
-		# and would only keep the check opening. It was asked for once, by bp_fin_tax_release.
+		# A missing estate may still have a working switch (GG-158). Even if the game's
+		# master switch delayed the hand-back, let all rows try once before pruning.
 		bp_drop_setting = { V = bp_tax_back_n }
-		bp_tax_back_gone = { M = bp_eng_was_tax_nobles T = estate_type:nobles_estate }
-		bp_tax_back_gone = { M = bp_eng_was_tax_clergy T = estate_type:clergy_estate }
-		bp_tax_back_gone = { M = bp_eng_was_tax_burghers T = estate_type:burghers_estate }
-		bp_tax_back_gone = { M = bp_eng_was_tax_peasants T = estate_type:peasants_estate }
-		bp_tax_back_gone = { M = bp_eng_was_tax_dhimmi T = estate_type:dhimmi_estate }
-		bp_tax_back_gone = { M = bp_eng_was_tax_tribes T = estate_type:tribes_estate }
-		bp_tax_back_gone = { M = bp_eng_was_tax_cossacks T = estate_type:cossacks_estate }
-		bp_tax_added_gone = yes
+		if = {
+			limit = { exists = var:bp_tax_return_tried }
+			bp_tax_back_gone = { M = bp_eng_was_tax_nobles T = estate_type:nobles_estate }
+			bp_tax_back_gone = { M = bp_eng_was_tax_clergy T = estate_type:clergy_estate }
+			bp_tax_back_gone = { M = bp_eng_was_tax_burghers T = estate_type:burghers_estate }
+			bp_tax_back_gone = { M = bp_eng_was_tax_peasants T = estate_type:peasants_estate }
+			bp_tax_back_gone = { M = bp_eng_was_tax_dhimmi T = estate_type:dhimmi_estate }
+			bp_tax_back_gone = { M = bp_eng_was_tax_tribes T = estate_type:tribes_estate }
+			bp_tax_back_gone = { M = bp_eng_was_tax_cossacks T = estate_type:cossacks_estate }
+			bp_tax_added_gone = yes
+			if = { limit = { bp_tax_auto_owed = no } remove_variable = bp_tax_return_tried }
+		}
 		if = { limit = { bp_tax_auto_owed = yes } bp_tax_check_open = yes }
 	}
 }

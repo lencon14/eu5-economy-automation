@@ -1,0 +1,43 @@
+﻿# #449. Read the actual country, including after the game received another order. The cost is an
+# estimate from the present rate and base, not the last debit to the treasury (GN-07, GN-265).
+bp_ui_dip_actual = { value = diplomatic_maintenance }
+bp_ui_dip_cost = {
+	value = monthly_income_total
+	min = 0
+	multiply = { value = 1 add = modifier:diplomatic_spending_cost min = 0.01 multiply = 0.1 multiply = 10 }
+	multiply = diplomatic_maintenance
+}
+bp_ui_dip_gain = { value = modifier:monthly_diplomats }
+bp_ui_dip_room = { value = modifier:max_diplomats }
+bp_ui_dip_stock = { value = num_of_diplomats }
+bp_ui_court_actual = { value = court_maintenance }
+bp_ui_court_power = { value = government_power }
+
+# The first pair is a dated estimate from a complete read; the second is the native
+# force-expansion reference (country preference and ports), never a recruitment order.
+bp_ui_fm_army_rate = { value = army_maintenance }
+bp_ui_fm_navy_rate = { value = navy_maintenance }
+bp_ui_fm_fort_rate = { value = fort_maintenance }
+bp_ui_fm_army_share = {
+	value = 0
+	if = {
+		limit = { exists = var:bp_ec_army exists = var:bp_ec_navy OR = { var:bp_ec_army > 0 var:bp_ec_navy > 0 } }
+		add = var:bp_ec_army
+		divide = { value = var:bp_ec_army add = var:bp_ec_navy }
+	}
+}
+bp_ui_fm_navy_share = { value = 1 subtract = bp_ui_fm_army_share }
+bp_ui_fm_reference = {
+	value = 0.5
+	if = { limit = { num_of_ports = 0 } value = 1 }
+	else_if = { limit = { has_preference_tag = "land" } value = "define:NAI|AI_MAXIMUM_ARMY_VS_NAVY_BUDGET_ALLOCATION" }
+	else_if = {
+		limit = { societal_value:land_vs_naval >= -100 societal_value:land_vs_naval <= 100 }
+		subtract = {
+			value = "define:NAI|AI_MAXIMUM_ARMY_VS_NAVY_BUDGET_ALLOCATION" subtract = 0.5
+			multiply = societal_value:land_vs_naval divide = 100
+		}
+	}
+	min = 0 max = 1
+}
+bp_ui_fm_sea_reference = { value = 1 subtract = bp_ui_fm_reference }

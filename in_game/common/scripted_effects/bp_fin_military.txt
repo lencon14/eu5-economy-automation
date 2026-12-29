@@ -1,0 +1,193 @@
+﻿# #455. Preserve separate decisions even if two threats occur at once. These are player policy
+# choices, not an inferred AI diplomatic objective. No per-province scan.
+bp_fm_review = {
+	bp_fm_rates = yes
+	bp_fm_orders = yes
+}
+
+# Pure estimate. The naval planner runs before the finance pulse.
+bp_fm_rates = {
+	set_local_variable = { name = bp_fin_lv value = var:bp_fin_peace }
+	set_local_variable = { name = bp_fin_nlv value = var:bp_fin_navy_peace }
+	set_local_variable = { name = bp_fin_why value = 0 }
+	set_local_variable = { name = bp_fm_sea value = 0 }
+	if = {
+		limit = { OR = { at_war = yes exists = var:bp_api_war_prep } }
+		set_local_variable = { name = bp_fin_lv value = var:bp_fin_war }
+		set_local_variable = { name = bp_fin_nlv value = var:bp_fin_navy_war }
+		set_local_variable = { name = bp_fin_why value = 2 }
+		if = { limit = { at_war = no } set_local_variable = { name = bp_fin_why value = 3 } }
+		set_local_variable = { name = bp_fm_sea value = local_var:bp_fin_why }
+	}
+	else_if = {
+		limit = {
+			exists = var:bp_fm_save
+			OR = { exists = var:bp_short_loss local_var:bp_fin_core_short = 1 }
+		}
+		set_local_variable = { name = bp_fin_why value = 6 }
+		set_local_variable = { name = bp_fm_sea value = 6 }
+	}
+	else = {
+		if = {
+			limit = {
+				NOT = { exists = var:bp_fm_rival_off }
+				any_neighbor_country = {
+					OR = { is_rival_of = root root = { is_rival_of = prev } }
+					OR = { root = { NOT = { exists = var:bp_fm_truce } } NOT = { has_truce_with = root } }
+				}
+			}
+			set_local_variable = { name = bp_fin_why value = 1 }
+		}
+		else_if = {
+			limit = {
+				NOT = { exists = var:bp_fm_border_off }
+				any_hostile_country = {
+					is_neighbor_of = root
+					OR = { root = { NOT = { exists = var:bp_fm_truce } } NOT = { has_truce_with = root } }
+				}
+			}
+			set_local_variable = { name = bp_fin_why value = 4 }
+		}
+		if = {
+			limit = {
+				NOT = { exists = var:bp_fm_sea_off }
+				any_hostile_country = {
+					is_neighbor_of_country_or_across_one_seazone = root
+					NOT = { is_neighbor_of = root }
+					OR = { root = { NOT = { exists = var:bp_fm_truce } } NOT = { has_truce_with = root } }
+				}
+			}
+			set_local_variable = { name = bp_fm_sea value = 5 }
+		}
+		else_if = {
+			limit = {
+				NOT = { exists = var:bp_fm_sea_off }
+				OR = {
+					any_rival = {
+						is_neighbor_of_country_or_across_one_seazone = root
+						NOT = { is_neighbor_of = root }
+						OR = { root = { NOT = { exists = var:bp_fm_truce } } NOT = { has_truce_with = root } }
+					}
+					any_enemy = {
+						OR = { is_rival_of = root root = { is_rival_of = prev } }
+						is_neighbor_of_country_or_across_one_seazone = root
+						NOT = { is_neighbor_of = root }
+						OR = { root = { NOT = { exists = var:bp_fm_truce } } NOT = { has_truce_with = root } }
+					}
+				}
+			}
+			set_local_variable = { name = bp_fm_sea value = 5 }
+		}
+		# The one-sea-zone test also includes land neighbours. Distinguish shared
+		# land borders first, then include coastal powers even with split alerts.
+		if = {
+			limit = {
+				exists = var:bp_fm_split NOT = { exists = var:bp_fm_coast_off }
+				local_var:bp_fin_why > 0 local_var:bp_fm_sea = 0 num_of_ports > 0
+			}
+			bp_fm_coastal_neighbour = yes
+		}
+		if = {
+			limit = { NOT = { exists = var:bp_fm_split } }
+			if = {
+				limit = { local_var:bp_fin_why > 0 }
+				set_local_variable = { name = bp_fm_sea value = local_var:bp_fin_why }
+			}
+			else = { set_local_variable = { name = bp_fin_why value = local_var:bp_fm_sea } }
+		}
+		if = { limit = { local_var:bp_fin_why > 0 } set_local_variable = { name = bp_fin_lv value = var:bp_fin_alert } }
+		if = { limit = { local_var:bp_fm_sea > 0 } set_local_variable = { name = bp_fin_nlv value = var:bp_fin_navy_alert } }
+	}
+}
+
+# Check the same country for ports, hostile/rival status and a possible truce.
+# Ports indicate naval capability; they need not connect to the same sea.
+bp_fm_coastal_neighbour = {
+	if = {
+		limit = {
+			NOT = { exists = var:bp_fm_rival_off }
+			any_neighbor_country = {
+				num_of_ports > 0
+				OR = { is_rival_of = root root = { is_rival_of = prev } }
+				OR = { root = { NOT = { exists = var:bp_fm_truce } } NOT = { has_truce_with = root } }
+			}
+		}
+		set_local_variable = { name = bp_fm_sea value = 1 }
+	}
+	else_if = {
+		limit = {
+			NOT = { exists = var:bp_fm_border_off }
+			any_hostile_country = {
+				is_neighbor_of = root num_of_ports > 0
+				OR = { root = { NOT = { exists = var:bp_fm_truce } } NOT = { has_truce_with = root } }
+			}
+		}
+		set_local_variable = { name = bp_fm_sea value = 4 }
+	}
+}
+
+# The parent remains the familiar master switch. Each part can be handed back independently.
+# Forts inherit the army settings until the player explicitly separates them.
+bp_fm_orders = {
+	set_variable = { name = bp_fm_land_reason value = local_var:bp_fin_why }
+	set_variable = { name = bp_fm_sea_reason value = local_var:bp_fm_sea }
+	if = {
+		limit = { NOT = { exists = var:bp_fm_army_off } }
+		set_variable = { name = bp_fin_army value = local_var:bp_fin_lv }
+	}
+	else = { bp_drop_setting = { V = bp_fin_army } bp_drop_setting = { V = bp_fm_target_army } }
+	if = {
+		limit = { NOT = { exists = var:bp_fm_navy_off } }
+		set_variable = { name = bp_fin_navy value = local_var:bp_fin_nlv }
+	}
+	else = { bp_fm_release_navy = yes }
+	if = {
+		limit = { NOT = { exists = var:bp_fm_fort_off } }
+		if = {
+			limit = { exists = var:bp_fm_fort_own }
+			if = {
+				limit = { OR = { local_var:bp_fin_why = 2 local_var:bp_fin_why = 3 } }
+				set_variable = { name = bp_fin_fort value = var:bp_fm_fort_war }
+			}
+			else_if = {
+				limit = { OR = { local_var:bp_fin_why = 0 local_var:bp_fin_why = 6 } }
+				set_variable = { name = bp_fin_fort value = var:bp_fm_fort_peace }
+			}
+			else = { set_variable = { name = bp_fin_fort value = var:bp_fm_fort_alert } }
+		}
+		else = { set_variable = { name = bp_fin_fort value = local_var:bp_fin_lv } }
+	}
+	else = { bp_drop_setting = { V = bp_fin_fort } bp_drop_setting = { V = bp_fm_target_fort } }
+}
+
+# Never discard the fleet's duty request or its target presence here. Those belong to the naval page.
+bp_fm_release_navy = {
+	bp_drop_setting = { V = bp_fin_navy } bp_drop_setting = { V = bp_fm_target_navy }
+	bp_drop_setting = { V = bp_nv_base_pay }
+	bp_drop_setting = { V = bp_nv_post_pay }
+	bp_drop_setting = { V = bp_nv_pay_again }
+	bp_drop_setting = { V = bp_nv_pay_rest }
+	bp_drop_setting = { V = bp_fm_sea_reason }
+}
+
+bp_fm_release = {
+	if = { limit = { OR = { exists = var:bp_fin_mil_off exists = var:bp_fm_army_off } } bp_drop_setting = { V = bp_fin_army } bp_drop_setting = { V = bp_fm_target_army } }
+	if = { limit = { OR = { exists = var:bp_fin_mil_off exists = var:bp_fm_fort_off } } bp_drop_setting = { V = bp_fin_fort } bp_drop_setting = { V = bp_fm_target_fort } }
+	if = { limit = { OR = { exists = var:bp_fin_mil_off exists = var:bp_fm_navy_off } } bp_fm_release_navy = yes }
+	if = {
+		limit = {
+			OR = {
+				exists = var:bp_fin_mil_off
+				AND = { exists = var:bp_fm_army_off exists = var:bp_fm_fort_off exists = var:bp_fm_navy_off }
+			}
+		}
+		bp_drop_setting = { V = bp_fm_land_reason }
+		if = {
+			limit = { exists = var:bp_fin_military_only }
+			bp_drop_setting = { V = bp_fin_show }
+			bp_drop_setting = { V = bp_fin_military_only }
+			bp_drop_setting = { V = bp_fin_rest }
+			bp_drop_setting = { V = bp_fin_again } bp_drop_setting = { V = bp_fin_review_due }
+		}
+	}
+}

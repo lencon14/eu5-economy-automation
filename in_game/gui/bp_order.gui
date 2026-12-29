@@ -14,8 +14,10 @@ widget = {
 	widget = {
 		size = { 0 0 }
 		visible = "[And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_ord_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
-		state = { name = _show duration = 0.3 on_start = "[GetScriptedGui('bp_ord_reread').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" on_finish = "[PdxGuiTriggerAllAnimations('bp_ord_read')]" next = bp_ord_s1 }
-		state = { name = bp_ord_s1 duration = 0.5 on_finish = "[GetScriptedGui('bp_ord_decide').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_ord_s2 }
+		# Collect both sides before the single decision, in separate frames.
+		state = { name = _show duration = 0.3 on_start = "[GetScriptedGui('bp_ord_reread').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" on_finish = "[PdxGuiTriggerAllAnimations('bp_ord_read')]" next = bp_ord_exports }
+		state = { name = bp_ord_exports duration = 0.2 on_finish = "[PdxGuiTriggerAllAnimations('bp_ord_read_x')]" next = bp_ord_s1 }
+		state = { name = bp_ord_s1 duration = 0.3 on_finish = "[GetScriptedGui('bp_ord_decide').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_ord_s2 }
 		state = { name = bp_ord_s2 duration = 0.3 on_finish = "[PdxGuiTriggerAllAnimations('bp_ord_act')]" next = bp_ord_s3 }
 		state = { name = bp_ord_s3 duration = 0.6 on_finish = "[GetScriptedGui('bp_ord_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" on_finish = "[PdxGuiTriggerAllAnimations('bp_ord_after')]" next = bp_ord_s4 }
 		state = { name = bp_ord_s4 duration = 0.3 on_finish = "[GetScriptedGui('bp_ord_finish').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
@@ -47,185 +49,190 @@ widget = {
 		state = { name = _show duration = 0.5 on_finish = "[GetScriptedGui('bp_ord_restage').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
 	}
 
-	# Lists are built into widgets only while a read is pending (#54: a list kept all month cost every frame).
 	widget = {
 		size = { 0 0 }
-		visible = "[And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_ord_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_ord_mk')]"
-			item = {
+		# #424: remove the entire row tree when the request closes. Keep the clock outside it.
+		datamodel = "[DataModelRepeatedItem(Select_int32(And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_ord_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), '(int32)1', '(int32)0'))]"
+		item = {
+			widget = {
+				size = { 0 0 }
 				widget = {
 					size = { 0 0 }
-					datacontext = "[Scope.GetLocation]"
-					# #81: the market was read this round (bp_order_drop_unread needs it).
-					state = {
-						name = bp_ord_read
-						on_finish = "[GetScriptedGui('bp_ord_rec_m').Execute(GuiScope.SetRoot(Location.MakeScope).End)]"
-					}
-					# The same after the round acted: an order it cancelled that is not there any more is gone (bp_order_settle).
-					state = { name = bp_ord_after on_finish = "[GetScriptedGui('bp_ord_rec_la').Execute(GuiScope.SetRoot(Location.MakeScope).End)]" }
-					# Quick import suggestions that can be created.
-					widget = {
-						size = { 0 0 }
-						# Not while the window only looks at the orders again: the longest lists (3,300 rows, T383).
-						visible = "[Not(GetScriptedGui('bp_ord_relook_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
-						datacontext = "[GetQuickTradeOrders(Location.GetMarket.Self)]"
-						datamodel = "[QuickTradeOrders.GetQuickImportSuggestions]"
-						item = {
-							widget = {
-								size = { 0 0 }
-								visible = "[QuickOrderItem.CanCreate]"
-								state = {
-									name = bp_ord_read
-									on_finish = "[GetScriptedGui('bp_ord_rec_s').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', QuickOrderItem.GetGoods.MakeScope).AddScope('bp_d', MakeScopeValue(Location.GetMarket.GetDemand(QuickOrderItem.GetGoods.Self))).AddScope('bp_s', MakeScopeValue(Location.GetMarket.GetSupply(QuickOrderItem.GetGoods.Self))).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(QuickOrderItem.GetGoods.Self))).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(QuickOrderItem.GetGoods.Self).GetStockpile)).End)]"
-								}
-								widget = {
-									size = { 0 0 }
-									visible = "[GetScriptedGui('bp_ord_is_create').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', QuickOrderItem.GetGoods.MakeScope).End)]"
-									state = { name = bp_ord_act on_finish = "[QuickOrderItem.Create]" }
-								}
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_ord_mk')]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							datacontext = "[Scope.GetLocation]"
+							# #81: the market was read this round (bp_order_drop_unread needs it).
+							state = {
+								name = bp_ord_read
+								on_finish = "[GetScriptedGui('bp_ord_rec_m').Execute(GuiScope.SetRoot(Location.MakeScope).End)]"
 							}
-						}
-					}
-					# #81: quick export suggestions that can be created (only with bp_api_order_export).
-					widget = {
-						size = { 0 0 }
-						visible = "[And(GetScriptedGui('bp_ord_x_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ord_relook_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]"
-						datacontext = "[GetQuickTradeOrders(Location.GetMarket.Self)]"
-						datamodel = "[QuickTradeOrders.GetQuickExportSuggestions]"
-						item = {
+							# The same after the round acted: an order it cancelled that is not there any more is gone (bp_order_settle).
+							state = { name = bp_ord_after on_finish = "[GetScriptedGui('bp_ord_rec_la').Execute(GuiScope.SetRoot(Location.MakeScope).End)]" }
+							# Quick import suggestions that can be created.
 							widget = {
 								size = { 0 0 }
-								visible = "[QuickOrderItem.CanCreate]"
-								state = {
-									name = bp_ord_read
-									on_finish = "[GetScriptedGui('bp_ord_rec_xs').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', QuickOrderItem.GetGoods.MakeScope).AddScope('bp_d', MakeScopeValue(Location.GetMarket.GetDemand(QuickOrderItem.GetGoods.Self))).AddScope('bp_s', MakeScopeValue(Location.GetMarket.GetSupply(QuickOrderItem.GetGoods.Self))).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(QuickOrderItem.GetGoods.Self))).AddScope('bp_xd', MakeScopeValue(Location.GetMarket.GetDemandExportOnly(QuickOrderItem.GetGoods.Self))).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(QuickOrderItem.GetGoods.Self).GetStockpile)).End)]"
-								}
-								widget = {
-									size = { 0 0 }
-									visible = "[GetScriptedGui('bp_ord_is_xcreate').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', QuickOrderItem.GetGoods.MakeScope).End)]"
-									state = { name = bp_ord_act on_finish = "[QuickOrderItem.Create]" }
-								}
-							}
-						}
-					}
-					# Every order of the player, every goods entry.
-					widget = {
-						size = { 0 0 }
-						datacontext = "[GetQuickTradeOrders(Location.GetMarket.Self)]"
-						datamodel = "[QuickTradeOrders.GetTradeOrders]"
-						item = {
-							widget = {
-								size = { 0 0 }
-								# An order of several goods: one widget for each goods, in sight only when that goods is the MOD's to work on
-								# (bp_ord_is_cov; an entry "Any ..." names no goods and never is). As many in sight as the order has goods: all
-								# of it is the MOD's. A single goods cannot be taken out from here: TradeOrderGoodsEntryItem.Remove works only in
-								# the game's own window for editing an order.
-								widget = {
-									name = "bp_ord_cov"
-									size = { 0 0 }
-									visible = "[GreaterThan_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1')]"
-									datamodel = "[TradeOrderItem.GetGoodsEntries]"
-									item = {
+								# Not while the window only looks at the orders again: the longest lists (3,300 rows, T383).
+								visible = "[Not(GetScriptedGui('bp_ord_relook_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+								datacontext = "[GetQuickTradeOrders(Location.GetMarket.Self)]"
+								datamodel = "[QuickTradeOrders.GetQuickImportSuggestions]"
+								item = {
+									widget = {
+										size = { 0 0 }
+										visible = "[QuickOrderItem.CanCreate]"
+										state = {
+											name = bp_ord_read
+											on_finish = "[GetScriptedGui('bp_ord_rec_s').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', QuickOrderItem.GetGoods.MakeScope).AddScope('bp_d', MakeScopeValue(Location.GetMarket.GetDemand(QuickOrderItem.GetGoods.Self))).AddScope('bp_s', MakeScopeValue(Location.GetMarket.GetSupply(QuickOrderItem.GetGoods.Self))).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(QuickOrderItem.GetGoods.Self))).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(QuickOrderItem.GetGoods.Self).GetStockpile)).End)]"
+										}
 										widget = {
 											size = { 0 0 }
-											visible = "[And(Not(TradeOrderGoodsEntryItem.GetIsAny), GetScriptedGui('bp_ord_is_cov').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End))]"
-											state = {
-												name = bp_ord_read
-												on_finish = "[GetScriptedGui('bp_ord_rec_w').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).AddScope('bp_whole', MakeScopeBool(EqualTo_int32(PdxGuiWidget.FindParent('bp_ord_cov').CountVisibleChildren, GetDataModelSize(TradeOrderItem.GetGoodsEntries)))).AddScope('bp_d', MakeScopeValue(Location.GetMarket.GetDemand(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_s', MakeScopeValue(Location.GetMarket.GetSupply(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_xd', MakeScopeValue(Location.GetMarket.GetDemandExportOnly(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(TradeOrderGoodsEntryItem.GetGoods.Self).GetStockpile)).End)]"
-											}
+											visible = "[GetScriptedGui('bp_ord_is_create').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', QuickOrderItem.GetGoods.MakeScope).End)]"
+											state = { name = bp_ord_act on_finish = "[QuickOrderItem.Create]" }
 										}
 									}
 								}
-								# It goes as a whole; the orders the MOD makes in its place have one goods each (bp_ord_is_create, bp_ord_is_xcreate).
-								widget = {
-									size = { 0 0 }
-									visible = "[And3(GetScriptedGui('bp_ord_is_split').IsShown(GuiScope.SetRoot(Location.MakeScope).End), GreaterThan_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(PdxGuiWidget.AccessParent.FindChild('bp_ord_cov').CountVisibleChildren, GetDataModelSize(TradeOrderItem.GetGoodsEntries)))]"
-									state = { name = bp_ord_act on_finish = "[TradeOrderItem.Cancel]" }
-								}
-								widget = {
-									size = { 0 0 }
-									datamodel = "[TradeOrderItem.GetGoodsEntries]"
-									item = {
+							}
+							# #81: quick export suggestions that can be created (only with bp_api_order_export).
+							widget = {
+								size = { 0 0 }
+								visible = "[And(GetScriptedGui('bp_ord_x_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetScriptedGui('bp_ord_relook_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]"
+								datacontext = "[GetQuickTradeOrders(Location.GetMarket.Self)]"
+								datamodel = "[QuickTradeOrders.GetQuickExportSuggestions]"
+								item = {
+									widget = {
+										size = { 0 0 }
+										visible = "[QuickOrderItem.CanCreate]"
+										state = {
+											name = bp_ord_read_x
+											on_finish = "[GetScriptedGui('bp_ord_rec_xs').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', QuickOrderItem.GetGoods.MakeScope).AddScope('bp_d', MakeScopeValue(Location.GetMarket.GetDemand(QuickOrderItem.GetGoods.Self))).AddScope('bp_s', MakeScopeValue(Location.GetMarket.GetSupply(QuickOrderItem.GetGoods.Self))).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(QuickOrderItem.GetGoods.Self))).AddScope('bp_xd', MakeScopeValue(Location.GetMarket.GetDemandExportOnly(QuickOrderItem.GetGoods.Self))).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(QuickOrderItem.GetGoods.Self).GetStockpile)).End)]"
+										}
 										widget = {
 											size = { 0 0 }
-											# An entry "Any ..." names no goods there would be anything to note about.
-											visible = "[Not(TradeOrderGoodsEntryItem.GetIsAny)]"
-											state = {
-												name = bp_ord_read
-												on_finish = "[GetScriptedGui('bp_ord_rec_o').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).AddScope('bp_trd', MakeScopeBool(GreaterThan_int32(TradeOrderItem.GetTradeCount, '(int32)0'))).AddScope('bp_full', MakeScopeBool(Not(GreaterThan_float(Subtract_float(TradeOrderItem.GetEffectiveTC, TradeOrderItem.GetUsedTC), '(float)0.5')))).AddScope('bp_spare', MakeScopeBool(GreaterThan_float(Subtract_float(TradeOrderItem.GetEffectiveTC, TradeOrderItem.GetUsedTC), '(float)1.5'))).AddScope('bp_big', MakeScopeBool(GreaterThan_float(TradeOrderItem.GetEffectiveTC, '(float)4.5'))).AddScope('bp_over', MakeScopeBool(GreaterThan_float(TradeOrderItem.GetEffectiveTC, '(float)5.6'))).AddScope('bp_pct', MakeScopeBool(TradeOrderItem.GetIsPercentage)).AddScope('bp_rest', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And(TradeOrderItem.GetUseMinProfit, Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_d', MakeScopeValue(Location.GetMarket.GetDemand(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_s', MakeScopeValue(Location.GetMarket.GetSupply(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(TradeOrderGoodsEntryItem.GetGoods.Self).GetStockpile)).AddScope('bp_xd', MakeScopeValue(Location.GetMarket.GetDemandExportOnly(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_low', MakeScopeBool(LessThan_float(TradeOrderItem.GetProfitPerCapacity, FixedPointToFloat(GetPlayer.MakeScope.Var('bp_api_order_xfloor').GetValue)))).AddScope('bp_gt1', MakeScopeBool(GreaterThan_float(TradeOrderItem.GetEffectiveTC, '(float)1.5'))).AddScope('bp_xm', MakeScopeBool(GreaterThan_int32(TradeOrderItem.GetExportMarketsCount, '(int32)0'))).AddScope('bp_xany', MakeScopeBool(TradeOrderItem.GetAnyExportMarket)).AddScope('bp_skip', MakeScopeBool(TradeOrderItem.IsSkippedDueToNoCapacity)).AddScope('bp_ppc_ok', MakeScopeBool(GreaterThan_float(Subtract_float(TradeOrderItem.GetProfitPerCapacity, TradeOrderItem.GetMinProfit), '(float)-0.0001'))).AddScope('bp_ppc_pos', MakeScopeBool(GreaterThan_float(TradeOrderItem.GetProfitPerCapacity, '(float)0'))).AddScope('bp_used0', MakeScopeBool(GreaterThan_float(TradeOrderItem.GetUsedTC, '(float)0.01'))).End)]"
+											visible = "[GetScriptedGui('bp_ord_is_xcreate').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', QuickOrderItem.GetGoods.MakeScope).End)]"
+											state = { name = bp_ord_act on_finish = "[QuickOrderItem.Create]" }
+										}
+									}
+								}
+							}
+							# Every order of the player, every goods entry.
+							widget = {
+								size = { 0 0 }
+								datacontext = "[GetQuickTradeOrders(Location.GetMarket.Self)]"
+								datamodel = "[QuickTradeOrders.GetTradeOrders]"
+								item = {
+									widget = {
+										size = { 0 0 }
+										# An order of several goods: one widget for each goods, in sight only when that goods is the MOD's to work on
+										# (bp_ord_is_cov; an entry "Any ..." names no goods and never is). As many in sight as the order has goods: all
+										# of it is the MOD's. A single goods cannot be taken out from here: TradeOrderGoodsEntryItem.Remove works only in
+										# the game's own window for editing an order.
+										widget = {
+											name = "bp_ord_cov"
+											size = { 0 0 }
+											visible = "[GreaterThan_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1')]"
+											datamodel = "[TradeOrderItem.GetGoodsEntries]"
+											item = {
+												widget = {
+													size = { 0 0 }
+													visible = "[And(Not(TradeOrderGoodsEntryItem.GetIsAny), GetScriptedGui('bp_ord_is_cov').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End))]"
+													state = {
+														name = bp_ord_read
+														on_finish = "[GetScriptedGui('bp_ord_rec_w').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).AddScope('bp_whole', MakeScopeBool(EqualTo_int32(PdxGuiWidget.FindParent('bp_ord_cov').CountVisibleChildren, GetDataModelSize(TradeOrderItem.GetGoodsEntries)))).AddScope('bp_d', MakeScopeValue(Location.GetMarket.GetDemand(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_s', MakeScopeValue(Location.GetMarket.GetSupply(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_xd', MakeScopeValue(Location.GetMarket.GetDemandExportOnly(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(TradeOrderGoodsEntryItem.GetGoods.Self).GetStockpile)).End)]"
+													}
+												}
 											}
-											# Only the mod's one-goods order of the chosen goods (ownership is checked in script). bp_one also needs the
-											# settings QuickOrderItem.Create gives (profit mode, minimum profit on at the default: 0 from bp_defines.txt,
-											# 0.25 for an order made before it; T83 lost its own orders at 0; a fixed capacity, GD-15; no market of the other
-											# side named, GD-29), so the MOD's order is
-											# told from another of the goods. #347: with no order of those settings, the goods' only one-goods order
-											# (bp_solo) is the MOD's with settings someone changed (bp_ord_own_shape).
-											# More or less capacity goes out once, the moment it is decided, and waits for no call: a call that came while the
-											# widget was out of sight is kept and ends when it shows, next to the new one (GG-104). In T161 and T170 an order went from 1 to 3 on one decision; that this was why is a guess.
-											widget = {
-												size = { 0 0 }
-												visible = "[GetScriptedGui('bp_ord_is_inc').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
-												state = { name = _show on_start = "[TradeOrderItem.Increase('(float)1')]" on_start = "[GetScriptedGui('bp_ord_did').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
-											}
-											widget = {
-												size = { 0 0 }
-												visible = "[GetScriptedGui('bp_ord_is_xinc').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
-												state = { name = _show on_start = "[TradeOrderItem.Increase('(float)1')]" on_start = "[GetScriptedGui('bp_ord_xdid').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
-											}
-											widget = {
-												size = { 0 0 }
-												visible = "[GetScriptedGui('bp_ord_is_dec').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
-												state = { name = _show on_start = "[TradeOrderItem.Decrease('(float)1')]" on_start = "[GetScriptedGui('bp_ord_did').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
-											}
-											# #350: a share of the capacity (%) someone gave the MOD's order: back to a fixed one, as the button of the market window does.
-											widget = {
-												size = { 0 0 }
-												visible = "[And(GetScriptedGui('bp_ord_is_abs').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End), TradeOrderItem.GetIsPercentage)]"
-												state = { name = _show on_start = "[TradeOrderItem.TogglePercentage]" on_start = "[GetScriptedGui('bp_ord_did').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
-											}
-											# Above the MOD's own most (5): down to it at once.
-											widget = {
-												size = { 0 0 }
-												visible = "[GetScriptedGui('bp_ord_is_cut').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
-												state = { name = _show on_start = "[TradeOrderItem.Decrease(Subtract_float(TradeOrderItem.GetEffectiveTC, '(float)5'))]" on_start = "[GetScriptedGui('bp_ord_did').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
-											}
-											widget = {
-												size = { 0 0 }
-												visible = "[GetScriptedGui('bp_ord_is_xdec').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
-												state = { name = _show on_start = "[TradeOrderItem.Decrease('(float)1')]" on_start = "[GetScriptedGui('bp_ord_xdid').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
-											}
-											widget = {
-												size = { 0 0 }
-												visible = "[And(GetScriptedGui('bp_ord_is_xabs').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End), TradeOrderItem.GetIsPercentage)]"
-												state = { name = _show on_start = "[TradeOrderItem.TogglePercentage]" on_start = "[GetScriptedGui('bp_ord_xdid').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
-											}
-											widget = {
-												size = { 0 0 }
-												visible = "[GetScriptedGui('bp_ord_is_xcut').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
-												state = { name = _show on_start = "[TradeOrderItem.Decrease(Subtract_float(TradeOrderItem.GetEffectiveTC, '(float)5'))]" on_start = "[GetScriptedGui('bp_ord_xdid').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
-											}
-											widget = {
-												size = { 0 0 }
-												visible = "[GetScriptedGui('bp_ord_is_cancel').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
-												state = { name = bp_ord_act on_finish = "[TradeOrderItem.Cancel]" }
-											}
-											widget = {
-												size = { 0 0 }
-												visible = "[GetScriptedGui('bp_ord_is_xcancel').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
-												state = { name = bp_ord_act on_finish = "[TradeOrderItem.Cancel]" }
-											}
-											# After the round acted: an order the MOD cancelled is still there (bp_ord_is_left).
-											widget = {
-												size = { 0 0 }
-												visible = "[GetScriptedGui('bp_ord_is_left').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
-												state = { name = bp_ord_after on_finish = "[GetScriptedGui('bp_ord_rec_left').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
-											}
-											widget = {
-												size = { 0 0 }
-												visible = "[GetScriptedGui('bp_ord_is_xleft').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
-												state = { name = bp_ord_after on_finish = "[GetScriptedGui('bp_ord_rec_xleft').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
+										}
+										# It goes as a whole; the orders the MOD makes in its place have one goods each (bp_ord_is_create, bp_ord_is_xcreate).
+										widget = {
+											size = { 0 0 }
+											visible = "[And3(GetScriptedGui('bp_ord_is_split').IsShown(GuiScope.SetRoot(Location.MakeScope).End), GreaterThan_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(PdxGuiWidget.AccessParent.FindChild('bp_ord_cov').CountVisibleChildren, GetDataModelSize(TradeOrderItem.GetGoodsEntries)))]"
+											state = { name = bp_ord_act on_finish = "[TradeOrderItem.Cancel]" }
+										}
+										widget = {
+											size = { 0 0 }
+											datamodel = "[TradeOrderItem.GetGoodsEntries]"
+											item = {
+												widget = {
+													size = { 0 0 }
+													# An entry "Any ..." names no goods there would be anything to note about.
+													visible = "[Not(TradeOrderGoodsEntryItem.GetIsAny)]"
+													state = {
+														name = bp_ord_read
+														on_finish = "[GetScriptedGui('bp_ord_rec_o').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).AddScope('bp_trd', MakeScopeBool(GreaterThan_int32(TradeOrderItem.GetTradeCount, '(int32)0'))).AddScope('bp_full', MakeScopeBool(Not(GreaterThan_float(Subtract_float(TradeOrderItem.GetEffectiveTC, TradeOrderItem.GetUsedTC), '(float)0.5')))).AddScope('bp_spare', MakeScopeBool(GreaterThan_float(Subtract_float(TradeOrderItem.GetEffectiveTC, TradeOrderItem.GetUsedTC), '(float)1.5'))).AddScope('bp_big', MakeScopeBool(GreaterThan_float(TradeOrderItem.GetEffectiveTC, '(float)4.5'))).AddScope('bp_over', MakeScopeBool(GreaterThan_float(TradeOrderItem.GetEffectiveTC, '(float)5.6'))).AddScope('bp_pct', MakeScopeBool(TradeOrderItem.GetIsPercentage)).AddScope('bp_rest', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And(TradeOrderItem.GetUseMinProfit, Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_d', MakeScopeValue(Location.GetMarket.GetDemand(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_s', MakeScopeValue(Location.GetMarket.GetSupply(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(TradeOrderGoodsEntryItem.GetGoods.Self).GetStockpile)).AddScope('bp_xd', MakeScopeValue(Location.GetMarket.GetDemandExportOnly(TradeOrderGoodsEntryItem.GetGoods.Self))).AddScope('bp_low', MakeScopeBool(LessThan_float(TradeOrderItem.GetProfitPerCapacity, FixedPointToFloat(GetPlayer.MakeScope.Var('bp_api_order_xfloor').GetValue)))).AddScope('bp_gt1', MakeScopeBool(GreaterThan_float(TradeOrderItem.GetEffectiveTC, '(float)1.5'))).AddScope('bp_xm', MakeScopeBool(GreaterThan_int32(TradeOrderItem.GetExportMarketsCount, '(int32)0'))).AddScope('bp_xany', MakeScopeBool(TradeOrderItem.GetAnyExportMarket)).AddScope('bp_skip', MakeScopeBool(TradeOrderItem.IsSkippedDueToNoCapacity)).AddScope('bp_ppc_ok', MakeScopeBool(GreaterThan_float(Subtract_float(TradeOrderItem.GetProfitPerCapacity, TradeOrderItem.GetMinProfit), '(float)-0.0001'))).AddScope('bp_ppc_pos', MakeScopeBool(GreaterThan_float(TradeOrderItem.GetProfitPerCapacity, '(float)0'))).AddScope('bp_used0', MakeScopeBool(GreaterThan_float(TradeOrderItem.GetUsedTC, '(float)0.01'))).End)]"
+													}
+													# Only the mod's one-goods order of the chosen goods (ownership is checked in script). bp_one also needs the
+													# settings QuickOrderItem.Create gives (profit mode, minimum profit on at the default: 0 from bp_defines.txt,
+													# 0.25 for an order made before it; T83 lost its own orders at 0; a fixed capacity, GD-15; no market of the other
+													# side named, GD-29), so the MOD's order is
+													# told from another of the goods. #347: with no order of those settings, the goods' only one-goods order
+													# (bp_solo) is the MOD's with settings someone changed (bp_ord_own_shape).
+													# More or less capacity goes out once, the moment it is decided, and waits for no call: a call that came while the
+													# widget was out of sight is kept and ends when it shows, next to the new one (GG-104). In T161 and T170 an order went from 1 to 3 on one decision; that this was why is a guess.
+													widget = {
+														size = { 0 0 }
+														visible = "[GetScriptedGui('bp_ord_is_inc').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
+														state = { name = _show on_start = "[TradeOrderItem.Increase('(float)1')]" on_start = "[GetScriptedGui('bp_ord_did').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
+													}
+													widget = {
+														size = { 0 0 }
+														visible = "[GetScriptedGui('bp_ord_is_xinc').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
+														state = { name = _show on_start = "[TradeOrderItem.Increase('(float)1')]" on_start = "[GetScriptedGui('bp_ord_xdid').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
+													}
+													widget = {
+														size = { 0 0 }
+														visible = "[GetScriptedGui('bp_ord_is_dec').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
+														state = { name = _show on_start = "[TradeOrderItem.Decrease('(float)1')]" on_start = "[GetScriptedGui('bp_ord_did').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
+													}
+													# #350: a share of the capacity (%) someone gave the MOD's order: back to a fixed one, as the button of the market window does.
+													widget = {
+														size = { 0 0 }
+														visible = "[And(GetScriptedGui('bp_ord_is_abs').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End), TradeOrderItem.GetIsPercentage)]"
+														state = { name = _show on_start = "[TradeOrderItem.TogglePercentage]" on_start = "[GetScriptedGui('bp_ord_did').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
+													}
+													# Above the MOD's own most (5): down to it at once.
+													widget = {
+														size = { 0 0 }
+														visible = "[GetScriptedGui('bp_ord_is_cut').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
+														state = { name = _show on_start = "[TradeOrderItem.Decrease(Subtract_float(TradeOrderItem.GetEffectiveTC, '(float)5'))]" on_start = "[GetScriptedGui('bp_ord_did').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
+													}
+													widget = {
+														size = { 0 0 }
+														visible = "[GetScriptedGui('bp_ord_is_xdec').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
+														state = { name = _show on_start = "[TradeOrderItem.Decrease('(float)1')]" on_start = "[GetScriptedGui('bp_ord_xdid').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
+													}
+													widget = {
+														size = { 0 0 }
+														visible = "[And(GetScriptedGui('bp_ord_is_xabs').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End), TradeOrderItem.GetIsPercentage)]"
+														state = { name = _show on_start = "[TradeOrderItem.TogglePercentage]" on_start = "[GetScriptedGui('bp_ord_xdid').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
+													}
+													widget = {
+														size = { 0 0 }
+														visible = "[GetScriptedGui('bp_ord_is_xcut').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
+														state = { name = _show on_start = "[TradeOrderItem.Decrease(Subtract_float(TradeOrderItem.GetEffectiveTC, '(float)5'))]" on_start = "[GetScriptedGui('bp_ord_xdid').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
+													}
+													widget = {
+														size = { 0 0 }
+														visible = "[GetScriptedGui('bp_ord_is_cancel').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
+														state = { name = bp_ord_act on_finish = "[TradeOrderItem.Cancel]" }
+													}
+													widget = {
+														size = { 0 0 }
+														visible = "[GetScriptedGui('bp_ord_is_xcancel').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
+														state = { name = bp_ord_act on_finish = "[TradeOrderItem.Cancel]" }
+													}
+													# After the round acted: an order the MOD cancelled is still there (bp_ord_is_left).
+													widget = {
+														size = { 0 0 }
+														visible = "[GetScriptedGui('bp_ord_is_left').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
+														state = { name = bp_ord_after on_finish = "[GetScriptedGui('bp_ord_rec_left').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
+													}
+													widget = {
+														size = { 0 0 }
+														visible = "[GetScriptedGui('bp_ord_is_xleft').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).AddScope('bp_one', MakeScopeBool(And4(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), And3(TradeOrderItem.GetUseMinProfit, Not(TradeOrderItem.GetIsPercentage), Or(And(TradeOrderGoodsEntryItem.GetIsImport, TradeOrderItem.GetAnyExportMarket), And(Not(TradeOrderGoodsEntryItem.GetIsImport), TradeOrderItem.GetAnyImportMarket))), Or3(And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)-0.05'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.05')), And(GreaterThan_float(TradeOrderItem.GetMinProfit, '(float)0.2'), LessThan_float(TradeOrderItem.GetMinProfit, '(float)0.3')), And(GreaterThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)-0.05'), LessThan_float(Subtract_float(TradeOrderItem.GetMinProfit, FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('bp_rule_order_profit'))), '(float)0.05')))))).AddScope('bp_one_arm', MakeScopeBool(And(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'), Or(EqualTo_int32(TradeOrderItem.GetMode, '(int32)0'), EqualTo_int32(TradeOrderItem.GetMode, '(int32)2'))))).AddScope('bp_solo', MakeScopeBool(EqualTo_int32(GetDataModelSize(TradeOrderItem.GetGoodsEntries), '(int32)1'))).AddScope('bp_imp_b', MakeScopeBool(TradeOrderGoodsEntryItem.GetIsImport)).End)]"
+														state = { name = bp_ord_after on_finish = "[GetScriptedGui('bp_ord_rec_xleft').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_g', TradeOrderGoodsEntryItem.GetGoods.MakeScope).End)]" }
+													}
+												}
 											}
 										}
 									}
@@ -250,26 +257,36 @@ widget = {
 		state = { name = _show duration = 0.4 on_finish = "[PdxGuiTriggerAllAnimations('bp_oq_read_items')]" next = bp_oq_apply }
 		state = { name = bp_oq_apply duration = 0.3 on_finish = "[PdxGuiTriggerAllAnimations('bp_oq_create_items')]" next = bp_oq_clear }
 		state = { name = bp_oq_clear duration = 0.3 on_finish = "[GetScriptedGui('bp_oq_active_gate').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
-		widget = {
-			size = { 0 0 }
-			datamodel = "[GetPlayer.MakeScope.GetList('bp_oq_active')]"
-			item = {
+	}
+	widget = {
+		size = { 0 0 }
+		# #424: remove the entire row tree when the request closes. Keep the clock outside it.
+		datamodel = "[DataModelRepeatedItem(Select_int32(And(GetVariableSystem.Exists('bp_live'), GetScriptedGui('bp_oq_active_gate').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), '(int32)1', '(int32)0'))]"
+		item = {
+			widget = {
+				size = { 0 0 }
 				widget = {
 					size = { 0 0 }
-					datacontext = "[Scope.GetLocation]"
-					widget = {
-						size = { 0 0 }
-						datacontext = "[GetQuickTradeOrders(Location.GetMarket.Self)]"
-						datamodel = "[QuickTradeOrders.GetQuickImportSuggestions]"
-						item = {
+					datamodel = "[GetPlayer.MakeScope.GetList('bp_oq_active')]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							datacontext = "[Scope.GetLocation]"
 							widget = {
 								size = { 0 0 }
-								visible = "[QuickOrderItem.CanCreate]"
-								state = { name = bp_oq_read_items on_finish = "[GetScriptedGui('bp_oq_record').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', QuickOrderItem.GetGoods.MakeScope).AddScope('bp_d', MakeScopeValue(Location.GetMarket.GetDemand(QuickOrderItem.GetGoods.Self))).AddScope('bp_s', MakeScopeValue(Location.GetMarket.GetSupply(QuickOrderItem.GetGoods.Self))).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(QuickOrderItem.GetGoods.Self))).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(QuickOrderItem.GetGoods.Self).GetStockpile)).End)]" }
-								widget = {
-									size = { 0 0 }
-									visible = "[GetScriptedGui('bp_oq_act').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', QuickOrderItem.GetGoods.MakeScope).End)]"
-									state = { name = bp_oq_create_items on_finish = "[QuickOrderItem.Create]" }
+								datacontext = "[GetQuickTradeOrders(Location.GetMarket.Self)]"
+								datamodel = "[QuickTradeOrders.GetQuickImportSuggestions]"
+								item = {
+									widget = {
+										size = { 0 0 }
+										visible = "[QuickOrderItem.CanCreate]"
+										state = { name = bp_oq_read_items on_finish = "[GetScriptedGui('bp_oq_record').Execute(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', QuickOrderItem.GetGoods.MakeScope).AddScope('bp_d', MakeScopeValue(Location.GetMarket.GetDemand(QuickOrderItem.GetGoods.Self))).AddScope('bp_s', MakeScopeValue(Location.GetMarket.GetSupply(QuickOrderItem.GetGoods.Self))).AddScope('bp_imp', MakeScopeValue(Location.GetMarket.GetSupplyImportOnly(QuickOrderItem.GetGoods.Self))).AddScope('bp_stock', MakeScopeValue(Location.GetMarket.GetMarketEntry(QuickOrderItem.GetGoods.Self).GetStockpile)).End)]" }
+										widget = {
+											size = { 0 0 }
+											visible = "[GetScriptedGui('bp_oq_act').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('bp_ord_pc', GetPlayer.MakeScope).AddScope('bp_ord_g', QuickOrderItem.GetGoods.MakeScope).End)]"
+											state = { name = bp_oq_create_items on_finish = "[QuickOrderItem.Create]" }
+										}
+									}
 								}
 							}
 						}

@@ -28,7 +28,7 @@ Ticaret bakımı, para basımı enflasyonu, pazar erişimi mesafe çarpanları v
 | **Aylık tam inceleme** | Her ayın 1'i | Tüm açık adımlar (yöntemler, yapılar, K.T.O.'lar, kontrol, pazarlar, yollar, yükseltmeler, şehirleşme, kanal/iskele, kamu yapıları, gümrük, ticaret siparişleri, pazar ticareti, kapat/ödenek/yıkım, maliye, kredi, Kent Hakları, kabine, donanma) | Ana anahtar `Otomatik inşa et ve geliştir` **AÇIK** |
 | **Ek inşaat incelemesi** | Günlük (`bp_api_cadence_mode = 1`, vars.) / İş bitince (`2`) / Yalnız aylık (`0`) | Yalnız olağan kârlı yapılar (K.T.O./uzun vade hariç) | **2–20. günler (1. günden sonra)**; `hazine ≥ rezerv + tipik_maliyet` VE `kalan_aylık_bütçe ≥ tipik_maliyet`. İptalde de tetiklenir. Sonraki ay geçerli |
 | **Üretim yöntemleri** | Haftalık (7 günde bir) + açılışta hemen | Çalışan tüm yapılarınız, yuva yuva | Borçta ve savaşta da çalışır |
-| **Savaş başı bakımı** | Anında (savaşın başladığı / katılındığı gün) | Askerî bakım yapılandırılan **Savaş** oranına yükselir | Vergiler, para basma ve saray maliyeti yine aylık güncellenir |
+| **Savaş başı bakımı** | Anında (savaşın başladığı / katılındığı gün) | Mod askerî bakımı yalnızca Maliyenin tümü ve Askerî bakım açıkken değiştirir. Askerî bakım yapılandırılan **Savaş** oranına yükselir | Vergiler, para basma ve saray maliyeti yine aylık güncellenir |
 
 ### Devralınan Oyun Otomasyonları
 
@@ -359,15 +359,25 @@ Merkezi sizde olan pazarları, başkent pazarını ve **`≥ 0,1` Ticaret Kapasi
 | **Ödenekler** *(`Kapatma ve yeniden açma` AÇIK olmalı)* | Sürekli zarar ediyor, çıktısı (veya 1 adım sonrası) eksik, girdileri yeterli. Yeni ödenekler yalnızca toplam `≤` aylık fazlanın **`%25`'i** iken başlar (açıkta yenisi yok). Eksiklik bitince, tam işçide kârlı olunca veya açıkta kalkar | Genel incelenir (oyuncu ödenekleri dahil) |
 | **Yıkım** | İlin güncel sınırını aşıyor VE (3 ay zarar VEYA `≥ 3` ay kapalı). **Savaşta asla** | Ayda **1 seviye** |
 
-### Maliyenin Tümü ve Kredi Yönetimi (AÇIK)
+### Maliyenin tümü (KAPALI) · Kredi yönetimi (AÇIK)
+
+Vergi, para basımı ve bakımı moda bırakmak için aç. Mevcut kayıtlar ayarlarını korur. Borç alma ve geri ödeme ayrı yönetilir. Dişliyi kapatınca modun kapattığı oyun otomasyonu yeniden açılır. Değerleri kendin belirlemek için elle yönetimi seç. Önceki sürümde ayarları açtıysan seçimin kaydedilmiş olabilir. Maliyenin tümü seçeneğini açmadan önce kalemleri seçin. Mod devraldığında seçili kalemler hemen değişebilir. Bir satırı kapatmak son değeri korur.
 
 | Kaldıraç | Kesin kural |
 | --- | --- |
-| **Zümre vergileri** | Maksimum verginin **`%5`'i** kadar adım atar (hedefe yakın `%1`; memnuniyet `≥ hedef + 0,02` ise doğrudan maks.). Hedef memnuniyet: normal **`%50`**, para az/borçta **`%40`**, `borç ≥ 10 × vergi_tabanı` iken **`%0`** |
+| **Zümre vergileri** | Varsayılan memnuniyet hedefleri normalde %50, tasarrufta %40 olup her zümre için ayarlanabilir. Koruma açıkken ağır borçta bile ilk alt sınır %25’tir. Vergi adımı azami oranın %5’idir. Tasarruf hedefi normal hedefi aşmaz. Seçili zümreye özel hedefler belirleyin. Diğerleri ortak değerleri kullanır. Tasarrufta düşük olan geçerlidir. Toparlanma payı 2% Toparlanırken mevcut değere hedefe kadar bu payı ekleyin. Alt sınır önceliklidir. Ağır borç hedefi 0% Borç vergi tabanının 10 katını aşarsa tüm zümrelerde geçerlidir. Korunan alt sınır devam eder. Ağır borçta azami vergi artışı 100% |
 | **Para Basmak** | Para basımı enflasyonu `≤ izin verilen sınır` (vars. **`%0` / ay**, aralık `%0–0,5`) iken `+%1`. Aşımda hemen aşım kadar (`≥ %1`) düşer ve **1 yıl** sabit kalır |
-| **Saray maliyeti** | Histerezis (vars.): Hükûmet Gücü `< 55` iken `≥ 65` (borçta `≥ 55`) olana kadar `%100`, diğer zamanlarda `%0` öder. Yumuşak mod (KAPALI): her ay `60`'a olan farkın `%50`'sini kapatır |
-| **Askerî bakım** | Barış **`%50`**, Teyakkuz **`%75`** (komşu rakip veya hasım komşu / 1 deniz bölgesi ötede), Savaş **`%100`** (savaş günü anında veya barışta `Savaş hazırlığı` AÇIK ise) |
+| **Saray maliyeti** | Aylık ayarlama 60 hükûmet gücünü hedefler. Saray harcaması dışındaki aylık değişimi hesaba katar ve farkın %50’sini kapatır. 55–65 eşikleri de seçilebilir. Sürekli açıkta varsayılan hedef 5 puan düşer. 50 olan varsayılan alt sınır kabile uyumunda uygulanmaz. Vergilendirme kapalı olan ülkelerde saray harcamalarının etkisi yoktur. |
+| **Askerî bakım** | Barış 50% · Teyakkuz 75% · Savaş 100% · Seçili kalemler barış, alarm veya savaş oranını izler. Hazırlıkta savaş oranı kullanılır. Alarm koşulları · Komşu rakip, Düşman komşu, Bir deniz bölgesi ötedeki düşman veya rakip Kara tehdidi ordu ve kaleleri, deniz ötesi tehdit donanmayı etkiler. Kapalıyken ikisi de üçünü etkiler. Rakip veya düşman komşu kara alarmına yol açarsa ve iki ülkede de liman varsa farklı denizlerde bile donanma alarma geçer. Kapalıyken ordu elle yönetilse de ordu oranları kullanılır. Savaşa girince elle ayarladığın oranı korumak için ilgili kalemi modda devre dışı bırak. Oyunun bütçe otomasyonu kapalıyken ekonomi ekranında, elle yöneteceğin her kalem için savaş başındaki otomatik artışı da kapat (Ordu Bakımı, Donanma Bakımı, Tahkimat Bakımı). Barışta deniz alt sınırı devriye, devriye onarımı ve doğrudan modda kullanılabilen güç için geçerlidir. Donanma oranını mod yönetmelidir. Yüksek oran korunur. Savaşa hazırlıkta ve savaşta, daha düşük olsa bile devriye alt sınırının yerini savaş oranı alır. |
+| **Diplomatik Harcama** | Mod, hedefler için gereken en yüksek oranı seçer. 0 hedefi o korumayı kapatır. Oranı kendiniz ayarlamak için bu dişliyi kapatın. Oranı düşürmek yenilenme sırasında diplomat sayısını azaltabilir. %0 hedefinde %0,1 gönderilir. Doğrudan bağlı her ülke ayrı incelenir. 50 altında ödemeler azalabilir. Tasarruf hedefi normal hedefi aşmaz. Tabi Devlet Sadakati 55 / 50 · Korunacak diplomat sayısı 1 · Aylık Diplomat 0.10 · Eksikken aylık artış 0.20 · İlhak sırasında alt sınır 50% · En fazla 20 puan kesinti |
+| **Diğer bakım** | Kültür %0, gıda ve bina bakımı %100, koloni ve keşif %100 (tasarrufta %50). |
 | **Kredi yönetimi** | Otomatik mod, **HEM** geçen ay **HEM** 12 aylık ortalama negatif VE `hazine < 2 × min(|son|, |ort|)` iken borç alır (istisna: tek bir açık tekrarlansa zümre sınırını aşacaksa). 1 zümre borcu yetiyorsa alır, yoksa tahvil (ayda en fazla **`3`**). Açık olmayan aylarda en pahalı karşılanabilir **`1` tahvili/ay** geri öder |
+
+“Diplomatik Harcama” ayarını kendiniz yapmak için “Maliyenin tümü” seçeneğini açmadan önce ilgili dişliyi kapatın. Sonra oyun içinde oranı ayarlayın. “Diğer bakım” diğer beş gideri ayrı yönetir.
+
+**Diplomatik Harcama** · Hazine eşiği × vergi tabanı 1.5 · Hazine vergi tabanının bu katından azsa tasarruf edin. Savaşta eşik iki katıdır. · Borç, felaket, negatif istikrar, 0,55 altı hükûmet gücü veya yetersiz hazine de tasarruf nedenidir. Modun rezerv ve açık denetimi sürer. · Tasarrufta sadakat sınırı 50% · Açıkta sadakat için artır · Başlangıçta kapalıdır. Yüksek borçta, sürekli açıkta veya kasa modun rezervinin altındayken sırf sadakat için harcamayı artırmak üzere açın. · Tam harcamayla mümkün olup tasarruf sınırında ulaşılamayan hedef için sınıra kadar öder. Kapalıysa 50 de sağlanamadığında hedefi yok sayar. Ödeme koruması ayrıca uygulanır. · Kasa eşik altına düşerse normale dönmeden önce vergi tabanının bu katı kadar ek para gerekir. Varsayılan giriş 1,50 ve çıkış 1,75, savaşta iki katıdır. 0 tek eşik kullanır. · Dönüşte yedek ay sayısı 24 · Darboğazdan sonra yedek ve sürekli açık sınırlarının üzerinde kalarak artışı bu kadar ay karşılayana dek kısıtlı bütçeyi uygula. Sıfır bu denetimi kapatır.
+
+Örneğin temel sınır 4 diplomatsa ve tam harcamayla 3 kişi ekleniyorsa 5 diplomatı tutmak için %34 gerekir (sınır 5,02). Diğer hedefler daha yüksek oran gerektirebilir. Sınırı artırmak hemen diplomat kazandırmaz.
 
 ---
 
@@ -457,7 +467,7 @@ Varsayılan 17 eylem sırası (`bp_cab_s1`–`bp_cab_s17`, göçebeler 67 hariç
 - **Otomatik paneller**: Filo devriyesi ve Gemi inşası Hedefler veya alım ekranını kısaca açar. Düzenli yenileme duraklamada bekler (Aylık/Yıllık/Kapalı); ayar değişikliğinden sonra yan paneller kapanınca başlayabilir. Alım ekranını elle açmak sonraki otomatiğe kadar siparişleri durdurur.
 - **Amiraller**: Diplomasi + hız, bakım ve onarım. Hükümdar ve varis varsayılan hariç. İsteğe bağlı yıllık değişim (`20`, `10–50`). Oyunun **Amiralleri değiştir** ve otomatik eğitimini durdurur.
 - **Yükseltme ve limanlar**: `Yükseltme` (KAPALI) barışta tek tek. **`Liman ve denizcilere öncelik`** (KAPALI) ayda en çok 1 liman yapısı; **`Planlanan gemi payı`** (`bp_rf_sea_share`, vars. `100%`; `0%` = yalnız sonraki gemi).
-- **İnşa ve sınırlar**: **`Hafif 100 / Kadırga 0 / Ağır 0`** (kadırga isteğe bağlı; taşıma gemisi yok). Aylık yenileme **`50%`**, rezerv **`50%`**, min. donanma bakımı **`100%`**. Savaş / `Savaş Hazırlığı` hepsini durdurur.
+- **İnşa ve sınırlar**: **`Hafif 100 / Kadırga 0 / Ağır 0`** (kadırga isteğe bağlı; taşıma gemisi yok). Aylık yenileme **`50%`**, rezerv **`50%`**, min. donanma bakımı **`100%`**. Savaş / `Savaş Hazırlığı` hepsini durdurur. Mod askerî bakımı yalnızca Maliyenin tümü ve Askerî bakım açıkken değiştirir.
 
 ---
 
@@ -500,5 +510,5 @@ Etkin MOD kodundan otomatik çıkarıldı.
 | `bp_api_order_xfloor` — Ticaret (ihracat kâr tabanı) | **`0.25`** | `bp_cycle_effects.txt:345` |
 | `bp_api_order_xfood` — Ticaret (yiyecek ihracat stoku) | **`50%`** | `bp_cycle_effects.txt:347` |
 | `bp_api_order_xwar` — Ticaret (savaş ihracat stoku, ay) | **`6`** | `bp_cycle_effects.txt:348` |
-| `bp_pm_short_min` — Üretim Yöntemi (kıtlık min.) | **`5%`** | `bp_cycle_effects.txt:83` |
-| `bp_api_stock_months` — Pazar (muaf stok, ay) | **`12`** | `bp_cycle_effects.txt:75` |
+| `bp_pm_short_min` — Üretim Yöntemi (kıtlık min.) | **`5%`** | `bp_cycle_effects.txt:84` |
+| `bp_api_stock_months` — Pazar (muaf stok, ay) | **`12`** | `bp_cycle_effects.txt:76` |

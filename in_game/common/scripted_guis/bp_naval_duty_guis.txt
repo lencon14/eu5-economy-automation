@@ -293,7 +293,7 @@ bp_nv_show_floor = {
 	is_shown = {
 		exists = var:bp_nv_post_pay exists = var:bp_fin_navy
 		bp_api_is_active = yes exists = var:bp_api_fin_enabled
-		NOT = { exists = var:bp_fin_mil_off } NOT = { exists = var:bp_nv_pay_rest }
+		NOT = { exists = var:bp_fin_mil_off } NOT = { exists = var:bp_fm_navy_off } NOT = { exists = var:bp_nv_pay_rest }
 		# Not together with the sliders of the finances, but while those rest (bp_fin_pause).
 		OR = { NOT = { exists = var:bp_fin_show } exists = var:bp_fin_rest }
 		at_war = no NOT = { exists = var:bp_api_war_prep }
@@ -308,7 +308,11 @@ bp_nv_sent_floor = {
 			set_local_variable = { name = bp_lk_now value = navy_maintenance }
 			set_local_variable = { name = bp_lk_lo value = 0.5 }
 			set_local_variable = { name = bp_lk_hi value = 1 }
-			bp_fin_look_at = { V = bp_fin_navy S = bp_nv_s_floor AGAIN = bp_nv_pay_again }
+			if = {
+				limit = { exists = var:bp_fm_target_navy }
+				bp_fin_check_target = { V = bp_fin_navy S = bp_nv_s_floor GOAL = bp_fm_target_navy UP = yes }
+			}
+			else = { bp_fin_look_at = { V = bp_fin_navy S = bp_nv_s_floor AGAIN = bp_nv_pay_again } }
 			if = {
 				limit = { local_var:bp_lk_miss = 0 }
 				remove_variable = bp_nv_post_pay

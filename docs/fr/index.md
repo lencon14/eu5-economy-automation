@@ -29,7 +29,7 @@ features:
   - title: "Nouveaux marchés et déplacement (désactivés par défaut)"
     details: "Investissements de contrôle, nouveaux marchés et déplacement, lieux prioritaires et droits urbains."
     link: "/fr/guide/territory"
-  - title: "Commerce, exploitation et finances (activés par défaut)"
+  - title: "Commerce, exploitation et finances"
     details: "Budget mensuel, comptes dédiés, règles de dette et de guerre, droits de douane, commerce et subventions."
     link: "/fr/guide/economy-and-trade"
   - title: "Conseil (désactivé par défaut)"
@@ -53,7 +53,7 @@ features:
     spec-lang="french"
     heading="Explorateur de la fenêtre des réglages"
     subtitle="Cliquez sur un onglet pour voir l&#x27;interface en jeu — cliquez sur l&#x27;image pour zoomer en plein écran."
-    :tabs='[{"id": "overview", "label": "Aperçu", "caption": "Aperçu", "file": "overview_french.jpg"}, {"id": "buildings", "label": "Bâtiments", "caption": "Bâtiments", "file": "buildings_french.jpg"}, {"id": "rgo", "label": "O.C.R.", "caption": "O.C.R.", "file": "rgo_french.jpg"}, {"id": "urban", "label": "Urbanisation", "caption": "Urbanisation", "file": "urban_french.jpg"}, {"id": "balance", "label": "Finances", "caption": "Finances", "file": "balance_french.jpg"}, {"id": "trade", "label": "Commerce", "caption": "Commerce", "file": "trade_french.jpg"}, {"id": "cabinet", "label": "Conseil", "caption": "Conseil", "file": "cabinet_french.jpg"}, {"id": "navy", "label": "Présence maritime", "caption": "Présence maritime", "file": "navy_french.jpg"}, {"id": "places", "label": "Lieux", "caption": "Lieux", "file": "places_french.jpg"}]'
+    :tabs='[{"id": "overview", "label": "Aperçu", "caption": "Aperçu", "file": "overview_french.jpg"}, {"id": "buildings", "label": "Bâtiments", "caption": "Bâtiments", "file": "buildings_french.jpg"}, {"id": "rgo", "label": "O.C.R.", "caption": "O.C.R.", "file": "rgo_french.jpg"}, {"id": "urban", "label": "Urbanisation", "caption": "Urbanisation", "file": "urban_french.jpg"}, {"id": "balance", "label": "Finances", "caption": "Finances", "file": "balance_default.jpg"}, {"id": "trade", "label": "Commerce", "caption": "Commerce", "file": "trade_french.jpg"}, {"id": "cabinet", "label": "Conseil", "caption": "Conseil", "file": "cabinet_french.jpg"}, {"id": "navy", "label": "Présence maritime", "caption": "Présence maritime", "file": "navy_french.jpg"}, {"id": "places", "label": "Lieux", "caption": "Lieux", "file": "places_french.jpg"}]'
   />
 </div>
 

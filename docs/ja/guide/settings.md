@@ -9,7 +9,7 @@ chapterLead: "設定ウィンドウの概要ページ"
 
 # 設定ウィンドウと一覧
 
-<ShotShowcase spec-lang="japanese" :tabs='[{"id": "overview", "label": "概要", "caption": "概要", "file": "overview_japanese.jpg"}, {"id": "buildings", "label": "建造物", "caption": "建造物", "file": "buildings_japanese.jpg"}, {"id": "rgo", "label": "RGO", "caption": "RGO", "file": "rgo_japanese.jpg"}, {"id": "urban", "label": "都市化", "caption": "都市化", "file": "urban_japanese.jpg"}, {"id": "balance", "label": "収支", "caption": "収支", "file": "balance_japanese.jpg"}, {"id": "trade", "label": "交易", "caption": "交易", "file": "trade_japanese.jpg"}, {"id": "cabinet", "label": "内閣", "caption": "内閣", "file": "cabinet_japanese.jpg"}, {"id": "navy", "label": "海洋プレゼンス", "caption": "海洋プレゼンス", "file": "navy_japanese.jpg"}, {"id": "places", "label": "場所", "caption": "場所", "file": "places_japanese.jpg"}]' />
+<ShotShowcase spec-lang="japanese" :tabs='[{"id": "overview", "label": "概要", "caption": "概要", "file": "overview_japanese.jpg"}, {"id": "buildings", "label": "建造物", "caption": "建造物", "file": "buildings_japanese.jpg"}, {"id": "rgo", "label": "RGO", "caption": "RGO", "file": "rgo_japanese.jpg"}, {"id": "urban", "label": "都市化", "caption": "都市化", "file": "urban_japanese.jpg"}, {"id": "balance", "label": "収支", "caption": "収支", "file": "balance_default.jpg"}, {"id": "trade", "label": "交易", "caption": "交易", "file": "trade_japanese.jpg"}, {"id": "cabinet", "label": "内閣", "caption": "内閣", "file": "cabinet_japanese.jpg"}, {"id": "navy", "label": "海洋プレゼンス", "caption": "海洋プレゼンス", "file": "navy_japanese.jpg"}, {"id": "places", "label": "場所", "caption": "場所", "file": "places_japanese.jpg"}]' />
 
 <TemplateCards />
 
@@ -84,7 +84,7 @@ chapterLead: "設定ウィンドウの概要ページ"
 
 ### 収支
 
-- 「収支全体」と、その下の「税率」「貨幣鋳造」「宮廷コスト」「その他の維持費」「軍の維持費」（オン）、「信用管理」（オン）：9 節。「戦争の準備」（オフ）：オンの間は、平時でも、戦争中と同じように、自国の部隊が使い、市場で不足している交易品を作る建造物の順位を上げ（× 1.5）、軍の維持費を戦争中の割合にする。
+- 収支全体 (オフ) · 信用管理 (オン) · 外交費 / その他の維持費 / 軍の維持費  ·  「戦争の準備」（オフ）：オンの間は、平時でも、戦争中と同じように、自国の部隊が使い、市場で不足している交易品を作る建造物の順位を上げ（× 1.5）、軍の維持費を戦争中の割合にする。
 - 「残すダカット（収入の月数）」（1；0–24）：7 節。高くするとお金を多く残し、使える額が減る。「残す最低のダカット」（50；50–10000）：残すお金はこれを下回らない。
 - 「建設予算の割合」（10%；5–50%、5% 刻み）：アップグレードと運河・埠頭の費用の上限と、公共施設と都市化の枠（7 節）。
 - 「赤字の時に早く使う（月）」（0 = 使わない；0–240、12 刻み）：7 節。建造物は増えるが、借金が早く来て大きくなる。

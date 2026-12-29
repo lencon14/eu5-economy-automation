@@ -17,11 +17,37 @@ Dla <strong>Europa Universalis V 1.4</strong>. Nie wymaga innych modów. Można 
 ## Jak używać
 
 - W panelu kraju otwórz kartę Zawartość (ikona księgi) → Decyzje → „Automatyzacja gospodarki: ustawienia” → „Otwórz ustawienia” (zob. obrazek) i włącz koło zębate „Buduj i ulepszaj automatycznie” w lewym górnym rogu. Zalecane ustawienia są już gotowe.
+- Listę decyzji otworzysz też przez „Dostępna decyzja” u góry ekranu (białe zwoje z zieloną wstążką). Dzwonkiem w prawym górnym rogu ustawień pokażesz lub ukryjesz tę decyzję w powiadomieniu.
+- Jeśli korzystasz z Community Mod Framework (CMF), wczytaj go przed „Automatyzacją gospodarki”. Otwórz Menu Modów klawiszem M (domyślnie), wybierz „Automatyzacja gospodarki” i kliknij „Otwórz ustawienia”.
 - Na stronie Przegląd wybierz jeden z trzech szablonów (Wzrost, Zrównoważony, Ostrożny) albo zmień dowolną zasadę, typ, towar lub lokację. Trzy własne sloty pozwalają zapisać i wyeksportować ustawienia do innego zapisu.
+- Domyślnie opcja „Całość finansów” jest wyłączona, a „Zarządzanie kredytami” jest włączone. Aby samodzielnie ustalać „Koszt dyplomacji”, wyłącz koło zębate w tym wierszu przed włączeniem opcji „Całość finansów”. „Pozostałe utrzymanie” ma osobne ustawienie. Istniejące zapisy gry zachowują ustawienia delegowania.
 
 <ZoomShot src="/screenshots/open_settings_english.jpg" alt="Otwieranie okna ustawień (zakładka Państwo → Decyzje)" caption="Otwieranie okna ustawień (zakładka Państwo → Decyzje)" />
 
 <TemplateCards />
+
+### Otwieranie ustawień z powiadomień u góry ekranu {#decision-alert}
+
+<div class="ea-alert-steps">
+<ZoomShot src="/screenshots/alert_open.jpg" alt="1. Kliknij lewym przyciskiem myszy powiadomienie „Dostępna decyzja”. Szukaj białych zwojów z zieloną wstążką. Jeśli chorągiewki na siebie nachodzą, najedź na nie kursorem, by sprawdzić nazwę." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1756, 50, 61, 106]}' />
+<ZoomShot src="/screenshots/alert_open.jpg" alt="2. Kliknij nazwę „Automatyzacja gospodarki: ustawienia”. Jeśli używasz też automatyzacji dworu, wybierz „Automatyzacja gospodarki i dworu: ustawienia”." :detail='{"size": [2560, 1440], "view": [8, 728, 740, 296], "mark": [263, 889, 223, 46]}' />
+<ZoomShot src="/screenshots/alert_open.jpg" alt="3. W oknie decyzji wybierz „Otwórz ustawienia”." :detail='{"size": [2560, 1440], "view": [840, 700, 880, 352], "mark": [936, 905, 676, 52]}' />
+<ZoomShot src="/screenshots/alert_result.jpg" alt="Dzwonek obok × w prawym górnym rogu ustawień pozwala pokazać lub ukryć w powiadomieniu tylko tę decyzję. Jeśli dzwonek jest przekreślony na czerwono, kliknij go, aby znów wyświetlić tę decyzję." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
+</div>
+
+Jeśli nie widzisz chorągiewki, otwórz listę decyzji w panelu kraju. Jeśli całe powiadomienie jest ukryte, przywróć „Dostępna decyzja” w „Menu powiadomień”.
+
+### Otwieranie ustawień przez Community Mod Framework (CMF) {#cmf-menu}
+
+Jeśli korzystasz z CMF, wczytaj go przed modem „Automatyzacja gospodarki”. Decyzja jest dostępna również bez CMF.
+
+<div class="ea-alert-steps ea-cmf-steps">
+<ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. Na pasku akcji CMF otwórz „Menu Modów”. Położenie paska zależy od ustawień CMF." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />
+<ZoomShot src="/screenshots/cmf_open.jpg" alt="2. Po lewej wybierz „Automatyzacja gospodarki”." :detail='{"size": [1400, 787], "view": [284, 164, 270, 108], "mark": [301, 219, 226, 37]}' />
+<ZoomShot src="/screenshots/cmf_open.jpg" alt="3. Po prawej kliknij „Otwórz ustawienia”." :detail='{"size": [1400, 787], "view": [785, 201, 240, 96], "mark": [838, 239, 127, 29]}' />
+</div>
+
+Domyślnie klawisz M otwiera Menu Modów w CMF. Jeśli wciąż wybrany jest mod „Automatyzacja gospodarki”, kliknij „Otwórz ustawienia”.
 
 ## Co potrafi
 

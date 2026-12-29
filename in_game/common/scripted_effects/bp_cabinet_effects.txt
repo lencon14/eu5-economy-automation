@@ -1959,15 +1959,15 @@ bp_ui_cab_to_hand = {
 # Player country. Each line is on the active side of its stop even in older saved settings.
 bp_cab_check_lines = {
 	if = {
-		limit = { var:bp_cab_gov_rush >= var:bp_cab_gov_stop }
+		limit = { exists = var:bp_cab_gov_rush exists = var:bp_cab_gov_stop var:bp_cab_gov_rush >= var:bp_cab_gov_stop }
 		set_variable = { name = bp_cab_gov_rush value = { value = var:bp_cab_gov_stop subtract = 2 min = 0 } }
 	}
 	if = {
-		limit = { var:bp_cab_war_rush <= var:bp_cab_war_stop }
+		limit = { exists = var:bp_cab_war_rush exists = var:bp_cab_war_stop var:bp_cab_war_rush <= var:bp_cab_war_stop }
 		set_variable = { name = bp_cab_war_rush value = { value = var:bp_cab_war_stop add = 1 max = 21 } }
 	}
 	while = {
-		limit = { var:bp_cab_stb_rush >= var:bp_cab_stb_stop }
+		limit = { exists = var:bp_cab_stb_rush exists = var:bp_cab_stb_stop var:bp_cab_stb_rush >= var:bp_cab_stb_stop }
 		count = 12
 		change_variable = { name = bp_cab_stb_rush subtract = 5 }
 	}

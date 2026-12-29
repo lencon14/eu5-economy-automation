@@ -70,7 +70,7 @@ refBadges: [{"cls": "is-cadence", "text": "bp_api_version = 6"}, {"cls": "is-on"
 | `bp_api_frame_cap` | `0.6` | 所有非盈利账户的合计比例上限（`0.3–0.9`） |
 | `bp_api_stock_months` | `12` | 免于判为短缺的储备月数 |
 | `bp_api_debt_build` | 未设置（关） | 负债期间也照常建造 |
-| `bp_api_war_prep` | 未设置（关） | 军需品优先 + 战争维护比例 + 城堡升级 |
+| `bp_api_war_prep` | 未设置（关） | 军需品优先 + 战争维护比例 + 城堡升级。只有同时开启“整体财政”和“军队维护费”，模组才会调整军费。|
 | `bp_api_respect_building_limit` | 未设置（关） | 遵守 Supported Building Levels |
 | `bp_api_market_enabled` / `bp_api_market_move_enabled` | 未设置（关） | `2` = 仅显示推荐，其他值 = 自动 |
 | `bp_api_cab_enabled` | 未设置（关） | 启用内阁自动化 |

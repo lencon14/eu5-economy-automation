@@ -17,11 +17,37 @@ Für <strong>Europa Universalis V 1.4</strong>. Kein weiterer Mod erforderlich. 
 ## Verwendung
 
 - Öffnen Sie im Länderfenster den Inhalte-Reiter (Buchsymbol) → Entscheidungen → „Wirtschafts-Automatisierung: Einstellungen“ → „Einstellungen öffnen“ (siehe Bild) und schalten Sie das Zahnrad „Automatisch bauen und verbessern“ oben links ein. Die empfohlenen Einstellungen sind bereits gesetzt.
+- „Entscheidung verfügbar“ am oberen Bildschirmrand (weiße Schriftrollen mit grünem Band) öffnet ebenfalls die Liste der Entscheidungen. Mit der Glocke oben rechts in den Einstellungen blenden Sie diese Entscheidung im Hinweis ein oder aus.
+- Falls Sie das Community Mod Framework (CMF) verwenden, laden Sie es vor „Wirtschafts-Automatisierung“. Öffnen Sie das Mod-Menü mit M (Standardtaste), wählen Sie „Wirtschafts-Automatisierung“ und klicken Sie auf „Einstellungen öffnen“.
 - Auf der Seite „Übersicht“ wählen Sie eine der drei Vorlagen (Wachstum, Ausgewogen, Vorsichtig) oder passen jede Regel, jeden Typ, jede Ware oder jeden Ort an. Drei eigene Plätze speichern und exportieren Einstellungen in andere Spielstände.
+- „Gesamte Finanzen“ ist standardmäßig aus, „Kreditverwaltung“ ist an. Wenn Sie „Diplomatieausgaben“ selbst festlegen möchten, schalten Sie das Zahnrad in dieser Zeile aus, bevor Sie „Gesamte Finanzen“ aktivieren. „Übriger Unterhalt“ hat ein eigenes Zahnrad. Vorhandene Spielstände behalten Ihre Einstellungen zur Delegation.
 
 <ZoomShot src="/screenshots/open_settings_english.jpg" alt="Einstellungsfenster öffnen (Land-Reiter → Entscheidungen)" caption="Einstellungsfenster öffnen (Land-Reiter → Entscheidungen)" />
 
 <TemplateCards />
+
+### Einstellungen über die Hinweise am oberen Bildschirmrand öffnen {#decision-alert}
+
+<div class="ea-alert-steps">
+<ZoomShot src="/screenshots/alert_open.jpg" alt="1. Klicken Sie mit der linken Maustaste auf „Entscheidung verfügbar“. Achten Sie auf die weißen Schriftrollen mit dem grünen Band. Wenn sich die Fahnen überlappen, fahren Sie mit der Maus darüber, um ihren Namen zu sehen." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1756, 50, 61, 106]}' />
+<ZoomShot src="/screenshots/alert_open.jpg" alt="2. Klicken Sie auf den Namen „Wirtschafts-Automatisierung: Einstellungen“. Mit der Hof-Automatisierung heißt die Entscheidung „Wirtschafts- und Hof-Automatisierung: Einstellungen“." :detail='{"size": [2560, 1440], "view": [8, 728, 740, 296], "mark": [263, 889, 223, 46]}' />
+<ZoomShot src="/screenshots/alert_open.jpg" alt="3. Wählen Sie im Entscheidungsfenster „Einstellungen öffnen“." :detail='{"size": [2560, 1440], "view": [840, 700, 880, 352], "mark": [936, 905, 676, 52]}' />
+<ZoomShot src="/screenshots/alert_result.jpg" alt="Mit der Glocke links neben dem × oben rechts in den Einstellungen blenden Sie nur diese Entscheidung im Hinweis ein oder aus. Um den Hinweis wieder einzublenden, klicken Sie auf die rot durchgestrichene Glocke." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
+</div>
+
+Fehlt die Fahne, öffnen Sie die Entscheidungen über das Länderfenster. Wenn Sie den gesamten Hinweis ausgeblendet haben, aktivieren Sie „Entscheidung verfügbar“ im „Hinweismenü“ wieder.
+
+### Einstellungen über Community Mod Framework (CMF) öffnen {#cmf-menu}
+
+Wenn Sie CMF nutzen, laden Sie es vor Wirtschafts-Automatisierung. Die Entscheidung ist auch ohne CMF verfügbar.
+
+<div class="ea-alert-steps ea-cmf-steps">
+<ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. Öffnen Sie das Mod-Menü über die Aktionsleiste von CMF. Ihre Position hängt von Ihren CMF-Einstellungen ab." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />
+<ZoomShot src="/screenshots/cmf_open.jpg" alt="2. Wählen Sie links „Wirtschafts-Automatisierung“." :detail='{"size": [1400, 787], "view": [284, 164, 270, 108], "mark": [301, 219, 226, 37]}' />
+<ZoomShot src="/screenshots/cmf_open.jpg" alt="3. Klicken Sie rechts auf „Einstellungen öffnen“." :detail='{"size": [1400, 787], "view": [785, 201, 240, 96], "mark": [838, 239, 127, 29]}' />
+</div>
+
+Standardmäßig öffnet M das Mod-Menü von CMF. Ist „Wirtschafts-Automatisierung“ noch ausgewählt, klicken Sie auf „Einstellungen öffnen“.
 
 ## Was der Mod kann
 

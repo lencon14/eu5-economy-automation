@@ -117,8 +117,12 @@
         "text": "Zamykanie / subwencje: WŁ."
       },
       {
+        "cls": "is-off",
+        "text": "Całość finansów (WYŁ.)"
+      },
+      {
         "cls": "is-on",
-        "text": "Finanse i kredyty: WŁ."
+        "text": "Zarządzanie kredytami (WŁ.)"
       },
       {
         "cls": "is-cadence",
@@ -126,7 +130,7 @@
       },
       {
         "cls": "is-cadence",
-        "text": "Natychmiastowe utrzym. woj."
+        "text": "Całość finansów + Utrzymanie wojska · Natychmiastowe utrzym. woj."
       }
     ],
     "cabinet": [
@@ -493,12 +497,21 @@
         "link": "/guide/economy-and-trade"
       },
       {
-        "name": "Całość finansów i zarządzanie kredytami",
+        "name": "Całość finansów",
+        "status": "off",
+        "statusLabel": "WYŁ.",
+        "cadence": "Co mies. + od razu w wojnie",
+        "vanilla": "Saldo, mennictwo, podatki",
+        "note": "Włącz, aby powierzyć modowi podatki, bicie monet i utrzymanie. Dotychczasowe zapisy zachowają swoje ustawienia.",
+        "link": "/guide/economy-and-trade"
+      },
+      {
+        "name": "Zarządzanie kredytami",
         "status": "on",
         "statusLabel": "WŁ.",
-        "cadence": "Co mies. + od razu w wojnie",
-        "vanilla": "Saldo, mennictwo, podatki, kredyty",
-        "note": "Poszczególne części można wyłączać osobno",
+        "cadence": "Co miesiąc",
+        "vanilla": "kredyty",
+        "note": "Zaciąganie i spłata pożyczek mają osobne ustawienie.",
         "link": "/guide/economy-and-trade"
       },
       {
@@ -567,7 +580,7 @@
       "b3_s1": "Sur. · Rynki · Drogi",
       "b3_s2": "Saldo · Kredyt · Gabinet",
       "bot_title": "Natychmiastowe utrzymanie wojenne i hamulce",
-      "bot_sub": "Start wojny od razu podnosi utrzymanie · Ciężki dług/deficyt wstrzymuje budowy · MP działają nadal",
+      "bot_sub": "Mod zmienia koszty utrzymania wojsk tylko wtedy, gdy włączono „Całość finansów” i „Utrzymanie wojska”. · Ciężki dług/deficyt wstrzymuje budowy · MP działają nadal",
       "cap": "Częstotliwość działania — pętle dzienne, tygodniowe i miesięczne"
     },
     "pm": {
@@ -708,10 +721,10 @@
     },
     "balance": {
       "b1_tag": "PODATKI",
-      "b1_title": "50 / 40 / 0%",
+      "b1_title": "50 / 40 %",
       "b1_l1": "Krok: 5% (1% blisko)",
-      "b1_l2": "+0,02 wyżej → maks.",
-      "b1_l3": "0% przy długu ≥10× pod.",
+      "b1_l2": "Dla każdego stanu",
+      "b1_l3": "Minimum 25%",
       "b1_num": "Co miesiąc",
       "b2_tag": "MENNICTWO",
       "b2_title": "Limit 0% / mies.",
@@ -720,10 +733,10 @@
       "b2_l3": "Nadmiar: tnij, czekaj 1 r",
       "b2_num": "Co miesiąc",
       "b3_tag": "KOSZT DWORU",
-      "b3_title": "55 → 65 KR",
-      "b3_l1": "Płać 100% poniżej 55",
-      "b3_l2": "Stop 65 (55 w długu)",
-      "b3_l3": "Płynnie: cel 60",
+      "b3_title": "Cel 60",
+      "b3_l1": "50% różnicy",
+      "b3_l2": "Wyrównuj spadek",
+      "b3_l3": "Opcja 55–65",
       "b3_num": "Co miesiąc",
       "b4_tag": "WOJSKO",
       "b4_title": "50 / 75 / 100%",
@@ -737,7 +750,7 @@
       "b5_l2": "i rez. < 2× min. def.",
       "b5_l3": "Stan→oblig. (3/mies.)",
       "b5_num": "Spłacaj najdroższą",
-      "cap": "Całość finansów i kredyty — pięć miesięcznych dźwigni (oraz natychmiastowe utrzymanie w wojnie)"
+      "cap": "Całość finansów (WYŁ.) · Zarządzanie kredytami (WŁ.) · Mod zmienia koszty utrzymania wojsk tylko wtedy, gdy włączono „Całość finansów” i „Utrzymanie wojska”."
     },
     "markets": {
       "c_tag": "KONTROLA · WŁ",
@@ -812,9 +825,32 @@
     "construction": "### W skrócie: warunki budowy, drogi, urbanizacja i kanały\n\n| Funkcja | Dokładny próg / wzór | Limit |\n| --- | --- | --- |\n| **Rozbudowa budowli** | Zysk, pełna obsada, zapisy `≥ 3 mies.`, zwrot z całego zysku `≥ cena` | `6/rynek`, `1/lok.`, `50/mies.` |\n| **Pracownicy i awans** | `bezrobotni + awansowani(24 mies.) ≥ obsada` | `0` = tylko dzisiejsi bezrobotni |\n| **Nasycenie kolejki** | `max(0,4, scale / (scale + kolejka))` (`scale ≥ 3`) | Miękka krzywa tylko do kolejności |\n| **Nowe budowle (sprawdzone)** | Ten sam rynek, najpierw najwyższa kontrola (`waga kontr. > 0`) | Do `3` innych lokacji |\n| **Pierwsza budowla na rynku** | Inny rynek z `0` własnych, brak produktu, wartość `0,5×` | `1/typ`, `3/mies.`, przerwa `3 mies.` |\n| **Drogi** | `DR < 75%`, zysk `≥ 0,5`, koszt krawędzi `16 / 18,3 / 21,3 / 32`, zysk bliskości `≥ 1` | `1/mies.`, nigdy przez cieśninę |\n| **Miasteczko / Miasto / Megalopolis** | Pop. `30 tys.` / `400 tys.`; próg gotówki `1200 / 4400 / 16 000 d` (10 l.) | Brak nowego miasteczka przy `< 30 tys.` |\n| **Kanały / nabrzeża / mosty** | Kanał: miasto `rozw. ≥ 20`; nabrzeże: nadm. miasteczko; `kontrola ≥ 30%` | `1/mies.`; mosty domyślnie WYŁ. |",
     "territory": "### W skrócie: kontrola, rynki, lokacje priorytetowe i prawa miejskie\n\n| Funkcja | Domyślnie | Główne warunki | Limit / przerwa |\n| --- | --- | --- | --- |\n| **Baliwowie (kontrola)** | WŁ. | `ΔPod.op. − utrzymanie`, utrzymanie `≤ 50%` nadwyżki, zwrot `≤ 20 l.` | Maks. `1/mies.` |\n| **Gubernatorzy lokalni i morscy** | **Ręcznie** | Nigdy nie budowani przez mod; istniejący liczą się w obliczeniach | Decyduje gracz |\n| **Nowe rynki** | WYŁ. (3-stan.) | `DR < 50%`, 8 miejsc, `≥ 6` lok., zwrot `0,5×` przy oszczędzaniu | `1/rok`, `5 l.` na miejsce, blok. buntu |\n| **Przenoszenie rynków** | WYŁ. (3-stan.) | `800 × (1 + infl.)`, nigdy stolica, zostaje `≥ 6` lok. | `5 l.` blok., `1 r.` glob. |\n| **Rozwijaj najpierw / do rozwoju** | Brak | Mnożnik kolejności `× 1,5`; wiejskie czeka na Miasteczko | Po `1` miejscu/mies. (nowe/kontr./publ.) |\n| **Prawa miejskie** | WŁ. (Rynk. WYŁ.) | Prawa przemysłowe, `WP ≥ 95`, zachowuje rezerwę stolicy | Maks. `1/rok` |",
     "finances": "### W skrócie: rezerwy, konta celowe, długi i wojna\n\n| Zasada | Domyślnie / wzór | Wstrzymanie / limit |\n| --- | --- | --- |\n| **Złoto do zachowania** | `max(50 d, przychód × 1 mies., 50 d + deficyt)` | Nigdy nie wydawane |\n| **Budżet miesięczny** | `nowe wpływy (bez >2× zwykłych) + 10% starych − wpłaty podstaw` | Przeniesienie `≤ 1` typowy koszt |\n| **Konto podstaw** | `6% / 10% / 10% / 4%` (Drogi · Rynki · Urbanizacja · Kontrola) | Cel `1,05×`; `0` w kryzysie |\n| **Konta publiczne** | `4 × 5%` (Edukacja · Żywność · Zdrowie · Wiara) + Dwór `15%` | Łączny limit **`60%`** (`30–90%`) |\n| **Inwestycje długoterminowe** | `+12 mies./mies.`, gdy `rok < 1800`, bez pożyczek, nadwyżka | Maks. `+180 mies.` (`+15 l.`) |\n| **Lekki dług** | `dług ≤ 12 × nadwyżka` ORAZ `saldo > 0` | Zwrot `36 mies.`; tylko budowle i surowce |\n| **Ciężki dług / deficyt** | `dług > 12 × nadwyżka` LUB `(dług > 0 i saldo ≤ 0)` | Wstrzymuje budowy; MP działają nadal |\n| **Rezerwa wojenna i front** | `1,5× utrzym. woj. + 6× deficyt`; odl. `≤ 50` lub oblęż./okup. | Brak budów na froncie |",
-    "trade_ops": "### W skrócie: cła, zlecenia, działanie budowli, finanse i kredyty\n\n| System | Domyślnie | Główna zasada |\n| --- | --- | --- |\n| **Cła eksportowe** | WŁ. | `0%` lub limit: Budowa (zapas `< 3 mies.`), Niedobory (żywność), Dochód, Pominięte |\n| **Zlecenia handlowe (import)** | WŁ. | Mat. bud. zapas `< 1 mies.`; `60 dni` przed bud.; maks. `2/przebieg`; przerwa `180 dni` |\n| **Handel na rynkach** | WŁ. | Własne + stolica + `≥ 0,1` wyd. h.; `3` imp. niedob./mies. + arbitraż |\n| **Zamykanie / otwieranie** | WŁ. | Zamkn.: `3 mies.` strat (`3/mies.`); Otwórz: `≥ 3 mies.` zamknięte + niedobór |\n| **Subwencje / niszczenie** | WŁ. | Subwencje `≤ 25%` nadwyżki; niszczenie nadm. `1/mies.` (nigdy w wojnie) |\n| **Podatki / mennictwo / dwór** | WŁ. | Pod. `50/40/0%` (krok `5%`); Menn. `0%/mies.` (1 r. blok.); Dwór `55→65` KR |\n| **Wojsko / kredyty** | WŁ. | Wojsko `50%` pokój / `75%` gotowość / `100%` wojna (od razu); kredyt `ost. i śr. 12m < 0` |",
+    "trade_ops": "### W skrócie: cła, zlecenia, działanie budowli, finanse i kredyty\n\n| System | Domyślnie | Główna zasada |\n| --- | --- | --- |\n| **Cła eksportowe** | WŁ. | `0%` lub limit: Budowa (zapas `< 3 mies.`), Niedobory (żywność), Dochód, Pominięte |\n| **Zlecenia handlowe (import)** | WŁ. | Mat. bud. zapas `< 1 mies.`; `60 dni` przed bud.; maks. `2/przebieg`; przerwa `180 dni` |\n| **Handel na rynkach** | WŁ. | Własne + stolica + `≥ 0,1` wyd. h.; `3` imp. niedob./mies. + arbitraż |\n| **Zamykanie / otwieranie** | WŁ. | Zamkn.: `3 mies.` strat (`3/mies.`); Otwórz: `≥ 3 mies.` zamknięte + niedobór |\n| **Subwencje / niszczenie** | WŁ. | Subwencje `≤ 25%` nadwyżki; niszczenie nadm. `1/mies.` (nigdy w wojnie) |\n| **Podatki / mennictwo / dwór** | WYŁ. | PODATKI 50 / 40 % · Minimum 25% · MENNICTWO 0% · KOSZT DWORU 60 |\n| **Koszt dyplomacji** | WYŁ. | Lojalność poddanego 55 / 50 · Rezerwa dyplomatów 1 · Miesięczni dyplomaci 0.10 · Przyrost miesięczny przy niedoborze 0.20 · Minimum podczas aneksji 50% · Obniżka do 20 pkt |\n| **Utrzymanie wojska** | WYŁ. | Utrzymanie wojska · Pokój 50% · Gotowość 75% · Wojna 100% · Powierz modowi / Armia / Flota / Fort |\n| **Zarządzanie kredytami** | WŁ. | kredyt `ost. i śr. 12m < 0` |",
     "settings_defaults": "### W skrócie: domyślne wartości i zakresy\n\n| Ustawienie | Domyślne (Wzrost) | Zakres | Szablon: Zrównoważony / Ostrożny |\n| --- | --- | --- | --- |\n| **Najdłuższy zwrot (miesiące)** | `60` | `12–240` (co `12`) | `48` / `36` |\n| **Dukaty do zachowania (mies.)** | `1` | `0–24` | `2` / `3` |\n| **Minimum Dukatów do zachowania** | `50` | `50–10 000` | `50` / `50` |\n| **Udział budżetu budowlanego** | `10%` | `5–50%` (co `5%`) | `10%` / `5%` |\n| **Udział podstaw** | `6% / 10% / 10% / 4%` | `0–50%` (co `5%`) | `5/7/7/3%` / `3/5/5/2%` |\n| **Wartość Zysku poza Skarbcem** | `100%` | `0–100%` (co `10%`) | `70%` / `30%` |\n| **Edukacja / Żywność / Zdrowie / Wiara** | po `5%` | `0–30%` (co `5%`) | Eduk. `10%` / `5%` (reszta `5%`) |\n| **Limit kont** | `60%` | `30–90%` (co `5%`) | `60%` / `60%` |\n| **Rozpoczęcia na rynek i mies.** | `6` | `1–20` | `6` / `6` |\n| **Miesiące na awans** | `24` | `0–120` (co `6`) | `24` / `24` |\n| **Zwrot kontroli (lata)** | `20` | `5–100` (co `5`) | `20` / `20` |\n| **Budowle publiczne / mies.** | `1` | `0–10` | `1` / `1` |",
     "cabinet": "### W skrócie: domyślna kolejność 17 działań gabinetu\n\n| Nr | Działanie | Start | Stop | Pilne / limit |\n| --- | --- | --- | --- | --- |\n| 1 | Wzmocnienie rządu | `< 52` *(plem. `< 36`)* | `56` *(plem. `44`)* | Pilne `30` *(plem. `20`)* |\n| 2 | Stabilizacja kraju | `< 0` | `2` | Pilne `-25` |\n| 3 | Wsparcie w odbudowie | Dobrobyt `≤ -10%` | `0%` | Limit `2` miejsca |\n| 4 | Obława na buntowników | Postęp `≥ 50%` | `40%` | Bez przerwy `≥ 75%` |\n| 5 | Obłaskawienie stanu | Satysfakcja `< 45%` | `50%` | `< 25%` przy min. podatku |\n| 6 | Integracja prowincji | Podbita | Zintegrowana | Limit `10` miejsc |\n| 7 | Zwiększenie kontroli prowincji | `maks. − kontr. ≥ 10%` | Osiąga maks. | Limit `1` *(kraj)* |\n| 8 | Plemienni – zasiedlenie | `≥ 1000` | `< 500` | Pomijane dla koczowników |\n| 9 | Zasymiluj społeczności | Niegłówna | Główna / `95%` | Limit `1` miejsce |\n| 10 | Nawrócenie prowincji | Poniżej celu | `95%` | Limit `2` miejsca |\n| 11 | Zmniejsz wyczerpanie wojenne | `3` wojna / `6` pokój | `< 2` | Pilne `8` |\n| 12 | Zmniejszenie inflacji | `≥ 2%` | `1%` | 1 r. przerwy bez postępu |\n| 13–17 | Obawy / Instytucje / Urban. / Dypl. / Rozwój | Dostępne | — | Rozwój limit `10` |",
     "navy": "### W skrócie: domyślne ustawienia i limity obecności morskiej\n\n| Ustawienie / zasada | Domyślnie | Uwagi |\n| --- | --- | --- |\n| **Cel obecności / horyzont** | `90` / `60 mies.` | Stały horyzont; ranking: podstawa opodatkowania → handel |\n| **Próg odłączania uszkodzonych** | Okręt `< 50%` / śr. `< 90%` | `0%` wyłącza podział; spokojne = pełna naprawa, wzburzone = poł. mies. |\n| **Zmiana admirała przy różnicy** | `0` (nie zmienia) | Zakres `10–50` (zalec. `20`); władca i dziedzic domyślnie pomijani |\n| **Wagi klas okrętów** | Lekki `100` / Galera `0` / Ciężki `0` | Opcjonalnie galery zastępczo; transportowce nigdy nie budowane |\n| **Limity marynarzy** | `50%` mies. uzup. / `50%` rezerwy | Liczone tylko dla powierzonych flot |\n| **Min. utrzymanie floty (patrole)** | `100%` | W pokoju, gdy powierzone floty patrolują i mod ustala utrzymanie |\n| **Wojna / przygotowanie** | Zawiesza wszystko | Wycofuje floty z patroli moda; wstrzymuje budowę, ulepszenia, admirałów |"
+  },
+  "alert_access": {
+    "heading": "Otwieranie ustawień z powiadomień u góry ekranu",
+    "alert": "Kliknij lewym przyciskiem myszy powiadomienie „Dostępna decyzja”. Szukaj białych zwojów z zieloną wstążką. Jeśli chorągiewki na siebie nachodzą, najedź na nie kursorem, by sprawdzić nazwę.",
+    "decisions": "Kliknij nazwę „Automatyzacja gospodarki: ustawienia”. Jeśli używasz też automatyzacji dworu, wybierz „Automatyzacja gospodarki i dworu: ustawienia”.",
+    "open": "W oknie decyzji wybierz „Otwórz ustawienia”.",
+    "result": "Dzwonek obok × w prawym górnym rogu ustawień pozwala pokazać lub ukryć w powiadomieniu tylko tę decyzję. Jeśli dzwonek jest przekreślony na czerwono, kliknij go, aby znów wyświetlić tę decyzję.",
+    "restore": "Jeśli nie widzisz chorągiewki, otwórz listę decyzji w panelu kraju. Jeśli całe powiadomienie jest ukryte, przywróć „Dostępna decyzja” w „Menu powiadomień”."
+  },
+  "balance_hand": {
+    "heading": "Jak samodzielnie ustalać podatki i wydatki",
+    "owner": "W zakładce „Finanse” wyłącz koło zębate przy „Całość finansów” i wybierz „Ręcznie”. W panelu gospodarki w grze sprawdź też osobne ustawienia automatycznych stawek podatkowych dla każdego stanu i automatycznego bicia monet.\n\nAby zachować ręcznie ustawioną stawkę po przystąpieniu do wojny, odznacz wydatek w modzie. Gdy automatyzacja budżetu w grze jest wyłączona, otwórz okno gospodarki i wyłącz też automatyczną podwyżkę po przystąpieniu do wojny dla każdej wybranej pozycji (Utrzymanie armii, Utrzymanie floty, Utrzymanie fortów).",
+    "diplomacy": "Aby ręcznie ustalać „Koszt dyplomacji”, wyłącz koło zębate tej pozycji przed włączeniem opcji „Całość finansów”. Następnie ustaw suwak w grze. Opcja „Pozostałe utrzymanie” osobno reguluje pięć pozostałych wydatków. Obniżka może zmniejszyć zapas dyplomatów przy następnym odnowieniu. Przy celu 0% wysyłane jest 0,1%.\n\nAby zachować obecnych dyplomatów, włącz opcję „Zachowaj obecnych dyplomatów” przed przekazaniem kontroli nad wydatkami.",
+    "initial": "Przykład z japońskiej wersji gry. Opcja „Całość finansów” jest początkowo wyłączona.",
+    "manual": "Aby ręcznie ustalać „Koszt dyplomacji”, wyłącz koło zębate w tym wierszu. „Pozostałe utrzymanie” ma osobne ustawienie."
+  },
+  "cmf_access": {
+    "heading": "Otwieranie ustawień przez Community Mod Framework (CMF)",
+    "intro": "Jeśli korzystasz z CMF, wczytaj go przed modem „Automatyzacja gospodarki”. Decyzja jest dostępna również bez CMF.",
+    "menu": "Na pasku akcji CMF otwórz „Menu Modów”. Położenie paska zależy od ustawień CMF.",
+    "select": "Po lewej wybierz „Automatyzacja gospodarki”.",
+    "open": "Po prawej kliknij „Otwórz ustawienia”.",
+    "shortcut": "Domyślnie klawisz M otwiera Menu Modów w CMF. Jeśli wciąż wybrany jest mod „Automatyzacja gospodarki”, kliknij „Otwórz ustawienia”."
   }
 }

@@ -117,8 +117,12 @@
         "text": "Close / Subsidies: ON"
       },
       {
+        "cls": "is-off",
+        "text": "Overall Balance (OFF)"
+      },
+      {
         "cls": "is-on",
-        "text": "Balance & Credit: ON"
+        "text": "Credit Management (ON)"
       },
       {
         "cls": "is-cadence",
@@ -126,7 +130,7 @@
       },
       {
         "cls": "is-cadence",
-        "text": "Instant war upkeep"
+        "text": "Overall Balance + Military Maintenance · Instant war upkeep"
       }
     ],
     "cabinet": [
@@ -493,12 +497,21 @@
         "link": "/guide/economy-and-trade"
       },
       {
-        "name": "Overall Balance & Credit Management",
+        "name": "Overall Balance",
+        "status": "off",
+        "statusLabel": "OFF",
+        "cadence": "Monthly + Instant on War",
+        "vanilla": "Balance, Minting, Taxes",
+        "note": "Enable this to let the mod set taxes, minting and upkeep. Existing saves keep their choices.",
+        "link": "/guide/economy-and-trade"
+      },
+      {
+        "name": "Credit Management",
         "status": "on",
         "statusLabel": "ON",
-        "cadence": "Monthly + Instant on War",
-        "vanilla": "Balance, Minting, Taxes, Credit",
-        "note": "Sub-items can be toggled individually",
+        "cadence": "Monthly",
+        "vanilla": "Credit",
+        "note": "Borrowing and repayment are independent of Overall Balance.",
         "link": "/guide/economy-and-trade"
       },
       {
@@ -567,7 +580,7 @@
       "b3_s1": "RGO · Markets · Roads · Trade",
       "b3_s2": "Balance · Credit · Cabinet",
       "bot_title": "Instant War-Start & Safety Throttles",
-      "bot_sub": "War start raises military upkeep immediately · Heavy debt / deficit halts new starts · PMs keep switching",
+      "bot_sub": "The mod changes military upkeep only with both Overall Balance and Military Maintenance enabled. · Heavy debt / deficit halts new starts · PMs keep switching",
       "cap": "Execution cadence — daily, weekly, and monthly review loops"
     },
     "pm": {
@@ -708,10 +721,10 @@
     },
     "balance": {
       "b1_tag": "TAXES",
-      "b1_title": "50 / 40 / 0%",
+      "b1_title": "50 / 40 %",
       "b1_l1": "Step: 5% (1% near)",
-      "b1_l2": "+0.02 above → max",
-      "b1_l3": "0% if debt ≥10× tax",
+      "b1_l2": "By estate",
+      "b1_l3": "Floor 25%",
       "b1_num": "Monthly",
       "b2_tag": "MINTING",
       "b2_title": "Cap 0% / mo",
@@ -720,10 +733,10 @@
       "b2_l3": "Over: cut & hold 1y",
       "b2_num": "Monthly",
       "b3_tag": "COURT COST",
-      "b3_title": "55 → 65 GP",
-      "b3_l1": "Pay 100% below 55",
-      "b3_l2": "Stop 65 (55 in debt)",
-      "b3_l3": "Smooth opt: goal 60",
+      "b3_title": "Target 60",
+      "b3_l1": "Close 50% of gap",
+      "b3_l2": "Offset drift",
+      "b3_l3": "Optional 55–65",
       "b3_num": "Monthly",
       "b4_tag": "MILITARY",
       "b4_title": "50 / 75 / 100%",
@@ -737,7 +750,7 @@
       "b5_l2": "& keep < 2× min def",
       "b5_l3": "Estate→Bond (3/mo)",
       "b5_num": "Redeem dearest",
-      "cap": "Overall Balance & Credit — five monthly levers (plus instant military upkeep on war)"
+      "cap": "Overall Balance (OFF) · Credit Management (ON) · The mod changes military upkeep only with both Overall Balance and Military Maintenance enabled."
     },
     "markets": {
       "c_tag": "CONTROL · ON",
@@ -812,9 +825,32 @@
     "construction": "### At a Glance: Building Gates, Roads, Urbanization & Canals\n\n| Feature | Exact Threshold / Formula | Cap / Limit |\n| --- | --- | --- |\n| **Building Expansion** | Profitable, full staff, `≥ 3m` record, full-profit payback `≥ price` | `6/mkt`, `1/loc`, `50/mo` |\n| **Workers & Promotion** | `unemployed + promotions_within(24 mo) ≥ staffing` | `0` = unemployed today only |\n| **Pipeline Saturation** | `max(0.4, scale / (scale + queued))` (`scale ≥ 3`) | Rank-only soft curve |\n| **New Buildings (proven)** | Same market, highest control first (`ctrl wt > 0`) | Up to `3` other locations |\n| **First Building in Market** | Another market with `0` owned, short output, `0.5×` value | `1/type`, `3/mo`, `3m` cooldown |\n| **Roads (3 modes)** | Standard (`MA < 75%`, profit `≥ 0.5`, live speeds, gain `≥ 1`); Best Routes / Whole Mesh ignore payback | Std `1` at a time; others `1–50/mo` (def. `5`) |\n| **Town / City / Megalopolis** | Pop `5k` / `30k` / `400k`; save `700 / 2,500 / 8,800d`; cash `1,200 / 4,400 / 16,000d` (`1.1×`) | `1/mo`; `1–4` concurrent (`1`/prov.) |\n| **Canals / Wharfs / Bridges** | Canal: City `dev ≥ 20`; Wharf: coastal Town; `control ≥ 30%`; staffed priority | `1/mo`; Bridges default OFF |",
     "territory": "### At a Glance: Control, Markets, Priority Locations & Urban Rights\n\n| Feature | Default | Key Conditions | Limit / Cooldown |\n| --- | --- | --- | --- |\n| **Bailiffs (Control)** | ON | `ΔTaxBase − Upkeep`, upkeep `≤ 50%` surplus, payback `≤ 20y` | Max `1/mo` |\n| **Local / Naval Governors** | **Manual** | Never built by mod; existing ones count in math | Player decides |\n| **New Markets** | OFF (3-way) | `MA < 50%`, 8 sites, `≥ 6` locs, `0.5×` payback when saving | `1/yr`, `5y` site, rebel block |\n| **Market Relocation** | OFF (3-way) | `800 × (1 + infl)`, never capital, `≥ 6` locs stay | `5y` lock, `1y` global |\n| **Grow First / Places to Grow** | None | `× 1.5` rank; rural Grow First waits for Town | `1` slot/mo each (new/ctl/pub) |\n| **Urban Rights (6 groups)** | Ind. ON (others Rec.) | `PI ≥ 95`, laws, slots, capital reserve; Ports no auto | Shared `1–4/yr` (def. `1`) |",
     "finances": "### At a Glance: Reserves, Purpose Accounts, Debt & War\n\n| Rule | Default / Formula | Pause / Cap |\n| --- | --- | --- |\n| **Gold to Keep** | `max(50d, income × 1m, 50d + deficit)` | Never spent |\n| **Monthly Budget** | `new inflow (no windfalls >2×) + 10% old cash − deposits` | Carryover `≤ 1` typical cost |\n| **4 Purpose Accounts** | Roads `6%` · Markets `10%` · Urban `10%` (`3:1`) · Control `4%` | `1.05×` target; `24m` release |\n| **Public Accounts** | `4 × 5%` (Edu · Food · Health · Faith) + Court `15%` | Total cap **`60%`** (`30–90%`) |\n| **Long-Term Extension** | `+12 mo/mo` when `year < 1800`, no loans, surplus | Max `+180 mo` (`+15 yr`) |\n| **Mild Debt** | `debt ≤ 12 × surplus` AND `balance > 0` | `36m` payback; bldgs/RGOs only |\n| **Heavy Debt / Deficit** | `debt > 12 × surplus` OR `(debt > 0 & balance ≤ 0)` | Halts starts; PMs keep running |\n| **War Reserve & Frontline** | `1.5× mil upkeep + 6× deficit`; dist `≤ 50` or siege/occupied | No starts on frontline |",
-    "trade_ops": "### At a Glance: Tariffs, Trade Orders, Operations, Balance & Credit\n\n| System | Default | Core Rule |\n| --- | --- | --- |\n| **Export Tariffs** | ON | `0%` or cap: Construction (`< 3m` stock), Shortages (food), Revenue, Excluded |\n| **Trade Orders (Import)** | ON | Construction goods `< 1m` stock; `60d` pre-order; max `2/run`; `180d` cooldown |\n| **Market Trade** | ON | Own + capital + `≥ 0.1` cap mkts; `3` shortage imports/mo + arbitrage |\n| **Close / Reopen** | ON | Close: `3m` loss (`3/mo`); Reopen: `≥ 3m` closed + shortage |\n| **Subsidies / Demolish** | ON | Subsidies `≤ 25%` surplus; Demolish over-cap `1/mo` (never in war) |\n| **Taxes / Minting / Court** | ON | Tax `50/40/0%` (`5%` step); Mint cap `0%/mo` (1y hold); Court `55→65` GP |\n| **Military / Auto Credit** | ON | Mil `50%` Peace / `75%` Alert / `100%` War (instant); Credit `last & 12m avg < 0` |",
+    "trade_ops": "### At a Glance: Tariffs, Trade Orders, Operations, Balance & Credit\n\n| System | Default | Core Rule |\n| --- | --- | --- |\n| **Export Tariffs** | ON | `0%` or cap: Construction (`< 3m` stock), Shortages (food), Revenue, Excluded |\n| **Trade Orders (Import)** | ON | Construction goods `< 1m` stock; `60d` pre-order; max `2/run`; `180d` cooldown |\n| **Market Trade** | ON | Own + capital + `≥ 0.1` cap mkts; `3` shortage imports/mo + arbitrage |\n| **Close / Reopen** | ON | Close: `3m` loss (`3/mo`); Reopen: `≥ 3m` closed + shortage |\n| **Subsidies / Demolish** | ON | Subsidies `≤ 25%` surplus; Demolish over-cap `1/mo` (never in war) |\n| **Taxes / Minting / Court** | OFF | TAXES 50 / 40 % · Floor 25% · MINTING 0% · COURT COST 60 |\n| **Diplomatic Spending** | OFF | Subject Loyalty 55 / 50 · Diplomats to keep 1 · Monthly Diplomats 0.10 · Monthly gain when short 0.20 · Minimum while annexing 50% · Max cut 20 points |\n| **Military maintenance** | OFF | Military Maintenance · Peace 50% · Alert 75% · War 100% · Let the mod set / Army / Navy / Fort |\n| **Credit Management** | ON | Credit `last & 12m avg < 0` |",
     "settings_defaults": "### At a Glance: Core Defaults & Adjustable Ranges\n\n| Setting | Default (Growth) | Range | Template: Balanced / Cautious |\n| --- | --- | --- | --- |\n| **Longest payback (months)** | `60` | `12–240` (step `12`) | `48` / `36` |\n| **Ducats to keep (months)** | `1` | `0–24` | `2` / `3` |\n| **Minimum gold floor** | `50` | `50–10,000` | `50` / `50` |\n| **Construction budget share** | `10%` | `5–50%` (step `5%`) | `10%` / `5%` |\n| **Roads / Markets / Urban / Control** | `6% / 10% / 10% / 4%` | `0–50%` (`1%` to `10%`, then `5%`) | `5/7/7/3%` / `3/5/5/2%` |\n| **Non-treasury profit weight** | `100%` | `0–100%` (step `10%`) | `70%` / `30%` |\n| **Education / Food / Health / Faith** | `5%` each | `0–30%` (step `5%`) | Edu `10%` / `5%` (rest `5%`) |\n| **Cap on all account shares** | `60%` | `30–90%` (step `5%`) | `60%` / `60%` |\n| **Starts per market / month** | `6` | `1–20` | `6` / `6` |\n| **Months allowed for promotion** | `24` | `0–120` (step `6`) | `24` / `24` |\n| **Control payback (years)** | `20` | `5–100` (step `5`) | `20` / `20` |\n| **Public buildings / month** | `1` | `0–10` | `1` / `1` |",
     "cabinet": "### At a Glance: Default 17-Action Priority Order\n\n| # | Action | Start | Stop | Urgent / Cap |\n| --- | --- | --- | --- | --- |\n| 1 | Strengthen Government | `< 52` *(tribes `< 36`)* | `56` *(tribes `44`)* | Rush `30` *(tribes `20`)* |\n| 2 | Stabilize Country | `< 0` | `2` | Rush `-25` |\n| 3 | Recovery Effort | Prosperity `≤ -10%` | `0%` | Cap `2` seats |\n| 4 | Rebel Crackdown | Progress `≥ 50%` | `40%` | No rest `≥ 75%` |\n| 5 | Appease Estate | Satisfaction `< 45%` | `50%` | `< 25%` at min tax if mod taxes |\n| 6 | Integrate Province | Conquered | Integrated | Cap `10` seats |\n| 7 | Increase Control | `max − ctrl ≥ 10%` | Max reached | Cap `1` *(country)* |\n| 8 | Settle Tribesmen | `≥ 1,000` | `< 500` | Omitted for nomads |\n| 9 | Promote Culture | Non-core | Core / `95%` | Cap `1` seat |\n| 10 | Promote Religion | Below target | `95%` | Cap `2` seats |\n| 11 | Reduce War Exhaustion | `3` war / `6` peace | `< 2` | Rush `8` |\n| 12 | Reduce Inflation | `≥ 2%` | `1%` | 1-yr stall rest |\n| 13–17 | Concerns / Institutions / Urban / Dip / Develop | Available | — | Develop cap `10` |",
     "navy": "### At a Glance: Maritime Presence Defaults & Caps\n\n| Setting / Rule | Default | Notes |\n| --- | --- | --- |\n| **Patrol method** | Fleet patrols | Direct presence keeps repaired delegated ships in home ports |\n| **Seas to patrol** | Only seas that pay | Every sea in reach option (patrol ~`90` cap; direct = target) |\n| **Target presence / horizon** | `90` / `60 mo` | Fixed horizon; ranks tax base → trade |\n| **Damage detach threshold** | Ship `< 50%` / Avg `< 90%` | Fleet patrols only; `0%` disables splitting |\n| **Admiral score gap** | `0` (don't replace) | Suspends vanilla Replace Admirals & auto training |\n| **Ship weights** | Light `100` / Galley `0` / Heavy `0` | Optional galley fallback; transports never built |\n| **Sailor caps** | `50%` regen / `50%` keep | Port planning share `bp_rf_sea_share`: `100%` |\n| **War / War Preparation** | Suspend all | Pauses patrols, direct presence, builds, upgrades, admirals |"
+  },
+  "alert_access": {
+    "heading": "Open settings from the alerts at the top",
+    "alert": "Left-click “Decision Available”. Look for white scrolls tied with a green ribbon. If the flags overlap, hover over a flag to check its name.",
+    "decisions": "Click the name “Economy Automation: settings”. With Court Automation enabled, look for “Economy and Court Automation: settings”.",
+    "open": "Choose “Open the settings” in the decision window.",
+    "result": "Use the bell next to × in the top right of the settings window to show or hide just this decision in the alert. If the bell has a red slash, click it to restore the alert for this decision.",
+    "restore": "If you don’t see the flag, open Decisions from the country panel. If you hid the entire alert, restore “Decision Available” in “Alerts Menu”."
+  },
+  "balance_hand": {
+    "heading": "Keeping taxes and spending under your control",
+    "owner": "In “Balance”, switch off the gear next to “Overall Balance” and choose “By hand”. In the game’s Economy panel, check the separate automation switches for each estate’s tax rate and for minting.\n\nTo keep a manual rate when joining a war, uncheck that expense in the mod. With the game’s budget automation off, open Economy and disable the automatic wartime increase for each expense you manage yourself (Army Maintenance, Navy Maintenance, Fort Maintenance).",
+    "diplomacy": "To set Diplomatic Spending yourself, turn off its own gear before enabling Overall Balance. You can then adjust the slider in the game. The Other Maintenance switch controls the other five expenses separately. A lower rate can reduce the number of diplomats you keep at the next replenishment. A target of 0% sends 0.1%.\n\nTo protect your current stock when you delegate spending, enable “Keep all current diplomats” first.",
+    "initial": "Overall Balance is off by default. The screenshot shows the Japanese interface.",
+    "manual": "To set Diplomatic Spending manually, switch off the gear on that row. Other Maintenance has a separate gear."
+  },
+  "cmf_access": {
+    "heading": "Open settings through Community Mod Framework (CMF)",
+    "intro": "If you use CMF, load it before Economy Automation. The decision also works without CMF.",
+    "menu": "Open the Mod Menu on the CMF action bar. Its position depends on your CMF settings.",
+    "select": "Select “Economy Automation” on the left.",
+    "open": "Click “Open the settings” on the right.",
+    "shortcut": "By default, M opens the CMF Mod Menu. If “Economy Automation” is still selected, click “Open the settings”."
   }
 }

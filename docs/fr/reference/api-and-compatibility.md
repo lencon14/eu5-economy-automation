@@ -70,7 +70,7 @@ Les noms `bp_api_*` publiés sont garantis stables d'une version à l'autre (jam
 | `bp_api_frame_cap` | `0.6` | Plafond cumulé des comptes hors bénéfice (`0.3–0.9`) |
 | `bp_api_stock_months` | `12` | Mois de stock exemptant une pénurie |
 | `bp_api_debt_build` | Non défini (OFF) | Construire normalement même endetté |
-| `bp_api_war_prep` | Non défini (OFF) | Priorité biens de guerre + maintenance de guerre + amélioration forts |
+| `bp_api_war_prep` | Non défini (OFF) | Priorité biens de guerre + maintenance de guerre + amélioration forts. Le mod ajuste l’entretien militaire uniquement si « Ensemble des finances » et « Maintenance militaire » sont activés. |
 | `bp_api_respect_building_limit` | Non défini (OFF) | Respecter la limite de bâtiments autorisés |
 | `bp_api_market_enabled` / `bp_api_market_move_enabled` | Non défini (OFF) | `2` = conseils seuls, autre valeur = automatique |
 | `bp_api_cab_enabled` | Non défini (OFF) | Activer l'automatisation du Conseil |

@@ -28,7 +28,7 @@ Values such as trade upkeep, minting inflation, market access distance factors, 
 | **Monthly full review** | 1st of every month | All enabled steps (PMs, buildings, R.G.O.s, control, markets, roads, upgrades, urbanization, canals/wharfs, public buildings, tariffs, trade orders, market trade, close/subsidize/demolish, balance, credit, Urban Rights, cabinet, navy) | Master switch `Build and improve automatically` is **ON** |
 | **Construction Review (extra)** | Daily (`bp_api_cadence_mode = 1`, default) / When work ends (`2`) / Monthly only (`0`) | Ordinary profitable buildings only (never R.G.O.s or long-term projects) | **Days 2–20 (after day-1 monthly review)**; `treasury ≥ gold_to_keep + typical_cost` AND `remaining_monthly_budget ≥ typical_cost`. When work ends also fires on cancellation. Applies from next month |
 | **Production Methods** | Weekly (every 7 days) + immediately on enable | Working owned buildings, slot by slot | Runs even during debt or war |
-| **War-start maintenance** | Instant (day war starts / joined) | Military maintenance jumps to configured **War** share | Taxes, minting, and court cost still update monthly |
+| **War-start maintenance** | Instant (day war starts / joined) | The mod changes military upkeep only with both Overall Balance and Military Maintenance enabled. Military maintenance jumps to configured **War** share | Taxes, minting, and court cost still update monthly |
 
 ### Vanilla Automation Taken Over
 
@@ -362,15 +362,25 @@ Covers own-centered markets, capital market, and any market where you hold **`�
 | **Subsidies** *(requires Close/Reopen ON)* | Continuously losing money, output (or 1-step downstream) short, inputs sufficient. New subsidies allowed only while total `≤ 25%` of monthly surplus (none in deficit month). Ends when shortage stops, building profitable at full staff, or deficit month | Reviewed globally (player subsidies included) |
 | **Demolish** | Above location's current limit AND (3m loss OR `≥ 3m` closed). **Never at war** | **1 level / month** |
 
-### Overall Balance & Credit Management (ON)
+### Overall Balance (OFF) · Credit Management (ON)
+
+Enable this to let the mod set taxes, minting and upkeep. Existing saves keep their choices. Borrowing and repayment are independent of Overall Balance. Turning the cog off restores game automation if the mod disabled it. Select manual control to set the values yourself. Opening settings in an earlier version may have saved a previous choice. Choose the rows before turning on Overall Balance. The checked rows are used when the mod takes over. Initial controls can change immediately. Turning a row off leaves its last value in place.
 
 | Lever | Exact rule |
 | --- | --- |
-| **Estate taxes** | Moves **`5%`** of max tax (`1%` near target; jumps directly to max if satisfaction `≥ target + 0.02`). Target satisfaction: **`50%`** normal, **`40%`** tight/in debt, **`0%`** when `debt ≥ 10 × tax_base` |
+| **Estate taxes** | Default satisfaction targets are 50% normally and 40% in austerity. Set separate targets by estate. If long-term protection is on, the initial 25% floor applies even in heavy debt. The tax step is 5% of the maximum. The austerity target is limited to the normal target. Select an estate to set its own targets. The others use the common values. The lower of the two applies in austerity. Recovery margin 2% While recovering, allow this much above current satisfaction, up to the goal. The protected minimum takes priority. Heavy debt target 0% Shared across estates when debt exceeds 10 times the tax base. The protected minimum still applies. Max tax increase in heavy debt 100% |
 | **Minting** | `+1%` while minting inflation `≤ allowed_cap` (default **`0%` / month**, range `0–0.5%`). On overshoot: drops immediately by excess (`≥ 1%`) and holds **1 year** |
-| **Court cost** | Hysteresis (default): pays `100%` when Gov Power `< 55` until `≥ 65` (or `≥ 55` while in debt), else `0%`. Smooth mode (OFF): closes `50%` of gap toward `60` monthly |
-| **Military maintenance** | Peace **`50%`**, Alert **`75%`** (neighbour rival/rivalled-by, or hostile neighbour / 1 sea zone away), War **`100%`** (instant on war day, or in peace if `War Preparation` ON) |
+| **Court cost** | Monthly adjustment aims for 60 government power, closing 50% of the gap after accounting for the trend without court spending. The old 55–65 switch remains selectable. The default reduction in a lasting deficit is 5 points. The default floor is 50, except for tribal cohesion. In countries with taxation disabled, court spending has no effect. |
+| **Military maintenance** | Peace 50% · Alert 75% · War 100% · Each checked item follows its peace, alert or war rate. Preparation uses the war rate. Alert conditions · Neighbouring rival, Hostile neighbour, Hostile or rival one sea zone away A land threat affects the army and forts. A threat across one sea zone affects the navy. If off, either affects all three. When a rival or hostile neighbour triggers a land alert, also alert the navy if both countries have ports, even on different seas. Otherwise forts follow the army rates, even if the army is manual. To keep a manual rate when joining a war, uncheck that expense in the mod. With the game’s budget automation off, open Economy and disable the automatic wartime increase for each expense you manage yourself (Army Maintenance, Navy Maintenance, Fort Maintenance). In peacetime, the naval minimum applies to patrols, repairs for patrol and available forces in direct mode. It requires the mod to manage the navy rate. A higher rate takes precedence. During preparation and war the wartime rate replaces the patrol minimum, even when lower. |
+| **Diplomatic Spending** | The mod uses the highest rate needed for the selected goals. A target of 0 disables that protection. Turn off this gear to set the rate yourself. A lower rate can reduce the number of diplomats you keep at the next replenishment. A target of 0% sends 0.1%. Check each direct subject. Below 50, payments may fall. The austerity target cannot exceed the normal one. Subject Loyalty 55 / 50 · Diplomats to keep 1 · Monthly Diplomats 0.10 · Monthly gain when short 0.20 · Minimum while annexing 50% · Max cut 20 points |
+| **Other Maintenance** | Culture 0%, food and building upkeep 100%, colonial and exploration spending 100% (50% during austerity). |
 | **Credit Management** | Automatic mode borrows when **BOTH** last month AND 12-month average are negative AND `treasury < 2 × min(|last|, |avg|)` (exception: single deficit if a repeat would exceed estate loan capacity). Takes estate loan if 1 suffices, else bonds (max **`3 / month`**). Redeems **1 dearest affordable bond/month** in non-deficit months |
+
+To set Diplomatic Spending yourself, turn off its own gear before enabling Overall Balance. You can then adjust the slider in the game. The Other Maintenance switch controls the other five expenses separately.
+
+**Diplomatic Spending** · Cash threshold × tax base 1.5 · Use austerity below this multiple of the tax base. Double it in war. · Also economize on loans, disasters, negative stability, government power below 0.55 or low cash. The mod still checks its own reserve and deficit. · Loyalty budget in austerity 50% · Raise for loyalty during a shortfall · Off by default. With heavy debt, a lasting deficit or cash below the mod’s reserve, loyalty alone cannot raise spending unless you enable this. · When full funding could reach the goal but the austerity cap cannot, fund up to the cap. Off ignores this goal unless 50 is reachable. An explicit payment safeguard can still apply. · After cash falls below the threshold, add this multiple of the tax base before resuming normal rates. Defaults are 1.50 to enter, 1.75 to leave, doubled in war. Set zero to use one threshold. · Months of cover on recovery 24 · After a shortage, use the tight budget until the increase is affordable for this many months above the reserve and deficit thresholds. Zero disables this check.
+
+For example, if your base capacity is 4 diplomats and the full slider adds 3, keeping 5 requires 34% (a limit of 5.02). Other goals may require more. The slider sets a limit and does not grant diplomats instantly.
 
 ---
 
@@ -460,7 +470,7 @@ Default 17-action priority order (`bp_cab_s1`–`bp_cab_s17`, nomadic countries 
 - **Panels that open automatically**: Fleet patrols and Shipbuilding briefly open Objectives or the recruitment panel. Scheduled refreshes wait while paused (Monthly / Yearly / Off); after a settings change, a visit can start even on manual pause once settings and side panels close. Opening recruitment manually suspends orders until the next automatic setup.
 - **Admirals**: Diplomacy primary + speed, upkeep, and sea repair traits. Ruler & heir **excluded** by default (`Include` / `Prioritize` opt-in). Optional annual replacement when score gap `≥` threshold (suggested `20`, range `10–50`). Suspends vanilla **Replace Admirals** and automatic admiral training for all fleets (restored on OFF).
 - **Upgrades & ports**: `Ship Upgrades` (OFF) upgrades one ship at a time in own ports in peace. **`Prioritize ports and sailors`** (OFF) starts at most one port building/month; **`Ships to plan for`** (`bp_rf_sea_share`, default `100%`; `0%` = next ship only) sets how much of the missing fleet to plan for when building facilities.
-- **Shipbuilding & caps**: default weights **`Light 100 / Galley 0 / Heavy 0`** (optional galley fallback when light unavailable; never transports). Max **`50%`** monthly sailor regen for delegated fleets, **`50%`** sailor reserve after build/upgrade, **`100%`** minimum navy maintenance during peace patrols. All patrols, direct presence distribution, orders, upgrades, and admiral changes pause during war or `War Preparation`.
+- **Shipbuilding & caps**: default weights **`Light 100 / Galley 0 / Heavy 0`** (optional galley fallback when light unavailable; never transports). Max **`50%`** monthly sailor regen for delegated fleets, **`50%`** sailor reserve after build/upgrade, **`100%`** minimum navy maintenance during peace patrols. All patrols, direct presence distribution, orders, upgrades, and admiral changes pause during war or `War Preparation`. The mod changes military upkeep only with both Overall Balance and Military Maintenance enabled.
 
 ---
 
@@ -503,5 +513,5 @@ Extracted directly from the active MOD code.
 | `bp_api_order_xfloor` — Trade (export profit floor) | **`0.25`** | `bp_cycle_effects.txt:345` |
 | `bp_api_order_xfood` — Trade (food export stock) | **`50%`** | `bp_cycle_effects.txt:347` |
 | `bp_api_order_xwar` — Trade (war export stock mo) | **`6`** | `bp_cycle_effects.txt:348` |
-| `bp_pm_short_min` — Production Method (shortage min) | **`5%`** | `bp_cycle_effects.txt:83` |
-| `bp_api_stock_months` — Market (exempt stock mo) | **`12`** | `bp_cycle_effects.txt:75` |
+| `bp_pm_short_min` — Production Method (shortage min) | **`5%`** | `bp_cycle_effects.txt:84` |
+| `bp_api_stock_months` — Market (exempt stock mo) | **`12`** | `bp_cycle_effects.txt:76` |

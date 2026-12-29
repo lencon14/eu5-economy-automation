@@ -16,7 +16,7 @@
 # another version of this MOD read it in another form (bp_fx_form): then it is as if nothing had been read yet.
 bp_fx_forget = {
 	if = {
-		limit = { exists = var:bp_fx_have NAND = { exists = var:bp_fx_form var:bp_fx_form = 6 } }
+		limit = { exists = var:bp_fx_have NAND = { exists = var:bp_fx_form var:bp_fx_form = 7 } }
 		bp_fx_answers_clear = yes
 		bp_drop_setting = { V = bp_fx_have }
 		bp_drop_setting = { V = bp_fx_form }
@@ -24,6 +24,7 @@ bp_fx_forget = {
 	}
 	bp_drop_setting = { V = bp_fx_ready }
 	bp_drop_setting = { V = bp_fx_ask }
+	bp_drop_setting = { V = bp_fx_queued }
 	bp_drop_setting = { V = bp_fx_try }
 	bp_drop_setting = { V = bp_fx_missed }
 	bp_fx_clear_work = yes
@@ -32,6 +33,7 @@ bp_fx_forget = {
 
 # Root: the player country. Everything that is only needed while it reads.
 bp_fx_clear_work = {
+	bp_drop_setting = { V = bp_fx_half_done }
 	clear_variable_list = bp_fx_t1
 	clear_variable_list = bp_fx_t2
 	clear_variable_list = bp_fx_a1
@@ -41,6 +43,8 @@ bp_fx_clear_work = {
 	clear_variable_list = bp_fx_b
 	clear_variable_list = bp_fx_goods
 	clear_variable_list = bp_fx_ores
+	clear_variable_list = bp_fx_index
+	bp_drop_setting = { V = bp_fx_indexed }
 	clear_variable_list = bp_fxn_seen
 	clear_variable_list = bp_fxn_keys
 	clear_variable_list = bp_fxn_bar
@@ -73,43 +77,46 @@ bp_fx_begin = {
 	if = {
 		limit = { is_human = yes bp_api_is_active = yes NOT = { exists = var:bp_fx_ask } }
 		bp_drop_setting = { V = bp_fx_ready }
-		bp_fx_clear_work = yes
-		set_variable = { name = bp_fx_want value = 0 }
-		set_variable = { name = bp_fx_base_count value = 0 }
-		set_local_variable = { name = bp_fx_half value = 0 }
-		save_scope_as = bp_fx_c
-		every_building_type = {
-			save_scope_as = bp_fx_t
-			set_local_variable = { name = bp_fx_asked value = 1 }
-			# The types the public steps may build, and those the game does not have. The rest of the game's types keep their written answer.
-			if = {
-				limit = { bp_public_type_known = yes }
-				scope:bp_fx_c = { change_variable = { name = bp_fx_base_count add = 1 } }
-				if = { limit = { NOT = { bp_public_type_no_goods = yes } } set_local_variable = { name = bp_fx_asked value = 0 } }
-			}
-			scope:bp_fx_c = {
-				change_variable = { name = bp_fx_want add = 1 }
-				if = {
-					limit = { local_var:bp_fx_half = 0 }
-					set_local_variable = { name = bp_fx_half value = 1 }
-					add_to_variable_list = { name = bp_fx_t1 target = scope:bp_fx_t }
-					if = { limit = { local_var:bp_fx_asked = 1 } add_to_variable_list = { name = bp_fx_a1 target = scope:bp_fx_t } }
-				}
-				else = {
-					set_local_variable = { name = bp_fx_half value = 0 }
-					add_to_variable_list = { name = bp_fx_t2 target = scope:bp_fx_t }
-					if = { limit = { local_var:bp_fx_asked = 1 } add_to_variable_list = { name = bp_fx_a2 target = scope:bp_fx_t } }
-				}
-			}
-		}
-		# Never read, and not the game's own types alone: the steps for control and output, which have no written answer for the others, wait for it.
-		if = {
-			limit = { NOT = { exists = var:bp_fx_have } NOT = { bp_fx_game_alone = yes } }
-			set_variable = { name = bp_fx_wait value = 1 days = 180 }
-		}
-		# As for the list of methods (bp_pmr_begin): at top speed the window takes more than a month.
-		set_variable = { name = bp_fx_ask value = 1 days = 180 }
+		bp_reader_join = { KEY = bp_fx_queued }
 	}
+}
+bp_fx_open = {
+	bp_fx_clear_work = yes
+	set_variable = { name = bp_fx_want value = 0 }
+	set_variable = { name = bp_fx_base_count value = 0 }
+	set_local_variable = { name = bp_fx_half value = 0 }
+	save_scope_as = bp_fx_c
+	every_building_type = {
+		save_scope_as = bp_fx_t
+		set_local_variable = { name = bp_fx_asked value = 1 }
+		# The types the public steps may build, and those the game does not have. The rest of the game's types keep their written answer.
+		if = {
+			limit = { bp_public_type_known = yes }
+			scope:bp_fx_c = { change_variable = { name = bp_fx_base_count add = 1 } }
+			if = { limit = { NOT = { bp_public_type_no_goods = yes } } set_local_variable = { name = bp_fx_asked value = 0 } }
+		}
+		scope:bp_fx_c = {
+			change_variable = { name = bp_fx_want add = 1 }
+			if = {
+				limit = { local_var:bp_fx_half = 0 }
+				set_local_variable = { name = bp_fx_half value = 1 }
+				add_to_variable_list = { name = bp_fx_t1 target = scope:bp_fx_t }
+				if = { limit = { local_var:bp_fx_asked = 1 } add_to_variable_list = { name = bp_fx_a1 target = scope:bp_fx_t } }
+			}
+			else = {
+				set_local_variable = { name = bp_fx_half value = 0 }
+				add_to_variable_list = { name = bp_fx_t2 target = scope:bp_fx_t }
+				if = { limit = { local_var:bp_fx_asked = 1 } add_to_variable_list = { name = bp_fx_a2 target = scope:bp_fx_t } }
+			}
+		}
+	}
+	# Never read, and not the game's own types alone: the steps for control and output, which have no written answer for the others, wait for it.
+	if = {
+		limit = { NOT = { exists = var:bp_fx_have } NOT = { bp_fx_game_alone = yes } }
+		set_variable = { name = bp_fx_wait value = 1 days = 180 }
+	}
+	# As for the list of methods (bp_pmr_begin): at top speed the window takes more than a month.
+	set_variable = { name = bp_fx_ask value = 1 days = 180 }
 }
 
 # Root: the player country, from the window: one type, whatever it is.
@@ -260,6 +267,7 @@ bp_fx_stop = {
 	set_variable = { name = bp_fx_ready value = 1 days = $DAYS$ }
 	bp_drop_setting = { V = bp_fx_ask }
 	bp_fx_clear_work = yes
+	bp_reader_next = yes
 }
 
 # What the window asks in step 2.
@@ -429,6 +437,17 @@ bp_fx_two_digits = {
 bp_fx_signs_done = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 2 }
+		# Use the short lists only after all goods have a group. If even one reply is
+		# missing, step 4 uses the full goods and raw materials lists for every type.
+		if = {
+			limit = { has_variable_list = bp_fx_index has_variable_list = bp_fx_goods }
+			set_local_variable = { name = bp_fx_entries value = 0 }
+			every_in_list = { variable = bp_fx_index change_local_variable = { name = bp_fx_entries add = 1 } }
+			if = {
+				limit = { variable_list_size = { name = bp_fx_goods value = local_var:bp_fx_entries } }
+				set_variable = { name = bp_fx_indexed value = 1 }
+			}
+		}
 		set_variable = { name = bp_fx_ask value = 3 days = 180 }
 		bp_fx_rung_lists = yes
 	}
@@ -503,7 +522,7 @@ bp_fx_done = {
 		}
 		set_variable = { name = bp_fx_have value = 1 }
 		set_variable = { name = bp_ui_types_dirty value = 1 }
-		set_variable = { name = bp_fx_form value = 6 }
+		set_variable = { name = bp_fx_form value = 7 }
 		# No other mod's types are there: also those of a DLC are the game's (bp_worth_of_game).
 		if = { limit = { bp_fx_game_alone = yes } set_variable = { name = bp_fx_alone value = 1 } }
 		else = { bp_drop_setting = { V = bp_fx_alone } }
@@ -514,6 +533,7 @@ bp_fx_done = {
 		bp_fx_clear_work = yes
 		# What the permitted types do besides the accounts (bp_worth_effects.txt).
 		bp_worth_again = yes
+		bp_reader_next = yes
 	}
 }
 
@@ -907,7 +927,7 @@ bp_fx_log = {
 	if = { limit = { has_variable_list = bp_fx_differs } every_in_list = { variable = bp_fx_differs root = { change_variable = { name = bp_fx_ld add = 1 } } } }
 	if = { limit = { has_variable_list = bp_fx_unknown } every_in_list = { variable = bp_fx_unknown root = { change_variable = { name = bp_fx_lu add = 1 } } } }
 	if = { limit = { has_variable_list = bp_fx_basket_bad } every_in_list = { variable = bp_fx_basket_bad root = { change_variable = { name = bp_fx_lb add = 1 } } } }
-	debug_log = "BP|fx_list|[GetDateString]|bad=0|types=[THIS.Var('bp_fx_want').GetValue]|missing=[THIS.Var('bp_fx_miss').GetValue]|read=[THIS.Var('bp_fx_ln').GetValue]|differs=[THIS.Var('bp_fx_ld').GetValue]|unknown=[THIS.Var('bp_fx_lu').GetValue]|baskets_bad=[THIS.Var('bp_fx_lb').GetValue]"
+	debug_log = "BP|fx_list|[GetDateString]|bad=0|types=[THIS.Var('bp_fx_want').GetValue]|missing=[THIS.Var('bp_fx_miss').GetValue]|read=[THIS.Var('bp_fx_ln').GetValue]|differs=[THIS.Var('bp_fx_ld').GetValue]|unknown=[THIS.Var('bp_fx_lu').GetValue]|indexed=[THIS.Var('bp_fx_indexed').IsSet]|baskets_bad=[THIS.Var('bp_fx_lb').GetValue]"
 	remove_variable = bp_fx_ln
 	remove_variable = bp_fx_ld
 	remove_variable = bp_fx_lu

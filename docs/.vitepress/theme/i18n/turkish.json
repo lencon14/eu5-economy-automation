@@ -117,8 +117,12 @@
         "text": "Kapatma / Ödenek: AÇIK"
       },
       {
+        "cls": "is-off",
+        "text": "Maliyenin tümü (KAPALI)"
+      },
+      {
         "cls": "is-on",
-        "text": "Bakiye ve Kredi: AÇIK"
+        "text": "Kredi yönetimi (AÇIK)"
       },
       {
         "cls": "is-cadence",
@@ -126,7 +130,7 @@
       },
       {
         "cls": "is-cadence",
-        "text": "Anında savaş bakımı"
+        "text": "Maliyenin tümü + Askerî bakım · Anında savaş bakımı"
       }
     ],
     "cabinet": [
@@ -493,12 +497,21 @@
         "link": "/guide/economy-and-trade"
       },
       {
-        "name": "Maliyenin tümü ve Kredi yönetimi",
+        "name": "Maliyenin tümü",
+        "status": "off",
+        "statusLabel": "KAPALI",
+        "cadence": "Aylık + Savaşta Anında",
+        "vanilla": "Bakiye, Basım, Vergi",
+        "note": "Vergi, para basımı ve bakımı moda bırakmak için aç. Mevcut kayıtlar ayarlarını korur.",
+        "link": "/guide/economy-and-trade"
+      },
+      {
+        "name": "Kredi yönetimi",
         "status": "on",
         "statusLabel": "AÇIK",
-        "cadence": "Aylık + Savaşta Anında",
-        "vanilla": "Bakiye, Basım, Vergi, Kredi",
-        "note": "Alt ögeler tek tek açılıp kapatılabilir",
+        "cadence": "Aylık",
+        "vanilla": "Kredi",
+        "note": "Borç alma ve geri ödeme ayrı yönetilir.",
         "link": "/guide/economy-and-trade"
       },
       {
@@ -567,7 +580,7 @@
       "b3_s1": "KTO · Pazar · Yol · Tic.",
       "b3_s2": "Bakiye · Kredi · Kabine",
       "bot_title": "Anında Savaş ve Güvenlik Frenleri",
-      "bot_sub": "Savaşta askerî bakım anında artar · Ağır borç / açık yeni inşaatı durdurur · Yöntemler sürer",
+      "bot_sub": "Mod askerî bakımı yalnızca Maliyenin tümü ve Askerî bakım açıkken değiştirir. · Ağır borç / açık yeni inşaatı durdurur · Yöntemler sürer",
       "cap": "Çalışma sıklığı — günlük, haftalık ve aylık inceleme döngüleri"
     },
     "pm": {
@@ -708,10 +721,10 @@
     },
     "balance": {
       "b1_tag": "VERGİLER",
-      "b1_title": "%50 / 40 / 0",
+      "b1_title": "%50 / 40",
       "b1_l1": "Adım: %5 (yakın %1)",
-      "b1_l2": "+0,02 üstü → maks.",
-      "b1_l3": "Borç ≥10× vergi → %0",
+      "b1_l2": "Zümreye göre",
+      "b1_l3": "Alt sınır %25",
       "b1_num": "Aylık",
       "b2_tag": "PARA BASMA",
       "b2_title": "Sınır %0 / ay",
@@ -720,10 +733,10 @@
       "b2_l3": "Aşım: düş, 1 yıl tut",
       "b2_num": "Aylık",
       "b3_tag": "SARAY MALİYETİ",
-      "b3_title": "55 → 65 HG",
-      "b3_l1": "55 altında %100 öde",
-      "b3_l2": "65'te dur (borçta 55)",
-      "b3_l3": "Yumuşak: hedef 60",
+      "b3_title": "Hedef 60",
+      "b3_l1": "Farkın %50’si",
+      "b3_l2": "Düşüşü karşıla",
+      "b3_l3": "İsteğe bağlı 55–65",
       "b3_num": "Aylık",
       "b4_tag": "ASKERÎ",
       "b4_title": "%50 / 75 / 100",
@@ -737,7 +750,7 @@
       "b5_l2": "ve < 2× min açık",
       "b5_l3": "Zümre→Tahvil (3/ay)",
       "b5_num": "En pahalısını öde",
-      "cap": "Maliyenin tümü ve Kredi — beş aylık kaldıraç (savaşta anında askerî bakım dahil)"
+      "cap": "Maliyenin tümü (KAPALI) · Kredi yönetimi (AÇIK) · Mod askerî bakımı yalnızca Maliyenin tümü ve Askerî bakım açıkken değiştirir."
     },
     "markets": {
       "c_tag": "KONTROL · AÇIK",
@@ -812,9 +825,32 @@
     "construction": "### Bir Bakışta: Yapı Koşulları, Yollar, Şehirleşme ve Kanallar\n\n| Özellik | Kesin Eşik / Formül | Sınır / Limit |\n| --- | --- | --- |\n| **Yapı genişletme** | Kârlı, işçi tam, `≥ 3 ay` kayıt, tam kâr dönüşü `≥ fiyat` | `6/pazar`, `1/il`, `50/ay` |\n| **İşçi ve terfi** | `işsiz + terfiler(24 ay) ≥ gereken_işçi` | `0` = yalnızca bugünün işsizleri |\n| **Sıra doygunluğu** | `max(0,4, ölçek / (ölçek + sıradaki))` (`ölçek ≥ 3`) | Yalnızca sıralama eğrisi |\n| **Yeni yapılar (kanıtlı)** | Aynı pazar, önce yüksek kontrol (`kontrol ağır. > 0`) | En fazla `3` başka il |\n| **Bir pazardaki ilk yapı** | `0` yapınızın olduğu pazar, çıktı eksik, `0,5×` değer | `1/tür`, `3/ay`, `3 ay` bekleme |\n| **Yollar** | `PE < %75`, kâr `≥ 0,5`, kenar `16 / 18,3 / 21,3 / 32`, kazanç `≥ 1` | `1/ay`, boğaz aşımı yok |\n| **Kasaba / Şehir / Megapol** | Nüfus `30b` / `400b`; nakit eşiği `1.200 / 4.400 / 16.000d` (10y) | `< 30b` kasaba varken yeni yok |\n| **Kanal / İskele / Köprü** | Kanal: Şehir `gelişim ≥ 20`; İskele: kıyı Kasaba; `kontrol ≥ %30` | `1/ay`; Köprü vars. KAPALI |",
     "territory": "### Bir Bakışta: Kontrol, Pazarlar, Öncelikli İller ve Kent Hakları\n\n| Özellik | Varsayılan | Ana Koşullar | Sınır / Bekleme |\n| --- | --- | --- | --- |\n| **Mübaşirler (Kontrol)** | AÇIK | `ΔVergiTabanı − Bakım`, bakım `≤ %50` fazla, dönüş `≤ 20y` | Ayda en fazla `1` |\n| **Yerel / Donanma Valisi** | **Elle** | Mod asla inşa etmez; mevcutlar hesaba girer | Oyuncu seçer |\n| **Yeni pazarlar** | KAPALI (3'lü) | `PE < %50`, 8 yer, `≥ 6` il, birikimde `0,5×` dönüş | `1/yıl`, `5y` yer, isyan engeli |\n| **Pazar taşıma** | KAPALI (3'lü) | `800 × (1 + enfl.)`, başkent hariç, `≥ 6` il kalır | `5y` kilit, `1y` genel |\n| **Öncelikli / Geliştirilecek** | Yok | `× 1,5` sıra; kırsal öncelikli il kasaba olmayı bekler | Ayda `1` yuva (yeni/knt/kamu) |\n| **Kent Hakları** | AÇIK (Pzr KAPALI) | Sanayi hakları, `SN ≥ 95`, başkent yedeğini korur | Yılda en fazla `1` |",
     "finances": "### Bir Bakışta: Yedekler, Amaç Hesapları, Borç ve Savaş\n\n| Kural | Varsayılan / Formül | Duruş / Tavan |\n| --- | --- | --- |\n| **Tutulacak altın** | `max(50d, gelir × 1 ay, 50d + açık)` | Asla harcanmaz |\n| **Aylık bütçe** | `yeni giriş (>2× geçici hariç) + %10 eski para − temel` | Devir `≤ 1` tipik maliyet |\n| **Temel hesap** | `%20` (Yol · Pazar · Şehirleşme · Kontrol) | `1,05×` hedef; krizde `0` |\n| **Kamu hesapları** | `4 × %5` (Eğitim · Gıda · Sağlık · İnanç) + Saray `%15` | Toplam tavan **`%60`** (`%30–90`) |\n| **Uzun vadeli uzatma** | `yıl < 1800`, borç yok, fazla varken `+12 ay/ay` | Maks **`+180 ay`** (`+15 yıl`) |\n| **Hafif borç** | `borç ≤ 12 × fazla` VE `bakiye > 0` | `36 ay` dönüş; sadece yapı/KTO |\n| **Ağır borç / açık** | `borç > 12 × fazla` VEYA `(borç > 0 ve bakiye ≤ 0)` | İnşaat durur; yöntemler sürer |\n| **Savaş yedeği ve cephe** | `1,5× ask. bakım + 6× açık`; mesafe `≤ 50` veya kuşatma/işgal | Cephede inşaat yok |",
-    "trade_ops": "### Bir Bakışta: Gümrük, Siparişler, İşletme, Maliye ve Kredi\n\n| Sistem | Varsayılan | Temel Kural |\n| --- | --- | --- |\n| **İhracat gümrük vergileri** | AÇIK | `%0` veya üst sınır: Yapım (`< 3 ay` stok), Kıtlık (gıda), Gelir, Hariç |\n| **Ticaret Siparişleri (İthal)** | AÇIK | İnşaat malzemesi `< 1 ay` stok; `60 gün` ön sipariş; en çok `2/tur`; `180g` bekleme |\n| **Pazar ticareti** | AÇIK | Kendi + başkent + `≥ 0,1` kap. pazar; ayda `3` kıtlık ithali + arbitraj |\n| **Kapatma ve yeniden açma** | AÇIK | Kapat: `3 ay` zarar (`3/ay`); Aç: `≥ 3 ay` kapalı + kıtlık |\n| **Ödenekler / Yıkım** | AÇIK | Ödenek `≤ %25` fazla; Sığmayan yıkım `1/ay` (savaşta asla) |\n| **Vergi / Basım / Saray** | AÇIK | Vergi `%50/40/0` (`%5` adım); Basım `%0/ay` (1y tut); Saray `55→65` HG |\n| **Askerî / Kredi yönetimi** | AÇIK | Askerî `%50` Barış / `%75` Teyakkuz / `%100` Savaş (anında); Kredi `son ve 12a ort < 0` |",
+    "trade_ops": "### Bir Bakışta: Gümrük, Siparişler, İşletme, Maliye ve Kredi\n\n| Sistem | Varsayılan | Temel Kural |\n| --- | --- | --- |\n| **İhracat gümrük vergileri** | AÇIK | `%0` veya üst sınır: Yapım (`< 3 ay` stok), Kıtlık (gıda), Gelir, Hariç |\n| **Ticaret Siparişleri (İthal)** | AÇIK | İnşaat malzemesi `< 1 ay` stok; `60 gün` ön sipariş; en çok `2/tur`; `180g` bekleme |\n| **Pazar ticareti** | AÇIK | Kendi + başkent + `≥ 0,1` kap. pazar; ayda `3` kıtlık ithali + arbitraj |\n| **Kapatma ve yeniden açma** | AÇIK | Kapat: `3 ay` zarar (`3/ay`); Aç: `≥ 3 ay` kapalı + kıtlık |\n| **Ödenekler / Yıkım** | AÇIK | Ödenek `≤ %25` fazla; Sığmayan yıkım `1/ay` (savaşta asla) |\n| **Vergi / Basım / Saray** | KAPALI | VERGİLER 50 / 40 % · Alt sınır %25 · PARA BASMA 0% · SARAY MALİYETİ 60 |\n| **Diplomatik Harcama** | KAPALI | Tabi Devlet Sadakati 55 / 50 · Korunacak diplomat sayısı 1 · Aylık Diplomat 0.10 · Eksikken aylık artış 0.20 · İlhak sırasında alt sınır 50% · En fazla 20 puan kesinti |\n| **Askerî bakım** | KAPALI | Askerî bakım · Barış 50% · Teyakkuz 75% · Savaş 100% · Moda bırak / Ordu / Donanma / Tahkimat |\n| **Kredi yönetimi** | AÇIK | Kredi `son ve 12a ort < 0` |",
     "settings_defaults": "### Bir Bakışta: Temel Varsayılanlar ve Ayarlanabilir Aralıklar\n\n| Ayar | Varsayılan (Büyüme) | Aralık | Şablon: Dengeli / Temkinli |\n| --- | --- | --- | --- |\n| **En uzun geri dönüş (ay)** | `60` | `12–240` (`12`'şer) | `48` / `36` |\n| **Tutulacak Düka (ay)** | `1` | `0–24` | `2` / `3` |\n| **Tutulacak en az Düka** | `50` | `50–10.000` | `50` / `50` |\n| **İnşaat bütçesi payı** | `%10` | `%5–50` (`%5`'er) | `%10` / `%5` |\n| **Temel hesap payı** | `%20` | `%0–50` (`%5`'er) | `%15` / `%10` |\n| **Hazine dışındaki Kâr'ın değeri** | `%100` | `%0–100` (`%10`'ar) | `%70` / `%30` |\n| **Eğitim / Gıda / Sağlık / İnanç** | her biri `%5` | `%0–30` (`%5`'er) | Eğitim `%10` / `%5` (kalan `%5`) |\n| **Hesapların tavanı** | `%60` | `%30–90` (`%5`'er) | `%60` / `%60` |\n| **Pazar başına aylık başlangıç** | `6` | `1–20` | `6` / `6` |\n| **Terfi için tanınan ay** | `24` | `0–120` (`6`'şar) | `24` / `24` |\n| **Kontrol geri dönüş (yıl)** | `20` | `5–100` (`5`'er) | `20` / `20` |\n| **Kamu yapıları aylık sınır** | `1` | `0–10` | `1` / `1` |",
     "cabinet": "### Bir Bakışta: Varsayılan 17 Eylemli Öncelik Sırası\n\n| # | Eylem | Başlangıç | Bitiş | Acil / Koltuk |\n| --- | --- | --- | --- | --- |\n| 1 | Hükûmeti Güçlendir | `< 52` *(kabile `< 36`)* | `56` *(kabile `44`)* | Acil `30` *(kabile `20`)* |\n| 2 | Ülkede İstikrarı Sağla | `< 0` | `2` | Acil `-25` |\n| 3 | Toparlanma Çabası | Refah `≤ -%10` | `%0` | Sınır `2` koltuk |\n| 4 | Asilere Baskı | İlerleme `≥ %50` | `%40` | `≥ %75` dinlenmez |\n| 5 | Zümreyi Yatıştır | Memnuniyet `< %45` | `%50` | Mod vergisinde min `< %25` |\n| 6 | Vilayeti Bütünleştir | Fethedilen | Bütünleşmiş | Sınır `10` koltuk |\n| 7 | Vilayet Kontrolünü Artır | `maks − knt ≥ %10` | Maksimum | Sınır `1` *(ülke)* |\n| 8 | Kabile Askerlerini Yerleşik Düzene Geçir | `≥ 1.000` | `< 500` | Göçebelerde atlanır |\n| 9 | Toplumları Kültürümüze asimile et | Yurt dışı | Yurt / `%95` | Sınır `1` koltuk |\n| 10 | Vilayete Din Değiştirt | Hedef altı | `%95` | Sınır `2` koltuk |\n| 11 | Savaş Yorgunluğunu Azalt | `3` savaş / `6` barış | `< 2` | Acil `8` |\n| 12 | Enflasyonu Düşür | `≥ %2` | `%1` | 1 yıl durgunluk |\n| 13–17 | Kaygı / Yenilik / Şehir / Dip. / Geliştir | Kullanılabilir | — | Geliştir sınır `10` |",
     "navy": "### Bir Bakışta: Denizlerdeki Varlık Varsayılanları ve Sınırlar\n\n| Ayar / Kural | Varsayılan | Notlar |\n| --- | --- | --- |\n| **Hedef varlık / ufuk** | `90` / `60 ay` | Sabit ufuk; vergi tabanı → ticaret sırası |\n| **Hasarlı gemi ayırma eşiği** | Gemi `< %50` / Ort. `< %90` | `%0` ayırmayı kapatır; sakin = tam onarım, dalgalı = ay ortası |\n| **Amiral değişim puan farkı** | `0` (Asla) | Aralık `10–50` (öneri `20`); hükümdar/veliaht vars. hariç |\n| **Gemi ağırlıkları** | Hafif `100` / Kadırga `0` / Ağır `0` | İsteğe bağlı kadırga yedeği; nakliye asla inşa edilmez |\n| **Denizci sınırları** | `%50` aylık yenil. / `%50` yedek | Yalnızca devredilen filolar için geçerli |\n| **Devriyede asgari bakım** | `%100` | Barışta devriye varken ve bakımı mod belirlerken |\n| **Savaş / Savaş hazırlığı** | Tümünü askıya al | Mod filolarını devriyeden çıkarır; inşa, yükseltme, amiral durur |"
+  },
+  "alert_access": {
+    "heading": "Üstteki uyarılardan ayarları açma",
+    "alert": "Yeşil kurdeleyle bağlanmış beyaz parşömenleri bulun ve “Karar Alınabilir” uyarısına sol tıklayın. Bayraklar üst üste geliyorsa adlarını görmek için imleci üzerlerine getirin.",
+    "decisions": "“Ekonomi Otomatikleştirme: ayarlar” adına tıklayın. Saray otomatikleştirmesini de kullanıyorsanız “Ekonomi ve Saray Otomatikleştirme: ayarlar” seçeneğine tıklayın.",
+    "open": "Karar penceresinde “Ayarları aç” seçeneğine tıklayın.",
+    "result": "Ayarların sağ üst köşesindeki × işaretinin solunda bulunan zille yalnızca bu kararı uyarıda gösterebilir veya gizleyebilirsiniz. Zilin üzerinde kırmızı çizgi varsa kararı tekrar göstermek için zile tıklayın.",
+    "restore": "Bayrağı göremiyorsanız karar listesini ülke panelinden açın. Uyarının tamamını gizlediyseniz “Uyarı Menüsü” üzerinden “Karar Alınabilir” uyarısını yeniden etkinleştirin."
+  },
+  "balance_hand": {
+    "heading": "Vergi ve harcamaları elle ayarlama",
+    "owner": "“Maliye” bölümünde “Maliyenin tümü” yanındaki çarkı kapatıp “Elle” seçeneğini seçin. Oyunun ekonomi panelinde her zümrenin otomatik vergi oranı ve otomatik para basımı için ayrı ayarları da kontrol edin.\n\nSavaşa girince elle ayarladığın oranı korumak için ilgili kalemi modda devre dışı bırak. Oyunun bütçe otomasyonu kapalıyken ekonomi ekranında, elle yöneteceğin her kalem için savaş başındaki otomatik artışı da kapat (Ordu Bakımı, Donanma Bakımı, Tahkimat Bakımı).",
+    "diplomacy": "“Diplomatik Harcama” ayarını kendiniz yapmak için “Maliyenin tümü” seçeneğini açmadan önce ilgili dişliyi kapatın. Sonra oyun içinde oranı ayarlayın. “Diğer bakım” diğer beş gideri ayrı yönetir. Oranı düşürmek yenilenme sırasında diplomat sayısını azaltabilir. %0 hedefinde %0,1 gönderilir.\n\nHarcamaları devrederken mevcut diplomatlarınızı korumak istiyorsanız önce “Mevcut diplomatları koru” seçeneğini açın.",
+    "initial": "Japonca arayüzden bir örnek. “Maliyenin tümü” başlangıçta kapalıdır.",
+    "manual": "“Diplomatik Harcama” ayarını kendiniz yapmak için o satırdaki dişliyi kapatın. “Diğer bakım” seçeneğinin ayrı bir dişlisi vardır."
+  },
+  "cmf_access": {
+    "heading": "Community Mod Framework (CMF) ile ayarları açma",
+    "intro": "CMF kullanıyorsanız yükleme sırasında CMF’yi “Ekonomi Otomatikleştirme” modunun önüne alın. CMF olmadan da kararı kullanabilirsiniz.",
+    "menu": "CMF eylem çubuğundan “Mod Menüsü” bölümünü açın. Çubuğun konumu CMF ayarlarına bağlıdır.",
+    "select": "Soldaki listeden “Ekonomi Otomatikleştirme” seçeneğini seçin.",
+    "open": "Sağdaki “Ayarları aç” düğmesine tıklayın.",
+    "shortcut": "CMF varsayılan olarak M tuşuyla Mod Menüsü ekranını açar. “Ekonomi Otomatikleştirme” zaten seçiliyse “Ayarları aç” düğmesine tıklayın."
   }
 }

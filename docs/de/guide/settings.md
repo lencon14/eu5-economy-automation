@@ -9,7 +9,7 @@ chapterLead: "Übersichtsseite des Einstellungsfensters"
 
 # Einstellungsfenster & Listen
 
-<ShotShowcase spec-lang="german" :tabs='[{"id": "overview", "label": "Übersicht", "caption": "Übersicht", "file": "overview_german.jpg"}, {"id": "buildings", "label": "Gebäude", "caption": "Gebäude", "file": "buildings_german.jpg"}, {"id": "rgo", "label": "RG", "caption": "RG", "file": "rgo_german.jpg"}, {"id": "urban", "label": "Verstädterung", "caption": "Verstädterung", "file": "urban_german.jpg"}, {"id": "balance", "label": "Finanzen", "caption": "Finanzen", "file": "balance_german.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handel", "file": "trade_german.jpg"}, {"id": "cabinet", "label": "Kabinett", "caption": "Kabinett", "file": "cabinet_german.jpg"}, {"id": "navy", "label": "Marinepräsenz", "caption": "Marinepräsenz", "file": "navy_german.jpg"}, {"id": "places", "label": "Orte", "caption": "Orte", "file": "places_german.jpg"}]' />
+<ShotShowcase spec-lang="german" :tabs='[{"id": "overview", "label": "Übersicht", "caption": "Übersicht", "file": "overview_german.jpg"}, {"id": "buildings", "label": "Gebäude", "caption": "Gebäude", "file": "buildings_german.jpg"}, {"id": "rgo", "label": "RG", "caption": "RG", "file": "rgo_german.jpg"}, {"id": "urban", "label": "Verstädterung", "caption": "Verstädterung", "file": "urban_german.jpg"}, {"id": "balance", "label": "Finanzen", "caption": "Finanzen", "file": "balance_default.jpg"}, {"id": "trade", "label": "Handel", "caption": "Handel", "file": "trade_german.jpg"}, {"id": "cabinet", "label": "Kabinett", "caption": "Kabinett", "file": "cabinet_german.jpg"}, {"id": "navy", "label": "Marinepräsenz", "caption": "Marinepräsenz", "file": "navy_german.jpg"}, {"id": "places", "label": "Orte", "caption": "Orte", "file": "places_german.jpg"}]' />
 
 <TemplateCards />
 
@@ -84,7 +84,7 @@ In Klammern stehen unten der empfohlene Wert und der Bereich, den Sie mit −/+ 
 
 ### Finanzen
 
-- „Gesamte Finanzen“ mit „Steuersätze“, „Münzprägung“, „Hofkosten“, „Übriger Unterhalt“ und „Militärunterhalt“ darunter (an) sowie „Kreditverwaltung“ (an): Abschnitt 9. „Kriegsvorbereitung“ (aus): Eingeschaltet stehen Gebäude, die Waren herstellen, die Ihre Einheiten verbrauchen und die dem Markt fehlen, wie im Krieg höher im Rang (× 1,5), und der Militärunterhalt folgt auch im Frieden den Anteilen für Krieg.
+- Gesamte Finanzen (AUS) · Kreditverwaltung (AN) · Diplomatieausgaben / Übriger Unterhalt / Militärunterhalt  ·  „Kriegsvorbereitung“ (aus): Eingeschaltet stehen Gebäude, die Waren herstellen, die Ihre Einheiten verbrauchen und die dem Markt fehlen, wie im Krieg höher im Rang (× 1,5), und der Militärunterhalt folgt auch im Frieden den Anteilen für Krieg.
 - „Zu behaltendes Geld (Monatseinnahmen)“ (1; 0–24): Abschnitt 7. Höher: mehr Reserve, weniger Ausgaben. „Mindestens zu behaltendes Geld“ (50; 50–10000): Die Reserve fällt nie darunter.
 - „Anteil für das Baubudget“ (10%; 5–50%, Schritt 5%): Preisobergrenze für Aufwertungen sowie Kanäle und Kais und der Rahmen für öffentliche Gebäude und Verstädterung (Abschnitt 7).
 - „Bei Defizit früh ausgeben (Monate)“ (0 = nie; 0–240, Schritt 12): Abschnitt 7. Mehr Gebäude, aber Schulden kommen früher und werden größer.

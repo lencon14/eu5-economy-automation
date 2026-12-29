@@ -17,11 +17,44 @@ For <strong>Europa Universalis V 1.4</strong>. No other mod is required. Can be 
 ## How to use it
 
 - In the country panel, open the Content tab (book icon) → Decisions → “Economy Automation: settings” → “Open the settings” (see the picture), and switch on the gear “Build and improve automatically” at the top left. Recommended settings are already in place.
+- You can also open Decisions from “Decision Available” at the top (white scrolls with a green ribbon). Use the bell in the top right of settings to show or hide this decision in the alert.
+- If you use Community Mod Framework (CMF), load it before Economy Automation. Press M (the default shortcut) to open the Mod Menu, select “Economy Automation” and click “Open the settings”.
 - On the Overview page, pick one of three templates (Growth, Balanced, Cautious) or customize any rule, building type, good, or location. Three custom slots let you save and export settings to another save.
+- <strong>Overall Balance</strong> is off by default. <strong>Credit Management</strong> is on. To set Diplomatic Spending yourself, switch off its gear before enabling Overall Balance. Other Maintenance has a separate gear. Existing saves keep their delegation settings.
 
 <ZoomShot src="/screenshots/open_settings_english.jpg" alt="Opening the settings window (Country tab → Decisions)" caption="Opening the settings window (Country tab → Decisions)" />
 
 <TemplateCards />
+
+### Open settings from the alerts at the top {#decision-alert}
+
+<div class="ea-alert-steps">
+<ZoomShot src="/screenshots/alert_open.jpg" alt="1. Left-click “Decision Available”. Look for white scrolls tied with a green ribbon. If the flags overlap, hover over a flag to check its name." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1756, 50, 61, 106]}' />
+<ZoomShot src="/screenshots/alert_open.jpg" alt="2. Click the name “Economy Automation: settings”. With Court Automation enabled, look for “Economy and Court Automation: settings”." :detail='{"size": [2560, 1440], "view": [8, 728, 740, 296], "mark": [263, 889, 223, 46]}' />
+<ZoomShot src="/screenshots/alert_open.jpg" alt="3. Choose “Open the settings” in the decision window." :detail='{"size": [2560, 1440], "view": [840, 700, 880, 352], "mark": [936, 905, 676, 52]}' />
+<ZoomShot src="/screenshots/alert_result.jpg" alt="Use the bell next to × in the top right of the settings window to show or hide just this decision in the alert. If the bell has a red slash, click it to restore the alert for this decision." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
+</div>
+
+If you don’t see the flag, open Decisions from the country panel. If you hid the entire alert, restore “Decision Available” in “Alerts Menu”.
+
+### Open settings through Community Mod Framework (CMF) {#cmf-menu}
+
+If you use CMF, load it before Economy Automation. The decision also works without CMF.
+
+<div class="ea-alert-steps ea-cmf-steps">
+<ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. Open the Mod Menu on the CMF action bar. Its position depends on your CMF settings." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />
+<ZoomShot src="/screenshots/cmf_open.jpg" alt="2. Select “Economy Automation” on the left." :detail='{"size": [1400, 787], "view": [284, 164, 270, 108], "mark": [301, 219, 226, 37]}' />
+<ZoomShot src="/screenshots/cmf_open.jpg" alt="3. Click “Open the settings” on the right." :detail='{"size": [1400, 787], "view": [785, 201, 240, 96], "mark": [838, 239, 127, 29]}' />
+</div>
+
+By default, M opens the CMF Mod Menu. If “Economy Automation” is still selected, click “Open the settings”.
+
+### Illustrated quick start
+
+<div class="ea-alert-steps ea-start-posters">
+<ZoomShot src="/screenshots/open_alert_english.jpg" alt="Open settings from the decision alert" />
+<ZoomShot src="/screenshots/open_cmf_english.jpg" alt="Open settings with the optional Community Mod Framework" />
+</div>
 
 ## What it can do
 

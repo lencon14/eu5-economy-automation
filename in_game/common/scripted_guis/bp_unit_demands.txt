@@ -1,24 +1,64 @@
-﻿# #380. Scope: the player. Build a private list, use it only after a complete read.
+﻿# #380, #401. Scope: the player. Switch from sending to checking via the command queue.
 bp_ud_request = {
 	effect = { bp_ud_begin = yes }
 }
 bp_ud_gate = {
-	is_shown = { exists = var:bp_ud_ask }
+	is_shown = { exists = var:bp_ud_ask var:bp_ud_ask < 3 }
 }
-bp_ud_total = {
-	saved_scopes = { bp_ud_ok }
+bp_ud_send_gate = {
+	is_shown = { exists = var:bp_ud_ask var:bp_ud_ask = 1 }
+}
+bp_ud_check_gate = {
+	is_shown = { exists = var:bp_ud_ask var:bp_ud_ask = 2 }
+}
+bp_ud_done_gate = {
+	is_shown = { exists = var:bp_ud_ask var:bp_ud_ask >= 3 }
+}
+bp_ud_sent = {
+	saved_scopes = { bp_ud_seq }
 	effect = {
 		if = {
-			limit = { exists = var:bp_ud_ask exists = scope:bp_ud_ok scope:bp_ud_ok = yes }
-			change_variable = { name = bp_ud_goods add = 1 }
+			limit = { exists = var:bp_ud_ask var:bp_ud_ask = 1 exists = scope:bp_ud_seq var:bp_ud_seq = scope:bp_ud_seq }
+			set_variable = { name = bp_ud_ask value = 2 days = 180 }
+		}
+	}
+}
+bp_ud_total = {
+	saved_scopes = { bp_ud_seq bp_ud_g bp_ud_ok bp_ud_last }
+	effect = {
+		if = {
+			limit = {
+				exists = var:bp_ud_ask var:bp_ud_ask = 2 exists = scope:bp_ud_seq var:bp_ud_seq = scope:bp_ud_seq
+				exists = scope:bp_ud_g exists = scope:bp_ud_ok scope:bp_ud_ok = yes exists = scope:bp_ud_last
+				bp_map_has_key = { MAP = bp_ud_from KEY = scope:bp_ud_g }
+				NAND = { has_variable_list = bp_ud_checked is_target_in_variable_list = { name = bp_ud_checked target = scope:bp_ud_g } }
+			}
+			add_to_variable_list = { name = bp_ud_checked target = scope:bp_ud_g }
+			change_variable = { name = bp_ud_checks add = 1 }
+			if = {
+				limit = { scope:bp_ud_last = yes }
+				add_to_variable_list = { name = bp_ud_done target = scope:bp_ud_g }
+				change_variable = { name = bp_ud_goods add = 1 }
+			}
+			if = {
+				limit = { has_variable_list = bp_ud_batch variable_list_size = { name = bp_ud_batch value = var:bp_ud_checks } }
+				set_variable = { name = bp_ud_ask value = 3 days = 180 }
+			}
 		}
 	}
 }
 bp_ud_row = {
-	saved_scopes = { bp_ud_g bp_ud_mil }
+	saved_scopes = { bp_ud_seq bp_ud_g bp_ud_id bp_ud_mil }
 	effect = {
 		if = {
-			limit = { exists = var:bp_ud_ask exists = scope:bp_ud_g exists = scope:bp_ud_mil bp_map_has_key = { MAP = bp_ud_seen KEY = scope:bp_ud_g } }
+			limit = {
+				exists = var:bp_ud_ask var:bp_ud_ask < 3 exists = scope:bp_ud_seq var:bp_ud_seq = scope:bp_ud_seq
+				exists = scope:bp_ud_g exists = scope:bp_ud_id exists = scope:bp_ud_mil
+				bp_map_has_key = { MAP = bp_ud_from KEY = scope:bp_ud_g }
+				NAND = { has_variable_list = bp_ud_checked is_target_in_variable_list = { name = bp_ud_checked target = scope:bp_ud_g } }
+				NAND = { has_variable_list = bp_ud_ids is_target_in_variable_list = { name = bp_ud_ids target = scope:bp_ud_id } }
+			}
+			add_to_variable_list = { name = bp_ud_ids target = scope:bp_ud_id }
 			change_variable = { name = bp_ud_rows add = 1 }
 			set_local_variable = { name = bp_ud_seen_n value = { value = "variable_map(bp_ud_seen|scope:bp_ud_g)" add = 1 } }
 			remove_from_variable_map = { name = bp_ud_seen key = scope:bp_ud_g }
@@ -36,6 +76,38 @@ bp_ud_row = {
 		}
 	}
 }
+# If the queue ran ahead of the rows, allow late rows during verification.
+# A stalled page is sent again without resetting its receipts. The ordinary
+# monthly recovery is only needed when even that produces no further progress.
+bp_ud_watch = {
+	saved_scopes = { bp_ud_seq }
+	effect = {
+		if = {
+			limit = { exists = var:bp_ud_ask var:bp_ud_ask = 2 exists = scope:bp_ud_seq var:bp_ud_seq = scope:bp_ud_seq }
+			if = { limit = { exists = var:bp_debug } bp_ud_log_gaps = yes }
+			set_local_variable = { name = bp_ud_progress_now value = { value = var:bp_ud_rows add = var:bp_ud_checks } }
+			if = {
+				limit = { local_var:bp_ud_progress_now > var:bp_ud_progress }
+				set_variable = { name = bp_ud_progress value = local_var:bp_ud_progress_now }
+				change_variable = { name = bp_ud_retries add = 1 }
+				set_variable = { name = bp_ud_ask value = 4 days = 180 }
+			}
+			else = { bp_ud_finish = yes }
+		}
+	}
+}
 bp_ud_end = {
-	effect = { bp_ud_finish = yes }
+	saved_scopes = { bp_ud_seq }
+	effect = {
+		if = {
+			limit = { exists = var:bp_ud_ask var:bp_ud_ask >= 3 exists = scope:bp_ud_seq var:bp_ud_seq = scope:bp_ud_seq }
+			if = { limit = { var:bp_ud_ask = 3 } bp_ud_finish = yes }
+			else = {
+				# A retry uses the same item slots, offsets and receipts,
+				# but commands from the previous attempt must be ignored.
+				change_variable = { name = bp_ud_seq add = 1 }
+				set_variable = { name = bp_ud_ask value = 1 days = 180 }
+			}
+		}
+	}
 }

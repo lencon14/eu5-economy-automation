@@ -117,8 +117,12 @@
         "text": "Fechamento / Subsídios: ON"
       },
       {
+        "cls": "is-off",
+        "text": "Finanças no geral (OFF)"
+      },
+      {
         "cls": "is-on",
-        "text": "Saldo e Crédito: ON"
+        "text": "Gestão de crédito (ON)"
       },
       {
         "cls": "is-cadence",
@@ -126,7 +130,7 @@
       },
       {
         "cls": "is-cadence",
-        "text": "Manut. de guerra imediata"
+        "text": "Finanças no geral + Manutenção militar · Manut. de guerra imediata"
       }
     ],
     "cabinet": [
@@ -493,12 +497,21 @@
         "link": "/guide/economy-and-trade"
       },
       {
-        "name": "Finanças no Geral e Gestão de Crédito",
+        "name": "Finanças no geral",
+        "status": "off",
+        "statusLabel": "OFF",
+        "cadence": "Mensal + Imediata na Guerra",
+        "vanilla": "Saldo, Cunhagem, Impostos",
+        "note": "Ative para delegar impostos, cunhagem e manutenção ao mod. Os jogos salvos mantêm suas configurações.",
+        "link": "/guide/economy-and-trade"
+      },
+      {
+        "name": "Gestão de crédito",
         "status": "on",
         "statusLabel": "ON",
-        "cadence": "Mensal + Imediata na Guerra",
-        "vanilla": "Saldo, Cunhagem, Impostos, Crédito",
-        "note": "Cada subitem pode ser desligado separadamente",
+        "cadence": "Mensal",
+        "vanilla": "Crédito",
+        "note": "Os empréstimos e pagamentos são gerenciados separadamente.",
         "link": "/guide/economy-and-trade"
       },
       {
@@ -567,7 +580,7 @@
       "b3_s1": "OCR · Merc. · Estr. · Com.",
       "b3_s2": "Saldo · Créd. · Conselho",
       "bot_title": "Início de Guerra Imediato e Travas de Segurança",
-      "bot_sub": "Guerra eleva manutenção militar na hora · Dívida pesada / déficit para novas obras · Métodos seguem trocando",
+      "bot_sub": "O mod só ajusta a manutenção militar com Finanças no geral e Manutenção militar ativos. · Dívida pesada / déficit para novas obras · Métodos seguem trocando",
       "cap": "Frequência de execução — ciclos de revisão diário, semanal e mensal"
     },
     "pm": {
@@ -708,10 +721,10 @@
     },
     "balance": {
       "b1_tag": "IMPOSTOS",
-      "b1_title": "50 / 40 / 0%",
+      "b1_title": "50 / 40 %",
       "b1_l1": "Passo: 5% (1% perto)",
-      "b1_l2": "+0,02 acima → máx.",
-      "b1_l3": "0% se dív. ≥10× base",
+      "b1_l2": "Por estamento",
+      "b1_l3": "Mínimo 25%",
       "b1_num": "Mensal",
       "b2_tag": "CUNHAGEM",
       "b2_title": "Teto 0% / mês",
@@ -720,10 +733,10 @@
       "b2_l3": "Acima: corta e 1 ano",
       "b2_num": "Mensal",
       "b3_tag": "CUSTO CORTE",
-      "b3_title": "55 → 65 PG",
-      "b3_l1": "Paga 100% abaixo 55",
-      "b3_l2": "Para 65 (55 em dívida)",
-      "b3_l3": "Suave opc.: meta 60",
+      "b3_title": "Meta 60",
+      "b3_l1": "Cobre 50% da diferença",
+      "b3_l2": "Compensa a tendência",
+      "b3_l3": "Opcional 55–65",
       "b3_num": "Mensal",
       "b4_tag": "MILITAR",
       "b4_title": "50 / 75 / 100%",
@@ -737,7 +750,7 @@
       "b5_l2": "e res. < 2× mín. déf.",
       "b5_l3": "Est.→Título (3/mês)",
       "b5_num": "Quita mais caro",
-      "cap": "Finanças no geral e Crédito — cinco alavancas mensais (e manutenção militar imediata na guerra)"
+      "cap": "Finanças no geral (OFF) · Gestão de crédito (ON) · O mod só ajusta a manutenção militar com Finanças no geral e Manutenção militar ativos."
     },
     "markets": {
       "c_tag": "CONTROLE · ON",
@@ -812,9 +825,32 @@
     "construction": "### Em Resumo: Regras de Edificações, Estradas, Urbanização e Canais\n\n| Recurso | Limite / Fórmula Exata | Teto / Limite |\n| --- | --- | --- |\n| **Ampliação de edificações** | Lucrativa, equipe cheia, `≥ 3m` de registro, retorno total `≥ preço` | `6/merc`, `1/loc`, `50/mês` |\n| **Trabalhadores e promoção** | `desempregados + promoções_em(24 m) ≥ vagas` | `0` = só desempregados hoje |\n| **Saturação na fila** | `max(0.4, scale / (scale + na_fila))` (`scale ≥ 3`) | Curva suave só na ordem |\n| **Novas edificações (comprov.)** | Mesmo mercado, maior controle antes (`peso ctrl > 0`) | Até `3` outros locais |\n| **1ª edificação num mercado** | Outro mercado com `0` próprias, falta na saída, `0.5×` valor | `1/tipo`, `3/mês`, pausa `3m` |\n| **Estradas** | `AM < 75%`, lucro `≥ 0.5`, custo `1–50/mo (def. 5)`, ganho `≥ 1` | `1/mês`, sem estreitos |\n| **Vila / Cidade / Megalópole** | Pop `30k` / `400k`; ouro `1.200 / 4.400 / 16.000d` (10a) | Sem Vila `< 30k` para novas |\n| **Canais / Desemb. / Pontes** | Canal: Cidade `desenv ≥ 20`; Desemb.: Vila costeira; `controle ≥ 30%` | `1/mês`; Pontes OFF |\n",
     "territory": "### Em Resumo: Controle, Mercados, Locais Prioritários e Direitos Urbanos\n\n| Recurso | Padrão | Condições Principais | Limite / Pausa |\n| --- | --- | --- | --- |\n| **Oficiais de Justiça (Controle)** | ON | `ΔBaseFiscal − Manut.`, manut. `≤ 50%` superávit, retorno `≤ 20a` | Máx. `1/mês` |\n| **Governadores Locais / Navais** | **Manual** | Nunca construídos pelo mod; existentes entram nos cálculos | O jogador decide |\n| **Novos Mercados** | OFF (3 opções) | `AM < 50%`, 8 lugares, `≥ 6` locais, `0.5×` retorno ao poupar | `1/ano`, `5a` local, reb. |\n| **Realocação de Mercados** | OFF (3 opções) | `800 × (1 + infl)`, nunca capital, `≥ 6` locais ficam | Trava `5a`, global `1a` |\n| **Desenv. primeiro / a desenv.** | Nenhum | `× 1.5` na ordem; rural prioritário espera virar Vila | `1` vaga/mês cada |\n| **Direitos Urbanos** | ON (Merc. OFF) | Direitos de indústria, `IP ≥ 95`, mantém reserva da capital | Máx. `1/ano` |",
     "finances": "### Em Resumo: Reservas, Contas por Finalidade, Dívidas e Guerra\n\n| Regra | Padrão / Fórmula | Pausa / Teto |\n| --- | --- | --- |\n| **Ouro a manter** | `max(50d, renda × 1m, 50d + déficit)` | Nunca é gasto |\n| **Orçamento mensal** | `novas entradas (sem picos >2×) + 10% ouro antigo − depósitos base` | Sobra `≤ 1` custo típico |\n| **Conta Base** | `6% / 10% / 10% / 4%` (Estradas · Mercados · Urbanização · Controle) | Meta `1.05×`; `0` em crise |\n| **Contas Públicas** | `4 × 5%` (Educação · Alimentos · Saúde · Fé) + Corte `15%` | Teto total **`60%`** (`30–90%`) |\n| **Extensão de longo prazo** | `+12 m/mês` se `ano < 1800`, sem empréstimos, superávit | Máx. `+180 m` (`+15 anos`) |\n| **Dívida leve** | `dívida ≤ 12 × superávit` E `saldo > 0` | Retorno `36m`; só edif./OCR |\n| **Dívida pesada / Déficit** | `dívida > 12 × superávit` OU `(dívida > 0 e saldo ≤ 0)` | Para obras; métodos seguem |\n| **Reserva e frente de guerra** | `1.5× manut. militar + 6× déficit`; dist `≤ 50` ou cerco/ocup. | Sem obras na frente |",
-    "trade_ops": "### Em Resumo: Tarifas, Pedidos, Operações, Finanças e Crédito\n\n| Sistema | Padrão | Regra Principal |\n| --- | --- | --- |\n| **Tarifas de exportação** | ON | `0%` ou máx.: Construção (`< 3m` est.), Escassez (alim.), Receita, Excluído |\n| **Pedidos Comerciais (Imp.)** | ON | Mat. de construção `< 1m` est.; pré-pedido `60d`; máx. `2/vez`; pausa `180d` |\n| **Comércio dos mercados** | ON | Próprio + capital + `≥ 0.1` capac.; `3` imp. falta/mês + arbitragem |\n| **Fechamento e reabertura** | ON | Fechar: `3m` prejuízo (`3/mês`); Reabrir: `≥ 3m` fechada + falta |\n| **Subsídios / Destruição** | ON | Subs. `≤ 25%` superávit; Destruir excesso `1/mês` (nunca em guerra) |\n| **Impostos / Cunhagem / Corte** | ON | Imp. `50/40/0%` (`5%`); Cunh. teto `0%/mês` (1a); Corte `55→65` PG |\n| **Militar / Crédito auto** | ON | Mil. `50%` Paz / `75%` Alerta / `100%` Guerra (imed.); Créd. `últ. e 12m < 0` |",
+    "trade_ops": "### Em Resumo: Tarifas, Pedidos, Operações, Finanças e Crédito\n\n| Sistema | Padrão | Regra Principal |\n| --- | --- | --- |\n| **Tarifas de exportação** | ON | `0%` ou máx.: Construção (`< 3m` est.), Escassez (alim.), Receita, Excluído |\n| **Pedidos Comerciais (Imp.)** | ON | Mat. de construção `< 1m` est.; pré-pedido `60d`; máx. `2/vez`; pausa `180d` |\n| **Comércio dos mercados** | ON | Próprio + capital + `≥ 0.1` capac.; `3` imp. falta/mês + arbitragem |\n| **Fechamento e reabertura** | ON | Fechar: `3m` prejuízo (`3/mês`); Reabrir: `≥ 3m` fechada + falta |\n| **Subsídios / Destruição** | ON | Subs. `≤ 25%` superávit; Destruir excesso `1/mês` (nunca em guerra) |\n| **Impostos / Cunhagem / Corte** | OFF | IMPOSTOS 50 / 40 % · Mínimo 25% · CUNHAGEM 0% · CUSTO CORTE 60 |\n| **Gasto Diplomático** | OFF | Lealdade de Súdito 55 / 50 · Reserva de diplomatas 1 · Diplomatas Mensais 0.10 · Ganho mensal em caso de falta 0.20 · Mínimo durante anexação 50% · Corte de até 20 pontos |\n| **Manutenção militar** | OFF | Manutenção militar · Paz 50% · Alerta 75% · Guerra 100% · Delegar ao mod / Exército / Marinha / Forte |\n| **Gestão de crédito** | ON | Créd. `últ. e 12m < 0` |",
     "settings_defaults": "### Em Resumo: Padrões Principais e Faixas Ajustáveis\n\n| Configuração | Padrão (Crescimento) | Faixa | Modelo: Equilibrado / Cauteloso |\n| --- | --- | --- | --- |\n| **Retorno máximo (meses)** | `60` | `12–240` (passo `12`) | `48` / `36` |\n| **Ducados a manter (meses)** | `1` | `0–24` | `2` / `3` |\n| **Mínimo de Ducados a manter** | `50` | `50–10.000` | `50` / `50` |\n| **Proporção orç. construção** | `10%` | `5–50%` (passo `5%`) | `10%` / `5%` |\n| **Parcela da conta Base** | `6% / 10% / 10% / 4%` | `0–50%` (passo `5%`) | `5/7/7/3%` / `3/5/5/2%` |\n| **Valor do Lucro fora do Tesouro** | `100%` | `0–100%` (passo `10%`) | `70%` / `30%` |\n| **Educação / Alimentos / Saúde / Fé** | `5%` cada | `0–30%` (passo `5%`) | Educ. `10%` / `5%` (resto `5%`) |\n| **Teto das contas** | `60%` | `30–90%` (passo `5%`) | `60%` / `60%` |\n| **Inícios por mercado e mês** | `6` | `1–20` | `6` / `6` |\n| **Meses previstos para promoção** | `24` | `0–120` (passo `6`) | `24` / `24` |\n| **Controle: retorno (anos)** | `20` | `5–100` (passo `5`) | `20` / `20` |\n| **Edificações públicas / mês** | `1` | `0–10` | `1` / `1` |",
     "cabinet": "### Em Resumo: Ordem Padrão de 17 Ações do Conselho\n\n| # | Ação | Início | Fim | Urgente / Limite |\n| --- | --- | --- | --- | --- |\n| 1 | Fortalecer Governo | `< 52` *(tribos `< 36`)* | `56` *(tribos `44`)* | Urg. `30` *(tribos `20`)* |\n| 2 | Estabilizar País | `< 0` | `2` | Urg. `-25` |\n| 3 | Esforço de Recuperação | Prosperidade `≤ -10%` | `0%` | Máx. `2` assentos |\n| 4 | Repressão aos Rebeldes | Progresso `≥ 50%` | `40%` | Sem pausa `≥ 75%` |\n| 5 | Apaziguar Estamento | Satisfação `< 45%` | `50%` | `< 25%` imp. mín. se mod taxa |\n| 6 | Integrar Província | Conquistada | Integrada | Máx. `10` assentos |\n| 7 | Aumentar Controle na Província | `máx − ctrl ≥ 10%` | Máx. atingido | Máx. `1` *(país)* |\n| 8 | Assentar Membros de Tribos | `≥ 1.000` | `< 500` | Omitida para nômades |\n| 9 | Assimilar Cultura | Não núcleo | Núcleo / `95%` | Máx. `1` assento |\n| 10 | Converter Província | Abaixo da meta | `95%` | Máx. `2` assentos |\n| 11 | Reduzir Exaustão de Guerra | `3` guerra / `6` paz | `< 2` | Urg. `8` |\n| 12 | Reduzir Inflação | `≥ 2%` | `1%` | Pausa 1a sem avanço |\n| 13–17 | Preocup. / Instit. / Urb. / Dipl. / Desenv. | Disponível | — | Desenv. máx. `10` |",
     "navy": "### Em Resumo: Padrões e Limites de Presença Marítima\n\n| Configuração / Regra | Padrão | Notas |\n| --- | --- | --- |\n| **Meta de presença / horizonte** | `90` / `60 m` | Horizonte fixo; ordena por base fiscal → comércio |\n| **Separar por dano** | Navio `< 50%` / Média `< 90%` | `0%` desliga; calmo = total, bravo = meio do mês |\n| **Trocar almirantes (dif.)** | `0` (nunca trocar) | Faixa `10–50` (sugerido `20`); gov. e herdeiro fora |\n| **Peso dos navios** | Leve `100` / Galé `0` / Pesado `0` | Opção de galés reserva; nunca transportes |\n| **Limites de marinheiros** | `50%` rep. mensal / `50%` res. | Vale só para frotas delegadas |\n| **Manut. marinha mín. (patr.)** | `100%` | Só em paz com patrulha ativa e mod na manut. |\n| **Guerra / Prep. para guerra** | Suspende tudo | Retira frotas das patrulhas do mod; pausa tudo |"
+  },
+  "alert_access": {
+    "heading": "Como abrir as configurações pelos alertas no topo da tela",
+    "alert": "Clique com o botão esquerdo em “Decisão Disponível”. Procure os pergaminhos brancos com uma fita verde. Se as bandeiras se sobrepuserem, passe o cursor sobre elas para ver o nome.",
+    "decisions": "Clique no nome “Automatização da Economia: configurações”. Se usar também a Automatização da Corte, procure “Automatização da Economia e da Corte: configurações”.",
+    "open": "Na janela da decisão, escolha “Abrir as configurações”.",
+    "result": "O sino ao lado do × no canto superior direito das configurações mostra ou oculta apenas essa decisão no alerta. Se o sino tiver um risco vermelho, clique nele para voltar a mostrar essa decisão.",
+    "restore": "Se a bandeira não aparecer, abra as decisões pelo painel do país. Se ocultou o alerta inteiro, restaure “Decisão Disponível” em “Menu de Alertas”."
+  },
+  "balance_hand": {
+    "heading": "Como controlar seus impostos e gastos",
+    "owner": "Em “Finanças”, desative a engrenagem ao lado de “Finanças no geral” e escolha “À mão”. No painel de economia do jogo, confira os controles separados da taxa de imposto automática de cada estamento e da cunhagem automática.\n\nPara manter a taxa manual ao entrar em guerra, desmarque a despesa no mod. Com a automação do orçamento do jogo desligada, abra a tela de economia e desative também o aumento automático ao entrar em guerra para cada despesa desejada (Manutenção de Exército, Manutenção de Marinha, Manutenção de Fortes).",
+    "diplomacy": "Para ajustar “Gasto Diplomático” manualmente, desligue sua engrenagem antes de ativar “Finanças no geral”. Depois ajuste o controle no jogo. “Outras manutenções” controla as outras cinco despesas separadamente. Uma redução pode diminuir os diplomatas disponíveis na próxima reposição. A meta de 0% envia 0,1%.\n\nPara manter todos os diplomatas que você já tem, ative “Manter todos os diplomatas atuais” antes de delegar os gastos diplomáticos.",
+    "initial": "Exemplo em japonês. “Finanças no geral” começa desativado.",
+    "manual": "Para definir “Gasto Diplomático” manualmente, desligue a engrenagem dessa linha. “Outras manutenções” tem um controle separado."
+  },
+  "cmf_access": {
+    "heading": "Abrir as configurações pelo Community Mod Framework (CMF)",
+    "intro": "Se você usa o CMF, carregue-o antes de Automatização da Economia. Sem o CMF, a decisão continua disponível.",
+    "menu": "Abra o Menu de Mods na barra de ações do CMF. A posição da barra depende das configurações do CMF.",
+    "select": "Selecione “Automatização da Economia” à esquerda.",
+    "open": "Clique em “Abrir as configurações” à direita.",
+    "shortcut": "Por padrão, M abre o Menu de Mods do CMF. Se “Automatização da Economia” continuar selecionado, clique em “Abrir as configurações”."
   }
 }

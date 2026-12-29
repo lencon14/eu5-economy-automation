@@ -3603,7 +3603,7 @@ bp_mtg_try_partner = {
 	}
 }
 
-# Scope: the goods scope:bp_mtx_g, as bp_mtg_new_pass (local_var:bp_mtx_tc, bp_mtx_pm; bp_mtx_thr the bar, bp_mtx_low the
+# Scope: the goods scope:bp_mtx_g, as bp_mtg_new_pass (bp_mtx_thr the bar, bp_mtx_low the
 # lowest of the four). Reads what is
 # left to read and can give more than the bar, and leaves the best so far in local_var:bp_mtx_best, bp_mtx_dir (0 = none) and
 # scope:bp_mtx_x.
@@ -3626,6 +3626,8 @@ bp_mtg_find = {
 	}
 	if = {
 		limit = { local_var:bp_mtx_rd < 2 }
+		set_local_variable = { name = bp_mtx_tc value = transport_cost }
+		set_local_variable = { name = bp_mtx_pm value = "price_in_market(scope:bp_mt_m)" }
 		scope:bp_mt_m = {
 			set_local_variable = { name = bp_mtx_dm value = "goods_demand_in_market(scope:bp_mtx_g)" }
 			set_local_variable = { name = bp_mtx_sm value = "goods_supply_in_market(scope:bp_mtx_g)" }
@@ -3670,6 +3672,16 @@ bp_mtg_find = {
 				if = { limit = { local_var:bp_mtx_oke = 1 local_var:bp_mtx_ube > local_var:bp_mtx_ubf } set_local_variable = { name = bp_mtx_ubf value = local_var:bp_mtx_ube } }
 			}
 			set_local_variable = { name = bp_mtx_rd0 value = local_var:bp_mtx_rd }
+			# #421. Later bands lower the bar, never the best score (initially the lowest bar).
+			# Once neither remaining list can beat it, reuse the result for this market only.
+			# A new trade or a released rest invalidates it through bp_mtg_found_forget.
+			if = {
+				limit = {
+					local_var:bp_mtx_ubf <= local_var:bp_mtx_best
+					local_var:bp_mtx_rd = 0 local_var:bp_mtx_ubr <= local_var:bp_mtx_best
+				}
+				set_local_variable = { name = bp_mtx_rd value = 2 }
+			}
 			# The near list first, also where only the far one is worth reading: of two equal ones the near one is taken.
 			if = {
 				limit = { local_var:bp_mtx_rd = 0 OR = { local_var:bp_mtx_ubr > local_var:bp_mtx_thr local_var:bp_mtx_ubf > local_var:bp_mtx_thr } }
@@ -3682,7 +3694,11 @@ bp_mtg_find = {
 			}
 			# #96 (T205): the markets outside the trade range.
 			if = {
-				limit = { local_var:bp_mtx_rd = 1 local_var:bp_mtx_ubf > local_var:bp_mtx_thr local_var:bp_mtx_ubf > local_var:bp_mtx_best }
+				limit = { local_var:bp_mtx_rd = 1 local_var:bp_mtx_ubf <= local_var:bp_mtx_best }
+				set_local_variable = { name = bp_mtx_rd value = 2 }
+			}
+			else_if = {
+				limit = { local_var:bp_mtx_rd = 1 local_var:bp_mtx_ubf > local_var:bp_mtx_thr }
 				set_local_variable = { name = bp_mtx_rd value = 2 }
 				every_in_list = {
 					variable = bp_mt_far
@@ -3705,6 +3721,11 @@ bp_mtg_find = {
 			}
 		}
 	}
+	else_if = {
+		limit = { exists = root.var:bp_debug local_var:bp_mtx_dir > 0 local_var:bp_mtx_best > local_var:bp_mtx_thr }
+		set_local_variable = { name = bp_mtx_tc value = transport_cost }
+		set_local_variable = { name = bp_mtx_pm value = "price_in_market(scope:bp_mt_m)" }
+	}
 }
 
 # #70. One pass of new general trades (scope: as bp_mt_general), with local_var:bp_mtx_thr the least estimate per
@@ -3723,8 +3744,6 @@ bp_mtg_new_pass = {
 				# Without room only the replacement reads on, for bp_mt_gen_miss.
 				OR = { local_var:bp_mtx_room > 0.05 root.var:bp_mt_gen_swap_n > 0 }
 			}
-			set_local_variable = { name = bp_mtx_tc value = transport_cost }
-			set_local_variable = { name = bp_mtx_pm value = "price_in_market(scope:bp_mt_m)" }
 			bp_mtg_find = yes
 			# Not over this pass's bar: for a later one.
 			if = { limit = { local_var:bp_mtx_best <= local_var:bp_mtx_thr } set_local_variable = { name = bp_mtx_dir value = 0 } }

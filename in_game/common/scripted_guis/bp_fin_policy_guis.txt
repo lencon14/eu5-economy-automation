@@ -1,0 +1,383 @@
+﻿# Budget choices. The effect which applies them runs on the monthly pulse.
+bp_ui_dip_fixed = { is_shown = { exists = var:bp_dip_fixed } }
+bp_ui_dip_fixed_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_dip_fixed } remove_variable = bp_dip_fixed }
+		else = { set_variable = { name = bp_dip_fixed value = 1 } }
+		bp_drop_setting = { V = bp_dip_cash_wait } bp_drop_setting = { V = bp_dip_return } bp_drop_setting = { V = bp_dip_resume_from }
+	}
+}
+
+bp_ui_dip_keep = { is_shown = { exists = var:bp_dip_keep } }
+bp_ui_dip_keep_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_dip_keep } remove_variable = bp_dip_keep }
+		else = { set_variable = { name = bp_dip_keep value = 1 } }
+	}
+}
+
+bp_ui_dip_native_off = { is_shown = { exists = var:bp_dip_native_off } }
+bp_ui_dip_native_off_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_dip_native_off } remove_variable = bp_dip_native_off }
+		else = { set_variable = { name = bp_dip_native_off value = 1 } }
+		bp_drop_setting = { V = bp_dip_cash_wait } bp_drop_setting = { V = bp_dip_return } bp_drop_setting = { V = bp_dip_resume_from }
+	}
+}
+
+bp_ui_dip_raise_short = { is_shown = { exists = var:bp_dip_raise_short } }
+bp_ui_dip_raise_short_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_dip_raise_short } remove_variable = bp_dip_raise_short }
+		else = { set_variable = { name = bp_dip_raise_short value = 1 } }
+	}
+}
+
+bp_ui_dip_partial = { is_shown = { exists = var:bp_dip_partial } }
+bp_ui_dip_partial_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_dip_partial } remove_variable = bp_dip_partial }
+		else = { set_variable = { name = bp_dip_partial value = 1 } }
+	}
+}
+bp_ui_fin_diplomatic_v_inc = { is_valid = { exists = var:bp_fin_diplomatic_v var:bp_fin_diplomatic_v < 1 } effect = { set_variable = { name = bp_fin_diplomatic_v value = { value = var:bp_fin_diplomatic_v add = 0.05 min = 0 max = 1 } } } }
+bp_ui_fin_diplomatic_v_dec = { is_valid = { exists = var:bp_fin_diplomatic_v var:bp_fin_diplomatic_v > 0 } effect = { set_variable = { name = bp_fin_diplomatic_v value = { value = var:bp_fin_diplomatic_v subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_fin_diplomatic_tight_inc = { is_valid = { exists = var:bp_fin_diplomatic_tight var:bp_fin_diplomatic_tight < 1 } effect = { set_variable = { name = bp_fin_diplomatic_tight value = { value = var:bp_fin_diplomatic_tight add = 0.05 min = 0 max = 1 } } } }
+bp_ui_fin_diplomatic_tight_dec = { is_valid = { exists = var:bp_fin_diplomatic_tight var:bp_fin_diplomatic_tight > 0 } effect = { set_variable = { name = bp_fin_diplomatic_tight value = { value = var:bp_fin_diplomatic_tight subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_dip_stock_inc = { is_valid = { exists = var:bp_dip_stock var:bp_dip_stock < 12 } effect = { set_variable = { name = bp_dip_stock value = { value = var:bp_dip_stock add = 0.5 min = 0 max = 12 } } } }
+bp_ui_dip_stock_dec = { is_valid = { exists = var:bp_dip_stock var:bp_dip_stock > 0 } effect = { set_variable = { name = bp_dip_stock value = { value = var:bp_dip_stock subtract = 0.5 min = 0 max = 12 } } } }
+
+bp_ui_dip_gain_inc = { is_valid = { exists = var:bp_dip_gain var:bp_dip_gain < 1 } effect = { set_variable = { name = bp_dip_gain value = { value = var:bp_dip_gain add = 0.05 min = 0 max = 1 } } } }
+bp_ui_dip_gain_dec = { is_valid = { exists = var:bp_dip_gain var:bp_dip_gain > 0 } effect = { set_variable = { name = bp_dip_gain value = { value = var:bp_dip_gain subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_dip_refill_inc = { is_valid = { exists = var:bp_dip_refill var:bp_dip_refill < 1 } effect = { set_variable = { name = bp_dip_refill value = { value = var:bp_dip_refill add = 0.05 min = 0 max = 1 } } } }
+bp_ui_dip_refill_dec = { is_valid = { exists = var:bp_dip_refill var:bp_dip_refill > 0 } effect = { set_variable = { name = bp_dip_refill value = { value = var:bp_dip_refill subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_dip_loyal_inc = { is_valid = { exists = var:bp_dip_loyal var:bp_dip_loyal < 100 } effect = { set_variable = { name = bp_dip_loyal value = { value = var:bp_dip_loyal add = 5 min = 0 max = 100 } } } }
+bp_ui_dip_loyal_dec = { is_valid = { exists = var:bp_dip_loyal var:bp_dip_loyal > 0 } effect = { set_variable = { name = bp_dip_loyal value = { value = var:bp_dip_loyal subtract = 5 min = 0 max = 100 } } } }
+
+bp_ui_dip_loyal_tight_inc = { is_valid = { exists = var:bp_dip_loyal_tight var:bp_dip_loyal_tight < 100 } effect = { set_variable = { name = bp_dip_loyal_tight value = { value = var:bp_dip_loyal_tight add = 5 min = 0 max = 100 } } } }
+bp_ui_dip_loyal_tight_dec = { is_valid = { exists = var:bp_dip_loyal_tight var:bp_dip_loyal_tight > 0 } effect = { set_variable = { name = bp_dip_loyal_tight value = { value = var:bp_dip_loyal_tight subtract = 5 min = 0 max = 100 } } } }
+
+bp_ui_dip_cap_inc = { is_valid = { exists = var:bp_dip_cap var:bp_dip_cap < 1 } effect = { set_variable = { name = bp_dip_cap value = { value = var:bp_dip_cap add = 0.05 min = 0 max = 1 } } } }
+bp_ui_dip_cap_dec = { is_valid = { exists = var:bp_dip_cap var:bp_dip_cap > 0 } effect = { set_variable = { name = bp_dip_cap value = { value = var:bp_dip_cap subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_dip_loss_limit_inc = { is_valid = { exists = var:bp_dip_loss_limit var:bp_dip_loss_limit < 1 } effect = { set_variable = { name = bp_dip_loss_limit value = { value = var:bp_dip_loss_limit add = 0.05 min = 0 max = 1 } } } }
+bp_ui_dip_loss_limit_dec = { is_valid = { exists = var:bp_dip_loss_limit var:bp_dip_loss_limit > 0 } effect = { set_variable = { name = bp_dip_loss_limit value = { value = var:bp_dip_loss_limit subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_dip_annex_inc = { is_valid = { exists = var:bp_dip_annex var:bp_dip_annex < 1 } effect = { set_variable = { name = bp_dip_annex value = { value = var:bp_dip_annex add = 0.05 min = 0 max = 1 } } } }
+bp_ui_dip_annex_dec = { is_valid = { exists = var:bp_dip_annex var:bp_dip_annex > 0 } effect = { set_variable = { name = bp_dip_annex value = { value = var:bp_dip_annex subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_dip_rep_inc = { is_valid = { exists = var:bp_dip_rep var:bp_dip_rep < 10 } effect = { set_variable = { name = bp_dip_rep value = { value = var:bp_dip_rep add = 0.5 min = 0 max = 10 } } } }
+bp_ui_dip_rep_dec = { is_valid = { exists = var:bp_dip_rep var:bp_dip_rep > 0 } effect = { set_variable = { name = bp_dip_rep value = { value = var:bp_dip_rep subtract = 0.5 min = 0 max = 10 } } } }
+
+bp_ui_dip_step_inc = { is_valid = { exists = var:bp_dip_step var:bp_dip_step < 1 } effect = { set_variable = { name = bp_dip_step value = { value = var:bp_dip_step add = 0.05 min = 0.05 max = 1 } } } }
+bp_ui_dip_step_dec = { is_valid = { exists = var:bp_dip_step var:bp_dip_step > 0.05 } effect = { set_variable = { name = bp_dip_step value = { value = var:bp_dip_step subtract = 0.05 min = 0.05 max = 1 } } } }
+
+bp_ui_dip_buffer_inc = { is_valid = { exists = var:bp_dip_buffer var:bp_dip_buffer < 5 } effect = { set_variable = { name = bp_dip_buffer value = { value = var:bp_dip_buffer add = 0.25 min = 0 max = 5 } } } }
+bp_ui_dip_buffer_dec = { is_valid = { exists = var:bp_dip_buffer var:bp_dip_buffer > 0 } effect = { set_variable = { name = bp_dip_buffer value = { value = var:bp_dip_buffer subtract = 0.25 min = 0 max = 5 } } } }
+
+bp_ui_dip_reopen_inc = { is_valid = { exists = var:bp_dip_reopen var:bp_dip_reopen < 2 } effect = { set_variable = { name = bp_dip_reopen value = { value = var:bp_dip_reopen add = 0.05 min = 0 max = 2 } } } }
+bp_ui_dip_reopen_dec = { is_valid = { exists = var:bp_dip_reopen var:bp_dip_reopen > 0 } effect = { set_variable = { name = bp_dip_reopen value = { value = var:bp_dip_reopen subtract = 0.05 min = 0 max = 2 } } } }
+
+bp_ui_dip_cover_inc = { is_valid = { exists = var:bp_dip_cover var:bp_dip_cover < 60 } effect = { set_variable = { name = bp_dip_cover value = { value = var:bp_dip_cover add = 3 min = 0 max = 60 } } } }
+bp_ui_dip_cover_dec = { is_valid = { exists = var:bp_dip_cover var:bp_dip_cover > 0 } effect = { set_variable = { name = bp_dip_cover value = { value = var:bp_dip_cover subtract = 3 min = 0 max = 60 } } } }
+
+bp_ui_ft_floor_inc = { is_valid = { exists = var:bp_ft_floor var:bp_ft_floor < 0.5 } effect = { set_variable = { name = bp_ft_floor value = { value = var:bp_ft_floor add = 0.05 min = 0 max = 0.5 } } } }
+bp_ui_ft_floor_dec = { is_valid = { exists = var:bp_ft_floor var:bp_ft_floor > 0 } effect = { set_variable = { name = bp_ft_floor value = { value = var:bp_ft_floor subtract = 0.05 min = 0 max = 0.5 } } } }
+
+bp_ui_ft_margin_inc = { is_valid = { exists = var:bp_ft_margin var:bp_ft_margin < 0.1 } effect = { set_variable = { name = bp_ft_margin value = { value = var:bp_ft_margin add = 0.01 min = 0 max = 0.1 } } } }
+bp_ui_ft_margin_dec = { is_valid = { exists = var:bp_ft_margin var:bp_ft_margin > 0 } effect = { set_variable = { name = bp_ft_margin value = { value = var:bp_ft_margin subtract = 0.01 min = 0 max = 0.1 } } } }
+
+bp_ui_fin_tax_step_inc = { is_valid = { exists = var:bp_fin_tax_step var:bp_fin_tax_step < 0.2 } effect = { set_variable = { name = bp_fin_tax_step value = { value = var:bp_fin_tax_step add = 0.01 min = 0.01 max = 0.2 } } } }
+bp_ui_fin_tax_step_dec = { is_valid = { exists = var:bp_fin_tax_step var:bp_fin_tax_step > 0.01 } effect = { set_variable = { name = bp_fin_tax_step value = { value = var:bp_fin_tax_step subtract = 0.01 min = 0.01 max = 0.2 } } } }
+
+bp_ui_fin_tax_debt_inc = { is_valid = { exists = var:bp_fin_tax_debt var:bp_fin_tax_debt < 1 } effect = { set_variable = { name = bp_fin_tax_debt value = { value = var:bp_fin_tax_debt add = 0.05 min = 0 max = 1 } } } }
+bp_ui_fin_tax_debt_dec = { is_valid = { exists = var:bp_fin_tax_debt var:bp_fin_tax_debt > 0 } effect = { set_variable = { name = bp_fin_tax_debt value = { value = var:bp_fin_tax_debt subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_ft_debt_step_inc = { is_valid = { exists = var:bp_ft_debt_step var:bp_ft_debt_step < 1 } effect = { set_variable = { name = bp_ft_debt_step value = { value = var:bp_ft_debt_step add = 0.05 min = 0.05 max = 1 } } } }
+bp_ui_ft_debt_step_dec = { is_valid = { exists = var:bp_ft_debt_step var:bp_ft_debt_step > 0.05 } effect = { set_variable = { name = bp_ft_debt_step value = { value = var:bp_ft_debt_step subtract = 0.05 min = 0.05 max = 1 } } } }
+
+bp_ui_fc_cut_inc = { is_valid = { exists = var:bp_fc_cut var:bp_fc_cut < 40 } effect = { set_variable = { name = bp_fc_cut value = { value = var:bp_fc_cut add = 5 min = 0 max = 40 } } } }
+bp_ui_fc_cut_dec = { is_valid = { exists = var:bp_fc_cut var:bp_fc_cut > 0 } effect = { set_variable = { name = bp_fc_cut value = { value = var:bp_fc_cut subtract = 5 min = 0 max = 40 } } } }
+
+bp_ui_fc_floor_inc = { is_valid = { exists = var:bp_fc_floor var:bp_fc_floor < 100 } effect = { set_variable = { name = bp_fc_floor value = { value = var:bp_fc_floor add = 5 min = 0 max = 100 } } } }
+bp_ui_fc_floor_dec = { is_valid = { exists = var:bp_fc_floor var:bp_fc_floor > 0 } effect = { set_variable = { name = bp_fc_floor value = { value = var:bp_fc_floor subtract = 5 min = 0 max = 100 } } } }
+
+bp_ui_ft_nobles_inc = { is_valid = { exists = var:bp_ft_nobles var:bp_ft_nobles < 1 } effect = { set_variable = { name = bp_ft_nobles value = { value = var:bp_ft_nobles add = 0.05 min = 0 max = 1 } } } }
+bp_ui_ft_nobles_dec = { is_valid = { exists = var:bp_ft_nobles var:bp_ft_nobles > 0 } effect = { set_variable = { name = bp_ft_nobles value = { value = var:bp_ft_nobles subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_ft_nobles_tight_inc = { is_valid = { exists = var:bp_ft_nobles_tight var:bp_ft_nobles_tight < 1 } effect = { set_variable = { name = bp_ft_nobles_tight value = { value = var:bp_ft_nobles_tight add = 0.05 min = 0 max = 1 } } } }
+bp_ui_ft_nobles_tight_dec = { is_valid = { exists = var:bp_ft_nobles_tight var:bp_ft_nobles_tight > 0 } effect = { set_variable = { name = bp_ft_nobles_tight value = { value = var:bp_ft_nobles_tight subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_ft_clergy_inc = { is_valid = { exists = var:bp_ft_clergy var:bp_ft_clergy < 1 } effect = { set_variable = { name = bp_ft_clergy value = { value = var:bp_ft_clergy add = 0.05 min = 0 max = 1 } } } }
+bp_ui_ft_clergy_dec = { is_valid = { exists = var:bp_ft_clergy var:bp_ft_clergy > 0 } effect = { set_variable = { name = bp_ft_clergy value = { value = var:bp_ft_clergy subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_ft_clergy_tight_inc = { is_valid = { exists = var:bp_ft_clergy_tight var:bp_ft_clergy_tight < 1 } effect = { set_variable = { name = bp_ft_clergy_tight value = { value = var:bp_ft_clergy_tight add = 0.05 min = 0 max = 1 } } } }
+bp_ui_ft_clergy_tight_dec = { is_valid = { exists = var:bp_ft_clergy_tight var:bp_ft_clergy_tight > 0 } effect = { set_variable = { name = bp_ft_clergy_tight value = { value = var:bp_ft_clergy_tight subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_ft_burghers_inc = { is_valid = { exists = var:bp_ft_burghers var:bp_ft_burghers < 1 } effect = { set_variable = { name = bp_ft_burghers value = { value = var:bp_ft_burghers add = 0.05 min = 0 max = 1 } } } }
+bp_ui_ft_burghers_dec = { is_valid = { exists = var:bp_ft_burghers var:bp_ft_burghers > 0 } effect = { set_variable = { name = bp_ft_burghers value = { value = var:bp_ft_burghers subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_ft_burghers_tight_inc = { is_valid = { exists = var:bp_ft_burghers_tight var:bp_ft_burghers_tight < 1 } effect = { set_variable = { name = bp_ft_burghers_tight value = { value = var:bp_ft_burghers_tight add = 0.05 min = 0 max = 1 } } } }
+bp_ui_ft_burghers_tight_dec = { is_valid = { exists = var:bp_ft_burghers_tight var:bp_ft_burghers_tight > 0 } effect = { set_variable = { name = bp_ft_burghers_tight value = { value = var:bp_ft_burghers_tight subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_ft_peasants_inc = { is_valid = { exists = var:bp_ft_peasants var:bp_ft_peasants < 1 } effect = { set_variable = { name = bp_ft_peasants value = { value = var:bp_ft_peasants add = 0.05 min = 0 max = 1 } } } }
+bp_ui_ft_peasants_dec = { is_valid = { exists = var:bp_ft_peasants var:bp_ft_peasants > 0 } effect = { set_variable = { name = bp_ft_peasants value = { value = var:bp_ft_peasants subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_ft_peasants_tight_inc = { is_valid = { exists = var:bp_ft_peasants_tight var:bp_ft_peasants_tight < 1 } effect = { set_variable = { name = bp_ft_peasants_tight value = { value = var:bp_ft_peasants_tight add = 0.05 min = 0 max = 1 } } } }
+bp_ui_ft_peasants_tight_dec = { is_valid = { exists = var:bp_ft_peasants_tight var:bp_ft_peasants_tight > 0 } effect = { set_variable = { name = bp_ft_peasants_tight value = { value = var:bp_ft_peasants_tight subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_ft_dhimmi_inc = { is_valid = { exists = var:bp_ft_dhimmi var:bp_ft_dhimmi < 1 } effect = { set_variable = { name = bp_ft_dhimmi value = { value = var:bp_ft_dhimmi add = 0.05 min = 0 max = 1 } } } }
+bp_ui_ft_dhimmi_dec = { is_valid = { exists = var:bp_ft_dhimmi var:bp_ft_dhimmi > 0 } effect = { set_variable = { name = bp_ft_dhimmi value = { value = var:bp_ft_dhimmi subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_ft_dhimmi_tight_inc = { is_valid = { exists = var:bp_ft_dhimmi_tight var:bp_ft_dhimmi_tight < 1 } effect = { set_variable = { name = bp_ft_dhimmi_tight value = { value = var:bp_ft_dhimmi_tight add = 0.05 min = 0 max = 1 } } } }
+bp_ui_ft_dhimmi_tight_dec = { is_valid = { exists = var:bp_ft_dhimmi_tight var:bp_ft_dhimmi_tight > 0 } effect = { set_variable = { name = bp_ft_dhimmi_tight value = { value = var:bp_ft_dhimmi_tight subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_ft_tribes_inc = { is_valid = { exists = var:bp_ft_tribes var:bp_ft_tribes < 1 } effect = { set_variable = { name = bp_ft_tribes value = { value = var:bp_ft_tribes add = 0.05 min = 0 max = 1 } } } }
+bp_ui_ft_tribes_dec = { is_valid = { exists = var:bp_ft_tribes var:bp_ft_tribes > 0 } effect = { set_variable = { name = bp_ft_tribes value = { value = var:bp_ft_tribes subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_ft_tribes_tight_inc = { is_valid = { exists = var:bp_ft_tribes_tight var:bp_ft_tribes_tight < 1 } effect = { set_variable = { name = bp_ft_tribes_tight value = { value = var:bp_ft_tribes_tight add = 0.05 min = 0 max = 1 } } } }
+bp_ui_ft_tribes_tight_dec = { is_valid = { exists = var:bp_ft_tribes_tight var:bp_ft_tribes_tight > 0 } effect = { set_variable = { name = bp_ft_tribes_tight value = { value = var:bp_ft_tribes_tight subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_ft_cossacks_inc = { is_valid = { exists = var:bp_ft_cossacks var:bp_ft_cossacks < 1 } effect = { set_variable = { name = bp_ft_cossacks value = { value = var:bp_ft_cossacks add = 0.05 min = 0 max = 1 } } } }
+bp_ui_ft_cossacks_dec = { is_valid = { exists = var:bp_ft_cossacks var:bp_ft_cossacks > 0 } effect = { set_variable = { name = bp_ft_cossacks value = { value = var:bp_ft_cossacks subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_ft_cossacks_tight_inc = { is_valid = { exists = var:bp_ft_cossacks_tight var:bp_ft_cossacks_tight < 1 } effect = { set_variable = { name = bp_ft_cossacks_tight value = { value = var:bp_ft_cossacks_tight add = 0.05 min = 0 max = 1 } } } }
+bp_ui_ft_cossacks_tight_dec = { is_valid = { exists = var:bp_ft_cossacks_tight var:bp_ft_cossacks_tight > 0 } effect = { set_variable = { name = bp_ft_cossacks_tight value = { value = var:bp_ft_cossacks_tight subtract = 0.05 min = 0 max = 1 } } } }
+
+bp_ui_fm_fort_peace_inc = { is_valid = { exists = var:bp_fm_fort_peace var:bp_fm_fort_peace < 1 } effect = { set_variable = { name = bp_fm_fort_peace value = { value = var:bp_fm_fort_peace add = 0.05 min = 0.5 max = 1 } } } }
+bp_ui_fm_fort_peace_dec = { is_valid = { exists = var:bp_fm_fort_peace var:bp_fm_fort_peace > 0.5 } effect = { set_variable = { name = bp_fm_fort_peace value = { value = var:bp_fm_fort_peace subtract = 0.05 min = 0.5 max = 1 } } } }
+
+bp_ui_fm_fort_alert_inc = { is_valid = { exists = var:bp_fm_fort_alert var:bp_fm_fort_alert < 1 } effect = { set_variable = { name = bp_fm_fort_alert value = { value = var:bp_fm_fort_alert add = 0.05 min = 0.5 max = 1 } } } }
+bp_ui_fm_fort_alert_dec = { is_valid = { exists = var:bp_fm_fort_alert var:bp_fm_fort_alert > 0.5 } effect = { set_variable = { name = bp_fm_fort_alert value = { value = var:bp_fm_fort_alert subtract = 0.05 min = 0.5 max = 1 } } } }
+
+bp_ui_fm_fort_war_inc = { is_valid = { exists = var:bp_fm_fort_war var:bp_fm_fort_war < 1 } effect = { set_variable = { name = bp_fm_fort_war value = { value = var:bp_fm_fort_war add = 0.05 min = 0.5 max = 1 } } } }
+bp_ui_fm_fort_war_dec = { is_valid = { exists = var:bp_fm_fort_war var:bp_fm_fort_war > 0.5 } effect = { set_variable = { name = bp_fm_fort_war value = { value = var:bp_fm_fort_war subtract = 0.05 min = 0.5 max = 1 } } } }
+
+bp_ui_ft_protect = { is_shown = { exists = var:bp_ft_protect } }
+bp_ui_ft_protect_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_ft_protect } remove_variable = bp_ft_protect }
+		else = { set_variable = { name = bp_ft_protect value = 1 } }
+	}
+}
+
+bp_ui_ft_nobles_own = { is_shown = { exists = var:bp_ft_nobles_own } }
+bp_ui_ft_nobles_own_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_ft_nobles_own } remove_variable = bp_ft_nobles_own }
+		else = { set_variable = { name = bp_ft_nobles_own value = 1 }
+			set_variable = { name = bp_ft_nobles value = var:bp_fin_tax_target }
+			set_variable = { name = bp_ft_nobles_tight value = var:bp_fin_tax_tight }
+		}
+	}
+}
+
+bp_ui_ft_clergy_own = { is_shown = { exists = var:bp_ft_clergy_own } }
+bp_ui_ft_clergy_own_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_ft_clergy_own } remove_variable = bp_ft_clergy_own }
+		else = { set_variable = { name = bp_ft_clergy_own value = 1 }
+			set_variable = { name = bp_ft_clergy value = var:bp_fin_tax_target }
+			set_variable = { name = bp_ft_clergy_tight value = var:bp_fin_tax_tight }
+		}
+	}
+}
+
+bp_ui_ft_burghers_own = { is_shown = { exists = var:bp_ft_burghers_own } }
+bp_ui_ft_burghers_own_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_ft_burghers_own } remove_variable = bp_ft_burghers_own }
+		else = { set_variable = { name = bp_ft_burghers_own value = 1 }
+			set_variable = { name = bp_ft_burghers value = var:bp_fin_tax_target }
+			set_variable = { name = bp_ft_burghers_tight value = var:bp_fin_tax_tight }
+		}
+	}
+}
+
+bp_ui_ft_peasants_own = { is_shown = { exists = var:bp_ft_peasants_own } }
+bp_ui_ft_peasants_own_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_ft_peasants_own } remove_variable = bp_ft_peasants_own }
+		else = { set_variable = { name = bp_ft_peasants_own value = 1 }
+			set_variable = { name = bp_ft_peasants value = var:bp_fin_tax_target }
+			set_variable = { name = bp_ft_peasants_tight value = var:bp_fin_tax_tight }
+		}
+	}
+}
+
+bp_ui_ft_dhimmi_own = { is_shown = { exists = var:bp_ft_dhimmi_own } }
+bp_ui_ft_dhimmi_own_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_ft_dhimmi_own } remove_variable = bp_ft_dhimmi_own }
+		else = { set_variable = { name = bp_ft_dhimmi_own value = 1 }
+			set_variable = { name = bp_ft_dhimmi value = var:bp_fin_tax_target }
+			set_variable = { name = bp_ft_dhimmi_tight value = var:bp_fin_tax_tight }
+		}
+	}
+}
+
+bp_ui_ft_tribes_own = { is_shown = { exists = var:bp_ft_tribes_own } }
+bp_ui_ft_tribes_own_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_ft_tribes_own } remove_variable = bp_ft_tribes_own }
+		else = { set_variable = { name = bp_ft_tribes_own value = 1 }
+			set_variable = { name = bp_ft_tribes value = var:bp_fin_tax_target }
+			set_variable = { name = bp_ft_tribes_tight value = var:bp_fin_tax_tight }
+		}
+	}
+}
+
+bp_ui_ft_cossacks_own = { is_shown = { exists = var:bp_ft_cossacks_own } }
+bp_ui_ft_cossacks_own_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_ft_cossacks_own } remove_variable = bp_ft_cossacks_own }
+		else = { set_variable = { name = bp_ft_cossacks_own value = 1 }
+			set_variable = { name = bp_ft_cossacks value = var:bp_fin_tax_target }
+			set_variable = { name = bp_ft_cossacks_tight value = var:bp_fin_tax_tight }
+		}
+	}
+}
+
+bp_ui_fc_unavailable = { is_shown = { modifier:enable_taxation = no } }
+bp_ui_fc_tribe = { is_shown = { uses_government_power = tribal_cohesion } }
+bp_ui_fc_short = { is_shown = { exists = var:bp_fc_gap var:bp_fc_gap > 0 } }
+bp_ui_ft_debt = { is_shown = { exists = var:bp_ft_mode var:bp_ft_mode = 2 } }
+bp_ui_ft_saving = { is_shown = { exists = var:bp_ft_mode var:bp_ft_mode = 1 } }
+
+bp_ui_fm_army_off = { is_shown = { exists = var:bp_fm_army_off } }
+bp_ui_fm_army_off_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fm_army_off } remove_variable = bp_fm_army_off }
+		else = { set_variable = { name = bp_fm_army_off value = 1 } }
+		bp_fm_release = yes
+	}
+}
+
+bp_ui_fm_navy_off = { is_shown = { exists = var:bp_fm_navy_off } }
+bp_ui_fm_navy_off_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fm_navy_off } remove_variable = bp_fm_navy_off }
+		else = { set_variable = { name = bp_fm_navy_off value = 1 } }
+		bp_fm_release = yes
+	}
+}
+
+bp_ui_fm_fort_off = { is_shown = { exists = var:bp_fm_fort_off } }
+bp_ui_fm_fort_off_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fm_fort_off } remove_variable = bp_fm_fort_off }
+		else = { set_variable = { name = bp_fm_fort_off value = 1 } }
+		bp_fm_release = yes
+	}
+}
+
+bp_ui_fm_fort_own = { is_shown = { exists = var:bp_fm_fort_own } }
+bp_ui_fm_fort_own_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fm_fort_own } remove_variable = bp_fm_fort_own }
+		else = { set_variable = { name = bp_fm_fort_own value = 1 }
+			set_variable = { name = bp_fm_fort_peace value = var:bp_fin_peace }
+			set_variable = { name = bp_fm_fort_alert value = var:bp_fin_alert }
+			set_variable = { name = bp_fm_fort_war value = var:bp_fin_war }
+		}
+	}
+}
+
+bp_ui_fm_split = { is_shown = { exists = var:bp_fm_split } }
+bp_ui_fm_split_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fm_split } remove_variable = bp_fm_split }
+		else = { set_variable = { name = bp_fm_split value = 1 } }
+	}
+}
+
+bp_ui_fm_rival_off = { is_shown = { exists = var:bp_fm_rival_off } }
+bp_ui_fm_rival_off_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fm_rival_off } remove_variable = bp_fm_rival_off }
+		else = { set_variable = { name = bp_fm_rival_off value = 1 } }
+	}
+}
+
+bp_ui_fm_border_off = { is_shown = { exists = var:bp_fm_border_off } }
+bp_ui_fm_border_off_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fm_border_off } remove_variable = bp_fm_border_off }
+		else = { set_variable = { name = bp_fm_border_off value = 1 } }
+	}
+}
+
+bp_ui_fm_sea_off = { is_shown = { exists = var:bp_fm_sea_off } }
+bp_ui_fm_sea_off_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fm_sea_off } remove_variable = bp_fm_sea_off }
+		else = { set_variable = { name = bp_fm_sea_off value = 1 } }
+	}
+}
+
+bp_ui_fm_truce = { is_shown = { exists = var:bp_fm_truce } }
+bp_ui_fm_truce_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fm_truce } remove_variable = bp_fm_truce }
+		else = { set_variable = { name = bp_fm_truce value = 1 } }
+	}
+}
+
+bp_ui_fm_save = { is_shown = { exists = var:bp_fm_save } }
+bp_ui_fm_save_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fm_save } remove_variable = bp_fm_save }
+		else = { set_variable = { name = bp_fm_save value = 1 } }
+	}
+}
+
+bp_ui_fm_coast_off = { is_shown = { exists = var:bp_fm_coast_off } }
+bp_ui_fm_coast_off_toggle = {
+	effect = {
+		if = { limit = { exists = var:bp_fm_coast_off } remove_variable = bp_fm_coast_off }
+		else = { set_variable = { name = bp_fm_coast_off value = 1 } }
+	}
+}
+
+bp_ui_fm_ratio_known = {
+	is_shown = {
+		# Only pair the expense estimate with the rates from the same completed read.
+		exists = var:bp_ec_army_rate exists = var:bp_ec_navy_rate
+		army_maintenance > { value = var:bp_ec_army_rate subtract = 0.0005 }
+		army_maintenance < { value = var:bp_ec_army_rate add = 0.0005 }
+		navy_maintenance > { value = var:bp_ec_navy_rate subtract = 0.0005 }
+		navy_maintenance < { value = var:bp_ec_navy_rate add = 0.0005 }
+		exists = var:bp_ec_maint exists = var:bp_ec_army exists = var:bp_ec_navy
+		OR = { var:bp_ec_army > 0 var:bp_ec_navy > 0 }
+	}
+}
+bp_ui_fm_floor = {
+	is_shown = {
+		bp_nv_pays_duty = yes exists = var:bp_nv_maint_request exists = var:bp_nv_maint
+		exists = var:bp_nv_base_pay var:bp_nv_maint > var:bp_nv_base_pay
+	}
+}
+bp_ui_fm_empty = {
+	is_shown = {
+		exists = var:bp_api_fin_enabled NOT = { exists = var:bp_fin_mil_off }
+		exists = var:bp_fm_army_off exists = var:bp_fm_navy_off exists = var:bp_fm_fort_off
+	}
+}
+bp_ui_fm_land_0 = { is_shown = { bp_ui_fm_any = yes NAND = { exists = var:bp_fm_army_off exists = var:bp_fm_fort_off } exists = var:bp_fm_land_reason var:bp_fm_land_reason = 0 } }
+bp_ui_fm_land_1 = { is_shown = { bp_ui_fm_any = yes NAND = { exists = var:bp_fm_army_off exists = var:bp_fm_fort_off } exists = var:bp_fm_land_reason var:bp_fm_land_reason = 1 } }
+bp_ui_fm_land_2 = { is_shown = { bp_ui_fm_any = yes NAND = { exists = var:bp_fm_army_off exists = var:bp_fm_fort_off } exists = var:bp_fm_land_reason var:bp_fm_land_reason = 2 } }
+bp_ui_fm_land_3 = { is_shown = { bp_ui_fm_any = yes NAND = { exists = var:bp_fm_army_off exists = var:bp_fm_fort_off } exists = var:bp_fm_land_reason var:bp_fm_land_reason = 3 } }
+bp_ui_fm_land_4 = { is_shown = { bp_ui_fm_any = yes NAND = { exists = var:bp_fm_army_off exists = var:bp_fm_fort_off } exists = var:bp_fm_land_reason var:bp_fm_land_reason = 4 } }
+bp_ui_fm_land_5 = { is_shown = { bp_ui_fm_any = yes NAND = { exists = var:bp_fm_army_off exists = var:bp_fm_fort_off } exists = var:bp_fm_land_reason var:bp_fm_land_reason = 5 } }
+bp_ui_fm_land_6 = { is_shown = { bp_ui_fm_any = yes NAND = { exists = var:bp_fm_army_off exists = var:bp_fm_fort_off } exists = var:bp_fm_land_reason var:bp_fm_land_reason = 6 } }
+bp_ui_fm_sea_0 = { is_shown = { bp_ui_fm_any = yes NOT = { exists = var:bp_fm_navy_off } exists = var:bp_fm_sea_reason var:bp_fm_sea_reason = 0 } }
+bp_ui_fm_sea_1 = { is_shown = { bp_ui_fm_any = yes NOT = { exists = var:bp_fm_navy_off } exists = var:bp_fm_sea_reason var:bp_fm_sea_reason = 1 } }
+bp_ui_fm_sea_2 = { is_shown = { bp_ui_fm_any = yes NOT = { exists = var:bp_fm_navy_off } exists = var:bp_fm_sea_reason var:bp_fm_sea_reason = 2 } }
+bp_ui_fm_sea_3 = { is_shown = { bp_ui_fm_any = yes NOT = { exists = var:bp_fm_navy_off } exists = var:bp_fm_sea_reason var:bp_fm_sea_reason = 3 } }
+bp_ui_fm_sea_4 = { is_shown = { bp_ui_fm_any = yes NOT = { exists = var:bp_fm_navy_off } exists = var:bp_fm_sea_reason var:bp_fm_sea_reason = 4 } }
+bp_ui_fm_sea_5 = { is_shown = { bp_ui_fm_any = yes NOT = { exists = var:bp_fm_navy_off } exists = var:bp_fm_sea_reason var:bp_fm_sea_reason = 5 } }
+bp_ui_fm_sea_6 = { is_shown = { bp_ui_fm_any = yes NOT = { exists = var:bp_fm_navy_off } exists = var:bp_fm_sea_reason var:bp_fm_sea_reason = 6 } }

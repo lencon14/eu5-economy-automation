@@ -70,7 +70,7 @@ Yayımlanan `bp_api_*` adlarının sürümler boyunca sessizce yeniden adlandır
 | `bp_api_frame_cap` | `0.6` | Kâr dışı tüm hesapların birleşik tavanı (`0.3–0.9`) |
 | `bp_api_stock_months` | `12` | Kıtlıktan muaf tutan stok ayı |
 | `bp_api_debt_build` | Ayarlı değil (KAPALI) | Borçluyken de normal inşa et |
-| `bp_api_war_prep` | Ayarlı değil (KAPALI) | Savaş malı önceliği + savaş bakımı + kale yükseltmeleri |
+| `bp_api_war_prep` | Ayarlı değil (KAPALI) | Savaş malı önceliği + savaş bakımı + kale yükseltmeleri. Mod askerî bakımı yalnızca Maliyenin tümü ve Askerî bakım açıkken değiştirir. |
 | `bp_api_respect_building_limit` | Ayarlı değil (KAPALI) | Desteklenen Yapı Seviyelerine uy |
 | `bp_api_market_enabled` / `bp_api_market_move_enabled` | Ayarlı değil (KAPALI) | `2` = yalnızca öner, diğer değer = otomatik |
 | `bp_api_cab_enabled` | Ayarlı değil (KAPALI) | Kabine otomasyonunu aç |
