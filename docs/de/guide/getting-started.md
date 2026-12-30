@@ -18,7 +18,7 @@ Für <strong>Europa Universalis V 1.4</strong>. Kein weiterer Mod erforderlich. 
 
 - Öffnen Sie im Länderfenster den Inhalte-Reiter (Buchsymbol) → Entscheidungen → „Wirtschafts-Automatisierung: Einstellungen“ → „Einstellungen öffnen“ (siehe Bild) und schalten Sie das Zahnrad „Automatisch bauen und verbessern“ oben links ein. Die empfohlenen Einstellungen sind bereits gesetzt.
 - „Entscheidung verfügbar“ am oberen Bildschirmrand (weiße Schriftrollen mit grünem Band) öffnet ebenfalls die Liste der Entscheidungen. Mit der Glocke oben rechts in den Einstellungen blenden Sie diese Entscheidung im Hinweis ein oder aus.
-- Falls Sie das Community Mod Framework (CMF) verwenden, laden Sie es vor „Wirtschafts-Automatisierung“. Öffnen Sie das Mod-Menü mit M (Standardtaste), wählen Sie „Wirtschafts-Automatisierung“ und klicken Sie auf „Einstellungen öffnen“.
+- Falls Sie das Community Mod Framework (CMF) verwenden, laden Sie es vor „Wirtschafts-Automatisierung“. Mit einem Klick auf EA in der Aktionsleiste öffnen Sie die Einstellungen. Unter CMF → Aktionsleiste → Sichtbare Schaltflächen können Sie die Schaltfläche aus- oder einblenden. Öffnen Sie das Mod-Menü mit M (Standardtaste), wählen Sie „Wirtschafts-Automatisierung“ und klicken Sie auf „Einstellungen öffnen“.
 - Auf der Seite „Übersicht“ wählen Sie eine der drei Vorlagen (Wachstum, Ausgewogen, Vorsichtig) oder passen jede Regel, jeden Typ, jede Ware oder jeden Ort an. Drei eigene Plätze speichern und exportieren Einstellungen in andere Spielstände.
 - „Gesamte Finanzen“ ist standardmäßig aus, „Kreditverwaltung“ ist an. Wenn Sie „Diplomatieausgaben“ selbst festlegen möchten, schalten Sie das Zahnrad in dieser Zeile aus, bevor Sie „Gesamte Finanzen“ aktivieren. „Übriger Unterhalt“ hat ein eigenes Zahnrad. Vorhandene Spielstände behalten Ihre Einstellungen zur Delegation.
 
@@ -39,7 +39,7 @@ Fehlt die Fahne, öffnen Sie die Entscheidungen über das Länderfenster. Wenn S
 
 ### Einstellungen über Community Mod Framework (CMF) öffnen {#cmf-menu}
 
-Wenn Sie CMF nutzen, laden Sie es vor Wirtschafts-Automatisierung. Die Entscheidung ist auch ohne CMF verfügbar.
+Wenn Sie [CMF](https://steamcommunity.com/sharedfiles/filedetails/?id=3692202776) nutzen, laden Sie es vor Wirtschafts-Automatisierung. Die Entscheidung ist auch ohne CMF verfügbar.
 
 <div class="ea-alert-steps ea-cmf-steps">
 <ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. Öffnen Sie das Mod-Menü über die Aktionsleiste von CMF. Ihre Position hängt von Ihren CMF-Einstellungen ab." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />

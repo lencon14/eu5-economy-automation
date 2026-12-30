@@ -17,9 +17,9 @@ widget = {
 	state = {
 		name = _show
 		duration = 0.05
-		# Close only the CMF menu that asked for this window. Leave its selected mod and the other settings alone.
-		on_start = "[GetVariableSystem.ClearIf('cmm_mod_search_text', And3(GetVariableSystem.Exists('cmm_window_open'), GetVariableSystem.HasValue('cmm_selected_mod', 'bp_ea_access'), EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_ui_window_request').GetValue, '(CFixedPoint)2')))]"
-		on_start = "[GetVariableSystem.ClearIf('cmm_window_open', And3(GetVariableSystem.Exists('cmm_window_open'), GetVariableSystem.HasValue('cmm_selected_mod', 'bp_ea_access'), EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_ui_window_request').GetValue, '(CFixedPoint)2')))]"
+		# Dismiss the topmost CMF menu for the bar (3) or our own menu entry (2). Keep its selection and leave decisions (1) alone.
+		on_start = "[GetVariableSystem.ClearIf('cmm_mod_search_text', And(GetVariableSystem.Exists('cmm_window_open'), Or(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_ui_window_request').GetValue, '(CFixedPoint)3'), And(GetVariableSystem.HasValue('cmm_selected_mod', 'bp_ea_access'), EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_ui_window_request').GetValue, '(CFixedPoint)2')))))]"
+		on_start = "[GetVariableSystem.ClearIf('cmm_window_open', And(GetVariableSystem.Exists('cmm_window_open'), Or(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_ui_window_request').GetValue, '(CFixedPoint)3'), And(GetVariableSystem.HasValue('cmm_selected_mod', 'bp_ea_access'), EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_ui_window_request').GetValue, '(CFixedPoint)2')))))]"
 		on_start = "[GetVariableSystem.Set('bp_ui_tab', 'overview')]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_tax_auto')]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_tax_wait')]"

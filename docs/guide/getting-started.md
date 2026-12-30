@@ -18,7 +18,7 @@ For <strong>Europa Universalis V 1.4</strong>. No other mod is required. Can be 
 
 - In the country panel, open the Content tab (book icon) → Decisions → “Economy Automation: settings” → “Open the settings” (see the picture), and switch on the gear “Build and improve automatically” at the top left. Recommended settings are already in place.
 - You can also open Decisions from “Decision Available” at the top (white scrolls with a green ribbon). Use the bell in the top right of settings to show or hide this decision in the alert.
-- If you use Community Mod Framework (CMF), load it before Economy Automation. Press M (the default shortcut) to open the Mod Menu, select “Economy Automation” and click “Open the settings”.
+- If you use Community Mod Framework (CMF), load it before Economy Automation. The EA button on the Action Bar opens settings in one click. To hide or restore the button, go to CMF → Action Bar → Visible Buttons. Press M (the default shortcut) to open the Mod Menu, select “Economy Automation” and click “Open the settings”.
 - On the Overview page, pick one of three templates (Growth, Balanced, Cautious) or customize any rule, building type, good, or location. Three custom slots let you save and export settings to another save.
 - <strong>Overall Balance</strong> is off by default. <strong>Credit Management</strong> is on. To set Diplomatic Spending yourself, switch off its gear before enabling Overall Balance. Other Maintenance has a separate gear. Existing saves keep their delegation settings.
 
@@ -39,7 +39,7 @@ If you don’t see the flag, open Decisions from the country panel. If you hid t
 
 ### Open settings through Community Mod Framework (CMF) {#cmf-menu}
 
-If you use CMF, load it before Economy Automation. The decision also works without CMF.
+If you use [CMF](https://steamcommunity.com/sharedfiles/filedetails/?id=3692202776), load it before Economy Automation. The decision also works without CMF.
 
 <div class="ea-alert-steps ea-cmf-steps">
 <ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. Open the Mod Menu on the CMF action bar. Its position depends on your CMF settings." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />
@@ -53,7 +53,7 @@ By default, M opens the CMF Mod Menu. If “Economy Automation” is still selec
 
 <div class="ea-alert-steps ea-start-posters">
 <ZoomShot src="/screenshots/open_alert_english.jpg" alt="Open settings from the decision alert" />
-<ZoomShot src="/screenshots/open_cmf_english.jpg" alt="Open settings with the optional Community Mod Framework" />
+<ZoomShot src="/screenshots/open_cmf_english.jpg" alt="Click EA on the CMF Action Bar to open settings" />
 </div>
 
 ## What it can do

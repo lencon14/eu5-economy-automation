@@ -18,7 +18,7 @@ Para <strong>Europa Universalis V 1.4</strong>. No requiere ningún otro mod. Pu
 
 - En el panel del país, abre la pestaña de contenido (icono del libro) → Decisiones → «Automatización de la economía: ajustes» → «Abrir los ajustes» (ver la imagen) y activa el engranaje «Construir y mejorar automáticamente» arriba a la izquierda. Los ajustes recomendados ya vienen puestos.
 - También puedes abrir la lista de decisiones desde «Decisión disponible» en la parte superior (pergaminos blancos con una cinta verde). La campana de la esquina superior derecha de los ajustes muestra u oculta esta decisión en la alerta.
-- Si usas Community Mod Framework (CMF), cárgalo antes de «Automatización de la economía». Pulsa M (tecla predeterminada) para abrir el «Menú de mods», selecciona «Automatización de la economía» y pulsa «Abrir los ajustes».
+- Si usas Community Mod Framework (CMF), cárgalo antes de «Automatización de la economía». Abre los ajustes con un clic en EA en la barra de acciones. Para ocultar o volver a mostrar el botón, ve a CMF → Barra de acciones → Botones visibles. Pulsa M (tecla predeterminada) para abrir el «Menú de mods», selecciona «Automatización de la economía» y pulsa «Abrir los ajustes».
 - En la página Resumen elige una de las tres plantillas (Crecimiento, Equilibrado, Prudente) o personaliza cualquier regla, tipo, bien o ubicación. Tres ranuras propias guardan y exportan ajustes a otra partida.
 - «Finanzas en conjunto» está desactivado por defecto y «Gestión del crédito» está activada. Para fijar tú mismo el «Gasto diplomático», desactiva el engranaje de esa fila antes de activar «Finanzas en conjunto». «Otro mantenimiento» tiene su propio engranaje. Las partidas guardadas conservan tus ajustes de delegación.
 
@@ -39,7 +39,7 @@ Si no ves la bandera, abre las decisiones en el panel del país. Si ocultaste to
 
 ### Abrir los ajustes con Community Mod Framework (CMF) {#cmf-menu}
 
-Si usas CMF, cárgalo antes de «Automatización de la economía». La decisión también está disponible sin CMF.
+Si usas [CMF](https://steamcommunity.com/sharedfiles/filedetails/?id=3692202776), cárgalo antes de «Automatización de la economía». La decisión también está disponible sin CMF.
 
 <div class="ea-alert-steps ea-cmf-steps">
 <ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. Abre el «Menú de mods» en la barra de acciones de CMF. Su posición depende de los ajustes de CMF." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />

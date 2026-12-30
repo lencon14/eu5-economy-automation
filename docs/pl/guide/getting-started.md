@@ -18,7 +18,7 @@ Dla <strong>Europa Universalis V 1.4</strong>. Nie wymaga innych modów. Można 
 
 - W panelu kraju otwórz kartę Zawartość (ikona księgi) → Decyzje → „Automatyzacja gospodarki: ustawienia” → „Otwórz ustawienia” (zob. obrazek) i włącz koło zębate „Buduj i ulepszaj automatycznie” w lewym górnym rogu. Zalecane ustawienia są już gotowe.
 - Listę decyzji otworzysz też przez „Dostępna decyzja” u góry ekranu (białe zwoje z zieloną wstążką). Dzwonkiem w prawym górnym rogu ustawień pokażesz lub ukryjesz tę decyzję w powiadomieniu.
-- Jeśli korzystasz z Community Mod Framework (CMF), wczytaj go przed „Automatyzacją gospodarki”. Otwórz Menu Modów klawiszem M (domyślnie), wybierz „Automatyzacja gospodarki” i kliknij „Otwórz ustawienia”.
+- Jeśli korzystasz z Community Mod Framework (CMF), wczytaj go przed „Automatyzacją gospodarki”. Kliknij EA na pasku akcji, aby otworzyć ustawienia. Przycisk możesz ukryć lub ponownie pokazać w sekcji CMF → Pasek akcji → Widoczne przyciski. Otwórz Menu modów klawiszem M (domyślnie), wybierz „Automatyzacja gospodarki” i kliknij „Otwórz ustawienia”.
 - Na stronie Przegląd wybierz jeden z trzech szablonów (Wzrost, Zrównoważony, Ostrożny) albo zmień dowolną zasadę, typ, towar lub lokację. Trzy własne sloty pozwalają zapisać i wyeksportować ustawienia do innego zapisu.
 - Domyślnie opcja „Całość finansów” jest wyłączona, a „Zarządzanie kredytami” jest włączone. Aby samodzielnie ustalać „Koszt dyplomacji”, wyłącz koło zębate w tym wierszu przed włączeniem opcji „Całość finansów”. „Pozostałe utrzymanie” ma osobne ustawienie. Istniejące zapisy gry zachowują ustawienia delegowania.
 
@@ -39,7 +39,7 @@ Jeśli nie widzisz chorągiewki, otwórz listę decyzji w panelu kraju. Jeśli c
 
 ### Otwieranie ustawień przez Community Mod Framework (CMF) {#cmf-menu}
 
-Jeśli korzystasz z CMF, wczytaj go przed modem „Automatyzacja gospodarki”. Decyzja jest dostępna również bez CMF.
+Jeśli korzystasz z [CMF](https://steamcommunity.com/sharedfiles/filedetails/?id=3692202776), wczytaj go przed modem „Automatyzacja gospodarki”. Decyzja jest dostępna również bez CMF.
 
 <div class="ea-alert-steps ea-cmf-steps">
 <ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. Na pasku akcji CMF otwórz „Menu Modów”. Położenie paska zależy od ustawień CMF." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />

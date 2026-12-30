@@ -18,7 +18,7 @@ EU5'in ekonomisi elle yönetilemeyecek kadar büyük, körü körüne devredilem
 
 - Ülke panelinde içerik sekmesi (kitap simgesi) → Kararlar → “Ekonomi Otomatikleştirme: ayarlar” → “Ayarları aç”a basın (resme bakın) ve sol üstteki “Otomatik inşa et ve geliştir” çarkını açın. Önerilen ayarlar hazırdır.
 - Karar listesini üstteki “Karar Alınabilir” uyarısından da açabilirsiniz (yeşil kurdeleli beyaz parşömenler). Ayarların sağ üst köşesindeki zille bu kararı uyarıda gösterebilir veya gizleyebilirsiniz.
-- Community Mod Framework (CMF) kullanıyorsanız yükleme sırasında CMF’yi “Ekonomi Otomatikleştirme” modunun önüne alın. Varsayılan M tuşuyla Mod Menüsü ekranını açın, “Ekonomi Otomatikleştirme” seçeneğini seçin ve “Ayarları aç” düğmesine tıklayın.
+- Community Mod Framework (CMF) kullanıyorsanız yükleme sırasında CMF’yi “Ekonomi Otomatikleştirme” modunun önüne alın. Ayarları açmak için eylem çubuğundaki EA düğmesine bir kez tıklayın. Düğmeyi CMF → Eylem Çubuğu → Görünür Düğmeler bölümünde gizleyebilir veya yeniden gösterebilirsiniz. Varsayılan M tuşuyla Mod Menüsü ekranını açın, “Ekonomi Otomatikleştirme” seçeneğini seçin ve “Ayarları aç” düğmesine tıklayın.
 - Genel bakış sayfasında üç şablondan (Büyüme, Dengeli, Temkinli) birini seçebilir veya herhangi bir kuralı, türü, malı veya ili özelleştirebilirsiniz. Üç özel yuva ayarları başka bir kayda aktarmanızı sağlar.
 - Varsayılan olarak “Maliyenin tümü” kapalı, “Kredi yönetimi” açıktır. “Diplomatik Harcama” oranını kendiniz belirlemek için “Maliyenin tümü” seçeneğini açmadan önce ilgili satırdaki dişliyi kapatın. “Diğer bakım” ayrı bir dişliyle yönetilir. Mevcut kayıtlarınızdaki yetki devri ayarları korunur.
 
@@ -39,7 +39,7 @@ Bayrağı göremiyorsanız karar listesini ülke panelinden açın. Uyarının t
 
 ### Community Mod Framework (CMF) ile ayarları açma {#cmf-menu}
 
-CMF kullanıyorsanız yükleme sırasında CMF’yi “Ekonomi Otomatikleştirme” modunun önüne alın. CMF olmadan da kararı kullanabilirsiniz.
+[CMF](https://steamcommunity.com/sharedfiles/filedetails/?id=3692202776) kullanıyorsanız yükleme sırasında CMF’yi “Ekonomi Otomatikleştirme” modunun önüne alın. CMF olmadan da kararı kullanabilirsiniz.
 
 <div class="ea-alert-steps ea-cmf-steps">
 <ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. CMF eylem çubuğundan “Mod Menüsü” bölümünü açın. Çubuğun konumu CMF ayarlarına bağlıdır." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />

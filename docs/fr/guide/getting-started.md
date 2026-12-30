@@ -18,7 +18,7 @@ Pour <strong>Europa Universalis V 1.4</strong>. Aucun autre mod requis. Peut êt
 
 - Onglet Contenu du panneau du pays (icône du livre) → Décisions → « Automatisation de l'économie : réglages » → « Ouvrir les réglages » (voir l'image), puis activez l'engrenage « Construire et améliorer automatiquement » en haut à gauche. Les réglages recommandés sont déjà en place.
 - Le fanion « Décision disponible » en haut de l’écran (parchemins blancs, ruban vert) ouvre aussi la liste des décisions. La cloche en haut à droite des réglages affiche ou masque cette décision dans l’alerte.
-- Si vous utilisez Community Mod Framework (CMF), chargez-le avant « Automatisation de l'économie ». Appuyez sur M (touche par défaut) pour ouvrir le Menu des mods, sélectionnez « Automatisation de l'économie », puis cliquez sur « Ouvrir les réglages ».
+- Si vous utilisez Community Mod Framework (CMF), chargez-le avant « Automatisation de l'économie ». Un clic sur EA dans la barre d’actions ouvre les réglages. Pour masquer ou réafficher le bouton, allez dans CMF → Barre d'actions → Boutons visibles. Appuyez sur M (touche par défaut) pour ouvrir le Menu des mods, sélectionnez « Automatisation de l'économie », puis cliquez sur « Ouvrir les réglages ».
 - Dans Aperçu, choisissez l'un des trois modèles (Croissance, Équilibré, Prudent) ou ajustez chaque règle, type, bien ou lieu. Trois emplacements personnalisés permettent d'enregistrer et d'exporter vos réglages vers une autre sauvegarde.
 - Par défaut, « Ensemble des finances » est désactivé et « Gestion du crédit » est activée. Pour gérer vous-même les « Dépenses diplomatiques », désactivez la roue dentée de cette ligne avant d’activer « Ensemble des finances ». « Autre maintenance » a sa propre roue dentée. Vos choix de délégation sont conservés dans les sauvegardes existantes.
 
@@ -39,7 +39,7 @@ Si le fanion est absent, ouvrez les décisions dans le panneau du pays. Si vous 
 
 ### Ouvrir les réglages avec Community Mod Framework (CMF) {#cmf-menu}
 
-Si vous utilisez CMF, chargez-le avant Automatisation de l'économie. La décision reste accessible sans CMF.
+Si vous utilisez [CMF](https://steamcommunity.com/sharedfiles/filedetails/?id=3692202776), chargez-le avant Automatisation de l'économie. La décision reste accessible sans CMF.
 
 <div class="ea-alert-steps ea-cmf-steps">
 <ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. Ouvrez le Menu des mods dans la barre d’actions de CMF. Sa position dépend de vos réglages CMF." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />

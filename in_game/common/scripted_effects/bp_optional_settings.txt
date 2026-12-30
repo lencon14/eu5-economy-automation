@@ -1,6 +1,6 @@
-﻿# Optional CMF 2.5.2 integration. Both additions are attached to existing scripted effects only.
-# An ordinary decision does not require CMF. Never register another fixed-position button.
+﻿# Register both routes during CMF's normal registration pass. CMF owns bar placement and visibility.
 TRY_INJECT:_cmm_register_menu_settings = {
+	cmf_add_action_bar_element = { element = bp_open_economy_window }
 	cmm_register_button_setting = {
 		mod_id = bp_ea_access
 		setting_id = open
@@ -9,17 +9,26 @@ TRY_INJECT:_cmm_register_menu_settings = {
 	}
 }
 
-# Close only the active CMF menu that requested this window.
+# Request 2 comes from the EA menu entry. Request 3 comes from the bar, even when another menu tab is open.
 TRY_INJECT:_cmm_handle_core_callback = {
 	if = {
 		limit = {
 			is_human = yes
 			exists = var:cmf_callback
-			var:cmf_callback = flag:bp_ea_access__open
+			OR = {
+				var:cmf_callback = flag:bp_ea_access__open
+				var:cmf_callback = flag:bp_open_economy_window
+			}
 		}
 		bp_settings_init = yes
 		bp_ui_collect_types = yes
 		bp_mt_list_markets = { LIST = bp_ui_markets }
-		set_variable = { name = bp_ui_window_request value = 2 days = 30 }
+		if = {
+			limit = { var:cmf_callback = flag:bp_ea_access__open }
+			set_variable = { name = bp_ui_window_request value = 2 days = 30 }
+		}
+		else = {
+			set_variable = { name = bp_ui_window_request value = 3 days = 30 }
+		}
 	}
 }
