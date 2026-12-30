@@ -49,6 +49,10 @@ bp_methods_schedule_next = {
 			exists = var:bp_api_methods_enabled
 		}
 		set_variable = { name = bp_pm_next value = 1 days = 40 }
+		# #502: the round is due, and still far. The second is gone two days before it: a second look for buildings waits then (bp_cadence_tick). A mark of
+		# its own and not bp_pm_next: should the event be lost, the look waits for days and not for 40.
+		set_variable = { name = bp_pm_due value = 1 days = 8 }
+		set_variable = { name = bp_pm_far value = 1 days = 5 }
 		trigger_event_silently = { id = bp_methods.1 days = 7 }
 	}
 }

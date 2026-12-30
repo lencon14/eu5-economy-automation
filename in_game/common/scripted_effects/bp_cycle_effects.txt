@@ -4313,6 +4313,7 @@ bp_cycle_select = {
 	}
 	bp_rf_settle = yes
 	bp_fn_put_by = yes
+	bp_cycle_pick_forget = yes
 	while = {
 		count = 100
 		if = {
@@ -4483,6 +4484,7 @@ bp_cycle_select = {
 	set_variable = { name = bp_cycle_res_build value = var:bp_reserve }
 	if = { limit = { bp_only_quick_earners = yes exists = var:bp_debt_res_keep } set_variable = { name = bp_cycle_res_build value = var:bp_debt_res_keep } }
 	debug_log = "BP|cycle|[GetDateString]|candidates=[THIS.Var('bp_cycle_staged').GetValue]|built=[THIS.Var('bp_sel_n').GetValue]|all_built=[THIS.Var('bp_api_last_built').GetValue]|spent=[THIS.Var('bp_sel_spent').GetValue]|gold=[THIS.Var('bp_log_gold_start').GetValue]->[THIS.Var('bp_log_gold_end').GetValue]|reserve=[THIS.Var('bp_reserve').GetValue]|reserve_yard=[THIS.Var('bp_reserve_yard').GetValue]|floor=[THIS.Var('bp_floor').GetValue]|floor_src=[THIS.Var('bp_floor_src').GetValue]|balance=[THIS.Var('bp_floor_balance').GetValue]|ec_income=[THIS.Var('bp_ec_income').GetValue]|ec_expense=[THIS.Var('bp_ec_expense').GetValue]|ec_balance=[THIS.Var('bp_ec_balance').GetValue]|ec_army=[THIS.Var('bp_ec_army').GetValue]|ec_navy=[THIS.Var('bp_ec_navy').GetValue]|ec_fort=[THIS.Var('bp_ec_fort').GetValue]|ec_maint=[THIS.Var('bp_ec_maint').GetValue]|ec_merc=[THIS.Var('bp_ec_mercenary').GetValue]|reserve_build=[THIS.Var('bp_cycle_res_build').GetValue]|horizon=[THIS.Var('bp_horizon').GetValue]|in_progress=[THIS.Var('bp_con_now').GetValue]|stalled=[THIS.Var('bp_con_stalled').GetValue]|cap=[THIS.Var('bp_pace_cap').GetValue]|typical_cost=[THIS.Var('bp_cost_typical').GetValue]|busy_locations=[THIS.Var('bp_skip_busy').GetValue]|skip_inputs=[THIS.Var('bp_skip_inputs').GetValue]|skip_trend=[THIS.Var('bp_skip_trend').GetValue]|skip_no_shortage=[THIS.Var('bp_skip_no_shortage').GetValue]|skip_engine=[THIS.Var('bp_skip_engine').GetValue]|skip_limit=[THIS.Var('bp_skip_limit').GetValue]|skip_warm=[THIS.Var('bp_skip_warm').GetValue]|skip_value=[THIS.Var('bp_skip_value').GetValue]|skip_payback=[THIS.Var('bp_skip_payback').GetValue]|goods_short=[THIS.Var('bp_goods_short_n').GetValue]|skip_goods=[THIS.Var('bp_skip_goods').GetValue]|skip_labour=[THIS.Var('bp_skip_labour').GetValue]|skip_budget=[THIS.Var('bp_skip_budget').GetValue]|rgo_built=[THIS.Var('bp_rgo_built').GetValue]|road_built=[THIS.Var('bp_road_built').GetValue]|upgrade_built=[THIS.Var('bp_upg_built').GetValue]|upgrade_listed=[THIS.Var('bp_upg_listed').GetValue]/[THIS.Var('bp_upg_recorded').GetValue]|nonprofit_built=[THIS.Var('bp_np_built').GetValue]|nonprofit_listed=[THIS.Var('bp_np_listed').GetValue]/[THIS.Var('bp_np_recorded').GetValue]|infra_built=[THIS.Var('bp_inf_built').GetValue]/[THIS.Var('bp_inf_listed').GetValue]|urban_built=[THIS.Var('bp_urb_built').GetValue]|urban_listed=[THIS.Var('bp_urb_listed').GetValue]/[THIS.Var('bp_urb_recorded').GetValue]|idle_ext=[THIS.Var('bp_idle_ext').GetValue]|long_eff=[THIS.Var('bp_long_eff').GetValue]|month_allow=[THIS.Var('bp_month_allow').GetValue]|month_left=[THIS.Var('bp_month_left').GetValue]|new_gui_missing=[THIS.Var('bp_new_gui_missing').GetValue]|new_gui_nonpositive=[THIS.Var('bp_new_gui_nonpositive').GetValue]|first_staged=[THIS.Var('bp_first_staged').GetValue]|first_work=[THIS.Var('bp_first_work').GetValue]|proof_extra=[THIS.Var('bp_proof_extra').GetValue]"
+	bp_cycle_pick_forget = yes
 	clear_variable_list = bp_ok_locations
 	bp_cadence_note_round = yes
 	bp_cadence_finish = yes
@@ -4521,7 +4523,22 @@ bp_cycle_pick_scan = {
 	}
 }
 
+# Root: the player country, before a run of picks (bp_cycle_pick_one) and after the last one: every place is looked at anew.
+bp_cycle_pick_forget = {
+	if = {
+		limit = { has_variable_list = bp_ok_locations }
+		every_in_list = {
+			variable = bp_ok_locations
+			if = { limit = { has_variable = bp_sel_top } remove_variable = bp_sel_top }
+		}
+	}
+}
+
 # Scope: a location with a candidate that passed, inside bp_cycle_pick_scan. The full list of its types, for the same order as before.
+# #502: bp_sel_top is the best rank here at the last look. A start only lowers the ranks and shuts candidates out (less gold, one more of the type or in
+# the market, fewer hands), so a place whose last rank does not beat the best so far cannot win now and is not reckoned again. Not so
+# where the rank could rise: a type without a record (bp_fn: its turn) and the R.G.O. enhancers (judged anew each time). When the gold to spend
+# grows between two picks, all of it is forgotten (bp_cycle_pick_one).
 bp_cycle_pick_scan_here = {
 	if = {
 		limit = {
@@ -4532,7 +4549,14 @@ bp_cycle_pick_scan_here = {
 			# One new construction per location; do not reuse the labour or
 			# capacity snapshot if background work started after the read.
 			num_civil_constructions = 0
+			OR = {
+				NOT = { has_variable = bp_sel_top }
+				var:bp_sel_top > local_var:bp_best
+				has_variable_map = bp_fn
+				has_variable_map = bp_re_candidate
+			}
 		}
+		set_local_variable = { name = bp_sel_high value = 0 }
 		every_in_list = {
 			variable = bp_cand_types
 			limit = {
@@ -4707,6 +4731,7 @@ bp_cycle_pick_scan_here = {
 				limit = { local_var:bp_rank <= 0 scope:bp_sel_loc = { bp_map_has_key = { MAP = bp_ax_c KEY = scope:bp_t } } }
 				set_local_variable = { name = bp_rank value = 0.001 }
 			}
+			if = { limit = { local_var:bp_rank > local_var:bp_sel_high } set_local_variable = { name = bp_sel_high value = local_var:bp_rank } }
 			if = {
 				limit = { local_var:bp_rank > local_var:bp_best }
 				set_local_variable = { name = bp_best value = local_var:bp_rank }
@@ -4733,6 +4758,12 @@ bp_cycle_pick_scan_here = {
 				set_local_variable = { name = bp_best_type value = scope:bp_t }
 			}
 		}
+		# A marked building's rank that is lost to the rounding (five decimals) is set to 0.001 above: it can come back higher than it was.
+		if = {
+			limit = { has_variable_map = bp_ax_c local_var:bp_sel_high < 0.001 }
+			set_local_variable = { name = bp_sel_high value = 0.001 }
+		}
+		set_variable = { name = bp_sel_top value = local_var:bp_sel_high }
 	}
 }
 
@@ -4751,6 +4782,13 @@ bp_cycle_pick_one = {
 		limit = { exists = var:bp_econ_strict local_var:bp_budget > { value = var:bp_month_left subtract = var:bp_sel_spent min = 0 } }
 		set_local_variable = { name = bp_budget value = { value = var:bp_month_left subtract = var:bp_sel_spent min = 0 } }
 	}
+	# #502: more to spend than at the pick before (the savings for a type without a record are given back when it starts, bp_fn_release): candidates
+	# that were too dear may be back, and what the places remember no longer holds.
+	if = {
+		limit = { exists = local_var:bp_sel_budget local_var:bp_budget > local_var:bp_sel_budget }
+		bp_cycle_pick_forget = yes
+	}
+	set_local_variable = { name = bp_sel_budget value = local_var:bp_budget }
 	set_local_variable = { name = bp_best value = 0 }
 	set_local_variable = { name = bp_best_kind value = 0 }
 	if = { limit = { has_variable_list = bp_ok_locations } bp_cycle_pick_scan = yes }

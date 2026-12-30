@@ -141,6 +141,16 @@ bp_cadence_tick = {
 						}
 						AND = {
 							NOT = { exists = var:bp_cadence_rest }
+							# Both come every 7 days: once on the same day as the review of the production methods, always on the same day (T509). On another
+							# day, and not so that its second half falls on it. Not at the end of the window (day 20): the look would be lost.
+							OR = {
+								NOT = { exists = var:bp_api_methods_enabled }
+								current_day >= 18
+								AND = {
+									NOT = { exists = var:bp_pm_today }
+									NAND = { exists = var:bp_pm_due NOT = { exists = var:bp_pm_far } }
+								}
+							}
 							OR = {
 								exists = var:bp_cadence_dirty
 								# The mark goes with the next staging (bp_cycle_stage), so this holds once.

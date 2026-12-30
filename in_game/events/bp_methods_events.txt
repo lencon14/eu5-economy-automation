@@ -10,6 +10,9 @@ bp_methods.1 = {
 	hidden = yes
 	immediate = {
 		if = { limit = { exists = var:bp_pm_next } remove_variable = bp_pm_next }
+		# #502: today (bp_cadence_tick).
+		if = { limit = { exists = var:bp_pm_due } remove_variable = bp_pm_due }
+		set_variable = { name = bp_pm_today value = 1 days = 1 }
 		bp_methods_kick = yes
 	}
 }
