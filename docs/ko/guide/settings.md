@@ -9,7 +9,7 @@ chapterLead: "설정 창 개요 페이지"
 
 # 설정 창과 목록
 
-<ShotShowcase spec-lang="korean" :tabs='[{"id": "overview", "label": "개요", "caption": "개요", "file": "overview_korean.jpg"}, {"id": "buildings", "label": "건물", "caption": "건물", "file": "buildings_korean.jpg"}, {"id": "rgo", "label": "R.G.O.", "caption": "R.G.O.", "file": "rgo_korean.jpg"}, {"id": "urban", "label": "도시화", "caption": "도시화", "file": "urban_korean.jpg"}, {"id": "balance", "label": "재정", "caption": "재정", "file": "balance_default.jpg"}, {"id": "trade", "label": "교역", "caption": "교역", "file": "trade_korean.jpg"}, {"id": "cabinet", "label": "내각", "caption": "내각", "file": "cabinet_korean.jpg"}, {"id": "navy", "label": "해상 장악력", "caption": "해상 장악력", "file": "navy_korean.jpg"}, {"id": "places", "label": "지점", "caption": "지점", "file": "places_korean.jpg"}]' />
+<ShotShowcase spec-lang="korean" :tabs='[{"id": "overview", "label": "개요", "caption": "개요", "file": "overview_korean.jpg"}, {"id": "buildings", "label": "건물", "caption": "건물", "file": "buildings_korean.jpg"}, {"id": "rgo", "label": "R.G.O.", "caption": "R.G.O.", "file": "rgo_korean.jpg"}, {"id": "urban", "label": "도시화", "caption": "도시화", "file": "urban_korean.jpg"}, {"id": "balance", "label": "재정", "caption": "재정", "file": "balance_korean.jpg"}, {"id": "trade", "label": "교역", "caption": "교역", "file": "trade_korean.jpg"}, {"id": "cabinet", "label": "내각", "caption": "내각", "file": "cabinet_korean.jpg"}, {"id": "navy", "label": "해상 장악력", "caption": "해상 장악력", "file": "navy_korean.jpg"}, {"id": "places", "label": "지점", "caption": "지점", "file": "places_korean.jpg"}]' />
 
 <TemplateCards />
 

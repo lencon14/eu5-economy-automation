@@ -34,8 +34,8 @@ glanceKey: "economy_trade"
 ### 세율과 지출을 직접 정하는 방법 {#manual-balance}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/balance_default.jpg" alt="1. 일본어 화면 예시입니다. ‘재정 전체’ 항목은 처음에 꺼져 있습니다." :detail='{"size": [1400, 787], "view": [2, 143, 400, 160], "mark": [9, 187, 381, 27]}' />
-<ZoomShot src="/screenshots/balance_hand.jpg" alt="2. ‘외교 비용’ 항목을 직접 관리하려면 해당 줄의 톱니바퀴를 끄세요. ‘그 밖의 유지비’ 항목은 따로 설정할 수 있습니다." :detail='{"size": [1400, 787], "view": [2, 238, 400, 160], "mark": [30, 302, 122, 30]}' />
+<ZoomShot src="/screenshots/balance_korean.jpg" alt="1. ‘재정 전체’ 항목은 처음에 꺼져 있습니다." :detail='{"size": [2560, 1440], "view": [4, 261, 732, 293], "mark": [16, 342, 712, 50]}' />
+<ZoomShot src="/screenshots/balance_korean.jpg" alt="2. ‘외교 비용’ 항목을 직접 관리하려면 해당 줄의 톱니바퀴를 끄세요. ‘그 밖의 유지비’ 항목은 따로 설정할 수 있습니다." :detail='{"size": [2560, 1440], "view": [4, 435, 732, 293], "mark": [55, 552, 50, 57]}' />
 </div>
 
 **외교 비용**

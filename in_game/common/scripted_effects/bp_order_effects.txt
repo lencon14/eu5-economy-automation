@@ -405,10 +405,12 @@ bp_order_stage = {
 		limit = { bp_order_running = yes }
 		if = { limit = { NOT = { exists = var:bp_ui_all_done } } bp_ui_collect_goods = yes }
 		every_market_present_in_country = {
-			every_location_in_market = {
-				limit = { is_market_center = yes }
-				bp_drop_setting = { V = bp_ord_away }
-				root = { add_to_variable_list = { name = bp_ord_mk target = prev } }
+			location = {
+				if = {
+					limit = { is_market_center = yes }
+					bp_drop_setting = { V = bp_ord_away }
+					root = { add_to_variable_list = { name = bp_ord_mk target = prev } }
+				}
 			}
 		}
 		# #110 (review 5, V-C-13): a market that still holds the MOD's orders or locks but where the country has no
@@ -1993,12 +1995,7 @@ bp_order_pre_mark = {
 	if = {
 		limit = { owner ?= { exists = var:bp_api_order_enabled NOT = { exists = var:bp_api_order_pre_off } } }
 		owner = { save_temporary_scope_as = bp_oq_country }
-		market = {
-			every_location_in_market = {
-				limit = { is_market_center = yes }
-				save_temporary_scope_as = bp_op_c
-			}
-		}
+		market.location = { if = { limit = { is_market_center = yes } save_temporary_scope_as = bp_op_c } }
 		if = {
 			limit = { exists = scope:bp_op_c }
 			scope:$T$ = {

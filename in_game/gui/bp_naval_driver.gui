@@ -258,8 +258,8 @@ widget = {
 	widget = {
 		size = { 0 0 }
 		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nv_home_round').IsSet, Not(GetPlayer.MakeScope.Var('bp_nv_home').IsSet))]"
-		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_nv_home_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nv_home_seek }
-		state = { name = bp_nv_home_seek duration = 0.5 on_finish = "[GetScriptedGui('bp_nv_home_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nv_home_seek }
+		state = { name = _show duration = 0.05 on_finish = "[GetScriptedGui('bp_nv_home_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_paused', MakeScopeBool(IsGamePaused)).AddScope('bp_event', MakeScopeBool(IsGamePausedByGame)).End)]" next = bp_nv_home_seek }
+		state = { name = bp_nv_home_seek duration = 0.5 on_finish = "[GetScriptedGui('bp_nv_home_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_paused', MakeScopeBool(IsGamePaused)).AddScope('bp_event', MakeScopeBool(IsGamePausedByGame)).End)]" next = bp_nv_home_seek }
 	}
 	# The word to press is the number of the fleet that is chosen now: the row of the next one is never made with its word given.
 	widget = {
@@ -267,7 +267,7 @@ widget = {
 		datacontext = "[GetPlayer.MakeScope.Var('bp_nv_home').GetUnit]"
 		visible = "[And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nv_home_round').IsSet, GetPlayer.MakeScope.Var('bp_nv_home').IsSet)]"
 		state = { name = _show duration = 0.05 on_finish = "[GetVariableSystem.Set('bp_nv_home_go', ToString_int32(Unit.GetID))]" next = bp_nv_home_turn }
-		state = { name = bp_nv_home_turn duration = 0.5 on_finish = "[GetScriptedGui('bp_nv_home_wait').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_paused', MakeScopeBool(IsGamePaused)).AddScope('bp_event', MakeScopeBool(IsGamePausedByGame)).AddScope('bp_auto', MakeScopeBool(Unit.IsAutomated)).End)]" on_finish = "[GetVariableSystem.Clear('bp_nv_home_go')]" on_finish = "[GetScriptedGui('bp_nv_home_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" next = bp_nv_home_push }
+		state = { name = bp_nv_home_turn duration = 0.5 on_finish = "[GetScriptedGui('bp_nv_home_wait').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_paused', MakeScopeBool(IsGamePaused)).AddScope('bp_event', MakeScopeBool(IsGamePausedByGame)).AddScope('bp_auto', MakeScopeBool(Unit.IsAutomated)).End)]" on_finish = "[GetVariableSystem.Clear('bp_nv_home_go')]" on_finish = "[GetScriptedGui('bp_nv_home_look').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_paused', MakeScopeBool(IsGamePaused)).AddScope('bp_event', MakeScopeBool(IsGamePausedByGame)).End)]" next = bp_nv_home_push }
 		state = { name = bp_nv_home_push duration = 0.1 on_finish = "[GetVariableSystem.Set('bp_nv_home_go', ToString_int32(Unit.GetID))]" next = bp_nv_home_turn }
 	}
 	# Nobody left to send: the word goes too.
@@ -276,6 +276,20 @@ widget = {
 		visible = "[And(GetVariableSystem.Exists('bp_nv_home_go'), Not(And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nv_home_round').IsSet, GetPlayer.MakeScope.Var('bp_nv_home').IsSet)))]"
 		state = { name = _show duration = 0.01 on_start = "[GetVariableSystem.Clear('bp_nv_home_go')]" }
 	}
+	# In a pause nothing can be pressed, and every picture that reads the actions of a fleet writes an error (T460-T462: 60 a second, #502).
+	# Once the row of the fleet chosen now is made it is out of view until the game runs: made by then, it presses as soon as the
+	# game runs. Out of view and in again with every other fleet, so each has its time for the row and for an answer (bp_nv_home_refuse).
+	widget = {
+		size = { 0 0 }
+		datacontext = "[GetPlayer.MakeScope.Var('bp_nv_home').GetUnit]"
+		visible = "[And(And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nv_home').IsSet, Or(IsGamePaused, IsGamePausedByGame)), Not(GetVariableSystem.HasValue('bp_nv_home_made', ToString_int32(Unit.GetID))))]"
+		state = { name = _show duration = 0.18 on_finish = "[GetVariableSystem.Set('bp_nv_home_made', ToString_int32(Unit.GetID))]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetVariableSystem.Exists('bp_nv_home_made'), Not(And3(GetVariableSystem.Exists('bp_live'), GetPlayer.MakeScope.Var('bp_nv_home').IsSet, Or(IsGamePaused, IsGamePausedByGame))))]"
+		state = { name = _show duration = 0.01 on_start = "[GetVariableSystem.Clear('bp_nv_home_made')]" }
+	}
 	# No broadcast: a row that was hidden when it went out keeps it, and would press as soon as it is seen (GG-104). The word
 	# is not given yet when the row is made, so its _show runs (GG-107). The row itself has every condition, as things are now:
 	# the fleet is adrift and has no task, and the game runs. What the player has selected does not matter (#344).
@@ -283,32 +297,36 @@ widget = {
 		size = { 0 0 }
 		visible = "[GetPlayer.MakeScope.Var('bp_nv_home').IsSet]"
 		datacontext = "[GetPlayer.MakeScope.Var('bp_nv_home').GetUnit]"
-		flowcontainer = {
-			datamodel = "[DataModelRepeatedItem(Select_int32(GetPlayer.MakeScope.Var('bp_nv_home').IsSet, '(int32)1', '(int32)0'))]"
-			item = {
-				flowcontainer = {
-					datacontext = "[Unit.GetQuickUnitActions]"
-					datamodel = "[QuickUnitActions.AccessList]"
-					item = {
-						widget = {
-							size = { 0 0 }
+		widget = {
+			size = { 0 0 }
+			visible = "[Not(And(Or(IsGamePaused, IsGamePausedByGame), GetVariableSystem.HasValue('bp_nv_home_made', ToString_int32(Unit.GetID))))]"
+			flowcontainer = {
+				datamodel = "[DataModelRepeatedItem(Select_int32(GetPlayer.MakeScope.Var('bp_nv_home').IsSet, '(int32)1', '(int32)0'))]"
+				item = {
+					flowcontainer = {
+						datacontext = "[Unit.GetQuickUnitActions]"
+						datamodel = "[QuickUnitActions.AccessList]"
+						item = {
 							widget = {
 								size = { 0 0 }
-								visible = "[And(And3(And3(EqualTo_string(UnitActionItem.GetName, Localize('REPAIR_SHIP_ACTION')), UnitActionItem.HasSingleLeftAction, UnitActionItem.CanSingleLeftClick), Not(Or(Or(IsGamePaused, IsGamePausedByGame), Unit.IsAutomated)), And(GetScriptedGui('bp_nv_home_ready').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_nv_home_free').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))), GetVariableSystem.HasValue('bp_nv_home_go', ToString_int32(Unit.GetID)))]"
-								state = { name = _show duration = 0.01 on_start = "[GetScriptedGui('bp_nv_home_pressed').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" on_start = "[UnitActionItem.SingleLeftClick]" }
-							}
-							# The game says no to a fleet that should go, or to one that is only asked. Not a matter of time: only this ends a call
-							# (bp_nv_home_shut).
-							widget = {
-								size = { 0 0 }
-								visible = "[And3(And3(EqualTo_string(UnitActionItem.GetName, Localize('REPAIR_SHIP_ACTION')), UnitActionItem.HasSingleLeftAction, Not(UnitActionItem.CanSingleLeftClick)), GetScriptedGui('bp_nv_home_refuse').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetVariableSystem.HasValue('bp_nv_home_go', ToString_int32(Unit.GetID)))]"
-								state = { name = _show duration = 0.01 on_start = "[GetScriptedGui('bp_nv_home_refuse').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
-							}
-							# It said no before, and would take the fleet now, also from its patrol.
-							widget = {
-								size = { 0 0 }
-								visible = "[And3(And3(EqualTo_string(UnitActionItem.GetName, Localize('REPAIR_SHIP_ACTION')), UnitActionItem.HasSingleLeftAction, UnitActionItem.CanSingleLeftClick), GetScriptedGui('bp_nv_home_accepts').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetVariableSystem.HasValue('bp_nv_home_go', ToString_int32(Unit.GetID)))]"
-								state = { name = _show duration = 0.01 on_start = "[GetScriptedGui('bp_nv_home_accepts').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+								widget = {
+									size = { 0 0 }
+									visible = "[And(And3(And3(EqualTo_string(UnitActionItem.GetName, Localize('REPAIR_SHIP_ACTION')), UnitActionItem.HasSingleLeftAction, UnitActionItem.CanSingleLeftClick), Not(Or(Or(IsGamePaused, IsGamePausedByGame), Unit.IsAutomated)), And(GetScriptedGui('bp_nv_home_ready').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('bp_nv_home_free').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))), GetVariableSystem.HasValue('bp_nv_home_go', ToString_int32(Unit.GetID)))]"
+									state = { name = _show duration = 0.01 on_start = "[GetScriptedGui('bp_nv_home_pressed').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" on_start = "[UnitActionItem.SingleLeftClick]" }
+								}
+								# The game says no to a fleet that should go, or to one that is only asked. Not a matter of time: only this ends a call
+								# (bp_nv_home_shut).
+								widget = {
+									size = { 0 0 }
+									visible = "[And3(And3(EqualTo_string(UnitActionItem.GetName, Localize('REPAIR_SHIP_ACTION')), UnitActionItem.HasSingleLeftAction, Not(UnitActionItem.CanSingleLeftClick)), GetScriptedGui('bp_nv_home_refuse').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetVariableSystem.HasValue('bp_nv_home_go', ToString_int32(Unit.GetID)))]"
+									state = { name = _show duration = 0.01 on_start = "[GetScriptedGui('bp_nv_home_refuse').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+								}
+								# It said no before, and would take the fleet now, also from its patrol.
+								widget = {
+									size = { 0 0 }
+									visible = "[And3(And3(EqualTo_string(UnitActionItem.GetName, Localize('REPAIR_SHIP_ACTION')), UnitActionItem.HasSingleLeftAction, UnitActionItem.CanSingleLeftClick), GetScriptedGui('bp_nv_home_accepts').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetVariableSystem.HasValue('bp_nv_home_go', ToString_int32(Unit.GetID)))]"
+									state = { name = _show duration = 0.01 on_start = "[GetScriptedGui('bp_nv_home_accepts').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+								}
 							}
 						}
 					}

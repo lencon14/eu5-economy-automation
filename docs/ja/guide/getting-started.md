@@ -22,17 +22,21 @@ EU5 の経済は、手で回すには大きすぎ、何も考えずに任せる�
 - 「概要」のページで 3 つのテンプレート（成長・均衡・堅実）から方針を選ぶだけでも動きます。個別の設定や種類・場所ごとの除外はあとからいつでも変えられ、カスタム枠（3 つ）で別セーブへ書き出せます。
 - 初めは「収支全体」がオフ、「信用管理」がオンです。外交費を自分で決めるには、「収支全体」をオンにする前に「外交費」の歯車をオフにしてください。「その他の維持費」は別に選べます。既存のセーブでは委任の設定を引き継ぎます。
 
-<ZoomShot src="/screenshots/open_settings_english.jpg" alt="設定ウィンドウの開き方（国の窓 → コンテンツ → 決断）" caption="設定ウィンドウの開き方（国の窓 → コンテンツ → 決断）" />
+<ZoomShot src="/screenshots/decision_japanese.jpg" :route="[{&quot;label&quot;: &quot;コンテンツ → 決断&quot;, &quot;box&quot;: [673, 124, 87, 54], &quot;badge&quot;: [804, 151]}, {&quot;label&quot;: &quot;経済の自動化: 設定&quot;, &quot;box&quot;: [27, 889, 551, 46], &quot;badge&quot;: [760, 912]}, {&quot;label&quot;: &quot;設定を開く&quot;, &quot;box&quot;: [936, 907, 676, 52], &quot;badge&quot;: [1657, 933]}]" alt="設定ウィンドウの開き方（国の窓 → コンテンツ → 決断）" />
+
+<div class="ea-activation">
+<ZoomShot src="/screenshots/overview_japanese.jpg" alt="4. 左上の歯車で「自動で建設・改善する」をオンにすると、自動化が始まります。" :detail='{"size": [2560, 1440], "view": [0, 103, 638, 193], "mark": [17, 175, 48, 49]}' />
+</div>
 
 <TemplateCards />
 
 ### 画面上部の通知から設定を開く {#decision-alert}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/alert_open.jpg" alt="1. 上部の「決断が利用可能」を左クリックします。白い巻物と緑のリボンが目印です。旗が重なっていたら、カーソルを合わせて名前を確認できます。" :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1756, 50, 61, 106]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="2. 「経済の自動化: 設定」の文字を押します。宮廷の自動化を併用すると「経済と宮廷の自動化: 設定」と表示されます。" :detail='{"size": [2560, 1440], "view": [8, 728, 740, 296], "mark": [263, 889, 223, 46]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="3. 決断の画面で「設定を開く」を押します。" :detail='{"size": [2560, 1440], "view": [840, 700, 880, 352], "mark": [936, 905, 676, 52]}' />
-<ZoomShot src="/screenshots/alert_result.jpg" alt="設定画面の右上、×の左にあるベルで、この決断の通知だけを切り替えられます。赤い斜線が付いていたら、押すと通知に戻ります。" :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
+<ZoomShot src="/screenshots/decision_japanese.jpg" alt="1. 上部の「決断が利用可能」を左クリックします。白い巻物と緑のリボンが目印です。旗が重なっていたら、カーソルを合わせて名前を確認できます。" :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1755, 50, 61, 106]}' />
+<ZoomShot src="/screenshots/decision_japanese.jpg" alt="2. 「経済の自動化: 設定」の文字を押します。宮廷の自動化を併用すると「経済と宮廷の自動化: 設定」と表示されます。" :detail='{"size": [2560, 1440], "view": [8, 783, 740, 296], "mark": [29, 889, 549, 47]}' />
+<ZoomShot src="/screenshots/decision_japanese.jpg" alt="3. 決断の画面で「設定を開く」を押します。" :detail='{"size": [2560, 1440], "view": [841, 741, 878, 351], "mark": [936, 906, 676, 52]}' />
+<ZoomShot src="/screenshots/overview_japanese.jpg" alt="設定画面の右上、×の左にあるベルで、この決断の通知だけを切り替えられます。赤い斜線が付いていたら、押すと通知に戻ります。" :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
 </div>
 
 旗が見つからないときは、国の窓から決断の一覧を開けます。通知全体を隠した場合は「アラートメニュー」で「決断が利用可能」を戻してください。
@@ -41,13 +45,18 @@ EU5 の経済は、手で回すには大きすぎ、何も考えずに任せる�
 
 [CMF](https://steamcommunity.com/sharedfiles/filedetails/?id=3692202776)を使う場合は「経済の自動化」より先に読み込みます。CMFを入れていなくても決断から設定を開けます。
 
-<div class="ea-alert-steps ea-cmf-steps">
-<ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. CMFのアクションバーで「MODメニュー」を開きます。バーの位置はCMFの設定で変わります。" :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="2. 左の一覧で「経済の自動化」を選びます。" :detail='{"size": [1400, 787], "view": [284, 164, 270, 108], "mark": [301, 219, 226, 37]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="3. 右の「設定を開く」を押します。" :detail='{"size": [1400, 787], "view": [785, 201, 240, 96], "mark": [838, 239, 127, 29]}' />
+<div class="ea-alert-steps">
+<ZoomShot src="/screenshots/shortcut_japanese.jpg" alt="CMFのアクションバーに初めから表示される「EA」を1回押すと、設定が開きます。" :detail='{"size": [2560, 1440], "view": [1448, 1096, 860, 344], "mark": [2112, 1385, 52, 50]}' />
+<ZoomShot src="/screenshots/visibility_japanese.jpg" alt="「EA」の表示は、CMFの「アクションバー」→「表示ボタン」→「経済の自動化」で切り替えます。" :detail='{"size": [2560, 1440], "view": [974, 473, 1078, 432], "mark": [1907, 699, 52, 53]}' />
 </div>
 
 CMFの初期設定では、MキーでMODメニューが開きます。「経済の自動化」が選択されていれば、そのまま「設定を開く」を押せます。
+
+<div class="ea-alert-steps ea-cmf-steps">
+<ZoomShot src="/screenshots/menu_japanese.jpg" alt="1. CMFのアクションバーで「MODメニュー」を開きます。バーの位置はCMFの設定で変わります。" :detail='{"size": [2560, 1440], "view": [2043, 1325, 287, 115], "mark": [2163, 1380, 57, 50]}' />
+<ZoomShot src="/screenshots/menu_japanese.jpg" alt="2. 左の一覧で「経済の自動化」を選びます。" :detail='{"size": [2560, 1440], "view": [486, 323, 546, 218], "mark": [550, 403, 415, 63]}' />
+<ZoomShot src="/screenshots/menu_japanese.jpg" alt="3. 右の「設定を開く」を押します。" :detail='{"size": [2560, 1440], "view": [1364, 371, 560, 224], "mark": [1531, 436, 236, 53]}' />
+</div>
 
 ## できること
 

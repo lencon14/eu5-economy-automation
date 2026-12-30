@@ -21,7 +21,7 @@ bp_ops_scan = {
 	change_variable = { name = bp_op_month add = 1 }
 	bp_op_gap_check = yes
 	# Only the closing hand fills these two. With it off (demolition alone), bp_op_wind_down may have put a building on the
-	# open list today; it stays there for the hidden window.
+	# open list on the first; it stays there for the hidden window.
 	if = {
 		limit = { bp_ops_acting = yes }
 		clear_variable_list = bp_op_close_list

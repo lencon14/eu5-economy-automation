@@ -22,17 +22,21 @@ Dla <strong>Europa Universalis V 1.4</strong>. Nie wymaga innych modów. Można 
 - Na stronie Przegląd wybierz jeden z trzech szablonów (Wzrost, Zrównoważony, Ostrożny) albo zmień dowolną zasadę, typ, towar lub lokację. Trzy własne sloty pozwalają zapisać i wyeksportować ustawienia do innego zapisu.
 - Domyślnie opcja „Całość finansów” jest wyłączona, a „Zarządzanie kredytami” jest włączone. Aby samodzielnie ustalać „Koszt dyplomacji”, wyłącz koło zębate w tym wierszu przed włączeniem opcji „Całość finansów”. „Pozostałe utrzymanie” ma osobne ustawienie. Istniejące zapisy gry zachowują ustawienia delegowania.
 
-<ZoomShot src="/screenshots/open_settings_english.jpg" alt="Otwieranie okna ustawień (zakładka Państwo → Decyzje)" caption="Otwieranie okna ustawień (zakładka Państwo → Decyzje)" />
+<ZoomShot src="/screenshots/decision_polish.jpg" :route="[{&quot;label&quot;: &quot;Zawartość → Decyzje&quot;, &quot;box&quot;: [673, 124, 87, 54], &quot;badge&quot;: [804, 151]}, {&quot;label&quot;: &quot;Automatyzacja gospodarki: ustawienia&quot;, &quot;box&quot;: [27, 889, 551, 46], &quot;badge&quot;: [760, 912]}, {&quot;label&quot;: &quot;Otwórz ustawienia&quot;, &quot;box&quot;: [936, 907, 676, 52], &quot;badge&quot;: [1657, 933]}]" alt="Otwieranie okna ustawień (zakładka Państwo → Decyzje)" />
+
+<div class="ea-activation">
+<ZoomShot src="/screenshots/overview_polish.jpg" alt="4. Aby rozpocząć automatyzację, włącz opcję „Buduj i ulepszaj automatycznie” za pomocą koła zębatego w lewym górnym rogu." :detail='{"size": [2560, 1440], "view": [0, 103, 638, 193], "mark": [17, 175, 48, 49]}' />
+</div>
 
 <TemplateCards />
 
 ### Otwieranie ustawień z powiadomień u góry ekranu {#decision-alert}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/alert_open.jpg" alt="1. Kliknij lewym przyciskiem myszy powiadomienie „Dostępna decyzja”. Szukaj białych zwojów z zieloną wstążką. Jeśli chorągiewki na siebie nachodzą, najedź na nie kursorem, by sprawdzić nazwę." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1756, 50, 61, 106]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="2. Kliknij nazwę „Automatyzacja gospodarki: ustawienia”. Jeśli używasz też automatyzacji dworu, wybierz „Automatyzacja gospodarki i dworu: ustawienia”." :detail='{"size": [2560, 1440], "view": [8, 728, 740, 296], "mark": [263, 889, 223, 46]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="3. W oknie decyzji wybierz „Otwórz ustawienia”." :detail='{"size": [2560, 1440], "view": [840, 700, 880, 352], "mark": [936, 905, 676, 52]}' />
-<ZoomShot src="/screenshots/alert_result.jpg" alt="Dzwonek obok × w prawym górnym rogu ustawień pozwala pokazać lub ukryć w powiadomieniu tylko tę decyzję. Jeśli dzwonek jest przekreślony na czerwono, kliknij go, aby znów wyświetlić tę decyzję." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
+<ZoomShot src="/screenshots/decision_polish.jpg" alt="1. Kliknij lewym przyciskiem myszy powiadomienie „Dostępna decyzja”. Szukaj białych zwojów z zieloną wstążką. Jeśli chorągiewki na siebie nachodzą, najedź na nie kursorem, by sprawdzić nazwę." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1755, 50, 61, 106]}' />
+<ZoomShot src="/screenshots/decision_polish.jpg" alt="2. Kliknij nazwę „Automatyzacja gospodarki: ustawienia”. Jeśli używasz też automatyzacji dworu, wybierz „Automatyzacja gospodarki i dworu: ustawienia”." :detail='{"size": [2560, 1440], "view": [8, 783, 740, 296], "mark": [29, 889, 549, 47]}' />
+<ZoomShot src="/screenshots/decision_polish.jpg" alt="3. W oknie decyzji wybierz „Otwórz ustawienia”." :detail='{"size": [2560, 1440], "view": [841, 741, 878, 351], "mark": [936, 906, 676, 52]}' />
+<ZoomShot src="/screenshots/overview_polish.jpg" alt="Dzwonek obok × w prawym górnym rogu ustawień pozwala pokazać lub ukryć w powiadomieniu tylko tę decyzję. Jeśli dzwonek jest przekreślony na czerwono, kliknij go, aby znów wyświetlić tę decyzję." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
 </div>
 
 Jeśli nie widzisz chorągiewki, otwórz listę decyzji w panelu kraju. Jeśli całe powiadomienie jest ukryte, przywróć „Dostępna decyzja” w „Menu powiadomień”.
@@ -41,13 +45,18 @@ Jeśli nie widzisz chorągiewki, otwórz listę decyzji w panelu kraju. Jeśli c
 
 Jeśli korzystasz z [CMF](https://steamcommunity.com/sharedfiles/filedetails/?id=3692202776), wczytaj go przed modem „Automatyzacja gospodarki”. Decyzja jest dostępna również bez CMF.
 
-<div class="ea-alert-steps ea-cmf-steps">
-<ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. Na pasku akcji CMF otwórz „Menu Modów”. Położenie paska zależy od ustawień CMF." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="2. Po lewej wybierz „Automatyzacja gospodarki”." :detail='{"size": [1400, 787], "view": [284, 164, 270, 108], "mark": [301, 219, 226, 37]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="3. Po prawej kliknij „Otwórz ustawienia”." :detail='{"size": [1400, 787], "view": [785, 201, 240, 96], "mark": [838, 239, 127, 29]}' />
+<div class="ea-alert-steps">
+<ZoomShot src="/screenshots/shortcut_polish.jpg" alt="Kliknij EA na pasku akcji CMF, aby otworzyć ustawienia. Przycisk jest domyślnie widoczny." :detail='{"size": [2560, 1440], "view": [1448, 1096, 860, 344], "mark": [2112, 1385, 52, 50]}' />
+<ZoomShot src="/screenshots/visibility_polish.jpg" alt="Aby pokazać lub ukryć EA, wybierz CMF → Pasek akcji → Widoczne przyciski → „Automatyzacja gospodarki”." :detail='{"size": [2560, 1440], "view": [974, 473, 1078, 432], "mark": [1907, 699, 52, 53]}' />
 </div>
 
 Domyślnie klawisz M otwiera Menu Modów w CMF. Jeśli wciąż wybrany jest mod „Automatyzacja gospodarki”, kliknij „Otwórz ustawienia”.
+
+<div class="ea-alert-steps ea-cmf-steps">
+<ZoomShot src="/screenshots/menu_polish.jpg" alt="1. Na pasku akcji CMF otwórz „Menu Modów”. Położenie paska zależy od ustawień CMF." :detail='{"size": [2560, 1440], "view": [2043, 1325, 287, 115], "mark": [2163, 1380, 57, 50]}' />
+<ZoomShot src="/screenshots/menu_polish.jpg" alt="2. Po lewej wybierz „Automatyzacja gospodarki”." :detail='{"size": [2560, 1440], "view": [486, 323, 546, 218], "mark": [550, 403, 415, 63]}' />
+<ZoomShot src="/screenshots/menu_polish.jpg" alt="3. Po prawej kliknij „Otwórz ustawienia”." :detail='{"size": [2560, 1440], "view": [1364, 371, 560, 224], "mark": [1531, 436, 236, 53]}' />
+</div>
 
 ## Co potrafi
 

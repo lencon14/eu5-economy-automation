@@ -22,17 +22,21 @@ EU5의 경제는 일일이 손으로 다루기엔 너무 크고, 아무렇게나
 - “개요” 페이지에서 세 템플릿(성장·균형·신중) 중 하나를 고르거나 규칙·종류·재화·지점을 자유롭게 바꿀 수 있습니다. 사용자 지정 칸 3개로 다른 세이브에 내보낼 수 있습니다.
 - 기본적으로 ‘재정 전체’는 꺼져 있고 ‘신용 관리’는 켜져 있습니다. ‘외교 비용’을 직접 정하려면 ‘재정 전체’를 켜기 전에 ‘외교 비용’ 행의 톱니바퀴를 끄세요. ‘그 밖의 유지비’는 별도로 설정할 수 있습니다. 기존 저장 게임의 위임 설정은 유지됩니다.
 
-<ZoomShot src="/screenshots/open_settings_english.jpg" alt="설정 창 열기 (국가 탭 → 결단)" caption="설정 창 열기 (국가 탭 → 결단)" />
+<ZoomShot src="/screenshots/decision_korean.jpg" :route="[{&quot;label&quot;: &quot;콘텐츠 → 결단&quot;, &quot;box&quot;: [673, 124, 87, 54], &quot;badge&quot;: [804, 151]}, {&quot;label&quot;: &quot;경제 자동화: 설정&quot;, &quot;box&quot;: [27, 889, 551, 46], &quot;badge&quot;: [760, 912]}, {&quot;label&quot;: &quot;설정 열기&quot;, &quot;box&quot;: [936, 907, 676, 52], &quot;badge&quot;: [1657, 933]}]" alt="설정 창 열기 (국가 탭 → 결단)" />
+
+<div class="ea-activation">
+<ZoomShot src="/screenshots/overview_korean.jpg" alt="4. 왼쪽 위의 톱니바퀴를 눌러 ‘자동으로 건설하고 개선하기’ 항목을 켜면 자동화가 시작됩니다." :detail='{"size": [2560, 1440], "view": [0, 103, 638, 193], "mark": [17, 175, 48, 49]}' />
+</div>
 
 <TemplateCards />
 
 ### 화면 상단 알림에서 설정 열기 {#decision-alert}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/alert_open.jpg" alt="1. 초록색 리본으로 묶은 흰 두루마리 모양의 ‘결단 이용 가능’ 알림을 왼쪽 클릭합니다. 깃발이 겹치면 마우스 포인터를 올려 이름을 확인하세요." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1756, 50, 61, 106]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="2. ‘경제 자동화: 설정’ 이름을 클릭합니다. 궁정 자동화도 함께 사용하면 ‘경제와 궁정 자동화: 설정’으로 표시됩니다." :detail='{"size": [2560, 1440], "view": [8, 728, 740, 296], "mark": [263, 889, 223, 46]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="3. 결단 창에서 ‘설정 열기’를 선택합니다." :detail='{"size": [2560, 1440], "view": [840, 700, 880, 352], "mark": [936, 905, 676, 52]}' />
-<ZoomShot src="/screenshots/alert_result.jpg" alt="설정 창 오른쪽 위의 × 왼쪽에 있는 종을 누르면 이 결단만 알림에 표시하거나 숨길 수 있습니다. 종에 빨간 사선이 그어져 있다면 클릭하여 알림에 다시 표시하세요." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
+<ZoomShot src="/screenshots/decision_korean.jpg" alt="1. 초록색 리본으로 묶은 흰 두루마리 모양의 ‘결단 이용 가능’ 알림을 왼쪽 클릭합니다. 깃발이 겹치면 마우스 포인터를 올려 이름을 확인하세요." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1755, 50, 61, 106]}' />
+<ZoomShot src="/screenshots/decision_korean.jpg" alt="2. ‘경제 자동화: 설정’ 이름을 클릭합니다. 궁정 자동화도 함께 사용하면 ‘경제와 궁정 자동화: 설정’으로 표시됩니다." :detail='{"size": [2560, 1440], "view": [8, 783, 740, 296], "mark": [29, 889, 549, 47]}' />
+<ZoomShot src="/screenshots/decision_korean.jpg" alt="3. 결단 창에서 ‘설정 열기’를 선택합니다." :detail='{"size": [2560, 1440], "view": [841, 741, 878, 351], "mark": [936, 906, 676, 52]}' />
+<ZoomShot src="/screenshots/overview_korean.jpg" alt="설정 창 오른쪽 위의 × 왼쪽에 있는 종을 누르면 이 결단만 알림에 표시하거나 숨길 수 있습니다. 종에 빨간 사선이 그어져 있다면 클릭하여 알림에 다시 표시하세요." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
 </div>
 
 깃발이 보이지 않으면 국가 창에서 결단 목록을 엽니다. 알림 전체를 숨겼다면 ‘알림 메뉴’에서 ‘결단 이용 가능’ 알림을 다시 켜세요.
@@ -41,13 +45,18 @@ EU5의 경제는 일일이 손으로 다루기엔 너무 크고, 아무렇게나
 
 [CMF](https://steamcommunity.com/sharedfiles/filedetails/?id=3692202776)를 사용한다면 ‘경제 자동화’보다 먼저 불러오세요. CMF가 없어도 결단에서 설정을 열 수 있습니다.
 
-<div class="ea-alert-steps ea-cmf-steps">
-<ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. CMF 액션 바에서 ‘모드 메뉴’를 여세요. 액션 바 위치는 CMF 설정에 따라 달라집니다." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="2. 왼쪽 목록에서 ‘경제 자동화’ 항목을 선택하세요." :detail='{"size": [1400, 787], "view": [284, 164, 270, 108], "mark": [301, 219, 226, 37]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="3. 오른쪽의 ‘설정 열기’ 버튼을 누르세요." :detail='{"size": [1400, 787], "view": [785, 201, 240, 96], "mark": [838, 239, 127, 29]}' />
+<div class="ea-alert-steps">
+<ZoomShot src="/screenshots/shortcut_korean.jpg" alt="CMF 액션 바에서 EA를 한 번 누르면 설정이 열립니다. 이 버튼은 기본적으로 표시됩니다." :detail='{"size": [2560, 1440], "view": [1448, 1096, 860, 344], "mark": [2112, 1385, 52, 50]}' />
+<ZoomShot src="/screenshots/visibility_korean.jpg" alt="CMF → 액션 바 → 표시되는 버튼 → ‘경제 자동화’에서 EA를 표시하거나 숨길 수 있습니다." :detail='{"size": [2560, 1440], "view": [974, 473, 1078, 432], "mark": [1907, 699, 52, 53]}' />
 </div>
 
 CMF의 기본 단축키 M을 누르면 모드 메뉴가 열립니다. ‘경제 자동화’ 항목이 이미 선택되어 있다면 ‘설정 열기’ 버튼을 누르세요.
+
+<div class="ea-alert-steps ea-cmf-steps">
+<ZoomShot src="/screenshots/menu_korean.jpg" alt="1. CMF 액션 바에서 ‘모드 메뉴’를 여세요. 액션 바 위치는 CMF 설정에 따라 달라집니다." :detail='{"size": [2560, 1440], "view": [2043, 1325, 287, 115], "mark": [2163, 1380, 57, 50]}' />
+<ZoomShot src="/screenshots/menu_korean.jpg" alt="2. 왼쪽 목록에서 ‘경제 자동화’ 항목을 선택하세요." :detail='{"size": [2560, 1440], "view": [486, 323, 546, 218], "mark": [550, 403, 415, 63]}' />
+<ZoomShot src="/screenshots/menu_korean.jpg" alt="3. 오른쪽의 ‘설정 열기’ 버튼을 누르세요." :detail='{"size": [2560, 1440], "view": [1364, 371, 560, 224], "mark": [1531, 436, 236, 53]}' />
+</div>
 
 ## 할 수 있는 일
 

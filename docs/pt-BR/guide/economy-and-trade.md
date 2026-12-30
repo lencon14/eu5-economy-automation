@@ -34,8 +34,8 @@ glanceKey: "economy_trade"
 ### Como controlar seus impostos e gastos {#manual-balance}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/balance_default.jpg" alt="1. Exemplo em japonês. “Finanças no geral” começa desativado." :detail='{"size": [1400, 787], "view": [2, 143, 400, 160], "mark": [9, 187, 381, 27]}' />
-<ZoomShot src="/screenshots/balance_hand.jpg" alt="2. Para definir “Gasto Diplomático” manualmente, desligue a engrenagem dessa linha. “Outras manutenções” tem um controle separado." :detail='{"size": [1400, 787], "view": [2, 238, 400, 160], "mark": [30, 302, 122, 30]}' />
+<ZoomShot src="/screenshots/balance_braz_por.jpg" alt="1. A opção “Finanças no geral” vem desativada." :detail='{"size": [2560, 1440], "view": [4, 261, 732, 293], "mark": [16, 342, 712, 50]}' />
+<ZoomShot src="/screenshots/balance_braz_por.jpg" alt="2. Para definir “Gasto Diplomático” manualmente, desligue a engrenagem dessa linha. “Outras manutenções” tem um controle separado." :detail='{"size": [2560, 1440], "view": [4, 435, 732, 293], "mark": [55, 552, 50, 57]}' />
 </div>
 
 **Gasto Diplomático**

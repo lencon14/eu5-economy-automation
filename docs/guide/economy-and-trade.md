@@ -34,8 +34,8 @@ glanceKey: "economy_trade"
 ### Keeping taxes and spending under your control {#manual-balance}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/balance_default.jpg" alt="1. Overall Balance is off by default. The screenshot shows the Japanese interface." :detail='{"size": [1400, 787], "view": [2, 143, 400, 160], "mark": [9, 187, 381, 27]}' />
-<ZoomShot src="/screenshots/balance_hand.jpg" alt="2. To set Diplomatic Spending manually, switch off the gear on that row. Other Maintenance has a separate gear." :detail='{"size": [1400, 787], "view": [2, 238, 400, 160], "mark": [30, 302, 122, 30]}' />
+<ZoomShot src="/screenshots/balance_english.jpg" alt="1. Overall Balance is off by default." :detail='{"size": [2560, 1440], "view": [4, 261, 732, 293], "mark": [16, 342, 712, 50]}' />
+<ZoomShot src="/screenshots/balance_english.jpg" alt="2. To set Diplomatic Spending manually, switch off the gear on that row. Other Maintenance has a separate gear." :detail='{"size": [2560, 1440], "view": [4, 435, 732, 293], "mark": [55, 552, 50, 57]}' />
 </div>
 
 **Diplomatic Spending**

@@ -22,17 +22,21 @@ EU5的经济太庞大，无法全靠手动打理；又太重要，不能盲目�
 - 在“总览”页选择三个模板（成长、均衡、稳健）之一，或随时调整规则、类型、商品和地点。三个自定义栏位可保存并导出到其他存档。
 - “整体财政”默认关闭，“信贷管理”默认开启。如需手动设置“外交支出”，请先关闭该行的齿轮，再开启“整体财政”。“其他维护费”可单独设置。已有存档会保留原来的委托设置。
 
-<ZoomShot src="/screenshots/open_settings_english.jpg" alt="打开设置窗口（国家页签 → 决议）" caption="打开设置窗口（国家页签 → 决议）" />
+<ZoomShot src="/screenshots/decision_simp_chinese.jpg" :route="[{&quot;label&quot;: &quot;内容 → 决议&quot;, &quot;box&quot;: [673, 124, 87, 54], &quot;badge&quot;: [804, 151]}, {&quot;label&quot;: &quot;经济自动操作：设置&quot;, &quot;box&quot;: [27, 889, 551, 46], &quot;badge&quot;: [760, 912]}, {&quot;label&quot;: &quot;打开设置&quot;, &quot;box&quot;: [936, 894, 676, 52], &quot;badge&quot;: [1657, 920]}]" alt="打开设置窗口（国家页签 → 决议）" />
+
+<div class="ea-activation">
+<ZoomShot src="/screenshots/overview_simp_chinese.jpg" alt="4. 点击左上角的齿轮，开启“自动建设与改进”，即可启动自动化。" :detail='{"size": [2560, 1440], "view": [0, 103, 638, 193], "mark": [17, 175, 48, 49]}' />
+</div>
 
 <TemplateCards />
 
 ### 从屏幕顶部的提醒打开设置 {#decision-alert}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/alert_open.jpg" alt="1. 左键单击“决议可用”。图标是用绿色丝带系着的白色卷轴。如果旗帜相互重叠，可将鼠标悬停在旗帜上查看名称。" :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1756, 50, 61, 106]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="2. 点击“经济自动操作：设置”的名称。同时使用宫廷自动操作时，请选择“经济与宫廷自动操作：设置”。" :detail='{"size": [2560, 1440], "view": [8, 728, 740, 296], "mark": [263, 889, 223, 46]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="3. 在决议窗口中选择“打开设置”。" :detail='{"size": [2560, 1440], "view": [840, 700, 880, 352], "mark": [936, 905, 676, 52]}' />
-<ZoomShot src="/screenshots/alert_result.jpg" alt="点击设置窗口右上角 × 左侧的铃铛，即可在提醒中显示或隐藏这项决议，其他决议不受影响。如果铃铛上有红色斜线，点击它即可恢复这项决议的提醒。" :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
+<ZoomShot src="/screenshots/decision_simp_chinese.jpg" alt="1. 左键单击“决议可用”。图标是用绿色丝带系着的白色卷轴。如果旗帜相互重叠，可将鼠标悬停在旗帜上查看名称。" :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1755, 50, 61, 106]}' />
+<ZoomShot src="/screenshots/decision_simp_chinese.jpg" alt="2. 点击“经济自动操作：设置”的名称。同时使用宫廷自动操作时，请选择“经济与宫廷自动操作：设置”。" :detail='{"size": [2560, 1440], "view": [8, 783, 740, 296], "mark": [29, 889, 549, 47]}' />
+<ZoomShot src="/screenshots/decision_simp_chinese.jpg" alt="3. 在决议窗口中选择“打开设置”。" :detail='{"size": [2560, 1440], "view": [841, 741, 878, 351], "mark": [936, 893, 676, 52]}' />
+<ZoomShot src="/screenshots/overview_simp_chinese.jpg" alt="点击设置窗口右上角 × 左侧的铃铛，即可在提醒中显示或隐藏这项决议，其他决议不受影响。如果铃铛上有红色斜线，点击它即可恢复这项决议的提醒。" :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
 </div>
 
 如果看不到旗帜，可从国家面板打开决议列表。如果隐藏了整条提醒，可在“提醒菜单”中恢复“决议可用”。
@@ -41,13 +45,18 @@ EU5的经济太庞大，无法全靠手动打理；又太重要，不能盲目�
 
 如果使用 [CMF](https://steamcommunity.com/sharedfiles/filedetails/?id=3692202776)，请将其排在“经济自动操作”之前加载。未安装 CMF 时，仍可通过决议打开设置。
 
-<div class="ea-alert-steps ea-cmf-steps">
-<ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. 在 CMF 的动作栏上打开“模组菜单”。动作栏的位置取决于 CMF 设置。" :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="2. 在左侧列表中选择“经济自动操作”。" :detail='{"size": [1400, 787], "view": [284, 164, 270, 108], "mark": [301, 219, 226, 37]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="3. 点击右侧的“打开设置”。" :detail='{"size": [1400, 787], "view": [785, 201, 240, 96], "mark": [838, 239, 127, 29]}' />
+<div class="ea-alert-steps">
+<ZoomShot src="/screenshots/shortcut_simp_chinese.jpg" alt="单击 CMF 动作栏上默认显示的“EA”按钮即可打开设置。" :detail='{"size": [2560, 1440], "view": [1448, 1096, 860, 344], "mark": [2112, 1385, 52, 50]}' />
+<ZoomShot src="/screenshots/visibility_simp_chinese.jpg" alt="在 CMF 的“动作栏”→“显示按钮”→“经济自动操作”中可以显示或隐藏“EA”。" :detail='{"size": [2560, 1440], "view": [974, 473, 1078, 432], "mark": [1907, 699, 52, 53]}' />
 </div>
 
 CMF 默认按 M 键打开“模组菜单”。如果已选中“经济自动操作”，直接点击“打开设置”即可。
+
+<div class="ea-alert-steps ea-cmf-steps">
+<ZoomShot src="/screenshots/menu_simp_chinese.jpg" alt="1. 在 CMF 的动作栏上打开“模组菜单”。动作栏的位置取决于 CMF 设置。" :detail='{"size": [2560, 1440], "view": [2043, 1325, 287, 115], "mark": [2163, 1380, 57, 50]}' />
+<ZoomShot src="/screenshots/menu_simp_chinese.jpg" alt="2. 在左侧列表中选择“经济自动操作”。" :detail='{"size": [2560, 1440], "view": [486, 323, 546, 218], "mark": [550, 403, 415, 63]}' />
+<ZoomShot src="/screenshots/menu_simp_chinese.jpg" alt="3. 点击右侧的“打开设置”。" :detail='{"size": [2560, 1440], "view": [1364, 371, 560, 224], "mark": [1531, 436, 236, 53]}' />
+</div>
 
 ## 可以做什么
 

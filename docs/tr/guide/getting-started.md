@@ -22,17 +22,21 @@ EU5'in ekonomisi elle yönetilemeyecek kadar büyük, körü körüne devredilem
 - Genel bakış sayfasında üç şablondan (Büyüme, Dengeli, Temkinli) birini seçebilir veya herhangi bir kuralı, türü, malı veya ili özelleştirebilirsiniz. Üç özel yuva ayarları başka bir kayda aktarmanızı sağlar.
 - Varsayılan olarak “Maliyenin tümü” kapalı, “Kredi yönetimi” açıktır. “Diplomatik Harcama” oranını kendiniz belirlemek için “Maliyenin tümü” seçeneğini açmadan önce ilgili satırdaki dişliyi kapatın. “Diğer bakım” ayrı bir dişliyle yönetilir. Mevcut kayıtlarınızdaki yetki devri ayarları korunur.
 
-<ZoomShot src="/screenshots/open_settings_english.jpg" alt="Ayarlar penceresini açma (Ülke sekmesi → Kararlar)" caption="Ayarlar penceresini açma (Ülke sekmesi → Kararlar)" />
+<ZoomShot src="/screenshots/decision_turkish.jpg" :route="[{&quot;label&quot;: &quot;İçerik → Kararlar&quot;, &quot;box&quot;: [673, 124, 87, 54], &quot;badge&quot;: [804, 151]}, {&quot;label&quot;: &quot;Ekonomi Otomatikleştirme: ayarlar&quot;, &quot;box&quot;: [27, 889, 551, 46], &quot;badge&quot;: [760, 912]}, {&quot;label&quot;: &quot;Ayarları aç&quot;, &quot;box&quot;: [936, 907, 676, 52], &quot;badge&quot;: [1657, 933]}]" alt="Ayarlar penceresini açma (Ülke sekmesi → Kararlar)" />
+
+<div class="ea-activation">
+<ZoomShot src="/screenshots/overview_turkish.jpg" alt="4. Otomasyonu başlatmak için sol üstteki dişli simgesine tıklayıp “Otomatik inşa et ve geliştir” seçeneğini açın." :detail='{"size": [2560, 1440], "view": [0, 103, 638, 193], "mark": [17, 175, 48, 49]}' />
+</div>
 
 <TemplateCards />
 
 ### Üstteki uyarılardan ayarları açma {#decision-alert}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/alert_open.jpg" alt="1. Yeşil kurdeleyle bağlanmış beyaz parşömenleri bulun ve “Karar Alınabilir” uyarısına sol tıklayın. Bayraklar üst üste geliyorsa adlarını görmek için imleci üzerlerine getirin." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1756, 50, 61, 106]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="2. “Ekonomi Otomatikleştirme: ayarlar” adına tıklayın. Saray otomatikleştirmesini de kullanıyorsanız “Ekonomi ve Saray Otomatikleştirme: ayarlar” seçeneğine tıklayın." :detail='{"size": [2560, 1440], "view": [8, 728, 740, 296], "mark": [263, 889, 223, 46]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="3. Karar penceresinde “Ayarları aç” seçeneğine tıklayın." :detail='{"size": [2560, 1440], "view": [840, 700, 880, 352], "mark": [936, 905, 676, 52]}' />
-<ZoomShot src="/screenshots/alert_result.jpg" alt="Ayarların sağ üst köşesindeki × işaretinin solunda bulunan zille yalnızca bu kararı uyarıda gösterebilir veya gizleyebilirsiniz. Zilin üzerinde kırmızı çizgi varsa kararı tekrar göstermek için zile tıklayın." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
+<ZoomShot src="/screenshots/decision_turkish.jpg" alt="1. Yeşil kurdeleyle bağlanmış beyaz parşömenleri bulun ve “Karar Alınabilir” uyarısına sol tıklayın. Bayraklar üst üste geliyorsa adlarını görmek için imleci üzerlerine getirin." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1755, 50, 61, 106]}' />
+<ZoomShot src="/screenshots/decision_turkish.jpg" alt="2. “Ekonomi Otomatikleştirme: ayarlar” adına tıklayın. Saray otomatikleştirmesini de kullanıyorsanız “Ekonomi ve Saray Otomatikleştirme: ayarlar” seçeneğine tıklayın." :detail='{"size": [2560, 1440], "view": [8, 783, 740, 296], "mark": [29, 889, 549, 47]}' />
+<ZoomShot src="/screenshots/decision_turkish.jpg" alt="3. Karar penceresinde “Ayarları aç” seçeneğine tıklayın." :detail='{"size": [2560, 1440], "view": [841, 741, 878, 351], "mark": [936, 906, 676, 52]}' />
+<ZoomShot src="/screenshots/overview_turkish.jpg" alt="Ayarların sağ üst köşesindeki × işaretinin solunda bulunan zille yalnızca bu kararı uyarıda gösterebilir veya gizleyebilirsiniz. Zilin üzerinde kırmızı çizgi varsa kararı tekrar göstermek için zile tıklayın." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
 </div>
 
 Bayrağı göremiyorsanız karar listesini ülke panelinden açın. Uyarının tamamını gizlediyseniz “Uyarı Menüsü” üzerinden “Karar Alınabilir” uyarısını yeniden etkinleştirin.
@@ -41,13 +45,18 @@ Bayrağı göremiyorsanız karar listesini ülke panelinden açın. Uyarının t
 
 [CMF](https://steamcommunity.com/sharedfiles/filedetails/?id=3692202776) kullanıyorsanız yükleme sırasında CMF’yi “Ekonomi Otomatikleştirme” modunun önüne alın. CMF olmadan da kararı kullanabilirsiniz.
 
-<div class="ea-alert-steps ea-cmf-steps">
-<ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. CMF eylem çubuğundan “Mod Menüsü” bölümünü açın. Çubuğun konumu CMF ayarlarına bağlıdır." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="2. Soldaki listeden “Ekonomi Otomatikleştirme” seçeneğini seçin." :detail='{"size": [1400, 787], "view": [284, 164, 270, 108], "mark": [301, 219, 226, 37]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="3. Sağdaki “Ayarları aç” düğmesine tıklayın." :detail='{"size": [1400, 787], "view": [785, 201, 240, 96], "mark": [838, 239, 127, 29]}' />
+<div class="ea-alert-steps">
+<ZoomShot src="/screenshots/shortcut_turkish.jpg" alt="Ayarları açmak için CMF eylem çubuğunda EA düğmesine bir kez tıklayın. Düğme varsayılan olarak görünür." :detail='{"size": [2560, 1440], "view": [1448, 1096, 860, 344], "mark": [2112, 1385, 52, 50]}' />
+<ZoomShot src="/screenshots/visibility_turkish.jpg" alt="EA düğmesini göstermek veya gizlemek için CMF → Eylem Çubuğu → Görünür Düğmeler → “Ekonomi Otomatikleştirme” yolunu izleyin." :detail='{"size": [2560, 1440], "view": [974, 473, 1078, 432], "mark": [1907, 699, 52, 53]}' />
 </div>
 
 CMF varsayılan olarak M tuşuyla Mod Menüsü ekranını açar. “Ekonomi Otomatikleştirme” zaten seçiliyse “Ayarları aç” düğmesine tıklayın.
+
+<div class="ea-alert-steps ea-cmf-steps">
+<ZoomShot src="/screenshots/menu_turkish.jpg" alt="1. CMF eylem çubuğundan “Mod Menüsü” bölümünü açın. Çubuğun konumu CMF ayarlarına bağlıdır." :detail='{"size": [2560, 1440], "view": [2043, 1325, 287, 115], "mark": [2163, 1380, 57, 50]}' />
+<ZoomShot src="/screenshots/menu_turkish.jpg" alt="2. Soldaki listeden “Ekonomi Otomatikleştirme” seçeneğini seçin." :detail='{"size": [2560, 1440], "view": [486, 323, 546, 218], "mark": [550, 403, 415, 63]}' />
+<ZoomShot src="/screenshots/menu_turkish.jpg" alt="3. Sağdaki “Ayarları aç” düğmesine tıklayın." :detail='{"size": [2560, 1440], "view": [1364, 371, 560, 224], "mark": [1531, 436, 236, 53]}' />
+</div>
 
 ## Neler yapabilir
 

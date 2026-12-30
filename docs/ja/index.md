@@ -53,7 +53,7 @@ features:
     spec-lang="japanese"
     heading="設定ウィンドウを見る"
     subtitle="各タブをクリックしてゲーム内 UI を確認できます。画像クリックで拡大表示します。"
-    :tabs='[{"id": "overview", "label": "概要", "caption": "概要", "file": "overview_japanese.jpg"}, {"id": "buildings", "label": "建造物", "caption": "建造物", "file": "buildings_japanese.jpg"}, {"id": "rgo", "label": "RGO", "caption": "RGO", "file": "rgo_japanese.jpg"}, {"id": "urban", "label": "都市化", "caption": "都市化", "file": "urban_japanese.jpg"}, {"id": "balance", "label": "収支", "caption": "収支", "file": "balance_default.jpg"}, {"id": "trade", "label": "交易", "caption": "交易", "file": "trade_japanese.jpg"}, {"id": "cabinet", "label": "内閣", "caption": "内閣", "file": "cabinet_japanese.jpg"}, {"id": "navy", "label": "海洋プレゼンス", "caption": "海洋プレゼンス", "file": "navy_japanese.jpg"}, {"id": "places", "label": "場所", "caption": "場所", "file": "places_japanese.jpg"}]'
+    :tabs='[{"id": "overview", "label": "概要", "caption": "概要", "file": "overview_japanese.jpg"}, {"id": "buildings", "label": "建造物", "caption": "建造物", "file": "buildings_japanese.jpg"}, {"id": "rgo", "label": "RGO", "caption": "RGO", "file": "rgo_japanese.jpg"}, {"id": "urban", "label": "都市化", "caption": "都市化", "file": "urban_japanese.jpg"}, {"id": "balance", "label": "収支", "caption": "収支", "file": "balance_japanese.jpg"}, {"id": "trade", "label": "交易", "caption": "交易", "file": "trade_japanese.jpg"}, {"id": "cabinet", "label": "内閣", "caption": "内閣", "file": "cabinet_japanese.jpg"}, {"id": "navy", "label": "海洋プレゼンス", "caption": "海洋プレゼンス", "file": "navy_japanese.jpg"}, {"id": "places", "label": "場所", "caption": "場所", "file": "places_japanese.jpg"}]'
   />
 </div>
 

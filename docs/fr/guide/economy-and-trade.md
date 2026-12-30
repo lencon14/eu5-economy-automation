@@ -34,8 +34,8 @@ glanceKey: "economy_trade"
 ### Garder la main sur les impôts et les dépenses {#manual-balance}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/balance_default.jpg" alt="1. Dans cet exemple en japonais, « Ensemble des finances » est désactivé au départ." :detail='{"size": [1400, 787], "view": [2, 143, 400, 160], "mark": [9, 187, 381, 27]}' />
-<ZoomShot src="/screenshots/balance_hand.jpg" alt="2. Pour gérer « Dépenses diplomatiques » vous-même, désactivez la roue dentée de cette ligne. « Autre maintenance » a sa propre roue dentée." :detail='{"size": [1400, 787], "view": [2, 238, 400, 160], "mark": [30, 302, 122, 30]}' />
+<ZoomShot src="/screenshots/balance_french.jpg" alt="1. « Ensemble des finances » est désactivé par défaut." :detail='{"size": [2560, 1440], "view": [4, 261, 732, 293], "mark": [16, 342, 712, 50]}' />
+<ZoomShot src="/screenshots/balance_french.jpg" alt="2. Pour gérer « Dépenses diplomatiques » vous-même, désactivez la roue dentée de cette ligne. « Autre maintenance » a sa propre roue dentée." :detail='{"size": [2560, 1440], "view": [4, 435, 732, 293], "mark": [55, 552, 50, 57]}' />
 </div>
 
 **Dépenses diplomatiques**

@@ -1912,8 +1912,10 @@ bp_ord_idle = {
 # Avoid queuing the trade suggestions in the same burst as the month's
 # construction quotes. A retry, an extra review or a stopped reader never
 # holds orders back. Never interrupt an order round that has already begun.
+# Not before the month's trade is through: it clears marks the decision reads (bp_mtr_ig) and reads one the decision clears (bp_ord_try).
 bp_ord_read_turn = {
 	exists = var:bp_ord_pending
+	OR = { exists = var:bp_ord_begun NOT = { exists = var:bp_month_wait } bp_order_running = no }
 	OR = {
 		exists = var:bp_ord_begun
 		exists = var:bp_ord_relook

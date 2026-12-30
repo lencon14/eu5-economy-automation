@@ -22,17 +22,21 @@ Para <strong>Europa Universalis V 1.4</strong>. Nenhum outro mod é necessário.
 - Na página Visão geral, escolha um dos três modelos (Crescimento, Equilibrado, Cauteloso) ou ajuste qualquer regra, tipo, mercadoria ou local. Três espaços personalizados permitem salvar e exportar configurações para outro save.
 - Por padrão, “Finanças no geral” começa desativado e “Gestão de crédito” começa ativada. Para controlar o “Gasto Diplomático” manualmente, desligue a engrenagem dessa linha antes de ativar “Finanças no geral”. “Outras manutenções” tem uma engrenagem própria. As escolhas de delegação são mantidas nas partidas salvas.
 
-<ZoomShot src="/screenshots/open_settings_english.jpg" alt="Abrir a janela de configurações (aba País → Decisões)" caption="Abrir a janela de configurações (aba País → Decisões)" />
+<ZoomShot src="/screenshots/decision_braz_por.jpg" :route="[{&quot;label&quot;: &quot;Conteúdo → Decisões&quot;, &quot;box&quot;: [673, 124, 87, 54], &quot;badge&quot;: [804, 151]}, {&quot;label&quot;: &quot;Automatização da Economia: configurações&quot;, &quot;box&quot;: [27, 889, 551, 46], &quot;badge&quot;: [760, 912]}, {&quot;label&quot;: &quot;Abrir as configurações&quot;, &quot;box&quot;: [936, 907, 676, 52], &quot;badge&quot;: [1657, 933]}]" alt="Abrir a janela de configurações (aba País → Decisões)" />
+
+<div class="ea-activation">
+<ZoomShot src="/screenshots/overview_braz_por.jpg" alt="4. Para iniciar a automação, ative “Construir e melhorar automaticamente” na engrenagem do canto superior esquerdo." :detail='{"size": [2560, 1440], "view": [0, 103, 638, 193], "mark": [17, 175, 48, 49]}' />
+</div>
 
 <TemplateCards />
 
 ### Como abrir as configurações pelos alertas no topo da tela {#decision-alert}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/alert_open.jpg" alt="1. Clique com o botão esquerdo em “Decisão Disponível”. Procure os pergaminhos brancos com uma fita verde. Se as bandeiras se sobrepuserem, passe o cursor sobre elas para ver o nome." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1756, 50, 61, 106]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="2. Clique no nome “Automatização da Economia: configurações”. Se usar também a Automatização da Corte, procure “Automatização da Economia e da Corte: configurações”." :detail='{"size": [2560, 1440], "view": [8, 728, 740, 296], "mark": [263, 889, 223, 46]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="3. Na janela da decisão, escolha “Abrir as configurações”." :detail='{"size": [2560, 1440], "view": [840, 700, 880, 352], "mark": [936, 905, 676, 52]}' />
-<ZoomShot src="/screenshots/alert_result.jpg" alt="O sino ao lado do × no canto superior direito das configurações mostra ou oculta apenas essa decisão no alerta. Se o sino tiver um risco vermelho, clique nele para voltar a mostrar essa decisão." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
+<ZoomShot src="/screenshots/decision_braz_por.jpg" alt="1. Clique com o botão esquerdo em “Decisão Disponível”. Procure os pergaminhos brancos com uma fita verde. Se as bandeiras se sobrepuserem, passe o cursor sobre elas para ver o nome." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1755, 50, 61, 106]}' />
+<ZoomShot src="/screenshots/decision_braz_por.jpg" alt="2. Clique no nome “Automatização da Economia: configurações”. Se usar também a Automatização da Corte, procure “Automatização da Economia e da Corte: configurações”." :detail='{"size": [2560, 1440], "view": [8, 783, 740, 296], "mark": [29, 889, 549, 47]}' />
+<ZoomShot src="/screenshots/decision_braz_por.jpg" alt="3. Na janela da decisão, escolha “Abrir as configurações”." :detail='{"size": [2560, 1440], "view": [841, 741, 878, 351], "mark": [936, 906, 676, 52]}' />
+<ZoomShot src="/screenshots/overview_braz_por.jpg" alt="O sino ao lado do × no canto superior direito das configurações mostra ou oculta apenas essa decisão no alerta. Se o sino tiver um risco vermelho, clique nele para voltar a mostrar essa decisão." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
 </div>
 
 Se a bandeira não aparecer, abra as decisões pelo painel do país. Se ocultou o alerta inteiro, restaure “Decisão Disponível” em “Menu de Alertas”.
@@ -41,13 +45,18 @@ Se a bandeira não aparecer, abra as decisões pelo painel do país. Se ocultou 
 
 Se você usa o [CMF](https://steamcommunity.com/sharedfiles/filedetails/?id=3692202776), carregue-o antes de Automatização da Economia. Sem o CMF, a decisão continua disponível.
 
-<div class="ea-alert-steps ea-cmf-steps">
-<ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. Abra o Menu de Mods na barra de ações do CMF. A posição da barra depende das configurações do CMF." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="2. Selecione “Automatização da Economia” à esquerda." :detail='{"size": [1400, 787], "view": [284, 164, 270, 108], "mark": [301, 219, 226, 37]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="3. Clique em “Abrir as configurações” à direita." :detail='{"size": [1400, 787], "view": [785, 201, 240, 96], "mark": [838, 239, 127, 29]}' />
+<div class="ea-alert-steps">
+<ZoomShot src="/screenshots/shortcut_braz_por.jpg" alt="Clique em EA na barra de ações do CMF para abrir as configurações. O botão fica visível por padrão." :detail='{"size": [2560, 1440], "view": [1448, 1096, 860, 344], "mark": [2112, 1385, 52, 50]}' />
+<ZoomShot src="/screenshots/visibility_braz_por.jpg" alt="Para mostrar ou ocultar EA, acesse CMF → Barra de Ações → Botões Visíveis → “Automatização da Economia”." :detail='{"size": [2560, 1440], "view": [974, 473, 1078, 432], "mark": [1907, 699, 52, 53]}' />
 </div>
 
 Por padrão, M abre o Menu de Mods do CMF. Se “Automatização da Economia” continuar selecionado, clique em “Abrir as configurações”.
+
+<div class="ea-alert-steps ea-cmf-steps">
+<ZoomShot src="/screenshots/menu_braz_por.jpg" alt="1. Abra o Menu de Mods na barra de ações do CMF. A posição da barra depende das configurações do CMF." :detail='{"size": [2560, 1440], "view": [2043, 1325, 287, 115], "mark": [2163, 1380, 57, 50]}' />
+<ZoomShot src="/screenshots/menu_braz_por.jpg" alt="2. Selecione “Automatização da Economia” à esquerda." :detail='{"size": [2560, 1440], "view": [486, 323, 546, 218], "mark": [550, 403, 415, 63]}' />
+<ZoomShot src="/screenshots/menu_braz_por.jpg" alt="3. Clique em “Abrir as configurações” à direita." :detail='{"size": [2560, 1440], "view": [1364, 371, 560, 224], "mark": [1531, 436, 236, 53]}' />
+</div>
 
 ## O que pode fazer
 

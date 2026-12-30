@@ -49,7 +49,31 @@ bp_nvs_adopt_now = {
 	}
 }
 # To a port (#341): the state is looked at before every order, not after it.
-bp_nv_home_look = { effect = { if = { limit = { exists = var:bp_nv_home_round } bp_nv_home_next = yes } } }
+# In a pause a fleet that can be sent keeps its turn: nothing is pressed until the game runs, and every other one chosen would have its
+# actions read again (#502). First those that are only asked answer, and one
+# that no port takes does not hold up those that can go.
+bp_nv_home_look = {
+	saved_scopes = { bp_paused bp_event }
+	effect = {
+		if = {
+			limit = {
+				exists = var:bp_nv_home_round
+				NOT = {
+					AND = {
+						OR = { scope:bp_paused = yes scope:bp_event = yes }
+						bp_nv_home_sendable = yes
+						NOT = { any_navy = { bp_nv_home_turn_due = yes exists = var:bp_nv_home_ask } }
+						OR = {
+							var:bp_nv_home ?= { NOT = { exists = var:bp_nv_home_refused } }
+							NOT = { any_navy = { bp_nv_home_turn_due = yes NOT = { exists = var:bp_nv_home_refused } } }
+						}
+					}
+				}
+			}
+			bp_nv_home_next = yes
+		}
+	}
+}
 # With the order. It counts for nothing but the record: a fleet that does not leave is sent again at its next turn, and that is
 # written down every two days, not at every turn.
 bp_nv_home_pressed = {

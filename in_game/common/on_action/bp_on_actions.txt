@@ -213,7 +213,7 @@ bp_on_building_construction_ended = {
 	effect = {
 		bp_on_construction_ended = yes
 		owner = {
-			if = { limit = { exists = var:bp_cadence_mode var:bp_cadence_mode = 2 } set_variable = { name = bp_cadence_dirty value = 1 } }
+			if = { limit = { exists = var:bp_cadence_mode OR = { var:bp_cadence_mode = 1 var:bp_cadence_mode = 2 } } set_variable = { name = bp_cadence_dirty value = 1 } }
 		}
 	}
 }
@@ -348,6 +348,7 @@ bp_on_monthly_link = {
 			}
 			bp_pm_hold_report = yes
 			bp_link_build = yes
+			set_variable = { name = bp_lk_month value = 1 days = 4 }
 		}
 		# #79: the types the war demand puts first, per market (cleared off the war demand).
 		set_variable = { name = bp_war_want_on value = 0 }
@@ -355,20 +356,12 @@ bp_on_monthly_link = {
 		bp_war_want_build = yes
 		# #81: the own markets (centre owned), for the per-market list in the settings window.
 		bp_mt_list_markets = { LIST = bp_ui_markets }
-		# #66 (docs/trade-replace-plan.md): the MOD's trade in the markets it took, with the internal switch.
-		if = {
-			limit = { exists = var:bp_api_trade_enabled }
-			bp_mt_month = yes
-		}
-		else_if = {
-			limit = { OR = { has_variable_list = bp_mt_markets has_variable_list = bp_mt_ready AND = { has_variable_list = bp_mt_took any_in_list = { variable = bp_mt_took count >= 1 } } } }
-			bp_mt_release = yes
-		}
-		# #64 (docs/operations-plan.md): the record, and the MOD's closing and reopening when it acts.
-		if = {
-			limit = { OR = { exists = var:bp_ops_record bp_ops_acting = yes exists = var:bp_api_ds_enabled } }
-			bp_ops_scan = yes
-		}
+		# #502: the trade on the 2nd and the closing on the 3rd (events bp_month), not in the same instant as the staging of the constructions: together
+		# they stood the game still for seconds in a large country. Both read the table made above. Until the closing is through, what is decided with
+		# their results waits (bp_month_wait: the reading for the constructions, the orders, the window that opens and closes).
+		set_variable = { name = bp_month_wait value = 1 days = 4 }
+		trigger_event_silently = { id = bp_month.1 days = 1 }
+		trigger_event_silently = { id = bp_month.2 days = 2 }
 	}
 }
 

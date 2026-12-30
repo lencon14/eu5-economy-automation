@@ -1,0 +1,64 @@
+﻿namespace = bp_month
+
+# #502: the parts of the month's work that need not run in the same instant as the staging of the constructions. bp_on_monthly_link asks for them on the
+# first, after it made the table they read (bp_link_build). The switches are read on the day itself.
+# The 2nd. #66 (docs/trade-replace-plan.md): the MOD's trade in the markets it took, or their return.
+bp_month.1 = {
+	type = country_event
+	outcome = neutral
+	title = empty_text
+	desc = empty_text
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { bp_api_is_active = yes }
+			if = {
+				# Switched on since the first, when nothing needed the table.
+				limit = { NOT = { exists = var:bp_lk_month } exists = var:bp_api_trade_enabled }
+				bp_pm_hold_report = yes
+				bp_link_build = yes
+				set_variable = { name = bp_lk_month value = 1 days = 4 }
+			}
+			if = {
+				limit = { exists = var:bp_api_trade_enabled }
+				bp_mt_month = yes
+			}
+			else_if = {
+				limit = { OR = { has_variable_list = bp_mt_markets has_variable_list = bp_mt_ready AND = { has_variable_list = bp_mt_took any_in_list = { variable = bp_mt_took count >= 1 } } } }
+				bp_mt_release = yes
+			}
+		}
+	}
+}
+# The 3rd. The second half of the staging of the constructions (bp_cycle_stage), then #64 (docs/operations-plan.md): the record, and the MOD's closing and
+# reopening when it acts.
+bp_month.2 = {
+	type = country_event
+	outcome = neutral
+	title = empty_text
+	desc = empty_text
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { bp_api_is_active = yes }
+			if = { limit = { exists = var:bp_stage_rest } bp_cycle_stage_rest = yes }
+			if = {
+				# Switched on since the first, when nothing needed the table.
+				limit = { NOT = { exists = var:bp_lk_month } OR = { bp_ops_acting = yes exists = var:bp_api_ds_enabled } }
+				bp_pm_hold_report = yes
+				bp_link_build = yes
+				set_variable = { name = bp_lk_month value = 1 days = 4 }
+			}
+			if = {
+				limit = { OR = { exists = var:bp_ops_record bp_ops_acting = yes exists = var:bp_api_ds_enabled } }
+				bp_ops_scan = yes
+			}
+		}
+		bp_drop_setting = { V = bp_month_wait }
+		# The days the window has for a round's reads count from now.
+		if = {
+			limit = { exists = var:bp_cycle_pending exists = var:bp_cycle_read_window }
+			set_variable = { name = bp_cycle_read_window value = 1 days = 20 }
+		}
+	}
+}

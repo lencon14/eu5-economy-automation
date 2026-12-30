@@ -1254,6 +1254,7 @@ bp_off_master = {
 	# #73-8: the monthly step that gives the markets back does not run while the mod is off.
 	bp_mt_release = yes
 	# A reading round in progress must not start or switch anything after the mod is off.
+	bp_drop_setting = { V = bp_stage_rest }
 	if = {
 		limit = { exists = var:bp_cycle_pending }
 		remove_variable = bp_cycle_pending
@@ -1550,6 +1551,24 @@ bp_cycle_stage = {
 		}
 	}
 	if = { limit = { has_global_variable = bp_debug_timing } debug_log = "BPT|first_upgrade|[GetDateString]" }
+	# #502: the month's round stops here on the first (bp_cadence_monthly); the other half comes on the 3rd (event bp_month.2). Nothing is read in between
+	# (bp_month_wait holds the hidden window), and no other round begins (bp_cycle_pending). An extra round
+	# goes on the day after (event bp_cadence.2); a round asked anew runs in one go.
+	if = {
+		limit = { exists = local_var:bp_stage_split }
+		set_variable = { name = bp_stage_rest value = 1 }
+		set_variable = { name = bp_cycle_pending value = 1 days = 60 }
+	}
+	else = { bp_cycle_stage_rest = yes }
+}
+
+# Root: the player country. The second half of bp_cycle_stage: the public buildings, the control, the ranks, the R.G.O.s and the supply; then the round is
+# open for the hidden window.
+bp_cycle_stage_rest = {
+	save_scope_as = bp_country
+	bp_drop_setting = { V = bp_stage_rest }
+	# An answer of last month's round may have come since the first half: its number was still the round's.
+	set_variable = { name = bp_stock_recorded value = 0 }
 	bp_public_stage = yes
 	if = { limit = { has_global_variable = bp_debug_timing } debug_log = "BPT|public|[GetDateString]" }
 	# Infrastructure (docs/urban-plan.md, 2026-12-03): bridges on rivers with a road (any rank), pound lock
@@ -2150,7 +2169,9 @@ bp_stage_new_from_proof = {
 					}
 				}
 				ordered_location_in_market = {
-					limit = { bp_new_location_ok = yes bp_new_province_rgo_match = yes }
+					# #502: bp_new_province_rgo_match asks for a city too. Asked first, the other places are left after one look. The same places
+					# pass, so the order stays as well (GS-164).
+					limit = { is_city = yes bp_new_location_ok = yes bp_new_province_rgo_match = yes }
 					order_by = { value = local_control if = { limit = { bp_is_focus = yes } add = 1 } }
 					max = 1
 					check_range_bounds = no
@@ -2893,6 +2914,23 @@ bp_other_money_note = {
 # its proof building's location instead. Without it a new build outranked the proof's own expansion
 # by the projection alone (run 1, France 1337.7).
 bp_copy_new_drop = {
+	# #502: the new candidates of each market, listed once at its centre. Every proof used to go through all locations of its market.
+	if = {
+		limit = { has_variable_list = bp_cand_locations }
+		every_in_list = {
+			variable = bp_cand_locations
+			limit = { has_variable_map = bp_new exists = market }
+			save_scope_as = bp_cd_l
+			market.location = {
+				if = {
+					limit = { NOT = { has_variable_list = bp_cd_locs } }
+					save_scope_as = bp_cd_mk
+					root = { add_to_variable_list = { name = bp_cd_mks target = scope:bp_cd_mk } }
+				}
+				add_to_variable_list = { name = bp_cd_locs target = scope:bp_cd_l }
+			}
+		}
+	}
 	every_in_list = {
 		variable = bp_new_src
 		building_type = { save_scope_as = bp_cd_t }
@@ -2905,52 +2943,63 @@ bp_copy_new_drop = {
 				set_local_variable = { name = bp_cd_v value = "variable_map(bp_drop|scope:bp_cd_t)" }
 				set_local_variable = { name = bp_cd_ok value = 1 }
 			}
-			market = {
-				every_location_in_market = {
-					limit = { bp_map_has_key = { MAP = bp_new KEY = scope:bp_cd_t } }
-					if = {
-						limit = { bp_map_has_key = { MAP = bp_drop KEY = scope:bp_cd_t } }
-						remove_from_variable_map = { name = bp_drop key = scope:bp_cd_t }
-					}
-					if = {
-						limit = { local_var:bp_cd_ok = 1 }
-						add_to_variable_map = { name = bp_drop key = scope:bp_cd_t value = local_var:bp_cd_v }
-					}
-					# Remember engine refusals for a year, so they do not use up the quota (run 1). Only a
-					# real refusal counts: the cost was read and the treasury covers it, since the GUI's
-					# feasibility also fails for want of gold and is missing after an aborted read.
-					set_local_variable = { name = bp_cd_c value = -1 }
-					if = {
-						limit = { bp_map_has_key = { MAP = bp_cost KEY = scope:bp_cd_t } }
-						set_local_variable = { name = bp_cd_c value = "variable_map(bp_cost|scope:bp_cd_t)" }
-					}
-					if = {
-						limit = {
-							NOT = { bp_map_has_key = { MAP = bp_gui_can KEY = scope:bp_cd_t } }
-							local_var:bp_cd_c > 0
-							scope:bp_country = { gold > local_var:bp_cd_c }
-						}
-						# #373: a type that costs more than gold may only be short of the rest of its price: two months, not a year.
-						if = {
-							limit = { scope:bp_country = { bp_type_other_money = { T = scope:bp_cd_t } } }
-							add_to_variable_list = { name = bp_new_refused target = scope:bp_cd_t days = 60 }
-						}
-						else = { add_to_variable_list = { name = bp_new_refused target = scope:bp_cd_t days = 365 } }
-					}
-					# #373: a type with no price in gold (another mod's) is never bought here: it leaves the first and new builds for a year.
-					if = {
-						limit = { local_var:bp_cd_c = 0 }
-						scope:bp_country = { add_to_variable_list = { name = bp_no_gold_types target = scope:bp_cd_t days = 365 } }
-					}
-					if = {
-						limit = { scope:bp_country = { bp_debug_detail = yes } }
-						set_global_variable = { name = bp_ns_src value = scope:bp_cd_src }
-						set_global_variable = { name = bp_ns_t value = scope:bp_cd_t }
-						debug_log = "BP|newsrc|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[GetGlobalVariable('bp_ns_t').GetBuildingType.GetNameWithNoTooltip]|proof=[GetGlobalVariable('bp_ns_src').GetLocation.GetNameWithNoTooltip]"
-						remove_global_variable = bp_ns_src
-						remove_global_variable = bp_ns_t
-					}
+			if = { limit = { exists = market market.location = { has_variable_list = bp_cd_locs } } bp_copy_new_drop_market = yes }
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_cd_mks }
+		every_in_list = { variable = bp_cd_mks clear_variable_list = bp_cd_locs }
+		clear_variable_list = bp_cd_mks
+	}
+}
+
+# Scope: the location of a proof, inside bp_copy_new_drop (its local variables and scopes).
+bp_copy_new_drop_market = {
+	market.location = {
+		every_in_list = {
+			variable = bp_cd_locs
+			limit = { bp_map_has_key = { MAP = bp_new KEY = scope:bp_cd_t } }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_drop KEY = scope:bp_cd_t } }
+				remove_from_variable_map = { name = bp_drop key = scope:bp_cd_t }
+			}
+			if = {
+				limit = { local_var:bp_cd_ok = 1 }
+				add_to_variable_map = { name = bp_drop key = scope:bp_cd_t value = local_var:bp_cd_v }
+			}
+			# Remember engine refusals for a year, so they do not use up the quota (run 1). Only a
+			# real refusal counts: the cost was read and the treasury covers it, since the GUI's
+			# feasibility also fails for want of gold and is missing after an aborted read.
+			set_local_variable = { name = bp_cd_c value = -1 }
+			if = {
+				limit = { bp_map_has_key = { MAP = bp_cost KEY = scope:bp_cd_t } }
+				set_local_variable = { name = bp_cd_c value = "variable_map(bp_cost|scope:bp_cd_t)" }
+			}
+			if = {
+				limit = {
+					NOT = { bp_map_has_key = { MAP = bp_gui_can KEY = scope:bp_cd_t } }
+					local_var:bp_cd_c > 0
+					scope:bp_country = { gold > local_var:bp_cd_c }
 				}
+				# #373: a type that costs more than gold may only be short of the rest of its price: two months, not a year.
+				if = {
+					limit = { scope:bp_country = { bp_type_other_money = { T = scope:bp_cd_t } } }
+					add_to_variable_list = { name = bp_new_refused target = scope:bp_cd_t days = 60 }
+				}
+				else = { add_to_variable_list = { name = bp_new_refused target = scope:bp_cd_t days = 365 } }
+			}
+			# #373: a type with no price in gold (another mod's) is never bought here: it leaves the first and new builds for a year.
+			if = {
+				limit = { local_var:bp_cd_c = 0 }
+				scope:bp_country = { add_to_variable_list = { name = bp_no_gold_types target = scope:bp_cd_t days = 365 } }
+			}
+			if = {
+				limit = { scope:bp_country = { bp_debug_detail = yes } }
+				set_global_variable = { name = bp_ns_src value = scope:bp_cd_src }
+				set_global_variable = { name = bp_ns_t value = scope:bp_cd_t }
+				debug_log = "BP|newsrc|[GetDateString]|[THIS.GetLocation.GetNameWithNoTooltip]|[GetGlobalVariable('bp_ns_t').GetBuildingType.GetNameWithNoTooltip]|proof=[GetGlobalVariable('bp_ns_src').GetLocation.GetNameWithNoTooltip]"
+				remove_global_variable = bp_ns_src
+				remove_global_variable = bp_ns_t
 			}
 		}
 	}
@@ -3976,6 +4025,9 @@ bp_cycle_select = {
 	set_variable = { name = bp_log_gold_start value = gold }
 	bp_pool_note_start = yes
 	bp_need_took_clear = yes
+	# #502: the locations with a candidate that passes here, in the order of the full list. The picks go through these only: every pick
+	# used to look at about 4,400 candidates again, two thirds of them already refused here.
+	clear_variable_list = bp_ok_locations
 	# Why candidates cannot be built at the start of the cycle (counts for the log and the UI).
 	set_local_variable = { name = bp_budget value = { value = gold subtract = var:bp_reserve } }
 	every_in_list = {
@@ -4181,27 +4233,14 @@ bp_cycle_select = {
 				}
 			}
 		}
+		if = {
+			limit = { has_variable_map = bp_ok }
+			root = { add_to_variable_list = { name = bp_ok_locations target = scope:bp_sel_loc } }
+		}
 	}
 	# Stage-2 employment weight: the largest unemployed count for a passing candidate's type.
 	set_variable = { name = bp_emp_max value = 0 }
-	every_in_list = {
-		variable = bp_cand_locations
-		save_scope_as = bp_em_loc
-		every_in_list = {
-			variable = bp_cand_types
-			save_scope_as = bp_em_t
-			scope:bp_em_loc = {
-				if = {
-					limit = { bp_map_has_key = { MAP = bp_ok KEY = scope:bp_em_t } NOT = { bp_map_has_key = { MAP = bp_fn KEY = scope:bp_em_t } } }
-					set_local_variable = { name = bp_em_u value = "location_unemployed_population_for_building_type(scope:bp_em_t)" }
-					if = {
-						limit = { local_var:bp_em_u > root.var:bp_emp_max }
-						root = { set_variable = { name = bp_emp_max value = local_var:bp_em_u } }
-					}
-				}
-			}
-		}
-	}
+	if = { limit = { has_variable_list = bp_ok_locations } bp_emp_max_scan = yes }
 	set_variable = { name = bp_rgo_built value = 0 }
 	bp_rgo_prepare = yes
 	bp_div_prepare = yes
@@ -4444,36 +4483,62 @@ bp_cycle_select = {
 	set_variable = { name = bp_cycle_res_build value = var:bp_reserve }
 	if = { limit = { bp_only_quick_earners = yes exists = var:bp_debt_res_keep } set_variable = { name = bp_cycle_res_build value = var:bp_debt_res_keep } }
 	debug_log = "BP|cycle|[GetDateString]|candidates=[THIS.Var('bp_cycle_staged').GetValue]|built=[THIS.Var('bp_sel_n').GetValue]|all_built=[THIS.Var('bp_api_last_built').GetValue]|spent=[THIS.Var('bp_sel_spent').GetValue]|gold=[THIS.Var('bp_log_gold_start').GetValue]->[THIS.Var('bp_log_gold_end').GetValue]|reserve=[THIS.Var('bp_reserve').GetValue]|reserve_yard=[THIS.Var('bp_reserve_yard').GetValue]|floor=[THIS.Var('bp_floor').GetValue]|floor_src=[THIS.Var('bp_floor_src').GetValue]|balance=[THIS.Var('bp_floor_balance').GetValue]|ec_income=[THIS.Var('bp_ec_income').GetValue]|ec_expense=[THIS.Var('bp_ec_expense').GetValue]|ec_balance=[THIS.Var('bp_ec_balance').GetValue]|ec_army=[THIS.Var('bp_ec_army').GetValue]|ec_navy=[THIS.Var('bp_ec_navy').GetValue]|ec_fort=[THIS.Var('bp_ec_fort').GetValue]|ec_maint=[THIS.Var('bp_ec_maint').GetValue]|ec_merc=[THIS.Var('bp_ec_mercenary').GetValue]|reserve_build=[THIS.Var('bp_cycle_res_build').GetValue]|horizon=[THIS.Var('bp_horizon').GetValue]|in_progress=[THIS.Var('bp_con_now').GetValue]|stalled=[THIS.Var('bp_con_stalled').GetValue]|cap=[THIS.Var('bp_pace_cap').GetValue]|typical_cost=[THIS.Var('bp_cost_typical').GetValue]|busy_locations=[THIS.Var('bp_skip_busy').GetValue]|skip_inputs=[THIS.Var('bp_skip_inputs').GetValue]|skip_trend=[THIS.Var('bp_skip_trend').GetValue]|skip_no_shortage=[THIS.Var('bp_skip_no_shortage').GetValue]|skip_engine=[THIS.Var('bp_skip_engine').GetValue]|skip_limit=[THIS.Var('bp_skip_limit').GetValue]|skip_warm=[THIS.Var('bp_skip_warm').GetValue]|skip_value=[THIS.Var('bp_skip_value').GetValue]|skip_payback=[THIS.Var('bp_skip_payback').GetValue]|goods_short=[THIS.Var('bp_goods_short_n').GetValue]|skip_goods=[THIS.Var('bp_skip_goods').GetValue]|skip_labour=[THIS.Var('bp_skip_labour').GetValue]|skip_budget=[THIS.Var('bp_skip_budget').GetValue]|rgo_built=[THIS.Var('bp_rgo_built').GetValue]|road_built=[THIS.Var('bp_road_built').GetValue]|upgrade_built=[THIS.Var('bp_upg_built').GetValue]|upgrade_listed=[THIS.Var('bp_upg_listed').GetValue]/[THIS.Var('bp_upg_recorded').GetValue]|nonprofit_built=[THIS.Var('bp_np_built').GetValue]|nonprofit_listed=[THIS.Var('bp_np_listed').GetValue]/[THIS.Var('bp_np_recorded').GetValue]|infra_built=[THIS.Var('bp_inf_built').GetValue]/[THIS.Var('bp_inf_listed').GetValue]|urban_built=[THIS.Var('bp_urb_built').GetValue]|urban_listed=[THIS.Var('bp_urb_listed').GetValue]/[THIS.Var('bp_urb_recorded').GetValue]|idle_ext=[THIS.Var('bp_idle_ext').GetValue]|long_eff=[THIS.Var('bp_long_eff').GetValue]|month_allow=[THIS.Var('bp_month_allow').GetValue]|month_left=[THIS.Var('bp_month_left').GetValue]|new_gui_missing=[THIS.Var('bp_new_gui_missing').GetValue]|new_gui_nonpositive=[THIS.Var('bp_new_gui_nonpositive').GetValue]|first_staged=[THIS.Var('bp_first_staged').GetValue]|first_work=[THIS.Var('bp_first_work').GetValue]|proof_extra=[THIS.Var('bp_proof_extra').GetValue]"
+	clear_variable_list = bp_ok_locations
+	bp_cadence_note_round = yes
 	bp_cadence_finish = yes
 	bp_log_vars_done = yes
 }
 
-# Root: the player country. Builds the best remaining candidate, or sets bp_sel_stop.
-bp_cycle_pick_one = {
-	set_local_variable = { name = bp_budget value = { value = gold subtract = var:bp_reserve } }
-	# #73-14: in the supply route's phase the route's account is the budget (it is held in the reserve until then).
-	if = {
-		limit = { exists = var:bp_nd_phase }
-		if = { limit = { local_var:bp_budget > var:bp_nd_left } set_local_variable = { name = bp_budget value = var:bp_nd_left } }
-	}
-	# #73-2: under the economy cap each candidate's own cost must fit what the profit share has left.
-	else_if = {
-		# A prior public start can exhaust the monthly allowance. It cannot make a new building cost more than its price.
-		# Keep a negative cash balance intact: the dedicated savings must still cover the real shortage of gold.
-		limit = { exists = var:bp_econ_strict local_var:bp_budget > { value = var:bp_month_left subtract = var:bp_sel_spent min = 0 } }
-		set_local_variable = { name = bp_budget value = { value = var:bp_month_left subtract = var:bp_sel_spent min = 0 } }
-	}
-	set_local_variable = { name = bp_best value = 0 }
-	set_local_variable = { name = bp_best_kind value = 0 }
+# Root: the player country, inside bp_cycle_select.
+bp_emp_max_scan = {
 	every_in_list = {
-		variable = bp_cand_locations
+		variable = bp_ok_locations
+		save_scope_as = bp_em_loc
+		every_in_list = {
+			variable = bp_cand_types
+			save_scope_as = bp_em_t
+			scope:bp_em_loc = {
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_ok KEY = scope:bp_em_t } NOT = { bp_map_has_key = { MAP = bp_fn KEY = scope:bp_em_t } } }
+					set_local_variable = { name = bp_em_u value = "location_unemployed_population_for_building_type(scope:bp_em_t)" }
+					if = {
+						limit = { local_var:bp_em_u > root.var:bp_emp_max }
+						root = { set_variable = { name = bp_emp_max value = local_var:bp_em_u } }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Root: the player country, inside bp_cycle_pick_one (its local variables). The best of the candidates that passed (#502).
+bp_cycle_pick_scan = {
+	every_in_list = {
+		variable = bp_ok_locations
+		# No limit on this list: a limit puts the last element in the place of a refused one, and the first of equal candidates wins (GS-164).
 		save_scope_as = bp_sel_loc
+		bp_cycle_pick_scan_here = yes
+	}
+}
+
+# Scope: a location with a candidate that passed, inside bp_cycle_pick_scan. The full list of its types, for the same order as before.
+bp_cycle_pick_scan_here = {
+	if = {
+		limit = {
+			NOT = { exists = var:bp_picked }
+			# #73-27: still ours when the pick is made (the read may be days old; construct_building does not
+			# check, GC-56).
+			owner ?= scope:bp_country
+			# One new construction per location; do not reuse the labour or
+			# capacity snapshot if background work started after the read.
+			num_civil_constructions = 0
+		}
 		every_in_list = {
 			variable = bp_cand_types
 			limit = {
 				save_temporary_scope_as = bp_lim_t
 				scope:bp_sel_loc = {
-					NOT = { exists = var:bp_picked }
+					bp_map_has_key = { MAP = bp_ok KEY = scope:bp_lim_t }
 					# The player may switch a type off after the GUI read (#37).
 					NOT = { bp_type_excluded_here = { T = scope:bp_lim_t } }
 					scope:bp_country = { NOT = { bp_other_money_waits = { T = scope:bp_lim_t } } }
@@ -4490,7 +4555,6 @@ bp_cycle_pick_one = {
 						AND = { has_building = scope:bp_lim_t scope:bp_lim_t = { NOT = { bp_type_expand_off = yes } } }
 						AND = { NOT = { has_building = scope:bp_lim_t } scope:bp_lim_t = { NOT = { bp_type_new_off = yes } } }
 					}
-					bp_map_has_key = { MAP = bp_ok KEY = scope:bp_lim_t }
 					bp_map_has_key = { MAP = bp_rank_value KEY = scope:bp_lim_t }
 					# #125: with only the marked ones to build, a building the player marked for auto-expand, whatever
 					# staged it (a backstop to the gates on the staging).
@@ -4512,13 +4576,7 @@ bp_cycle_pick_one = {
 							bp_nd_goods_free = yes
 						}
 					}
-					# #73-27: still ours when the pick is made (the read may be days old; construct_building does not
-					# check, GC-56).
-					owner = scope:bp_country
 					bp_location_limit_allows = yes
-					# One new construction per location; do not reuse the labour or
-					# capacity snapshot if background work started after the read.
-					num_civil_constructions = 0
 					market = { save_temporary_scope_as = bp_lim_m }
 					OR = {
 						# With "build only the marked ones" on (#50), the per-market spread does not hold a marked building back.
@@ -4676,6 +4734,26 @@ bp_cycle_pick_one = {
 			}
 		}
 	}
+}
+
+# Root: the player country. Builds the best remaining candidate, or sets bp_sel_stop.
+bp_cycle_pick_one = {
+	set_local_variable = { name = bp_budget value = { value = gold subtract = var:bp_reserve } }
+	# #73-14: in the supply route's phase the route's account is the budget (it is held in the reserve until then).
+	if = {
+		limit = { exists = var:bp_nd_phase }
+		if = { limit = { local_var:bp_budget > var:bp_nd_left } set_local_variable = { name = bp_budget value = var:bp_nd_left } }
+	}
+	# #73-2: under the economy cap each candidate's own cost must fit what the profit share has left.
+	else_if = {
+		# A prior public start can exhaust the monthly allowance. It cannot make a new building cost more than its price.
+		# Keep a negative cash balance intact: the dedicated savings must still cover the real shortage of gold.
+		limit = { exists = var:bp_econ_strict local_var:bp_budget > { value = var:bp_month_left subtract = var:bp_sel_spent min = 0 } }
+		set_local_variable = { name = bp_budget value = { value = var:bp_month_left subtract = var:bp_sel_spent min = 0 } }
+	}
+	set_local_variable = { name = bp_best value = 0 }
+	set_local_variable = { name = bp_best_kind value = 0 }
+	if = { limit = { has_variable_list = bp_ok_locations } bp_cycle_pick_scan = yes }
 	# In the #56 supply route's phase only the route's R.G.O. branch can pick (#40).
 	bp_rgo_consider = yes
 	if = {

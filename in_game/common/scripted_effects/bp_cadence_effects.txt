@@ -26,10 +26,13 @@ bp_cadence_monthly = {
 		bp_drop_setting = { V = bp_cadence_old_typical }
 	}
 	bp_drop_setting = { V = bp_cadence_dirty }
+	bp_cadence_forget_empty = yes
 	# #117 (review 5, V-A-29): the front marks of today, not last month's, for the month's staging (the monthly link,
 	# which also marks, runs after this on the first of the month).
 	if = { limit = { exists = var:bp_war_front_dist } bp_war_mark = yes }
+	set_local_variable = { name = bp_stage_split value = 1 }
 	bp_cycle_stage = yes
+	remove_local_variable = bp_stage_split
 	# Snapshot the chosen mode for this month; switching mode takes effect next month.
 	set_variable = { name = bp_cadence_mode value = var:bp_api_cadence_mode }
 	if = {
@@ -109,6 +112,8 @@ bp_cadence_tick = {
 			}
 			NOT = { exists = var:bp_cycle_pending }
 			NOT = { exists = var:bp_cadence_extra }
+			# #502: the month's trade and closing first; an extra round holds the window with the same mark (below).
+			NOT = { exists = var:bp_month_wait }
 			# #73-29: with an account of their own the market and focus savings are held in it, not by stopping rounds.
 			OR = { exists = var:bp_bs_on_mkt NOT = { exists = var:bp_mkt_saving } }
 			OR = { exists = var:bp_bs_on_urb exists = var:bp_bs_on_city NOT = { exists = var:bp_foc_saving } }
@@ -122,7 +127,28 @@ bp_cadence_tick = {
 				var:bp_month_left >= var:bp_cost_typical
 			}
 			OR = {
-				var:bp_cadence_mode = 1
+				# #502: after a round that started nothing the next day reads the same prices and needs (they move on the first): the whole search
+				# again for the same answer, day after day while the month's budget lasted. Again a week later when a building or an R.G.O. was
+				# finished, and at once when much gold came in since (a peace, an event).
+				AND = {
+					var:bp_cadence_mode = 1
+					OR = {
+						NOT = { exists = var:bp_cadence_empty }
+						AND = {
+							exists = var:bp_cadence_empty_gold
+							# Half as much again and one start: gold that comes in every day does not begin a round every day.
+							gold >= { value = var:bp_cadence_empty_gold multiply = 1.5 add = var:bp_reserve add = var:bp_cost_typical }
+						}
+						AND = {
+							NOT = { exists = var:bp_cadence_rest }
+							OR = {
+								exists = var:bp_cadence_dirty
+								# The mark goes with the next staging (bp_cycle_stage), so this holds once.
+								any_owned_location = { has_variable = bp_rgo_started num_civil_constructions = 0 }
+							}
+						}
+					}
+				}
 				AND = { var:bp_cadence_mode = 2 exists = var:bp_cadence_dirty }
 			}
 		}
@@ -133,11 +159,12 @@ bp_cadence_tick = {
 			bp_drop_setting = { V = bp_cadence_dirty }
 			set_variable = { name = bp_cadence_extra value = 1 }
 			set_variable = { name = bp_cadence_old_typical value = var:bp_cost_typical }
+			# #502: in two halves on two days, as the month's round (event bp_cadence.2). The window waits for the second (bp_month_wait).
+			set_local_variable = { name = bp_stage_split value = 1 }
 			bp_cycle_stage = yes
-			if = {
-				limit = { NOT = { exists = var:bp_cycle_pending } }
-				bp_cadence_finish = yes
-			}
+			remove_local_variable = bp_stage_split
+			set_variable = { name = bp_month_wait value = 1 days = 3 }
+			trigger_event_silently = { id = bp_cadence.2 days = 1 }
 		}
 	}
 }
@@ -154,9 +181,47 @@ bp_cadence_finish = {
 	}
 }
 
+# Root: the player country. The last round is not known to have started nothing.
+bp_cadence_forget_empty = {
+	bp_drop_setting = { V = bp_cadence_empty }
+	bp_drop_setting = { V = bp_cadence_rest }
+	bp_drop_setting = { V = bp_cadence_empty_gold }
+}
+
+# Root: the player country, at the end of a round (bp_cycle_select): did it start anything (bp_cadence_tick)?
+# bp_cadence_dirty stays: the staging took what was there, so the mark is of a work that ended after it.
+bp_cadence_note_round = {
+	if = {
+		limit = {
+			OR = {
+				var:bp_api_last_built > 0
+				AND = { exists = var:bp_np_built var:bp_np_built > 0 }
+				AND = { exists = var:bp_np_frame_built var:bp_np_frame_built > 0 }
+				AND = { exists = var:bp_rgo_built var:bp_rgo_built > 0 }
+			}
+		}
+		bp_cadence_forget_empty = yes
+	}
+	else = {
+		set_variable = { name = bp_cadence_empty value = 1 }
+		set_variable = { name = bp_cadence_rest value = 1 days = 7 }
+		# Only where the gold was the limit, and not the month's budget.
+		set_local_variable = { name = bp_cad_free value = { value = gold subtract = var:bp_reserve min = 0 } }
+		bp_drop_setting = { V = bp_cadence_empty_gold }
+		if = {
+			limit = { OR = { NOT = { exists = var:bp_econ_strict } NOT = { exists = var:bp_month_left } local_var:bp_cad_free < var:bp_month_left } }
+			set_variable = { name = bp_cadence_empty_gold value = local_var:bp_cad_free }
+		}
+		remove_local_variable = bp_cad_free
+	}
+}
+
 # Called when disabling from the UI; a scheduled event becomes a no-op.
 bp_cadence_stop = {
+	# The wait between the halves of an extra round: its event finds nothing to do any more.
+	if = { limit = { exists = var:bp_cadence_extra } bp_drop_setting = { V = bp_month_wait } }
 	bp_cadence_finish = yes
 	bp_drop_setting = { V = bp_cadence_mode }
 	bp_drop_setting = { V = bp_cadence_dirty }
+	bp_cadence_forget_empty = yes
 }

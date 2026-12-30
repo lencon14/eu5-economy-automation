@@ -34,8 +34,8 @@ glanceKey: "economy_trade"
 ### 税率や外交費を自分で決めるには {#manual-balance}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/balance_default.jpg" alt="1. 初めは「収支全体」がオフです。" :detail='{"size": [1400, 787], "view": [2, 143, 400, 160], "mark": [9, 187, 381, 27]}' />
-<ZoomShot src="/screenshots/balance_hand.jpg" alt="2. 「外交費」を手動にするには、この行の歯車だけをオフにします。「その他の維持費」は別に選べます。" :detail='{"size": [1400, 787], "view": [2, 238, 400, 160], "mark": [30, 302, 122, 30]}' />
+<ZoomShot src="/screenshots/balance_japanese.jpg" alt="1. 初めは「収支全体」がオフです。" :detail='{"size": [2560, 1440], "view": [4, 261, 732, 293], "mark": [16, 342, 712, 50]}' />
+<ZoomShot src="/screenshots/balance_japanese.jpg" alt="2. 「外交費」を手動にするには、この行の歯車だけをオフにします。「その他の維持費」は別に選べます。" :detail='{"size": [2560, 1440], "view": [4, 435, 732, 293], "mark": [55, 552, 50, 57]}' />
 </div>
 
 **外交費**

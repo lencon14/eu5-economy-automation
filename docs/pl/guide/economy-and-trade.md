@@ -34,8 +34,8 @@ glanceKey: "economy_trade"
 ### Jak samodzielnie ustalać podatki i wydatki {#manual-balance}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/balance_default.jpg" alt="1. Przykład z japońskiej wersji gry. Opcja „Całość finansów” jest początkowo wyłączona." :detail='{"size": [1400, 787], "view": [2, 143, 400, 160], "mark": [9, 187, 381, 27]}' />
-<ZoomShot src="/screenshots/balance_hand.jpg" alt="2. Aby ręcznie ustalać „Koszt dyplomacji”, wyłącz koło zębate w tym wierszu. „Pozostałe utrzymanie” ma osobne ustawienie." :detail='{"size": [1400, 787], "view": [2, 238, 400, 160], "mark": [30, 302, 122, 30]}' />
+<ZoomShot src="/screenshots/balance_polish.jpg" alt="1. Opcja „Całość finansów” jest domyślnie wyłączona." :detail='{"size": [2560, 1440], "view": [4, 261, 732, 293], "mark": [16, 342, 712, 50]}' />
+<ZoomShot src="/screenshots/balance_polish.jpg" alt="2. Aby ręcznie ustalać „Koszt dyplomacji”, wyłącz koło zębate w tym wierszu. „Pozostałe utrzymanie” ma osobne ustawienie." :detail='{"size": [2560, 1440], "view": [4, 435, 732, 293], "mark": [55, 552, 50, 57]}' />
 </div>
 
 **Koszt dyplomacji**

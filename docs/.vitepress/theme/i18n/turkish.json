@@ -830,6 +830,7 @@
     "cabinet": "### Bir Bakışta: Varsayılan 17 Eylemli Öncelik Sırası\n\n| # | Eylem | Başlangıç | Bitiş | Acil / Koltuk |\n| --- | --- | --- | --- | --- |\n| 1 | Hükûmeti Güçlendir | `< 52` *(kabile `< 36`)* | `56` *(kabile `44`)* | Acil `30` *(kabile `20`)* |\n| 2 | Ülkede İstikrarı Sağla | `< 0` | `2` | Acil `-25` |\n| 3 | Toparlanma Çabası | Refah `≤ -%10` | `%0` | Sınır `2` koltuk |\n| 4 | Asilere Baskı | İlerleme `≥ %50` | `%40` | `≥ %75` dinlenmez |\n| 5 | Zümreyi Yatıştır | Memnuniyet `< %45` | `%50` | Mod vergisinde min `< %25` |\n| 6 | Vilayeti Bütünleştir | Fethedilen | Bütünleşmiş | Sınır `10` koltuk |\n| 7 | Vilayet Kontrolünü Artır | `maks − knt ≥ %10` | Maksimum | Sınır `1` *(ülke)* |\n| 8 | Kabile Askerlerini Yerleşik Düzene Geçir | `≥ 1.000` | `< 500` | Göçebelerde atlanır |\n| 9 | Toplumları Kültürümüze asimile et | Yurt dışı | Yurt / `%95` | Sınır `1` koltuk |\n| 10 | Vilayete Din Değiştirt | Hedef altı | `%95` | Sınır `2` koltuk |\n| 11 | Savaş Yorgunluğunu Azalt | `3` savaş / `6` barış | `< 2` | Acil `8` |\n| 12 | Enflasyonu Düşür | `≥ %2` | `%1` | 1 yıl durgunluk |\n| 13–17 | Kaygı / Yenilik / Şehir / Dip. / Geliştir | Kullanılabilir | — | Geliştir sınır `10` |",
     "navy": "### Bir Bakışta: Denizlerdeki Varlık Varsayılanları ve Sınırlar\n\n| Ayar / Kural | Varsayılan | Notlar |\n| --- | --- | --- |\n| **Hedef varlık / ufuk** | `90` / `60 ay` | Sabit ufuk; vergi tabanı → ticaret sırası |\n| **Hasarlı gemi ayırma eşiği** | Gemi `< %50` / Ort. `< %90` | `%0` ayırmayı kapatır; sakin = tam onarım, dalgalı = ay ortası |\n| **Amiral değişim puan farkı** | `0` (Asla) | Aralık `10–50` (öneri `20`); hükümdar/veliaht vars. hariç |\n| **Gemi ağırlıkları** | Hafif `100` / Kadırga `0` / Ağır `0` | İsteğe bağlı kadırga yedeği; nakliye asla inşa edilmez |\n| **Denizci sınırları** | `%50` aylık yenil. / `%50` yedek | Yalnızca devredilen filolar için geçerli |\n| **Devriyede asgari bakım** | `%100` | Barışta devriye varken ve bakımı mod belirlerken |\n| **Savaş / Savaş hazırlığı** | Tümünü askıya al | Mod filolarını devriyeden çıkarır; inşa, yükseltme, amiral durur |"
   },
+  "start_automation": "Otomasyonu başlatmak için sol üstteki dişli simgesine tıklayıp “Otomatik inşa et ve geliştir” seçeneğini açın.",
   "alert_access": {
     "heading": "Üstteki uyarılardan ayarları açma",
     "alert": "Yeşil kurdeleyle bağlanmış beyaz parşömenleri bulun ve “Karar Alınabilir” uyarısına sol tıklayın. Bayraklar üst üste geliyorsa adlarını görmek için imleci üzerlerine getirin.",
@@ -842,12 +843,14 @@
     "heading": "Vergi ve harcamaları elle ayarlama",
     "owner": "“Maliye” bölümünde “Maliyenin tümü” yanındaki çarkı kapatıp “Elle” seçeneğini seçin. Oyunun ekonomi panelinde her zümrenin otomatik vergi oranı ve otomatik para basımı için ayrı ayarları da kontrol edin.\n\nSavaşa girince elle ayarladığın oranı korumak için ilgili kalemi modda devre dışı bırak. Oyunun bütçe otomasyonu kapalıyken ekonomi ekranında, elle yöneteceğin her kalem için savaş başındaki otomatik artışı da kapat (Ordu Bakımı, Donanma Bakımı, Tahkimat Bakımı).",
     "diplomacy": "“Diplomatik Harcama” ayarını kendiniz yapmak için “Maliyenin tümü” seçeneğini açmadan önce ilgili dişliyi kapatın. Sonra oyun içinde oranı ayarlayın. “Diğer bakım” diğer beş gideri ayrı yönetir. Oranı düşürmek yenilenme sırasında diplomat sayısını azaltabilir. %0 hedefinde %0,1 gönderilir.\n\nHarcamaları devrederken mevcut diplomatlarınızı korumak istiyorsanız önce “Mevcut diplomatları koru” seçeneğini açın.",
-    "initial": "Japonca arayüzden bir örnek. “Maliyenin tümü” başlangıçta kapalıdır.",
+    "initial": "“Maliyenin tümü” başlangıçta kapalıdır.",
     "manual": "“Diplomatik Harcama” ayarını kendiniz yapmak için o satırdaki dişliyi kapatın. “Diğer bakım” seçeneğinin ayrı bir dişlisi vardır."
   },
   "cmf_access": {
     "heading": "Community Mod Framework (CMF) ile ayarları açma",
     "intro": "CMF kullanıyorsanız yükleme sırasında CMF’yi “Ekonomi Otomatikleştirme” modunun önüne alın. CMF olmadan da kararı kullanabilirsiniz.",
+    "direct": "Ayarları açmak için CMF eylem çubuğunda EA düğmesine bir kez tıklayın. Düğme varsayılan olarak görünür.",
+    "restore": "EA düğmesini göstermek veya gizlemek için CMF → Eylem Çubuğu → Görünür Düğmeler → “Ekonomi Otomatikleştirme” yolunu izleyin.",
     "menu": "CMF eylem çubuğundan “Mod Menüsü” bölümünü açın. Çubuğun konumu CMF ayarlarına bağlıdır.",
     "select": "Soldaki listeden “Ekonomi Otomatikleştirme” seçeneğini seçin.",
     "open": "Sağdaki “Ayarları aç” düğmesine tıklayın.",

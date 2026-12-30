@@ -34,8 +34,8 @@ glanceKey: "economy_trade"
 ### 如何手动设置税率和支出 {#manual-balance}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/balance_default.jpg" alt="1. 图为日语界面。“整体财政”默认关闭。" :detail='{"size": [1400, 787], "view": [2, 143, 400, 160], "mark": [9, 187, 381, 27]}' />
-<ZoomShot src="/screenshots/balance_hand.jpg" alt="2. 要手动调整“外交支出”，请关闭这一行的齿轮。“其他维护费”可单独设置。" :detail='{"size": [1400, 787], "view": [2, 238, 400, 160], "mark": [30, 302, 122, 30]}' />
+<ZoomShot src="/screenshots/balance_simp_chinese.jpg" alt="1. “整体财政”默认关闭。" :detail='{"size": [2560, 1440], "view": [4, 261, 732, 293], "mark": [16, 342, 712, 50]}' />
+<ZoomShot src="/screenshots/balance_simp_chinese.jpg" alt="2. 要手动调整“外交支出”，请关闭这一行的齿轮。“其他维护费”可单独设置。" :detail='{"size": [2560, 1440], "view": [4, 435, 732, 293], "mark": [55, 552, 50, 57]}' />
 </div>
 
 **外交支出**

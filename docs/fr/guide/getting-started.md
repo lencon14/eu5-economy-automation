@@ -22,17 +22,21 @@ Pour <strong>Europa Universalis V 1.4</strong>. Aucun autre mod requis. Peut êt
 - Dans Aperçu, choisissez l'un des trois modèles (Croissance, Équilibré, Prudent) ou ajustez chaque règle, type, bien ou lieu. Trois emplacements personnalisés permettent d'enregistrer et d'exporter vos réglages vers une autre sauvegarde.
 - Par défaut, « Ensemble des finances » est désactivé et « Gestion du crédit » est activée. Pour gérer vous-même les « Dépenses diplomatiques », désactivez la roue dentée de cette ligne avant d’activer « Ensemble des finances ». « Autre maintenance » a sa propre roue dentée. Vos choix de délégation sont conservés dans les sauvegardes existantes.
 
-<ZoomShot src="/screenshots/open_settings_english.jpg" alt="Ouvrir les paramètres (onglet Pays → Décisions)" caption="Ouvrir les paramètres (onglet Pays → Décisions)" />
+<ZoomShot src="/screenshots/decision_french.jpg" :route="[{&quot;label&quot;: &quot;Contenu → Décisions&quot;, &quot;box&quot;: [673, 124, 87, 54], &quot;badge&quot;: [804, 151]}, {&quot;label&quot;: &quot;Automatisation de l&#x27;économie : réglages&quot;, &quot;box&quot;: [27, 889, 551, 46], &quot;badge&quot;: [760, 912]}, {&quot;label&quot;: &quot;Ouvrir les réglages&quot;, &quot;box&quot;: [936, 907, 676, 52], &quot;badge&quot;: [1657, 933]}]" alt="Ouvrir les paramètres (onglet Pays → Décisions)" />
+
+<div class="ea-activation">
+<ZoomShot src="/screenshots/overview_french.jpg" alt="4. Pour lancer l’automatisation, activez « Construire et améliorer automatiquement » avec la roue dentée en haut à gauche." :detail='{"size": [2560, 1440], "view": [0, 103, 638, 193], "mark": [17, 175, 48, 49]}' />
+</div>
 
 <TemplateCards />
 
 ### Ouvrir les réglages depuis les alertes en haut de l’écran {#decision-alert}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/alert_open.jpg" alt="1. Faites un clic gauche sur « Décision disponible ». Repérez les parchemins blancs entourés d’un ruban vert. Si les fanions se chevauchent, survolez-les pour lire leur nom." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1756, 50, 61, 106]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="2. Cliquez sur le nom « Automatisation de l&#x27;économie : réglages ». Si vous utilisez aussi l’automatisation de la cour, choisissez « Automatisation de l&#x27;économie et de la cour : réglages »." :detail='{"size": [2560, 1440], "view": [8, 728, 740, 296], "mark": [263, 889, 223, 46]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="3. Dans la fenêtre de la décision, choisissez « Ouvrir les réglages »." :detail='{"size": [2560, 1440], "view": [840, 700, 880, 352], "mark": [936, 905, 676, 52]}' />
-<ZoomShot src="/screenshots/alert_result.jpg" alt="La cloche à gauche du ×, en haut à droite des réglages, affiche ou masque uniquement cette décision dans l’alerte. Si la cloche est barrée de rouge, cliquez dessus pour réafficher la décision." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
+<ZoomShot src="/screenshots/decision_french.jpg" alt="1. Faites un clic gauche sur « Décision disponible ». Repérez les parchemins blancs entourés d’un ruban vert. Si les fanions se chevauchent, survolez-les pour lire leur nom." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1755, 50, 61, 106]}' />
+<ZoomShot src="/screenshots/decision_french.jpg" alt="2. Cliquez sur le nom « Automatisation de l&#x27;économie : réglages ». Si vous utilisez aussi l’automatisation de la cour, choisissez « Automatisation de l&#x27;économie et de la cour : réglages »." :detail='{"size": [2560, 1440], "view": [8, 783, 740, 296], "mark": [29, 889, 549, 47]}' />
+<ZoomShot src="/screenshots/decision_french.jpg" alt="3. Dans la fenêtre de la décision, choisissez « Ouvrir les réglages »." :detail='{"size": [2560, 1440], "view": [841, 741, 878, 351], "mark": [936, 906, 676, 52]}' />
+<ZoomShot src="/screenshots/overview_french.jpg" alt="La cloche à gauche du ×, en haut à droite des réglages, affiche ou masque uniquement cette décision dans l’alerte. Si la cloche est barrée de rouge, cliquez dessus pour réafficher la décision." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
 </div>
 
 Si le fanion est absent, ouvrez les décisions dans le panneau du pays. Si vous avez masqué toute l’alerte, réactivez « Décision disponible » dans « Menu Alertes ».
@@ -41,13 +45,18 @@ Si le fanion est absent, ouvrez les décisions dans le panneau du pays. Si vous 
 
 Si vous utilisez [CMF](https://steamcommunity.com/sharedfiles/filedetails/?id=3692202776), chargez-le avant Automatisation de l'économie. La décision reste accessible sans CMF.
 
-<div class="ea-alert-steps ea-cmf-steps">
-<ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. Ouvrez le Menu des mods dans la barre d’actions de CMF. Sa position dépend de vos réglages CMF." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="2. Sélectionnez « Automatisation de l&#x27;économie » à gauche." :detail='{"size": [1400, 787], "view": [284, 164, 270, 108], "mark": [301, 219, 226, 37]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="3. Cliquez sur « Ouvrir les réglages » à droite." :detail='{"size": [1400, 787], "view": [785, 201, 240, 96], "mark": [838, 239, 127, 29]}' />
+<div class="ea-alert-steps">
+<ZoomShot src="/screenshots/shortcut_french.jpg" alt="Un clic sur EA dans la barre d’actions de CMF ouvre les réglages. Le bouton est visible par défaut." :detail='{"size": [2560, 1440], "view": [1448, 1096, 860, 344], "mark": [2112, 1385, 52, 50]}' />
+<ZoomShot src="/screenshots/visibility_french.jpg" alt="Pour afficher ou masquer EA, ouvrez CMF → Barre d&#x27;actions → Boutons visibles → « Automatisation de l&#x27;économie »." :detail='{"size": [2560, 1440], "view": [974, 473, 1078, 432], "mark": [1907, 699, 52, 53]}' />
 </div>
 
 Par défaut, la touche M ouvre le Menu des mods de CMF. Si « Automatisation de l'économie » est toujours sélectionné, cliquez sur « Ouvrir les réglages ».
+
+<div class="ea-alert-steps ea-cmf-steps">
+<ZoomShot src="/screenshots/menu_french.jpg" alt="1. Ouvrez le Menu des mods dans la barre d’actions de CMF. Sa position dépend de vos réglages CMF." :detail='{"size": [2560, 1440], "view": [2043, 1325, 287, 115], "mark": [2163, 1380, 57, 50]}' />
+<ZoomShot src="/screenshots/menu_french.jpg" alt="2. Sélectionnez « Automatisation de l&#x27;économie » à gauche." :detail='{"size": [2560, 1440], "view": [486, 323, 546, 218], "mark": [550, 403, 415, 63]}' />
+<ZoomShot src="/screenshots/menu_french.jpg" alt="3. Cliquez sur « Ouvrir les réglages » à droite." :detail='{"size": [2560, 1440], "view": [1364, 371, 560, 224], "mark": [1531, 436, 236, 53]}' />
+</div>
 
 ## Ce que le mod peut faire
 

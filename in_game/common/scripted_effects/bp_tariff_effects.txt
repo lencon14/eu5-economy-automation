@@ -41,9 +41,11 @@ bp_tariff_stage = {
 		clear_variable_list = bp_tar_mk
 		save_scope_as = bp_tar_c
 		every_market_center_in_country = {
-			every_location_in_market = {
-				limit = { is_market_center = yes }
-				scope:bp_tar_c = { add_to_variable_list = { name = bp_tar_mk target = prev } }
+			location = {
+				if = {
+					limit = { is_market_center = yes }
+					scope:bp_tar_c = { add_to_variable_list = { name = bp_tar_mk target = prev } }
+				}
 			}
 		}
 		if = {

@@ -1,19 +1,20 @@
 ﻿# Build Planner: called from gui/bp_cycle.gui. Internal.
 
-# Root: the player country. Open while a cycle waits for engine values; the hidden driver is visible only then.
+# Root: the player country. Open while a cycle waits for engine values; the hidden driver is visible only then. Not before the month's trade and closing are
+# through (bp_month_wait, on_action bp_on_monthly_link).
 bp_cycle_gate = {
 	is_shown = {
-		bp_api_is_active = yes exists = var:bp_cycle_pending
+		bp_api_is_active = yes exists = var:bp_cycle_pending NOT = { exists = var:bp_month_wait }
 	}
 }
 
 # The two drivers of one reader take turns, one wave each (common/scripted_effects/bp_ack_effects.txt).
 bp_cycle_gate_a = {
-	is_shown = { bp_api_is_active = yes exists = var:bp_cycle_pending NOT = { exists = var:bp_cycle_phase_b } }
+	is_shown = { bp_api_is_active = yes exists = var:bp_cycle_pending NOT = { exists = var:bp_month_wait } NOT = { exists = var:bp_cycle_phase_b } }
 }
 
 bp_cycle_gate_b = {
-	is_shown = { bp_api_is_active = yes exists = var:bp_cycle_pending exists = var:bp_cycle_phase_b }
+	is_shown = { bp_api_is_active = yes exists = var:bp_cycle_pending NOT = { exists = var:bp_month_wait } exists = var:bp_cycle_phase_b }
 }
 
 # Root: a location with candidates. scope:bp_country, scope:bp_type (building type), and the
@@ -339,6 +340,8 @@ bp_cycle_check = {
 			if = { limit = { is_human = yes } bp_api_stop = yes }
 			else = { remove_variable = bp_cycle_pending }
 		}
+		# The second half of the staging did not come on its day.
+		else_if = { limit = { exists = var:bp_cycle_pending exists = var:bp_stage_rest NOT = { exists = var:bp_month_wait } } bp_cycle_stage_rest = yes }
 		# A save taken while the earlier single-account build was reading: migrate first and ask anew.
 		# The month's history and deposits must not run twice. The stage gives the replacement read a new sequence.
 		else_if = {
@@ -350,8 +353,9 @@ bp_cycle_check = {
 			set_local_variable = { name = bp_cycle_restage value = 1 }
 			bp_cycle_stage = yes
 		}
+		# Not an answer of last month's round that comes while this month's work is still under way (bp_month_wait): the window asks again after it.
 		else_if = {
-			limit = { exists = var:bp_cycle_pending OR = { NOT = { exists = var:bp_cycle_seq } AND = { exists = scope:bp_seq var:bp_cycle_seq = scope:bp_seq } } }
+			limit = { exists = var:bp_cycle_pending NOT = { exists = var:bp_month_wait } OR = { NOT = { exists = var:bp_cycle_seq } AND = { exists = scope:bp_seq var:bp_cycle_seq = scope:bp_seq } } }
 			if = {
 				limit = { var:bp_con_recorded < var:bp_con_listed }
 				bp_mark_finished_constructions = yes
@@ -419,6 +423,12 @@ bp_cycle_check = {
 						bp_count_unread_constructions = yes
 					}
 					bp_cycle_select = yes
+					# A round that chose from half a reading and started nothing is tried again after its week (bp_cadence_tick), not the next
+					# day: where the reading never ends, that would be every day.
+					if = {
+						limit = { exists = var:bp_cadence_empty var:bp_cadence_mode ?= 1 }
+						set_variable = { name = bp_cadence_dirty value = 1 }
+					}
 				}
 				else = { bp_ack_next_cycle = yes }
 			}
@@ -824,10 +834,12 @@ bp_sp_confirm = {
 	effect = { bp_sp_settle = yes }
 }
 
-# #64 closing and reopening (docs/operations-plan.md). Shown while the two lists wait for the hidden window.
+# #64 closing and reopening (docs/operations-plan.md). Shown while the two lists wait for the hidden window. Not between the first and the month's closing
+# (bp_month_wait): what the first asked to open is still on the list when the closing looks at it (bp_ds_consider's first month).
 bp_op_gate = {
 	is_shown = {
 		exists = var:bp_op_wait
+		NOT = { exists = var:bp_month_wait }
 	}
 }
 

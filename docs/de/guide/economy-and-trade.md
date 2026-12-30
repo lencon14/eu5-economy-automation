@@ -34,8 +34,8 @@ glanceKey: "economy_trade"
 ### Steuern und Ausgaben selbst bestimmen {#manual-balance}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/balance_default.jpg" alt="1. In diesem japanischen Beispiel ist „Gesamte Finanzen“ anfangs ausgeschaltet." :detail='{"size": [1400, 787], "view": [2, 143, 400, 160], "mark": [9, 187, 381, 27]}' />
-<ZoomShot src="/screenshots/balance_hand.jpg" alt="2. Um „Diplomatieausgaben“ selbst festzulegen, schalten Sie das Zahnrad in dieser Zeile aus. „Übriger Unterhalt“ hat ein eigenes Zahnrad." :detail='{"size": [1400, 787], "view": [2, 238, 400, 160], "mark": [30, 302, 122, 30]}' />
+<ZoomShot src="/screenshots/balance_german.jpg" alt="1. „Gesamte Finanzen“ ist standardmäßig ausgeschaltet." :detail='{"size": [2560, 1440], "view": [4, 261, 732, 293], "mark": [16, 342, 712, 50]}' />
+<ZoomShot src="/screenshots/balance_german.jpg" alt="2. Um „Diplomatieausgaben“ selbst festzulegen, schalten Sie das Zahnrad in dieser Zeile aus. „Übriger Unterhalt“ hat ein eigenes Zahnrad." :detail='{"size": [2560, 1440], "view": [4, 435, 732, 293], "mark": [55, 552, 50, 57]}' />
 </div>
 
 **Diplomatieausgaben**

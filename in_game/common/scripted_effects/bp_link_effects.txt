@@ -273,7 +273,8 @@ bp_link_build = {
 				every_required_goods = {
 					save_scope_as = bp_lk_in
 					scope:bp_lk_l = {
-						bp_link_add_own = { ADD = local_var:bp_lk_lv }
+						# Only the log reads this column (#502).
+						if = { limit = { scope:bp_lk_c = { exists = var:bp_debug } } bp_link_add_own = { ADD = local_var:bp_lk_lv } }
 						bp_link_max_feed1 = { V = local_var:bp_lk_so }
 					}
 				}
@@ -432,10 +433,14 @@ bp_link_market = {
 			scope:bp_lk_l = {
 				add_to_variable_map = { name = bp_lk_d key = scope:bp_lk_g value = local_var:bp_lk_d }
 				add_to_variable_map = { name = bp_lk_s key = scope:bp_lk_g value = local_var:bp_lk_s }
-				add_to_variable_map = { name = bp_lk_stock key = scope:bp_lk_g value = local_var:bp_lk_st }
+				# Only the log reads the stockpile and the price (#502).
+				if = {
+					limit = { scope:bp_lk_c = { exists = var:bp_debug } }
+					add_to_variable_map = { name = bp_lk_stock key = scope:bp_lk_g value = local_var:bp_lk_st }
+					add_to_variable_map = { name = bp_lk_pr key = scope:bp_lk_g value = local_var:bp_lk_pr }
+				}
 				add_to_variable_map = { name = bp_lk_short key = scope:bp_lk_g value = local_var:bp_lk_short }
 				add_to_variable_map = { name = bp_lk_months key = scope:bp_lk_g value = local_var:bp_lk_mo }
-				add_to_variable_map = { name = bp_lk_pr key = scope:bp_lk_g value = local_var:bp_lk_pr }
 				add_to_variable_map = { name = bp_lk_use key = scope:bp_lk_g value = local_var:bp_lk_use }
 				# #79: the units use it here (bp_goods_units_use), kept apart for the war demand (bp_war_want_build).
 				if = { limit = { local_var:bp_lk_un = 1 } add_to_variable_map = { name = bp_lk_unit key = scope:bp_lk_g value = 1 } }
@@ -492,12 +497,12 @@ bp_link_max_feed1 = {
 	if = {
 		limit = { bp_map_has_key = { MAP = bp_lk_feed1 KEY = scope:bp_lk_in } }
 		if = {
-			limit = { "variable_map(bp_lk_feed1|scope:bp_lk_in)" > local_var:bp_lk_tmp }
-			set_local_variable = { name = bp_lk_tmp value = "variable_map(bp_lk_feed1|scope:bp_lk_in)" }
+			limit = { "variable_map(bp_lk_feed1|scope:bp_lk_in)" < local_var:bp_lk_tmp }
+			remove_from_variable_map = { name = bp_lk_feed1 key = scope:bp_lk_in }
+			add_to_variable_map = { name = bp_lk_feed1 key = scope:bp_lk_in value = local_var:bp_lk_tmp }
 		}
-		remove_from_variable_map = { name = bp_lk_feed1 key = scope:bp_lk_in }
 	}
-	add_to_variable_map = { name = bp_lk_feed1 key = scope:bp_lk_in value = local_var:bp_lk_tmp }
+	else = { add_to_variable_map = { name = bp_lk_feed1 key = scope:bp_lk_in value = local_var:bp_lk_tmp } }
 }
 
 # Scope: a location. Keeps the larger of bp_lk_feed2[scope:bp_lk_in] and V.
@@ -506,12 +511,12 @@ bp_link_max_feed2 = {
 	if = {
 		limit = { bp_map_has_key = { MAP = bp_lk_feed2 KEY = scope:bp_lk_in } }
 		if = {
-			limit = { "variable_map(bp_lk_feed2|scope:bp_lk_in)" > local_var:bp_lk_tmp }
-			set_local_variable = { name = bp_lk_tmp value = "variable_map(bp_lk_feed2|scope:bp_lk_in)" }
+			limit = { "variable_map(bp_lk_feed2|scope:bp_lk_in)" < local_var:bp_lk_tmp }
+			remove_from_variable_map = { name = bp_lk_feed2 key = scope:bp_lk_in }
+			add_to_variable_map = { name = bp_lk_feed2 key = scope:bp_lk_in value = local_var:bp_lk_tmp }
 		}
-		remove_from_variable_map = { name = bp_lk_feed2 key = scope:bp_lk_in }
 	}
-	add_to_variable_map = { name = bp_lk_feed2 key = scope:bp_lk_in value = local_var:bp_lk_tmp }
+	else = { add_to_variable_map = { name = bp_lk_feed2 key = scope:bp_lk_in value = local_var:bp_lk_tmp } }
 }
 
 # Scope: a market's centre location (bp_debug only). One BP|link line per goods that is short, used by the

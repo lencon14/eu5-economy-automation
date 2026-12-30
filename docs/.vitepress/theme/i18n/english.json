@@ -830,6 +830,7 @@
     "cabinet": "### At a Glance: Default 17-Action Priority Order\n\n| # | Action | Start | Stop | Urgent / Cap |\n| --- | --- | --- | --- | --- |\n| 1 | Strengthen Government | `< 52` *(tribes `< 36`)* | `56` *(tribes `44`)* | Rush `30` *(tribes `20`)* |\n| 2 | Stabilize Country | `< 0` | `2` | Rush `-25` |\n| 3 | Recovery Effort | Prosperity `≤ -10%` | `0%` | Cap `2` seats |\n| 4 | Rebel Crackdown | Progress `≥ 50%` | `40%` | No rest `≥ 75%` |\n| 5 | Appease Estate | Satisfaction `< 45%` | `50%` | `< 25%` at min tax if mod taxes |\n| 6 | Integrate Province | Conquered | Integrated | Cap `10` seats |\n| 7 | Increase Control | `max − ctrl ≥ 10%` | Max reached | Cap `1` *(country)* |\n| 8 | Settle Tribesmen | `≥ 1,000` | `< 500` | Omitted for nomads |\n| 9 | Promote Culture | Non-core | Core / `95%` | Cap `1` seat |\n| 10 | Promote Religion | Below target | `95%` | Cap `2` seats |\n| 11 | Reduce War Exhaustion | `3` war / `6` peace | `< 2` | Rush `8` |\n| 12 | Reduce Inflation | `≥ 2%` | `1%` | 1-yr stall rest |\n| 13–17 | Concerns / Institutions / Urban / Dip / Develop | Available | — | Develop cap `10` |",
     "navy": "### At a Glance: Maritime Presence Defaults & Caps\n\n| Setting / Rule | Default | Notes |\n| --- | --- | --- |\n| **Patrol method** | Fleet patrols | Direct presence keeps repaired delegated ships in home ports |\n| **Seas to patrol** | Only seas that pay | Every sea in reach option (patrol ~`90` cap; direct = target) |\n| **Target presence / horizon** | `90` / `60 mo` | Fixed horizon; ranks tax base → trade |\n| **Damage detach threshold** | Ship `< 50%` / Avg `< 90%` | Fleet patrols only; `0%` disables splitting |\n| **Admiral score gap** | `0` (don't replace) | Suspends vanilla Replace Admirals & auto training |\n| **Ship weights** | Light `100` / Galley `0` / Heavy `0` | Optional galley fallback; transports never built |\n| **Sailor caps** | `50%` regen / `50%` keep | Port planning share `bp_rf_sea_share`: `100%` |\n| **War / War Preparation** | Suspend all | Pauses patrols, direct presence, builds, upgrades, admirals |"
   },
+  "start_automation": "To start automation, turn on “Build and improve automatically” using the gear at the top left.",
   "alert_access": {
     "heading": "Open settings from the alerts at the top",
     "alert": "Left-click “Decision Available”. Look for white scrolls tied with a green ribbon. If the flags overlap, hover over a flag to check its name.",
@@ -842,12 +843,14 @@
     "heading": "Keeping taxes and spending under your control",
     "owner": "In “Balance”, switch off the gear next to “Overall Balance” and choose “By hand”. In the game’s Economy panel, check the separate automation switches for each estate’s tax rate and for minting.\n\nTo keep a manual rate when joining a war, uncheck that expense in the mod. With the game’s budget automation off, open Economy and disable the automatic wartime increase for each expense you manage yourself (Army Maintenance, Navy Maintenance, Fort Maintenance).",
     "diplomacy": "To set Diplomatic Spending yourself, turn off its own gear before enabling Overall Balance. You can then adjust the slider in the game. The Other Maintenance switch controls the other five expenses separately. A lower rate can reduce the number of diplomats you keep at the next replenishment. A target of 0% sends 0.1%.\n\nTo protect your current stock when you delegate spending, enable “Keep all current diplomats” first.",
-    "initial": "Overall Balance is off by default. The screenshot shows the Japanese interface.",
+    "initial": "Overall Balance is off by default.",
     "manual": "To set Diplomatic Spending manually, switch off the gear on that row. Other Maintenance has a separate gear."
   },
   "cmf_access": {
     "heading": "Open settings through Community Mod Framework (CMF)",
     "intro": "If you use CMF, load it before Economy Automation. The decision also works without CMF.",
+    "direct": "Click EA on the CMF Action Bar to open settings directly. The button is visible by default.",
+    "restore": "To show or hide EA, open the CMF settings and go to Action Bar → Visible Buttons → Economy Automation.",
     "menu": "Open the Mod Menu on the CMF action bar. Its position depends on your CMF settings.",
     "select": "Select “Economy Automation” on the left.",
     "open": "Click “Open the settings” on the right.",

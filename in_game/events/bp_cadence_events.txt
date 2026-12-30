@@ -22,3 +22,19 @@ bp_cadence.1 = {
 		}
 	}
 }
+
+# #502: the second half of an extra round's staging, the day after the first (bp_cadence_tick).
+bp_cadence.2 = {
+	type = country_event
+	outcome = neutral
+	title = empty_text
+	desc = empty_text
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { bp_api_is_active = yes exists = var:bp_cadence_extra exists = var:bp_stage_rest }
+			bp_cycle_stage_rest = yes
+		}
+		if = { limit = { exists = var:bp_cadence_extra } bp_drop_setting = { V = bp_month_wait } }
+	}
+}

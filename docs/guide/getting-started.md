@@ -22,17 +22,21 @@ For <strong>Europa Universalis V 1.4</strong>. No other mod is required. Can be 
 - On the Overview page, pick one of three templates (Growth, Balanced, Cautious) or customize any rule, building type, good, or location. Three custom slots let you save and export settings to another save.
 - <strong>Overall Balance</strong> is off by default. <strong>Credit Management</strong> is on. To set Diplomatic Spending yourself, switch off its gear before enabling Overall Balance. Other Maintenance has a separate gear. Existing saves keep their delegation settings.
 
-<ZoomShot src="/screenshots/open_settings_english.jpg" alt="Opening the settings window (Country tab → Decisions)" caption="Opening the settings window (Country tab → Decisions)" />
+<ZoomShot src="/screenshots/decision_english.jpg" :route="[{&quot;label&quot;: &quot;Content → Decisions&quot;, &quot;box&quot;: [673, 124, 87, 54], &quot;badge&quot;: [804, 151]}, {&quot;label&quot;: &quot;Economy Automation: settings&quot;, &quot;box&quot;: [27, 889, 551, 46], &quot;badge&quot;: [760, 912]}, {&quot;label&quot;: &quot;Open the settings&quot;, &quot;box&quot;: [936, 907, 676, 52], &quot;badge&quot;: [1657, 933]}]" alt="Opening the settings window (Country tab → Decisions)" />
+
+<div class="ea-activation">
+<ZoomShot src="/screenshots/overview_english.jpg" alt="4. To start automation, turn on “Build and improve automatically” using the gear at the top left." :detail='{"size": [2560, 1440], "view": [0, 103, 638, 193], "mark": [17, 175, 48, 49]}' />
+</div>
 
 <TemplateCards />
 
 ### Open settings from the alerts at the top {#decision-alert}
 
 <div class="ea-alert-steps">
-<ZoomShot src="/screenshots/alert_open.jpg" alt="1. Left-click “Decision Available”. Look for white scrolls tied with a green ribbon. If the flags overlap, hover over a flag to check its name." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1756, 50, 61, 106]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="2. Click the name “Economy Automation: settings”. With Court Automation enabled, look for “Economy and Court Automation: settings”." :detail='{"size": [2560, 1440], "view": [8, 728, 740, 296], "mark": [263, 889, 223, 46]}' />
-<ZoomShot src="/screenshots/alert_open.jpg" alt="3. Choose “Open the settings” in the decision window." :detail='{"size": [2560, 1440], "view": [840, 700, 880, 352], "mark": [936, 905, 676, 52]}' />
-<ZoomShot src="/screenshots/alert_result.jpg" alt="Use the bell next to × in the top right of the settings window to show or hide just this decision in the alert. If the bell has a red slash, click it to restore the alert for this decision." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
+<ZoomShot src="/screenshots/decision_english.jpg" alt="1. Left-click “Decision Available”. Look for white scrolls tied with a green ribbon. If the flags overlap, hover over a flag to check its name." :detail='{"size": [2560, 1440], "view": [1520, 8, 520, 208], "mark": [1755, 50, 61, 106]}' />
+<ZoomShot src="/screenshots/decision_english.jpg" alt="2. Click the name “Economy Automation: settings”. With Court Automation enabled, look for “Economy and Court Automation: settings”." :detail='{"size": [2560, 1440], "view": [8, 783, 740, 296], "mark": [29, 889, 549, 47]}' />
+<ZoomShot src="/screenshots/decision_english.jpg" alt="3. Choose “Open the settings” in the decision window." :detail='{"size": [2560, 1440], "view": [841, 741, 878, 351], "mark": [936, 906, 676, 52]}' />
+<ZoomShot src="/screenshots/overview_english.jpg" alt="Use the bell next to × in the top right of the settings window to show or hide just this decision in the alert. If the bell has a red slash, click it to restore the alert for this decision." :detail='{"size": [2560, 1440], "view": [2090, 101, 470, 188], "mark": [2452, 174, 47, 48]}' />
 </div>
 
 If you don’t see the flag, open Decisions from the country panel. If you hid the entire alert, restore “Decision Available” in “Alerts Menu”.
@@ -41,13 +45,18 @@ If you don’t see the flag, open Decisions from the country panel. If you hid t
 
 If you use [CMF](https://steamcommunity.com/sharedfiles/filedetails/?id=3692202776), load it before Economy Automation. The decision also works without CMF.
 
-<div class="ea-alert-steps ea-cmf-steps">
-<ZoomShot src="/screenshots/cmf_menu.jpg" alt="1. Open the Mod Menu on the CMF action bar. Its position depends on your CMF settings." :detail='{"size": [1400, 787], "view": [1115, 727, 150, 60], "mark": [1183, 757, 30, 25]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="2. Select “Economy Automation” on the left." :detail='{"size": [1400, 787], "view": [284, 164, 270, 108], "mark": [301, 219, 226, 37]}' />
-<ZoomShot src="/screenshots/cmf_open.jpg" alt="3. Click “Open the settings” on the right." :detail='{"size": [1400, 787], "view": [785, 201, 240, 96], "mark": [838, 239, 127, 29]}' />
+<div class="ea-alert-steps">
+<ZoomShot src="/screenshots/shortcut_english.jpg" alt="Click EA on the CMF Action Bar to open settings directly. The button is visible by default." :detail='{"size": [2560, 1440], "view": [1448, 1096, 860, 344], "mark": [2112, 1385, 52, 50]}' />
+<ZoomShot src="/screenshots/visibility_english.jpg" alt="To show or hide EA, open the CMF settings and go to Action Bar → Visible Buttons → Economy Automation." :detail='{"size": [2560, 1440], "view": [974, 473, 1078, 432], "mark": [1907, 699, 52, 53]}' />
 </div>
 
 By default, M opens the CMF Mod Menu. If “Economy Automation” is still selected, click “Open the settings”.
+
+<div class="ea-alert-steps ea-cmf-steps">
+<ZoomShot src="/screenshots/menu_english.jpg" alt="1. Open the Mod Menu on the CMF action bar. Its position depends on your CMF settings." :detail='{"size": [2560, 1440], "view": [2043, 1325, 287, 115], "mark": [2163, 1380, 57, 50]}' />
+<ZoomShot src="/screenshots/menu_english.jpg" alt="2. Select “Economy Automation” on the left." :detail='{"size": [2560, 1440], "view": [486, 323, 546, 218], "mark": [550, 403, 415, 63]}' />
+<ZoomShot src="/screenshots/menu_english.jpg" alt="3. Click “Open the settings” on the right." :detail='{"size": [2560, 1440], "view": [1364, 371, 560, 224], "mark": [1531, 436, 236, 53]}' />
+</div>
 
 ### Illustrated quick start
 

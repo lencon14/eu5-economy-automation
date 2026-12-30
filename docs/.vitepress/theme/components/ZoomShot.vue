@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { ref, onUnmounted } from 'vue'
+import { computed, nextTick, ref, onUnmounted } from 'vue'
 import { withBase } from 'vitepress'
 import { useI18n } from '../i18n'
+import GuideRoute, { type GuideStep } from './GuideRoute.vue'
 
 const props = defineProps<{
   src: string
   alt: string
   caption?: string
+  route?: GuideStep[]
   detail?: {
     size: [number, number]
     view: [number, number, number, number]
@@ -15,7 +17,12 @@ const props = defineProps<{
 }>()
 
 const t = useI18n()
+const fullCaption = computed(() => props.route
+  ? props.route.map((step, i) => (i + 1) + '. ' + step.label).join(' · ')
+  : props.caption || props.alt)
 const open = ref(false)
+const trigger = ref<HTMLButtonElement>()
+const dismiss = ref<HTMLButtonElement>()
 
 function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape') {
@@ -25,6 +32,7 @@ function onKeydown(e: KeyboardEvent) {
 
 function show() {
   open.value = true
+  nextTick(() => dismiss.value?.focus({ preventScroll: true }))
   if (typeof window !== 'undefined') {
     window.addEventListener('keydown', onKeydown)
   }
@@ -32,6 +40,7 @@ function show() {
 
 function close() {
   open.value = false
+  trigger.value?.focus({ preventScroll: true })
   if (typeof window !== 'undefined') {
     window.removeEventListener('keydown', onKeydown)
   }
@@ -49,6 +58,8 @@ onUnmounted(() => {
     <button
       type="button"
       class="ea-zoom-btn"
+      ref="trigger"
+      aria-haspopup="dialog"
       :aria-label="props.alt"
       :aria-description="detail ? t.ui.zoom_hint : undefined"
       @click="show"
@@ -67,6 +78,7 @@ onUnmounted(() => {
           vector-effect="non-scaling-stroke"
         />
       </svg>
+      <GuideRoute v-else-if="route" :src="props.src" :alt="props.alt" :steps="route" class="ea-shot-detail" />
       <img v-else :src="withBase(props.src)" :alt="props.alt" loading="lazy" />
       <span v-if="detail" class="ea-detail-zoom" aria-hidden="true">
         <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor"
@@ -78,16 +90,21 @@ onUnmounted(() => {
       <span v-else class="ea-zoom-hint">{{ t.ui.zoom_hint }}</span>
     </button>
     <figcaption v-if="props.caption || props.alt" class="ea-zoom-caption">
-      {{ props.caption || props.alt }}
+      <ol v-if="route" class="ea-route-key">
+        <li v-for="step in route" :key="step.label">{{ step.label }}</li>
+      </ol>
+      <template v-else>{{ props.caption || props.alt }}</template>
     </figcaption>
   </figure>
 
   <Teleport v-if="open" to="body">
-    <div class="ea-lightbox" role="dialog" aria-modal="true" :aria-label="props.alt" @click.self="close">
-      <button type="button" class="ea-lightbox-close" :aria-label="t.ui.zoom_close" @click="close">×</button>
-      <img :src="withBase(props.src)" :alt="props.alt" class="ea-lightbox-img" />
+    <div class="ea-lightbox" role="dialog" aria-modal="true" @keydown.tab.prevent :aria-label="props.alt" @click.self="close">
+      <button type="button" ref="dismiss" class="ea-lightbox-close" :aria-label="t.ui.zoom_close" @click="close">×</button>
+      <GuideRoute v-if="route || detail" :src="props.src" :alt="props.alt"
+                  :steps="route" :mark="detail?.mark" class="ea-lightbox-img" />
+      <img v-else :src="withBase(props.src)" :alt="props.alt" class="ea-lightbox-img" />
       <p v-if="props.caption || props.alt" class="ea-lightbox-cap">
-        {{ props.caption || props.alt }}
+        {{ fullCaption }}
       </p>
     </div>
   </Teleport>
@@ -103,6 +120,21 @@ onUnmounted(() => {
   width: 100%;
   height: auto;
   overflow: hidden;
+}
+
+@media (min-width: 801px) {
+  .ea-activation .ea-zoom-shot {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .ea-activation .ea-zoom-caption {
+    margin-top: 0;
+    text-align: start;
+    color: var(--vp-c-text-1);
+  }
 }
 
 .ea-zoom-btn {
@@ -180,6 +212,41 @@ onUnmounted(() => {
   color: var(--vp-c-text-2);
 }
 
+.ea-zoom-caption .ea-route-key {
+  display: flex;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0.65rem 0;
+  padding: 0;
+  list-style: decimal inside;
+  color: var(--vp-c-text-1);
+  text-align: start;
+}
+
+.ea-zoom-caption .ea-route-key li {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.55;
+}
+
+.ea-route-key li::marker {
+  font-weight: 700;
+  color: var(--vp-c-brand-1);
+}
+
+@media (max-width: 800px) {
+  .ea-zoom-caption .ea-route-key {
+    display: block;
+    list-style-position: outside;
+    padding-inline-start: 1.5rem;
+  }
+  .ea-activation .ea-zoom-caption {
+    text-align: start;
+    color: var(--vp-c-text-1);
+  }
+}
+
 .ea-lightbox {
   position: fixed;
   inset: 0;
@@ -201,6 +268,11 @@ onUnmounted(() => {
   border: 1px solid rgba(224, 184, 92, 0.45);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
   cursor: default;
+}
+
+svg.ea-lightbox-img {
+  width: min(96vw, 145vh, 1800px);
+  height: auto;
 }
 
 .ea-lightbox-cap {
