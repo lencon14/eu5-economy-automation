@@ -18,6 +18,7 @@ const COLOR_MAP: Array<[string, string]> = [
   ['/guide/economy-and-trade', 'var(--ea-c-economy)'],
   ['/guide/cabinet', 'var(--ea-c-cabinet)'],
   ['/guide/navy', 'var(--ea-c-navy)'],
+  ['/guide/research', 'var(--ea-c-research)'],
   ['/reference/conditions-and-formulas', 'var(--ea-c-ref-cond)'],
   ['/reference/troubleshooting', 'var(--ea-c-ref-diag)'],
   ['/reference/api-and-compatibility', 'var(--ea-c-ref-api)'],

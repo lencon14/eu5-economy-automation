@@ -124,3 +124,7 @@ The three lists on the right of the page “Buildings”.
 - “Buildings Left Out”: the buildings kept out of automatic construction one by one. “Remove” puts one back. “Types Left Out Where No Building Is Left”: types you excluded at a location where that building no longer stands (nothing of that type is built there); click one to put it back.
 - “Latest Candidates”: the buildings of the latest decision and their result. Buildings under construction are listed too. New types at a location, R.G.O.s, roads, canals and other works are not listed. The button on a row, “Automatic” ⇔ “Excluded”, applies only to this building type in this location.
 - Results: Cannot be built (the game's check) / Waiting for records / No expected value (value 0 or less) / Payback too long / Goods short / Workers short / Held this month (passed, but the budget, the count per market or parallel constructions left no room) / Started / Under construction / Building limit (“Respect building limit” is on, or the location is on the front).
+
+## [Research](./research)
+
+Open the advances list to see a suggestion or let the MOD update your queue.

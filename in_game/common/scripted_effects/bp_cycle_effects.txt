@@ -12,6 +12,7 @@
 bp_settings_init = {
 	bp_setup_once = yes
 	bp_governors_stand_down = yes
+	bp_tech_settings_init = yes
 	bp_fin_policy_init = yes
 	bp_nv_init = yes
 	bp_rf_settings = yes
@@ -914,6 +915,7 @@ bp_type_unlisted = {
 # types and buildings stay.
 bp_settings_recommended = {
 	bp_setup_once = yes
+	bp_tech_drop_settings = yes
 	# What a switch does when it is pressed is done below for the parts that were off.
 	if = { limit = { exists = var:bp_api_methods_enabled } set_local_variable = { name = bp_rec_had_methods value = 1 } }
 	if = { limit = { exists = var:bp_api_order_enabled } set_local_variable = { name = bp_rec_had_orders value = 1 } }
@@ -1205,6 +1207,8 @@ bp_custom_after_load = {
 # #114 (review 5, V-A-22, V-A-25). Root: the player country, after the recommended settings or a slot's load, and when the
 # MOD goes off: what each part that is off now leaves behind goes (bp_off_effects.txt), as with the part's own switch.
 bp_settings_after_change = {
+	if = { limit = { exists = var:bp_tech_epoch } bp_tech_changed = yes }
+	bp_tech_owner = yes
 	set_variable = { name = bp_ui_types_dirty value = 1 }
 	bp_off_first = yes
 	bp_off_orders = yes
@@ -8001,6 +8005,7 @@ bp_ui_collect_buildings = {
 # credit and finances are switched off only while the mod's own switch for them is on (#44: the mod takes a
 # system only while it does the same job). Also called at once when a setting hands a system to the mod.
 bp_suppress_engine_construction = {
+	if = { limit = { bp_tech_delegated = yes } bp_tech_owner = yes }
 	set_variable = { name = bp_ran_master value = 1 }
 	bp_engine_take = { SYSTEM = buildings VAR = bp_eng_was_buildings }
 	bp_engine_take = { SYSTEM = expandbuildings VAR = bp_eng_was_expandbuildings }
@@ -8122,6 +8127,7 @@ bp_engine_handover = {
 		}
 		bp_pmq_cancel = yes
 	}
+	bp_tech_owner = yes
 	if = {
 		limit = { NOT = { exists = var:bp_api_enabled } }
 		set_variable = { name = bp_nv_keep_lent value = 1 }

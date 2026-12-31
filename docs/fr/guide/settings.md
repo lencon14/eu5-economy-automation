@@ -124,3 +124,7 @@ Les trois listes à droite de la page « Bâtiments ».
 - « Bâtiments exclus » : les bâtiments écartés un par un de la construction automatique. « Retirer » en remet un. « Types exclus là où il n'y a plus de bâtiment » : types que vous avez exclus dans un lieu où ce bâtiment n'existe plus (rien de ce type n'y est construit) ; cliquez sur l'un d'eux pour le remettre.
 - « Derniers candidats » : les bâtiments de la dernière décision et leur résultat, chantiers en cours compris. Les nouveaux types dans un lieu, O.C.R., routes, canaux et autres travaux n'y figurent pas. Le bouton d'une ligne, « Automatique » ⇔ « Exclu », n'agit que sur ce type de bâtiment dans ce lieu.
 - Résultats : Construction impossible (contrôle du jeu) / En attente de relevés / Aucune valeur attendue (valeur 0 ou moins) / Amortissement trop long / Biens insuffisants / Main-d'œuvre insuffisante / Reporté ce mois-ci (retenu, mais budget, nombre par marché ou chantiers simultanés sans place) / Lancé / En construction / Limite de bâtiments (« Respecter la limite de bâtiments » est activé, ou le lieu est sur le front).
+
+## [Recherche](./research)
+
+Ouvrez la liste des avancées pour obtenir une suggestion ou confier la file au MOD.

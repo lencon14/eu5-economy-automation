@@ -14,13 +14,11 @@ EU5'in ekonomisi elle yönetilemeyecek kadar büyük, körü körüne devredilem
 
 <strong>Europa Universalis V 1.4</strong> için. Başka mod gerekmez. Devam eden bir kayda eklenebilir.
 
-## Nasıl kullanılır
+## Önce okuyun: diğer modlarla performans
 
-- Ülke panelinde içerik sekmesi (kitap simgesi) → Kararlar → “Ekonomi Otomatikleştirme: ayarlar” → “Ayarları aç”a basın (resme bakın) ve sol üstteki “Otomatik inşa et ve geliştir” çarkını açın. Önerilen ayarlar hazırdır.
-- Karar listesini üstteki “Karar Alınabilir” uyarısından da açabilirsiniz (yeşil kurdeleli beyaz parşömenler). Ayarların sağ üst köşesindeki zille bu kararı uyarıda gösterebilir veya gizleyebilirsiniz.
-- Community Mod Framework (CMF) kullanıyorsanız yükleme sırasında CMF’yi “Ekonomi Otomatikleştirme” modunun önüne alın. Ayarları açmak için eylem çubuğundaki EA düğmesine bir kez tıklayın. Düğmeyi CMF → Eylem Çubuğu → Görünür Düğmeler bölümünde gizleyebilir veya yeniden gösterebilirsiniz. Varsayılan M tuşuyla Mod Menüsü ekranını açın, “Ekonomi Otomatikleştirme” seçeneğini seçin ve “Ayarları aç” düğmesine tıklayın.
-- Genel bakış sayfasında üç şablondan (Büyüme, Dengeli, Temkinli) birini seçebilir veya herhangi bir kuralı, türü, malı veya ili özelleştirebilirsiniz. Üç özel yuva ayarları başka bir kayda aktarmanızı sağlar.
-- Varsayılan olarak “Maliyenin tümü” kapalı, “Kredi yönetimi” açıktır. “Diplomatik Harcama” oranını kendiniz belirlemek için “Maliyenin tümü” seçeneğini açmadan önce ilgili satırdaki dişliyi kapatın. “Diğer bakım” ayrı bir dişliyle yönetilir. Mevcut kayıtlarınızdaki yetki devri ayarları korunur.
+Bu mod her ay tüm illerinizi dolaşır; karar vermeden önce inşa edilebilecek yapıları, üretim yöntemlerini, mal fiyatlarını ve kıtlıklarını, işçileri ve ticareti karşılaştırır. Diğer modların eklediği veya değiştirdiği yapıları, yöntemleri, malları ve etkileri de okuyup hesaba katar. Bunlardan çok ekleyen modlarla (büyük kapsamlı modlar gibi) hesaplanacak şey çok artar: yüklemeden sonra, otomasyonu açtıktan sonra ve her ayın başında oyun yavaşlar veya takılır; büyük ülkelerde daha da çok.
+
+<strong>Bu, tasarım gereğidir: diğer modların eklediklerini desteklemek bu ek işlemi gerektirir.</strong> Hafifletmek için mod ayarlarından üretim yöntemlerini kapatın veya inşaat değerlendirmesini aylık yapın.
 
 <ZoomShot src="/screenshots/decision_turkish.jpg" :route="[{&quot;label&quot;: &quot;İçerik → Kararlar&quot;, &quot;box&quot;: [673, 124, 87, 54], &quot;badge&quot;: [804, 151]}, {&quot;label&quot;: &quot;Ekonomi Otomatikleştirme: ayarlar&quot;, &quot;box&quot;: [27, 889, 551, 46], &quot;badge&quot;: [760, 912]}, {&quot;label&quot;: &quot;Ayarları aç&quot;, &quot;box&quot;: [936, 907, 676, 52], &quot;badge&quot;: [1657, 933]}]" alt="Ayarlar penceresini açma (Ülke sekmesi → Kararlar)" />
 
@@ -58,6 +56,16 @@ CMF varsayılan olarak M tuşuyla Mod Menüsü ekranını açar. “Ekonomi Otom
 <ZoomShot src="/screenshots/menu_turkish.jpg" alt="3. Sağdaki “Ayarları aç” düğmesine tıklayın." :detail='{"size": [2560, 1440], "view": [1364, 371, 560, 224], "mark": [1531, 436, 236, 53]}' />
 </div>
 
+## Nasıl kullanılır
+
+- Ülke panelinde içerik sekmesi (kitap simgesi) → Kararlar → “Ekonomi Otomatikleştirme: ayarlar” → “Ayarları aç”a basın (resme bakın) ve sol üstteki “Otomatik inşa et ve geliştir” çarkını açın. Önerilen ayarlar hazırdır.
+- Karar listesini üstteki “Karar Alınabilir” uyarısından da açabilirsiniz (yeşil kurdeleli beyaz parşömenler). Ayarların sağ üst köşesindeki zille bu kararı uyarıda gösterebilir veya gizleyebilirsiniz.
+- Community Mod Framework (CMF) kullanıyorsanız yükleme sırasında CMF’yi “Ekonomi Otomatikleştirme” modunun önüne alın. Ayarları açmak için eylem çubuğundaki EA düğmesine bir kez tıklayın. Düğmeyi CMF → Eylem Çubuğu → Görünür Düğmeler bölümünde gizleyebilir veya yeniden gösterebilirsiniz. Varsayılan M tuşuyla Mod Menüsü ekranını açın, “Ekonomi Otomatikleştirme” seçeneğini seçin ve “Ayarları aç” düğmesine tıklayın.
+- Genel bakış sayfasında üç şablondan (Büyüme, Dengeli, Temkinli) birini seçebilir veya herhangi bir kuralı, türü, malı veya ili özelleştirebilirsiniz. Üç özel yuva ayarları başka bir kayda aktarmanızı sağlar.
+- Varsayılan olarak “Maliyenin tümü” kapalı, “Kredi yönetimi” açıktır. “Diplomatik Harcama” oranını kendiniz belirlemek için “Maliyenin tümü” seçeneğini açmadan önce ilgili satırdaki dişliyi kapatın. “Diğer bakım” ayrı bir dişliyle yönetilir. Mevcut kayıtlarınızdaki yetki devri ayarları korunur.
+
+<ZoomShot src="/screenshots/overview_turkish.jpg" alt="Genel bakış sayfası" caption="Genel bakış sayfası" />
+
 ## Neler yapabilir
 
 - <strong>Yapılar ve K.T.O.:</strong> geri ödeme, işçi (terfiler dahil) ve malzemeyi kontrol ederek kârlı yapıları genişletir, kanıtlanmış türleri başka illerde kurar, pazardaki ilk yapıyı başlatır, yapıları yükseltir ve K.T.O.'ları genişletir (yalnızca üst akış ya da Büyüme ve Gıda). “İşaretliler” modu yalnızca otomatik genişletmeye işaretlediğiniz hedefleri inşa eder.
@@ -69,8 +77,6 @@ CMF varsayılan olarak M tuşuyla Mod Menüsü ekranını açar. “Ekonomi Otom
 - <strong>Denizlerdeki Varlık (varsayılan kapalı):</strong> “Filo devriyesi” (devredilen filoları denize yollar) veya “Doğrudan katkı” (kendi limanlarındaki onarılmış gemilerden aylık katkı), yalnızca kazançlı veya erişilebilen tüm denizler, amiraller, yükseltmeler ve devriye gemisi inşası.
 - <strong>Uyumluluk ve entegrasyon:</strong> diğer modların eklediği/değiştirdiği yapılar, yöntemler ve kurallar dahil güncel oyun değerlerini okur. Ayrı mod Saray Otomasyonu kuruluysa “Saray” sekmesi ve hesabı otomatik eklenir.
 
-<ZoomShot src="/screenshots/overview_turkish.jpg" alt="Genel bakış sayfası" caption="Genel bakış sayfası" />
-
 ## Sınırlamalar ve notlar
 
 ::: warning
@@ -80,7 +86,7 @@ CMF varsayılan olarak M tuşuyla Mod Menüsü ekranını açar. “Ekonomi Otom
 - <strong>Otomatik panel açma (Denizlerdeki Varlık):</strong> “Filo devriyesi” ve gemi inşası hedef veya asker toplama panellerini kısa süreliğine açıp kapatır, harita modunu geçici değiştirir ve birim seçimini kaldırır. Toplama panelini elle açmak, sonraki planlı kontrole kadar otomatik siparişleri durdurur. Rahatsız ederse “Doğrudan katkı” kullanın veya kapalı bırakın. Hedef panelini değiştiren modlar devriye oluşturmayla çakışabilir.
 - <strong>Savaş ve borç duraklatmaları:</strong> ağır borç veya açıkta yeni inşaat durur ve savaşta cepheden uzak durulur; savaş ve savaş hazırlığı sırasında devriye, doğrudan katkı, gemi inşası, yükseltme ve amiral ataması durur.
 - <strong>Modu kaldırmadan önce kapatın:</strong> “Otomatik inşa et ve geliştir” açıkken kaldırılırsa kapattığı oyun otomasyonları kapalı kalır (Otomatikleştirme Paneli'nden açabilirsiniz).
-- <strong>Desteklenmeyen kurulum ve performans:</strong> yalnızca tek oyunculu. Başka bir modun otomatik inşaat özelliğini aynı anda açık tutmayın (aynı hazine ve inşaat yuvaları için yarışırlar — yalnızca birini açık bırakın). Büyük ülkelerde daha uzun sürer; yavaşsa modun üretim yöntemlerini kapatın veya aylık değerlendirme seçin. Sonuç ülkeye, savaşlara ve olaylara bağlıdır; kazanç vaat edilmez.
+- <strong>Desteklenmeyen kurulum:</strong> yalnızca tek oyunculu. Başka bir modun otomatik inşaat özelliğini aynı anda açık tutmayın (aynı hazine ve inşaat yuvaları için yarışırlar — yalnızca birini açık bırakın). Sonuç ülkeye, savaşlara ve olaylara bağlıdır; kazanç vaat edilmez.
 :::
 
 ---

@@ -14,13 +14,11 @@ A economia de EU5 é grande demais para administrar à mão e importante demais 
 
 Para <strong>Europa Universalis V 1.4</strong>. Nenhum outro mod é necessário. Pode ser adicionado a um jogo em andamento.
 
-## Como usar
+## Leia primeiro: desempenho com outros mods
 
-- No painel do país, abra a aba de conteúdo (ícone do livro) → Decisões → “Automatização da Economia: configurações” → “Abrir as configurações” (veja a imagem) e ligue a engrenagem “Construir e melhorar automaticamente” no canto superior esquerdo. As configurações recomendadas já vêm definidas.
-- Você também pode abrir a lista de decisões pelo alerta “Decisão Disponível” no topo da tela (pergaminhos brancos com fita verde). O sino no canto superior direito das configurações mostra ou oculta essa decisão no alerta.
-- Se usar o Community Mod Framework (CMF), carregue-o antes de “Automatização da Economia”. Clique em EA na barra de ações para abrir as configurações. Para ocultar ou voltar a exibir o botão, acesse CMF → Barra de Ações → Botões Visíveis. Pressione M (atalho padrão) para abrir o Menu de Mods, selecione “Automatização da Economia” e clique em “Abrir as configurações”.
-- Na página Visão geral, escolha um dos três modelos (Crescimento, Equilibrado, Cauteloso) ou ajuste qualquer regra, tipo, mercadoria ou local. Três espaços personalizados permitem salvar e exportar configurações para outro save.
-- Por padrão, “Finanças no geral” começa desativado e “Gestão de crédito” começa ativada. Para controlar o “Gasto Diplomático” manualmente, desligue a engrenagem dessa linha antes de ativar “Finanças no geral”. “Outras manutenções” tem uma engrenagem própria. As escolhas de delegação são mantidas nas partidas salvas.
+Todo mês, este mod percorre todos os seus locais e compara as edificações possíveis, os métodos de produção, os preços e a falta de mercadorias, os trabalhadores e o comércio antes de decidir. Ele também lê as edificações, métodos, mercadorias e efeitos que outros mods adicionam ou alteram e os inclui no cálculo. Com mods que adicionam muitos deles (grandes reformulações), há muito mais a calcular: o jogo fica mais lento ou engasga após carregar, após ligar a automação e no início de cada mês, mais ainda em países grandes.
+
+<strong>É assim por projeto: dar suporte ao que outros mods adicionam exige esse processamento extra.</strong> Para aliviar, desligue os métodos de produção nas configurações do mod ou defina a revisão de construção como mensal.
 
 <ZoomShot src="/screenshots/decision_braz_por.jpg" :route="[{&quot;label&quot;: &quot;Conteúdo → Decisões&quot;, &quot;box&quot;: [673, 124, 87, 54], &quot;badge&quot;: [804, 151]}, {&quot;label&quot;: &quot;Automatização da Economia: configurações&quot;, &quot;box&quot;: [27, 889, 551, 46], &quot;badge&quot;: [760, 912]}, {&quot;label&quot;: &quot;Abrir as configurações&quot;, &quot;box&quot;: [936, 907, 676, 52], &quot;badge&quot;: [1657, 933]}]" alt="Abrir a janela de configurações (aba País → Decisões)" />
 
@@ -58,6 +56,16 @@ Por padrão, M abre o Menu de Mods do CMF. Se “Automatização da Economia” 
 <ZoomShot src="/screenshots/menu_braz_por.jpg" alt="3. Clique em “Abrir as configurações” à direita." :detail='{"size": [2560, 1440], "view": [1364, 371, 560, 224], "mark": [1531, 436, 236, 53]}' />
 </div>
 
+## Como usar
+
+- No painel do país, abra a aba de conteúdo (ícone do livro) → Decisões → “Automatização da Economia: configurações” → “Abrir as configurações” (veja a imagem) e ligue a engrenagem “Construir e melhorar automaticamente” no canto superior esquerdo. As configurações recomendadas já vêm definidas.
+- Você também pode abrir a lista de decisões pelo alerta “Decisão Disponível” no topo da tela (pergaminhos brancos com fita verde). O sino no canto superior direito das configurações mostra ou oculta essa decisão no alerta.
+- Se usar o Community Mod Framework (CMF), carregue-o antes de “Automatização da Economia”. Clique em EA na barra de ações para abrir as configurações. Para ocultar ou voltar a exibir o botão, acesse CMF → Barra de Ações → Botões Visíveis. Pressione M (atalho padrão) para abrir o Menu de Mods, selecione “Automatização da Economia” e clique em “Abrir as configurações”.
+- Na página Visão geral, escolha um dos três modelos (Crescimento, Equilibrado, Cauteloso) ou ajuste qualquer regra, tipo, mercadoria ou local. Três espaços personalizados permitem salvar e exportar configurações para outro save.
+- Por padrão, “Finanças no geral” começa desativado e “Gestão de crédito” começa ativada. Para controlar o “Gasto Diplomático” manualmente, desligue a engrenagem dessa linha antes de ativar “Finanças no geral”. “Outras manutenções” tem uma engrenagem própria. As escolhas de delegação são mantidas nas partidas salvas.
+
+<ZoomShot src="/screenshots/overview_braz_por.jpg" alt="Página de visão geral" caption="Página de visão geral" />
+
 ## O que pode fazer
 
 - <strong>Edificações e O.C.R.:</strong> verifica retorno, trabalhadores (inclusive promoções) e materiais de construção para ampliar edificações lucrativas, construir tipos comprovados em outros locais, iniciar o primeiro exemplar em um mercado, aprimorar edificações e expandir O.C.R. (somente a montante ou Crescimento e Alimento). No modo “Marcado”, constrói só o que você marcou para expansão automática.
@@ -69,8 +77,6 @@ Por padrão, M abre o Menu de Mods do CMF. Se “Automatização da Economia” 
 - <strong>Presença Marítima (desligada por padrão):</strong> escolha “Patrulha naval” (envia frotas delegadas ao mar) ou “Presença direta” (distribui presença mensal de navios reparados nos seus portos), apenas mares lucrativos ou todos ao alcance, além de almirantes, melhorias e construção naval de patrulha.
 - <strong>Compatibilidade e integração:</strong> lê regras, tipos, métodos e efeitos vigentes do jogo, incluindo alterações e adições de outros mods. Com o mod separado Automação da Corte, adiciona automaticamente a aba e a conta “Corte”.
 
-<ZoomShot src="/screenshots/overview_braz_por.jpg" alt="Página de visão geral" caption="Página de visão geral" />
-
 ## Limitações e observações
 
 ::: warning
@@ -80,7 +86,7 @@ Por padrão, M abre o Menu de Mods do CMF. Se “Automatização da Economia” 
 - <strong>Abertura automática de telas (Presença Marítima):</strong> “Patrulha naval” e construção naval abrem e fecham brevemente os painéis de objetivos ou recrutamento, mudam temporariamente o modo de mapa e limpam a seleção atual. Abrir o recrutamento manualmente pausa os pedidos automáticos até a próxima verificação. Se preferir evitar isso, use “Presença direta” ou mantenha desligado. Mods que alteram o painel de objetivos podem conflitar com a criação automática de patrulhas.
 - <strong>Pausas em guerra e dívida:</strong> novas construções param durante dívida pesada ou déficit e evitam a frente de guerra; patrulha, presença direta, construção naval, melhorias e nomeação de almirantes param durante guerras e preparação para a guerra.
 - <strong>Desligue antes de remover o mod:</strong> remover com “Construir e melhorar automaticamente” ligado deixa desligadas as automações do jogo que ele desativou (religue-as no Painel de Automação).
-- <strong>Ambientes não suportados e desempenho:</strong> apenas para um jogador. Não mantenha ligada ao mesmo tempo a construção automática de outro mod (disputam o mesmo tesouro e vagas de obra — deixe apenas uma ligada). Países grandes levam mais tempo por ciclo; se ficar lento, desligue os métodos de produção do mod ou revise a construção mensalmente. Os resultados dependem do país, das guerras e dos eventos; nenhum ganho é prometido.
+- <strong>Ambientes não suportados:</strong> apenas para um jogador. Não mantenha ligada ao mesmo tempo a construção automática de outro mod (disputam o mesmo tesouro e vagas de obra — deixe apenas uma ligada). Os resultados dependem do país, das guerras e dos eventos; nenhum ganho é prometido.
 :::
 
 ---

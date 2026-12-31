@@ -2,37 +2,58 @@
 bp_fx_phase_1 = {
 	is_shown = {
 		exists = var:bp_fx_ask var:bp_fx_ask = 1
-		NOR = { exists = var:bp_pmr_ask exists = var:bp_fx_half_done }
+		NOT = { exists = var:bp_pmr_ask }
 		NAND = { exists = var:bp_trx_ask has_variable_list = bp_trn_told }
+		NAND = { exists = var:bp_fx_gap var:bp_fx_gap = 1 }
 	}
 }
-bp_fx_phase_1b = {
+bp_fx_clock_1 = {
 	is_shown = {
 		exists = var:bp_fx_ask var:bp_fx_ask = 1
-		exists = var:bp_fx_half_done
-	}
-}
-bp_fx_half = {
-	effect = {
-		if = {
-			limit = { exists = var:bp_fx_ask var:bp_fx_ask = 1 }
-			set_variable = { name = bp_fx_half_done value = 1 }
-		}
+		NOT = { exists = var:bp_pmr_ask }
+		NAND = { exists = var:bp_trx_ask has_variable_list = bp_trn_told }
+		NOT = { exists = var:bp_fx_gap }
 	}
 }
 bp_fx_phase_2 = {
 	is_shown = {
 		exists = var:bp_fx_ask var:bp_fx_ask = 2
+		NAND = { exists = var:bp_fx_gap var:bp_fx_gap = 1 }
+	}
+}
+bp_fx_clock_2 = {
+	is_shown = {
+		exists = var:bp_fx_ask var:bp_fx_ask = 2
+		NOT = { exists = var:bp_fx_gap }
 	}
 }
 bp_fx_phase_3 = {
 	is_shown = {
 		exists = var:bp_fx_ask var:bp_fx_ask = 3
+		NAND = { exists = var:bp_fx_gap var:bp_fx_gap = 1 }
+	}
+}
+bp_fx_clock_3 = {
+	is_shown = {
+		exists = var:bp_fx_ask var:bp_fx_ask = 3
+		NOT = { exists = var:bp_fx_gap }
 	}
 }
 bp_fx_phase_4 = {
 	is_shown = {
 		exists = var:bp_fx_ask var:bp_fx_ask = 4
+		NAND = { exists = var:bp_fx_gap var:bp_fx_gap = 1 }
+	}
+}
+bp_fx_clock_4 = {
+	is_shown = {
+		exists = var:bp_fx_ask var:bp_fx_ask = 4
+		NOT = { exists = var:bp_fx_gap }
+	}
+}
+bp_fx_gap_gate = {
+	is_shown = {
+		exists = var:bp_fx_gap
 	}
 }
 bp_fx_index = {
@@ -244,99 +265,99 @@ bp_fx_rung_ps = {
 	effect = { bp_fx_rung_ps = yes }
 }
 bp_fx_digit_lm = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part bp_h_last }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part bp_h_last }
 	effect = { bp_fx_digit_lm = yes }
 }
 bp_fx_digit_lx = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_lx = yes }
 }
 bp_fx_digit_ln = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_ln = yes }
 }
 bp_fx_digit_lc = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_lc = yes }
 }
 bp_fx_digit_lb = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_lb = yes }
 }
 bp_fx_digit_lp = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_lp = yes }
 }
 bp_fx_digit_ll = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_ll = yes }
 }
 bp_fx_digit_lo = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_lo = yes }
 }
 bp_fx_digit_lv = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_lv = yes }
 }
 bp_fx_digit_lt = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_lt = yes }
 }
 bp_fx_digit_fm = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_fm = yes }
 }
 bp_fx_digit_ff = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_ff = yes }
 }
 bp_fx_digit_fc = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_fc = yes }
 }
 bp_fx_digit_dr = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_dr = yes }
 }
 bp_fx_digit_le = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_le = yes }
 }
 bp_fx_digit_cm = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_cm = yes }
 }
 bp_fx_digit_cs = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_cs = yes }
 }
 bp_fx_digit_mp = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_mp = yes }
 }
 bp_fx_digit_mo = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_mo = yes }
 }
 bp_fx_digit_mc = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_mc = yes }
 }
 bp_fx_digit_mr = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_mr = yes }
 }
 bp_fx_digit_mu = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_mu = yes }
 }
 bp_fx_digit_rw = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_rw = yes }
 }
 bp_fx_digit_ps = {
-	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_h_first bp_h_on bp_h_part }
+	saved_scopes = { bp_fx_t bp_fx_ten bp_fx_one bp_fx_row_t bp_fx_row_o bp_h_first bp_h_on bp_h_part }
 	effect = { bp_fx_digit_ps = yes }
 }
 bp_fx_next_lm = {

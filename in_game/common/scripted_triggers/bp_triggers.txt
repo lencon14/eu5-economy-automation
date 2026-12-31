@@ -634,6 +634,17 @@ bp_pmr_has = {
 	root = { exists = var:bp_pmr_ready bp_map_has_key = { MAP = bp_pmr_n KEY = scope:bp_pmc_t } }
 }
 
+# Location scope. The live roster offered this method for the slot being evaluated.
+bp_pmr_can_offer = {
+	scope:bp_pmc_cand = {
+		NOT = { this = scope:bp_pmc_act }
+		is_visible_for = root
+		is_allowed_for = root
+	}
+	bp_pm_place_ok = yes
+	NOT = { bp_pm_place_refused = yes }
+}
+
 # Scope: a building type; C the player country. A type for the first builds: the industry of the game (docs/first-plan.md), and any type of another mod
 # that has a method making goods, whatever its category (#373, list bp_pmr_makers of bp_pmr_row).
 bp_type_is_producer = {
@@ -1779,6 +1790,7 @@ bp_engine_has_released_record = {
 		AND = { NOT = { exists = var:bp_credit_enabled } exists = var:bp_eng_was_credit }
 		AND = { NOT = { exists = var:bp_api_cab_enabled } OR = { exists = var:bp_eng_was_cabinet exists = var:bp_eng_was_cabinetmembers } }
 		AND = { NOT = { exists = var:bp_api_fin_enabled } OR = { exists = var:bp_eng_was_finances exists = var:bp_eng_was_mint } }
+		AND = { bp_tech_delegated = no exists = var:bp_eng_was_research }
 	}
 }
 

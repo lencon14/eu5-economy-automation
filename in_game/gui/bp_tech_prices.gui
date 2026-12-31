@@ -1,0 +1,40 @@
+﻿widget = {
+	name = "bp_tech_prices"
+	position = { -10000 0 }
+	size = { 0 0 }
+	alwaystransparent = yes
+	filter_mouse = none
+	visible = "[And(GetPlayer.Exists, Not(IsLobbyOpen))]"
+	widget = {
+		size = { 0 0 }
+		datamodel = "[GetPlayer.MakeScope.GetList(Select_CString(GetPlayer.MakeScope.Var('bp_tch_measure').IsSet, 'bp_tch_words', 'bp_tch_empty'))]"
+		item = {
+			widget = {
+				size = { 0 0 }
+				widget = {
+					size = { 0 0 }
+					datamodel = "[DataModelRepeatedItem(Select_int32(And(StringContains(Scope.GetFlagName, 'STRINGPAIRLIST,'), StringContains(Scope.GetFlagName, 'GAME_CONCEPT,research_progress ')), '(int32)100', '(int32)0'))]"
+					item = {
+						widget = {
+							size = { 0 0 }
+							widget = {
+								size = { 0 0 }
+								datamodel = "[DataModelRepeatedItem(Select_int32(Or(StringContains(Scope.GetFlagName, Concatenate(' ', Concatenate(ToString_int32(PdxGuiWidget.GetIndexInDataModel), '.'))), StringContains(Scope.GetFlagName, Concatenate(' ', Concatenate(ToString_int32(PdxGuiWidget.GetIndexInDataModel), ',')))), '(int32)100', '(int32)0'))]"
+								item = {
+									widget = {
+										size = { 0 0 }
+										widget = {
+											size = { 0 0 }
+											visible = "[And(GetPlayer.MakeScope.Var('bp_tch_send').IsSet, Or(StringContains(Scope.GetFlagName, Concatenate(' ', Concatenate(ToString_int32(PdxGuiWidget.AccessParent.AccessParent.GetIndexInDataModel), Concatenate('.', Concatenate(ToString_int32(Divide_int32(PdxGuiWidget.AccessParent.GetIndexInDataModel, '(int32)10')), ToString_int32(Modulo_int32(PdxGuiWidget.AccessParent.GetIndexInDataModel, '(int32)10'))))))), StringContains(Scope.GetFlagName, Concatenate(' ', Concatenate(ToString_int32(PdxGuiWidget.AccessParent.AccessParent.GetIndexInDataModel), Concatenate(',', Concatenate(ToString_int32(Divide_int32(PdxGuiWidget.AccessParent.GetIndexInDataModel, '(int32)10')), ToString_int32(Modulo_int32(PdxGuiWidget.AccessParent.GetIndexInDataModel, '(int32)10')))))))))]"
+											state = { name = _show on_start = "[GetScriptedGui('bp_tch_price').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_word', MakeScopeFlag(Scope.GetFlagName)).AddScope('bp_tch_units1', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Divide_int32(PdxGuiWidget.AccessParent.AccessParent.GetIndexInDataModel, '(int32)10'))))).AddScope('bp_tch_units0', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(PdxGuiWidget.AccessParent.AccessParent.GetIndexInDataModel, '(int32)10'))))).AddScope('bp_tch_part1', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Divide_int32(PdxGuiWidget.AccessParent.GetIndexInDataModel, '(int32)10'))))).AddScope('bp_tch_part0', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(PdxGuiWidget.AccessParent.GetIndexInDataModel, '(int32)10'))))).End)]" }
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

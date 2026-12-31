@@ -14,13 +14,11 @@ Die Wirtschaft von EU5 ist zu groß für Handarbeit und zu wichtig, um sie blind
 
 Für <strong>Europa Universalis V 1.4</strong>. Kein weiterer Mod erforderlich. Kann in ein laufendes Spiel eingefügt werden.
 
-## Verwendung
+## Bitte zuerst lesen: Leistung mit anderen Mods
 
-- Öffnen Sie im Länderfenster den Inhalte-Reiter (Buchsymbol) → Entscheidungen → „Wirtschafts-Automatisierung: Einstellungen“ → „Einstellungen öffnen“ (siehe Bild) und schalten Sie das Zahnrad „Automatisch bauen und verbessern“ oben links ein. Die empfohlenen Einstellungen sind bereits gesetzt.
-- „Entscheidung verfügbar“ am oberen Bildschirmrand (weiße Schriftrollen mit grünem Band) öffnet ebenfalls die Liste der Entscheidungen. Mit der Glocke oben rechts in den Einstellungen blenden Sie diese Entscheidung im Hinweis ein oder aus.
-- Falls Sie das Community Mod Framework (CMF) verwenden, laden Sie es vor „Wirtschafts-Automatisierung“. Mit einem Klick auf EA in der Aktionsleiste öffnen Sie die Einstellungen. Unter CMF → Aktionsleiste → Sichtbare Schaltflächen können Sie die Schaltfläche aus- oder einblenden. Öffnen Sie das Mod-Menü mit M (Standardtaste), wählen Sie „Wirtschafts-Automatisierung“ und klicken Sie auf „Einstellungen öffnen“.
-- Auf der Seite „Übersicht“ wählen Sie eine der drei Vorlagen (Wachstum, Ausgewogen, Vorsichtig) oder passen jede Regel, jeden Typ, jede Ware oder jeden Ort an. Drei eigene Plätze speichern und exportieren Einstellungen in andere Spielstände.
-- „Gesamte Finanzen“ ist standardmäßig aus, „Kreditverwaltung“ ist an. Wenn Sie „Diplomatieausgaben“ selbst festlegen möchten, schalten Sie das Zahnrad in dieser Zeile aus, bevor Sie „Gesamte Finanzen“ aktivieren. „Übriger Unterhalt“ hat ein eigenes Zahnrad. Vorhandene Spielstände behalten Ihre Einstellungen zur Delegation.
+Jeden Monat geht dieser Mod alle Ihre Orte durch und vergleicht mögliche Gebäude, Produktionsmethoden, Preise und Engpässe von Waren, Arbeitskräfte und Handel, bevor er entscheidet. Er liest auch Gebäude, Produktionsmethoden, Waren und Effekte, die andere Mods hinzufügen oder ändern, und rechnet sie mit ein. Zusammen mit Mods, die davon viel hinzufügen (z. B. große Overhauls), gibt es deutlich mehr zu berechnen: Nach dem Laden, nach dem Einschalten der Automatisierung und zu Monatsbeginn wird das Spiel langsamer oder ruckelt, in großen Ländern stärker.
+
+<strong>Das ist so vorgesehen: Die Unterstützung der Inhalte anderer Mods braucht diese zusätzliche Rechenzeit.</strong> Zum Entlasten schalten Sie in den Einstellungen dieses Mods die Produktionsmethoden ab oder lassen den Bau monatlich prüfen.
 
 <ZoomShot src="/screenshots/decision_german.jpg" :route="[{&quot;label&quot;: &quot;Inhalte → Entscheidungen&quot;, &quot;box&quot;: [673, 124, 87, 54], &quot;badge&quot;: [804, 151]}, {&quot;label&quot;: &quot;Wirtschafts-Automatisierung: Einstellungen&quot;, &quot;box&quot;: [27, 889, 551, 46], &quot;badge&quot;: [760, 912]}, {&quot;label&quot;: &quot;Einstellungen öffnen&quot;, &quot;box&quot;: [936, 907, 676, 52], &quot;badge&quot;: [1657, 933]}]" alt="Einstellungsfenster öffnen (Land-Reiter → Entscheidungen)" />
 
@@ -58,6 +56,16 @@ Standardmäßig öffnet M das Mod-Menü von CMF. Ist „Wirtschafts-Automatisier
 <ZoomShot src="/screenshots/menu_german.jpg" alt="3. Klicken Sie rechts auf „Einstellungen öffnen“." :detail='{"size": [2560, 1440], "view": [1364, 371, 560, 224], "mark": [1531, 436, 236, 53]}' />
 </div>
 
+## Verwendung
+
+- Öffnen Sie im Länderfenster den Inhalte-Reiter (Buchsymbol) → Entscheidungen → „Wirtschafts-Automatisierung: Einstellungen“ → „Einstellungen öffnen“ (siehe Bild) und schalten Sie das Zahnrad „Automatisch bauen und verbessern“ oben links ein. Die empfohlenen Einstellungen sind bereits gesetzt.
+- „Entscheidung verfügbar“ am oberen Bildschirmrand (weiße Schriftrollen mit grünem Band) öffnet ebenfalls die Liste der Entscheidungen. Mit der Glocke oben rechts in den Einstellungen blenden Sie diese Entscheidung im Hinweis ein oder aus.
+- Falls Sie das Community Mod Framework (CMF) verwenden, laden Sie es vor „Wirtschafts-Automatisierung“. Mit einem Klick auf EA in der Aktionsleiste öffnen Sie die Einstellungen. Unter CMF → Aktionsleiste → Sichtbare Schaltflächen können Sie die Schaltfläche aus- oder einblenden. Öffnen Sie das Mod-Menü mit M (Standardtaste), wählen Sie „Wirtschafts-Automatisierung“ und klicken Sie auf „Einstellungen öffnen“.
+- Auf der Seite „Übersicht“ wählen Sie eine der drei Vorlagen (Wachstum, Ausgewogen, Vorsichtig) oder passen jede Regel, jeden Typ, jede Ware oder jeden Ort an. Drei eigene Plätze speichern und exportieren Einstellungen in andere Spielstände.
+- „Gesamte Finanzen“ ist standardmäßig aus, „Kreditverwaltung“ ist an. Wenn Sie „Diplomatieausgaben“ selbst festlegen möchten, schalten Sie das Zahnrad in dieser Zeile aus, bevor Sie „Gesamte Finanzen“ aktivieren. „Übriger Unterhalt“ hat ein eigenes Zahnrad. Vorhandene Spielstände behalten Ihre Einstellungen zur Delegation.
+
+<ZoomShot src="/screenshots/overview_german.jpg" alt="Übersichtsseite des Einstellungsfensters" caption="Übersichtsseite des Einstellungsfensters" />
+
 ## Was der Mod kann
 
 - <strong>Gebäude &amp; RG:</strong> prüft Amortisation, Arbeitskräfte (inkl. Beförderungen) und Baustoffe für profitable Ausbauten, bewährte Neubauten, das erste Gebäude in einem Markt, Aufwertungen und RG-Ausbau (nur vorgelagert oder Wachstum &amp; Nahrung). Im Modus „Markierte“ baut er nur als Auto-Erweitern markierte Objekte.
@@ -69,8 +77,6 @@ Standardmäßig öffnet M das Mod-Menü von CMF. Ist „Wirtschafts-Automatisier
 - <strong>Marinepräsenz (standardmäßig aus):</strong> wählen Sie „Flottenpatrouille“ (sendet übergebene Flotten auf See) oder „Direkte Präsenz“ (verteilt monatlich reparierte Schiffe aus eigenen Häfen), nur lohnende oder alle erreichbaren Meere, Admiräle, Verbesserungen und Patrouillen-Schiffbau.
 - <strong>Kompatibilität &amp; Integration:</strong> liest laufende Spielregeln, Gebäudetypen, Produktionsmethoden und Effekte einschließlich Änderungen und Ergänzungen anderer Mods. Mit dem eigenen Mod Hofautomatik erscheinen automatisch Reiter und Konto „Hof“.
 
-<ZoomShot src="/screenshots/overview_german.jpg" alt="Übersichtsseite des Einstellungsfensters" caption="Übersichtsseite des Einstellungsfensters" />
-
 ## Einschränkungen & Hinweise
 
 ::: warning
@@ -80,7 +86,7 @@ Standardmäßig öffnet M das Mod-Menü von CMF. Ist „Wirtschafts-Automatisier
 - <strong>Automatisches Öffnen von Fenstern (Marinepräsenz):</strong> „Flottenpatrouille“ und Schiffbau öffnen und schließen kurz die Fenster für Ziele oder Rekrutierung, wechseln vorübergehend den Kartenmodus und heben die Einheitenauswahl auf. Öffnen Sie die Rekrutierung selbst, pausieren automatische Bauaufträge bis zur nächsten geplanten Prüfung. Nutzen Sie „Direkte Präsenz“ oder lassen Sie es aus, falls dies stört. Mods, die das Zielfenster ändern, können mit automatischen Patrouillen kollidieren.
 - <strong>Pausen bei Krieg &amp; Schulden:</strong> Neubau stoppt bei hohen Schulden oder Defizit und meidet im Krieg die Front; Patrouillen, direkte Präsenz, Schiffbau, Verbesserungen und Admiräle pausieren in Krieg und Kriegsvorbereitung.
 - <strong>Vor dem Entfernen abschalten:</strong> Wird der Mod mit aktivem „Automatisch bauen und verbessern“ entfernt, bleiben die von ihm abgeschalteten Spielautomatisierungen aus (in der Automatisierungstafel wieder aktivierbar).
-- <strong>Grenzen &amp; Leistung:</strong> Nur Einzelspieler. Lassen Sie die automatische Bau-Funktion eines anderen Mods nicht gleichzeitig eingeschaltet (beide greifen auf dieselbe Staatskasse und Bauplätze zu — nur eine aktiv lassen). Große Länder benötigen mehr Rechenzeit; schalten Sie bei Bedarf die Produktionsmethoden des Mods ab oder prüfen Sie monatlich. Ergebnisse hängen von Land, Kriegen und Ereignissen ab; kein Gewinn wird versprochen.
+- <strong>Grenzen:</strong> Nur Einzelspieler. Lassen Sie die automatische Bau-Funktion eines anderen Mods nicht gleichzeitig eingeschaltet (beide greifen auf dieselbe Staatskasse und Bauplätze zu — nur eine aktiv lassen). Ergebnisse hängen von Land, Kriegen und Ereignissen ab; kein Gewinn wird versprochen.
 :::
 
 ---

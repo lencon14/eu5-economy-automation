@@ -124,3 +124,7 @@ Trzy listy po prawej stronie strony „Budowle”.
 - „Pominięte budowle”: budowle pojedynczo wyłączone z automatycznej budowy. „Usuń” usuwa budowlę z tej listy i mod znów ją uwzględnia. „Pominięte typy tam, gdzie nie ma już budowli”: typy pominięte w lokacji, gdzie tej budowli już nie ma (nic tego typu się tam nie buduje); kliknij typ, aby znów był uwzględniany.
 - „Ostatni kandydaci”: budowle z ostatniej decyzji i ich wynik. Są też budowle w trakcie budowy. Nowych typów w lokacji, pozyskiwania surowców, dróg, kanałów i innych prac tu nie ma. Przycisk w wierszu, „Automatycznie” ⇔ „Pominięte”, dotyczy tylko tego typu budowli w tej lokacji.
 - Wyniki: Nie można budować (sprawdzenie gry) / Oczekiwanie na zapisy / Brak oczekiwanej wartości (wartość 0 lub mniej) / Zbyt długi zwrot / Brak towarów / Brak pracowników / Odłożone w tym miesiącu (przeszło, ale budżet, limit na rynek lub równoległe budowy nie zostawiły miejsca) / Rozpoczęto / W budowie / Limit budowli („Przestrzegaj limitu budowli” jest włączone lub lokacja jest na froncie).
+
+## [Badania](./research)
+
+Otwórz listę postępów, aby sprawdzić sugestię lub zlecić modowi aktualizację kolejki.

@@ -124,3 +124,7 @@ Las tres listas de la derecha de la página «Edificios».
 - «Edificios excluidos»: los edificios que dejaste fuera de la construcción automática uno a uno. «Quitar» saca uno de la lista y el mod vuelve a contar con él. «Tipos excluidos donde ya no hay edificio»: tipos que excluiste en una ubicación donde ese edificio ya no está (allí no se construye nada de ese tipo); pulsa uno para volver a incluirlo.
 - «Últimos candidatos»: los edificios de la última decisión y su resultado. También aparecen los que están en construcción. No aparecen los tipos nuevos en una ubicación, las ORR, las carreteras, los canales ni otras obras. El botón de una fila, «Automático» ⇔ «Excluido», vale solo para este tipo de edificio en esta ubicación.
 - Resultados: No se puede construir (comprobación del juego) / Esperando registros / Sin valor esperado (valor 0 o menos) / Amortización demasiado larga / Faltan bienes / Faltan trabajadores / Aplazado este mes (pasó, pero el presupuesto, la cantidad por mercado o las obras simultáneas no dejaron sitio) / Iniciado / En construcción / Límite de edificios (con «Respetar el límite de edificios» activado, o la ubicación está en el frente).
+
+## [Investigación](./research)
+
+Abre la lista de avances para ver una sugerencia o dejar que el MOD actualice la cola.

@@ -1,0 +1,109 @@
+﻿widget = {
+	name = "bp_tech_reader"
+	position = { -10000 0 }
+	size = { 0 0 }
+	alwaystransparent = yes
+	filter_mouse = none
+	visible = "[And(GetPlayer.Exists, Not(IsLobbyOpen))]"
+	widget = {
+		size = { 0 0 }
+		visible = "[IsLateralGroupOpened('advances_group')]"
+		state = { name = _show on_start = "[GetVariableSystem.Set('bp_tch_visit', 'yes')]" on_start = "[GetScriptedGui('bp_tch_visit').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+		state = { name = _hide on_start = "[GetVariableSystem.Clear('bp_tch_visit')]" on_start = "[GetScriptedGui('bp_tch_leave').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetPlayer.MakeScope.Var('bp_tch_busy').IsSet, Not(IsLateralGroupOpened('advances_group')))]"
+		state = { name = _show duration = 1.5 on_finish = "[GetScriptedGui('bp_tch_leave').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(IsLateralGroupOpened('advances_group'), And(GetVariableSystem.Exists('bp_tch_visit'), GetPlayer.MakeScope.Var('bp_tch_delay').IsSet))]"
+		state = { name = _show duration = 0.15 on_finish = "[GetScriptedGui('bp_tch_next').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_open', MakeScopeBool(IsLateralGroupOpened('advances_group'))).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(IsLateralGroupOpened('advances_group'), And(GetVariableSystem.Exists('bp_tch_visit'), GetPlayer.MakeScope.Var('bp_tch_read').IsSet))]"
+		state = { name = _show duration = 0.30 on_finish = "[GetScriptedGui('bp_tch_raise').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_open', MakeScopeBool(IsLateralGroupOpened('advances_group'))).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(GetPlayer.MakeScope.Var('bp_tch_emit').IsSet, And(IsLateralGroupOpened('advances_group'), GetPlayer.GetCurrentResearch.IsActive))]"
+		state = { name = _show on_start = "[GetScriptedGui('bp_tch_head').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_current', GetPlayer.GetCurrentResearch.GetAdvance.GetDefinition.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(IsLateralGroupOpened('advances_group'), And(GetVariableSystem.Exists('bp_tch_visit'), GetPlayer.MakeScope.Var('bp_tch_emit').IsSet))]"
+		state = { name = _show duration = 0.25 on_finish = "[GetScriptedGui('bp_tch_collect').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_open', MakeScopeBool(IsLateralGroupOpened('advances_group'))).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(IsLateralGroupOpened('advances_group'), And(GetVariableSystem.Exists('bp_tch_visit'), GetPlayer.MakeScope.Var('bp_tch_measure').IsSet))]"
+		state = { name = _show duration = 0.45 on_finish = "[GetScriptedGui('bp_tch_quote').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_open', MakeScopeBool(IsLateralGroupOpened('advances_group'))).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(IsLateralGroupOpened('advances_group'), And(GetVariableSystem.Exists('bp_tch_visit'), GetPlayer.MakeScope.Var('bp_tch_send').IsSet))]"
+		state = { name = _show duration = 0.35 on_finish = "[GetScriptedGui('bp_tch_rank').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_open', MakeScopeBool(IsLateralGroupOpened('advances_group'))).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(IsLateralGroupOpened('advances_group'), And(GetVariableSystem.Exists('bp_tch_visit'), GetPlayer.MakeScope.Var('bp_tch_order').IsSet))]"
+		state = { name = _show duration = 0.16 on_finish = "[GetScriptedGui('bp_tch_align').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_open', MakeScopeBool(IsLateralGroupOpened('advances_group'))).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(IsLateralGroupOpened('advances_group'), And(GetVariableSystem.Exists('bp_tch_visit'), GetPlayer.MakeScope.Var('bp_tch_order').IsSet))]"
+		state = { name = _show duration = 2.0 on_finish = "[GetScriptedGui('bp_tch_timeout').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_open', MakeScopeBool(IsLateralGroupOpened('advances_group'))).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[IsLateralGroupOpened('technology_group')]"
+		state = { name = _show duration = 0.18 on_finish = "[GetScriptedGui('bp_tch_book_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+		state = { name = _hide on_start = "[GetScriptedGui('bp_tch_book_close').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(IsLateralGroupOpened('technology_group'), GetPlayer.MakeScope.Var('bp_tch_book_restart').IsSet)]"
+		state = { name = _show duration = 0.18 on_finish = "[GetScriptedGui('bp_tch_book_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(IsLateralGroupOpened('technology_group'), GetPlayer.MakeScope.Var('bp_tch_book_delay').IsSet)]"
+		state = { name = _show duration = 0.16 on_finish = "[GetScriptedGui('bp_tch_book_begin').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(IsLateralGroupOpened('technology_group'), GetPlayer.MakeScope.Var('bp_tch_book_read').IsSet)]"
+		state = { name = _show duration = 0.16 on_finish = "[GetScriptedGui('bp_tch_book_raise').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(IsLateralGroupOpened('technology_group'), GetPlayer.MakeScope.Var('bp_tch_tree_emit').IsSet)]"
+		state = { name = _show duration = 0.16 on_finish = "[GetScriptedGui('bp_tch_book_measure').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(IsLateralGroupOpened('technology_group'), GetPlayer.MakeScope.Var('bp_tch_tree_measure').IsSet)]"
+		state = { name = _show duration = 0.45 on_finish = "[GetScriptedGui('bp_tch_book_quote').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		visible = "[And(IsLateralGroupOpened('technology_group'), GetPlayer.MakeScope.Var('bp_tch_tree_send').IsSet)]"
+		state = { name = _show duration = 0.35 on_finish = "[GetScriptedGui('bp_tch_book_done').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
+	widget = {
+		size = { 0 0 }
+		datamodel = "[GetPlayer.MakeScope.GetList(Select_CString(And(GetPlayer.MakeScope.Var('bp_tch_measure').IsSet, GetPlayer.MakeScope.Var('bp_tch_busy').IsSet), 'bp_tch_watch_path', 'bp_tch_empty'))]"
+		item = {
+			widget = {
+				size = { 0 0 }
+				widget = {
+					size = { 0 0 }
+					visible = "[GetPlayer.MakeScope.Var('bp_tch_send').IsSet]"
+					state = { name = _show on_start = "[GetScriptedGui('bp_tch_gate').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_item', Scope.GetAdvanceType.MakeScope).AddScope('bp_tch_failing', MakeScopeBool(StringContains(Scope.GetAdvanceType.GetConditions, 'trigger_fail'))).End)]" }
+				}
+			}
+		}
+	}
+}

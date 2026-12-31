@@ -124,3 +124,7 @@ As três listas à direita da página “Edificações”.
 - “Edificações excluídas”: as edificações que você deixou fora da construção automática, uma a uma. “Remover” tira uma da lista, e o mod volta a contar com ela. “Tipos excluídos onde não há mais edificação”: tipos que você excluiu num local onde essa edificação não existe mais (nada desse tipo é construído ali); clique em um para incluí-lo de novo.
 - “Últimos candidatos”: as edificações da última decisão e seu resultado. As que estão em construção também aparecem. Tipos novos num local, O.C.R., estradas, canais e outras obras não aparecem. O botão de uma linha, “Automático” ⇔ “Excluído”, vale só para este tipo de edificação neste local.
 - Resultados: Não pode ser construída (verificação do jogo) / Aguardando registros / Sem valor esperado (valor 0 ou menos) / Retorno longo demais / Faltam mercadorias / Faltam trabalhadores / Adiada neste mês (aprovado, mas sem espaço por orçamento, quantidade por mercado ou obras simultâneas) / Iniciada / Em construção / Limite de edificações (“Respeitar limite de edificações” ligado, ou o local está na frente de guerra).
+
+## [Pesquisa](./research)
+
+Abra a lista de avanços para ver uma sugestão ou deixar o MOD atualizar a fila.

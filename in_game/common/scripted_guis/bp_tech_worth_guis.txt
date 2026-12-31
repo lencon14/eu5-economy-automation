@@ -1,0 +1,648 @@
+﻿bp_tch_unmeasured = {
+	saved_scopes = { bp_tch_item bp_tch_line_id }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_send has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable_map = bp_tch_line_ids is_key_in_variable_map = { name = bp_tch_line_ids target = scope:bp_tch_line_id } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			else = {
+				add_to_variable_map = { name = bp_tch_line_ids key = scope:bp_tch_line_id value = scope:bp_tch_item }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_lines|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_lines key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_lines key = scope:bp_tch_item value = local_var:bp_tch_amount }
+			}
+		}
+	}
+}
+
+bp_tch_hints = {
+	saved_scopes = { bp_tch_item bp_tch_group1 bp_tch_group2 bp_tch_group3 bp_tch_group4 bp_tch_group5 bp_tch_fx_rows2 bp_tch_fx_rows1 bp_tch_fx_rows0 }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_send has_variable = bp_tch_busy }
+			if = {
+				limit = { scope:bp_tch_group1 = yes }
+				if = {
+					limit = { NAND = { has_variable_list = bp_tch_hint1 is_target_in_variable_list = { name = bp_tch_hint1 target = scope:bp_tch_item } } }
+					add_to_variable_list = { name = bp_tch_hint1 target = scope:bp_tch_item }
+				}
+			}
+			if = {
+				limit = { scope:bp_tch_group2 = yes }
+				if = {
+					limit = { NAND = { has_variable_list = bp_tch_hint2 is_target_in_variable_list = { name = bp_tch_hint2 target = scope:bp_tch_item } } }
+					add_to_variable_list = { name = bp_tch_hint2 target = scope:bp_tch_item }
+				}
+			}
+			if = {
+				limit = { scope:bp_tch_group3 = yes }
+				if = {
+					limit = { NAND = { has_variable_list = bp_tch_hint3 is_target_in_variable_list = { name = bp_tch_hint3 target = scope:bp_tch_item } } }
+					add_to_variable_list = { name = bp_tch_hint3 target = scope:bp_tch_item }
+				}
+			}
+			if = {
+				limit = { scope:bp_tch_group4 = yes }
+				if = {
+					limit = { NAND = { has_variable_list = bp_tch_hint4 is_target_in_variable_list = { name = bp_tch_hint4 target = scope:bp_tch_item } } }
+					add_to_variable_list = { name = bp_tch_hint4 target = scope:bp_tch_item }
+				}
+			}
+			if = {
+				limit = { scope:bp_tch_group5 = yes }
+				if = {
+					limit = { NAND = { has_variable_list = bp_tch_hint5 is_target_in_variable_list = { name = bp_tch_hint5 target = scope:bp_tch_item } } }
+					add_to_variable_list = { name = bp_tch_hint5 target = scope:bp_tch_item }
+				}
+			}
+			set_local_variable = { name = bp_tch_number value = 0 }
+			bp_tch_digit = { D = bp_tch_fx_rows2 }
+			bp_tch_digit = { D = bp_tch_fx_rows1 }
+			bp_tch_digit = { D = bp_tch_fx_rows0 }
+			if = {
+				limit = { has_variable_map = bp_tch_expected_lines is_key_in_variable_map = { name = bp_tch_expected_lines target = scope:bp_tch_item } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			else = {
+				add_to_variable_map = { name = bp_tch_expected_lines key = scope:bp_tch_item value = local_var:bp_tch_number }
+			}
+		}
+	}
+}
+
+bp_tch_effect1 = {
+	saved_scopes = { bp_tch_item bp_tch_line_id bp_tch_amount }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_send has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable_map = bp_tch_line_ids is_key_in_variable_map = { name = bp_tch_line_ids target = scope:bp_tch_line_id } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			else = {
+				add_to_variable_map = { name = bp_tch_line_ids key = scope:bp_tch_line_id value = scope:bp_tch_item }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_lines|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_lines key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_lines key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				if = {
+					limit = { NOT = { scope:bp_tch_amount = 0 } }
+					set_local_variable = { name = bp_tch_amount value = scope:bp_tch_amount }
+					if = {
+						limit = { has_variable_map = bp_tch_fx1 is_key_in_variable_map = { name = bp_tch_fx1 target = scope:bp_tch_item } }
+						change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_fx1|scope:bp_tch_item)" }
+					}
+					if = {
+						limit = { has_variable_map = bp_tch_fx1 is_key_in_variable_map = { name = bp_tch_fx1 target = scope:bp_tch_item } }
+						remove_from_variable_map = { name = bp_tch_fx1 key = scope:bp_tch_item }
+					}
+					add_to_variable_map = { name = bp_tch_fx1 key = scope:bp_tch_item value = local_var:bp_tch_amount }
+					set_local_variable = { name = bp_tch_amount value = 1 }
+					if = {
+						limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+						change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_counts|scope:bp_tch_item)" }
+					}
+					if = {
+						limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+						remove_from_variable_map = { name = bp_tch_counts key = scope:bp_tch_item }
+					}
+					add_to_variable_map = { name = bp_tch_counts key = scope:bp_tch_item value = local_var:bp_tch_amount }
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+					}
+				}
+			}
+		}
+	}
+}
+
+bp_tch_unlock1 = {
+	saved_scopes = { bp_tch_item bp_tch_line_id }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_send has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable_map = bp_tch_line_ids is_key_in_variable_map = { name = bp_tch_line_ids target = scope:bp_tch_line_id } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			else = {
+				add_to_variable_map = { name = bp_tch_line_ids key = scope:bp_tch_line_id value = scope:bp_tch_item }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_lines|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_lines key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_lines key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_fx1 is_key_in_variable_map = { name = bp_tch_fx1 target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_fx1|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_fx1 is_key_in_variable_map = { name = bp_tch_fx1 target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_fx1 key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_fx1 key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_counts|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_counts key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_counts key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				if = {
+					limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+					add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+				}
+			}
+		}
+	}
+}
+
+bp_tch_effect2 = {
+	saved_scopes = { bp_tch_item bp_tch_line_id bp_tch_amount }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_send has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable_map = bp_tch_line_ids is_key_in_variable_map = { name = bp_tch_line_ids target = scope:bp_tch_line_id } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			else = {
+				add_to_variable_map = { name = bp_tch_line_ids key = scope:bp_tch_line_id value = scope:bp_tch_item }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_lines|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_lines key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_lines key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				if = {
+					limit = { NOT = { scope:bp_tch_amount = 0 } }
+					set_local_variable = { name = bp_tch_amount value = scope:bp_tch_amount }
+					if = {
+						limit = { has_variable_map = bp_tch_fx2 is_key_in_variable_map = { name = bp_tch_fx2 target = scope:bp_tch_item } }
+						change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_fx2|scope:bp_tch_item)" }
+					}
+					if = {
+						limit = { has_variable_map = bp_tch_fx2 is_key_in_variable_map = { name = bp_tch_fx2 target = scope:bp_tch_item } }
+						remove_from_variable_map = { name = bp_tch_fx2 key = scope:bp_tch_item }
+					}
+					add_to_variable_map = { name = bp_tch_fx2 key = scope:bp_tch_item value = local_var:bp_tch_amount }
+					set_local_variable = { name = bp_tch_amount value = 1 }
+					if = {
+						limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+						change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_counts|scope:bp_tch_item)" }
+					}
+					if = {
+						limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+						remove_from_variable_map = { name = bp_tch_counts key = scope:bp_tch_item }
+					}
+					add_to_variable_map = { name = bp_tch_counts key = scope:bp_tch_item value = local_var:bp_tch_amount }
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+					}
+				}
+			}
+		}
+	}
+}
+
+bp_tch_unlock2 = {
+	saved_scopes = { bp_tch_item bp_tch_line_id }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_send has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable_map = bp_tch_line_ids is_key_in_variable_map = { name = bp_tch_line_ids target = scope:bp_tch_line_id } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			else = {
+				add_to_variable_map = { name = bp_tch_line_ids key = scope:bp_tch_line_id value = scope:bp_tch_item }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_lines|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_lines key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_lines key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_fx2 is_key_in_variable_map = { name = bp_tch_fx2 target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_fx2|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_fx2 is_key_in_variable_map = { name = bp_tch_fx2 target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_fx2 key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_fx2 key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_counts|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_counts key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_counts key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				if = {
+					limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+					add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+				}
+			}
+		}
+	}
+}
+
+bp_tch_effect3 = {
+	saved_scopes = { bp_tch_item bp_tch_line_id bp_tch_amount }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_send has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable_map = bp_tch_line_ids is_key_in_variable_map = { name = bp_tch_line_ids target = scope:bp_tch_line_id } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			else = {
+				add_to_variable_map = { name = bp_tch_line_ids key = scope:bp_tch_line_id value = scope:bp_tch_item }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_lines|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_lines key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_lines key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				if = {
+					limit = { NOT = { scope:bp_tch_amount = 0 } }
+					set_local_variable = { name = bp_tch_amount value = scope:bp_tch_amount }
+					if = {
+						limit = { has_variable_map = bp_tch_fx3 is_key_in_variable_map = { name = bp_tch_fx3 target = scope:bp_tch_item } }
+						change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_fx3|scope:bp_tch_item)" }
+					}
+					if = {
+						limit = { has_variable_map = bp_tch_fx3 is_key_in_variable_map = { name = bp_tch_fx3 target = scope:bp_tch_item } }
+						remove_from_variable_map = { name = bp_tch_fx3 key = scope:bp_tch_item }
+					}
+					add_to_variable_map = { name = bp_tch_fx3 key = scope:bp_tch_item value = local_var:bp_tch_amount }
+					set_local_variable = { name = bp_tch_amount value = 1 }
+					if = {
+						limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+						change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_counts|scope:bp_tch_item)" }
+					}
+					if = {
+						limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+						remove_from_variable_map = { name = bp_tch_counts key = scope:bp_tch_item }
+					}
+					add_to_variable_map = { name = bp_tch_counts key = scope:bp_tch_item value = local_var:bp_tch_amount }
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+					}
+				}
+			}
+		}
+	}
+}
+
+bp_tch_unlock3 = {
+	saved_scopes = { bp_tch_item bp_tch_line_id }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_send has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable_map = bp_tch_line_ids is_key_in_variable_map = { name = bp_tch_line_ids target = scope:bp_tch_line_id } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			else = {
+				add_to_variable_map = { name = bp_tch_line_ids key = scope:bp_tch_line_id value = scope:bp_tch_item }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_lines|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_lines key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_lines key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_fx3 is_key_in_variable_map = { name = bp_tch_fx3 target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_fx3|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_fx3 is_key_in_variable_map = { name = bp_tch_fx3 target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_fx3 key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_fx3 key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_counts|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_counts key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_counts key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				if = {
+					limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+					add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+				}
+			}
+		}
+	}
+}
+
+bp_tch_effect4 = {
+	saved_scopes = { bp_tch_item bp_tch_line_id bp_tch_amount }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_send has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable_map = bp_tch_line_ids is_key_in_variable_map = { name = bp_tch_line_ids target = scope:bp_tch_line_id } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			else = {
+				add_to_variable_map = { name = bp_tch_line_ids key = scope:bp_tch_line_id value = scope:bp_tch_item }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_lines|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_lines key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_lines key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				if = {
+					limit = { NOT = { scope:bp_tch_amount = 0 } }
+					set_local_variable = { name = bp_tch_amount value = scope:bp_tch_amount }
+					if = {
+						limit = { has_variable_map = bp_tch_fx4 is_key_in_variable_map = { name = bp_tch_fx4 target = scope:bp_tch_item } }
+						change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_fx4|scope:bp_tch_item)" }
+					}
+					if = {
+						limit = { has_variable_map = bp_tch_fx4 is_key_in_variable_map = { name = bp_tch_fx4 target = scope:bp_tch_item } }
+						remove_from_variable_map = { name = bp_tch_fx4 key = scope:bp_tch_item }
+					}
+					add_to_variable_map = { name = bp_tch_fx4 key = scope:bp_tch_item value = local_var:bp_tch_amount }
+					set_local_variable = { name = bp_tch_amount value = 1 }
+					if = {
+						limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+						change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_counts|scope:bp_tch_item)" }
+					}
+					if = {
+						limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+						remove_from_variable_map = { name = bp_tch_counts key = scope:bp_tch_item }
+					}
+					add_to_variable_map = { name = bp_tch_counts key = scope:bp_tch_item value = local_var:bp_tch_amount }
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+					}
+				}
+			}
+		}
+	}
+}
+
+bp_tch_unlock4 = {
+	saved_scopes = { bp_tch_item bp_tch_line_id }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_send has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable_map = bp_tch_line_ids is_key_in_variable_map = { name = bp_tch_line_ids target = scope:bp_tch_line_id } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			else = {
+				add_to_variable_map = { name = bp_tch_line_ids key = scope:bp_tch_line_id value = scope:bp_tch_item }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_lines|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_lines key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_lines key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_fx4 is_key_in_variable_map = { name = bp_tch_fx4 target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_fx4|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_fx4 is_key_in_variable_map = { name = bp_tch_fx4 target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_fx4 key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_fx4 key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_counts|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_counts key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_counts key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				if = {
+					limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+					add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+				}
+			}
+		}
+	}
+}
+
+bp_tch_effect5 = {
+	saved_scopes = { bp_tch_item bp_tch_line_id bp_tch_amount }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_send has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable_map = bp_tch_line_ids is_key_in_variable_map = { name = bp_tch_line_ids target = scope:bp_tch_line_id } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			else = {
+				add_to_variable_map = { name = bp_tch_line_ids key = scope:bp_tch_line_id value = scope:bp_tch_item }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_lines|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_lines key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_lines key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				if = {
+					limit = { NOT = { scope:bp_tch_amount = 0 } }
+					set_local_variable = { name = bp_tch_amount value = scope:bp_tch_amount }
+					if = {
+						limit = { has_variable_map = bp_tch_fx5 is_key_in_variable_map = { name = bp_tch_fx5 target = scope:bp_tch_item } }
+						change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_fx5|scope:bp_tch_item)" }
+					}
+					if = {
+						limit = { has_variable_map = bp_tch_fx5 is_key_in_variable_map = { name = bp_tch_fx5 target = scope:bp_tch_item } }
+						remove_from_variable_map = { name = bp_tch_fx5 key = scope:bp_tch_item }
+					}
+					add_to_variable_map = { name = bp_tch_fx5 key = scope:bp_tch_item value = local_var:bp_tch_amount }
+					set_local_variable = { name = bp_tch_amount value = 1 }
+					if = {
+						limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+						change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_counts|scope:bp_tch_item)" }
+					}
+					if = {
+						limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+						remove_from_variable_map = { name = bp_tch_counts key = scope:bp_tch_item }
+					}
+					add_to_variable_map = { name = bp_tch_counts key = scope:bp_tch_item value = local_var:bp_tch_amount }
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+					}
+				}
+			}
+		}
+	}
+}
+
+bp_tch_unlock5 = {
+	saved_scopes = { bp_tch_item bp_tch_line_id }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_send has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable_map = bp_tch_line_ids is_key_in_variable_map = { name = bp_tch_line_ids target = scope:bp_tch_line_id } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			else = {
+				add_to_variable_map = { name = bp_tch_line_ids key = scope:bp_tch_line_id value = scope:bp_tch_item }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_lines|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_lines key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_lines key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_fx5 is_key_in_variable_map = { name = bp_tch_fx5 target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_fx5|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_fx5 is_key_in_variable_map = { name = bp_tch_fx5 target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_fx5 key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_fx5 key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_counts|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_counts key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_counts key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				if = {
+					limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+					add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+				}
+			}
+		}
+	}
+}
+
+bp_tch_effect6 = {
+	saved_scopes = { bp_tch_item bp_tch_line_id bp_tch_amount }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_send has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable_map = bp_tch_line_ids is_key_in_variable_map = { name = bp_tch_line_ids target = scope:bp_tch_line_id } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			else = {
+				add_to_variable_map = { name = bp_tch_line_ids key = scope:bp_tch_line_id value = scope:bp_tch_item }
+				set_local_variable = { name = bp_tch_amount value = 1 }
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_lines|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } }
+					remove_from_variable_map = { name = bp_tch_lines key = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_lines key = scope:bp_tch_item value = local_var:bp_tch_amount }
+				if = {
+					limit = { NOT = { scope:bp_tch_amount = 0 } }
+					set_local_variable = { name = bp_tch_amount value = scope:bp_tch_amount }
+					if = {
+						limit = { has_variable_map = bp_tch_fx6 is_key_in_variable_map = { name = bp_tch_fx6 target = scope:bp_tch_item } }
+						change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_fx6|scope:bp_tch_item)" }
+					}
+					if = {
+						limit = { has_variable_map = bp_tch_fx6 is_key_in_variable_map = { name = bp_tch_fx6 target = scope:bp_tch_item } }
+						remove_from_variable_map = { name = bp_tch_fx6 key = scope:bp_tch_item }
+					}
+					add_to_variable_map = { name = bp_tch_fx6 key = scope:bp_tch_item value = local_var:bp_tch_amount }
+					set_local_variable = { name = bp_tch_amount value = 1 }
+					if = {
+						limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+						change_local_variable = { name = bp_tch_amount add = "variable_map(bp_tch_counts|scope:bp_tch_item)" }
+					}
+					if = {
+						limit = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } }
+						remove_from_variable_map = { name = bp_tch_counts key = scope:bp_tch_item }
+					}
+					add_to_variable_map = { name = bp_tch_counts key = scope:bp_tch_item value = local_var:bp_tch_amount }
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+					}
+				}
+			}
+		}
+	}
+}

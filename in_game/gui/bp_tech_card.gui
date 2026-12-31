@@ -1,0 +1,115 @@
+﻿# Additional reader for the player's own Advances cards.
+types bp_tech_card {
+    type advances_card_button = button {
+        gfxtype = framedbuttongfx
+        effectname = "NoHighlight"
+        upframe = 1
+        overframe = 2
+        downframe = 3
+        disableframe = 3
+        texture = "gfx/interface/buttons/advance_card_button.dds"
+        frame_grid = { 3 1 }
+        spriteType = Corneredstretched
+        spriteborder = { 27 27 }
+        using = button_common_textobj_template
+		widget = {
+			size = { 0 0 }
+			visible = "[And(And(IsLateralGroupOpened('advances_group'), GetPlayer.MakeScope.Var('bp_tch_fresh').IsSet), And(Not(GetPlayer.MakeScope.Var('bp_tch_busy').IsSet), And(Not(EqualTo_int32(AdvancesLateralView.GetResearchQueueSize, FixedPointToInt(GetPlayer.MakeScope.Var('bp_tch_size').GetValueWithDefault('(CFixedPoint)-1')))), EqualTo_int32(PdxGuiWidget.AccessParent.GetIndexInDataModel, '(int32)0'))))]"
+			state = { name = _show duration = 0.16 on_finish = "[GetScriptedGui('bp_tch_edited').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+		}
+		widget = {
+			size = { 0 0 }
+			datamodel = "[DataModelRepeatedItem(Select_int32(And(GetPlayer.MakeScope.Var('bp_tch_read').IsSet, And(IsLateralGroupOpened('advances_group'), EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)0'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					name = "bp_tch_snapshot"
+					widget = {
+						name = "bp_tch_current_slots"
+						size = { 0 0 }
+						datamodel = "[AdvancesLateralView.GetAllAdvances]"
+						item = {
+							widget = {
+								datacontext = "[AdvanceNode.GetItem]"
+								size = { 0 0 }
+								visible = "[And(AdvanceItem.IsInResearchQueue, GetScriptedGui('bp_tch_slot_matches').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_item', AdvanceItem.GetDefinition.MakeScope).AddScope('bp_tch_live_slot', MakeScopeFlag(Concatenate('bp_tch_n', Select_CString(AdvanceItem.IsCurrentResearch, '1', AdvanceItem.GetResearchQueueSlot)))).End))]"
+							}
+						}
+					}
+					widget = {
+						size = { 0 0 }
+						visible = "[And(GetPlayer.MakeScope.Var('bp_tch_emit').IsSet, IsLateralGroupOpened('advances_group'))]"
+						state = { name = _show on_start = "[GetScriptedGui('bp_tch_panel').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_user', AdvancesLateralView.GetPlayer.MakeScope).AddScope('bp_tch_plain', MakeScopeBool(And(AdvancesLateralView.GetAdvancesSortSearch.GetSearchBar.IsTextFilterEmpty, Not(AdvancesLateralView.GetAdvancesSortSearch.GetSearchBar.HasVisibleEnabledSearchFilters)))).AddScope('bp_tch_n3', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Divide_int32(GetDataModelSize(AdvancesLateralView.GetAllAdvances), '(int32)1000'))))).AddScope('bp_tch_n2', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(Divide_int32(GetDataModelSize(AdvancesLateralView.GetAllAdvances), '(int32)100'), '(int32)10'))))).AddScope('bp_tch_n1', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(Divide_int32(GetDataModelSize(AdvancesLateralView.GetAllAdvances), '(int32)10'), '(int32)10'))))).AddScope('bp_tch_n0', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(GetDataModelSize(AdvancesLateralView.GetAllAdvances), '(int32)10'))))).AddScope('bp_tch_q3', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Divide_int32(AdvancesLateralView.GetResearchQueueSize, '(int32)1000'))))).AddScope('bp_tch_q2', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(Divide_int32(AdvancesLateralView.GetResearchQueueSize, '(int32)100'), '(int32)10'))))).AddScope('bp_tch_q1', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(Divide_int32(AdvancesLateralView.GetResearchQueueSize, '(int32)10'), '(int32)10'))))).AddScope('bp_tch_q0', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(AdvancesLateralView.GetResearchQueueSize, '(int32)10'))))).AddScope('bp_tch_a1', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Divide_int32(GetCurrentAge.GetIndex, '(int32)10'))))).AddScope('bp_tch_a0', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(GetCurrentAge.GetIndex, '(int32)10'))))).End)]" }
+					}
+					widget = {
+						size = { 0 0 }
+						datamodel = "[AdvancesLateralView.GetAges]"
+						item = {
+							widget = {
+								size = { 0 0 }
+								widget = {
+									size = { 0 0 }
+									visible = "[And(GetPlayer.MakeScope.Var('bp_tch_emit').IsSet, IsLateralGroupOpened('advances_group'))]"
+									state = { name = _show on_start = "[GetScriptedGui('bp_tch_age').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_age', Age.MakeScope).AddScope('bp_tch_a1', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Divide_int32(Age.GetIndex, '(int32)10'))))).AddScope('bp_tch_a0', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(Age.GetIndex, '(int32)10'))))).End)]" }
+								}
+							}
+						}
+					}
+					widget = {
+						size = { 0 0 }
+						datamodel = "[AdvancesLateralView.GetAllAdvances]"
+						item = {
+							widget = {
+								size = { 0 0 }
+								datacontext = "[AdvanceNode.GetItem]"
+								widget = {
+									size = { 0 0 }
+									visible = "[And(GetPlayer.MakeScope.Var('bp_tch_emit').IsSet, IsLateralGroupOpened('advances_group'))]"
+									state = { name = _show on_start = "[GetScriptedGui('bp_tch_row').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_item', AdvanceItem.GetDefinition.MakeScope).AddScope('bp_tch_can', MakeScopeBool(AdvanceItem.CanAddToResearchQueue)).AddScope('bp_tch_got', MakeScopeBool(AdvanceItem.IsResearched)).AddScope('bp_tch_head', MakeScopeBool(AdvanceItem.IsCurrentResearch)).AddScope('bp_tch_queued', MakeScopeBool(AdvanceItem.IsInResearchQueue)).AddScope('bp_tch_price', MakeScopeFlag(AdvanceItem.GetAddToResearchQueueCost)).AddScope('bp_tch_era1', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Divide_int32(AdvanceItem.GetAge.GetIndex, '(int32)10'))))).AddScope('bp_tch_era0', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(AdvanceItem.GetAge.GetIndex, '(int32)10'))))).AddScope('bp_tch_edges2', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Divide_int32(GetDataModelSize(AdvanceItem.GetChildAdvanceItems), '(int32)100'))))).AddScope('bp_tch_edges1', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(Divide_int32(GetDataModelSize(AdvanceItem.GetChildAdvanceItems), '(int32)10'), '(int32)10'))))).AddScope('bp_tch_edges0', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(GetDataModelSize(AdvanceItem.GetChildAdvanceItems), '(int32)10'))))).End)]" }
+								}
+								widget = {
+									size = { 0 0 }
+									datamodel = "[DataModelRepeatedItem(Select_int32(AdvanceItem.IsInResearchQueue, AdvancesLateralView.GetResearchQueueSize, '(int32)0'))]"
+									item = {
+										widget = {
+											size = { 0 0 }
+											widget = {
+												size = { 0 0 }
+												visible = "[And(And(GetPlayer.MakeScope.Var('bp_tch_emit').IsSet, IsLateralGroupOpened('advances_group')), Or(And(AdvanceItem.IsCurrentResearch, EqualTo_int32(PdxGuiWidget.AccessParent.GetIndexInDataModel, '(int32)0')), And(Not(AdvanceItem.IsCurrentResearch), EqualTo_string(AdvanceItem.GetResearchQueueSlot, ToString_int32(Add_int32(PdxGuiWidget.AccessParent.GetIndexInDataModel, '(int32)1'))))))]"
+												state = { name = _show on_start = "[GetScriptedGui('bp_tch_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_item', AdvanceItem.GetDefinition.MakeScope).AddScope('bp_tch_p3', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Divide_int32(Add_int32(PdxGuiWidget.AccessParent.GetIndexInDataModel, '(int32)1'), '(int32)1000'))))).AddScope('bp_tch_p2', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(Divide_int32(Add_int32(PdxGuiWidget.AccessParent.GetIndexInDataModel, '(int32)1'), '(int32)100'), '(int32)10'))))).AddScope('bp_tch_p1', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(Divide_int32(Add_int32(PdxGuiWidget.AccessParent.GetIndexInDataModel, '(int32)1'), '(int32)10'), '(int32)10'))))).AddScope('bp_tch_p0', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(Add_int32(PdxGuiWidget.AccessParent.GetIndexInDataModel, '(int32)1'), '(int32)10'))))).AddScope('bp_tch_position_key', MakeScopeFlag(Concatenate('bp_tch_n', ToString_int32(Add_int32(PdxGuiWidget.AccessParent.GetIndexInDataModel, '(int32)1'))))).End)]" }
+											}
+										}
+									}
+								}
+								widget = {
+									size = { 0 0 }
+									datamodel = "[AdvanceItem.GetChildAdvanceItems]"
+									item = {
+										widget = {
+											size = { 0 0 }
+											widget = {
+												size = { 0 0 }
+												visible = "[And(GetPlayer.MakeScope.Var('bp_tch_emit').IsSet, IsLateralGroupOpened('advances_group'))]"
+												state = { name = _show on_start = "[GetScriptedGui('bp_tch_edge').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_item', AdvanceItem.GetDefinition.MakeScope).AddScope('bp_tch_child', ChildAdvanceItem.GetDefinition.MakeScope).End)]" }
+											}
+										}
+									}
+								}
+								widget = {
+									size = { 0 0 }
+									visible = "[And(And(GetPlayer.MakeScope.Var('bp_tch_add').IsSet, And(And(And(IsLateralGroupOpened('advances_group'), And(GetVariableSystem.Exists('bp_tch_visit'), GetPlayer.MakeScope.Var('bp_tch_order').IsSet)), And(And(EqualTo_int32(AdvancesLateralView.GetResearchQueueSize, FixedPointToInt(GetPlayer.MakeScope.Var('bp_tch_size').GetValueWithDefault('(CFixedPoint)-1'))), EqualTo_int32(PdxGuiWidget.FindParent('bp_tch_snapshot').FindChild('bp_tch_current_slots').CountVisibleChildren, AdvancesLateralView.GetResearchQueueSize)), And(AdvancesLateralView.GetAdvancesSortSearch.GetSearchBar.IsTextFilterEmpty, Not(AdvancesLateralView.GetAdvancesSortSearch.GetSearchBar.HasVisibleEnabledSearchFilters)))), And(GetPlayer.MakeScope.Var('bp_tch_aligned').IsSet, GetScriptedGui('bp_tch_permitted').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_item', AdvanceItem.GetDefinition.MakeScope).End)))), And(AdvanceItem.CanAddToResearchQueue, Not(AdvanceItem.IsInResearchQueue)))]"
+									state = { name = _show on_start = "[GetScriptedGui('bp_tch_issued').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_item', AdvanceItem.GetDefinition.MakeScope).End)]" on_start = "[AdvanceItem.AddToResearchQueue]" }
+								}
+								widget = {
+									size = { 0 0 }
+									visible = "[And(And(GetPlayer.MakeScope.Var('bp_tch_pop').IsSet, And(And(And(And(IsLateralGroupOpened('advances_group'), And(GetVariableSystem.Exists('bp_tch_visit'), GetPlayer.MakeScope.Var('bp_tch_order').IsSet)), And(And(EqualTo_int32(AdvancesLateralView.GetResearchQueueSize, FixedPointToInt(GetPlayer.MakeScope.Var('bp_tch_size').GetValueWithDefault('(CFixedPoint)-1'))), EqualTo_int32(PdxGuiWidget.FindParent('bp_tch_snapshot').FindChild('bp_tch_current_slots').CountVisibleChildren, AdvancesLateralView.GetResearchQueueSize)), And(AdvancesLateralView.GetAdvancesSortSearch.GetSearchBar.IsTextFilterEmpty, Not(AdvancesLateralView.GetAdvancesSortSearch.GetSearchBar.HasVisibleEnabledSearchFilters)))), And(GetPlayer.MakeScope.Var('bp_tch_aligned').IsSet, GetScriptedGui('bp_tch_permitted').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_item', AdvanceItem.GetDefinition.MakeScope).End))), GetScriptedGui('bp_tch_slot_matches').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_item', AdvanceItem.GetDefinition.MakeScope).AddScope('bp_tch_live_slot', MakeScopeFlag(Concatenate('bp_tch_n', Select_CString(AdvanceItem.IsCurrentResearch, '1', AdvanceItem.GetResearchQueueSlot)))).End))), And(AdvanceItem.CanRemoveFromResearchQueue, And(AdvanceItem.IsInResearchQueue, Or(GetPlayer.MakeScope.Var('bp_tech_remove_ask').IsSet, And(Not(AdvanceItem.IsCurrentResearch), EqualTo_string(AdvanceItem.GetResearchQueueSlot, ToString_int32(AdvancesLateralView.GetResearchQueueSize)))))))]"
+									state = { name = _show on_start = "[GetScriptedGui('bp_tch_issued').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_item', AdvanceItem.GetDefinition.MakeScope).End)]" on_start = "[AdvanceItem.RemoveFromResearchQueue]" }
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+    }
+}

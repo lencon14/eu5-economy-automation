@@ -89,6 +89,232 @@ bp_fx_index_good = {
 		}
 	}
 }
+# The lists of the step bp_fx_ask, packed into its pages: COST of a row, MANY rows at once, BUDGET of a page (paged() in the tool).
+bp_fx_count_pages = {
+	set_variable = { name = bp_fx_pages value = 0 }
+	set_local_variable = { name = bp_fx_room value = 0 }
+	if = {
+		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 1 }
+		bp_fx_pages_for = { L = bp_fx_t1 AT = bp_fx_at_bp_fx_t1 COST = 46 MANY = 17 BUDGET = 800 }
+		bp_fx_pages_for = { L = bp_fx_a1 AT = bp_fx_at_bp_fx_a1 COST = 21 MANY = 38 BUDGET = 800 }
+	}
+	else_if = {
+		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 2 }
+		bp_fx_pages_for = { L = bp_fxh_lm AT = bp_fx_at_bp_fxh_lm COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_lx AT = bp_fx_at_bp_fxh_lx COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_ln AT = bp_fx_at_bp_fxh_ln COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_lc AT = bp_fx_at_bp_fxh_lc COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_lb AT = bp_fx_at_bp_fxh_lb COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_lp AT = bp_fx_at_bp_fxh_lp COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_ll AT = bp_fx_at_bp_fxh_ll COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_lo AT = bp_fx_at_bp_fxh_lo COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_lv AT = bp_fx_at_bp_fxh_lv COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_lt AT = bp_fx_at_bp_fxh_lt COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_fm AT = bp_fx_at_bp_fxh_fm COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_ff AT = bp_fx_at_bp_fxh_ff COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_fc AT = bp_fx_at_bp_fxh_fc COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_dr AT = bp_fx_at_bp_fxh_dr COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_le AT = bp_fx_at_bp_fxh_le COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_cm AT = bp_fx_at_bp_fxh_cm COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_cs AT = bp_fx_at_bp_fxh_cs COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_mp AT = bp_fx_at_bp_fxh_mp COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_mo AT = bp_fx_at_bp_fxh_mo COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_mc AT = bp_fx_at_bp_fxh_mc COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_mr AT = bp_fx_at_bp_fxh_mr COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_mu AT = bp_fx_at_bp_fxh_mu COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_rw AT = bp_fx_at_bp_fxh_rw COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_ps AT = bp_fx_at_bp_fxh_ps COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxh_un AT = bp_fx_at_bp_fxh_un COST = 2 MANY = 250 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fx_goods AT = bp_fx_at_bp_fx_goods COST = 4 MANY = 125 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fx_o AT = bp_fx_at_bp_fx_o COST = 250 MANY = 2 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fx_b AT = bp_fx_at_bp_fx_b COST = 25 MANY = 20 BUDGET = 500 }
+	}
+	else_if = {
+		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 3 }
+		bp_fx_pages_for = { L = bp_fxp_lm AT = bp_fx_at_bp_fxp_lm COST = 64 MANY = 7 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_lm AT = bp_fx_at_bp_fxm_lm COST = 64 MANY = 7 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_lx AT = bp_fx_at_bp_fxp_lx COST = 42 MANY = 11 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_lx AT = bp_fx_at_bp_fxm_lx COST = 42 MANY = 11 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_ln AT = bp_fx_at_bp_fxp_ln COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_ln AT = bp_fx_at_bp_fxm_ln COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_lc AT = bp_fx_at_bp_fxp_lc COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_lc AT = bp_fx_at_bp_fxm_lc COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_lb AT = bp_fx_at_bp_fxp_lb COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_lb AT = bp_fx_at_bp_fxm_lb COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_lp AT = bp_fx_at_bp_fxp_lp COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_lp AT = bp_fx_at_bp_fxm_lp COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_ll AT = bp_fx_at_bp_fxp_ll COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_ll AT = bp_fx_at_bp_fxm_ll COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_lo AT = bp_fx_at_bp_fxp_lo COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_lo AT = bp_fx_at_bp_fxm_lo COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_lv AT = bp_fx_at_bp_fxp_lv COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_lv AT = bp_fx_at_bp_fxm_lv COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_lt AT = bp_fx_at_bp_fxp_lt COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_lt AT = bp_fx_at_bp_fxm_lt COST = 36 MANY = 13 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_fm AT = bp_fx_at_bp_fxp_fm COST = 46 MANY = 10 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_fm AT = bp_fx_at_bp_fxm_fm COST = 46 MANY = 10 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_ff AT = bp_fx_at_bp_fxp_ff COST = 44 MANY = 11 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_ff AT = bp_fx_at_bp_fxm_ff COST = 44 MANY = 11 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_fc AT = bp_fx_at_bp_fxp_fc COST = 76 MANY = 6 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_fc AT = bp_fx_at_bp_fxm_fc COST = 76 MANY = 6 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_dr AT = bp_fx_at_bp_fxp_dr COST = 120 MANY = 4 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_dr AT = bp_fx_at_bp_fxm_dr COST = 120 MANY = 4 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_le AT = bp_fx_at_bp_fxp_le COST = 44 MANY = 11 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_le AT = bp_fx_at_bp_fxm_le COST = 44 MANY = 11 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_cm AT = bp_fx_at_bp_fxp_cm COST = 34 MANY = 14 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_cm AT = bp_fx_at_bp_fxm_cm COST = 34 MANY = 14 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_cs AT = bp_fx_at_bp_fxp_cs COST = 26 MANY = 19 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_cs AT = bp_fx_at_bp_fxm_cs COST = 26 MANY = 19 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_mp AT = bp_fx_at_bp_fxp_mp COST = 30 MANY = 16 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_mp AT = bp_fx_at_bp_fxm_mp COST = 30 MANY = 16 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_mo AT = bp_fx_at_bp_fxp_mo COST = 30 MANY = 16 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_mo AT = bp_fx_at_bp_fxm_mo COST = 30 MANY = 16 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_mc AT = bp_fx_at_bp_fxp_mc COST = 48 MANY = 10 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_mc AT = bp_fx_at_bp_fxm_mc COST = 48 MANY = 10 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_mr AT = bp_fx_at_bp_fxp_mr COST = 48 MANY = 10 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_mr AT = bp_fx_at_bp_fxm_mr COST = 48 MANY = 10 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_mu AT = bp_fx_at_bp_fxp_mu COST = 48 MANY = 10 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_mu AT = bp_fx_at_bp_fxm_mu COST = 48 MANY = 10 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_rw AT = bp_fx_at_bp_fxp_rw COST = 50 MANY = 10 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_rw AT = bp_fx_at_bp_fxm_rw COST = 50 MANY = 10 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxp_ps AT = bp_fx_at_bp_fxp_ps COST = 28 MANY = 17 BUDGET = 500 }
+		bp_fx_pages_for = { L = bp_fxm_ps AT = bp_fx_at_bp_fxm_ps COST = 28 MANY = 17 BUDGET = 500 }
+	}
+	else_if = {
+		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_pages_for = { L = bp_fxu_lm AT = bp_fx_at_bp_fxu_lm COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_lx AT = bp_fx_at_bp_fxu_lx COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_ln AT = bp_fx_at_bp_fxu_ln COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_lc AT = bp_fx_at_bp_fxu_lc COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_lb AT = bp_fx_at_bp_fxu_lb COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_lp AT = bp_fx_at_bp_fxu_lp COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_ll AT = bp_fx_at_bp_fxu_ll COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_lo AT = bp_fx_at_bp_fxu_lo COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_lv AT = bp_fx_at_bp_fxu_lv COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_lt AT = bp_fx_at_bp_fxu_lt COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_fm AT = bp_fx_at_bp_fxu_fm COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_ff AT = bp_fx_at_bp_fxu_ff COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_fc AT = bp_fx_at_bp_fxu_fc COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_dr AT = bp_fx_at_bp_fxu_dr COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_le AT = bp_fx_at_bp_fxu_le COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_cm AT = bp_fx_at_bp_fxu_cm COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_cs AT = bp_fx_at_bp_fxu_cs COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_mp AT = bp_fx_at_bp_fxu_mp COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_mo AT = bp_fx_at_bp_fxu_mo COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_mc AT = bp_fx_at_bp_fxu_mc COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_mr AT = bp_fx_at_bp_fxu_mr COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_mu AT = bp_fx_at_bp_fxu_mu COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_rw AT = bp_fx_at_bp_fxu_rw COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fxu_ps AT = bp_fx_at_bp_fxu_ps COST = 130 MANY = 7 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fx_o AT = bp_fx_at_bp_fx_o COST = 500 MANY = 2 BUDGET = 1000 }
+		bp_fx_pages_for = { L = bp_fx_om AT = bp_fx_at_bp_fx_om COST = 500 MANY = 2 BUDGET = 1000 }
+	}
+}
+bp_fx_clear_pages = {
+	bp_drop_setting = { V = bp_fx_at_bp_fx_t1 }
+	bp_drop_setting = { V = bp_fx_at_bp_fx_a1 }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_lm }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_lx }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_ln }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_lc }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_lb }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_lp }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_ll }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_lo }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_lv }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_lt }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_fm }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_ff }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_fc }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_dr }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_le }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_cm }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_cs }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_mp }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_mo }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_mc }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_mr }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_mu }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_rw }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_ps }
+	bp_drop_setting = { V = bp_fx_at_bp_fxh_un }
+	bp_drop_setting = { V = bp_fx_at_bp_fx_goods }
+	bp_drop_setting = { V = bp_fx_at_bp_fx_o }
+	bp_drop_setting = { V = bp_fx_at_bp_fx_b }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_lm }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_lm }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_lx }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_lx }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_ln }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_ln }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_lc }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_lc }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_lb }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_lb }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_lp }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_lp }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_ll }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_ll }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_lo }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_lo }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_lv }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_lv }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_lt }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_lt }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_fm }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_fm }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_ff }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_ff }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_fc }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_fc }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_dr }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_dr }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_le }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_le }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_cm }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_cm }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_cs }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_cs }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_mp }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_mp }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_mo }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_mo }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_mc }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_mc }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_mr }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_mr }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_mu }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_mu }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_rw }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_rw }
+	bp_drop_setting = { V = bp_fx_at_bp_fxp_ps }
+	bp_drop_setting = { V = bp_fx_at_bp_fxm_ps }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_lm }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_lx }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_ln }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_lc }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_lb }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_lp }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_ll }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_lo }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_lv }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_lt }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_fm }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_ff }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_fc }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_dr }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_le }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_cm }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_cs }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_mp }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_mo }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_mc }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_mr }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_mu }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_rw }
+	bp_drop_setting = { V = bp_fx_at_bp_fxu_ps }
+	bp_drop_setting = { V = bp_fx_at_bp_fx_om }
+}
 bp_fx_clear_keys = {
 	clear_variable_list = bp_fxn_k_feed
 	clear_variable_list = bp_fxn_k_room
@@ -339,121 +565,145 @@ bp_fx_clear_keys = {
 	clear_variable_map = bp_fxd_lm
 	clear_variable_map = bp_fxj_lm
 	clear_variable_map = bp_fxg_lm
+	clear_variable_map = bp_fxy_lm
 	clear_variable_map = bp_fxv_lx
 	clear_variable_map = bp_fxi_lx
 	clear_variable_map = bp_fxd_lx
 	clear_variable_map = bp_fxj_lx
 	clear_variable_map = bp_fxg_lx
+	clear_variable_map = bp_fxy_lx
 	clear_variable_map = bp_fxv_ln
 	clear_variable_map = bp_fxi_ln
 	clear_variable_map = bp_fxd_ln
 	clear_variable_map = bp_fxj_ln
 	clear_variable_map = bp_fxg_ln
+	clear_variable_map = bp_fxy_ln
 	clear_variable_map = bp_fxv_lc
 	clear_variable_map = bp_fxi_lc
 	clear_variable_map = bp_fxd_lc
 	clear_variable_map = bp_fxj_lc
 	clear_variable_map = bp_fxg_lc
+	clear_variable_map = bp_fxy_lc
 	clear_variable_map = bp_fxv_lb
 	clear_variable_map = bp_fxi_lb
 	clear_variable_map = bp_fxd_lb
 	clear_variable_map = bp_fxj_lb
 	clear_variable_map = bp_fxg_lb
+	clear_variable_map = bp_fxy_lb
 	clear_variable_map = bp_fxv_lp
 	clear_variable_map = bp_fxi_lp
 	clear_variable_map = bp_fxd_lp
 	clear_variable_map = bp_fxj_lp
 	clear_variable_map = bp_fxg_lp
+	clear_variable_map = bp_fxy_lp
 	clear_variable_map = bp_fxv_ll
 	clear_variable_map = bp_fxi_ll
 	clear_variable_map = bp_fxd_ll
 	clear_variable_map = bp_fxj_ll
 	clear_variable_map = bp_fxg_ll
+	clear_variable_map = bp_fxy_ll
 	clear_variable_map = bp_fxv_lo
 	clear_variable_map = bp_fxi_lo
 	clear_variable_map = bp_fxd_lo
 	clear_variable_map = bp_fxj_lo
 	clear_variable_map = bp_fxg_lo
+	clear_variable_map = bp_fxy_lo
 	clear_variable_map = bp_fxv_lv
 	clear_variable_map = bp_fxi_lv
 	clear_variable_map = bp_fxd_lv
 	clear_variable_map = bp_fxj_lv
 	clear_variable_map = bp_fxg_lv
+	clear_variable_map = bp_fxy_lv
 	clear_variable_map = bp_fxv_lt
 	clear_variable_map = bp_fxi_lt
 	clear_variable_map = bp_fxd_lt
 	clear_variable_map = bp_fxj_lt
 	clear_variable_map = bp_fxg_lt
+	clear_variable_map = bp_fxy_lt
 	clear_variable_map = bp_fxv_fm
 	clear_variable_map = bp_fxi_fm
 	clear_variable_map = bp_fxd_fm
 	clear_variable_map = bp_fxj_fm
 	clear_variable_map = bp_fxg_fm
+	clear_variable_map = bp_fxy_fm
 	clear_variable_map = bp_fxv_ff
 	clear_variable_map = bp_fxi_ff
 	clear_variable_map = bp_fxd_ff
 	clear_variable_map = bp_fxj_ff
 	clear_variable_map = bp_fxg_ff
+	clear_variable_map = bp_fxy_ff
 	clear_variable_map = bp_fxv_fc
 	clear_variable_map = bp_fxi_fc
 	clear_variable_map = bp_fxd_fc
 	clear_variable_map = bp_fxj_fc
 	clear_variable_map = bp_fxg_fc
+	clear_variable_map = bp_fxy_fc
 	clear_variable_map = bp_fxv_dr
 	clear_variable_map = bp_fxi_dr
 	clear_variable_map = bp_fxd_dr
 	clear_variable_map = bp_fxj_dr
 	clear_variable_map = bp_fxg_dr
+	clear_variable_map = bp_fxy_dr
 	clear_variable_map = bp_fxv_le
 	clear_variable_map = bp_fxi_le
 	clear_variable_map = bp_fxd_le
 	clear_variable_map = bp_fxj_le
 	clear_variable_map = bp_fxg_le
+	clear_variable_map = bp_fxy_le
 	clear_variable_map = bp_fxv_cm
 	clear_variable_map = bp_fxi_cm
 	clear_variable_map = bp_fxd_cm
 	clear_variable_map = bp_fxj_cm
 	clear_variable_map = bp_fxg_cm
+	clear_variable_map = bp_fxy_cm
 	clear_variable_map = bp_fxv_cs
 	clear_variable_map = bp_fxi_cs
 	clear_variable_map = bp_fxd_cs
 	clear_variable_map = bp_fxj_cs
 	clear_variable_map = bp_fxg_cs
+	clear_variable_map = bp_fxy_cs
 	clear_variable_map = bp_fxv_mp
 	clear_variable_map = bp_fxi_mp
 	clear_variable_map = bp_fxd_mp
 	clear_variable_map = bp_fxj_mp
 	clear_variable_map = bp_fxg_mp
+	clear_variable_map = bp_fxy_mp
 	clear_variable_map = bp_fxv_mo
 	clear_variable_map = bp_fxi_mo
 	clear_variable_map = bp_fxd_mo
 	clear_variable_map = bp_fxj_mo
 	clear_variable_map = bp_fxg_mo
+	clear_variable_map = bp_fxy_mo
 	clear_variable_map = bp_fxv_mc
 	clear_variable_map = bp_fxi_mc
 	clear_variable_map = bp_fxd_mc
 	clear_variable_map = bp_fxj_mc
 	clear_variable_map = bp_fxg_mc
+	clear_variable_map = bp_fxy_mc
 	clear_variable_map = bp_fxv_mr
 	clear_variable_map = bp_fxi_mr
 	clear_variable_map = bp_fxd_mr
 	clear_variable_map = bp_fxj_mr
 	clear_variable_map = bp_fxg_mr
+	clear_variable_map = bp_fxy_mr
 	clear_variable_map = bp_fxv_mu
 	clear_variable_map = bp_fxi_mu
 	clear_variable_map = bp_fxd_mu
 	clear_variable_map = bp_fxj_mu
 	clear_variable_map = bp_fxg_mu
+	clear_variable_map = bp_fxy_mu
 	clear_variable_map = bp_fxv_rw
 	clear_variable_map = bp_fxi_rw
 	clear_variable_map = bp_fxd_rw
 	clear_variable_map = bp_fxj_rw
 	clear_variable_map = bp_fxg_rw
+	clear_variable_map = bp_fxy_rw
 	clear_variable_map = bp_fxv_ps
 	clear_variable_map = bp_fxi_ps
 	clear_variable_map = bp_fxd_ps
 	clear_variable_map = bp_fxj_ps
 	clear_variable_map = bp_fxg_ps
+	clear_variable_map = bp_fxy_ps
 	clear_variable_map = bp_fxe_lm
 	clear_variable_map = bp_fxgrp_fc
 	clear_variable_map = bp_fxgrp_cs
@@ -3762,14 +4012,23 @@ bp_fx_pending = {
 bp_fx_digit_lm = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_lm KEY = scope:bp_fx_t } "variable_map(bp_fxi_lm|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_lm target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_lm KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_lm|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_lm target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_lm KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_lm key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_lm KEY = scope:bp_fx_t } }
@@ -3879,14 +4138,23 @@ bp_fx_number_lm = {
 bp_fx_digit_lx = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_lx KEY = scope:bp_fx_t } "variable_map(bp_fxi_lx|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_lx target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_lx KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_lx|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_lx target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_lx KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_lx key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_lx KEY = scope:bp_fx_t } }
@@ -3987,14 +4255,23 @@ bp_fx_number_lx = {
 bp_fx_digit_ln = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_ln KEY = scope:bp_fx_t } "variable_map(bp_fxi_ln|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_ln target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_ln KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_ln|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_ln target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_ln KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_ln key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_ln KEY = scope:bp_fx_t } }
@@ -4095,14 +4372,23 @@ bp_fx_number_ln = {
 bp_fx_digit_lc = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_lc KEY = scope:bp_fx_t } "variable_map(bp_fxi_lc|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_lc target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_lc KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_lc|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_lc target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_lc KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_lc key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_lc KEY = scope:bp_fx_t } }
@@ -4203,14 +4489,23 @@ bp_fx_number_lc = {
 bp_fx_digit_lb = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_lb KEY = scope:bp_fx_t } "variable_map(bp_fxi_lb|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_lb target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_lb KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_lb|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_lb target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_lb KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_lb key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_lb KEY = scope:bp_fx_t } }
@@ -4311,14 +4606,23 @@ bp_fx_number_lb = {
 bp_fx_digit_lp = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_lp KEY = scope:bp_fx_t } "variable_map(bp_fxi_lp|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_lp target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_lp KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_lp|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_lp target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_lp KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_lp key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_lp KEY = scope:bp_fx_t } }
@@ -4419,14 +4723,23 @@ bp_fx_number_lp = {
 bp_fx_digit_ll = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_ll KEY = scope:bp_fx_t } "variable_map(bp_fxi_ll|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_ll target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_ll KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_ll|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_ll target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_ll KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_ll key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_ll KEY = scope:bp_fx_t } }
@@ -4527,14 +4840,23 @@ bp_fx_number_ll = {
 bp_fx_digit_lo = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_lo KEY = scope:bp_fx_t } "variable_map(bp_fxi_lo|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_lo target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_lo KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_lo|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_lo target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_lo KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_lo key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_lo KEY = scope:bp_fx_t } }
@@ -4635,14 +4957,23 @@ bp_fx_number_lo = {
 bp_fx_digit_lv = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_lv KEY = scope:bp_fx_t } "variable_map(bp_fxi_lv|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_lv target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_lv KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_lv|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_lv target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_lv KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_lv key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_lv KEY = scope:bp_fx_t } }
@@ -4743,14 +5074,23 @@ bp_fx_number_lv = {
 bp_fx_digit_lt = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_lt KEY = scope:bp_fx_t } "variable_map(bp_fxi_lt|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_lt target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_lt KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_lt|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_lt target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_lt KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_lt key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_lt KEY = scope:bp_fx_t } }
@@ -4851,14 +5191,23 @@ bp_fx_number_lt = {
 bp_fx_digit_fm = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_fm KEY = scope:bp_fx_t } "variable_map(bp_fxi_fm|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_fm target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_fm KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_fm|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_fm target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_fm KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_fm key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_fm KEY = scope:bp_fx_t } }
@@ -4960,14 +5309,23 @@ bp_fx_number_fm = {
 bp_fx_digit_ff = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_ff KEY = scope:bp_fx_t } "variable_map(bp_fxi_ff|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_ff target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_ff KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_ff|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_ff target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_ff KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_ff key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_ff KEY = scope:bp_fx_t } }
@@ -5068,14 +5426,23 @@ bp_fx_number_ff = {
 bp_fx_digit_fc = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_fc KEY = scope:bp_fx_t } "variable_map(bp_fxi_fc|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_fc target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_fc KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_fc|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_fc target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_fc KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_fc key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_fc KEY = scope:bp_fx_t } }
@@ -5182,14 +5549,23 @@ bp_fx_number_fc = {
 bp_fx_digit_dr = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_dr KEY = scope:bp_fx_t } "variable_map(bp_fxi_dr|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_dr target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_dr KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_dr|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_dr target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_dr KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_dr key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_dr KEY = scope:bp_fx_t } }
@@ -5286,14 +5662,23 @@ bp_fx_number_dr = {
 bp_fx_digit_le = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_le KEY = scope:bp_fx_t } "variable_map(bp_fxi_le|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_le target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_le KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_le|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_le target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_le KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_le key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_le KEY = scope:bp_fx_t } }
@@ -5389,14 +5774,23 @@ bp_fx_number_le = {
 bp_fx_digit_cm = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_cm KEY = scope:bp_fx_t } "variable_map(bp_fxi_cm|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_cm target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_cm KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_cm|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_cm target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_cm KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_cm key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_cm KEY = scope:bp_fx_t } }
@@ -5498,14 +5892,23 @@ bp_fx_number_cm = {
 bp_fx_digit_cs = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_cs KEY = scope:bp_fx_t } "variable_map(bp_fxi_cs|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_cs target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_cs KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_cs|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_cs target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_cs KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_cs key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_cs KEY = scope:bp_fx_t } }
@@ -5613,14 +6016,23 @@ bp_fx_number_cs = {
 bp_fx_digit_mp = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_mp KEY = scope:bp_fx_t } "variable_map(bp_fxi_mp|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_mp target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_mp KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_mp|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_mp target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_mp KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_mp key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_mp KEY = scope:bp_fx_t } }
@@ -5721,14 +6133,23 @@ bp_fx_number_mp = {
 bp_fx_digit_mo = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_mo KEY = scope:bp_fx_t } "variable_map(bp_fxi_mo|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_mo target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_mo KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_mo|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_mo target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_mo KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_mo key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_mo KEY = scope:bp_fx_t } }
@@ -5829,14 +6250,23 @@ bp_fx_number_mo = {
 bp_fx_digit_mc = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_mc KEY = scope:bp_fx_t } "variable_map(bp_fxi_mc|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_mc target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_mc KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_mc|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_mc target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_mc KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_mc key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_mc KEY = scope:bp_fx_t } }
@@ -5938,14 +6368,23 @@ bp_fx_number_mc = {
 bp_fx_digit_mr = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_mr KEY = scope:bp_fx_t } "variable_map(bp_fxi_mr|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_mr target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_mr KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_mr|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_mr target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_mr KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_mr key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_mr KEY = scope:bp_fx_t } }
@@ -6047,14 +6486,23 @@ bp_fx_number_mr = {
 bp_fx_digit_mu = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_mu KEY = scope:bp_fx_t } "variable_map(bp_fxi_mu|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_mu target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_mu KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_mu|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_mu target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_mu KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_mu key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_mu KEY = scope:bp_fx_t } }
@@ -6156,14 +6604,23 @@ bp_fx_number_mu = {
 bp_fx_digit_rw = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_rw KEY = scope:bp_fx_t } "variable_map(bp_fxi_rw|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_rw target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_rw KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_rw|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_rw target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_rw KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_rw key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_rw KEY = scope:bp_fx_t } }
@@ -6265,14 +6722,23 @@ bp_fx_number_rw = {
 bp_fx_digit_ps = {
 	if = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 4 }
+		bp_fx_row_number = yes
 		bp_fx_two_digits = yes
 		# The longest number the value begins with is its whole part.
 		if = {
 			limit = { scope:bp_h_first = yes }
 			# A second number of two digits: the effect has two lines. Which digits belong to which nobody knows then.
 			if = {
-				limit = { local_var:bp_fx_n >= 10 bp_map_has_key = { MAP = bp_fxi_ps KEY = scope:bp_fx_t } "variable_map(bp_fxi_ps|scope:bp_fx_t)" >= 10 }
-				add_to_variable_list = { name = bp_fxz_ps target = scope:bp_fx_t }
+				limit = { local_var:bp_fx_n >= 10 }
+				# The same line may come again: the page was asked once more (#502).
+				if = {
+					limit = { bp_map_has_key = { MAP = bp_fxy_ps KEY = scope:bp_fx_t } NOT = { "variable_map(bp_fxy_ps|scope:bp_fx_t)" = local_var:bp_fx_line } }
+					add_to_variable_list = { name = bp_fxz_ps target = scope:bp_fx_t }
+				}
+				if = {
+					limit = { NOT = { bp_map_has_key = { MAP = bp_fxy_ps KEY = scope:bp_fx_t } } }
+					add_to_variable_map = { name = bp_fxy_ps key = scope:bp_fx_t value = local_var:bp_fx_line }
+				}
 			}
 			if = {
 				limit = { bp_map_has_key = { MAP = bp_fxi_ps KEY = scope:bp_fx_t } }
@@ -7556,12 +8022,117 @@ bp_fxq_goods_clear = {
 	clear_variable_map = bp_fxq_g23
 	clear_variable_map = bp_fxq_g24
 }
+# A row may speak twice (#502): the type stands there once.
 bp_fx_good_put = {
 	set_local_variable = { name = bp_fx_k value = 1 }
+	set_local_variable = { name = bp_fx_twice value = 0 }
 	if = {
 		limit = { bp_map_has_key = { MAP = bp_fxq_gn KEY = scope:bp_fx_g } }
 		set_local_variable = { name = bp_fx_k value = { value = "variable_map(bp_fxq_gn|scope:bp_fx_g)" add = 1 } }
 	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 1 "variable_map(bp_fxq_g1|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 2 "variable_map(bp_fxq_g2|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 3 "variable_map(bp_fxq_g3|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 4 "variable_map(bp_fxq_g4|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 5 "variable_map(bp_fxq_g5|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 6 "variable_map(bp_fxq_g6|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 7 "variable_map(bp_fxq_g7|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 8 "variable_map(bp_fxq_g8|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 9 "variable_map(bp_fxq_g9|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 10 "variable_map(bp_fxq_g10|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 11 "variable_map(bp_fxq_g11|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 12 "variable_map(bp_fxq_g12|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 13 "variable_map(bp_fxq_g13|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 14 "variable_map(bp_fxq_g14|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 15 "variable_map(bp_fxq_g15|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 16 "variable_map(bp_fxq_g16|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 17 "variable_map(bp_fxq_g17|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 18 "variable_map(bp_fxq_g18|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 19 "variable_map(bp_fxq_g19|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 20 "variable_map(bp_fxq_g20|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 21 "variable_map(bp_fxq_g21|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 22 "variable_map(bp_fxq_g22|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 23 "variable_map(bp_fxq_g23|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	if = {
+		limit = { local_var:bp_fx_twice = 0 local_var:bp_fx_k > 24 "variable_map(bp_fxq_g24|scope:bp_fx_g)" = { this = scope:bp_fx_t } }
+		set_local_variable = { name = bp_fx_twice value = 1 }
+	}
+	# Nothing more to do then.
+	if = {
+		limit = { local_var:bp_fx_twice = 0 }
+		bp_fx_good_put_new = yes
+	}
+}
+bp_fx_good_put_new = {
 	if = {
 		limit = { local_var:bp_fx_k <= 24 }
 		if = {

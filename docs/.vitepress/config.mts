@@ -330,6 +330,10 @@ export default defineConfig({
             {
               "text": "Maritime Presence",
               "link": "/guide/navy"
+            },
+            {
+              "text": "Research",
+              "link": "/guide/research"
             }
           ]
         },
@@ -437,6 +441,10 @@ export default defineConfig({
             {
               "text": "Presença Marítima",
               "link": "/pt-BR/guide/navy"
+            },
+            {
+              "text": "Pesquisa",
+              "link": "/pt-BR/guide/research"
             }
           ]
         },
@@ -544,6 +552,10 @@ export default defineConfig({
             {
               "text": "Présence maritime",
               "link": "/fr/guide/navy"
+            },
+            {
+              "text": "Recherche",
+              "link": "/fr/guide/research"
             }
           ]
         },
@@ -651,6 +663,10 @@ export default defineConfig({
             {
               "text": "Marinepräsenz",
               "link": "/de/guide/navy"
+            },
+            {
+              "text": "Forschung",
+              "link": "/de/guide/research"
             }
           ]
         },
@@ -758,6 +774,10 @@ export default defineConfig({
             {
               "text": "海洋プレゼンス",
               "link": "/ja/guide/navy"
+            },
+            {
+              "text": "研究",
+              "link": "/ja/guide/research"
             }
           ]
         },
@@ -865,6 +885,10 @@ export default defineConfig({
             {
               "text": "해상 장악력",
               "link": "/ko/guide/navy"
+            },
+            {
+              "text": "연구",
+              "link": "/ko/guide/research"
             }
           ]
         },
@@ -972,6 +996,10 @@ export default defineConfig({
             {
               "text": "Obecność morska",
               "link": "/pl/guide/navy"
+            },
+            {
+              "text": "Badania",
+              "link": "/pl/guide/research"
             }
           ]
         },
@@ -1079,6 +1107,10 @@ export default defineConfig({
             {
               "text": "Морское присутствие",
               "link": "/ru/guide/navy"
+            },
+            {
+              "text": "Исследование",
+              "link": "/ru/guide/research"
             }
           ]
         },
@@ -1186,6 +1218,10 @@ export default defineConfig({
             {
               "text": "海上存在",
               "link": "/zh-CN/guide/navy"
+            },
+            {
+              "text": "研究",
+              "link": "/zh-CN/guide/research"
             }
           ]
         },
@@ -1293,6 +1329,10 @@ export default defineConfig({
             {
               "text": "Presencia marítima",
               "link": "/es/guide/navy"
+            },
+            {
+              "text": "Investigación",
+              "link": "/es/guide/research"
             }
           ]
         },
@@ -1400,6 +1440,10 @@ export default defineConfig({
             {
               "text": "Denizlerdeki Varlık",
               "link": "/tr/guide/navy"
+            },
+            {
+              "text": "Araştırma",
+              "link": "/tr/guide/research"
             }
           ]
         },

@@ -14,9 +14,6 @@ bp_fx_pop_row = {
 	saved_scopes = { bp_fx_t bp_fx_p }
 	effect = { bp_fx_pop_put = yes }
 }
-bp_fx_mid1 = {
-	effect = { bp_fx_types_done = yes }
-}
 bp_fx_good = {
 	saved_scopes = { bp_fx_t bp_fx_g bp_fx_ok bp_h_down }
 	effect = { bp_fx_good_row = yes }
@@ -29,12 +26,6 @@ bp_fx_ware = {
 	saved_scopes = { bp_fx_t bp_fx_one bp_fx_m bp_fx_g bp_fx_q }
 	effect = { bp_fx_basket_row = yes }
 }
-bp_fx_mid2 = {
-	effect = { bp_fx_signs_done = yes }
-}
-bp_fx_mid3 = {
-	effect = { bp_fx_rungs_done = yes }
-}
 bp_fx_yield = {
 	saved_scopes = { bp_fx_t bp_fx_g bp_fx_ten bp_fx_one bp_fx_tth bp_fx_hth bp_h_down }
 	effect = { bp_fx_yield_row = yes }
@@ -43,6 +34,14 @@ bp_fx_yield_far = {
 	saved_scopes = { bp_fx_t bp_fx_g bp_fx_ten bp_fx_one bp_fx_ten2 bp_fx_one2 bp_fx_tth bp_fx_hth bp_h_down bp_h_two }
 	effect = { bp_fx_yield_far_row = yes }
 }
-bp_fx_end = {
-	effect = { bp_fx_done = yes }
+# One page after the other (#502): its mark; is it there; the rows are gone, or asked once more.
+bp_fx_said = {
+	saved_scopes = { bp_fx_stamp }
+	effect = { bp_fx_page_said = yes }
+}
+bp_fx_judge_page = {
+	effect = { bp_fx_page_judge = yes }
+}
+bp_fx_rows_gone = {
+	effect = { bp_drop_setting = { V = bp_fx_gap } }
 }

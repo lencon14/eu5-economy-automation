@@ -14,13 +14,11 @@ EU5's economy is too big to run by hand, and too important to hand over blindly.
 
 For <strong>Europa Universalis V 1.4</strong>. No other mod is required. Can be added to a running save.
 
-## How to use it
+## Please read first: performance with other mods
 
-- In the country panel, open the Content tab (book icon) → Decisions → “Economy Automation: settings” → “Open the settings” (see the picture), and switch on the gear “Build and improve automatically” at the top left. Recommended settings are already in place.
-- You can also open Decisions from “Decision Available” at the top (white scrolls with a green ribbon). Use the bell in the top right of settings to show or hide this decision in the alert.
-- If you use Community Mod Framework (CMF), load it before Economy Automation. The EA button on the Action Bar opens settings in one click. To hide or restore the button, go to CMF → Action Bar → Visible Buttons. Press M (the default shortcut) to open the Mod Menu, select “Economy Automation” and click “Open the settings”.
-- On the Overview page, pick one of three templates (Growth, Balanced, Cautious) or customize any rule, building type, good, or location. Three custom slots let you save and export settings to another save.
-- <strong>Overall Balance</strong> is off by default. <strong>Credit Management</strong> is on. To set Diplomatic Spending yourself, switch off its gear before enabling Overall Balance. Other Maintenance has a separate gear. Existing saves keep their delegation settings.
+Every month this mod goes through all your locations and compares the buildings you could build, production methods, prices and shortages of goods, workers, and trade before it decides what to do. It also reads the buildings, production methods, goods, and effects that other mods add or change, and includes them in the calculation. Together with mods that add many of these, such as large overhauls, there is much more to calculate, so the game slows down or stutters after loading, after you switch the automation on, and at the start of each month — more so in large countries.
+
+<strong>This is by design: supporting what other mods add takes this extra processing.</strong> To lighten it, switch off production methods in this mod's settings or set construction review to Monthly.
 
 <ZoomShot src="/screenshots/decision_english.jpg" :route="[{&quot;label&quot;: &quot;Content → Decisions&quot;, &quot;box&quot;: [673, 124, 87, 54], &quot;badge&quot;: [804, 151]}, {&quot;label&quot;: &quot;Economy Automation: settings&quot;, &quot;box&quot;: [27, 889, 551, 46], &quot;badge&quot;: [760, 912]}, {&quot;label&quot;: &quot;Open the settings&quot;, &quot;box&quot;: [936, 907, 676, 52], &quot;badge&quot;: [1657, 933]}]" alt="Opening the settings window (Country tab → Decisions)" />
 
@@ -65,6 +63,16 @@ By default, M opens the CMF Mod Menu. If “Economy Automation” is still selec
 <ZoomShot src="/screenshots/open_cmf_english.jpg" alt="Click EA on the CMF Action Bar to open settings" />
 </div>
 
+## How to use it
+
+- In the country panel, open the Content tab (book icon) → Decisions → “Economy Automation: settings” → “Open the settings” (see the picture), and switch on the gear “Build and improve automatically” at the top left. Recommended settings are already in place.
+- You can also open Decisions from “Decision Available” at the top (white scrolls with a green ribbon). Use the bell in the top right of settings to show or hide this decision in the alert.
+- If you use Community Mod Framework (CMF), load it before Economy Automation. The EA button on the Action Bar opens settings in one click. To hide or restore the button, go to CMF → Action Bar → Visible Buttons. Press M (the default shortcut) to open the Mod Menu, select “Economy Automation” and click “Open the settings”.
+- On the Overview page, pick one of three templates (Growth, Balanced, Cautious) or customize any rule, building type, good, or location. Three custom slots let you save and export settings to another save.
+- <strong>Overall Balance</strong> is off by default. <strong>Credit Management</strong> is on. To set Diplomatic Spending yourself, switch off its gear before enabling Overall Balance. Other Maintenance has a separate gear. Existing saves keep their delegation settings.
+
+<ZoomShot src="/screenshots/overview_english.jpg" alt="Overview page of the settings window" caption="Overview page of the settings window" />
+
 ## What it can do
 
 - <strong>Buildings &amp; R.G.O.s:</strong> checks payback, workers (including promotions), and construction goods to expand profitable buildings, build proven types in other locations, start a “First building in a market”, upgrade buildings, and expand R.G.O.s (Upstream only or Growth &amp; Food). “Marked” mode builds only buildings and R.G.O.s you marked for auto-expand.
@@ -76,8 +84,6 @@ By default, M opens the CMF Mod Menu. If “Economy Automation” is still selec
 - <strong>Maritime Presence (off by default):</strong> choose “Fleet patrols” (sends delegated fleets to sea) or “Direct presence” (distributes monthly presence from fully repaired delegated ships waiting in home ports), “Only seas that pay” or “Every sea in reach”, plus admirals, upgrades, and patrol shipbuilding.
 - <strong>Mod compatibility &amp; integration:</strong> reads live game rules, building types, production methods, and effects — including additions and changes from other mods. With the separate mod Court Automation installed, a “Court” tab and account are added automatically.
 
-<ZoomShot src="/screenshots/overview_english.jpg" alt="Overview page of the settings window" caption="Overview page of the settings window" />
-
 ## Limitations & notes
 
 ::: warning
@@ -87,7 +93,7 @@ By default, M opens the CMF Mod Menu. If “Economy Automation” is still selec
 - <strong>Automatic panel opening (Maritime Presence):</strong> “Fleet patrols” and “Shipbuilding” briefly open and close the Objectives or recruitment panels, temporarily change the map mode, and clear your current unit selection. Opening the recruitment panel yourself pauses automatic ship orders until the next scheduled check. Use “Direct presence” or leave them off if you prefer not to have panels opened. Mods that alter the Objectives panel may conflict with automatic patrol creation.
 - <strong>War &amp; debt pauses:</strong> new construction stops during heavy debt or deficits and avoids the front during war; Maritime Presence patrols, direct presence, shipbuilding, upgrades, and admiral changes pause during war and War Preparation.
 - <strong>Switch off before removing the mod:</strong> removing the mod while “Build and improve automatically” is on leaves the game's automation it turned off disabled (re-enable it in the Automation Panel).
-- <strong>Unsupported setups &amp; performance:</strong> single player only. Do not run another mod's automatic construction at the same time (they compete for the same treasury and build slots — keep only one switched on). Large countries take more time per cycle — if it feels slow, switch off mod production methods or set construction review to Monthly. Results depend on country, wars, and events; no gain is promised.
+- <strong>Unsupported setups:</strong> single player only. Do not run another mod's automatic construction at the same time (they compete for the same treasury and build slots — keep only one switched on). Results depend on country, wars, and events; no gain is promised.
 :::
 
 ---

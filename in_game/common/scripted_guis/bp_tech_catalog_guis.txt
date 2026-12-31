@@ -1,0 +1,234 @@
+﻿bp_tch_book_existing = {
+	saved_scopes = { bp_tch_open }
+	is_valid = {
+		bp_tech_enabled = yes NOT = { has_variable = bp_tch_busy }
+	}
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes NOT = { has_variable = bp_tch_busy } }
+			if = {
+				limit = { scope:bp_tch_open = yes }
+				bp_tch_book_stop = yes
+				bp_drop_setting = { V = bp_tch_book_watch }
+				set_variable = { name = bp_tch_book_restart value = 1 }
+			}
+		}
+	}
+}
+
+bp_tch_book_open = {
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes }
+			bp_drop_setting = { V = bp_tch_book_restart }
+			if = {
+				limit = { has_variable = bp_tch_busy }
+				bp_tch_abort = yes
+			}
+			bp_tch_book_stop = yes
+			set_variable = { name = bp_tch_book_watch value = 1 }
+		}
+	}
+}
+
+bp_tch_book_close = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_drop_setting = { V = bp_tch_book_watch }
+			bp_drop_setting = { V = bp_tch_book_restart }
+			if = {
+				limit = { NOT = { has_variable = bp_tch_busy } }
+				bp_tch_book_stop = yes
+			}
+		}
+	}
+}
+
+bp_tch_tab = {
+	saved_scopes = { bp_tch_age bp_tch_a1 bp_tch_a0 }
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes NOT = { has_variable = bp_tch_busy } has_variable = bp_tch_book_watch }
+			bp_tch_book_stop = yes
+			set_variable = { name = bp_tch_tab value = scope:bp_tch_age }
+			set_local_variable = { name = bp_tch_number value = 0 }
+			bp_tch_digit = { D = bp_tch_a1 }
+			bp_tch_digit = { D = bp_tch_a0 }
+			set_variable = { name = bp_tch_tab_index value = local_var:bp_tch_number }
+			set_variable = { name = bp_tch_book_delay value = 1 }
+			set_variable = { name = bp_tch_book_state value = 1 }
+		}
+	}
+}
+
+bp_tch_book_begin = {
+	effect = {
+		if = {
+			limit = { NOT = { has_variable = bp_tch_busy } has_variable = bp_tch_book_delay bp_tech_enabled = yes }
+			bp_drop_setting = { V = bp_tch_book_delay }
+			bp_tch_book_begin = yes
+		}
+	}
+}
+
+bp_tch_book_raise = {
+	effect = {
+		if = {
+			limit = { NOT = { has_variable = bp_tch_busy } has_variable = bp_tch_book_read bp_tech_enabled = yes }
+			set_variable = { name = bp_tch_tree_emit value = 1 }
+		}
+	}
+}
+
+bp_tch_book_measure = {
+	effect = {
+		if = {
+			limit = { NOT = { has_variable = bp_tch_busy } has_variable = bp_tch_tree_emit bp_tech_enabled = yes }
+			bp_drop_setting = { V = bp_tch_tree_emit }
+			set_variable = { name = bp_tch_measure value = 1 }
+			set_variable = { name = bp_tch_tree_measure value = 1 }
+		}
+	}
+}
+
+bp_tch_book_quote = {
+	effect = {
+		if = {
+			limit = { NOT = { has_variable = bp_tch_busy } has_variable = bp_tch_tree_measure bp_tech_enabled = yes }
+			set_variable = { name = bp_tch_send value = 1 }
+			set_variable = { name = bp_tch_tree_send value = 1 }
+		}
+	}
+}
+
+bp_tch_book_done = {
+	effect = {
+		if = {
+			limit = { NOT = { has_variable = bp_tch_busy } has_variable = bp_tch_tree_send bp_tech_enabled = yes }
+			bp_tch_book_done = yes
+			bp_tch_book_stop = yes
+		}
+	}
+}
+
+bp_tch_groups = {
+	saved_scopes = { bp_tch_owner bp_tch_world1 bp_tch_world0 bp_tch_groups2 bp_tch_groups1 bp_tch_groups0 }
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes has_variable = bp_tch_tree_emit NOT = { has_variable = bp_tch_busy } }
+			change_variable = { name = bp_tch_groups_seen add = 1 }
+			set_local_variable = { name = bp_tch_number value = 0 }
+			bp_tch_digit = { D = bp_tch_groups2 }
+			bp_tch_digit = { D = bp_tch_groups1 }
+			bp_tch_digit = { D = bp_tch_groups0 }
+			set_variable = { name = bp_tch_groups value = local_var:bp_tch_number }
+			set_local_variable = { name = bp_tch_number value = 0 }
+			bp_tch_digit = { D = bp_tch_world1 }
+			bp_tch_digit = { D = bp_tch_world0 }
+			set_variable = { name = bp_tch_book_world value = local_var:bp_tch_number }
+			if = {
+				limit = { NOT = { scope:bp_tch_owner = root } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+		}
+	}
+}
+
+bp_tch_part = {
+	saved_scopes = { bp_tch_nodes3 bp_tch_nodes2 bp_tch_nodes1 bp_tch_nodes0 }
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes has_variable = bp_tch_tree_emit NOT = { has_variable = bp_tch_busy } }
+			change_variable = { name = bp_tch_parts add = 1 }
+			set_local_variable = { name = bp_tch_number value = 0 }
+			bp_tch_digit = { D = bp_tch_nodes3 }
+			bp_tch_digit = { D = bp_tch_nodes2 }
+			bp_tch_digit = { D = bp_tch_nodes1 }
+			bp_tch_digit = { D = bp_tch_nodes0 }
+			change_variable = { name = bp_tch_total_nodes add = local_var:bp_tch_number }
+		}
+	}
+}
+
+bp_tch_node = {
+	saved_scopes = { bp_tch_item bp_tch_owned bp_tch_can bp_tch_root bp_tch_era bp_tch_price bp_tch_children2 bp_tch_children1 bp_tch_children0 }
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes has_variable = bp_tch_tree_emit NOT = { has_variable = bp_tch_busy } }
+			if = {
+				limit = { NOT = { scope:bp_tch_era = var:bp_tch_tab } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			if = {
+				limit = { has_variable_list = bp_tch_nodes is_target_in_variable_list = { name = bp_tch_nodes target = scope:bp_tch_item } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			else = {
+				add_to_variable_list = { name = bp_tch_nodes target = scope:bp_tch_item }
+				change_variable = { name = bp_tch_received add = 1 }
+				if = {
+					limit = { scope:bp_tch_owned = yes }
+					add_to_variable_list = { name = bp_tch_known target = scope:bp_tch_item }
+					change_variable = { name = bp_tch_done_n add = 1 }
+				}
+				else_if = {
+					limit = { scope:bp_tch_can = yes }
+					add_to_variable_list = { name = bp_tch_eligible target = scope:bp_tch_item }
+					change_variable = { name = bp_tch_can_n add = 1 }
+				}
+				if = {
+					limit = { scope:bp_tch_root = yes }
+					add_to_variable_list = { name = bp_tch_roots target = scope:bp_tch_item }
+				}
+				add_to_variable_map = { name = bp_tch_word key = scope:bp_tch_item value = scope:bp_tch_price }
+				if = {
+					limit = { NAND = { has_variable_list = bp_tch_words is_target_in_variable_list = { name = bp_tch_words target = scope:bp_tch_price } } }
+					add_to_variable_list = { name = bp_tch_words target = scope:bp_tch_price }
+				}
+				set_local_variable = { name = bp_tch_number value = 0 }
+				bp_tch_digit = { D = bp_tch_children2 }
+				bp_tch_digit = { D = bp_tch_children1 }
+				bp_tch_digit = { D = bp_tch_children0 }
+				change_variable = { name = bp_tch_branches add = local_var:bp_tch_number }
+			}
+		}
+	}
+}
+
+bp_tch_branch = {
+	saved_scopes = { bp_tch_item bp_tch_child }
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes has_variable = bp_tch_tree_emit NOT = { has_variable = bp_tch_busy } }
+			if = {
+				limit = { has_variable_map = bp_tch_ancestor_map is_key_in_variable_map = { name = bp_tch_ancestor_map target = scope:bp_tch_child } }
+				set_variable = { name = bp_tch_invalid value = 1 }
+			}
+			else = {
+				add_to_variable_map = { name = bp_tch_ancestor_map key = scope:bp_tch_child value = scope:bp_tch_item }
+				change_variable = { name = bp_tch_tree_links add = 1 }
+			}
+		}
+	}
+}
+
+bp_tch_gate = {
+	saved_scopes = { bp_tch_item bp_tch_failing }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_busy has_variable = bp_tch_send }
+			if = {
+				limit = { scope:bp_tch_failing = yes }
+				if = {
+					limit = { NAND = { has_variable_list = bp_tch_gate_failed is_target_in_variable_list = { name = bp_tch_gate_failed target = scope:bp_tch_item } } }
+					add_to_variable_list = { name = bp_tch_gate_failed target = scope:bp_tch_item }
+				}
+			}
+			if = {
+				limit = { NAND = { has_variable_list = bp_tch_gate_read is_target_in_variable_list = { name = bp_tch_gate_read target = scope:bp_tch_item } } }
+				add_to_variable_list = { name = bp_tch_gate_read target = scope:bp_tch_item }
+			}
+		}
+	}
+}

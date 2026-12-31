@@ -14,13 +14,11 @@ L'économie d'EU5 est trop vaste pour la gérer à la main, trop importante pour
 
 Pour <strong>Europa Universalis V 1.4</strong>. Aucun autre mod requis. Peut être ajouté à une partie en cours.
 
-## Utilisation
+## À lire d'abord : performances avec d'autres mods
 
-- Onglet Contenu du panneau du pays (icône du livre) → Décisions → « Automatisation de l'économie : réglages » → « Ouvrir les réglages » (voir l'image), puis activez l'engrenage « Construire et améliorer automatiquement » en haut à gauche. Les réglages recommandés sont déjà en place.
-- Le fanion « Décision disponible » en haut de l’écran (parchemins blancs, ruban vert) ouvre aussi la liste des décisions. La cloche en haut à droite des réglages affiche ou masque cette décision dans l’alerte.
-- Si vous utilisez Community Mod Framework (CMF), chargez-le avant « Automatisation de l'économie ». Un clic sur EA dans la barre d’actions ouvre les réglages. Pour masquer ou réafficher le bouton, allez dans CMF → Barre d'actions → Boutons visibles. Appuyez sur M (touche par défaut) pour ouvrir le Menu des mods, sélectionnez « Automatisation de l'économie », puis cliquez sur « Ouvrir les réglages ».
-- Dans Aperçu, choisissez l'un des trois modèles (Croissance, Équilibré, Prudent) ou ajustez chaque règle, type, bien ou lieu. Trois emplacements personnalisés permettent d'enregistrer et d'exporter vos réglages vers une autre sauvegarde.
-- Par défaut, « Ensemble des finances » est désactivé et « Gestion du crédit » est activée. Pour gérer vous-même les « Dépenses diplomatiques », désactivez la roue dentée de cette ligne avant d’activer « Ensemble des finances ». « Autre maintenance » a sa propre roue dentée. Vos choix de délégation sont conservés dans les sauvegardes existantes.
+Chaque mois, ce mod parcourt tous vos lieux et compare les bâtiments possibles, les techniques de production, les prix et pénuries de biens, la main-d'œuvre et le commerce avant de décider. Il lit aussi les bâtiments, techniques, biens et effets ajoutés ou modifiés par d'autres mods et les inclut. Avec des mods qui en ajoutent beaucoup (grandes refontes), il y a bien plus à calculer : le jeu ralentit ou saccade après le chargement, après l'activation et au début de chaque mois, surtout dans les grands pays.
+
+<strong>C'est voulu : prendre en charge le contenu des autres mods demande ce calcul supplémentaire.</strong> Pour alléger, désactivez les techniques de production dans les réglages du mod ou passez l'examen de construction en mensuel.
 
 <ZoomShot src="/screenshots/decision_french.jpg" :route="[{&quot;label&quot;: &quot;Contenu → Décisions&quot;, &quot;box&quot;: [673, 124, 87, 54], &quot;badge&quot;: [804, 151]}, {&quot;label&quot;: &quot;Automatisation de l&#x27;économie : réglages&quot;, &quot;box&quot;: [27, 889, 551, 46], &quot;badge&quot;: [760, 912]}, {&quot;label&quot;: &quot;Ouvrir les réglages&quot;, &quot;box&quot;: [936, 907, 676, 52], &quot;badge&quot;: [1657, 933]}]" alt="Ouvrir les paramètres (onglet Pays → Décisions)" />
 
@@ -58,6 +56,16 @@ Par défaut, la touche M ouvre le Menu des mods de CMF. Si « Automatisation de
 <ZoomShot src="/screenshots/menu_french.jpg" alt="3. Cliquez sur « Ouvrir les réglages » à droite." :detail='{"size": [2560, 1440], "view": [1364, 371, 560, 224], "mark": [1531, 436, 236, 53]}' />
 </div>
 
+## Utilisation
+
+- Onglet Contenu du panneau du pays (icône du livre) → Décisions → « Automatisation de l'économie : réglages » → « Ouvrir les réglages » (voir l'image), puis activez l'engrenage « Construire et améliorer automatiquement » en haut à gauche. Les réglages recommandés sont déjà en place.
+- Le fanion « Décision disponible » en haut de l’écran (parchemins blancs, ruban vert) ouvre aussi la liste des décisions. La cloche en haut à droite des réglages affiche ou masque cette décision dans l’alerte.
+- Si vous utilisez Community Mod Framework (CMF), chargez-le avant « Automatisation de l'économie ». Un clic sur EA dans la barre d’actions ouvre les réglages. Pour masquer ou réafficher le bouton, allez dans CMF → Barre d'actions → Boutons visibles. Appuyez sur M (touche par défaut) pour ouvrir le Menu des mods, sélectionnez « Automatisation de l'économie », puis cliquez sur « Ouvrir les réglages ».
+- Dans Aperçu, choisissez l'un des trois modèles (Croissance, Équilibré, Prudent) ou ajustez chaque règle, type, bien ou lieu. Trois emplacements personnalisés permettent d'enregistrer et d'exporter vos réglages vers une autre sauvegarde.
+- Par défaut, « Ensemble des finances » est désactivé et « Gestion du crédit » est activée. Pour gérer vous-même les « Dépenses diplomatiques », désactivez la roue dentée de cette ligne avant d’activer « Ensemble des finances ». « Autre maintenance » a sa propre roue dentée. Vos choix de délégation sont conservés dans les sauvegardes existantes.
+
+<ZoomShot src="/screenshots/overview_french.jpg" alt="Page d&#x27;aperçu des paramètres" caption="Page d&#x27;aperçu des paramètres" />
+
 ## Ce que le mod peut faire
 
 - <strong>Bâtiments et O.C.R. :</strong> vérifie amortissement, main-d'œuvre (promotions incluses) et matériaux pour agrandir les bâtiments rentables, lancer des types éprouvés ailleurs, démarrer le premier exemplaire d'un marché, améliorer les bâtiments et développer les O.C.R. (amont seul ou Croissance et nourriture). Le mode « Marqués » ne construit que ce que vous avez marqué en expansion automatique.
@@ -69,8 +77,6 @@ Par défaut, la touche M ouvre le Menu des mods de CMF. Si « Automatisation de
 - <strong>Présence maritime (désactivée par défaut) :</strong> choisissez « Patrouilles navales » (envoie les flottes déléguées en mer) ou « Présence directe » (répartit chaque mois la présence des navires réparés à quai), mers rentables seules ou toutes celles accessibles, amiraux, améliorations et construction navale de patrouille.
 - <strong>Compatibilité et intégration :</strong> lit les règles, types, techniques et effets en vigueur dans le jeu, y compris ceux d'autres mods. Avec le mod séparé Automatisation de la cour, ajoute automatiquement l'onglet et le compte « Cour ».
 
-<ZoomShot src="/screenshots/overview_french.jpg" alt="Page d&#x27;aperçu des paramètres" caption="Page d&#x27;aperçu des paramètres" />
-
 ## Limites et remarques
 
 ::: warning
@@ -80,7 +86,7 @@ Par défaut, la touche M ouvre le Menu des mods de CMF. Si « Automatisation de
 - <strong>Ouverture automatique de panneaux (Présence maritime) :</strong> « Patrouilles navales » et la construction navale ouvrent et ferment brièvement les panneaux d'objectifs ou de recrutement, changent temporairement le mode de carte et désélectionnent l'unité active. Ouvrir vous-même le recrutement suspend les commandes automatiques jusqu'au prochain contrôle prévu. Utilisez « Présence directe » ou laissez désactivé si cela vous gêne. Les mods modifiant le panneau d'objectifs peuvent entrer en conflit avec la création automatique de patrouilles.
 - <strong>Pauses en guerre et dette :</strong> les nouveaux chantiers s'arrêtent en cas de dette lourde ou de déficit et évitent le front ; patrouilles, présence directe, construction navale, améliorations et amiraux s'arrêtent pendant les guerres et la préparation à la guerre.
 - <strong>Désactivez avant de retirer le mod :</strong> retirer le mod avec « Construire et améliorer automatiquement » actif laisse coupées les automatisations du jeu qu'il avait désactivées (réactivables dans le Panneau Automatisation).
-- <strong>Configurations non prises en charge et performances :</strong> solo uniquement. N'activez pas en même temps la construction automatique d'un autre mod (ils se disputent le trésor et les chantiers — laissez-en un seul actif). Les grands pays demandent plus de temps ; si le jeu ralentit, désactivez les techniques de production du mod ou passez l'examen en mensuel. Les résultats dépendent du pays, des guerres et des événements ; aucun gain n'est promis.
+- <strong>Configurations non prises en charge :</strong> solo uniquement. N'activez pas en même temps la construction automatique d'un autre mod (ils se disputent le trésor et les chantiers — laissez-en un seul actif). Les résultats dépendent du pays, des guerres et des événements ; aucun gain n'est promis.
 :::
 
 ---

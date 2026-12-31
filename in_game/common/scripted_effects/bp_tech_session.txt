@@ -1,0 +1,89 @@
+﻿# Every command is valid for this user gesture and this settings revision only.
+
+bp_tch_stop = {
+	bp_drop_setting = { V = bp_tch_busy }
+	bp_drop_setting = { V = bp_tch_read }
+	bp_drop_setting = { V = bp_tch_emit }
+	bp_drop_setting = { V = bp_tch_measure }
+	bp_drop_setting = { V = bp_tch_send }
+	bp_drop_setting = { V = bp_tch_delay }
+	bp_drop_setting = { V = bp_tch_order }
+	bp_drop_setting = { V = bp_tch_aligned }
+	bp_drop_setting = { V = bp_tch_add }
+	bp_drop_setting = { V = bp_tch_pop }
+	bp_drop_setting = { V = bp_tch_receiving }
+	bp_drop_setting = { V = bp_tch_startup }
+	bp_drop_setting = { V = bp_tch_target }
+	bp_drop_setting = { V = bp_tch_requested }
+	bp_drop_setting = { V = bp_tch_by_goal }
+	set_variable = { name = bp_tch_additions value = 0 }
+	bp_drop_setting = { V = bp_tech_manual }
+	bp_drop_setting = { V = bp_tech_apply }
+}
+
+bp_tch_abort = {
+	if = {
+		limit = { has_variable = bp_tch_receiving }
+		bp_tch_forget_claims = yes
+	}
+	bp_tch_stop = yes
+	clear_variable_list = bp_tch_impact
+	clear_variable_map = bp_tch_confirm
+	bp_drop_setting = { V = bp_tch_fresh }
+	bp_drop_setting = { V = bp_tch_complete }
+	if = {
+		limit = { exists = var:bp_tch_selection }
+		clear_variable_list = bp_tch_route
+		bp_drop_setting = { V = bp_tch_ancestor }
+		bp_drop_setting = { V = bp_tch_route_eta }
+		bp_drop_setting = { V = bp_tch_route_cost }
+		bp_drop_setting = { V = bp_tch_route_n }
+		set_variable = { name = bp_tch_unknown_path value = 1 }
+	}
+	bp_drop_setting = { V = bp_tech_remove_ask }
+	set_variable = { name = bp_tch_state value = 3 }
+}
+
+bp_tch_start = {
+	bp_tch_stop = yes
+	bp_drop_setting = { V = bp_tch_fresh }
+	bp_drop_setting = { V = bp_tch_complete }
+	bp_drop_setting = { V = bp_tch_stale }
+	set_variable = { name = bp_tch_intent value = $INTENT$ }
+	set_variable = { name = bp_tch_epoch value = var:bp_tech_epoch }
+	set_variable = { name = bp_tch_busy value = 1 }
+	set_variable = { name = bp_tch_state value = 1 }
+	set_variable = { name = bp_tch_issued_count value = 0 }
+	if = {
+		limit = { NOT = { var:bp_tch_intent = 3 } }
+		bp_drop_setting = { V = bp_tech_remove_ask }
+		clear_variable_list = bp_tch_impact
+		clear_variable_map = bp_tch_confirm
+	}
+	if = {
+		limit = { bp_tech_delegated = yes }
+		bp_tech_owner = yes
+	}
+	set_variable = { name = bp_tch_delay value = 1 }
+}
+
+bp_tch_end = {
+	set_variable = { name = bp_tch_state value = $RESULT$ }
+	bp_tch_stop = yes
+	bp_drop_setting = { V = bp_tech_remove_ask }
+	clear_variable_list = bp_tch_impact
+	clear_variable_map = bp_tch_confirm
+}
+
+bp_tch_evaluate = {
+	bp_drop_setting = { V = bp_tch_send }
+	bp_drop_setting = { V = bp_tch_measure }
+	bp_tch_check_result = yes
+	if = {
+		limit = { has_variable = bp_tch_complete }
+		bp_tch_reconcile = yes
+	}
+	else = {
+		bp_tch_abort = yes
+	}
+}

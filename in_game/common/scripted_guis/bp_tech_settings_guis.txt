@@ -1,0 +1,683 @@
+﻿# Player actions only. Choosing a mode is never an order to change the queue.
+
+bp_ui_pg_research = {
+	is_shown = { bp_tech_delegated = yes }
+}
+
+bp_tech_ui_reset = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_reset_order = yes
+		}
+	}
+}
+
+bp_tech_ui_mode_off = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			set_variable = { name = bp_tech_mode value = 0 }
+			bp_tech_changed = yes
+			bp_tech_owner = yes
+		}
+	}
+}
+
+bp_tech_ui_mode_suggest = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			set_variable = { name = bp_tech_mode value = 1 }
+			bp_tech_changed = yes
+			bp_tech_owner = yes
+		}
+	}
+}
+
+bp_tech_ui_mode_manual = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			set_variable = { name = bp_tech_mode value = 2 }
+			bp_tech_changed = yes
+			bp_tech_owner = yes
+		}
+	}
+}
+
+bp_tech_ui_mode_auto = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			set_variable = { name = bp_tech_mode value = 3 }
+			bp_tech_changed = yes
+			bp_tech_owner = yes
+		}
+	}
+}
+
+bp_tech_ui_ages_rate = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			set_variable = { name = bp_tech_ages value = 0 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_ages_third = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			set_variable = { name = bp_tech_ages value = 1 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_ages_boost = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			set_variable = { name = bp_tech_ages value = 2 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_ages_oldest = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			set_variable = { name = bp_tech_ages value = 3 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_lead_free = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			set_variable = { name = bp_tech_lead value = 0 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_lead_finish = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			set_variable = { name = bp_tech_lead value = 1 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_lead_one = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			set_variable = { name = bp_tech_lead value = 2 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_lead_two = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			set_variable = { name = bp_tech_lead value = 3 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_rank1_0 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank1 FIELD = 0 }
+		}
+	}
+}
+
+bp_tech_ui_rank1_1 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank1 FIELD = 1 }
+		}
+	}
+}
+
+bp_tech_ui_rank1_2 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank1 FIELD = 2 }
+		}
+	}
+}
+
+bp_tech_ui_rank1_3 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank1 FIELD = 3 }
+		}
+	}
+}
+
+bp_tech_ui_rank1_4 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank1 FIELD = 4 }
+		}
+	}
+}
+
+bp_tech_ui_rank1_5 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank1 FIELD = 5 }
+		}
+	}
+}
+
+bp_tech_ui_rank1_6 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank1 FIELD = 6 }
+		}
+	}
+}
+
+bp_tech_ui_rank2_0 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank2 FIELD = 0 }
+		}
+	}
+}
+
+bp_tech_ui_rank2_1 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank2 FIELD = 1 }
+		}
+	}
+}
+
+bp_tech_ui_rank2_2 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank2 FIELD = 2 }
+		}
+	}
+}
+
+bp_tech_ui_rank2_3 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank2 FIELD = 3 }
+		}
+	}
+}
+
+bp_tech_ui_rank2_4 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank2 FIELD = 4 }
+		}
+	}
+}
+
+bp_tech_ui_rank2_5 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank2 FIELD = 5 }
+		}
+	}
+}
+
+bp_tech_ui_rank2_6 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank2 FIELD = 6 }
+		}
+	}
+}
+
+bp_tech_ui_rank3_0 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank3 FIELD = 0 }
+		}
+	}
+}
+
+bp_tech_ui_rank3_1 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank3 FIELD = 1 }
+		}
+	}
+}
+
+bp_tech_ui_rank3_2 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank3 FIELD = 2 }
+		}
+	}
+}
+
+bp_tech_ui_rank3_3 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank3 FIELD = 3 }
+		}
+	}
+}
+
+bp_tech_ui_rank3_4 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank3 FIELD = 4 }
+		}
+	}
+}
+
+bp_tech_ui_rank3_5 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank3 FIELD = 5 }
+		}
+	}
+}
+
+bp_tech_ui_rank3_6 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			bp_tech_rank = { SLOT = bp_tech_rank3 FIELD = 6 }
+		}
+	}
+}
+
+bp_tech_ui_batch_up = {
+	is_valid = {
+		var:bp_tech_batch < 999
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_batch < 999 }
+			change_variable = { name = bp_tech_batch add = 1 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_batch_down = {
+	is_valid = {
+		var:bp_tech_batch > 1
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_batch > 1 }
+			change_variable = { name = bp_tech_batch subtract = 1 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_boost_up = {
+	is_valid = {
+		var:bp_tech_boost < 4
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_boost < 4 }
+			change_variable = { name = bp_tech_boost add = 0.25 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_boost_down = {
+	is_valid = {
+		var:bp_tech_boost > 1
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_boost > 1 }
+			change_variable = { name = bp_tech_boost subtract = 0.25 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_gap_up = {
+	is_valid = {
+		var:bp_tech_gap < 99
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_gap < 99 }
+			change_variable = { name = bp_tech_gap add = 1 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_gap_down = {
+	is_valid = {
+		var:bp_tech_gap > 1
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_gap > 1 }
+			change_variable = { name = bp_tech_gap subtract = 1 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_every_up = {
+	is_valid = {
+		var:bp_tech_every < 999
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_every < 999 }
+			change_variable = { name = bp_tech_every add = 1 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_every_down = {
+	is_valid = {
+		var:bp_tech_every > 1
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_every > 1 }
+			change_variable = { name = bp_tech_every subtract = 1 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_weight1_up = {
+	is_valid = {
+		var:bp_tech_weight1 < 4
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_weight1 < 4 }
+			change_variable = { name = bp_tech_weight1 add = 0.25 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_weight1_down = {
+	is_valid = {
+		var:bp_tech_weight1 > 0.25
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_weight1 > 0.25 }
+			change_variable = { name = bp_tech_weight1 subtract = 0.25 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_weight2_up = {
+	is_valid = {
+		var:bp_tech_weight2 < 4
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_weight2 < 4 }
+			change_variable = { name = bp_tech_weight2 add = 0.25 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_weight2_down = {
+	is_valid = {
+		var:bp_tech_weight2 > 0.25
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_weight2 > 0.25 }
+			change_variable = { name = bp_tech_weight2 subtract = 0.25 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_weight3_up = {
+	is_valid = {
+		var:bp_tech_weight3 < 4
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_weight3 < 4 }
+			change_variable = { name = bp_tech_weight3 add = 0.25 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_weight3_down = {
+	is_valid = {
+		var:bp_tech_weight3 > 0.25
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_weight3 > 0.25 }
+			change_variable = { name = bp_tech_weight3 subtract = 0.25 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_weight4_up = {
+	is_valid = {
+		var:bp_tech_weight4 < 4
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_weight4 < 4 }
+			change_variable = { name = bp_tech_weight4 add = 0.25 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_weight4_down = {
+	is_valid = {
+		var:bp_tech_weight4 > 0.25
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_weight4 > 0.25 }
+			change_variable = { name = bp_tech_weight4 subtract = 0.25 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_weight5_up = {
+	is_valid = {
+		var:bp_tech_weight5 < 4
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_weight5 < 4 }
+			change_variable = { name = bp_tech_weight5 add = 0.25 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_weight5_down = {
+	is_valid = {
+		var:bp_tech_weight5 > 0.25
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_weight5 > 0.25 }
+			change_variable = { name = bp_tech_weight5 subtract = 0.25 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_weight6_up = {
+	is_valid = {
+		var:bp_tech_weight6 < 4
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_weight6 < 4 }
+			change_variable = { name = bp_tech_weight6 add = 0.25 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_weight6_down = {
+	is_valid = {
+		var:bp_tech_weight6 > 0.25
+	}
+	effect = {
+		if = {
+			limit = { is_human = yes var:bp_tech_weight6 > 0.25 }
+			change_variable = { name = bp_tech_weight6 subtract = 0.25 }
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_situation1 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			if = {
+				limit = { var:bp_tech_situation1 = 1 }
+				set_variable = { name = bp_tech_situation1 value = 0 }
+			}
+			else = {
+				set_variable = { name = bp_tech_situation1 value = 1 }
+			}
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_situation2 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			if = {
+				limit = { var:bp_tech_situation2 = 1 }
+				set_variable = { name = bp_tech_situation2 value = 0 }
+			}
+			else = {
+				set_variable = { name = bp_tech_situation2 value = 1 }
+			}
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_situation3 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			if = {
+				limit = { var:bp_tech_situation3 = 1 }
+				set_variable = { name = bp_tech_situation3 value = 0 }
+			}
+			else = {
+				set_variable = { name = bp_tech_situation3 value = 1 }
+			}
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_situation4 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			if = {
+				limit = { var:bp_tech_situation4 = 1 }
+				set_variable = { name = bp_tech_situation4 value = 0 }
+			}
+			else = {
+				set_variable = { name = bp_tech_situation4 value = 1 }
+			}
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_situation5 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			if = {
+				limit = { var:bp_tech_situation5 = 1 }
+				set_variable = { name = bp_tech_situation5 value = 0 }
+			}
+			else = {
+				set_variable = { name = bp_tech_situation5 value = 1 }
+			}
+			bp_tech_changed = yes
+		}
+	}
+}
+
+bp_tech_ui_situation6 = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			if = {
+				limit = { var:bp_tech_situation6 = 1 }
+				set_variable = { name = bp_tech_situation6 value = 0 }
+			}
+			else = {
+				set_variable = { name = bp_tech_situation6 value = 1 }
+			}
+			bp_tech_changed = yes
+		}
+	}
+}

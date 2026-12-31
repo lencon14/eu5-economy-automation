@@ -124,3 +124,7 @@ Aşağıda parantez içinde: önerilen değer ve −/+ ile ayarlanabilen aralık
 - “Hariç tutulan yapılar”: otomatik inşaatın dışında tek tek tutulan yapılar. “Kaldır” birini geri koyar. “Yapısı kalmayan yerlerde hariç tutulan türler”: o yapının artık bulunmadığı bir ilde hariç tuttuğunuz türler (orada o türden bir şey inşa edilmez); geri koymak için birine tıklayın.
 - “Son adaylar”: son değerlendirmedeki yapılar ve sonuçları. İnşa halindeki yapılar da listelenir. Bir ildeki yeni türler, K.T.O.'lar, yollar, kanallar ve diğer işler listelenmez. Satırdaki “Otomatik” ⇔ “Hariç” düğmesi yalnızca bu ildeki bu yapı türü için geçerlidir.
 - Sonuçlar: İnşa edilemez (oyunun denetimi) / Kayıt bekleniyor / Beklenen değer yok (değer 0 veya daha az) / Geri dönüş çok uzun / Mal yetersiz / İşçi yetersiz / Bu ay bekletildi (geçti, ama bütçe, pazar başına sayı veya eş zamanlı inşaatlar yer bırakmadı) / Başlatıldı / İnşa ediliyor / Yapı seviyesi sınırı (“Yapı seviyesi sınırına uy” açık ya da il cephede).
+
+## [Araştırma](./research)
+
+Bir öneri görmek veya sırayı moda güncelletmek için geliştirmeler listesini aç.

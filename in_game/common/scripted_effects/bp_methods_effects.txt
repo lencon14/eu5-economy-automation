@@ -69,6 +69,39 @@ bp_pm_stabilize_default = {
 	if = { limit = { NOT = { exists = var:bp_pm_stabilize } } set_variable = { name = bp_pm_stabilize value = 2 } }
 }
 
+# GS-175: the engine searches locals in insertion order. Before the first multi-slot index,
+# put frequent names ahead of the row numbers. Do not overwrite bp_pmc_gate or bp_pmc_n:
+# this building already set them. See tests/tools/profile_slot_reads.py.
+bp_pm_order_locals = {
+	set_local_variable = { name = bp_pmr_index_n value = 0 }
+	set_local_variable = { name = bp_pmr_at value = -1 }
+	set_local_variable = { name = bp_pms_has value = 0 }
+	set_local_variable = { name = bp_pms_p value = 0 }
+	set_local_variable = { name = bp_pmc_a value = 0 }
+	set_local_variable = { name = bp_pmr_k value = 0 }
+	set_local_variable = { name = bp_pms_bestp value = 0 }
+	set_local_variable = { name = bp_pmc_cp value = 0 }
+	set_local_variable = { name = bp_pmc_out value = 0 }
+	set_local_variable = { name = bp_pma_abs value = 0 }
+	set_local_variable = { name = bp_pmr_find value = 0 }
+	set_local_variable = { name = bp_pmc_hhas value = 0 }
+	set_local_variable = { name = bp_pmr_index_slots value = -1 }
+	set_local_variable = { name = bp_pma_best_abs value = 0 }
+	set_local_variable = { name = bp_pma_m value = 0 }
+	set_local_variable = { name = bp_pmc_gone value = 0 }
+	set_local_variable = { name = bp_pmr_s value = 0 }
+	set_local_variable = { name = bp_pmc_hp value = 0 }
+	set_local_variable = { name = bp_pma_a value = 0 }
+	set_local_variable = { name = bp_pmc_take value = 0 }
+	set_local_variable = { name = bp_pma_d value = 0 }
+	set_local_variable = { name = bp_pm_in_hold value = 0 }
+	set_local_variable = { name = bp_pma_bv value = 0 }
+	set_local_variable = { name = bp_pms_a value = 0 }
+	set_local_variable = { name = bp_pmc_rhas value = 0 }
+	set_local_variable = { name = bp_pmc_rp value = 0 }
+	set_local_variable = { name = bp_pm_slot_changed value = 0 }
+}
+
 # Root: the player country. One whole round: lists the own buildings that may switch, reads each
 # method's profit in script (bp_pm_script_read) and applies.
 bp_methods_stage = {
@@ -558,7 +591,7 @@ bp_pm_script_read = {
 		add_to_variable_map = { name = bp_pm_act key = scope:bp_pmc_t value = local_var:bp_pmc_a }
 		add_to_variable_map = { name = bp_pm_active_method key = scope:bp_pmc_t value = scope:bp_pmc_act }
 		root = { change_variable = { name = bp_pm_recorded add = 1 } }
-		if = { limit = { bp_pmr_has = yes } bp_pmr_candidates = { ONE = 1 } }
+		if = { limit = { bp_pmr_has = yes } bp_pmr_candidates = yes }
 		else = { bp_pm_each_candidate = yes }
 		if = {
 			limit = { local_var:bp_pmc_hhas = 1 }
@@ -593,14 +626,15 @@ bp_pm_script_read = {
 			change_variable = { name = bp_pm_multi add = 1 }
 		}
 		# All slots see the same pre-round state. The supply reservation itself is immediate.
-		# #428. Method membership and the first writable slot are the same for every running slot of this
-		# building. Keep that index only until the loop ends. Profit and input checks still run per slot.
+		# The roster is constant during this building's loop. Index all rows once (#428, #502).
+		# A missing roster must never reuse the preceding building's index. Profit and inputs stay live.
 		if = {
 			limit = { bp_pmr_has = yes }
-			set_local_variable = { name = bp_pmr_one value = 0 }
-			set_local_variable = { name = bp_pmr_find value = 1 }
-			bp_pmr_each = yes
+			# The existence of the count only saves the setup. Always reread this building's actual rows.
+			if = { limit = { NOT = { exists = local_var:bp_pmr_index_n } } bp_pm_order_locals = yes }
+			bp_pmr_index = yes
 		}
+		else = { set_local_variable = { name = bp_pmr_index_slots value = -1 } }
 		set_local_variable = { name = bp_pm_slot_changed value = 0 }
 		scope:bp_pms_b = {
 			every_production_method_of_building = {
@@ -837,7 +871,7 @@ bp_pm_slot_eval = {
 	set_local_variable = { name = bp_pmc_take value = 0 }
 	bp_pm_read_running = yes
 	set_local_variable = { name = bp_pms_a value = local_var:bp_pmc_a }
-	if = { limit = { bp_pmr_has = yes } bp_pmr_candidates = { ONE = 0 } }
+	if = { limit = { local_var:bp_pmr_index_slots >= 0 } bp_pmr_slot_candidates = yes }
 	else = { bp_pm_each_slot_candidate = yes }
 	if = {
 		limit = { local_var:bp_pmc_hhas = 1 }
@@ -1244,21 +1278,30 @@ bp_pmr_done = {
 	}
 }
 
-# Location scope: every other method of the slot scope:bp_pmc_act runs in, from the live list. ONE: 1 for a building with one running method.
+# Location scope, one running method. With one available slot there is no ambiguity even
+# if the active method was removed by a mod. Otherwise find its slot in the full list.
 bp_pmr_candidates = {
-	set_local_variable = { name = bp_pmr_one value = $ONE$ }
 	set_local_variable = { name = bp_pmr_at value = -1 }
 	set_local_variable = { name = bp_pmr_ambiguous value = 0 }
-	# With one available slot there is no ambiguity even if the active method was removed by a mod.
 	if = {
 		limit = { root = { "variable_map(bp_pmr_slots|scope:bp_pmc_t)" = 1 } }
 		set_local_variable = { name = bp_pmr_at value = 0 }
 	}
-	else_if = {
-		limit = { local_var:bp_pmr_one = 1 }
-		# A single running method in a type with multiple slots has no shared index.
+	else = {
 		set_local_variable = { name = bp_pmr_find value = 1 }
 		bp_pmr_each = yes
+	}
+	set_local_variable = { name = bp_pmr_find value = 0 }
+	if = { limit = { local_var:bp_pmr_at >= 0 local_var:bp_pmr_ambiguous = 0 } bp_pmr_each = yes }
+}
+
+# Several running methods. bp_pmr_index set the row count and slot numbers for this building.
+# As before, a single slot in the roster is unambiguous even if more methods are running.
+bp_pmr_slot_candidates = {
+	if = {
+		limit = { local_var:bp_pmr_index_slots = 1 }
+		set_local_variable = { name = bp_pmr_at value = 0 }
+		bp_pmr_in_slot = yes
 	}
 	else_if = {
 		limit = {
@@ -1266,41 +1309,41 @@ bp_pmr_candidates = {
 			NOT = { bp_map_has_key = { MAP = bp_pmr_shared KEY = scope:bp_pmc_act } }
 		}
 		set_local_variable = { name = bp_pmr_at value = "variable_map(bp_pmr_first_slot|scope:bp_pmc_act)" }
+		bp_pmr_in_slot = yes
 	}
-	set_local_variable = { name = bp_pmr_find value = 0 }
-	if = { limit = { local_var:bp_pmr_at >= 0 local_var:bp_pmr_ambiguous = 0 } bp_pmr_each = yes }
 }
 
-# One row of the list (bp_pmr_each). The first time round only the slot of the running method is looked for.
+# GS-30 writes the first slot offering a method. Keep the lowest slot even when the window
+# supplies its rows out of order. SLOT is the row's local variable, set by bp_pmr_index.
+bp_pmr_index_row = {
+	if = {
+		limit = { NOT = { bp_map_has_key = { MAP = bp_pmr_first_slot KEY = scope:bp_pmc_cand } } }
+		add_to_variable_map = { name = bp_pmr_first_slot key = scope:bp_pmc_cand value = $SLOT$ }
+	}
+	else_if = {
+		limit = { NOT = { "variable_map(bp_pmr_first_slot|scope:bp_pmc_cand)" = $SLOT$ } }
+		# A shared method cannot identify its own running slot. As a candidate it can
+		# still be selected for its first slot, independent of GUI receipt order.
+		if = {
+			limit = { NOT = { bp_map_has_key = { MAP = bp_pmr_shared KEY = scope:bp_pmc_cand } } }
+			add_to_variable_map = { name = bp_pmr_shared key = scope:bp_pmc_cand value = 1 }
+		}
+		if = {
+			limit = { "variable_map(bp_pmr_first_slot|scope:bp_pmc_cand)" > $SLOT$ }
+			remove_from_variable_map = { name = bp_pmr_first_slot key = scope:bp_pmc_cand }
+			add_to_variable_map = { name = bp_pmr_first_slot key = scope:bp_pmc_cand value = $SLOT$ }
+		}
+	}
+}
+
+# First builds need the complete roster. With one running method, keep the original scan:
+# identify its slot if necessary, then compare that slot's rows.
 bp_pmr_look = {
-	# #383: what the type needs and makes in a market (bp_first_new_effects.txt).
 	if = { limit = { local_var:bp_pmr_find = 2 } bp_fn_row = yes }
 	else_if = { limit = { local_var:bp_pmr_find >= 3 } bp_fn_row_inputs = yes }
 	else_if = {
 		limit = { local_var:bp_pmr_find = 1 }
-		# GS-30 writes the first slot offering that method, regardless of which slot we meant.
 		if = {
-			limit = { local_var:bp_pmr_one = 0 }
-			if = {
-				limit = { NOT = { bp_map_has_key = { MAP = bp_pmr_first_slot KEY = scope:bp_pmc_cand } } }
-				add_to_variable_map = { name = bp_pmr_first_slot key = scope:bp_pmc_cand value = local_var:bp_pmr_s }
-			}
-			else_if = {
-				limit = { NOT = { "variable_map(bp_pmr_first_slot|scope:bp_pmc_cand)" = local_var:bp_pmr_s } }
-				# A shared method cannot identify its own running slot. As a candidate it can
-				# still be selected for its first slot, independent of GUI receipt order.
-				if = {
-					limit = { NOT = { bp_map_has_key = { MAP = bp_pmr_shared KEY = scope:bp_pmc_cand } } }
-					add_to_variable_map = { name = bp_pmr_shared key = scope:bp_pmc_cand value = 1 }
-				}
-				if = {
-					limit = { "variable_map(bp_pmr_first_slot|scope:bp_pmc_cand)" > local_var:bp_pmr_s }
-					remove_from_variable_map = { name = bp_pmr_first_slot key = scope:bp_pmc_cand }
-					add_to_variable_map = { name = bp_pmr_first_slot key = scope:bp_pmc_cand value = local_var:bp_pmr_s }
-				}
-			}
-		}
-		else_if = {
 			limit = { scope:bp_pmc_cand = { this = scope:bp_pmc_act } }
 			if = {
 				limit = { local_var:bp_pmr_at >= 0 NOT = { local_var:bp_pmr_at = local_var:bp_pmr_s } }
@@ -1310,22 +1353,20 @@ bp_pmr_look = {
 		}
 	}
 	else_if = {
+		limit = { local_var:bp_pmr_s = local_var:bp_pmr_at bp_pmr_can_offer = yes }
+		bp_pm_rate = yes
+	}
+}
+
+# bp_pmr_in_slot has checked the slot. A method offered in several slots can only be
+# written to the first (GS-30). Check permissions, profit and inputs as each slot runs.
+bp_pmr_offer = {
+	if = {
 		limit = {
-			local_var:bp_pmr_s = local_var:bp_pmr_at
-			OR = {
-				local_var:bp_pmr_one = 1
-				"variable_map(bp_pmr_first_slot|scope:bp_pmc_cand)" = local_var:bp_pmr_s
-			}
-			scope:bp_pmc_cand = {
-				NOT = { this = scope:bp_pmc_act }
-				is_visible_for = root
-				is_allowed_for = root
-			}
-			bp_pm_place_ok = yes
-			NOT = { bp_pm_place_refused = yes }
+			"variable_map(bp_pmr_first_slot|scope:bp_pmc_cand)" = local_var:bp_pmr_at
+			bp_pmr_can_offer = yes
 		}
-		if = { limit = { local_var:bp_pmr_one = 1 } bp_pm_rate = yes }
-		else = { bp_pm_rate_slot = yes }
+		bp_pm_rate_slot = yes
 	}
 }
 

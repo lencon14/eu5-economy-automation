@@ -1,0 +1,573 @@
+﻿# Rates use the live, visible prices for comparison only. Never charge them directly.
+
+bp_tch_weights = {
+	# economy
+	set_variable = { name = bp_tch_weight1 value = var:bp_tech_weight1 }
+	if = {
+		limit = { var:bp_tech_rank1 = 1 }
+		change_variable = { name = bp_tch_weight1 multiply = 4 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank2 = 1 }
+		change_variable = { name = bp_tch_weight1 multiply = 2 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank3 = 1 }
+		change_variable = { name = bp_tch_weight1 multiply = 1 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank1 > 0 }
+		change_variable = { name = bp_tch_weight1 multiply = 0.5 }
+	}
+	set_variable = { name = bp_tch_need1 value = 1 }
+	if = {
+		limit = { var:bp_tech_situation1 = 1 monthly_income_total > 0 monthly_balance < 0 }
+		change_variable = { name = bp_tch_need1 add = { value = 0 subtract = monthly_balance divide = monthly_income_total min = 0 max = 1 } }
+		change_variable = { name = bp_tch_weight1 multiply = var:bp_tch_need1 }
+	}
+	set_variable = { name = bp_tch_total1 value = 0 }
+	set_variable = { name = bp_tch_paid1 value = 0 }
+	# army
+	set_variable = { name = bp_tch_weight2 value = var:bp_tech_weight2 }
+	if = {
+		limit = { var:bp_tech_rank1 = 2 }
+		change_variable = { name = bp_tch_weight2 multiply = 4 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank2 = 2 }
+		change_variable = { name = bp_tch_weight2 multiply = 2 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank3 = 2 }
+		change_variable = { name = bp_tch_weight2 multiply = 1 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank1 > 0 }
+		change_variable = { name = bp_tch_weight2 multiply = 0.5 }
+	}
+	set_variable = { name = bp_tch_need2 value = 1 }
+	if = {
+		limit = { var:bp_tech_situation2 = 1 manpower_percentage >= 0 manpower_percentage <= 1 }
+		change_variable = { name = bp_tch_need2 add = { value = 1 subtract = manpower_percentage min = 0 max = 1 } }
+		change_variable = { name = bp_tch_weight2 multiply = var:bp_tch_need2 }
+	}
+	set_variable = { name = bp_tch_total2 value = 0 }
+	set_variable = { name = bp_tch_paid2 value = 0 }
+	# maritime
+	set_variable = { name = bp_tch_weight3 value = var:bp_tech_weight3 }
+	if = {
+		limit = { var:bp_tech_rank1 = 3 }
+		change_variable = { name = bp_tch_weight3 multiply = 4 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank2 = 3 }
+		change_variable = { name = bp_tch_weight3 multiply = 2 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank3 = 3 }
+		change_variable = { name = bp_tch_weight3 multiply = 1 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank1 > 0 }
+		change_variable = { name = bp_tch_weight3 multiply = 0.5 }
+	}
+	set_variable = { name = bp_tch_need3 value = 1 }
+	if = {
+		limit = { var:bp_tech_situation3 = 1 num_of_ports > 0 sailors_percentage >= 0 sailors_percentage <= 1 }
+		change_variable = { name = bp_tch_need3 add = { value = 1 subtract = sailors_percentage min = 0 max = 1 } }
+		change_variable = { name = bp_tch_weight3 multiply = var:bp_tch_need3 }
+	}
+	set_variable = { name = bp_tch_total3 value = 0 }
+	set_variable = { name = bp_tch_paid3 value = 0 }
+	# domestic
+	set_variable = { name = bp_tch_weight4 value = var:bp_tech_weight4 }
+	if = {
+		limit = { var:bp_tech_rank1 = 4 }
+		change_variable = { name = bp_tch_weight4 multiply = 4 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank2 = 4 }
+		change_variable = { name = bp_tch_weight4 multiply = 2 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank3 = 4 }
+		change_variable = { name = bp_tch_weight4 multiply = 1 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank1 > 0 }
+		change_variable = { name = bp_tch_weight4 multiply = 0.5 }
+	}
+	set_variable = { name = bp_tch_need4 value = 1 }
+	if = {
+		limit = { var:bp_tech_situation4 = 1 average_control >= 0 average_control <= 1 }
+		change_variable = { name = bp_tch_need4 add = { value = 1 subtract = average_control min = 0 max = 1 } }
+		change_variable = { name = bp_tch_weight4 multiply = var:bp_tch_need4 }
+	}
+	set_variable = { name = bp_tch_total4 value = 0 }
+	set_variable = { name = bp_tch_paid4 value = 0 }
+	# diplomacy
+	set_variable = { name = bp_tch_weight5 value = var:bp_tech_weight5 }
+	if = {
+		limit = { var:bp_tech_rank1 = 5 }
+		change_variable = { name = bp_tch_weight5 multiply = 4 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank2 = 5 }
+		change_variable = { name = bp_tch_weight5 multiply = 2 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank3 = 5 }
+		change_variable = { name = bp_tch_weight5 multiply = 1 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank1 > 0 }
+		change_variable = { name = bp_tch_weight5 multiply = 0.5 }
+	}
+	set_variable = { name = bp_tch_need5 value = 1 }
+	if = {
+		limit = { var:bp_tech_situation5 = 1 diplomatic_capacity_without_maintenance > 0 used_diplomatic_capacity > diplomatic_capacity_without_maintenance }
+		change_variable = { name = bp_tch_need5 add = { value = used_diplomatic_capacity divide = diplomatic_capacity_without_maintenance subtract = 1 min = 0 max = 1 } }
+		change_variable = { name = bp_tch_weight5 multiply = var:bp_tch_need5 }
+	}
+	set_variable = { name = bp_tch_total5 value = 0 }
+	set_variable = { name = bp_tch_paid5 value = 0 }
+	# learning
+	set_variable = { name = bp_tch_weight6 value = var:bp_tech_weight6 }
+	if = {
+		limit = { var:bp_tech_rank1 = 6 }
+		change_variable = { name = bp_tch_weight6 multiply = 4 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank2 = 6 }
+		change_variable = { name = bp_tch_weight6 multiply = 2 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank3 = 6 }
+		change_variable = { name = bp_tch_weight6 multiply = 1 }
+	}
+	else_if = {
+		limit = { var:bp_tech_rank1 > 0 }
+		change_variable = { name = bp_tch_weight6 multiply = 0.5 }
+	}
+	set_variable = { name = bp_tch_need6 value = 1 }
+	if = {
+		limit = { var:bp_tech_situation6 = 1 average_country_literacy >= 0 average_country_literacy <= 100 }
+		change_variable = { name = bp_tch_need6 add = { value = 1 subtract = { value = average_country_literacy divide = 100 } min = 0 max = 1 } }
+		change_variable = { name = bp_tch_weight6 multiply = var:bp_tch_need6 }
+	}
+	set_variable = { name = bp_tch_total6 value = 0 }
+	set_variable = { name = bp_tch_paid6 value = 0 }
+	set_variable = { name = bp_tch_oldest value = var:bp_tch_present }
+	if = {
+		limit = { has_variable_list = bp_tch_rows }
+		every_in_list = {
+			variable = bp_tch_rows
+			save_scope_as = bp_tch_item
+			scope:bp_tch_user = {
+				if = {
+					limit = { "variable_map(bp_tch_era|scope:bp_tch_item)" < var:bp_tch_oldest }
+					set_variable = { name = bp_tch_oldest value = "variable_map(bp_tch_era|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_fx1 is_key_in_variable_map = { name = bp_tch_fx1 target = scope:bp_tch_item } "variable_map(bp_tch_fx1|scope:bp_tch_item)" > 0 }
+					change_variable = { name = bp_tch_total1 add = "variable_map(bp_tch_fx1|scope:bp_tch_item)" }
+					change_variable = { name = bp_tch_paid1 add = "variable_map(bp_tch_cost|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_fx2 is_key_in_variable_map = { name = bp_tch_fx2 target = scope:bp_tch_item } "variable_map(bp_tch_fx2|scope:bp_tch_item)" > 0 }
+					change_variable = { name = bp_tch_total2 add = "variable_map(bp_tch_fx2|scope:bp_tch_item)" }
+					change_variable = { name = bp_tch_paid2 add = "variable_map(bp_tch_cost|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_fx3 is_key_in_variable_map = { name = bp_tch_fx3 target = scope:bp_tch_item } "variable_map(bp_tch_fx3|scope:bp_tch_item)" > 0 }
+					change_variable = { name = bp_tch_total3 add = "variable_map(bp_tch_fx3|scope:bp_tch_item)" }
+					change_variable = { name = bp_tch_paid3 add = "variable_map(bp_tch_cost|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_fx4 is_key_in_variable_map = { name = bp_tch_fx4 target = scope:bp_tch_item } "variable_map(bp_tch_fx4|scope:bp_tch_item)" > 0 }
+					change_variable = { name = bp_tch_total4 add = "variable_map(bp_tch_fx4|scope:bp_tch_item)" }
+					change_variable = { name = bp_tch_paid4 add = "variable_map(bp_tch_cost|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_fx5 is_key_in_variable_map = { name = bp_tch_fx5 target = scope:bp_tch_item } "variable_map(bp_tch_fx5|scope:bp_tch_item)" > 0 }
+					change_variable = { name = bp_tch_total5 add = "variable_map(bp_tch_fx5|scope:bp_tch_item)" }
+					change_variable = { name = bp_tch_paid5 add = "variable_map(bp_tch_cost|scope:bp_tch_item)" }
+				}
+				if = {
+					limit = { has_variable_map = bp_tch_fx6 is_key_in_variable_map = { name = bp_tch_fx6 target = scope:bp_tch_item } "variable_map(bp_tch_fx6|scope:bp_tch_item)" > 0 }
+					change_variable = { name = bp_tch_total6 add = "variable_map(bp_tch_fx6|scope:bp_tch_item)" }
+					change_variable = { name = bp_tch_paid6 add = "variable_map(bp_tch_cost|scope:bp_tch_item)" }
+				}
+			}
+		}
+	}
+	set_variable = { name = bp_tch_ceiling value = var:bp_tch_present }
+	if = {
+		limit = { var:bp_tech_lead > 0 }
+		set_variable = { name = bp_tch_ceiling value = { value = var:bp_tch_oldest add = var:bp_tech_lead subtract = 1 max = var:bp_tch_present } }
+	}
+	if = {
+		limit = { var:bp_tch_total1 > 0 }
+		change_variable = { name = bp_tch_weight1 multiply = var:bp_tch_paid1 }
+		change_variable = { name = bp_tch_weight1 divide = var:bp_tch_total1 }
+	}
+	if = {
+		limit = { var:bp_tch_total2 > 0 }
+		change_variable = { name = bp_tch_weight2 multiply = var:bp_tch_paid2 }
+		change_variable = { name = bp_tch_weight2 divide = var:bp_tch_total2 }
+	}
+	if = {
+		limit = { var:bp_tch_total3 > 0 }
+		change_variable = { name = bp_tch_weight3 multiply = var:bp_tch_paid3 }
+		change_variable = { name = bp_tch_weight3 divide = var:bp_tch_total3 }
+	}
+	if = {
+		limit = { var:bp_tch_total4 > 0 }
+		change_variable = { name = bp_tch_weight4 multiply = var:bp_tch_paid4 }
+		change_variable = { name = bp_tch_weight4 divide = var:bp_tch_total4 }
+	}
+	if = {
+		limit = { var:bp_tch_total5 > 0 }
+		change_variable = { name = bp_tch_weight5 multiply = var:bp_tch_paid5 }
+		change_variable = { name = bp_tch_weight5 divide = var:bp_tch_total5 }
+	}
+	if = {
+		limit = { var:bp_tch_total6 > 0 }
+		change_variable = { name = bp_tch_weight6 multiply = var:bp_tch_paid6 }
+		change_variable = { name = bp_tch_weight6 divide = var:bp_tch_total6 }
+	}
+}
+
+bp_tch_evaluate_item = {
+	set_local_variable = { name = bp_tch_utility value = 0 }
+	set_local_variable = { name = bp_tch_focus value = 0 }
+	set_local_variable = { name = bp_tch_peak value = 0 }
+	if = {
+		limit = { has_variable_map = bp_tch_fx1 is_key_in_variable_map = { name = bp_tch_fx1 target = scope:bp_tch_item } }
+		set_local_variable = { name = bp_tch_contribution value = { value = "variable_map(bp_tch_fx1|scope:bp_tch_item)" multiply = var:bp_tch_weight1 } }
+		change_local_variable = { name = bp_tch_utility add = local_var:bp_tch_contribution }
+		if = {
+			limit = { local_var:bp_tch_contribution > local_var:bp_tch_peak }
+			set_local_variable = { name = bp_tch_peak value = local_var:bp_tch_contribution }
+			set_local_variable = { name = bp_tch_focus value = 1 }
+		}
+	}
+	if = {
+		limit = { has_variable_map = bp_tch_fx2 is_key_in_variable_map = { name = bp_tch_fx2 target = scope:bp_tch_item } }
+		set_local_variable = { name = bp_tch_contribution value = { value = "variable_map(bp_tch_fx2|scope:bp_tch_item)" multiply = var:bp_tch_weight2 } }
+		change_local_variable = { name = bp_tch_utility add = local_var:bp_tch_contribution }
+		if = {
+			limit = { local_var:bp_tch_contribution > local_var:bp_tch_peak }
+			set_local_variable = { name = bp_tch_peak value = local_var:bp_tch_contribution }
+			set_local_variable = { name = bp_tch_focus value = 2 }
+		}
+	}
+	if = {
+		limit = { has_variable_map = bp_tch_fx3 is_key_in_variable_map = { name = bp_tch_fx3 target = scope:bp_tch_item } }
+		set_local_variable = { name = bp_tch_contribution value = { value = "variable_map(bp_tch_fx3|scope:bp_tch_item)" multiply = var:bp_tch_weight3 } }
+		change_local_variable = { name = bp_tch_utility add = local_var:bp_tch_contribution }
+		if = {
+			limit = { local_var:bp_tch_contribution > local_var:bp_tch_peak }
+			set_local_variable = { name = bp_tch_peak value = local_var:bp_tch_contribution }
+			set_local_variable = { name = bp_tch_focus value = 3 }
+		}
+	}
+	if = {
+		limit = { has_variable_map = bp_tch_fx4 is_key_in_variable_map = { name = bp_tch_fx4 target = scope:bp_tch_item } }
+		set_local_variable = { name = bp_tch_contribution value = { value = "variable_map(bp_tch_fx4|scope:bp_tch_item)" multiply = var:bp_tch_weight4 } }
+		change_local_variable = { name = bp_tch_utility add = local_var:bp_tch_contribution }
+		if = {
+			limit = { local_var:bp_tch_contribution > local_var:bp_tch_peak }
+			set_local_variable = { name = bp_tch_peak value = local_var:bp_tch_contribution }
+			set_local_variable = { name = bp_tch_focus value = 4 }
+		}
+	}
+	if = {
+		limit = { has_variable_map = bp_tch_fx5 is_key_in_variable_map = { name = bp_tch_fx5 target = scope:bp_tch_item } }
+		set_local_variable = { name = bp_tch_contribution value = { value = "variable_map(bp_tch_fx5|scope:bp_tch_item)" multiply = var:bp_tch_weight5 } }
+		change_local_variable = { name = bp_tch_utility add = local_var:bp_tch_contribution }
+		if = {
+			limit = { local_var:bp_tch_contribution > local_var:bp_tch_peak }
+			set_local_variable = { name = bp_tch_peak value = local_var:bp_tch_contribution }
+			set_local_variable = { name = bp_tch_focus value = 5 }
+		}
+	}
+	if = {
+		limit = { has_variable_map = bp_tch_fx6 is_key_in_variable_map = { name = bp_tch_fx6 target = scope:bp_tch_item } }
+		set_local_variable = { name = bp_tch_contribution value = { value = "variable_map(bp_tch_fx6|scope:bp_tch_item)" multiply = var:bp_tch_weight6 } }
+		change_local_variable = { name = bp_tch_utility add = local_var:bp_tch_contribution }
+		if = {
+			limit = { local_var:bp_tch_contribution > local_var:bp_tch_peak }
+			set_local_variable = { name = bp_tch_peak value = local_var:bp_tch_contribution }
+			set_local_variable = { name = bp_tch_focus value = 6 }
+		}
+	}
+	set_local_variable = { name = bp_tch_gap value = { value = var:bp_tch_present subtract = "variable_map(bp_tch_era|scope:bp_tch_item)" } }
+	set_local_variable = { name = bp_tch_factor value = 1 }
+	if = {
+		limit = { var:bp_tech_ages = 2 }
+		while = {
+			count = 99
+			limit = { local_var:bp_tch_gap > 0 local_var:bp_tch_factor < 1000 }
+			change_local_variable = { name = bp_tch_factor multiply = var:bp_tech_boost }
+			change_local_variable = { name = bp_tch_gap subtract = 1 }
+		}
+	}
+	add_to_variable_map = { name = bp_tch_bonus key = scope:bp_tch_item value = local_var:bp_tch_factor }
+	add_to_variable_map = { name = bp_tch_focus key = scope:bp_tch_item value = local_var:bp_tch_focus }
+	set_local_variable = { name = bp_tch_mapped value = { value = local_var:bp_tch_utility divide = "variable_map(bp_tch_cost|scope:bp_tch_item)" multiply = local_var:bp_tch_factor } }
+	add_to_variable_map = { name = bp_tch_rating key = scope:bp_tch_item value = local_var:bp_tch_mapped }
+}
+
+bp_tch_consider = {
+	set_local_variable = { name = bp_tch_band value = 0 }
+	set_local_variable = { name = bp_tch_years value = { value = var:bp_tch_present subtract = "variable_map(bp_tch_era|scope:bp_tch_item)" } }
+	if = {
+		limit = { var:bp_tech_ages = 3 }
+		set_local_variable = { name = bp_tch_band value = local_var:bp_tch_years }
+	}
+	else_if = {
+		limit = { var:bp_tech_ages = 1 var:bp_tch_due = 1 local_var:bp_tch_years > 0 }
+		set_local_variable = { name = bp_tch_band value = 1 }
+	}
+	else_if = {
+		limit = { var:bp_tech_ages = 2 var:bp_tch_due = 1 local_var:bp_tch_years >= var:bp_tech_gap }
+		set_local_variable = { name = bp_tch_band value = local_var:bp_tch_years }
+	}
+	set_local_variable = { name = bp_tch_measured value = 0 }
+	if = {
+		limit = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } }
+		set_local_variable = { name = bp_tch_measured value = 1 }
+	}
+	set_local_variable = { name = bp_tch_score value = "variable_map(bp_tch_rating|scope:bp_tch_item)" }
+	if = {
+		limit = { local_var:bp_tch_measured = 0 }
+		set_local_variable = { name = bp_tch_score value = { value = 0 subtract = "variable_map(bp_tch_cost|scope:bp_tch_item)" } }
+	}
+	if = {
+		limit = { OR = {
+		            NOT = { exists = var:bp_tch_winner }
+		            local_var:bp_tch_band > var:bp_tch_top_band
+		            AND = {
+		                local_var:bp_tch_band = var:bp_tch_top_band
+		                OR = {
+		                    local_var:bp_tch_measured > var:bp_tch_top_kind
+		                    AND = {
+		                        local_var:bp_tch_measured = var:bp_tch_top_kind
+		                        local_var:bp_tch_score > var:bp_tch_top_score
+		                    }
+		                }
+		            }
+		        } }
+		set_variable = { name = bp_tch_winner value = scope:bp_tch_item }
+		set_variable = { name = bp_tch_top_band value = local_var:bp_tch_band }
+		set_variable = { name = bp_tch_top_kind value = local_var:bp_tch_measured }
+		set_variable = { name = bp_tch_top_score value = local_var:bp_tch_score }
+	}
+}
+
+bp_tch_pick = {
+	bp_drop_setting = { V = bp_tch_winner }
+	bp_drop_setting = { V = bp_tch_selected_goal }
+	bp_drop_setting = { V = bp_tch_defer }
+	set_variable = { name = bp_tch_top_band value = 0 }
+	set_variable = { name = bp_tch_top_kind value = 0 }
+	set_variable = { name = bp_tch_top_score value = 0 }
+	set_variable = { name = bp_tch_due value = 0 }
+	if = {
+		limit = { var:bp_tech_ages = 1 }
+		set_local_variable = { name = bp_tch_cycle value = 3 }
+	}
+	else = {
+		set_local_variable = { name = bp_tch_cycle value = var:bp_tech_every }
+	}
+	set_local_variable = { name = bp_tch_move value = { value = var:bp_tch_projected add = 1 } }
+	set_local_variable = { name = bp_tch_completed value = { value = local_var:bp_tch_move divide = local_var:bp_tch_cycle floor = yes multiply = local_var:bp_tch_cycle } }
+	if = {
+		limit = { local_var:bp_tch_completed = local_var:bp_tch_move }
+		set_variable = { name = bp_tch_due value = 1 }
+	}
+	if = {
+		limit = { has_variable_list = bp_tch_rows }
+		every_in_list = {
+			variable = bp_tch_rows
+			save_scope_as = bp_tch_item
+			scope:bp_tch_user = {
+				if = {
+					limit = { "variable_map(bp_tch_era|scope:bp_tch_item)" <= var:bp_tch_ceiling NAND = { has_variable_list = bp_tch_plan is_target_in_variable_list = { name = bp_tch_plan target = scope:bp_tch_item } } }
+					if = {
+						limit = { NAND = { has_variable_map = bp_tch_parent is_key_in_variable_map = { name = bp_tch_parent target = scope:bp_tch_item } } }
+						bp_tch_consider = yes
+					}
+					else = {
+						"variable_map(bp_tch_parent|scope:bp_tch_item)" = {
+							save_scope_as = bp_tch_prior
+						}
+						if = {
+							limit = { has_variable_list = bp_tch_plan is_target_in_variable_list = { name = bp_tch_plan target = scope:bp_tch_prior } }
+							bp_tch_consider = yes
+						}
+					}
+				}
+			}
+		}
+	}
+	bp_tch_select_goal = yes
+	if = {
+		limit = { exists = var:bp_tch_winner NOT = { has_variable = bp_tch_unknown } NOT = { has_variable = bp_tch_defer } }
+		var:bp_tch_winner = {
+			save_scope_as = bp_tch_item
+		}
+		if = {
+			limit = { var:bp_tch_plan_n < var:bp_tech_batch }
+			change_variable = { name = bp_tch_plan_n add = 1 }
+			add_to_variable_list = { name = bp_tch_plan target = scope:bp_tch_item }
+			add_to_variable_map = { name = bp_tch_planned key = scope:bp_tch_item value = var:bp_tch_plan_n }
+			if = {
+				limit = { exists = var:bp_tch_selected_goal }
+				add_to_variable_list = { name = bp_tch_goal_steps target = scope:bp_tch_item }
+				add_to_variable_map = { name = bp_tch_towards key = scope:bp_tch_item value = var:bp_tch_selected_goal }
+			}
+			else = {
+				change_variable = { name = bp_tch_projected add = 1 }
+				if = {
+					limit = { var:bp_tch_top_band > 0 }
+					add_to_variable_list = { name = bp_tch_priority target = scope:bp_tch_item }
+				}
+			}
+		}
+		if = {
+			limit = { NOT = { exists = var:bp_tch_next } }
+			set_variable = { name = bp_tch_next value = scope:bp_tch_item }
+			set_variable = { name = bp_tch_next_focus value = "variable_map(bp_tch_focus|scope:bp_tch_item)" }
+			set_variable = { name = bp_tch_next_cost value = "variable_map(bp_tch_cost|scope:bp_tch_item)" }
+			set_variable = { name = bp_tch_reason value = 1 }
+			if = {
+				limit = { exists = var:bp_tch_selected_goal }
+				set_variable = { name = bp_tch_reason value = 2 }
+				if = {
+					limit = { "variable_map(bp_tch_era|scope:bp_tch_item)" > var:bp_tch_ceiling }
+					set_variable = { name = bp_tch_reason value = 3 }
+				}
+			}
+			else_if = {
+				limit = { var:bp_tch_top_kind = 0 }
+				set_variable = { name = bp_tch_reason value = 4 }
+			}
+			else_if = {
+				limit = { var:bp_tch_top_band > 0 }
+				set_variable = { name = bp_tch_reason value = 5 }
+			}
+		}
+	}
+	else = {
+		set_variable = { name = bp_tch_exhausted value = 1 }
+	}
+}
+
+bp_tch_plan = {
+	save_scope_as = bp_tch_user
+	clear_variable_list = bp_tch_plan
+	clear_variable_list = bp_tch_goal_steps
+	clear_variable_list = bp_tch_priority
+	clear_variable_list = bp_tch_waiting
+	clear_variable_list = bp_tch_unconfirmed
+	clear_variable_map = bp_tch_bonus
+	clear_variable_map = bp_tch_focus
+	clear_variable_map = bp_tch_rating
+	clear_variable_map = bp_tch_planned
+	clear_variable_map = bp_tch_towards
+	clear_variable_map = bp_tch_month
+	bp_drop_setting = { V = bp_tch_exhausted }
+	bp_drop_setting = { V = bp_tch_unknown }
+	bp_drop_setting = { V = bp_tch_next }
+	bp_drop_setting = { V = bp_tch_next_cost }
+	bp_drop_setting = { V = bp_tch_next_focus }
+	bp_drop_setting = { V = bp_tch_reason }
+	bp_drop_setting = { V = bp_tch_first_age }
+	bp_drop_setting = { V = bp_tch_last_age }
+	bp_drop_setting = { V = bp_tch_pending_goal }
+	bp_drop_setting = { V = bp_tech_update }
+	bp_tch_weights = yes
+	if = {
+		limit = { has_variable_list = bp_tch_ages }
+		every_in_list = {
+			variable = bp_tch_ages
+			save_scope_as = bp_tch_item
+			scope:bp_tch_user = {
+				if = {
+					limit = { "variable_map(bp_tch_indices|scope:bp_tch_item)" = var:bp_tch_oldest }
+					set_variable = { name = bp_tch_first_age value = scope:bp_tch_item }
+				}
+				if = {
+					limit = { "variable_map(bp_tch_indices|scope:bp_tch_item)" = var:bp_tch_ceiling }
+					set_variable = { name = bp_tch_last_age value = scope:bp_tch_item }
+				}
+			}
+		}
+	}
+	if = {
+		limit = { has_variable_list = bp_tch_rows }
+		every_in_list = {
+			variable = bp_tch_rows
+			save_scope_as = bp_tch_item
+			scope:bp_tch_user = {
+				bp_tch_evaluate_item = yes
+			}
+		}
+	}
+	set_variable = { name = bp_tch_projected value = var:bp_tech_normal }
+	set_variable = { name = bp_tch_plan_n value = 0 }
+	if = {
+		limit = { has_variable_list = bp_tch_queue }
+		every_in_list = {
+			variable = bp_tch_queue
+			save_scope_as = bp_tch_item
+			scope:bp_tch_user = {
+				if = {
+					limit = { OR = { "variable_map(bp_tch_record|scope:bp_tch_item)" <= var:bp_tch_protected var:bp_tch_additions > 0 } }
+					add_to_variable_list = { name = bp_tch_plan target = scope:bp_tch_item }
+					change_variable = { name = bp_tch_plan_n add = 1 }
+					add_to_variable_map = { name = bp_tch_planned key = scope:bp_tch_item value = var:bp_tch_plan_n }
+					if = {
+						limit = { has_variable_list = bp_tch_ordinary is_target_in_variable_list = { name = bp_tch_ordinary target = scope:bp_tch_item } }
+						change_variable = { name = bp_tch_projected add = 1 }
+					}
+				}
+			}
+		}
+	}
+	while = {
+		count = 999
+		limit = { var:bp_tch_plan_n < var:bp_tech_batch NOT = { exists = var:bp_tch_exhausted } }
+		bp_tch_pick = yes
+	}
+	set_variable = { name = bp_tch_balance value = research_progress }
+	set_variable = { name = bp_tch_rate value = { value = 1 add = modifier:research_speed_modifier multiply = modifier:research_speed } }
+	set_local_variable = { name = bp_tch_total_price value = 0 }
+	if = {
+		limit = { has_variable_list = bp_tch_plan }
+		every_in_list = {
+			variable = bp_tch_plan
+			save_scope_as = bp_tch_item
+			scope:bp_tch_user = {
+				change_local_variable = { name = bp_tch_total_price add = "variable_map(bp_tch_cost|scope:bp_tch_item)" }
+				if = {
+					limit = { var:bp_tch_rate > 0 }
+					set_local_variable = { name = bp_tch_mapped value = { value = local_var:bp_tch_total_price subtract = var:bp_tch_balance min = 0 divide = var:bp_tch_rate ceiling = yes } }
+					add_to_variable_map = { name = bp_tch_month key = scope:bp_tch_item value = local_var:bp_tch_mapped }
+				}
+			}
+		}
+	}
+	set_variable = { name = bp_tch_total_cost value = local_var:bp_tch_total_price }
+	if = {
+		limit = { var:bp_tech_mode = 1 var:bp_tch_protected >= var:bp_tech_batch NOT = { exists = var:bp_tch_next } }
+		bp_tch_pick = yes
+		if = {
+			limit = { exists = var:bp_tch_next var:bp_tch_rate > 0 }
+			set_local_variable = { name = bp_tch_mapped value = { value = var:bp_tch_total_cost add = var:bp_tch_next_cost subtract = var:bp_tch_balance min = 0 divide = var:bp_tch_rate ceiling = yes } }
+			add_to_variable_map = { name = bp_tch_month key = var:bp_tch_next value = local_var:bp_tch_mapped }
+		}
+	}
+}

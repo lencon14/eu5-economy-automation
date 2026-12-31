@@ -1,0 +1,134 @@
+﻿# Observe the selected tab. Native buttons keep their actions.
+types bp_tech_tree {
+	type icon_text_2rows_advances = widget {
+		size = { 260 52 }
+		hbox = {
+			spacing = 4
+			layoutpolicy_vertical = expanding
+			expand = {}
+			block "base_setup" {}
+			block "icon_obj" {
+			    icon = {
+			        size = { 32 32 }
+			        block "icon_texture" { texture = "gfx/interface/icons/debug/icon_debug_square.dds" }
+			        block "icon_setup" {}
+			    }
+			}
+			vbox = {
+				layoutpolicy_vertical = expanding
+				margin_left = 8
+				flowcontainer = {
+					direction = vertical
+					text_single = {
+						size = { -1 18 }
+						autoresize = yes
+						fontsize = 13
+						default_format = "#overview_text"
+						align = left|nobaseline
+						block "top_text_setup" {}
+					}
+					text_single = {
+						size = { -1 18 }
+						autoresize = yes
+						fontsize = 13
+						default_format = "#overview_text"
+						align = left|nobaseline
+						block "bottom_text_setup" {}
+					}
+					text_single = {
+						autoresize = yes
+						fontsize = 13
+						default_format = "#overview_text"
+						align = left|nobaseline
+						block "alternative_text_setup" { visible = no }
+					}
+				}
+			}
+			expand = {}
+		}
+		widget = {
+			size = { 0 0 }
+			datamodel = "[DataModelRepeatedItem(Select_int32(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)0'), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					widget = {
+						size = { 0 0 }
+						datamodel = "[TechnologyLateralView.GetAges]"
+						item = {
+							widget = {
+								size = { 0 0 }
+								widget = {
+									size = { 0 0 }
+									visible = "[And(IsLateralGroupOpened('technology_group'), And(GetPlayer.MakeScope.Var('bp_tch_book_watch').IsSet, TechnologyLateralView.IsAgeSelected(Age.Self)))]"
+									state = { name = _show on_start = "[GetScriptedGui('bp_tch_tab').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_age', Age.MakeScope).AddScope('bp_tch_a1', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Divide_int32(Age.GetIndex, '(int32)10'))))).AddScope('bp_tch_a0', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(Age.GetIndex, '(int32)10'))))).End)]" }
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		widget = {
+			size = { 0 0 }
+			datamodel = "[DataModelRepeatedItem(Select_int32(And(IsLateralGroupOpened('technology_group'), And(EqualTo_int32(PdxGuiWidget.GetIndexInDataModel, '(int32)0'), GetPlayer.MakeScope.Var('bp_tch_book_read').IsSet)), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 0 0 }
+					widget = {
+						size = { 0 0 }
+						datacontext = "[TechnologyLateralView.GetSelectedAgeTechTree]"
+						widget = {
+							size = { 0 0 }
+							visible = "[And(IsLateralGroupOpened('technology_group'), GetPlayer.MakeScope.Var('bp_tch_tree_emit').IsSet)]"
+							state = { name = _show on_start = "[GetScriptedGui('bp_tch_groups').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_owner', TechnologyLateralView.GetPlayer.MakeScope).AddScope('bp_tch_world1', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Divide_int32(GetCurrentAge.GetIndex, '(int32)10'))))).AddScope('bp_tch_world0', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(GetCurrentAge.GetIndex, '(int32)10'))))).AddScope('bp_tch_groups2', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Divide_int32(GetDataModelSize(TechTreeOneAge.GetTechTreeItems), '(int32)100'))))).AddScope('bp_tch_groups1', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(Divide_int32(GetDataModelSize(TechTreeOneAge.GetTechTreeItems), '(int32)10'), '(int32)10'))))).AddScope('bp_tch_groups0', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(GetDataModelSize(TechTreeOneAge.GetTechTreeItems), '(int32)10'))))).End)]" }
+						}
+						widget = {
+							size = { 0 0 }
+							datamodel = "[TechTreeOneAge.GetTechTreeItems]"
+							item = {
+								widget = {
+									size = { 0 0 }
+									widget = {
+										size = { 0 0 }
+										visible = "[And(IsLateralGroupOpened('technology_group'), GetPlayer.MakeScope.Var('bp_tch_tree_emit').IsSet)]"
+										state = { name = _show on_start = "[GetScriptedGui('bp_tch_part').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_nodes3', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Divide_int32(GetDataModelSize(TechTreeItem.GetItems), '(int32)1000'))))).AddScope('bp_tch_nodes2', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(Divide_int32(GetDataModelSize(TechTreeItem.GetItems), '(int32)100'), '(int32)10'))))).AddScope('bp_tch_nodes1', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(Divide_int32(GetDataModelSize(TechTreeItem.GetItems), '(int32)10'), '(int32)10'))))).AddScope('bp_tch_nodes0', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(GetDataModelSize(TechTreeItem.GetItems), '(int32)10'))))).End)]" }
+									}
+									widget = {
+										size = { 0 0 }
+										datamodel = "[TechTreeItem.GetItems]"
+										item = {
+											widget = {
+												size = { 0 0 }
+												datacontext = "[AdvanceNode.GetItem]"
+												widget = {
+													size = { 0 0 }
+													visible = "[And(IsLateralGroupOpened('technology_group'), GetPlayer.MakeScope.Var('bp_tch_tree_emit').IsSet)]"
+													state = { name = _show on_start = "[GetScriptedGui('bp_tch_node').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_item', AdvanceItem.GetDefinition.MakeScope).AddScope('bp_tch_owned', MakeScopeBool(AdvanceItem.IsOwned)).AddScope('bp_tch_can', MakeScopeBool(Or(AdvanceItem.CanAddToResearchQueue, AdvanceItem.IsInResearchQueue))).AddScope('bp_tch_root', MakeScopeBool(EqualTo_int32(AdvanceItem.GetPrerequisiteTotal, '(int32)0'))).AddScope('bp_tch_era', AdvanceItem.GetAge.MakeScope).AddScope('bp_tch_price', MakeScopeFlag(AdvanceItem.GetAddToResearchQueueCost)).AddScope('bp_tch_children2', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Divide_int32(GetDataModelSize(AdvanceItem.GetChildAdvanceItems), '(int32)100'))))).AddScope('bp_tch_children1', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(Divide_int32(GetDataModelSize(AdvanceItem.GetChildAdvanceItems), '(int32)10'), '(int32)10'))))).AddScope('bp_tch_children0', MakeScopeFlag(Concatenate('bp_tch_d', ToString_int32(Modulo_int32(GetDataModelSize(AdvanceItem.GetChildAdvanceItems), '(int32)10'))))).End)]" }
+												}
+												widget = {
+													size = { 0 0 }
+													datamodel = "[AdvanceItem.GetChildAdvanceItems]"
+													item = {
+														widget = {
+															size = { 0 0 }
+															widget = {
+																size = { 0 0 }
+																visible = "[And(IsLateralGroupOpened('technology_group'), GetPlayer.MakeScope.Var('bp_tch_tree_emit').IsSet)]"
+																state = { name = _show on_start = "[GetScriptedGui('bp_tch_branch').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('bp_tch_item', AdvanceItem.GetDefinition.MakeScope).AddScope('bp_tch_child', ChildAdvanceItem.GetDefinition.MakeScope).End)]" }
+															}
+														}
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

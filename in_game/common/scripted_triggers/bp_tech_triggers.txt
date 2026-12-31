@@ -1,0 +1,17 @@
+﻿# Research. The master switch and the human check always take precedence.
+
+bp_tech_enabled = {
+	bp_api_is_active = yes
+	exists = var:bp_tech_mode
+	var:bp_tech_mode > 0
+}
+
+bp_tech_delegated = {
+	bp_tech_enabled = yes
+	var:bp_tech_mode >= 2
+}
+
+bp_tech_automatic = {
+	bp_tech_enabled = yes
+	var:bp_tech_mode = 3
+}

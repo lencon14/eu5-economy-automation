@@ -33,11 +33,15 @@ bp_fx_forget = {
 
 # Root: the player country. Everything that is only needed while it reads.
 bp_fx_clear_work = {
-	bp_drop_setting = { V = bp_fx_half_done }
+	bp_drop_setting = { V = bp_fx_page }
+	bp_drop_setting = { V = bp_fx_pages }
+	bp_drop_setting = { V = bp_fx_said }
+	bp_drop_setting = { V = bp_fx_gap }
+	bp_drop_setting = { V = bp_fx_tries }
+	bp_drop_setting = { V = bp_fx_stamp }
+	bp_fx_clear_pages = yes
 	clear_variable_list = bp_fx_t1
-	clear_variable_list = bp_fx_t2
 	clear_variable_list = bp_fx_a1
-	clear_variable_list = bp_fx_a2
 	clear_variable_list = bp_fx_o
 	clear_variable_list = bp_fx_om
 	clear_variable_list = bp_fx_b
@@ -84,7 +88,6 @@ bp_fx_open = {
 	bp_fx_clear_work = yes
 	set_variable = { name = bp_fx_want value = 0 }
 	set_variable = { name = bp_fx_base_count value = 0 }
-	set_local_variable = { name = bp_fx_half value = 0 }
 	save_scope_as = bp_fx_c
 	every_building_type = {
 		save_scope_as = bp_fx_t
@@ -97,17 +100,8 @@ bp_fx_open = {
 		}
 		scope:bp_fx_c = {
 			change_variable = { name = bp_fx_want add = 1 }
-			if = {
-				limit = { local_var:bp_fx_half = 0 }
-				set_local_variable = { name = bp_fx_half value = 1 }
-				add_to_variable_list = { name = bp_fx_t1 target = scope:bp_fx_t }
-				if = { limit = { local_var:bp_fx_asked = 1 } add_to_variable_list = { name = bp_fx_a1 target = scope:bp_fx_t } }
-			}
-			else = {
-				set_local_variable = { name = bp_fx_half value = 0 }
-				add_to_variable_list = { name = bp_fx_t2 target = scope:bp_fx_t }
-				if = { limit = { local_var:bp_fx_asked = 1 } add_to_variable_list = { name = bp_fx_a2 target = scope:bp_fx_t } }
-			}
+			add_to_variable_list = { name = bp_fx_t1 target = scope:bp_fx_t }
+			if = { limit = { local_var:bp_fx_asked = 1 } add_to_variable_list = { name = bp_fx_a1 target = scope:bp_fx_t } }
 		}
 	}
 	# Never read, and not the game's own types alone: the steps for control and output, which have no written answer for the others, wait for it.
@@ -117,6 +111,86 @@ bp_fx_open = {
 	}
 	# As for the list of methods (bp_pmr_begin): at top speed the window takes more than a month.
 	set_variable = { name = bp_fx_ask value = 1 days = 180 }
+	bp_fx_first_page = yes
+	if = { limit = { exists = var:bp_debug } debug_log = "BP|fx_begin|[GetDateString]" }
+}
+
+# #502. The window asks page by page (bp_fx_page, from 0 on), so that a picture never waits for all types. Root: the player country.
+# A page: its rows speak, then its mark (bp_fx_said); a tenth of a second later the window asks here (bp_fx_page_judge) and only this turns the page. The orders arrive
+# one after the other, so with the mark all are there. While the mark is missing the same page is asked once more: a row may arrive twice, and nothing may count twice.
+bp_fx_first_page = {
+	set_variable = { name = bp_fx_page value = 0 }
+	set_variable = { name = bp_fx_tries value = 0 }
+	if = { limit = { NOT = { exists = var:bp_fx_stamp } } set_variable = { name = bp_fx_stamp value = 0 } }
+	change_variable = { name = bp_fx_stamp add = 1 }
+	bp_fx_count_pages = yes
+}
+# Where the list L begins (the variable AT). It goes on the last page if all of it has room there (local bp_fx_room), otherwise on new ones.
+bp_fx_pages_for = {
+	set_local_variable = { name = bp_fx_n value = 0 }
+	if = { limit = { has_variable_list = $L$ } every_in_list = { variable = $L$ root = { change_local_variable = { name = bp_fx_n add = 1 } } } }
+	set_local_variable = { name = bp_fx_x value = { value = local_var:bp_fx_n multiply = $COST$ } }
+	if = {
+		limit = { local_var:bp_fx_x <= local_var:bp_fx_room }
+		set_variable = { name = $AT$ value = { value = var:bp_fx_pages subtract = 1 min = 0 } }
+		change_local_variable = { name = bp_fx_room subtract = local_var:bp_fx_x }
+	}
+	else = {
+		set_variable = { name = $AT$ value = var:bp_fx_pages }
+		set_local_variable = { name = bp_fx_x value = { value = local_var:bp_fx_n divide = $MANY$ ceiling = yes } }
+		change_variable = { name = bp_fx_pages add = local_var:bp_fx_x }
+		# What its last page has left.
+		set_local_variable = {
+			name = bp_fx_room
+			value = { value = $BUDGET$ subtract = { value = local_var:bp_fx_x subtract = 1 multiply = $MANY$ multiply = -1 add = local_var:bp_fx_n multiply = $COST$ } }
+		}
+	}
+}
+# scope:bp_fx_stamp: the page it belongs to. One that comes late says nothing about the page after it.
+bp_fx_page_said = {
+	if = {
+		limit = { exists = var:bp_fx_ask exists = var:bp_fx_stamp scope:bp_fx_stamp = var:bp_fx_stamp NAND = { exists = var:bp_fx_gap var:bp_fx_gap = 1 } }
+		set_variable = { name = bp_fx_said value = 1 }
+	}
+}
+bp_fx_page_judge = {
+	if = {
+		limit = { exists = var:bp_fx_ask NOT = { exists = var:bp_fx_gap } }
+		if = {
+			limit = { exists = var:bp_fx_said }
+			remove_variable = bp_fx_said
+			set_variable = { name = bp_fx_gap value = 1 }
+			# At top speed all pages of a step can take longer than the time limit: it counts from the last page.
+			set_variable = { name = bp_fx_ask value = var:bp_fx_ask days = 180 }
+			if = {
+				limit = { exists = var:bp_debug }
+				debug_log = "BP|fx_page|[GetDateString]|step=[THIS.Var('bp_fx_ask').GetValue]|page=[THIS.Var('bp_fx_page').GetValue]|of=[THIS.Var('bp_fx_pages').GetValue]|again=[THIS.Var('bp_fx_tries').GetValue]"
+			}
+			set_variable = { name = bp_fx_tries value = 0 }
+			change_variable = { name = bp_fx_stamp add = 1 }
+			change_variable = { name = bp_fx_page add = 1 }
+			if = {
+				limit = { var:bp_fx_page >= var:bp_fx_pages }
+				if = { limit = { var:bp_fx_ask = 1 } bp_fx_types_done = yes }
+				else_if = { limit = { var:bp_fx_ask = 2 } bp_fx_signs_done = yes }
+				else_if = { limit = { var:bp_fx_ask = 3 } bp_fx_rungs_done = yes }
+				else = { bp_fx_done = yes }
+			}
+		}
+		else = {
+			set_variable = { name = bp_fx_gap value = 2 }
+			change_variable = { name = bp_fx_tries add = 1 }
+			# It never comes: the answer before this one serves on, and the readings that wait have their turn.
+			if = {
+				limit = { var:bp_fx_tries >= 40 }
+				if = {
+					limit = { exists = var:bp_debug }
+					debug_log = "BP|fx_page|[GetDateString]|step=[THIS.Var('bp_fx_ask').GetValue]|page=[THIS.Var('bp_fx_page').GetValue]|of=[THIS.Var('bp_fx_pages').GetValue]|stopped"
+				}
+				bp_fx_stop = { DAYS = 30 }
+			}
+		}
+	}
 }
 
 # Root: the player country, from the window: one type, whatever it is.
@@ -192,7 +266,6 @@ bp_fx_types_done = {
 		set_variable = { name = bp_fx_miss value = var:bp_fx_want }
 		if = { limit = { has_variable_list = bp_fxn_seen } every_in_list = { variable = bp_fxn_seen root = { change_variable = { name = bp_fx_miss subtract = 1 } } } }
 		if = { limit = { has_variable_list = bp_fx_a1 } every_in_list = { variable = bp_fx_a1 bp_fx_miss_keys = yes } }
-		if = { limit = { has_variable_list = bp_fx_a2 } every_in_list = { variable = bp_fx_a2 bp_fx_miss_keys = yes } }
 		if = {
 			limit = { has_variable_list = bp_fxn_made }
 			every_in_list = {
@@ -299,6 +372,7 @@ bp_fx_second_step = {
 	bp_fx_basket_asks = { FROM = bp_fxn_rf_sea }
 	bp_fx_basket_asks = { FROM = bp_fxn_ix_way }
 	bp_fx_basket_asks = { FROM = bp_fxn_ix_port }
+	bp_fx_first_page = yes
 }
 bp_fx_basket_asks = {
 	if = {
@@ -406,6 +480,13 @@ bp_fx_basket_row = {
 
 # The flag scope:F (bp_d0 to bp_d9) as a number, local bp_fx_o. bp_fx_ones: scope:bp_fx_one; bp_fx_two_digits: with scope:bp_fx_ten before it, local bp_fx_n.
 bp_fx_ones = { bp_fx_flag_number = { F = bp_fx_one } }
+# Local bp_fx_line: the line of the text the row stands for (0 to 99), from scope:bp_fx_row_t and scope:bp_fx_row_o.
+bp_fx_row_number = {
+	bp_fx_flag_number = { F = bp_fx_row_t }
+	set_local_variable = { name = bp_fx_line value = { value = local_var:bp_fx_o multiply = 10 } }
+	bp_fx_flag_number = { F = bp_fx_row_o }
+	change_local_variable = { name = bp_fx_line add = local_var:bp_fx_o }
+}
 bp_fx_flag_number = {
 	set_local_variable = { name = bp_fx_o value = 0 }
 	if = { limit = { scope:$F$ = flag:bp_d1 } set_local_variable = { name = bp_fx_o value = 1 } }
@@ -450,6 +531,7 @@ bp_fx_signs_done = {
 		}
 		set_variable = { name = bp_fx_ask value = 3 days = 180 }
 		bp_fx_rung_lists = yes
+		bp_fx_first_page = yes
 	}
 }
 # End of step 3: the types on no rung are asked for the number itself.
@@ -458,6 +540,7 @@ bp_fx_rungs_done = {
 		limit = { exists = var:bp_fx_ask var:bp_fx_ask = 3 }
 		set_variable = { name = bp_fx_ask value = 4 days = 180 }
 		bp_fx_pending = yes
+		bp_fx_first_page = yes
 	}
 }
 

@@ -1,0 +1,358 @@
+﻿# Settings only. Never import a queue, the active research or country-specific priorities from a preset.
+
+bp_tech_settings_init = {
+	if = {
+		limit = { NOT = { exists = var:bp_tech_mode } }
+		set_variable = { name = bp_tech_mode value = 0 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_mode < 0 var:bp_tech_mode > 3 } }
+		set_variable = { name = bp_tech_mode value = 0 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_batch } }
+		set_variable = { name = bp_tech_batch value = 3 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_batch < 1 var:bp_tech_batch > 999 } }
+		set_variable = { name = bp_tech_batch value = 3 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_lead } }
+		set_variable = { name = bp_tech_lead value = 0 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_lead < 0 var:bp_tech_lead > 3 } }
+		set_variable = { name = bp_tech_lead value = 0 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_ages } }
+		set_variable = { name = bp_tech_ages value = 2 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_ages < 0 var:bp_tech_ages > 3 } }
+		set_variable = { name = bp_tech_ages value = 2 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_boost } }
+		set_variable = { name = bp_tech_boost value = 1.5 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_boost < 1 var:bp_tech_boost > 4 } }
+		set_variable = { name = bp_tech_boost value = 1.5 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_gap } }
+		set_variable = { name = bp_tech_gap value = 2 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_gap < 1 var:bp_tech_gap > 99 } }
+		set_variable = { name = bp_tech_gap value = 2 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_every } }
+		set_variable = { name = bp_tech_every value = 3 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_every < 1 var:bp_tech_every > 999 } }
+		set_variable = { name = bp_tech_every value = 3 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_rank1 } }
+		set_variable = { name = bp_tech_rank1 value = 1 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_rank1 < 0 var:bp_tech_rank1 > 6 } }
+		set_variable = { name = bp_tech_rank1 value = 1 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_rank2 } }
+		set_variable = { name = bp_tech_rank2 value = 0 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_rank2 < 0 var:bp_tech_rank2 > 6 } }
+		set_variable = { name = bp_tech_rank2 value = 0 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_rank3 } }
+		set_variable = { name = bp_tech_rank3 value = 0 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_rank3 < 0 var:bp_tech_rank3 > 6 } }
+		set_variable = { name = bp_tech_rank3 value = 0 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_weight1 } }
+		set_variable = { name = bp_tech_weight1 value = 1 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_weight1 < 0.25 var:bp_tech_weight1 > 4 } }
+		set_variable = { name = bp_tech_weight1 value = 1 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_weight2 } }
+		set_variable = { name = bp_tech_weight2 value = 1 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_weight2 < 0.25 var:bp_tech_weight2 > 4 } }
+		set_variable = { name = bp_tech_weight2 value = 1 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_weight3 } }
+		set_variable = { name = bp_tech_weight3 value = 1 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_weight3 < 0.25 var:bp_tech_weight3 > 4 } }
+		set_variable = { name = bp_tech_weight3 value = 1 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_weight4 } }
+		set_variable = { name = bp_tech_weight4 value = 1 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_weight4 < 0.25 var:bp_tech_weight4 > 4 } }
+		set_variable = { name = bp_tech_weight4 value = 1 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_weight5 } }
+		set_variable = { name = bp_tech_weight5 value = 1 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_weight5 < 0.25 var:bp_tech_weight5 > 4 } }
+		set_variable = { name = bp_tech_weight5 value = 1 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_weight6 } }
+		set_variable = { name = bp_tech_weight6 value = 1 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_weight6 < 0.25 var:bp_tech_weight6 > 4 } }
+		set_variable = { name = bp_tech_weight6 value = 1 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_situation1 } }
+		set_variable = { name = bp_tech_situation1 value = 1 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_situation1 < 0 var:bp_tech_situation1 > 1 } }
+		set_variable = { name = bp_tech_situation1 value = 1 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_situation2 } }
+		set_variable = { name = bp_tech_situation2 value = 1 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_situation2 < 0 var:bp_tech_situation2 > 1 } }
+		set_variable = { name = bp_tech_situation2 value = 1 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_situation3 } }
+		set_variable = { name = bp_tech_situation3 value = 1 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_situation3 < 0 var:bp_tech_situation3 > 1 } }
+		set_variable = { name = bp_tech_situation3 value = 1 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_situation4 } }
+		set_variable = { name = bp_tech_situation4 value = 1 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_situation4 < 0 var:bp_tech_situation4 > 1 } }
+		set_variable = { name = bp_tech_situation4 value = 1 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_situation5 } }
+		set_variable = { name = bp_tech_situation5 value = 1 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_situation5 < 0 var:bp_tech_situation5 > 1 } }
+		set_variable = { name = bp_tech_situation5 value = 1 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_situation6 } }
+		set_variable = { name = bp_tech_situation6 value = 1 }
+	}
+	else_if = {
+		limit = { OR = { var:bp_tech_situation6 < 0 var:bp_tech_situation6 > 1 } }
+		set_variable = { name = bp_tech_situation6 value = 1 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_normal } }
+		set_variable = { name = bp_tech_normal value = 0 }
+	}
+	if = {
+		limit = { NOT = { exists = var:bp_tech_epoch } }
+		set_variable = { name = bp_tech_epoch value = 0 }
+	}
+	if = {
+		limit = { exists = var:bp_tech_rank1 exists = var:bp_tech_rank2 exists = var:bp_tech_rank3 }
+		bp_tech_compact = yes
+	}
+	if = {
+		limit = { exists = var:bp_tech_ages }
+		bp_tech_check_method = yes
+	}
+}
+
+bp_tech_drop_settings = {
+	bp_drop_setting = { V = bp_tech_mode }
+	bp_drop_setting = { V = bp_tech_batch }
+	bp_drop_setting = { V = bp_tech_lead }
+	bp_drop_setting = { V = bp_tech_ages }
+	bp_drop_setting = { V = bp_tech_boost }
+	bp_drop_setting = { V = bp_tech_gap }
+	bp_drop_setting = { V = bp_tech_every }
+	bp_drop_setting = { V = bp_tech_rank1 }
+	bp_drop_setting = { V = bp_tech_rank2 }
+	bp_drop_setting = { V = bp_tech_rank3 }
+	bp_drop_setting = { V = bp_tech_weight1 }
+	bp_drop_setting = { V = bp_tech_weight2 }
+	bp_drop_setting = { V = bp_tech_weight3 }
+	bp_drop_setting = { V = bp_tech_weight4 }
+	bp_drop_setting = { V = bp_tech_weight5 }
+	bp_drop_setting = { V = bp_tech_weight6 }
+	bp_drop_setting = { V = bp_tech_situation1 }
+	bp_drop_setting = { V = bp_tech_situation2 }
+	bp_drop_setting = { V = bp_tech_situation3 }
+	bp_drop_setting = { V = bp_tech_situation4 }
+	bp_drop_setting = { V = bp_tech_situation5 }
+	bp_drop_setting = { V = bp_tech_situation6 }
+}
+
+bp_tech_reset_order = {
+	set_variable = { name = bp_tech_rank1 value = 1 }
+	set_variable = { name = bp_tech_rank2 value = 0 }
+	set_variable = { name = bp_tech_rank3 value = 0 }
+	set_variable = { name = bp_tech_weight1 value = 1 }
+	set_variable = { name = bp_tech_weight2 value = 1 }
+	set_variable = { name = bp_tech_weight3 value = 1 }
+	set_variable = { name = bp_tech_weight4 value = 1 }
+	set_variable = { name = bp_tech_weight5 value = 1 }
+	set_variable = { name = bp_tech_weight6 value = 1 }
+	bp_tech_changed = yes
+}
+
+bp_tech_check_method = {
+	if = {
+		limit = { NOT = { exists = var:bp_tech_last_method } }
+		set_variable = { name = bp_tech_last_method value = var:bp_tech_ages }
+	}
+	else_if = {
+		limit = { NOT = { var:bp_tech_last_method = var:bp_tech_ages } }
+		set_variable = { name = bp_tech_normal value = 0 }
+		clear_variable_list = bp_tch_pending_turns
+		set_variable = { name = bp_tech_last_method value = var:bp_tech_ages }
+	}
+}
+
+bp_tech_changed = {
+	bp_tech_check_method = yes
+	change_variable = { name = bp_tech_epoch add = 1 }
+	bp_drop_setting = { V = bp_tech_manual }
+	bp_drop_setting = { V = bp_tech_remove_ask }
+	bp_drop_setting = { V = bp_tech_apply }
+	clear_variable_list = bp_tch_impact
+	clear_variable_map = bp_tch_confirm
+	if = {
+		limit = { bp_tech_enabled = yes }
+		set_variable = { name = bp_tech_update value = 1 }
+	}
+}
+
+bp_tech_compact = {
+	if = {
+		limit = { var:bp_tech_rank2 > 0 var:bp_tech_rank2 = var:bp_tech_rank1 }
+		set_variable = { name = bp_tech_rank2 value = 0 }
+	}
+	if = {
+		limit = { var:bp_tech_rank3 > 0 OR = { var:bp_tech_rank3 = var:bp_tech_rank1 var:bp_tech_rank3 = var:bp_tech_rank2 } }
+		set_variable = { name = bp_tech_rank3 value = 0 }
+	}
+	if = {
+		limit = { var:bp_tech_rank1 = 0 var:bp_tech_rank2 > 0 }
+		set_variable = { name = bp_tech_rank1 value = var:bp_tech_rank2 }
+		set_variable = { name = bp_tech_rank2 value = 0 }
+	}
+	if = {
+		limit = { var:bp_tech_rank2 = 0 var:bp_tech_rank3 > 0 }
+		set_variable = { name = bp_tech_rank2 value = var:bp_tech_rank3 }
+		set_variable = { name = bp_tech_rank3 value = 0 }
+	}
+	if = {
+		limit = { var:bp_tech_rank1 = 0 var:bp_tech_rank2 > 0 }
+		set_variable = { name = bp_tech_rank1 value = var:bp_tech_rank2 }
+		set_variable = { name = bp_tech_rank2 value = 0 }
+	}
+}
+
+bp_tech_rank = {
+	set_local_variable = { name = bp_tech_prior value = var:$SLOT$ }
+	set_local_variable = { name = bp_tech_field value = $FIELD$ }
+	if = {
+		limit = { local_var:bp_tech_field > 0 }
+		if = {
+			limit = { var:bp_tech_rank1 = $FIELD$ }
+			set_variable = { name = bp_tech_rank1 value = local_var:bp_tech_prior }
+		}
+		if = {
+			limit = { var:bp_tech_rank2 = $FIELD$ }
+			set_variable = { name = bp_tech_rank2 value = local_var:bp_tech_prior }
+		}
+		if = {
+			limit = { var:bp_tech_rank3 = $FIELD$ }
+			set_variable = { name = bp_tech_rank3 value = local_var:bp_tech_prior }
+		}
+	}
+	set_variable = { name = $SLOT$ value = $FIELD$ }
+	bp_tech_compact = yes
+	bp_tech_changed = yes
+}
+
+# Never reset a queue because a setting changed. A fresh takeover treats
+# every reservation already present (including an automatic one) as protected.
+bp_tech_owner = {
+    if = {
+        limit = { bp_tech_delegated = yes }
+        if = {
+            limit = { NOT = { exists = var:bp_tech_claimed } }
+            set_variable = { name = bp_tech_claimed value = 1 }
+            clear_variable_list = bp_tech_owned_slots
+            bp_drop_setting = { V = bp_tech_receipt }
+        }
+        bp_engine_take = { SYSTEM = research VAR = bp_eng_was_research }
+    }
+    else = {
+        if = {
+            limit = { exists = var:bp_tech_claimed }
+            bp_drop_setting = { V = bp_tech_claimed }
+            bp_drop_setting = { V = bp_tech_receipt }
+            bp_drop_setting = { V = bp_tech_apply }
+            bp_drop_setting = { V = bp_tech_manual }
+            bp_drop_setting = { V = bp_tech_remove_ask }
+            clear_variable_list = bp_tech_owned_slots
+            clear_variable_list = bp_tch_mine
+            clear_variable_list = bp_tch_remaining
+            clear_variable_list = bp_tch_ordinary
+            clear_variable_list = bp_tch_impact
+            clear_variable_map = bp_tch_confirm
+            clear_variable_list = bp_tch_frozen
+            if = {
+                limit = { exists = var:bp_tch_previous }
+                set_variable = { name = bp_tch_protected value = var:bp_tch_previous }
+                if = {
+                    limit = { has_variable_list = bp_tch_queue }
+                    save_scope_as = bp_tch_owner_user
+                    every_in_list = {
+                        variable = bp_tch_queue
+                        save_scope_as = bp_tch_entry
+                        scope:bp_tch_owner_user = {
+                            add_to_variable_list = { name = bp_tch_frozen target = scope:bp_tch_entry }
+                        }
+                    }
+                }
+            }
+        }
+        bp_engine_release = { SYSTEM = research VAR = bp_eng_was_research }
+    }
+}

@@ -124,3 +124,7 @@ Die drei Listen rechts auf der Seite „Gebäude“.
 - „Ausgenommene Gebäude“: die einzeln vom automatischen Bau ausgenommenen Gebäude. „Entfernen“ nimmt eines wieder auf. „Ausgenommene Typen ohne Gebäude am Ort“: Typen, die Sie an einem Ort ausgenommen haben, an dem dieses Gebäude nicht mehr steht (dort wird nichts dieses Typs gebaut); ein Klick nimmt einen wieder auf.
 - „Letzte Kandidaten“: die Gebäude der letzten Entscheidung und ihr Ergebnis, auch solche im Bau. Neue Typen an einem Ort, RG, Straßen, Kanäle und andere Arbeiten stehen hier nicht. Die Schaltfläche einer Zeile, „Automatisch“ ⇔ „Ausgenommen“, gilt nur für diesen Gebäudetyp an diesem Ort.
 - Ergebnisse: Bau nicht möglich (Spielprüfung) / Wartet auf Aufzeichnungen / Kein erwarteter Wert (Wert 0 oder weniger) / Amortisation zu lang / Waren fehlen / Arbeiter fehlen / Diesen Monat zurückgestellt (bestanden, aber Budget, Anzahl je Markt oder gleichzeitige Bauten ließen keinen Platz) / Begonnen / Im Bau / Gebäudestufenlimit („Gebäudestufenlimit beachten“ ist an, oder der Ort liegt an der Front).
+
+## [Forschung](./research)
+
+Öffnet die Fortschrittsliste, um einen Vorschlag zu sehen oder die Planung der MOD zu überlassen.

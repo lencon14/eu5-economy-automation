@@ -21,6 +21,10 @@ widget = {
 		on_start = "[GetVariableSystem.ClearIf('cmm_mod_search_text', And(GetVariableSystem.Exists('cmm_window_open'), Or(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_ui_window_request').GetValue, '(CFixedPoint)3'), And(GetVariableSystem.HasValue('cmm_selected_mod', 'bp_ea_access'), EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_ui_window_request').GetValue, '(CFixedPoint)2')))))]"
 		on_start = "[GetVariableSystem.ClearIf('cmm_window_open', And(GetVariableSystem.Exists('cmm_window_open'), Or(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_ui_window_request').GetValue, '(CFixedPoint)3'), And(GetVariableSystem.HasValue('cmm_selected_mod', 'bp_ea_access'), EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_ui_window_request').GetValue, '(CFixedPoint)2')))))]"
 		on_start = "[GetVariableSystem.Set('bp_ui_tab', 'overview')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_research_goals')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_research_edit')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_research_pending')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_research_search')]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_tax_auto')]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_tax_wait')]"
 		on_start = "[GetVariableSystem.Set('bp_ui_b_sel', 'expand')]"
@@ -52,6 +56,9 @@ widget = {
 		on_start = "[GetVariableSystem.Clear('bp_ui_pl_head')]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_pl_list')]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_pl_back')]"
+		on_finish = "[GetVariableSystem.SetIf('bp_ui_tab', 'research', GetVariableSystem.Exists('bp_ui_research_back'))]"
+		on_finish = "[GetVariableSystem.SetIf('bp_ui_research_goals', 'yes', GetVariableSystem.HasValue('bp_ui_research_back', 'goals'))]"
+		on_finish = "[GetVariableSystem.Clear('bp_ui_research_back')]"
 		on_finish = "[GetVariableSystem.Set('bp_ui_win', 'yes')]"
 		next = bp_ui_window_bridge_clear
 	}
@@ -76,6 +83,7 @@ widget = {
 		# For Court Automation (docs/court-plan.md): this MOD is in the game, and this window has a page for it.
 		on_start = "[GetVariableSystem.Set('bp_ui_here', 'yes')]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_win')]"
+		on_start = "[GetVariableSystem.Clear('bp_ui_research_back')]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_tax_auto')]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_tax_wait')]"
 		on_start = "[GetVariableSystem.Clear('bp_ui_retire')]"
@@ -128,6 +136,13 @@ widget = {
 	}
 	# Back from choosing a place on the map (bp_ui_page_places.gui): the window is closed then, so this stands outside it.
 	bp_ui_places_return = {}
+
+	# Recalculate only the preview when a research preference changes.
+	widget = {
+		size = { 0 0 }
+		visible = "[And(And(And(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'research')), GetScriptedGui('bp_tch_list_current').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), And(GetPlayer.MakeScope.Var('bp_tech_update').IsSet, And(Not(GetPlayer.MakeScope.Var('bp_tch_busy').IsSet), Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_tech_mode').GetValue, '(CFixedPoint)0')))))]"
+		state = { name = _show duration = 0.08 on_finish = "[GetScriptedGui('bp_tch_update_plan').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+	}
 	# The page "Cabinet": the works that can be chosen and the state of each one are read when it comes up; the list to choose
 	# from is closed when it goes.
 	widget = {
@@ -311,6 +326,7 @@ widget = {
 						}
 						bp_ui_page_tab = {
 							blockoverride "bp_page_tab" {
+								minimumsize = { 134 -1 } maximumsize = { 134 -1 }
 								down = "[GetVariableSystem.HasValue('bp_ui_tab', 'cabinet')]"
 								onclick = "[GetVariableSystem.Set('bp_ui_tab', 'cabinet')]"
 								tooltip = "BP_UI_PAGE_TT"
@@ -320,12 +336,22 @@ widget = {
 						}
 						bp_ui_page_tab = {
 							blockoverride "bp_page_tab" {
+								minimumsize = { 134 -1 } maximumsize = { 134 -1 }
 								down = "[GetVariableSystem.HasValue('bp_ui_tab', 'navy')]"
 								onclick = "[GetVariableSystem.Set('bp_ui_tab', 'navy')]"
 								tooltip = "BP_UI_PAGE_TT"
 							}
 							blockoverride "bp_page_text" { margin_right = 20 text = "BP_UI_PG_NAVY" }
 							blockoverride "bp_page_gear" { bp_ui_page_gear = { blockoverride "bp_mark_on" { visible = "[GetScriptedGui('bp_ui_pg_navy').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" } } }
+						}
+						bp_ui_page_tab = {
+							blockoverride "bp_page_tab" {
+								down = "[GetVariableSystem.HasValue('bp_ui_tab', 'research')]"
+								onclick = "[GetVariableSystem.Set('bp_ui_tab', 'research')]"
+								tooltip = "BP_UI_PAGE_TT"
+							}
+							blockoverride "bp_page_text" { margin_right = 20 text = "BP_UI_PG_RESEARCH" }
+							blockoverride "bp_page_gear" { bp_ui_page_gear = { blockoverride "bp_mark_on" { visible = "[GetScriptedGui('bp_ui_pg_research').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" } } }
 						}
 						bp_ui_page_tab = {
 							blockoverride "bp_page_tab" {
@@ -424,6 +450,13 @@ widget = {
 							}
 							vbox = {
 								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'research'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'research'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								state = { name = _show on_start = "[GetVariableSystem.Clear('bp_ui_research_search')]" on_start = "[GetVariableSystem.Clear('bp_ui_research_pending')]" on_start = "[GetVariableSystem.Clear('bp_ui_research_edit')]" }
+								item = { bp_ui_page_research_wide = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
 								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'places'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
 								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'places'), GreaterThanOrEqualTo_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
 								item = { bp_ui_page_places_wide = {} }
@@ -498,6 +531,13 @@ widget = {
 								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'navy'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
 								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'navy'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
 								item = { bp_ui_page_navy_narrow = {} }
+							}
+							vbox = {
+								using = layoutpolicy_expanding
+								visible = "[Or(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'research'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), GreaterThan_int32(PdxGuiWidget.CountVisibleChildren, '(int32)0'))]"
+								datamodel = "[DataModelRepeatedItem(Select_int32(And3(GetVariableSystem.Exists('bp_ui_win'), GetVariableSystem.HasValue('bp_ui_tab', 'research'), LessThan_float(PdxGuiWidget.FindParent('bp_ui_pages').GetSizeX, '(float)1680')), '(int32)1', '(int32)0'))]"
+								state = { name = _show on_start = "[GetVariableSystem.Clear('bp_ui_research_search')]" on_start = "[GetVariableSystem.Clear('bp_ui_research_pending')]" on_start = "[GetVariableSystem.Clear('bp_ui_research_edit')]" }
+								item = { bp_ui_page_research_narrow = {} }
 							}
 							vbox = {
 								using = layoutpolicy_expanding

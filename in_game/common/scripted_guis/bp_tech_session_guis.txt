@@ -1,0 +1,263 @@
+﻿bp_tch_visit = {
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes }
+			if = {
+				limit = { NOT = { has_variable = bp_tch_busy } }
+				if = {
+					limit = { bp_tech_automatic = yes }
+					bp_tch_start = { INTENT = 1 }
+				}
+				else = {
+					bp_tch_start = { INTENT = 0 }
+				}
+			}
+		}
+	}
+}
+
+bp_tch_view_existing = {
+	saved_scopes = { bp_tch_open }
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes }
+			if = {
+				limit = { scope:bp_tch_open = yes }
+				if = {
+					limit = { NOT = { has_variable = bp_tch_busy } }
+					if = {
+						limit = { bp_tech_automatic = yes }
+						bp_tch_start = { INTENT = 1 }
+					}
+					else = {
+						bp_tch_start = { INTENT = 0 }
+					}
+				}
+			}
+		}
+	}
+}
+
+bp_tch_leave = {
+	effect = {
+		if = {
+			limit = { is_human = yes }
+			if = {
+				limit = { has_variable = bp_tch_busy }
+				bp_tch_abort = yes
+			}
+		}
+	}
+}
+
+bp_tch_edited = {
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes has_variable = bp_tch_fresh NOT = { has_variable = bp_tch_busy } }
+			bp_tch_start = { INTENT = 0 }
+		}
+	}
+}
+
+bp_tch_manual = {
+	is_valid = {
+		bp_tech_enabled = yes bp_tech_delegated = yes NOT = { has_variable = bp_tch_busy } var:bp_tech_mode = 2
+	}
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes bp_tech_delegated = yes NOT = { has_variable = bp_tch_busy } var:bp_tech_mode = 2 }
+			bp_tch_start = { INTENT = 2 }
+		}
+	}
+}
+
+bp_tch_confirm = {
+	is_valid = {
+		bp_tech_enabled = yes bp_tech_delegated = yes NOT = { has_variable = bp_tch_busy } exists = var:bp_tech_remove_ask has_variable = bp_tch_fresh exists = var:bp_tch_held num_of_advances_researched = var:bp_tch_held
+	}
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes bp_tech_delegated = yes NOT = { has_variable = bp_tch_busy } exists = var:bp_tech_remove_ask has_variable = bp_tch_fresh exists = var:bp_tch_held num_of_advances_researched = var:bp_tch_held }
+			bp_tch_start = { INTENT = 3 }
+		}
+	}
+}
+
+bp_tch_next = {
+	saved_scopes = { bp_tch_open }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_delay has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable = bp_tch_busy exists = var:bp_tch_epoch var:bp_tch_epoch = var:bp_tech_epoch bp_tech_enabled = yes scope:bp_tch_open = yes }
+				bp_drop_setting = { V = bp_tch_delay }
+				bp_tch_read_begin = yes
+			}
+			else = {
+				bp_tch_abort = yes
+			}
+		}
+	}
+}
+
+bp_tch_raise = {
+	saved_scopes = { bp_tch_open }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_read has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable = bp_tch_busy exists = var:bp_tch_epoch var:bp_tch_epoch = var:bp_tech_epoch bp_tech_enabled = yes scope:bp_tch_open = yes }
+				set_variable = { name = bp_tch_emit value = 1 }
+			}
+			else = {
+				bp_tch_abort = yes
+			}
+		}
+	}
+}
+
+bp_tch_collect = {
+	saved_scopes = { bp_tch_open }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_emit has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable = bp_tch_busy exists = var:bp_tch_epoch var:bp_tch_epoch = var:bp_tech_epoch bp_tech_enabled = yes scope:bp_tch_open = yes }
+				bp_drop_setting = { V = bp_tch_emit }
+				set_variable = { name = bp_tch_measure value = 1 }
+			}
+			else = {
+				bp_tch_abort = yes
+			}
+		}
+	}
+}
+
+bp_tch_quote = {
+	saved_scopes = { bp_tch_open }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_measure has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable = bp_tch_busy exists = var:bp_tch_epoch var:bp_tch_epoch = var:bp_tech_epoch bp_tech_enabled = yes scope:bp_tch_open = yes }
+				set_variable = { name = bp_tch_send value = 1 }
+			}
+			else = {
+				bp_tch_abort = yes
+			}
+		}
+	}
+}
+
+bp_tch_rank = {
+	saved_scopes = { bp_tch_open }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_send has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable = bp_tch_busy exists = var:bp_tch_epoch var:bp_tch_epoch = var:bp_tech_epoch bp_tech_enabled = yes scope:bp_tch_open = yes }
+				bp_tch_evaluate = yes
+			}
+			else = {
+				bp_tch_abort = yes
+			}
+		}
+	}
+}
+
+bp_tch_align = {
+	saved_scopes = { bp_tch_open }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_order has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable = bp_tch_busy exists = var:bp_tch_epoch var:bp_tch_epoch = var:bp_tech_epoch bp_tech_enabled = yes scope:bp_tch_open = yes }
+				set_variable = { name = bp_tch_aligned value = 1 }
+			}
+			else = {
+				bp_tch_abort = yes
+			}
+		}
+	}
+}
+
+bp_tch_timeout = {
+	saved_scopes = { bp_tch_open }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_order has_variable = bp_tch_busy }
+			if = {
+				limit = { has_variable = bp_tch_busy exists = var:bp_tch_epoch var:bp_tch_epoch = var:bp_tech_epoch bp_tech_enabled = yes scope:bp_tch_open = yes }
+				bp_tch_forget_claims = yes
+				bp_tch_abort = yes
+			}
+			else = {
+				bp_tch_abort = yes
+			}
+		}
+	}
+}
+
+bp_tch_permitted = {
+	saved_scopes = { bp_tch_item }
+	is_shown = {
+		has_variable = bp_tch_busy exists = var:bp_tch_epoch var:bp_tch_epoch = var:bp_tech_epoch bp_tech_enabled = yes
+		bp_tech_delegated = yes
+		has_variable = bp_tech_claimed
+		has_variable = bp_tch_read
+		has_variable = bp_tch_complete
+		has_variable = bp_tch_order
+		has_variable = bp_tch_aligned
+		exists = var:bp_tch_target
+		NOT = { is_system_automated = research }
+		NOT = { has_variable = bp_tch_receiving }
+		scope:bp_tch_item = var:bp_tch_target
+		num_of_advances_researched = var:bp_tch_at_read num_embraced_institutions = var:bp_tch_institutions current_year = var:bp_tch_year current_month = var:bp_tch_month
+		OR = {
+		    AND = { var:bp_tch_intent = 1 var:bp_tech_mode = 3 }
+		    AND = { var:bp_tch_intent = 2 var:bp_tech_mode = 2 }
+		    AND = { var:bp_tch_intent = 3 exists = var:bp_tech_remove_ask }
+		}
+	}
+}
+
+bp_tch_issued = {
+	saved_scopes = { bp_tch_item }
+	effect = {
+		if = {
+			limit = { has_variable = bp_tch_busy exists = var:bp_tch_epoch var:bp_tch_epoch = var:bp_tech_epoch bp_tech_enabled = yes
+			bp_tech_delegated = yes
+			has_variable = bp_tech_claimed
+			has_variable = bp_tch_read
+			has_variable = bp_tch_complete
+			has_variable = bp_tch_order
+			has_variable = bp_tch_aligned
+			exists = var:bp_tch_target
+			NOT = { is_system_automated = research }
+			NOT = { has_variable = bp_tch_receiving }
+			scope:bp_tch_item = var:bp_tch_target
+			num_of_advances_researched = var:bp_tch_at_read num_embraced_institutions = var:bp_tch_institutions current_year = var:bp_tch_year current_month = var:bp_tch_month
+			OR = {
+			    AND = { var:bp_tch_intent = 1 var:bp_tech_mode = 3 }
+			    AND = { var:bp_tch_intent = 2 var:bp_tech_mode = 2 }
+			    AND = { var:bp_tch_intent = 3 exists = var:bp_tech_remove_ask }
+			} }
+			if = {
+				limit = { has_variable = bp_tch_add }
+				set_variable = { name = bp_tch_requested value = 1 }
+				change_variable = { name = bp_tch_additions add = 1 }
+			}
+			else = {
+				set_variable = { name = bp_tch_requested value = 2 }
+			}
+			change_variable = { name = bp_tch_issued_count add = 1 }
+			bp_drop_setting = { V = bp_tch_order }
+			bp_drop_setting = { V = bp_tch_aligned }
+			bp_drop_setting = { V = bp_tch_add }
+			bp_drop_setting = { V = bp_tch_pop }
+			bp_drop_setting = { V = bp_tch_read }
+			set_variable = { name = bp_tch_receiving value = 1 }
+			set_variable = { name = bp_tch_delay value = 1 }
+		}
+	}
+}

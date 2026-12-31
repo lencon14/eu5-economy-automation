@@ -1,0 +1,53 @@
+﻿# Only this gesture can cancel a protected entry. Preview every dependent in queue order.
+
+bp_tch_ask = {
+	saved_scopes = { bp_tch_choice }
+	is_valid = {
+		bp_tech_enabled = yes bp_tech_delegated = yes has_variable = bp_tch_fresh exists = var:bp_tch_held num_of_advances_researched = var:bp_tch_held NOT = { has_variable = bp_tch_busy } has_variable_list = bp_tch_queue is_target_in_variable_list = { name = bp_tch_queue target = scope:bp_tch_choice }
+	}
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes bp_tech_delegated = yes has_variable = bp_tch_fresh exists = var:bp_tch_held num_of_advances_researched = var:bp_tch_held NOT = { has_variable = bp_tch_busy } has_variable_list = bp_tch_queue is_target_in_variable_list = { name = bp_tch_queue target = scope:bp_tch_choice } }
+			save_scope_as = bp_tch_user
+			set_variable = { name = bp_tech_remove_ask value = scope:bp_tch_choice }
+			clear_variable_list = bp_tch_impact
+			clear_variable_map = bp_tch_confirm
+			set_variable = { name = bp_tch_confirm_n value = var:bp_tch_previous }
+			if = {
+				limit = { has_variable_list = bp_tch_queue }
+				every_in_list = {
+					variable = bp_tch_queue
+					save_scope_as = bp_tch_item
+					scope:bp_tch_user = {
+						add_to_variable_map = { name = bp_tch_confirm key = scope:bp_tch_item value = "variable_map(bp_tch_record|scope:bp_tch_item)" }
+						if = {
+							limit = { scope:bp_tch_item = scope:bp_tch_choice }
+							add_to_variable_list = { name = bp_tch_impact target = scope:bp_tch_item }
+						}
+						else_if = {
+							limit = { has_variable_map = bp_tch_parent is_key_in_variable_map = { name = bp_tch_parent target = scope:bp_tch_item } }
+							"variable_map(bp_tch_parent|scope:bp_tch_item)" = {
+								save_scope_as = bp_tch_older
+							}
+							if = {
+								limit = { has_variable_list = bp_tch_impact is_target_in_variable_list = { name = bp_tch_impact target = scope:bp_tch_older } }
+								add_to_variable_list = { name = bp_tch_impact target = scope:bp_tch_item }
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+bp_tch_cancel = {
+	effect = {
+		if = {
+			limit = { is_human = yes NOT = { has_variable = bp_tch_busy } }
+			bp_drop_setting = { V = bp_tech_remove_ask }
+			clear_variable_list = bp_tch_impact
+			clear_variable_map = bp_tch_confirm
+		}
+	}
+}

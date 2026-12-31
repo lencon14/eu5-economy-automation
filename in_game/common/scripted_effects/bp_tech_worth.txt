@@ -1,0 +1,85 @@
+﻿bp_tch_finish_effects = {
+	if = {
+		limit = { has_variable_list = bp_tch_rows }
+		every_in_list = {
+			variable = bp_tch_rows
+			save_scope_as = bp_tch_item
+			scope:bp_tch_user = {
+				if = {
+					limit = { OR = { NAND = { has_variable_map = bp_tch_lines is_key_in_variable_map = { name = bp_tch_lines target = scope:bp_tch_item } } NAND = { has_variable_map = bp_tch_counts is_key_in_variable_map = { name = bp_tch_counts target = scope:bp_tch_item } } } }
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_partial is_target_in_variable_list = { name = bp_tch_partial target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_partial target = scope:bp_tch_item }
+					}
+				}
+				else_if = {
+					limit = { NOT = { "variable_map(bp_tch_lines|scope:bp_tch_item)" = "variable_map(bp_tch_counts|scope:bp_tch_item)" } }
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_partial is_target_in_variable_list = { name = bp_tch_partial target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_partial target = scope:bp_tch_item }
+					}
+				}
+				if = {
+					limit = { has_variable_list = bp_tch_hint1 is_target_in_variable_list = { name = bp_tch_hint1 target = scope:bp_tch_item } NAND = { has_variable_map = bp_tch_fx1 is_key_in_variable_map = { name = bp_tch_fx1 target = scope:bp_tch_item } } }
+					add_to_variable_map = { name = bp_tch_fx1 key = scope:bp_tch_item value = 1 }
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+					}
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_partial is_target_in_variable_list = { name = bp_tch_partial target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_partial target = scope:bp_tch_item }
+					}
+				}
+				if = {
+					limit = { has_variable_list = bp_tch_hint2 is_target_in_variable_list = { name = bp_tch_hint2 target = scope:bp_tch_item } NAND = { has_variable_map = bp_tch_fx2 is_key_in_variable_map = { name = bp_tch_fx2 target = scope:bp_tch_item } } }
+					add_to_variable_map = { name = bp_tch_fx2 key = scope:bp_tch_item value = 1 }
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+					}
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_partial is_target_in_variable_list = { name = bp_tch_partial target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_partial target = scope:bp_tch_item }
+					}
+				}
+				if = {
+					limit = { has_variable_list = bp_tch_hint3 is_target_in_variable_list = { name = bp_tch_hint3 target = scope:bp_tch_item } NAND = { has_variable_map = bp_tch_fx3 is_key_in_variable_map = { name = bp_tch_fx3 target = scope:bp_tch_item } } }
+					add_to_variable_map = { name = bp_tch_fx3 key = scope:bp_tch_item value = 1 }
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+					}
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_partial is_target_in_variable_list = { name = bp_tch_partial target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_partial target = scope:bp_tch_item }
+					}
+				}
+				if = {
+					limit = { has_variable_list = bp_tch_hint4 is_target_in_variable_list = { name = bp_tch_hint4 target = scope:bp_tch_item } NAND = { has_variable_map = bp_tch_fx4 is_key_in_variable_map = { name = bp_tch_fx4 target = scope:bp_tch_item } } }
+					add_to_variable_map = { name = bp_tch_fx4 key = scope:bp_tch_item value = 1 }
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+					}
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_partial is_target_in_variable_list = { name = bp_tch_partial target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_partial target = scope:bp_tch_item }
+					}
+				}
+				if = {
+					limit = { has_variable_list = bp_tch_hint5 is_target_in_variable_list = { name = bp_tch_hint5 target = scope:bp_tch_item } NAND = { has_variable_map = bp_tch_fx5 is_key_in_variable_map = { name = bp_tch_fx5 target = scope:bp_tch_item } } }
+					add_to_variable_map = { name = bp_tch_fx5 key = scope:bp_tch_item value = 1 }
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_valued is_target_in_variable_list = { name = bp_tch_valued target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_valued target = scope:bp_tch_item }
+					}
+					if = {
+						limit = { NAND = { has_variable_list = bp_tch_partial is_target_in_variable_list = { name = bp_tch_partial target = scope:bp_tch_item } } }
+						add_to_variable_list = { name = bp_tch_partial target = scope:bp_tch_item }
+					}
+				}
+			}
+		}
+	}
+}

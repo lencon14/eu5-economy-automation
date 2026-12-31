@@ -447,7 +447,7 @@ bp_on_monthly_housekeeping = {
 				# must also be returned when a caller removed the raw switch between versions.
 				limit = {
 					OR = {
-						exists = var:bp_ran_master exists = var:bp_cycle_pending bp_engine_has_released_record = yes
+						exists = var:bp_ran_master exists = var:bp_cycle_pending bp_engine_has_released_record = yes exists = var:bp_tech_claimed
 						exists = var:bp_tax_auto_off exists = var:bp_fin_taken exists = var:bp_pool_g_end
 						exists = var:bp_api_court_on exists = var:bp_api_court_budget exists = var:bp_api_court_bank
 					}

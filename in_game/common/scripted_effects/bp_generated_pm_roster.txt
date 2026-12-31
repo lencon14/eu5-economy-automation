@@ -659,8 +659,7 @@ bp_pmr_put = {
 	}
 }
 
-# Scope: the location; root: the player country. Calls bp_pmr_look for each row of scope:bp_pmc_t, with scope:bp_pmc_cand the method and
-# local bp_pmr_s its slot.
+# Scope: the location; root: the player country. All rows for first builds and buildings with a single running method.
 bp_pmr_each = {
 	root = { set_local_variable = { name = bp_pmr_k value = "variable_map(bp_pmr_n|scope:bp_pmc_t)" } }
 	if = {
@@ -996,6 +995,565 @@ bp_pmr_each = {
 				set_local_variable = { name = bp_pmr_s value = "variable_map(bp_pmr_s40|scope:bp_pmc_t)" }
 			}
 			bp_pmr_look = yes
+		}
+	}
+}
+
+# Scope: the location; root: the player country. Read each row's slot once per multi-slot building and find the first writable slot of each method.
+bp_pmr_index = {
+	root = {
+		set_local_variable = { name = bp_pmr_index_n value = "variable_map(bp_pmr_n|scope:bp_pmc_t)" }
+		set_local_variable = { name = bp_pmr_index_slots value = "variable_map(bp_pmr_slots|scope:bp_pmc_t)" }
+	}
+	if = {
+		limit = { local_var:bp_pmr_index_n >= 1 }
+		root = {
+			"variable_map(bp_pmr_m1|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+			set_local_variable = { name = bp_pmr_index_s1 value = "variable_map(bp_pmr_s1|scope:bp_pmc_t)" }
+		}
+		bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s1 }
+	}
+	if = {
+		limit = { local_var:bp_pmr_index_n >= 2 }
+		root = {
+			"variable_map(bp_pmr_m2|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+			set_local_variable = { name = bp_pmr_index_s2 value = "variable_map(bp_pmr_s2|scope:bp_pmc_t)" }
+		}
+		bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s2 }
+	}
+	if = {
+		limit = { local_var:bp_pmr_index_n >= 3 }
+		root = {
+			"variable_map(bp_pmr_m3|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+			set_local_variable = { name = bp_pmr_index_s3 value = "variable_map(bp_pmr_s3|scope:bp_pmc_t)" }
+		}
+		bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s3 }
+	}
+	if = {
+		limit = { local_var:bp_pmr_index_n >= 4 }
+		root = {
+			"variable_map(bp_pmr_m4|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+			set_local_variable = { name = bp_pmr_index_s4 value = "variable_map(bp_pmr_s4|scope:bp_pmc_t)" }
+		}
+		bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s4 }
+		if = {
+			limit = { local_var:bp_pmr_index_n >= 5 }
+			root = {
+				"variable_map(bp_pmr_m5|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+				set_local_variable = { name = bp_pmr_index_s5 value = "variable_map(bp_pmr_s5|scope:bp_pmc_t)" }
+			}
+			bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s5 }
+		}
+		if = {
+			limit = { local_var:bp_pmr_index_n >= 6 }
+			root = {
+				"variable_map(bp_pmr_m6|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+				set_local_variable = { name = bp_pmr_index_s6 value = "variable_map(bp_pmr_s6|scope:bp_pmc_t)" }
+			}
+			bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s6 }
+		}
+		if = {
+			limit = { local_var:bp_pmr_index_n >= 7 }
+			root = {
+				"variable_map(bp_pmr_m7|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+				set_local_variable = { name = bp_pmr_index_s7 value = "variable_map(bp_pmr_s7|scope:bp_pmc_t)" }
+			}
+			bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s7 }
+		}
+		if = {
+			limit = { local_var:bp_pmr_index_n >= 8 }
+			root = {
+				"variable_map(bp_pmr_m8|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+				set_local_variable = { name = bp_pmr_index_s8 value = "variable_map(bp_pmr_s8|scope:bp_pmc_t)" }
+			}
+			bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s8 }
+			if = {
+				limit = { local_var:bp_pmr_index_n >= 9 }
+				root = {
+					"variable_map(bp_pmr_m9|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+					set_local_variable = { name = bp_pmr_index_s9 value = "variable_map(bp_pmr_s9|scope:bp_pmc_t)" }
+				}
+				bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s9 }
+			}
+			if = {
+				limit = { local_var:bp_pmr_index_n >= 10 }
+				root = {
+					"variable_map(bp_pmr_m10|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+					set_local_variable = { name = bp_pmr_index_s10 value = "variable_map(bp_pmr_s10|scope:bp_pmc_t)" }
+				}
+				bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s10 }
+			}
+			if = {
+				limit = { local_var:bp_pmr_index_n >= 11 }
+				root = {
+					"variable_map(bp_pmr_m11|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+					set_local_variable = { name = bp_pmr_index_s11 value = "variable_map(bp_pmr_s11|scope:bp_pmc_t)" }
+				}
+				bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s11 }
+			}
+			if = {
+				limit = { local_var:bp_pmr_index_n >= 12 }
+				root = {
+					"variable_map(bp_pmr_m12|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+					set_local_variable = { name = bp_pmr_index_s12 value = "variable_map(bp_pmr_s12|scope:bp_pmc_t)" }
+				}
+				bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s12 }
+				if = {
+					limit = { local_var:bp_pmr_index_n >= 13 }
+					root = {
+						"variable_map(bp_pmr_m13|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+						set_local_variable = { name = bp_pmr_index_s13 value = "variable_map(bp_pmr_s13|scope:bp_pmc_t)" }
+					}
+					bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s13 }
+				}
+				if = {
+					limit = { local_var:bp_pmr_index_n >= 14 }
+					root = {
+						"variable_map(bp_pmr_m14|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+						set_local_variable = { name = bp_pmr_index_s14 value = "variable_map(bp_pmr_s14|scope:bp_pmc_t)" }
+					}
+					bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s14 }
+				}
+				if = {
+					limit = { local_var:bp_pmr_index_n >= 15 }
+					root = {
+						"variable_map(bp_pmr_m15|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+						set_local_variable = { name = bp_pmr_index_s15 value = "variable_map(bp_pmr_s15|scope:bp_pmc_t)" }
+					}
+					bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s15 }
+				}
+				if = {
+					limit = { local_var:bp_pmr_index_n >= 16 }
+					root = {
+						"variable_map(bp_pmr_m16|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+						set_local_variable = { name = bp_pmr_index_s16 value = "variable_map(bp_pmr_s16|scope:bp_pmc_t)" }
+					}
+					bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s16 }
+					if = {
+						limit = { local_var:bp_pmr_index_n >= 17 }
+						root = {
+							"variable_map(bp_pmr_m17|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+							set_local_variable = { name = bp_pmr_index_s17 value = "variable_map(bp_pmr_s17|scope:bp_pmc_t)" }
+						}
+						bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s17 }
+					}
+					if = {
+						limit = { local_var:bp_pmr_index_n >= 18 }
+						root = {
+							"variable_map(bp_pmr_m18|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+							set_local_variable = { name = bp_pmr_index_s18 value = "variable_map(bp_pmr_s18|scope:bp_pmc_t)" }
+						}
+						bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s18 }
+					}
+					if = {
+						limit = { local_var:bp_pmr_index_n >= 19 }
+						root = {
+							"variable_map(bp_pmr_m19|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+							set_local_variable = { name = bp_pmr_index_s19 value = "variable_map(bp_pmr_s19|scope:bp_pmc_t)" }
+						}
+						bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s19 }
+					}
+					if = {
+						limit = { local_var:bp_pmr_index_n >= 20 }
+						root = {
+							"variable_map(bp_pmr_m20|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+							set_local_variable = { name = bp_pmr_index_s20 value = "variable_map(bp_pmr_s20|scope:bp_pmc_t)" }
+						}
+						bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s20 }
+						if = {
+							limit = { local_var:bp_pmr_index_n >= 21 }
+							root = {
+								"variable_map(bp_pmr_m21|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+								set_local_variable = { name = bp_pmr_index_s21 value = "variable_map(bp_pmr_s21|scope:bp_pmc_t)" }
+							}
+							bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s21 }
+						}
+						if = {
+							limit = { local_var:bp_pmr_index_n >= 22 }
+							root = {
+								"variable_map(bp_pmr_m22|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+								set_local_variable = { name = bp_pmr_index_s22 value = "variable_map(bp_pmr_s22|scope:bp_pmc_t)" }
+							}
+							bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s22 }
+						}
+						if = {
+							limit = { local_var:bp_pmr_index_n >= 23 }
+							root = {
+								"variable_map(bp_pmr_m23|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+								set_local_variable = { name = bp_pmr_index_s23 value = "variable_map(bp_pmr_s23|scope:bp_pmc_t)" }
+							}
+							bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s23 }
+						}
+						if = {
+							limit = { local_var:bp_pmr_index_n >= 24 }
+							root = {
+								"variable_map(bp_pmr_m24|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+								set_local_variable = { name = bp_pmr_index_s24 value = "variable_map(bp_pmr_s24|scope:bp_pmc_t)" }
+							}
+							bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s24 }
+							if = {
+								limit = { local_var:bp_pmr_index_n >= 25 }
+								root = {
+									"variable_map(bp_pmr_m25|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+									set_local_variable = { name = bp_pmr_index_s25 value = "variable_map(bp_pmr_s25|scope:bp_pmc_t)" }
+								}
+								bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s25 }
+							}
+							if = {
+								limit = { local_var:bp_pmr_index_n >= 26 }
+								root = {
+									"variable_map(bp_pmr_m26|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+									set_local_variable = { name = bp_pmr_index_s26 value = "variable_map(bp_pmr_s26|scope:bp_pmc_t)" }
+								}
+								bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s26 }
+							}
+							if = {
+								limit = { local_var:bp_pmr_index_n >= 27 }
+								root = {
+									"variable_map(bp_pmr_m27|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+									set_local_variable = { name = bp_pmr_index_s27 value = "variable_map(bp_pmr_s27|scope:bp_pmc_t)" }
+								}
+								bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s27 }
+							}
+							if = {
+								limit = { local_var:bp_pmr_index_n >= 28 }
+								root = {
+									"variable_map(bp_pmr_m28|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+									set_local_variable = { name = bp_pmr_index_s28 value = "variable_map(bp_pmr_s28|scope:bp_pmc_t)" }
+								}
+								bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s28 }
+								if = {
+									limit = { local_var:bp_pmr_index_n >= 29 }
+									root = {
+										"variable_map(bp_pmr_m29|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+										set_local_variable = { name = bp_pmr_index_s29 value = "variable_map(bp_pmr_s29|scope:bp_pmc_t)" }
+									}
+									bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s29 }
+								}
+								if = {
+									limit = { local_var:bp_pmr_index_n >= 30 }
+									root = {
+										"variable_map(bp_pmr_m30|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+										set_local_variable = { name = bp_pmr_index_s30 value = "variable_map(bp_pmr_s30|scope:bp_pmc_t)" }
+									}
+									bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s30 }
+								}
+								if = {
+									limit = { local_var:bp_pmr_index_n >= 31 }
+									root = {
+										"variable_map(bp_pmr_m31|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+										set_local_variable = { name = bp_pmr_index_s31 value = "variable_map(bp_pmr_s31|scope:bp_pmc_t)" }
+									}
+									bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s31 }
+								}
+								if = {
+									limit = { local_var:bp_pmr_index_n >= 32 }
+									root = {
+										"variable_map(bp_pmr_m32|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+										set_local_variable = { name = bp_pmr_index_s32 value = "variable_map(bp_pmr_s32|scope:bp_pmc_t)" }
+									}
+									bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s32 }
+									if = {
+										limit = { local_var:bp_pmr_index_n >= 33 }
+										root = {
+											"variable_map(bp_pmr_m33|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+											set_local_variable = { name = bp_pmr_index_s33 value = "variable_map(bp_pmr_s33|scope:bp_pmc_t)" }
+										}
+										bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s33 }
+									}
+									if = {
+										limit = { local_var:bp_pmr_index_n >= 34 }
+										root = {
+											"variable_map(bp_pmr_m34|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+											set_local_variable = { name = bp_pmr_index_s34 value = "variable_map(bp_pmr_s34|scope:bp_pmc_t)" }
+										}
+										bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s34 }
+									}
+									if = {
+										limit = { local_var:bp_pmr_index_n >= 35 }
+										root = {
+											"variable_map(bp_pmr_m35|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+											set_local_variable = { name = bp_pmr_index_s35 value = "variable_map(bp_pmr_s35|scope:bp_pmc_t)" }
+										}
+										bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s35 }
+									}
+									if = {
+										limit = { local_var:bp_pmr_index_n >= 36 }
+										root = {
+											"variable_map(bp_pmr_m36|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+											set_local_variable = { name = bp_pmr_index_s36 value = "variable_map(bp_pmr_s36|scope:bp_pmc_t)" }
+										}
+										bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s36 }
+										if = {
+											limit = { local_var:bp_pmr_index_n >= 37 }
+											root = {
+												"variable_map(bp_pmr_m37|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+												set_local_variable = { name = bp_pmr_index_s37 value = "variable_map(bp_pmr_s37|scope:bp_pmc_t)" }
+											}
+											bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s37 }
+										}
+										if = {
+											limit = { local_var:bp_pmr_index_n >= 38 }
+											root = {
+												"variable_map(bp_pmr_m38|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+												set_local_variable = { name = bp_pmr_index_s38 value = "variable_map(bp_pmr_s38|scope:bp_pmc_t)" }
+											}
+											bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s38 }
+										}
+										if = {
+											limit = { local_var:bp_pmr_index_n >= 39 }
+											root = {
+												"variable_map(bp_pmr_m39|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+												set_local_variable = { name = bp_pmr_index_s39 value = "variable_map(bp_pmr_s39|scope:bp_pmc_t)" }
+											}
+											bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s39 }
+										}
+										if = {
+											limit = { local_var:bp_pmr_index_n >= 40 }
+											root = {
+												"variable_map(bp_pmr_m40|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand }
+												set_local_variable = { name = bp_pmr_index_s40 value = "variable_map(bp_pmr_s40|scope:bp_pmc_t)" }
+											}
+											bp_pmr_index_row = { SLOT = local_var:bp_pmr_index_s40 }
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+# Scope: the location; root: the player country. Only rows of the requested slot. The count and slot numbers were just set by bp_pmr_index.
+bp_pmr_in_slot = {
+	if = {
+		limit = { local_var:bp_pmr_index_n >= 1 local_var:bp_pmr_index_s1 = local_var:bp_pmr_at }
+		root = { "variable_map(bp_pmr_m1|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+		bp_pmr_offer = yes
+	}
+	if = {
+		limit = { local_var:bp_pmr_index_n >= 2 local_var:bp_pmr_index_s2 = local_var:bp_pmr_at }
+		root = { "variable_map(bp_pmr_m2|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+		bp_pmr_offer = yes
+	}
+	if = {
+		limit = { local_var:bp_pmr_index_n >= 3 local_var:bp_pmr_index_s3 = local_var:bp_pmr_at }
+		root = { "variable_map(bp_pmr_m3|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+		bp_pmr_offer = yes
+	}
+	if = {
+		limit = { local_var:bp_pmr_index_n >= 4 }
+		if = {
+			limit = { local_var:bp_pmr_index_s4 = local_var:bp_pmr_at }
+			root = { "variable_map(bp_pmr_m4|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+			bp_pmr_offer = yes
+		}
+		if = {
+			limit = { local_var:bp_pmr_index_n >= 5 local_var:bp_pmr_index_s5 = local_var:bp_pmr_at }
+			root = { "variable_map(bp_pmr_m5|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+			bp_pmr_offer = yes
+		}
+		if = {
+			limit = { local_var:bp_pmr_index_n >= 6 local_var:bp_pmr_index_s6 = local_var:bp_pmr_at }
+			root = { "variable_map(bp_pmr_m6|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+			bp_pmr_offer = yes
+		}
+		if = {
+			limit = { local_var:bp_pmr_index_n >= 7 local_var:bp_pmr_index_s7 = local_var:bp_pmr_at }
+			root = { "variable_map(bp_pmr_m7|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+			bp_pmr_offer = yes
+		}
+		if = {
+			limit = { local_var:bp_pmr_index_n >= 8 }
+			if = {
+				limit = { local_var:bp_pmr_index_s8 = local_var:bp_pmr_at }
+				root = { "variable_map(bp_pmr_m8|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+				bp_pmr_offer = yes
+			}
+			if = {
+				limit = { local_var:bp_pmr_index_n >= 9 local_var:bp_pmr_index_s9 = local_var:bp_pmr_at }
+				root = { "variable_map(bp_pmr_m9|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+				bp_pmr_offer = yes
+			}
+			if = {
+				limit = { local_var:bp_pmr_index_n >= 10 local_var:bp_pmr_index_s10 = local_var:bp_pmr_at }
+				root = { "variable_map(bp_pmr_m10|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+				bp_pmr_offer = yes
+			}
+			if = {
+				limit = { local_var:bp_pmr_index_n >= 11 local_var:bp_pmr_index_s11 = local_var:bp_pmr_at }
+				root = { "variable_map(bp_pmr_m11|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+				bp_pmr_offer = yes
+			}
+			if = {
+				limit = { local_var:bp_pmr_index_n >= 12 }
+				if = {
+					limit = { local_var:bp_pmr_index_s12 = local_var:bp_pmr_at }
+					root = { "variable_map(bp_pmr_m12|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+					bp_pmr_offer = yes
+				}
+				if = {
+					limit = { local_var:bp_pmr_index_n >= 13 local_var:bp_pmr_index_s13 = local_var:bp_pmr_at }
+					root = { "variable_map(bp_pmr_m13|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+					bp_pmr_offer = yes
+				}
+				if = {
+					limit = { local_var:bp_pmr_index_n >= 14 local_var:bp_pmr_index_s14 = local_var:bp_pmr_at }
+					root = { "variable_map(bp_pmr_m14|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+					bp_pmr_offer = yes
+				}
+				if = {
+					limit = { local_var:bp_pmr_index_n >= 15 local_var:bp_pmr_index_s15 = local_var:bp_pmr_at }
+					root = { "variable_map(bp_pmr_m15|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+					bp_pmr_offer = yes
+				}
+				if = {
+					limit = { local_var:bp_pmr_index_n >= 16 }
+					if = {
+						limit = { local_var:bp_pmr_index_s16 = local_var:bp_pmr_at }
+						root = { "variable_map(bp_pmr_m16|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+						bp_pmr_offer = yes
+					}
+					if = {
+						limit = { local_var:bp_pmr_index_n >= 17 local_var:bp_pmr_index_s17 = local_var:bp_pmr_at }
+						root = { "variable_map(bp_pmr_m17|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+						bp_pmr_offer = yes
+					}
+					if = {
+						limit = { local_var:bp_pmr_index_n >= 18 local_var:bp_pmr_index_s18 = local_var:bp_pmr_at }
+						root = { "variable_map(bp_pmr_m18|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+						bp_pmr_offer = yes
+					}
+					if = {
+						limit = { local_var:bp_pmr_index_n >= 19 local_var:bp_pmr_index_s19 = local_var:bp_pmr_at }
+						root = { "variable_map(bp_pmr_m19|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+						bp_pmr_offer = yes
+					}
+					if = {
+						limit = { local_var:bp_pmr_index_n >= 20 }
+						if = {
+							limit = { local_var:bp_pmr_index_s20 = local_var:bp_pmr_at }
+							root = { "variable_map(bp_pmr_m20|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+							bp_pmr_offer = yes
+						}
+						if = {
+							limit = { local_var:bp_pmr_index_n >= 21 local_var:bp_pmr_index_s21 = local_var:bp_pmr_at }
+							root = { "variable_map(bp_pmr_m21|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+							bp_pmr_offer = yes
+						}
+						if = {
+							limit = { local_var:bp_pmr_index_n >= 22 local_var:bp_pmr_index_s22 = local_var:bp_pmr_at }
+							root = { "variable_map(bp_pmr_m22|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+							bp_pmr_offer = yes
+						}
+						if = {
+							limit = { local_var:bp_pmr_index_n >= 23 local_var:bp_pmr_index_s23 = local_var:bp_pmr_at }
+							root = { "variable_map(bp_pmr_m23|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+							bp_pmr_offer = yes
+						}
+						if = {
+							limit = { local_var:bp_pmr_index_n >= 24 }
+							if = {
+								limit = { local_var:bp_pmr_index_s24 = local_var:bp_pmr_at }
+								root = { "variable_map(bp_pmr_m24|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+								bp_pmr_offer = yes
+							}
+							if = {
+								limit = { local_var:bp_pmr_index_n >= 25 local_var:bp_pmr_index_s25 = local_var:bp_pmr_at }
+								root = { "variable_map(bp_pmr_m25|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+								bp_pmr_offer = yes
+							}
+							if = {
+								limit = { local_var:bp_pmr_index_n >= 26 local_var:bp_pmr_index_s26 = local_var:bp_pmr_at }
+								root = { "variable_map(bp_pmr_m26|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+								bp_pmr_offer = yes
+							}
+							if = {
+								limit = { local_var:bp_pmr_index_n >= 27 local_var:bp_pmr_index_s27 = local_var:bp_pmr_at }
+								root = { "variable_map(bp_pmr_m27|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+								bp_pmr_offer = yes
+							}
+							if = {
+								limit = { local_var:bp_pmr_index_n >= 28 }
+								if = {
+									limit = { local_var:bp_pmr_index_s28 = local_var:bp_pmr_at }
+									root = { "variable_map(bp_pmr_m28|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+									bp_pmr_offer = yes
+								}
+								if = {
+									limit = { local_var:bp_pmr_index_n >= 29 local_var:bp_pmr_index_s29 = local_var:bp_pmr_at }
+									root = { "variable_map(bp_pmr_m29|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+									bp_pmr_offer = yes
+								}
+								if = {
+									limit = { local_var:bp_pmr_index_n >= 30 local_var:bp_pmr_index_s30 = local_var:bp_pmr_at }
+									root = { "variable_map(bp_pmr_m30|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+									bp_pmr_offer = yes
+								}
+								if = {
+									limit = { local_var:bp_pmr_index_n >= 31 local_var:bp_pmr_index_s31 = local_var:bp_pmr_at }
+									root = { "variable_map(bp_pmr_m31|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+									bp_pmr_offer = yes
+								}
+								if = {
+									limit = { local_var:bp_pmr_index_n >= 32 }
+									if = {
+										limit = { local_var:bp_pmr_index_s32 = local_var:bp_pmr_at }
+										root = { "variable_map(bp_pmr_m32|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+										bp_pmr_offer = yes
+									}
+									if = {
+										limit = { local_var:bp_pmr_index_n >= 33 local_var:bp_pmr_index_s33 = local_var:bp_pmr_at }
+										root = { "variable_map(bp_pmr_m33|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+										bp_pmr_offer = yes
+									}
+									if = {
+										limit = { local_var:bp_pmr_index_n >= 34 local_var:bp_pmr_index_s34 = local_var:bp_pmr_at }
+										root = { "variable_map(bp_pmr_m34|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+										bp_pmr_offer = yes
+									}
+									if = {
+										limit = { local_var:bp_pmr_index_n >= 35 local_var:bp_pmr_index_s35 = local_var:bp_pmr_at }
+										root = { "variable_map(bp_pmr_m35|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+										bp_pmr_offer = yes
+									}
+									if = {
+										limit = { local_var:bp_pmr_index_n >= 36 }
+										if = {
+											limit = { local_var:bp_pmr_index_s36 = local_var:bp_pmr_at }
+											root = { "variable_map(bp_pmr_m36|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+											bp_pmr_offer = yes
+										}
+										if = {
+											limit = { local_var:bp_pmr_index_n >= 37 local_var:bp_pmr_index_s37 = local_var:bp_pmr_at }
+											root = { "variable_map(bp_pmr_m37|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+											bp_pmr_offer = yes
+										}
+										if = {
+											limit = { local_var:bp_pmr_index_n >= 38 local_var:bp_pmr_index_s38 = local_var:bp_pmr_at }
+											root = { "variable_map(bp_pmr_m38|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+											bp_pmr_offer = yes
+										}
+										if = {
+											limit = { local_var:bp_pmr_index_n >= 39 local_var:bp_pmr_index_s39 = local_var:bp_pmr_at }
+											root = { "variable_map(bp_pmr_m39|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+											bp_pmr_offer = yes
+										}
+										if = {
+											limit = { local_var:bp_pmr_index_n >= 40 local_var:bp_pmr_index_s40 = local_var:bp_pmr_at }
+											root = { "variable_map(bp_pmr_m40|scope:bp_pmc_t)" = { save_scope_as = bp_pmc_cand } }
+											bp_pmr_offer = yes
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
 		}
 	}
 }

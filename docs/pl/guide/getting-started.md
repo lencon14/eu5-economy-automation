@@ -14,13 +14,11 @@ Gospodarka EU5 jest zbyt wielka, by prowadzić ją ręcznie, i zbyt ważna, by o
 
 Dla <strong>Europa Universalis V 1.4</strong>. Nie wymaga innych modów. Można dodać do trwającej gry.
 
-## Jak używać
+## Przeczytaj najpierw: wydajność z innymi modami
 
-- W panelu kraju otwórz kartę Zawartość (ikona księgi) → Decyzje → „Automatyzacja gospodarki: ustawienia” → „Otwórz ustawienia” (zob. obrazek) i włącz koło zębate „Buduj i ulepszaj automatycznie” w lewym górnym rogu. Zalecane ustawienia są już gotowe.
-- Listę decyzji otworzysz też przez „Dostępna decyzja” u góry ekranu (białe zwoje z zieloną wstążką). Dzwonkiem w prawym górnym rogu ustawień pokażesz lub ukryjesz tę decyzję w powiadomieniu.
-- Jeśli korzystasz z Community Mod Framework (CMF), wczytaj go przed „Automatyzacją gospodarki”. Kliknij EA na pasku akcji, aby otworzyć ustawienia. Przycisk możesz ukryć lub ponownie pokazać w sekcji CMF → Pasek akcji → Widoczne przyciski. Otwórz Menu modów klawiszem M (domyślnie), wybierz „Automatyzacja gospodarki” i kliknij „Otwórz ustawienia”.
-- Na stronie Przegląd wybierz jeden z trzech szablonów (Wzrost, Zrównoważony, Ostrożny) albo zmień dowolną zasadę, typ, towar lub lokację. Trzy własne sloty pozwalają zapisać i wyeksportować ustawienia do innego zapisu.
-- Domyślnie opcja „Całość finansów” jest wyłączona, a „Zarządzanie kredytami” jest włączone. Aby samodzielnie ustalać „Koszt dyplomacji”, wyłącz koło zębate w tym wierszu przed włączeniem opcji „Całość finansów”. „Pozostałe utrzymanie” ma osobne ustawienie. Istniejące zapisy gry zachowują ustawienia delegowania.
+Co miesiąc mod przegląda wszystkie twoje lokacje i przed decyzją porównuje możliwe budowle, metody produkcji, ceny i niedobory towarów, pracowników oraz handel. Odczytuje też budowle, metody, towary i efekty dodane lub zmienione przez inne mody i uwzględnia je w obliczeniach. Z modami, które dodają ich dużo (np. dużymi przebudowami gry), obliczeń jest znacznie więcej: gra zwalnia lub przycina się po wczytaniu, po włączeniu automatyzacji i na początku miesiąca, mocniej w dużych krajach.
+
+<strong>Tak to zostało zaprojektowane: obsługa zawartości innych modów wymaga tych dodatkowych obliczeń.</strong> Aby odciążyć grę, wyłącz metody produkcji w ustawieniach moda lub ustaw ocenę budowy co miesiąc.
 
 <ZoomShot src="/screenshots/decision_polish.jpg" :route="[{&quot;label&quot;: &quot;Zawartość → Decyzje&quot;, &quot;box&quot;: [673, 124, 87, 54], &quot;badge&quot;: [804, 151]}, {&quot;label&quot;: &quot;Automatyzacja gospodarki: ustawienia&quot;, &quot;box&quot;: [27, 889, 551, 46], &quot;badge&quot;: [760, 912]}, {&quot;label&quot;: &quot;Otwórz ustawienia&quot;, &quot;box&quot;: [936, 907, 676, 52], &quot;badge&quot;: [1657, 933]}]" alt="Otwieranie okna ustawień (zakładka Państwo → Decyzje)" />
 
@@ -58,6 +56,16 @@ Domyślnie klawisz M otwiera Menu Modów w CMF. Jeśli wciąż wybrany jest mod 
 <ZoomShot src="/screenshots/menu_polish.jpg" alt="3. Po prawej kliknij „Otwórz ustawienia”." :detail='{"size": [2560, 1440], "view": [1364, 371, 560, 224], "mark": [1531, 436, 236, 53]}' />
 </div>
 
+## Jak używać
+
+- W panelu kraju otwórz kartę Zawartość (ikona księgi) → Decyzje → „Automatyzacja gospodarki: ustawienia” → „Otwórz ustawienia” (zob. obrazek) i włącz koło zębate „Buduj i ulepszaj automatycznie” w lewym górnym rogu. Zalecane ustawienia są już gotowe.
+- Listę decyzji otworzysz też przez „Dostępna decyzja” u góry ekranu (białe zwoje z zieloną wstążką). Dzwonkiem w prawym górnym rogu ustawień pokażesz lub ukryjesz tę decyzję w powiadomieniu.
+- Jeśli korzystasz z Community Mod Framework (CMF), wczytaj go przed „Automatyzacją gospodarki”. Kliknij EA na pasku akcji, aby otworzyć ustawienia. Przycisk możesz ukryć lub ponownie pokazać w sekcji CMF → Pasek akcji → Widoczne przyciski. Otwórz Menu modów klawiszem M (domyślnie), wybierz „Automatyzacja gospodarki” i kliknij „Otwórz ustawienia”.
+- Na stronie Przegląd wybierz jeden z trzech szablonów (Wzrost, Zrównoważony, Ostrożny) albo zmień dowolną zasadę, typ, towar lub lokację. Trzy własne sloty pozwalają zapisać i wyeksportować ustawienia do innego zapisu.
+- Domyślnie opcja „Całość finansów” jest wyłączona, a „Zarządzanie kredytami” jest włączone. Aby samodzielnie ustalać „Koszt dyplomacji”, wyłącz koło zębate w tym wierszu przed włączeniem opcji „Całość finansów”. „Pozostałe utrzymanie” ma osobne ustawienie. Istniejące zapisy gry zachowują ustawienia delegowania.
+
+<ZoomShot src="/screenshots/overview_polish.jpg" alt="Strona przeglądu" caption="Strona przeglądu" />
+
 ## Co potrafi
 
 - <strong>Budowle i Surowce:</strong> sprawdza zwrot, pracowników (w tym awanse) i materiały, by rozbudowywać zyskowne budowle, stawiać sprawdzone typy gdzie indziej, rozpoczynać pierwszą budowlę danego typu na rynku, ulepszać budowle oraz rozwijać wydobycie (tylko surowce do produkcji lub Wzrost i żywność). Tryb „Oznaczone” buduje tylko obiekty oznaczone do automatycznej rozbudowy.
@@ -69,8 +77,6 @@ Domyślnie klawisz M otwiera Menu Modów w CMF. Jeśli wciąż wybrany jest mod 
 - <strong>Obecność morska (domyślnie wyłączona):</strong> wybierz „Patrol floty” (wysyła powierzone floty na morze) lub „Bezpośrednio” (co miesiąc wykorzystuje naprawione okręty w portach), morza z zyskiem lub wszystkie w zasięgu, admirałów, ulepszenia i budowę okrętów patrolowych.
 - <strong>Zgodność i integracja:</strong> czyta bieżące zasady gry, typy budowli, metody i efekty — także zmiany i dodatki z innych modów. Z osobnym modem Automatyzacja dworu dodaje automatycznie kartę i konto „Dwór”.
 
-<ZoomShot src="/screenshots/overview_polish.jpg" alt="Strona przeglądu" caption="Strona przeglądu" />
-
 ## Ograniczenia i uwagi
 
 ::: warning
@@ -80,7 +86,7 @@ Domyślnie klawisz M otwiera Menu Modów w CMF. Jeśli wciąż wybrany jest mod 
 - <strong>Automatyczne otwieranie okien (Obecność morska):</strong> „Patrol floty” i budowa okrętów na chwilę otwierają i zamykają okna celów lub rekrutacji, zmieniają tymczasowo tryb mapy i usuwają zaznaczenie jednostki. Ręczne otwarcie rekrutacji wstrzymuje automatyczne zamówienia do następnego planowego sprawdzenia. Jeśli to przeszkadza, użyj trybu „Bezpośrednio” albo wyłącz funkcję. Mody zmieniające okno celów mogą kolidować z tworzeniem patroli.
 - <strong>Przerwy przy wojnie i długach:</strong> nowe budowy zatrzymują się przy ciężkim długu lub deficycie i omijają front; patrole, tryb bezpośredni, budowa, ulepszenia i admirałowie pauzują podczas wojny i przygotowań.
 - <strong>Wyłącz przed usunięciem moda:</strong> usunięcie przy włączonym „Buduj i ulepszaj automatycznie” pozostawia wyłączone automatyzacje gry (można je włączyć w Panelu automatyzacji).
-- <strong>Nieobsługiwane konfiguracje i wydajność:</strong> tylko dla jednego gracza. Nie włączaj jednocześnie automatycznego budowania innego moda (rywalizują o ten sam skarbiec i miejsca budowy — zostaw włączone tylko jedno). Duże kraje liczą się dłużej; gdy działa wolno, wyłącz metody produkcji moda lub oceniaj budowy co miesiąc. Wynik zależy od kraju, wojen i wydarzeń; żaden zysk nie jest obiecany.
+- <strong>Nieobsługiwane konfiguracje:</strong> tylko dla jednego gracza. Nie włączaj jednocześnie automatycznego budowania innego moda (rywalizują o ten sam skarbiec i miejsca budowy — zostaw włączone tylko jedno). Wynik zależy od kraju, wojen i wydarzeń; żaden zysk nie jest obiecany.
 :::
 
 ---

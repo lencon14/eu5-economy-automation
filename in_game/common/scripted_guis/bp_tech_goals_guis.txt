@@ -1,0 +1,159 @@
+﻿bp_tch_choose = {
+	saved_scopes = { bp_tch_choice }
+	is_valid = {
+		bp_tech_enabled = yes NOT = { has_variable = bp_tch_busy } NAND = { has_variable_list = bp_tch_taken is_target_in_variable_list = { name = bp_tch_taken target = scope:bp_tch_choice } }
+		                OR = {
+		                    AND = { has_variable_list = bp_tch_catalog is_target_in_variable_list = { name = bp_tch_catalog target = scope:bp_tch_choice } OR = { AND = { has_variable_map = bp_tch_tree_observed is_key_in_variable_map = { name = bp_tch_tree_observed target = scope:bp_tch_choice } "variable_map(bp_tch_tree_observed|scope:bp_tch_choice)" = num_of_advances_researched } AND = { has_variable = bp_tch_fresh exists = var:bp_tch_held num_of_advances_researched = var:bp_tch_held OR = { AND = { has_variable_list = bp_tch_rows is_target_in_variable_list = { name = bp_tch_rows target = scope:bp_tch_choice } } AND = { exists = var:bp_tch_chain_start OR = { AND = { has_variable_map = bp_tch_tree_observed is_key_in_variable_map = { name = bp_tch_tree_observed target = scope:bp_tch_choice } "variable_map(bp_tch_tree_observed|scope:bp_tch_choice)" >= var:bp_tch_chain_start "variable_map(bp_tch_tree_observed|scope:bp_tch_choice)" <= var:bp_tch_held } AND = { has_variable_map = bp_tch_edge_observed is_key_in_variable_map = { name = bp_tch_edge_observed target = scope:bp_tch_choice } "variable_map(bp_tch_edge_observed|scope:bp_tch_choice)" >= var:bp_tch_chain_start "variable_map(bp_tch_edge_observed|scope:bp_tch_choice)" <= var:bp_tch_held } } } } } } }
+		                    AND = { has_variable_list = bp_tch_rows is_target_in_variable_list = { name = bp_tch_rows target = scope:bp_tch_choice } has_variable = bp_tch_fresh exists = var:bp_tch_held num_of_advances_researched = var:bp_tch_held }
+		                    AND = { has_variable_list = bp_tch_goals is_target_in_variable_list = { name = bp_tch_goals target = scope:bp_tch_choice } }
+		                }
+	}
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes NOT = { has_variable = bp_tch_busy } NAND = { has_variable_list = bp_tch_taken is_target_in_variable_list = { name = bp_tch_taken target = scope:bp_tch_choice } }
+			                OR = {
+			                    AND = { has_variable_list = bp_tch_catalog is_target_in_variable_list = { name = bp_tch_catalog target = scope:bp_tch_choice } OR = { AND = { has_variable_map = bp_tch_tree_observed is_key_in_variable_map = { name = bp_tch_tree_observed target = scope:bp_tch_choice } "variable_map(bp_tch_tree_observed|scope:bp_tch_choice)" = num_of_advances_researched } AND = { has_variable = bp_tch_fresh exists = var:bp_tch_held num_of_advances_researched = var:bp_tch_held OR = { AND = { has_variable_list = bp_tch_rows is_target_in_variable_list = { name = bp_tch_rows target = scope:bp_tch_choice } } AND = { exists = var:bp_tch_chain_start OR = { AND = { has_variable_map = bp_tch_tree_observed is_key_in_variable_map = { name = bp_tch_tree_observed target = scope:bp_tch_choice } "variable_map(bp_tch_tree_observed|scope:bp_tch_choice)" >= var:bp_tch_chain_start "variable_map(bp_tch_tree_observed|scope:bp_tch_choice)" <= var:bp_tch_held } AND = { has_variable_map = bp_tch_edge_observed is_key_in_variable_map = { name = bp_tch_edge_observed target = scope:bp_tch_choice } "variable_map(bp_tch_edge_observed|scope:bp_tch_choice)" >= var:bp_tch_chain_start "variable_map(bp_tch_edge_observed|scope:bp_tch_choice)" <= var:bp_tch_held } } } } } } }
+			                    AND = { has_variable_list = bp_tch_rows is_target_in_variable_list = { name = bp_tch_rows target = scope:bp_tch_choice } has_variable = bp_tch_fresh exists = var:bp_tch_held num_of_advances_researched = var:bp_tch_held }
+			                    AND = { has_variable_list = bp_tch_goals is_target_in_variable_list = { name = bp_tch_goals target = scope:bp_tch_choice } }
+			                } }
+			save_scope_as = bp_tch_user
+			set_variable = { name = bp_tch_selection value = scope:bp_tch_choice }
+			bp_tch_show_path = yes
+		}
+	}
+}
+
+bp_tch_goal_add = {
+	is_valid = {
+		bp_tech_enabled = yes NOT = { has_variable = bp_tch_busy } exists = var:bp_tch_selection
+		                NAND = { has_variable_list = bp_tch_goals is_target_in_variable_list = { name = bp_tch_goals target = var:bp_tch_selection } }
+		                NAND = { has_variable_list = bp_tch_taken is_target_in_variable_list = { name = bp_tch_taken target = var:bp_tch_selection } }
+		                OR = {
+		                   AND = { OR = { AND = { has_variable_map = bp_tch_tree_observed is_key_in_variable_map = { name = bp_tch_tree_observed target = var:bp_tch_selection } "variable_map(bp_tch_tree_observed|var:bp_tch_selection)" = num_of_advances_researched } AND = { has_variable = bp_tch_fresh exists = var:bp_tch_held num_of_advances_researched = var:bp_tch_held OR = { AND = { has_variable_list = bp_tch_rows is_target_in_variable_list = { name = bp_tch_rows target = var:bp_tch_selection } } AND = { exists = var:bp_tch_chain_start OR = { AND = { has_variable_map = bp_tch_tree_observed is_key_in_variable_map = { name = bp_tch_tree_observed target = var:bp_tch_selection } "variable_map(bp_tch_tree_observed|var:bp_tch_selection)" >= var:bp_tch_chain_start "variable_map(bp_tch_tree_observed|var:bp_tch_selection)" <= var:bp_tch_held } AND = { has_variable_map = bp_tch_edge_observed is_key_in_variable_map = { name = bp_tch_edge_observed target = var:bp_tch_selection } "variable_map(bp_tch_edge_observed|var:bp_tch_selection)" >= var:bp_tch_chain_start "variable_map(bp_tch_edge_observed|var:bp_tch_selection)" <= var:bp_tch_held } } } } } } has_variable_list = bp_tch_catalog is_target_in_variable_list = { name = bp_tch_catalog target = var:bp_tch_selection } }
+		                   AND = { has_variable = bp_tch_fresh exists = var:bp_tch_held num_of_advances_researched = var:bp_tch_held has_variable_list = bp_tch_rows is_target_in_variable_list = { name = bp_tch_rows target = var:bp_tch_selection } }
+		                }
+	}
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes NOT = { has_variable = bp_tch_busy } exists = var:bp_tch_selection
+			                NAND = { has_variable_list = bp_tch_goals is_target_in_variable_list = { name = bp_tch_goals target = var:bp_tch_selection } }
+			                NAND = { has_variable_list = bp_tch_taken is_target_in_variable_list = { name = bp_tch_taken target = var:bp_tch_selection } }
+			                OR = {
+			                   AND = { OR = { AND = { has_variable_map = bp_tch_tree_observed is_key_in_variable_map = { name = bp_tch_tree_observed target = var:bp_tch_selection } "variable_map(bp_tch_tree_observed|var:bp_tch_selection)" = num_of_advances_researched } AND = { has_variable = bp_tch_fresh exists = var:bp_tch_held num_of_advances_researched = var:bp_tch_held OR = { AND = { has_variable_list = bp_tch_rows is_target_in_variable_list = { name = bp_tch_rows target = var:bp_tch_selection } } AND = { exists = var:bp_tch_chain_start OR = { AND = { has_variable_map = bp_tch_tree_observed is_key_in_variable_map = { name = bp_tch_tree_observed target = var:bp_tch_selection } "variable_map(bp_tch_tree_observed|var:bp_tch_selection)" >= var:bp_tch_chain_start "variable_map(bp_tch_tree_observed|var:bp_tch_selection)" <= var:bp_tch_held } AND = { has_variable_map = bp_tch_edge_observed is_key_in_variable_map = { name = bp_tch_edge_observed target = var:bp_tch_selection } "variable_map(bp_tch_edge_observed|var:bp_tch_selection)" >= var:bp_tch_chain_start "variable_map(bp_tch_edge_observed|var:bp_tch_selection)" <= var:bp_tch_held } } } } } } has_variable_list = bp_tch_catalog is_target_in_variable_list = { name = bp_tch_catalog target = var:bp_tch_selection } }
+			                   AND = { has_variable = bp_tch_fresh exists = var:bp_tch_held num_of_advances_researched = var:bp_tch_held has_variable_list = bp_tch_rows is_target_in_variable_list = { name = bp_tch_rows target = var:bp_tch_selection } }
+			                } }
+			save_scope_as = bp_tch_user
+			add_to_variable_list = { name = bp_tch_goals target = var:bp_tch_selection }
+			bp_tch_remember_goals = yes
+			if = {
+				limit = { has_variable = bp_tch_fresh exists = var:bp_tch_held num_of_advances_researched = var:bp_tch_held has_variable_list = bp_tch_rows is_target_in_variable_list = { name = bp_tch_rows target = var:bp_tch_selection } }
+				bp_tch_remember_path = yes
+			}
+			bp_tch_refresh_plan = yes
+		}
+	}
+}
+
+bp_tch_goal_remove = {
+	saved_scopes = { bp_tch_choice }
+	is_valid = {
+		bp_tech_enabled = yes NOT = { has_variable = bp_tch_busy } has_variable_list = bp_tch_goals is_target_in_variable_list = { name = bp_tch_goals target = scope:bp_tch_choice }
+	}
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes NOT = { has_variable = bp_tch_busy } has_variable_list = bp_tch_goals is_target_in_variable_list = { name = bp_tch_goals target = scope:bp_tch_choice } }
+			save_scope_as = bp_tch_user
+			if = {
+				limit = { has_variable_list = bp_tch_goals is_target_in_variable_list = { name = bp_tch_goals target = scope:bp_tch_choice } }
+				remove_list_variable = { name = bp_tch_goals target = scope:bp_tch_choice }
+			}
+			if = {
+				limit = { has_variable_list = bp_tch_goal_order is_target_in_variable_list = { name = bp_tch_goal_order target = scope:bp_tch_choice } }
+				remove_list_variable = { name = bp_tch_goal_order target = scope:bp_tch_choice }
+			}
+			bp_tch_refresh_plan = yes
+		}
+	}
+}
+
+bp_tch_goal_up = {
+	saved_scopes = { bp_tch_choice }
+	is_valid = {
+		bp_tech_enabled = yes NOT = { has_variable = bp_tch_busy } has_variable_list = bp_tch_goals is_target_in_variable_list = { name = bp_tch_goals target = scope:bp_tch_choice }
+	}
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes NOT = { has_variable = bp_tch_busy } has_variable_list = bp_tch_goals is_target_in_variable_list = { name = bp_tch_goals target = scope:bp_tch_choice } }
+			save_scope_as = bp_tch_user
+			bp_drop_setting = { V = bp_tch_before }
+			bp_drop_setting = { V = bp_tch_found_goal }
+			bp_drop_setting = { V = bp_tch_neighbour }
+			if = {
+				limit = { has_variable_list = bp_tch_goals }
+				every_in_list = {
+					variable = bp_tch_goals
+					save_scope_as = bp_tch_item
+					scope:bp_tch_user = {
+						if = {
+							limit = { scope:bp_tch_item = scope:bp_tch_choice }
+							set_variable = { name = bp_tch_found_goal value = 1 }
+							if = {
+								limit = { exists = var:bp_tch_before }
+								set_variable = { name = bp_tch_neighbour value = var:bp_tch_before }
+							}
+						}
+						set_variable = { name = bp_tch_before value = scope:bp_tch_item }
+					}
+				}
+			}
+			if = {
+				limit = { exists = var:bp_tch_neighbour }
+				bp_tch_swap_goals = yes
+				bp_tch_refresh_plan = yes
+			}
+			bp_drop_setting = { V = bp_tch_before }
+			bp_drop_setting = { V = bp_tch_found_goal }
+		}
+	}
+}
+
+bp_tch_goal_down = {
+	saved_scopes = { bp_tch_choice }
+	is_valid = {
+		bp_tech_enabled = yes NOT = { has_variable = bp_tch_busy } has_variable_list = bp_tch_goals is_target_in_variable_list = { name = bp_tch_goals target = scope:bp_tch_choice }
+	}
+	effect = {
+		if = {
+			limit = { bp_tech_enabled = yes NOT = { has_variable = bp_tch_busy } has_variable_list = bp_tch_goals is_target_in_variable_list = { name = bp_tch_goals target = scope:bp_tch_choice } }
+			save_scope_as = bp_tch_user
+			bp_drop_setting = { V = bp_tch_before }
+			bp_drop_setting = { V = bp_tch_found_goal }
+			bp_drop_setting = { V = bp_tch_neighbour }
+			if = {
+				limit = { has_variable_list = bp_tch_goals }
+				every_in_list = {
+					variable = bp_tch_goals
+					save_scope_as = bp_tch_item
+					scope:bp_tch_user = {
+						if = {
+							limit = { scope:bp_tch_item = scope:bp_tch_choice }
+							set_variable = { name = bp_tch_found_goal value = 1 }
+						}
+						else_if = {
+							limit = { has_variable = bp_tch_found_goal NOT = { exists = var:bp_tch_neighbour } }
+							set_variable = { name = bp_tch_neighbour value = scope:bp_tch_item }
+						}
+						set_variable = { name = bp_tch_before value = scope:bp_tch_item }
+					}
+				}
+			}
+			if = {
+				limit = { exists = var:bp_tch_neighbour }
+				bp_tch_swap_goals = yes
+				bp_tch_refresh_plan = yes
+			}
+			bp_drop_setting = { V = bp_tch_before }
+			bp_drop_setting = { V = bp_tch_found_goal }
+		}
+	}
+}

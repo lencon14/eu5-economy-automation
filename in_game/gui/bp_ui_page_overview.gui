@@ -1612,6 +1612,52 @@ types BpUiOverviewPage {
 				}
 			}
 		}
+		widget = { size = { 10 6 } }
+
+		bp_ui_ov_head = {
+			blockoverride "header_color" { using = color_advances_texture }
+			blockoverride "bp_ov_page" { onclick = "[GetVariableSystem.Set('bp_ui_tab', 'research')]" }
+			blockoverride "bp_ov_icon" { texture = "gfx/interface/icons/flat_icons/advances_panel/research_speed.dds" }
+			blockoverride "bp_head_text" { margin_left = 42 margin_right = 30 text = "BP_UI_PG_RESEARCH" }
+		}
+
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			ignoreinvisible = yes
+			spacing = 6
+			bp_ui_small_button = {
+				layoutpolicy_horizontal = expanding
+				size = { -1 29 }
+				onclick = "[GetVariableSystem.Set('bp_ui_tab', 'research')]"
+				tooltip = "BP_RT_MODE"
+				blockoverride "bp_small_text" { text = "[Localize(Select_CString(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_tech_mode').GetValue, '(CFixedPoint)0'), 'BP_RT_OFF', Select_CString(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_tech_mode').GetValue, '(CFixedPoint)1'), 'BP_RT_SUGGEST', Select_CString(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_tech_mode').GetValue, '(CFixedPoint)2'), 'BP_RT_MANUAL', 'BP_RT_AUTO'))))]" }
+			}
+			bp_ui_status = {
+				blockoverride "bp_is_mod" { visible = "[GetScriptedGui('bp_tch_owner_mod').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_is_game" { visible = "[GetScriptedGui('bp_tch_owner_native').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+				blockoverride "bp_is_off" { visible = "[GetScriptedGui('bp_tch_owner_hand').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+			}
+		}
+
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			ignoreinvisible = yes
+			datamodel = "[DataModelRepeatedItem(Select_int32(And(And(Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_tech_mode').GetValue, '(CFixedPoint)0')), GetScriptedGui('bp_tch_list_current').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), And(GetPlayer.MakeScope.Var('bp_tch_next').IsSet, GetScriptedGui('bp_tch_master').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))), '(int32)1', '(int32)0'))]"
+			item = {
+				vbox = {
+					layoutpolicy_horizontal = expanding
+					ignoreinvisible = yes
+					spacing = 5
+					bp_ui_small_button = {
+						layoutpolicy_horizontal = expanding
+						size = { -1 29 }
+						onclick = "[GetVariableSystem.Set('bp_ui_tab', 'research')]"
+						tooltip = "[Localize(Select_CString(And(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('bp_tech_mode').GetValue, '(CFixedPoint)1'), GetScriptedGui('bp_tch_full').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), 'BP_RT_AFTER_QUEUE', 'BP_RT_NEXT'))]"
+						blockoverride "bp_small_text" { text = "[GetPlayer.MakeScope.Var('bp_tch_next').GetAdvanceType.GetNameWithNoTooltip]" }
+					}
+				}
+			}
+		}
 	}
 
 	### The two shapes of the page
